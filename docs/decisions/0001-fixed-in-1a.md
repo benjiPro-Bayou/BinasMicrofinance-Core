@@ -30,8 +30,9 @@ Also agreed with the architecture work for 10 million clients:
   accounts and users are not split.
 - A repeated request that arrives while the first is running waits for it, then
   gets its answer. If the first failed, the second does the work.
-- Events are read in the order of their transaction. One long transaction holds
-  back all readers, so transactions stay short. A logical restore gives new
+- Events are read in the order of their transaction. One long transaction,
+  also in another database on the same server, holds back all readers, so
+  transactions stay short. A logical restore gives new
   transaction numbers, so live is only restored from a physical backup.
 - Lists use a cursor and a size limit. No page numbers and no exact totals.
 - Only the owner of the database can change tables. The running program can not
