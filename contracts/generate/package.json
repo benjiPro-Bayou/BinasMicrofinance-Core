@@ -1,0 +1,9 @@
+{
+  "name": "binas-contracts-generate",
+  "private": true,
+  "description": "Makes the TypeScript types. Apart from frontend/, because the tool still needs TypeScript 5.",
+  "dependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "^5.9.0"
+  }
+}

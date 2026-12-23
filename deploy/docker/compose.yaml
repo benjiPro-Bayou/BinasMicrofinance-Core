@@ -1,0 +1,80 @@
+# One site: the database, two core servers and the entry in front of them.
+# Used for development, test and training. Live gets its own servers and an
+# encrypted database connection in piece 1P. Start it with: make up
+name: ${BINAS_PROJECT:-binas}
+
+x-core: &core
+  image: binas-core:${CORE_RELEASE:-development}
+  environment: &core-environment
+    BINAS_ENVIRONMENT: ${BINAS_ENVIRONMENT:?say which copy this is}
+    BINAS_INSTITUTIONS: /run/settings/institutions.json
+    BINAS_MAX_CONNECTIONS: "20"
+  volumes:
+    - ${BINAS_SETTINGS:?folder made by new-copy.sh}/app:/run/settings:ro
+  networks: [inside]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 512m
+  cpus: 1
+  stop_grace_period: 40s
+  restart: unless-stopped
+  depends_on:
+    database: { condition: service_healthy }
+
+services:
+  database:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/settings/postgres_password
+    volumes:
+      - ${BINAS_SETTINGS}/database:/run/settings:ro
+      - database:/var/lib/postgresql
+    networks: [inside]
+    mem_limit: 1g
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Runs as the owner of the database, then ends. The servers never get the
+  # password of the owner.
+  owner:
+    <<: *core
+    profiles: [owner]
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/owner:/run/settings:ro
+
+  core-a:
+    <<: *core
+    image: binas-core:${CORE_A_RELEASE:-${CORE_RELEASE:-development}}
+  core-b:
+    <<: *core
+    image: binas-core:${CORE_B_RELEASE:-${CORE_RELEASE:-development}}
+
+  entry:
+    image: haproxy:3.4-alpine
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks: [inside, outside]
+    healthcheck:
+      # Also fails when neither core server is ready.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/entry-ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "${BINAS_PORT:-127.0.0.1:8080}:8080"
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  inside:
+    internal: true
+  outside:
+
+volumes:
+  database:
