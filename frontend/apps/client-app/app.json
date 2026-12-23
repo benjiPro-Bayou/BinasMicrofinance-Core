@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Binas Core",
+    "slug": "binas-client-app",
+    "scheme": "binascore",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F5F7FB",
+    "android": {
+      "package": "com.binascore.client.preview",
+      "versionCode": 1,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundImage": "./assets/icon-background.png",
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-one-color.png"
+      },
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": { "bundler": "metro" },
+    "plugins": [
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#0A1740", "image": "./assets/splash.png", "imageWidth": 180 }],
+      ["expo-local-authentication", { "faceIDPermission": "Binas Core uses your face to open the app and to confirm payments." }],
+      ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a"], "enableMinifyInReleaseBuilds": true, "enableShrinkResourcesInReleaseBuilds": true } }]
+    ]
+  }
+}
