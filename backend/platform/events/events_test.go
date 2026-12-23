@@ -3,6 +3,7 @@ package events_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -59,7 +60,13 @@ func TestNoEventIsSteppedOver(t *testing.T) {
 	if err := slow.Commit(ctx); err != nil {
 		t.Fatal(err)
 	}
+	// The oldest open transaction counts for the whole database server, so a
+	// test in another database can hold the events back for a moment.
 	list := read(events.Cursor{})
+	for deadline := time.Now().Add(20 * time.Second); len(list) < 2 && time.Now().Before(deadline); {
+		time.Sleep(20 * time.Millisecond)
+		list = read(events.Cursor{})
+	}
 	if len(list) != 2 || string(list[0].Payload) != `{"name": "slow"}` || list[0].BusinessDate.String() != "2026-12-24" {
 		t.Fatalf("got %+v", list)
 	}
