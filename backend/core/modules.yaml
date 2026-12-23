@@ -1,0 +1,4 @@
+# Which module of the core may call which. A call goes down, never in a circle:
+# products call payments and accounts, and those call the ledger. The ledger
+# calls nobody. The automatic check (tools/checkcode) refuses anything else.
+organisation: []
