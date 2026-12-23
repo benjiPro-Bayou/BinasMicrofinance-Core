@@ -1,9 +1,15 @@
 import React, { memo, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { color } from '../theme';
 import { ICONS, type IconName, type SvgNode } from './icons.data';
 import { PRODUCTS } from './products.data';
+
+// Made by scripts/draw-lines.cjs
+const WAVES_HERO = require('../../assets/waves-hero.png') as ImageSourcePropType;
+const WAVES_CARD = require('../../assets/waves-card.png') as ImageSourcePropType;
+const ROSETTE = require('../../assets/rosette.png') as ImageSourcePropType;
+const SEAL = require('../../assets/seal.png') as ImageSourcePropType;
 
 export type { IconName };
 export type IconTone = 'blue' | 'onDark' | 'gold' | 'red' | 'green';
@@ -70,56 +76,12 @@ export const Mark = memo(function Mark({ size = 26, stroke = color.gold }: { siz
   );
 });
 
-function wavePaths(w: number, h: number, a0: number, a1: number, T: number, n = 13, st = 8) {
-  const cy = h * 0.44;
-  const out: string[] = [];
-  for (let q = 0; q < n; q++) {
-    const ph = (q * Math.PI) / n;
-    let d = '';
-    for (let x = 0; x <= w; x += st) {
-      const A = a0 + (a1 - a0) * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, (x / w) * 1.05)));
-      const y = cy + A * Math.sin((2 * Math.PI * x) / T + ph) * Math.cos(ph * 0.9);
-      d += `${x ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
-    }
-    out.push(d);
-  }
-  return out.join('');
-}
-
 /** Woven fine lines, like on a banknote. Fills its parent. */
 export const Waves = memo(function Waves({ line = color.gold, opacity = 0.34, hero = false }: { line?: string; opacity?: number; hero?: boolean }) {
-  const [w, h] = hero ? [390, 250] : [272, 160];
-  const d = useMemo(() => (hero ? wavePaths(w, h, 1, 80, 300) : wavePaths(w, h, 6, 58, 210)), [hero, w, h]);
-  return (
-    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none', opacity }]}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMaxYMid slice">
-        <Defs>
-          <LinearGradient id={`w${line}${hero}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={w} y2="0">
-            <Stop offset="0.12" stopColor={line} stopOpacity={0} /><Stop offset="0.72" stopColor={line} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Path d={d} fill="none" stroke={`url(#w${line}${hero})`} strokeWidth={0.7} />
-      </Svg>
-    </View>
-  );
+  return <Image source={hero ? WAVES_HERO : WAVES_CARD} fadeDuration={0} resizeMode="stretch" tintColor={line} accessible={false} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity }]} />;
 });
-
-function rosettePath(m: number, n: number) {
-  let o = '';
-  for (let q = 0; q < n; q++) {
-    const f = (q * 2 * Math.PI) / m / n;
-    for (let i = 0; i <= 144; i++) {
-      const t = (i * 2 * Math.PI) / 144;
-      const r = 100 * (0.74 + 0.25 * Math.cos(m * t + f * m));
-      o += `${i ? 'L' : 'M'}${(100 + r * Math.cos(t)).toFixed(1)} ${(100 + r * Math.sin(t)).toFixed(1)}`;
-    }
-    o += 'Z';
-  }
-  return o;
-}
-export const Rosette = memo(function Rosette({ size, line = color.gold, opacity = 0.4, points = 9, turns = 7 }: { size: number; line?: string; opacity?: number; points?: number; turns?: number }) {
-  const d = useMemo(() => rosettePath(points, turns), [points, turns]);
-  return <Svg width={size} height={size} viewBox="0 0 200 200" opacity={opacity}><Path d={d} fill="none" stroke={line} strokeWidth={0.5} /></Svg>;
+export const Rosette = memo(function Rosette({ size, line = color.gold, opacity = 0.4, seal = false }: { size: number; line?: string; opacity?: number; seal?: boolean }) {
+  return <Image source={seal ? SEAL : ROSETTE} fadeDuration={0} tintColor={line} accessible={false} style={{ width: size, height: size, opacity }} />;
 });
 
 /** The blue of the header, with light from the top right. Fills its parent. */
