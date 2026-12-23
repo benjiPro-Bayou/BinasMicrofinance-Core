@@ -243,7 +243,7 @@ export function Seal({ kind = 'good' }: { kind?: 'good' | 'wait' | 'bad' }) {
   const c = { good: color.good, wait: color.amber, bad: color.red }[kind];
   return (
     <View style={{ width: 96, height: 96, alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
-      <Animated.View style={[StyleSheet.absoluteFill, turn]}><Rosette size={96} line={c} opacity={0.6} points={12} turns={5} /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, turn]}><Rosette size={96} line={c} opacity={0.6} seal /></Animated.View>
       <Animated.View style={[{ width: 46, height: 46, borderRadius: 23, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' }, pop]}>
         {kind === 'good' ? <Icon name="check" size={28} one={c} /> : <Icon name={kind === 'wait' ? 'rotate-ccw-clock' : 'alert-triangle'} size={32} />}
       </Animated.View>

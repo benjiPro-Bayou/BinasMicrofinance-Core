@@ -14,6 +14,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { TextScale, color } from '@binas/ui-mobile';
 import { getState, load, useStore } from './data/store';
 import { BannerHost } from './navigation/BannerHost';
+import { ButtonStrip } from './navigation/ButtonStrip';
 import { RootNavigator } from './navigation/RootNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -39,6 +40,7 @@ export default function App() {
           <NavigationContainer ref={nav} theme={theme} documentTitle={{ enabled: false }}>
             <RootNavigator start={!s.languageChosen ? 'Language' : s.signedUp ? 'Pin' : 'Login'} />
           </NavigationContainer>
+          <ButtonStrip />
           <BannerHost />
         </TextScale.Provider>
       </SafeAreaProvider>
