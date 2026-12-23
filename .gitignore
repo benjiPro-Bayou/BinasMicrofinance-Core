@@ -1,0 +1,18 @@
+node_modules/
+.expo/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+
+# made by "expo prebuild", never edited by hand
+frontend/apps/*/android/
+frontend/apps/*/ios/
+
+# signing keys never go into the repository
+*.keystore
+*.jks
+*.p12
+*.apk
+*.aab
