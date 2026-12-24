@@ -7,6 +7,7 @@ import { core } from '../../../../core';
 import { useForm, useLoad, useSaving } from '../../../../shared/data';
 import { Form } from '../../../../shared/parts';
 import { newId } from '../../../../shared/new-id';
+import { Can } from '../../../../shared/me';
 
 type Fund = Schemas['Fund'];
 
@@ -15,7 +16,7 @@ export function Funds() {
   const list = useLoad('funds', (signal) => core.GET('/funds', { signal }));
   return (
     <>
-      <PageHead title="Funds" crumb="All organization"><Button look="main" onClick={() => setEdit('new')}>New fund</Button></PageHead>
+      <PageHead title="Funds" crumb="All organization"><Can make="organisation.fund.save"><Button look="main" onClick={() => setEdit('new')}>New fund</Button></Can></PageHead>
       {edit && <Edit key={edit === 'new' ? 'new' : edit.id} fund={edit === 'new' ? undefined : edit} cancel={() => setEdit(undefined)} done={() => { setEdit(undefined); list.again(); }} />}
       <Table label="Funds" rows={list.data?.items} rowKey={(f) => f.id} problem={list.problem?.text} empty="No fund yet. A fund says where the money for loans comes from." columns={[
         { name: 'Fund', cell: (f) => f.name },
@@ -32,7 +33,7 @@ function Edit({ fund, done, cancel }: { fund?: Fund; done: () => void; cancel: (
   const { f, set } = useForm({ name: fund?.name ?? '', external_id: fund?.external_id ?? '', status: fund?.status ?? ('active' as const) });
   const saving = useSaving();
   return (
-    <Form title={fund ? 'Edit the fund' : 'New fund'} saving={saving} fields={['name', 'external_id']} onCancel={cancel} onSave={async () => {
+    <Form right="organisation.fund.save" title={fund ? 'Edit the fund' : 'New fund'} saving={saving} fields={['name', 'external_id']} onCancel={cancel} onSave={async () => {
       const body = { ...f, version: fund?.version ?? 0 };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/funds/{id}', { params: { path: { id }, header }, body }))) done();
     }}>

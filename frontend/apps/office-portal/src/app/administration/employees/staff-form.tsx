@@ -16,7 +16,7 @@ export function StaffForm({ id, employee: e, done }: { id: string; employee?: Em
   const saving = useSaving();
   const { at } = saving;
   return (
-    <Form title={e ? 'Edit the employee' : 'New employee'} saving={saving} fields={['first_name', 'last_name', 'office_id', 'mobile', 'joined_on', 'external_id']} onSave={async () => {
+    <Form right="organisation.employee.save" title={e ? 'Edit the employee' : 'New employee'} saving={saving} fields={['first_name', 'last_name', 'office_id', 'mobile', 'joined_on', 'external_id']} onSave={async () => {
       const { office, ...rest } = f;
       const body = { ...rest, version: e?.version ?? 0, office_id: office?.id ?? '' };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/employees/{id}', { params: { path: { id }, header }, body }))) done();

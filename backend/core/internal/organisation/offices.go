@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/money"
+	"binascore.local/backend/platform/reach"
 )
 
 // fromTheStart is the date of the first place of every office.
@@ -94,7 +95,7 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	if err != nil {
 		return coreapi.OfficeList{}, err
 	}
-	f := store.OfficeFilter{Words: listing.Words(p.Search), Below: p.Below, Level: p.Level, AfterName: name, AfterID: id, Date: date}
+	f := store.OfficeFilter{Words: listing.Words(p.Search), Below: p.Below, Level: p.Level, AfterName: name, AfterID: id, Date: date, Within: reach.List(ctx)}
 	if p.Status != nil {
 		open := *p.Status == coreapi.ListOfficesParamsStatusOpen
 		f.Open = &open
@@ -190,6 +191,13 @@ func SaveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 	if old == nil {
 		if err := newOffice(ctx, tx, in); err != nil {
 			return 0, err
+		}
+		// A new office is in reach when the one above it is.
+		if in.ParentId != nil {
+			if err := reach.Check(ctx, *in.ParentId); err != nil {
+				return 0, err
+			}
+			ctx = reach.Also(ctx, id)
 		}
 	} else {
 		if old.ClosedOn != nil {
@@ -293,6 +301,9 @@ func MoveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 	}
 	if o.BelongsTo == nil {
 		return 0, httpapi.Wrong("id", "top_stays", "the top office belongs to nobody")
+	}
+	if err := reach.Check(ctx, in.ParentId); err != nil {
+		return 0, err
 	}
 	if !c.BusinessDate.Before(in.From) {
 		return 0, byConstraint["office_place_later"]

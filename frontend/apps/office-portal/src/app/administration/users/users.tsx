@@ -10,6 +10,7 @@ import { newId } from '../../../shared/new-id';
 import { fullTime } from '../../../shared/parts';
 import { CodeWent } from './code-went';
 import { UserForm } from './user-form';
+import { Can } from '../../../shared/me';
 
 type State = Schemas['UserState'];
 const states: Record<State, [string, Tone]> = { active: ['Active', 'good'], new: ['No password yet', 'wait'], locked: ['Locked', 'bad'], disabled: ['Disabled', 'off'] };
@@ -21,7 +22,7 @@ export function Users() {
   const [sent, setSent] = useState<Schemas['CodeSent']>();
   return (
     <>
-      <PageHead title="Users"><Button look="main" onClick={() => setOpen(1)}>New user</Button></PageHead>
+      <PageHead title="Users"><Can make="access.user.save"><Button look="main" onClick={() => setOpen(1)}>New user</Button></Can></PageHead>
       {sent && <CodeWent sent={sent} />}
       <Tabs label="Users" open={open} onOpen={setOpen} items={[
         { name: 'Staff', content: <List /> },
@@ -51,7 +52,7 @@ function List() {
         { name: 'Name', cell: (u) => <Link href={`/administration/users/${u.id}`}>{u.name}</Link> },
         { name: 'Username', cell: (u) => u.username },
         { name: 'Office', cell: (u) => u.office.name },
-        { name: 'Role', cell: (u) => u.administrator ? 'Administrator' : 'None yet' },
+        { name: 'Roles', cell: (u) => u.roles.join(', ') || 'None yet' },
         { name: 'Code from', cell: (u) => u.by === 'app' ? 'App' : 'SMS' },
         { name: 'Last sign in', cell: (u) => u.last_sign_in ? fullTime(u.last_sign_in) : 'Never' },
         { name: 'Status', cell: (u) => <StateChip state={u.state} /> },

@@ -65,7 +65,7 @@ function Edit({ country: c, countries, again }: { country?: Country; countries: 
       if (c) again(); else router.push(`/administration/countries/${code}`);
     }
   };
-  const form = (title: string, fields: string[], content: ReactNode) => <Form title={title} saving={saving} fields={fields} onSave={save}>{content}</Form>;
+  const form = (title: string, fields: string[], content: ReactNode) => <Form right="organisation.country.save" title={title} saving={saving} fields={fields} onSave={save}>{content}</Form>;
   return (
     <>
       <PageHead title={c?.name ?? 'New country'} crumb="Countries" />
@@ -160,7 +160,7 @@ function TaxForm({ country, like, done, cancel }: { country: string; like?: Sche
   const { at } = saving;
   const band = (i: number, b: Partial<Schemas['TaxBand']>) => set('income_bands', f.income_bands.map((old, n) => n === i ? { ...old, ...b } : old));
   return (
-    <Form title="New rates" saving={saving} fields={['from', 'rules.interest_tax', 'rules.pension_staff', 'rules.pension_company']} onCancel={cancel} onSave={async () => {
+    <Form right="organisation.country_tax.save" title="New rates" saving={saving} fields={['from', 'rules.interest_tax', 'rules.pension_staff', 'rules.pension_company']} onCancel={cancel} onSave={async () => {
       const body = { version: 0, rules: f };
       if (await saving.save({ country, from, ...body }, (header) => core.PUT('/countries/{country}/taxes/{from}', { params: { path: { country, from }, header }, body }))) done();
     }}>

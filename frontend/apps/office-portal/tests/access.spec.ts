@@ -6,7 +6,7 @@ import { expect, phone, test } from './quiet';
 const nobody = { cookies: [], origins: [] };
 
 /** Adds a user in the portal and gives the code for the first password. */
-async function addUser(page: Page, first: string, administrator = false) {
+async function addUser(page: Page, first: string, role?: string) {
   const name = `${first}.${test.info().project.name}${Date.now() % 1_000_000}`;
   await page.goto('/office/administration/users');
   await page.getByRole('button', { name: 'New user' }).click();
@@ -16,9 +16,19 @@ async function addUser(page: Page, first: string, administrator = false) {
   await page.getByLabel('Last name').fill(test.info().project.name);
   await page.getByRole('combobox', { name: 'Office' }).fill('BLE');
   await page.getByRole('listbox', { name: 'Office' }).getByRole('option').first().click();
-  if (administrator) await page.getByLabel('Administrator').check();
   await page.getByRole('button', { name: 'Save' }).click();
-  return { name, code: await shownCode(page, 8) };
+  const code = await shownCode(page, 8);
+  if (role) await giveRole(page, name, role);
+  return { name, code };
+}
+
+async function giveRole(page: Page, name: string, role: string) {
+  await openUser(page, name);
+  await page.getByRole('tab', { name: 'Roles' }).click();
+  await page.getByRole('button', { name: 'Add a role' }).click();
+  await page.getByRole('combobox', { name: /^Role/ }).last().selectOption({ label: role });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
 }
 
 async function openUser(page: Page, name: string) {
@@ -202,4 +212,84 @@ test('the security settings are changed, but nobody locks everybody out', async 
   await page.getByLabel('Ends after, days').fill('120');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
+});
+
+test('a role is made, gets rights in the matrix, and opens only its own screens', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const role = `Desk ${test.info().project.name} ${Date.now() % 1_000_000}`;
+  await page.goto('/office/administration/roles');
+  await page.getByRole('button', { name: 'New role' }).click();
+  await page.getByLabel('Role name').fill(role);
+  await page.getByRole('combobox', { name: 'Offices' }).selectOption('All offices');
+  await page.getByRole('button', { name: 'Create the role' }).click();
+  await expect(page.getByText('This role has no rights yet.')).toBeVisible();
+  await page.getByRole('combobox', { name: /: Add or change a user$/ }).selectOption('See');
+  await expect(page.getByText('1 change', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save the changes' }).click();
+  await expect(page.getByText('This role has no rights yet.')).toHaveCount(0);
+  await page.goto('/office/administration/roles');
+  await page.getByRole('tab', { name: 'Versions' }).click();
+  await expect(page.getByText(role).first()).toBeVisible();
+
+  const user = await addUser(page, 'marta', role);
+  const { page: theirs } = await firstSignIn(browser, user);
+  await theirs.goto('/office/administration/users');
+  await expect(theirs.getByLabel('Users', { exact: true }).locator('tbody a').first()).toBeVisible();
+  await expect(theirs.getByRole('button', { name: 'New user' })).toHaveCount(0); // looking is not changing
+  await theirs.goto('/office/administration/audit-trail');
+  await expect(theirs.getByText('You do not have the right for this.')).toBeVisible();
+
+  // The refused try is in the audit trail at once.
+  await page.goto('/office/administration/audit-trail');
+  await page.getByRole('radio', { name: 'Refused' }).or(page.getByRole('button', { name: 'Refused' })).first().click();
+  await page.getByRole('searchbox', { name: 'User name or record number' }).fill('marta');
+  await page.getByLabel('Audit trail', { exact: true }).locator('tbody a').first().click();
+  await expect(page.getByRole('link', { name: `marta ${test.info().project.name}` })).toBeVisible();
+  await page.goto('/office/administration/audit-trail');
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export to CSV' }).click();
+  expect((await file).suggestedFilename()).toBe('audit-trail.csv');
+  await theirs.context().close();
+});
+
+test('emergency access is asked for, and the one who asked cannot agree', async ({ page }) => {
+  const other = phone() ? 'computer screen' : 'phone screen';
+  await page.goto('/office/administration/staff-sessions');
+  await page.getByRole('tab', { name: 'Emergency access' }).click();
+  await page.getByRole('button', { name: 'Ask for emergency access' }).click();
+  await page.getByRole('combobox', { name: 'User' }).fill(other.replace(' ', '.'));
+  await page.getByRole('listbox', { name: 'User' }).getByRole('option').first().click();
+  await page.getByRole('combobox', { name: /^Right/ }).selectOption({ index: 3 });
+  await page.getByLabel(/^Why/).fill('The office is closed');
+  await page.getByRole('button', { name: 'Ask two people' }).click();
+  const end = page.getByRole('button', { name: `End for ${other}` }).first();
+  await expect(end).toBeVisible();
+  await expect(page.getByRole('button', { name: `Agree for ${other}` })).toHaveCount(0);
+  await end.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'End it' }).click();
+  await expect(end).toHaveCount(0);
+});
+
+test('two rights that do not fit together are named', async ({ page }) => {
+  test.skip(phone(), 'one matrix for the whole institution');
+  await page.goto('/office/administration/roles');
+  await page.getByRole('tab', { name: 'Do not fit together' }).click();
+  await page.getByRole('button', { name: 'Add two rights' }).click();
+  await page.getByRole('combobox', { name: /^First right \*?$|^First right$/ }).selectOption({ label: 'Users and security: Give a user roles' });
+  await page.getByRole('combobox', { name: /^Second right \*?$|^Second right$/ }).selectOption({ label: 'Users and security: Change the rights of roles' });
+  await page.getByLabel(/^Why/).fill('One person could take every right');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByLabel('Do not fit together').getByText('computer screen')).toBeVisible();
+  await expect(page.getByLabel('Do not fit together').getByText('Warn', { exact: true })).toBeVisible();
+});
+
+test('an access review is started and answered', async ({ page }) => {
+  test.skip(phone(), 'one review for the whole institution');
+  await page.goto('/office/administration/access-review');
+  await page.getByRole('button', { name: 'Start a review now' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('This is you')).toBeVisible();
+  await page.getByRole('button', { name: 'Answer for phone screen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Keep all' }).click();
+  await expect(page.getByRole('button', { name: 'Answer for phone screen' })).toHaveCount(0);
 });

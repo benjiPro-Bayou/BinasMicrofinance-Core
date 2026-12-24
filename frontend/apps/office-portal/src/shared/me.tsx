@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Schemas } from '@binas/api-client';
 import { core, newNotice, signedOut } from '../core';
 import { problemOf, type Problem } from './problems';
@@ -10,6 +10,20 @@ export type Me = Schemas['Me'];
 const Context = createContext<{ me?: Me; again: () => void }>({ again: () => undefined });
 export const MeProvider = Context.Provider;
 export const useMe = () => useContext(Context);
+
+/** What the roles of this person allow. It only hides what would be refused: the core decides at each request. */
+export function useRights() {
+  const { me } = useMe();
+  return {
+    sees: (action: string) => me?.rights[action] !== undefined,
+    makes: (action: string) => ['make', 'both'].includes(me?.rights[action] ?? ''),
+  };
+}
+
+/** Shows a button only to those who may use it. */
+export function Can({ make, children }: { make: string; children: ReactNode }) {
+  return useRights().makes(make) ? <>{children}</> : null;
+}
 
 /** Who is signed in. Without somebody, every page leads to the sign in and back. */
 export function useSignedIn(needed: boolean) {

@@ -39,9 +39,17 @@ func (m *Module) Me(ctx context.Context, i *program.Institution) (coreapi.Me, er
 	if err != nil {
 		return out, err
 	}
+	rights, exports, err := m.allRights(ctx, i.Pool, me)
+	if err != nil {
+		return out, err
+	}
+	names, err := roleNames(ctx, i.Pool, me.rules.today(), []uuid.UUID{me.ID})
+	if err != nil {
+		return out, err
+	}
 	appIs := appNeeded(me.account, me.rules)
 	out = coreapi.Me{Id: me.ID, Username: me.Username, Name: me.name(), Office: coreapi.Named{Id: me.Office, Name: offices[me.Office]},
-		Email: me.Email, Phone: to.Phone.String(), Administrator: me.Administrator, Step: me.session.Step, Needs: []coreapi.Need{},
+		Email: me.Email, Phone: to.Phone.String(), Administrator: me.Administrator, Roles: append([]string{}, names[me.ID]...), Rights: rights, Exports: exports, Step: me.session.Step, Needs: []coreapi.Need{},
 		AppLinkedAt: me.AppLinked, AppNeeded: &appIs, RecoveryLeft: me.Left, IdleMinutes: me.rules.IdleMinutes, Unread: unread,
 		PasswordRules: me.rules.Password}
 	if me.session.Step == coreapi.SessionStepSetup {
@@ -160,7 +168,7 @@ func finishSetup(ctx context.Context, tx pgx.Tx, me Me) error {
 	if me.session.Step != coreapi.SessionStepSetup {
 		return nil
 	}
-	a, _, err := one(ctx, tx, `u.id = $1`, me.ID)
+	a, _, err := one(ctx, tx, me.rules.today(), `u.id = $2`, me.ID)
 	if err != nil || len(needs(a, me.rules)) > 0 {
 		return err
 	}
