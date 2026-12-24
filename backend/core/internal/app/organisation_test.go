@@ -686,7 +686,7 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := withMessages(t, "2026-12-23", true)
+	s := withMessages(t, "2026-12-23", true, func(c *config.Config) { withReports(t, c) })
 	testSenders(s)
 	fill(t, s, 800, 200)
 	// One night, so that the screens of the jobs show something.

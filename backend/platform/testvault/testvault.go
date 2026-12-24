@@ -57,7 +57,9 @@ func For(t testing.TB, program, institution, database string) Vault {
 	}
 	Call(t, "POST", "transit/keys/"+v.DataKey, map[string]string{"type": "aes256-gcm96"})
 	Call(t, "POST", "transit/keys/"+v.AuditKey, map[string]string{"type": "ed25519"})
-	Call(t, "POST", "secret/data/inside-"+institution+"/core-message", map[string]any{"data": map[string]string{"key": InsideKey}})
+	for _, door := range []string{"core-message", "core-report"} {
+		Call(t, "POST", "secret/data/inside-"+institution+"/"+door, map[string]any{"data": map[string]string{"key": InsideKey}})
+	}
 	if database != "" {
 		Call(t, "POST", "database/config/"+database, map[string]any{
 			"plugin_name": "postgresql-database-plugin", "allowed_roles": "*",
@@ -77,9 +79,13 @@ func (v Vault) name(what string) string { return v.program + "-" + v.Institution
 // Role says how the database logins of the program are made.
 func (v Vault) Role(t testing.TB, database, ttl string) {
 	t.Helper()
+	group := "binas_app"
+	if v.program == "report" {
+		group = "binas_report"
+	}
 	Call(t, "POST", "database/roles/"+v.name("app"), map[string]any{
 		"db_name": database, "default_ttl": ttl, "max_ttl": ttl,
-		"creation_statements": []string{`CREATE ROLE "{{name}}" LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' IN ROLE binas_app`}})
+		"creation_statements": []string{`CREATE ROLE "{{name}}" LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' IN ROLE ` + group}})
 }
 
 // Program makes the access of "app" or "owner".

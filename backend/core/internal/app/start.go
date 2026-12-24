@@ -13,6 +13,7 @@ import (
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/platform/day"
 )
 
@@ -23,6 +24,7 @@ type Start struct {
 	Ledger  ledger.Start   `json:"ledger"`
 	Numbers numbers.Start  `json:"numbers"`
 	Rules   products.Start `json:"rules"`
+	Reports reports.Start  `json:"reports"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -53,5 +55,8 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 	if err := numbers.Install(ctx, tx, date, s.Numbers, offices); err != nil {
 		return err
 	}
-	return products.Install(ctx, tx, date, s.Rules)
+	if err := products.Install(ctx, tx, date, s.Rules); err != nil {
+		return err
+	}
+	return reports.Install(ctx, tx, date, s.Reports)
 }

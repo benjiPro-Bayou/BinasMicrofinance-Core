@@ -30,8 +30,8 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message and binas-office-portal, all :$(RELEASE)
-	for program in core message; do \
+images: ## binas-core, binas-message, binas-report and binas-office-portal, all :$(RELEASE)
+	for program in core message report; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
 	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend

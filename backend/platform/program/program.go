@@ -4,6 +4,7 @@
 package program
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -27,6 +28,9 @@ import (
 // Program says which one it is.
 type Program struct {
 	Name string // also the start of its names in the Vault
+	// Reads names the program whose database this one reads. It has none of
+	// its own then, and no keys for personal data.
+	Reads string
 	// Sets are all database changes in their order.
 	Sets []database.Set
 	// BusinessDate is the date that a command on the server is recorded with.
@@ -156,6 +160,9 @@ func (all *Institutions) Watch(ctx context.Context) {
 		case <-every.C:
 		}
 		for _, i := range all.List {
+			if i.program.Reads != "" {
+				continue
+			}
 			keys, err := i.Keys(ctx)
 			if err == nil {
 				err = keys.Refresh(ctx)
@@ -233,12 +240,15 @@ func (i *Institution) ask(ctx context.Context) error {
 	if err := database.CheckInstallation(ctx, i.Pool, i.program.installation(i.Code, i.environment)); err != nil {
 		return err
 	}
+	if i.program.Reads != "" {
+		return nil
+	}
 	_, err = i.Keys(ctx)
 	return err
 }
 
 func (p Program) installation(institution, environment string) database.Installation {
-	return database.Installation{Program: p.Name, Institution: institution, Environment: environment}
+	return database.Installation{Program: cmp.Or(p.Reads, p.Name), Institution: institution, Environment: environment}
 }
 
 // Keys opens the keys for personal data the first time and then keeps them in
