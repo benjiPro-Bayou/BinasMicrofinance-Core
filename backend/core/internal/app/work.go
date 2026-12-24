@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/program"
@@ -25,6 +26,7 @@ func (a *App) Work(ctx context.Context) {
 	go a.Watch(ctx)
 	for _, i := range a.institutions.List {
 		go a.watchDangers(ctx, i)
+		go a.countLedger(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
 		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))
@@ -48,6 +50,23 @@ func (a *App) watchDangers(ctx context.Context, i *program.Institution) {
 		}
 		if err != nil && ctx.Err() == nil {
 			a.log.Error("alerts to the administrators failed", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+		}
+	}
+}
+
+// countLedger adds what waits for busy accounts and counts the totals, a few
+// seconds behind. It is apart, so that slow other work does not hold it up.
+func (a *App) countLedger(ctx context.Context, i *program.Institution) {
+	every := time.NewTicker(3 * time.Second)
+	defer every.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-every.C:
+		}
+		if err := ledger.Count(ctx, i); err != nil && ctx.Err() == nil {
+			a.log.Error("the totals of the ledger were not counted", "alert", "work_failed", "institution", i.Code, "error", err.Error())
 		}
 	}
 }

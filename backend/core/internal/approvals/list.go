@@ -24,21 +24,30 @@ import (
 type group struct {
 	actions []string
 	where   reach.Reach
+	largest *string
 }
 
 func (p person) groups() []group {
 	var list []group
 	for _, c := range append([]access.Checker{p.Checker}, p.forAway...) {
-		for name, r := range c.Actions() {
-			n := slices.IndexFunc(list, func(g group) bool {
-				return g.where.Everywhere == r.Everywhere && (r.Everywhere || slices.Equal(g.where.Offices, r.Offices))
-			})
-			if n < 0 {
-				list = append(list, group{where: r})
-				n = len(list) - 1
-			}
-			if !slices.Contains(list[n].actions, string(name)) {
-				list[n].actions = append(list[n].actions, string(name))
+		for name, grants := range c.Actions() {
+			for _, x := range grants {
+				var largest *string
+				if x.Largest != nil {
+					text := x.Largest.String()
+					largest = &text
+				}
+				n := slices.IndexFunc(list, func(g group) bool {
+					return g.where.Everywhere == x.Where.Everywhere && (x.Where.Everywhere || slices.Equal(g.where.Offices, x.Where.Offices)) &&
+						(largest == nil) == (g.largest == nil) && (largest == nil || *largest == *g.largest)
+				})
+				if n < 0 {
+					list = append(list, group{where: x.Where, largest: largest})
+					n = len(list) - 1
+				}
+				if !slices.Contains(list[n].actions, string(name)) {
+					list[n].actions = append(list[n].actions, string(name))
+				}
 			}
 		}
 	}
@@ -78,8 +87,9 @@ func (m *Module) toCheck(ctx context.Context, i *program.Institution, keys *pers
 		for _, g := range groups {
 			list, err := m.requests(ctx, i.Pool, `r.state = 'waiting' AND r.maker_id <> $5 AND r.action = ANY($6)
 				AND ($7 OR NOT r.whole AND r.offices <@ $8::uuid[]) AND ($9::uuid IS NULL OR r.id > $9)
+				AND ($11::numeric IS NULL OR r.amount IS NULL OR r.amount <= $11)
 				AND NOT EXISTS (SELECT FROM approvals.step s WHERE s.request_id = r.id AND s.user_id = $5 AND s.what = 'approved')`+chosen+`
-				ORDER BY r.id LIMIT $10`, c.number, c.action, c.below, c.words, p.ID, g.actions, g.where.Everywhere, slices.Concat([]uuid.UUID{}, g.where.Offices), after, at)
+				ORDER BY r.id LIMIT $10`, c.number, c.action, c.below, c.words, p.ID, g.actions, g.where.Everywhere, slices.Concat([]uuid.UUID{}, g.where.Offices), after, at, g.largest)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -209,7 +219,7 @@ func (m *Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID)
 		return out, err
 	}
 	mine := r.maker == me.ID
-	sees := mine || slices.ContainsFunc(append([]access.Checker{p.Checker}, p.forAway...), func(c access.Checker) bool { return c.Covers(r.name, r.offices, r.whole) })
+	sees := mine || slices.ContainsFunc(append([]access.Checker{p.Checker}, p.forAway...), func(c access.Checker) bool { return c.Covers(r.name, r.offices, r.whole, r.amount()) })
 	rows, err := i.Pool.Query(ctx, `SELECT what, at, user_id, for_id, reason FROM approvals.step WHERE request_id = $1 ORDER BY id`, id)
 	if err != nil {
 		return out, err

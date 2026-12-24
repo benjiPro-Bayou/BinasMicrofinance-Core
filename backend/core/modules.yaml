@@ -1,7 +1,8 @@
 # Which module of the core may call which. A call goes down, never in a circle:
 # products call payments and accounts, and those call the ledger. The ledger
-# calls nobody. The automatic check (tools/checkcode) refuses anything else.
+# only asks which offices, currencies and dates there are. The automatic check (tools/checkcode) refuses anything else.
 organisation: []
 messages: [organisation]
 access: [organisation, messages]
+ledger: [organisation]
 approvals: [organisation, messages, access]

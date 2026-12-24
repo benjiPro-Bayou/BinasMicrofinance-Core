@@ -40,5 +40,55 @@
     { "version": 0, "code": "BNK", "name": "Bank transfer", "description": "", "is_cash": false, "position": 2, "status": "active" },
     { "version": 0, "code": "MOB", "name": "Mobile money", "description": "", "is_cash": false, "position": 3, "status": "active" },
     { "version": 0, "code": "CHQ", "name": "Cheque", "description": "", "is_cash": false, "position": 4, "status": "active" }
-  ]
+  ],
+  "ledger": {
+    "accounts": [
+      {"code": "10000", "name": "Assets", "kind": "asset", "header": true},
+      {"code": "10100", "name": "Cash at the vault", "kind": "asset", "parent": "10000", "tag": "Cash", "manual": "both"},
+      {"code": "10110", "name": "Cash with tellers", "kind": "asset", "parent": "10000", "tag": "Cash"},
+      {"code": "10200", "name": "Bank", "kind": "asset", "parent": "10000", "tag": "Bank", "manual": "both"},
+      {"code": "10310", "name": "Prefunded with partners", "kind": "asset", "parent": "10000"},
+      {"code": "10320", "name": "Partner clearing, in", "kind": "asset", "parent": "10000", "manual": "credit"},
+      {"code": "10900", "name": "Transfers in progress", "kind": "asset", "parent": "10000"},
+      {"code": "12100", "name": "Loans to clients", "kind": "asset", "parent": "10000"},
+      {"code": "12900", "name": "Loan loss provision", "kind": "asset", "parent": "10000"},
+      {"code": "18000", "name": "Between offices", "kind": "asset", "parent": "10000"},
+      {"code": "19900", "name": "Differences to solve", "kind": "asset", "parent": "10000", "manual": "both"},
+      {"code": "20000", "name": "Liabilities", "kind": "liability", "header": true},
+      {"code": "21100", "name": "Client savings", "kind": "liability", "parent": "20000"},
+      {"code": "21200", "name": "Term deposits", "kind": "liability", "parent": "20000"},
+      {"code": "21900", "name": "Transfers in progress", "kind": "liability", "parent": "20000"},
+      {"code": "22100", "name": "Borrowings", "kind": "liability", "parent": "20000", "manual": "both"},
+      {"code": "22310", "name": "Partner clearing, out", "kind": "liability", "parent": "20000", "manual": "debit"},
+      {"code": "22320", "name": "Partner deposits", "kind": "liability", "parent": "20000"},
+      {"code": "22330", "name": "Partners, to pay", "kind": "liability", "parent": "20000"},
+      {"code": "22800", "name": "Dividends payable", "kind": "liability", "parent": "20000"},
+      {"code": "22900", "name": "Tax to pay", "kind": "liability", "parent": "20000", "manual": "both"},
+      {"code": "30000", "name": "Equity", "kind": "equity", "header": true},
+      {"code": "31100", "name": "Share capital", "kind": "equity", "parent": "30000", "manual": "both"},
+      {"code": "32100", "name": "Retained earnings", "kind": "equity", "parent": "30000"},
+      {"code": "32900", "name": "Opening balances", "kind": "equity", "parent": "30000"},
+      {"code": "40000", "name": "Income", "kind": "income", "header": true},
+      {"code": "41100", "name": "Interest income", "kind": "income", "parent": "40000"},
+      {"code": "41200", "name": "Fee income", "kind": "income", "parent": "40000"},
+      {"code": "41300", "name": "Commission income", "kind": "income", "parent": "40000"},
+      {"code": "50000", "name": "Expenses", "kind": "expense", "header": true},
+      {"code": "51100", "name": "Interest on deposits", "kind": "expense", "parent": "50000"},
+      {"code": "52100", "name": "Salaries", "kind": "expense", "parent": "50000", "tag": "Staff", "manual": "both"},
+      {"code": "53100", "name": "Provision expense", "kind": "expense", "parent": "50000"},
+      {"code": "54100", "name": "Rent and admin", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
+      {"code": "54200", "name": "Fuel", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
+      {"code": "54300", "name": "Partner commission", "kind": "expense", "parent": "50000"}
+    ],
+    "activities": {
+      "cash_at_vault": "10100",
+      "cash_with_tellers": "10110",
+      "asset_transfer": "10900",
+      "liability_transfer": "21900",
+      "between_offices": "18000",
+      "fund_source": "10200",
+      "opening_balances": "32900",
+      "dividend_payable": "22800"
+    }
+  }
 }

@@ -28,7 +28,7 @@ import (
 )
 
 // groups are the headings of the matrix, by module.
-var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker"}
+var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting"}
 
 // cell is one right of a role.
 type cell struct {

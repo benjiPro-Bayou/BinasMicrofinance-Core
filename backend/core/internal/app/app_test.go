@@ -55,7 +55,7 @@ func installed(t testing.TB, environment, date string) copyOf {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	begin, err := organisation.ReadStart(file)
+	begin, err := ReadStart(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func installed(t testing.TB, environment, date string) copyOf {
 		if _, err := personal.AddKey(ctx, tx, v.Open(t), v.DataKey); err != nil {
 			return err
 		}
-		return organisation.Install(ctx, tx, first, begin)
+		return Install(ctx, tx, first, begin)
 	}); err != nil {
 		t.Fatal(err)
 	}

@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"maps"
 	"regexp"
 
 	"github.com/google/uuid"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/database"
@@ -42,6 +44,11 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 	if err != nil {
 		return err
 	}
+	books, err := ledger.Names(ctx, q, ids)
+	if err != nil {
+		return err
+	}
+	maps.Copy(names, books)
 	people, err := access.RecordNames(ctx, q, ids)
 	if err != nil {
 		return err

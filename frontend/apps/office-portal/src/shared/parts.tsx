@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Button, Card, Fields, Note, TextField } from '@binas/ui-web';
 import { fullDay } from '@binas/format';
 import type { Schemas } from '@binas/api-client';
-import type { Saving } from './data';
+import type { Saving, usePages } from './data';
 import { useRights } from './me';
 import type { Problem } from './problems';
 
@@ -79,3 +79,14 @@ export function Form({ title, right, action, atOnce, wrong, saving, fields, onSa
     </form>
   );
 }
+
+/** For lists by time, which are never counted. */
+export const NewestFirst = ({ pages, next }: { pages: ReturnType<typeof usePages>; next?: string }) => (
+  <div className="pager">
+    <span>The newest first</span>
+    <div className="row">
+      <Button disabled={!pages.previous} onClick={pages.previous}>Previous</Button>
+      <Button disabled={!next} onClick={pages.next(next)}>Next</Button>
+    </div>
+  </div>
+);
