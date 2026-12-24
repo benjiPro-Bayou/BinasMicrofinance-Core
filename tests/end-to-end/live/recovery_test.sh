@@ -4,6 +4,7 @@
 #   - the machine of the database in charge is lost: the copy takes over and no confirmed payment is lost
 #   - a backup on both storages, back at a chosen minute, and nobody with the key of a database can destroy it
 #   - the practice switch to the second site and back, timed
+#   - the whole system goes back to a chosen minute
 #   - the connection is cut and a person starts the second site; the first one stops when it sees that, and follows
 # It needs the image binas-database:test (make database-image).
 set -euo pipefail
@@ -160,4 +161,29 @@ leads=$(of_site_1 standby_leader)
 db "$leads" switch.py planned <<< site-1 || fail "switch back after the emergency"
 within 60 with_copy "$leads" || fail "no copy on the same site after the emergency"
 [ -z "$(lost "$leads")" ] || fail "payments of the second site are lost"
+
+step "the whole system goes back to a chosen minute"
+sql "$leads" -c "CREATE TABLE wrong AS SELECT 1 AS n" -c "SELECT pg_switch_wal()" > /dev/null
+moment=$(sql "$leads" -c "SELECT clock_timestamp()")
+sleep 2
+sql "$leads" -c "DROP TABLE wrong" -c "SELECT pg_switch_wal()" > /dev/null
+saved() { [ "$(sql "$leads" -c "SELECT count(*) FROM pg_ls_archive_statusdir() WHERE name LIKE '%.ready'")" = 0 ]; }
+within 60 saved || fail "the changes are not in the backups"
+docker rm -f "$prefix-writer" > /dev/null
+for m in database-a database-b database-c; do part $m database down -v > /dev/null 2>&1 & done
+wait
+for m in database-a database-b small-a database-c; do part $m decider down -v > /dev/null 2>&1 & done
+wait
+for m in database-a database-b small-a database-c; do part $m decider up -d > /dev/null 2>&1 & done
+wait
+cp "$machines/database-a/env" "$work/env"
+printf 'BINAS_RESTORE_TO="%s"\nBINAS_SWITCH_NUMBER="10"\n' "$moment" >> "$machines/database-a/env"
+part database-a database up -d > /dev/null 2>&1
+within 120 is_role 1 primary || fail "the system does not come back from the backup"
+[ "$(sql 1 -c "SELECT count(*) FROM pg_class WHERE relname = 'wrong'")" = 1 ] || fail "it is not the chosen minute"
+cp "$work/env" "$machines/database-a/env"
+for m in database-a database-b database-c; do part $m database up -d > /dev/null 2>&1; done
+within 60 is_role 1 primary || fail "it does not start again without the two lines"
+within 90 with_copy 1 || fail "no copy after the restore"
+within 60 follows 3 || fail "the second site does not follow after the restore"
 step "all good"

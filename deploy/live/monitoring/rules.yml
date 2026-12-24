@@ -101,7 +101,7 @@ groups:
         for: 5m
         annotations: { text: "The core needs more than a second for an answer." }
       - alert: VaultClosed
-        expr: (up{job="vaults"} == 0 or vault_core_unsealed == 0) and on (site) (max by (site) (binas_database_in_charge) == 1)
+        expr: (up{job="vaults"} == 0 or max by (site, machine) (vault_core_unsealed) == 0) and on (site) (max by (site) (binas_database_in_charge) == 1)
         for: 1m
         labels: { level: urgent }
         annotations: { text: "The Vault on {{ $labels.machine }} is closed or does not answer. Three of the five people open it." }

@@ -75,7 +75,8 @@ for _ in $(seq 10); do answers app-b /v1/system || fail "the lost machine stoppe
 programs app-a up -d > /dev/null 2>&1
 
 step "the monitoring tells people"
-docker exec -d "$prefix-admin" sh -c 'while :; do printf "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" | nc -l -p 9000 -q 1 >> /tmp/told; done'
+# It takes everything that comes and never answers, so it hears an alert more than once.
+docker exec -d "$prefix-admin" socat -u TCP-LISTEN:9000,fork,reuseaddr OPEN:/tmp/told,creat,append
 told() { docker exec "$prefix-admin" grep -q "$1" /tmp/told 2> /dev/null; }
 for m in small-c small-d; do part $m monitor up -d > /dev/null 2>&1; done
 for m in app-a database-a database-b database-c small-c; do part $m watch up -d > /dev/null 2>&1 & done
@@ -88,7 +89,8 @@ within 30 seen 'binas_part_answers{part="core"} == 1' || fail "the monitoring do
 within 30 seen 'up{job="vaults"} == 1' || fail "the monitoring does not see the Vault"
 within 30 seen 'up{job="other_monitoring"} == 1' || fail "the two monitorings do not see each other"
 within 60 seen 'binas_backup_last_seconds > 0' || fail "the monitoring does not see the backups"
-seen 'ALERTS{alertname="CopyLost"}' && fail "an alert without a reason"
+wrong='ALERTS{alertname=~"CopyLost|VaultClosed|ProgramDown|SecondSiteBehind", alertstate="firing"}'
+seen "$wrong" && fail "an alert without a reason: $(ask "$wrong")"
 docker kill database-2.binas.internal > /dev/null
 within 200 told CopyLost || fail "nobody was told that the copy is lost"
 docker start database-2.binas.internal > /dev/null
