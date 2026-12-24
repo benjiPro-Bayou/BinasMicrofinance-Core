@@ -1,5 +1,6 @@
 import type { Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
+import { placeOfKind } from './settings/kinds';
 
 type Request = Schemas['Approval'];
 
@@ -32,7 +33,8 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
 };
 
 /** Where the maker made a request, to correct it there. */
-export function placeOf(action: string, record?: string, fresh?: boolean) {
+export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown) {
+  if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   const name = action.split('.').slice(0, 2).join('.');
   const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];

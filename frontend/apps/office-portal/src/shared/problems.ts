@@ -188,6 +188,42 @@ const texts: Record<string, string> = {
   office_code_long: 'This code is too long for the office part of the account number.',
   numbers_used_up: 'All numbers of this format are used. Give it a new format.',
   no_number_format: 'This kind of number has no format yet.',
+  short_name_form: 'A short name has 2 to 10 letters and digits.',
+  short_name_used: 'Another product has this short name.',
+  number_wrong: 'This is not a number that fits here.',
+  out_of_range: 'This number is too small or too large.',
+  text_long: 'This text is too long.',
+  too_many_rows: 'This list is too long.',
+  item_twice: 'This is chosen twice.',
+  row_twice: 'This is there twice.',
+  item_not_active: 'This record is not active any more. Choose another one.',
+  item_wrong: 'This record is not made for this. Choose another one.',
+  currency_other: 'This record is in another currency.',
+  order_wrong: 'This is less than the value before it.',
+  stays: 'This stays as it is once it was active. Make a new record.',
+  was_active: 'A record that was active cannot be a draft again. Close it.',
+  status_wrong: 'A new record is a draft or active.',
+  test_first: 'Try it on a sample account first, and again after each change.',
+  sample_outside: 'This is outside the limits.',
+  sample_impossible: 'Nothing can be calculated with these values.',
+  sample_long: 'Take a shorter term for the test.',
+  grace_long: 'At least one installment must be left after the grace.',
+  flat_recalculates: 'Flat interest stays the same after an early payment.',
+  order_parts: 'Every part needs its place in this list.',
+  charge_not_here: 'Add this charge to the product first.',
+  rows_overlap: 'Two rows count for the same case.',
+  chart_gap: 'The interest chart has no rate for this case.',
+  ranges_gap: 'The ranges must follow each other without a gap.',
+  ranges_end: 'The last range must have no end.',
+  criteria_twice: 'Other active criteria count for the same loans.',
+  one_base_rate: 'Another rate is the base rate already.',
+  no_base_rate: 'There is no other rate that is the base rate.',
+  no_rate: 'The rate has no value on this day.',
+  mix_itself: 'A product cannot be on its own list.',
+  value_used: 'Another record has this value.',
+  column_unknown: 'This column cannot be read. Add it again.',
+  list_one_row: 'A list shows only tables with one row for each record.',
+  product_codes_used: 'Account numbers have no room for one more product. Give the product part more digits first.',
   chosen_date_wrong: 'Choose a day after the holiday.',
 };
 
@@ -196,7 +232,7 @@ export type Problem = { code: string; text: string; field?: string };
 export function problemOf(error: unknown): Problem {
   const p = error as Partial<Schemas['Problem']> | undefined;
   if (!p?.code) return { code: 'no_answer', text: 'No answer from the system. Check the connection and try again.' };
-  // The core names the two rights and who has them.
-  if (p.code === 'rights_conflict' && p.message) return { code: p.code, text: p.message };
+  // The core names the two rights and who has them, or the record that would not fit any more.
+  if (['rights_conflict', 'breaks_other'].includes(p.code) && p.message) return { code: p.code, text: p.message };
   return { code: p.code, field: p.field, text: texts[p.code] ?? `This did not work. Tell your administrator this number: ${p.reference ?? p.code}` };
 }

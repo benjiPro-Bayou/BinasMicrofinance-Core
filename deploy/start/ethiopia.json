@@ -52,11 +52,19 @@
       {"code": "10900", "name": "Transfers in progress", "kind": "asset", "parent": "10000"},
       {"code": "12100", "name": "Loans to clients", "kind": "asset", "parent": "10000"},
       {"code": "12900", "name": "Loan loss provision", "kind": "asset", "parent": "10000"},
+      {"code": "13100", "name": "Interest receivable", "kind": "asset", "parent": "10000"},
+      {"code": "13200", "name": "Fees receivable", "kind": "asset", "parent": "10000"},
+      {"code": "13300", "name": "Penalties receivable", "kind": "asset", "parent": "10000"},
+      {"code": "14100", "name": "Shares sold", "kind": "asset", "parent": "10000"},
       {"code": "18000", "name": "Between offices", "kind": "asset", "parent": "10000"},
       {"code": "19900", "name": "Differences to solve", "kind": "asset", "parent": "10000", "manual": "both"},
       {"code": "20000", "name": "Liabilities", "kind": "liability", "header": true},
       {"code": "21100", "name": "Client savings", "kind": "liability", "parent": "20000"},
       {"code": "21200", "name": "Term deposits", "kind": "liability", "parent": "20000"},
+      {"code": "21500", "name": "Interest payable", "kind": "liability", "parent": "20000"},
+      {"code": "21600", "name": "Unclaimed money", "kind": "liability", "parent": "20000"},
+      {"code": "21700", "name": "Shares waiting for approval", "kind": "liability", "parent": "20000"},
+      {"code": "21800", "name": "Overpayments by clients", "kind": "liability", "parent": "20000"},
       {"code": "21900", "name": "Transfers in progress", "kind": "liability", "parent": "20000"},
       {"code": "22100", "name": "Borrowings", "kind": "liability", "parent": "20000", "manual": "both"},
       {"code": "22310", "name": "Partner clearing, out", "kind": "liability", "parent": "20000", "manual": "debit"},
@@ -72,10 +80,14 @@
       {"code": "41100", "name": "Interest income", "kind": "income", "parent": "40000"},
       {"code": "41200", "name": "Fee income", "kind": "income", "parent": "40000"},
       {"code": "41300", "name": "Commission income", "kind": "income", "parent": "40000"},
+      {"code": "41400", "name": "Penalty income", "kind": "income", "parent": "40000"},
+      {"code": "41500", "name": "Recovered loans", "kind": "income", "parent": "40000"},
       {"code": "50000", "name": "Expenses", "kind": "expense", "header": true},
       {"code": "51100", "name": "Interest on deposits", "kind": "expense", "parent": "50000"},
       {"code": "52100", "name": "Salaries", "kind": "expense", "parent": "50000", "tag": "Staff", "manual": "both"},
       {"code": "53100", "name": "Provision expense", "kind": "expense", "parent": "50000"},
+      {"code": "53200", "name": "Loans written off", "kind": "expense", "parent": "50000"},
+      {"code": "53300", "name": "Goodwill", "kind": "expense", "parent": "50000"},
       {"code": "54100", "name": "Rent and admin", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
       {"code": "54200", "name": "Fuel", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
       {"code": "54300", "name": "Partner commission", "kind": "expense", "parent": "50000"}
@@ -99,5 +111,25 @@
     "company": {"version": 0, "length": 10, "characters": "letters", "parts": [{"kind": "fixed", "length": 2, "text": "CO"}, {"kind": "running", "length": 8}], "running": "never", "first": 1, "check": "none", "groups": [2, 8], "hide": "nothing", "planned": 1000000, "warn": 1000000},
     "virtual": {"version": 0, "length": 16, "characters": "digits", "parts": [{"kind": "fixed", "length": 3, "text": "900"}, {"kind": "company", "length": 6}, {"kind": "running", "length": 5}, {"kind": "check", "length": 2}], "running": "company", "first": 1, "check": "mod97", "groups": [4, 4, 4, 4], "hide": "nothing", "planned": 50000, "warn": 10000},
     "receipt": {"version": 0, "length": 15, "characters": "digits", "parts": [{"kind": "office", "length": 4}, {"kind": "date", "length": 6}, {"kind": "running", "length": 5}], "running": "office_day", "first": 1, "check": "none", "groups": [4, 6, 5], "hide": "nothing", "planned": 20000, "warn": 10000}
-  }
+  },
+  "rules": [
+    {"key": "gender", "kind": "code_list", "name": "Gender", "content": {"values": [{"value": "Female", "active": true}, {"value": "Male", "active": true}]}},
+    {"key": "purpose", "kind": "code_list", "name": "Loan purpose", "content": {"values": [{"value": "Buy stock", "active": true}, {"value": "Equipment", "active": true}, {"value": "Livestock", "active": true}, {"value": "School fees", "active": true}, {"value": "Medical", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "classification", "kind": "code_list", "name": "Client classification", "content": {"values": [{"value": "Regular", "active": true}, {"value": "Low income", "active": true}, {"value": "Women-owned", "active": true}]}},
+    {"key": "guarantor", "kind": "code_list", "name": "Guarantor relationship", "content": {"values": [{"value": "Family", "active": true}, {"value": "Friend", "active": true}, {"value": "Colleague", "active": true}, {"value": "Business partner", "active": true}]}},
+    {"key": "write_off", "kind": "code_list", "name": "Write off reason", "content": {"values": [{"value": "Death", "active": true}, {"value": "Business closed", "active": true}, {"value": "Cannot be found", "active": true}]}},
+    {"key": "income_source", "kind": "code_list", "name": "Income source", "content": {"values": [{"value": "Salary", "active": true}, {"value": "Trade", "active": true}, {"value": "Farming", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "early", "kind": "delinquency_range", "name": "Early", "content": {"from": 1, "to": 30}},
+    {"key": "middle", "kind": "delinquency_range", "name": "Middle", "content": {"from": 31, "to": 60}},
+    {"key": "late", "kind": "delinquency_range", "name": "Late", "content": {"from": 61, "to": 90}},
+    {"key": "serious", "kind": "delinquency_range", "name": "Serious", "content": {"from": 91}},
+    {"key": "bucket", "kind": "delinquency_bucket", "name": "Standard 4 ranges", "content": {"ranges": ["@early", "@middle", "@late", "@serious"]}},
+    {"key": "provisions", "kind": "provisioning", "name": "Standard criteria", "content": {"counts_for": "regulator", "categories": [
+      {"category": "Standard", "from": 0, "to": 0, "rate": "1", "provision_account": "#12900", "expense_account": "#53100"},
+      {"category": "Watch", "from": 1, "to": 30, "rate": "5", "provision_account": "#12900", "expense_account": "#53100"},
+      {"category": "Substandard", "from": 31, "to": 60, "rate": "20", "provision_account": "#12900", "expense_account": "#53100"},
+      {"category": "Doubtful", "from": 61, "to": 90, "rate": "50", "provision_account": "#12900", "expense_account": "#53100"},
+      {"category": "Loss", "from": 91, "rate": "100", "provision_account": "#12900", "expense_account": "#53100"}
+    ]}}
+  ]
 }

@@ -12,7 +12,8 @@
 | 1H Maker and checker | Ready |
 | 1I Ledger | Ready |
 | 1J Account numbers | Ready |
-| 1K to 1Q | Not started |
+| 1K Products and rules | Ready |
+| 1L to 1Q | Not started |
 
 ## 1A Project base
 
@@ -221,3 +222,26 @@ Limits:
 - Digits are hidden by the setting where accounts are shown. No page shows
   accounts yet.
 - Copies made before 1J must be made again with `deploy/environments/new-copy.sh`.
+
+## 1K Products and rules
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.4 a product is active only with all its ledger accounts; a change makes a new version | `core/internal/app/products_test.go`; an account in use cannot be switched off | |
+| A5.5 a charge, tax, credit rule or product has a start date and is active only after somebody tried it on a sample account | `core/internal/app/products_test.go`: the server works out the test again and refuses another result; `frontend/apps/office-portal/tests/products.spec.ts` | The second person reads the figures of the test, not every installment |
+| A5.12 an extra field appears without a new version of the program | the same two files, with fields for offices and employees | It shows on the page of the office or employee and in the list of offices. Reports come in 1M; clients and loans show their fields in stage 2 |
+| Interest of the tests | `core/internal/calculation`; figures worked out apart from the program | The known results of an accountant come in 2A |
+
+Limits:
+
+- These are settings. No loan, savings account or share exists yet; stage 2
+  uses them.
+- The test of a loan says so when it leaves something out: grace, a down
+  payment and charges that come later, such as a late fee.
+- Not in the forms: interest refund, income that is added to the loan, and buy
+  down fees. Loan types (2E), account types (2C) and calculation rules (2A) keep
+  their place in the menu.
+- The percentages of the standard provisioning criteria are samples. Compliance
+  must confirm them.
+- The connection to a credit bureau and its password are not on this page.
+- Copies made before 1K must be made again with `deploy/environments/new-copy.sh`.

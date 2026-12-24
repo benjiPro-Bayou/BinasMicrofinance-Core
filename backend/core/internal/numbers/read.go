@@ -189,3 +189,20 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start, offices []u
 	}
 	return nil
 }
+
+// ProductFits says whether a product code has room in every number that
+// carries one.
+func ProductFits(ctx context.Context, q database.Querier, code int) (bool, error) {
+	for _, k := range kinds {
+		all, err := formats(ctx, q, k.kind)
+		if err != nil {
+			return false, err
+		}
+		for _, f := range all[:min(1, len(all))] {
+			if length := partLength(f, coreapi.PartProduct); length > 0 && int64(code) >= power(length) {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
+}

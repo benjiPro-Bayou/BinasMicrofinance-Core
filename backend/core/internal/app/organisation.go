@@ -3,10 +3,12 @@ package app
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/reach"
@@ -61,6 +63,22 @@ func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObjec
 	list, err := organisation.Offices(ctx, current(ctx).Pool, r.Params)
 	if err != nil {
 		return nil, err
+	}
+	ids := make([]uuid.UUID, len(list.Items))
+	for n, o := range list.Items {
+		ids[n] = o.Id
+	}
+	columns, values, err := products.InList(ctx, current(ctx).Pool, products.OfOffice, ids)
+	if err != nil {
+		return nil, err
+	}
+	if columns != nil {
+		list.ExtraColumns = &columns
+		for n := range list.Items {
+			if v := values[list.Items[n].Id]; v != nil {
+				list.Items[n].Extra = &v
+			}
+		}
 	}
 	return coreapi.ListOffices200JSONResponse(list), nil
 }

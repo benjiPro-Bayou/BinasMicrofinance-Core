@@ -7,6 +7,7 @@ import { core } from '../../../../core';
 import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
 import { Went, Form, fullDay, Loaded } from '../../../../shared/parts';
 import { Can, useRights } from '../../../../shared/me';
+import { ExtraFields } from '../../../../shared/settings/extra';
 
 type Office = Schemas['Office'];
 type Service = Schemas['Service'];
@@ -21,6 +22,7 @@ export function Office({ id }: { id: string }) {
           <Tabs label="Office" items={[
             { name: 'General', content: <General office={o} again={office.again} /> },
             { name: 'Edit', content: o.closed_on ? <Note>A closed office stays as it is.</Note> : <Edit key={o.version} office={o} again={office.again} /> },
+            { name: 'Extra fields', content: <ExtraFields of="offices" id={o.id} /> },
             { name: 'Places', content: (
               <Table label="Places" rows={o.places} rowKey={(p) => p.from} empty="The top office belongs to nobody." columns={[
                 { name: 'Belongs to', cell: (p) => p.office.name },

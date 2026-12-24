@@ -2050,6 +2050,348 @@ paths:
               schema: { $ref: "#/components/schemas/OfficeNumberCodes" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /products/{kind}:
+    get:
+      operationId: listProductItems
+      summary: The products of one kind
+      x-action: products.product.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      responses:
+        "200":
+          description: The products of one kind
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /products/{kind}/try:
+    post:
+      operationId: tryProductItem
+      summary: What products would do with a sample account; nothing is saved
+      x-action: products.product.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemTry" }
+      responses:
+        "200":
+          description: What products would do with a sample account; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /products/{kind}/{id}:
+    get:
+      operationId: getProductItem
+      summary: One record of the products with all its versions
+      x-action: products.product.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One record of the products with all its versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveProductItem
+      summary: Add or change one of the products; a change makes a new version
+      x-action: products.product.save
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /prices/{kind}:
+    get:
+      operationId: listPriceItems
+      summary: The charges, taxes and fees of one kind
+      x-action: products.price.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      responses:
+        "200":
+          description: The charges, taxes and fees of one kind
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /prices/{kind}/try:
+    post:
+      operationId: tryPriceItem
+      summary: What charges, taxes and fees would do with a sample account; nothing is saved
+      x-action: products.price.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemTry" }
+      responses:
+        "200":
+          description: What charges, taxes and fees would do with a sample account; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /prices/{kind}/{id}:
+    get:
+      operationId: getPriceItem
+      summary: One record of the charges, taxes and fees with all its versions
+      x-action: products.price.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One record of the charges, taxes and fees with all its versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePriceItem
+      summary: Add or change one of the charges, taxes and fees; a change makes a new version
+      x-action: products.price.save
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /risk-rules/{kind}:
+    get:
+      operationId: listRiskItems
+      summary: The credit rules of one kind
+      x-action: products.risk.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      responses:
+        "200":
+          description: The credit rules of one kind
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /risk-rules/{kind}/try:
+    post:
+      operationId: tryRiskItem
+      summary: What credit rules would do with a sample account; nothing is saved
+      x-action: products.risk.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemTry" }
+      responses:
+        "200":
+          description: What credit rules would do with a sample account; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /risk-rules/{kind}/{id}:
+    get:
+      operationId: getRiskItem
+      summary: One record of the credit rules with all its versions
+      x-action: products.risk.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One record of the credit rules with all its versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveRiskItem
+      summary: Add or change one of the credit rules; a change makes a new version
+      x-action: products.risk.save
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /forms/{kind}:
+    get:
+      operationId: listFormItems
+      summary: The code lists, data tables and surveys of one kind
+      x-action: products.form.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      responses:
+        "200":
+          description: The code lists, data tables and surveys of one kind
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /forms/{kind}/try:
+    post:
+      operationId: tryFormItem
+      summary: What code lists, data tables and surveys would do with a sample account; nothing is saved
+      x-action: products.form.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemTry" }
+      responses:
+        "200":
+          description: What code lists, data tables and surveys would do with a sample account; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /forms/{kind}/{id}:
+    get:
+      operationId: getFormItem
+      summary: One record of the code lists, data tables and surveys with all its versions
+      x-action: products.form.view
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One record of the code lists, data tables and surveys with all its versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveFormItem
+      summary: Add or change one of the code lists, data tables and surveys; a change makes a new version
+      x-action: products.form.save
+      parameters:
+        - { $ref: "#/components/parameters/ItemKind" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/extra-fields:
+    get:
+      operationId: listOfficeExtraFields
+      summary: The extra fields of this record
+      x-action: organisation.office.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The extra fields of this record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExtraTables" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/extra-fields/{table}/{row}:
+    put:
+      operationId: saveOfficeExtraFields
+      summary: Fill in extra fields
+      x-action: organisation.office.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/ExtraTable" }
+        - { $ref: "#/components/parameters/ExtraRow" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExtraInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /employees/{id}/extra-fields:
+    get:
+      operationId: listEmployeeExtraFields
+      summary: The extra fields of this record
+      x-action: organisation.employee.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The extra fields of this record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExtraTables" }
+        default: { $ref: "#/components/responses/Problem" }
+  /employees/{id}/extra-fields/{table}/{row}:
+    put:
+      operationId: saveEmployeeExtraFields
+      summary: Fill in extra fields
+      x-action: organisation.employee.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/ExtraTable" }
+        - { $ref: "#/components/parameters/ExtraRow" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExtraInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     NumberKind:
@@ -2057,6 +2399,21 @@ components:
       in: path
       required: true
       schema: { $ref: "#/components/schemas/NumberKind" }
+    ItemKind:
+      name: kind
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z][a-z_]{1,40}$" }
+    ExtraTable:
+      name: table
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ExtraRow:
+      name: row
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ActivityName:
       name: activity
       in: path
@@ -2257,6 +2614,160 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Saved" }
   schemas:
+    ItemContent:
+      type: object
+      description: The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+      additionalProperties: true
+    ItemField:
+      type: object
+      required: [name, label, type]
+      properties:
+        name: { type: string }
+        label: { type: string }
+        type:
+          type: string
+          enum: [text, long_text, number, decimal, percent, amount, date, yes_no, choice, item, items, account, fund, currency, payment_type, list, rows, hidden]
+          x-enum-varnames: [FieldText, FieldLongText, FieldNumber, FieldDecimal, FieldPercent, FieldAmount, FieldDate, FieldYesNo, FieldChoice, FieldItem, FieldItems, FieldAccount, FieldFund, FieldCurrency, FieldPaymentType, FieldList, FieldRows, FieldHidden]
+        required: { type: boolean }
+        hint: { type: string }
+        longest: { type: integer, description: "Signs of a text, or rows" }
+        least: { type: string }
+        most: { type: string }
+        start: { type: string, description: What a new form begins with }
+        choices: { type: array, items: { $ref: "#/components/schemas/ItemChoice" } }
+        of: { type: string, description: The kind of record that is chosen }
+        group: { type: string, description: The group of that kind }
+        only: { type: string, description: "A value that the chosen record must have, such as applies_to=loan" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/LedgerKind" } }
+        fields: { type: array, items: { $ref: "#/components/schemas/ItemField" }, description: The columns of rows }
+        when: { type: string, description: "Shown only when another field has one of these values, such as unit=days,weeks" }
+    ItemChoice:
+      type: object
+      required: [value, name]
+      properties:
+        value: { type: string }
+        name: { type: string }
+    ItemSection:
+      type: object
+      required: [name, fields]
+      properties:
+        name: { type: string }
+        fields: { type: array, items: { $ref: "#/components/schemas/ItemField" } }
+    ItemDescription:
+      type: object
+      required: [kind, group, name, plural, sections, columns, sample, short_name]
+      properties:
+        kind: { type: string }
+        group: { type: string }
+        name: { type: string }
+        plural: { type: string }
+        note: { type: string }
+        short_name: { type: boolean }
+        sections: { type: array, items: { $ref: "#/components/schemas/ItemSection" } }
+        columns: { type: array, items: { type: string }, description: The fields that a list shows }
+        sample: { type: array, items: { $ref: "#/components/schemas/ItemField" }, description: "The sample account. Empty: this kind is not tried first" }
+    ItemStatus: { type: string, enum: [draft, active, closed], x-enum-varnames: [ItemDraft, ItemActive, ItemClosed] }
+    ItemTry:
+      type: object
+      required: [content, sample]
+      properties:
+        content: { $ref: "#/components/schemas/ItemContent" }
+        sample: { $ref: "#/components/schemas/ItemContent" }
+    ItemFact:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string }
+        value: { type: string }
+    ItemResult:
+      type: object
+      required: [facts, columns, rows]
+      properties:
+        facts: { type: array, items: { $ref: "#/components/schemas/ItemFact" } }
+        columns: { type: array, items: { type: string } }
+        rows: { type: array, items: { type: array, items: { type: string } } }
+    ItemTested:
+      type: object
+      required: [sample, result]
+      properties:
+        sample: { $ref: "#/components/schemas/ItemContent" }
+        result: { $ref: "#/components/schemas/ItemResult" }
+    ItemInput:
+      type: object
+      required: [version, name, status, content]
+      properties:
+        kind: { type: string, maxLength: 41, description: "The kind once more, so that a request that was sent back finds its form" }
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        short_name: { type: string, maxLength: 10 }
+        status: { $ref: "#/components/schemas/ItemStatus" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        content: { $ref: "#/components/schemas/ItemContent" }
+        tested: { $ref: "#/components/schemas/ItemTested" }
+    Item:
+      type: object
+      required: [id, version, name, status, starts_on, content, used_by]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        short_name: { type: string }
+        code: { type: integer, description: The number of a product inside account numbers }
+        status: { $ref: "#/components/schemas/ItemStatus" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        content: { $ref: "#/components/schemas/ItemContent" }
+        tested: { $ref: "#/components/schemas/ItemTested" }
+        used_by: { type: integer, description: So many other settings use it now }
+    ItemList:
+      type: object
+      required: [today, description, items, names]
+      properties:
+        today: { $ref: "#/components/schemas/Day" }
+        description: { $ref: "#/components/schemas/ItemDescription" }
+        items: { type: array, items: { $ref: "#/components/schemas/Item" } }
+        names: { type: object, additionalProperties: { type: string }, description: The names of the records and accounts in the content }
+    ItemFull:
+      type: object
+      required: [today, description, versions, names]
+      properties:
+        today: { $ref: "#/components/schemas/Day" }
+        description: { $ref: "#/components/schemas/ItemDescription" }
+        versions: { type: array, items: { $ref: "#/components/schemas/Item" } }
+        in_use: { type: integer, description: The version that counts today }
+        names: { type: object, additionalProperties: { type: string }, description: The names of the records and accounts in the content }
+    ExtraRowValues:
+      type: object
+      required: [id, version, content]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        content: { $ref: "#/components/schemas/ItemContent" }
+    ExtraTableValues:
+      type: object
+      required: [id, name, many, fields, rows]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        many: { type: boolean }
+        fields: { type: array, items: { $ref: "#/components/schemas/ItemField" } }
+        rows: { type: array, items: { $ref: "#/components/schemas/ExtraRowValues" } }
+    ExtraTables:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ExtraTableValues" } }
+    ExtraInput:
+      type: object
+      required: [version, content]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        content: { $ref: "#/components/schemas/ItemContent" }
+    ExtraColumn:
+      type: object
+      required: [key, name]
+      properties:
+        key: { type: string }
+        name: { type: string }
     NumberKind:
       type: string
       enum: [savings, loan, share, client, company, virtual, receipt]
@@ -2485,6 +2996,7 @@ components:
         version: { type: integer }
         name: { type: string }
         external_id: { type: string }
+        extra: { type: object, additionalProperties: { type: string }, description: The values of the extra columns }
         level: { $ref: "#/components/schemas/Named" }
         position: { type: integer }
         holds_clients: { type: boolean }
@@ -2530,6 +3042,7 @@ components:
       required: [items, count]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Office" } }
+        extra_columns: { type: array, items: { $ref: "#/components/schemas/ExtraColumn" }, description: Extra fields that this list shows }
         next: { type: string }
         count: { $ref: "#/components/schemas/Count" }
     Count:

@@ -135,11 +135,12 @@ func TestAProgramErrorShowsNothing(t *testing.T) {
 
 func TestAnAgreementWithAGapIsRefused(t *testing.T) {
 	for name, text := range map[string]string{
-		"no action":             "paths: { /x: { get: { operationId: x } } }",
-		"unknown action":        "paths: { /x: { get: { x-action: a.b.c } } }",
-		"open change":           "paths: { /x: { post: { security: [] } } }",
-		"change behind a GET":   "paths: { /x: { get: { x-action: sample.payment.create } } }",
-		"reading behind a POST": "paths: { /x: { post: { x-action: sample.payment.list } } }",
+		"no action":                        "paths: { /x: { get: { operationId: x } } }",
+		"unknown action":                   "paths: { /x: { get: { x-action: a.b.c } } }",
+		"open change":                      "paths: { /x: { post: { security: [] } } }",
+		"change behind a GET":              "paths: { /x: { get: { x-action: sample.payment.create } } }",
+		"reading behind a POST":            "paths: { /x: { post: { x-action: sample.payment.list } } }",
+		"a change that says it only reads": "paths: { /x: { post: { x-action: sample.payment.create, x-reads: true } } }",
 	} {
 		if _, err := NewGuard([]byte(text), "/v1", catalogue(t), nobody, quiet); err == nil {
 			t.Errorf("%s was accepted", name)
