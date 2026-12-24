@@ -85,5 +85,11 @@ def left_out(settings):
     return ((settings or {}).get("in_charge") or {}).get("without_storage") or []
 
 
+def place(settings):
+    """The folder of the backups. After an emergency it is a new one, because the
+    lost site may have written changes with the same names into the old one."""
+    return ((settings or {}).get("in_charge") or {}).get("backups") or os.environ.get("BINAS_BACKUPS") or "binas"
+
+
 def run(*command, **more):
     return subprocess.run(command, text=True, capture_output=True, **more)

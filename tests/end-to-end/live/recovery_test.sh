@@ -140,9 +140,8 @@ is_role "$first" primary || fail "the first site should still believe that it is
 for m in app-c database-c small-d storage-b; do from $m nft -f /machine/firewall.nft; done
 stopped() { ! is_role "$1" primary && ! is_role "$1" replica; }
 within 60 stopped "$first" || fail "two sites take payments"
-docker logs "database-$first.binas.internal" 2>&1 | grep -q '"alert": "other_site_in_charge"' || fail "no alert that the first site stopped"
-sleep 12
-db_of_site_1 > /dev/null && fail "the copy of the first site took over"
+grep -q '"alert": "other_site_in_charge"' <<< "$(docker logs "database-$first.binas.internal" 2>&1)" || fail "no alert that the first site stopped"
+for _ in $(seq 24); do db_of_site_1 > /dev/null && fail "the copy of the first site took over"; sleep 0.5; done
 for n in 1 2; do docker restart -t 5 "database-$n.binas.internal" > /dev/null & done
 wait
 sleep 8
@@ -163,6 +162,8 @@ within 60 with_copy "$leads" || fail "no copy on the same site after the emergen
 [ -z "$(lost "$leads")" ] || fail "payments of the second site are lost"
 
 step "the whole system goes back to a chosen minute"
+has_new_backups() { first=$leads; has_backups; }
+within 120 has_new_backups || fail "no backup after the emergency"
 sql "$leads" -c "CREATE TABLE wrong AS SELECT 1 AS n" -c "SELECT pg_switch_wal()" > /dev/null
 moment=$(sql "$leads" -c "SELECT clock_timestamp()")
 sleep 2
@@ -170,14 +171,17 @@ sql "$leads" -c "DROP TABLE wrong" -c "SELECT pg_switch_wal()" > /dev/null
 saved() { [ "$(sql "$leads" -c "SELECT count(*) FROM pg_ls_archive_statusdir() WHERE name LIKE '%.ready'")" = 0 ]; }
 within 60 saved || fail "the changes are not in the backups"
 docker rm -f "$prefix-writer" > /dev/null
+db "$leads" switch.py show > "$work/shown"
+grep -q "backups in binas-" "$work/shown" || fail "the backups did not start again after the emergency"
 for m in database-a database-b database-c; do part $m database down -v > /dev/null 2>&1 & done
 wait
 for m in database-a database-b small-a database-c; do part $m decider down -v > /dev/null 2>&1 & done
 wait
 for m in database-a database-b small-a database-c; do part $m decider up -d > /dev/null 2>&1 & done
 wait
+backups=$(sed -n 's/.*backups in \(binas[0-9-]*\).*/\1/p' "$work/shown" | tail -1)
 cp "$machines/database-a/env" "$work/env"
-printf 'BINAS_RESTORE_TO="%s"\nBINAS_SWITCH_NUMBER="10"\n' "$moment" >> "$machines/database-a/env"
+printf 'BINAS_RESTORE_TO="%s"\nBINAS_SWITCH_NUMBER="10"\nBINAS_BACKUPS="%s"\n' "$moment" "$backups" >> "$machines/database-a/env"
 part database-a database up -d > /dev/null 2>&1
 within 120 is_role 1 primary || fail "the system does not come back from the backup"
 [ "$(sql 1 -c "SELECT count(*) FROM pg_class WHERE relname = 'wrong'")" = 1 ] || fail "it is not the chosen minute"
