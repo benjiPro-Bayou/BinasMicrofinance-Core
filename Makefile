@@ -1,8 +1,7 @@
 # Everything a person or the automatic checks run. Needs Go, Node and Docker.
-.PHONY: generate check-generated test test-backend test-frontend check images test-release
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault
 
 TEST_PORT ?= 55433
-TEST_DATABASE = binas-test-$(TEST_PORT)
 RELEASE ?= development
 
 generate: ## makes the Go and TypeScript code from contracts/
@@ -23,12 +22,10 @@ check: ## format, common mistakes and the rules of the architecture
 
 test: test-backend test-frontend
 
-test-backend: ## on a real PostgreSQL that lives only for the test
-	docker run --rm -d --name $(TEST_DATABASE) -e POSTGRES_PASSWORD=test -p 127.0.0.1:$(TEST_PORT):5432 \
-		--tmpfs /var/lib/postgresql postgres:19 -c max_connections=400 -c fsync=off
-	for i in $$(seq 60); do docker exec $(TEST_DATABASE) pg_isready -q -h 127.0.0.1 && break; sleep 0.5; done
-	cd backend && TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:$(TEST_PORT)/postgres go test -race ./...; \
-		result=$$?; docker stop $(TEST_DATABASE); exit $$result
+test-backend: ## on a real PostgreSQL, Vault and storage that live only for the test
+	tests/servers.sh start $(TEST_PORT)
+	cd backend && $$(../tests/servers.sh settings $(TEST_PORT)) go test -race ./...; \
+		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
@@ -40,3 +37,7 @@ test-release: ## a good and two bad releases on real containers
 	$(MAKE) images RELEASE=one
 	$(MAKE) images RELEASE=two
 	tests/end-to-end/release_test.sh
+
+test-vault: ## the Vault closed, back and lost, on real containers
+	$(MAKE) images RELEASE=one
+	tests/end-to-end/vault_test.sh

@@ -23,13 +23,22 @@ import (
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/personal"
+	"binascore.local/backend/platform/vault"
 )
 
 const Program = "core"
 
 type institution struct {
-	code string
-	pool *pgxpool.Pool
+	code   string
+	pool   *pgxpool.Pool
+	config config.Institution
+	vault  *vault.Client
+
+	worked atomic.Int64 // when the background work last succeeded
+
+	keysMu sync.Mutex
+	keys   *personal.Keys
 
 	mu      sync.Mutex
 	problem error
@@ -38,6 +47,7 @@ type institution struct {
 
 type App struct {
 	cfg          config.Config
+	vault        *vault.Client
 	log          *slog.Logger
 	institutions []*institution
 	byHost       map[string]*institution
@@ -50,20 +60,27 @@ func Catalogue() (*action.Catalogue, error) {
 	return action.NewCatalogue(organisation.Actions())
 }
 
-func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
-	a := &App{cfg: cfg, log: log, byHost: map[string]*institution{}}
+// Names in the Vault. The policies in deploy/vault allow these and no others.
+func DataKey(institution string) string  { return Program + "-" + institution + "-data" }
+func auditKey(institution string) string { return Program + "-" + institution + "-audit" }
+
+// open connects the institutions. The statement timeout is short for answers
+// and long for the work in the background.
+func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement time.Duration) (*App, error) {
+	client, err := vault.Open(ctx, cfg.Vault, log)
+	if err != nil {
+		return nil, fmt.Errorf("vault: %w", err)
+	}
+	a := &App{cfg: cfg, log: log, vault: client, byHost: map[string]*institution{}}
 	for _, i := range cfg.Institutions {
-		url, err := i.Database.URL()
-		if err != nil {
-			return nil, fmt.Errorf("institution %s: %w", i.Code, err)
-		}
-		pool, err := database.Open(ctx, url, database.Options{
-			MaxConnections: cfg.MaxConnections, StatementTimeout: 15 * time.Second, LockTimeout: 5 * time.Second,
+		pool, err := database.Open(ctx, i.Database.URL(), Login(client, i), database.Options{
+			MaxConnections: cfg.MaxConnections, StatementTimeout: statement, LockTimeout: 5 * time.Second,
 		})
 		if err != nil {
+			a.Close()
 			return nil, fmt.Errorf("institution %s: %w", i.Code, err)
 		}
-		in := &institution{code: i.Code, pool: pool}
+		in := &institution{code: i.Code, pool: pool, config: i, vault: client}
 		a.institutions = append(a.institutions, in)
 		for _, h := range i.Hosts {
 			a.byHost[h] = in
@@ -75,7 +92,23 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 			return nil, fmt.Errorf("institution %s: %w", i.Code, err)
 		}
 	}
+	return a, nil
+}
 
+// Login asks the Vault for the user and password of each new connection.
+func Login(client *vault.Client, i config.Institution) database.Login {
+	logins := client.DatabaseLogins(i.Database.VaultRole)
+	return func(ctx context.Context) (string, string, error) {
+		l, err := logins.Current(ctx)
+		return l.User, l.Password, err
+	}
+}
+
+func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
+	a, err := open(ctx, cfg, log, 15*time.Second)
+	if err != nil {
+		return nil, err
+	}
 	catalogue, err := Catalogue()
 	if err != nil {
 		return nil, err
@@ -165,8 +198,51 @@ func (i *institution) ask(ctx context.Context, environment string) error {
 	if missing > 0 {
 		return fmt.Errorf("%d database changes of this release are missing", missing)
 	}
-	return database.CheckInstallation(ctx, i.pool,
-		database.Installation{Program: Program, Institution: i.code, Environment: environment})
+	if err := database.CheckInstallation(ctx, i.pool,
+		database.Installation{Program: Program, Institution: i.code, Environment: environment}); err != nil {
+		return err
+	}
+	_, err = i.dataKeys(ctx)
+	return err
+}
+
+// dataKeys opens the keys for personal data the first time and then keeps
+// them in memory. An institution without its keys is not ready.
+func (i *institution) dataKeys(ctx context.Context) (*personal.Keys, error) {
+	i.keysMu.Lock()
+	defer i.keysMu.Unlock()
+	if i.keys == nil {
+		k, err := personal.Load(ctx, i.pool, i.vault, DataKey(i.code))
+		if err != nil {
+			return nil, err
+		}
+		i.keys = k
+	}
+	return i.keys, nil
+}
+
+// Watch keeps the session with the Vault and takes over new data keys. It
+// ends with the context.
+func (a *App) Watch(ctx context.Context) {
+	go a.vault.Run(ctx)
+	every := time.NewTicker(time.Minute)
+	defer every.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-every.C:
+		}
+		for _, i := range a.institutions {
+			keys, err := i.dataKeys(ctx)
+			if err == nil {
+				err = keys.Refresh(ctx)
+			}
+			if err != nil && ctx.Err() == nil {
+				a.log.Warn("data keys not read", "institution", i.code, "error", err.Error())
+			}
+		}
+	}
 }
 
 func (a *App) GetLive(context.Context, coreapi.GetLiveRequestObject) (coreapi.GetLiveResponseObject, error) {
