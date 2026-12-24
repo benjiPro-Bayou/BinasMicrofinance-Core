@@ -172,7 +172,17 @@ type reader struct {
 	uses     map[uuid.UUID]bool // other records
 	accounts map[uuid.UUID]bool
 	places   int // decimals of the currency
+	halfEven bool
 	code     string
+	// on is the day whose versions count. Empty: always the newest one, as in a
+	// form.
+	on day.Date
+	// trying: somebody wants to see a result, also when known results differ.
+	trying bool
+}
+
+func (r *reader) takes(c money.Currency) {
+	r.places, r.code, r.halfEven = c.Decimals(), c.Code(), c.Rounding() == money.HalfEven
 }
 
 func newReader(ctx context.Context, q database.Querier, draft bool, self uuid.UUID) *reader {
@@ -286,7 +296,7 @@ func (r *reader) value(path string, f field, v any) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		r.places, r.code = c.Decimals(), c.Code()
+		r.takes(c)
 		return c.Code(), nil
 	case coreapi.FieldList:
 		values, err := listValues(r.ctx, r.q, *f.Of)

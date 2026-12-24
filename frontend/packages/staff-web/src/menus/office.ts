@@ -23,7 +23,7 @@ export const office: Workspace[] = [
       { name: 'Collection sheets', path: '/back-office/collection-sheets', waits: later },
       { name: 'Late loans', path: '/back-office/late-loans', waits: later },
       { name: 'Loan origination', path: '/back-office/loan-origination', waits: later },
-      { name: 'Loan calculator', path: '/back-office/loan-calculator', waits: later },
+      { name: 'Loan calculator', path: '/back-office/loan-calculator', sees: ['products.calculator.use'] },
     ] },
     { name: 'Savings', icon: PiggyBank, pages: [
       { name: 'Savings', path: '/back-office/savings', waits: later },
@@ -105,7 +105,7 @@ export const office: Workspace[] = [
       { name: 'Charges', path: '/administration/charges', sees: ['products.price.view'] },
       { name: 'Loan types', path: '/administration/loan-types', waits: later },
       { name: 'Account types', path: '/administration/account-types', waits: later },
-      { name: 'Calculation', path: '/administration/calculation', waits: later },
+      { name: 'Calculation', path: '/administration/calculation', sees: ['products.price.view'] },
       { name: 'All', path: '/administration/all-products', sees: ['products.product.view', 'products.price.view', 'products.risk.view'] },
     ] },
     { name: 'Organization', icon: Building2, pages: [

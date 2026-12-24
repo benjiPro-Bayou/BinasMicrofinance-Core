@@ -86,6 +86,7 @@ var kinds []kind
 // The records point at each other through their checks, so the list is made
 // when the program starts.
 func init() {
+	own := when("by_rule=false") // otherwise the calculation rule says it
 	kinds = []kind{
 		{ItemDescription: coreapi.ItemDescription{Kind: Loan, Group: GroupProduct, Name: "Loan product", Plural: "Loan products", ShortName: true,
 			Columns: []string{"amount_least", "amount_usual", "amount_most", "rate_usual", "close_date"},
@@ -111,25 +112,27 @@ func init() {
 					rows("cycles", "Terms change with the loan cycle", 20, []field{
 						number("from", "From loan", 1, 100, must), amount("amount_most", "Largest amount"), number("count_most", "Most installments", 1, 600), percent("rate", "Interest %")})),
 				section("Settings",
-					choice("amortization", "Repayment", []string{"installments: Equal installments", "principal: Equal principal"}, must),
-					choice("method", "Interest method", []string{"declining: Declining balance", "flat: Flat"}, must),
-					choice("calculated", "Interest calculated", []string{"period: Same as the repayment period", "daily: Daily"}, must),
-					choice("days_year", "Days in a year", []string{"360: 360", "365: 365", "actual: Actual"}, must, start("365")),
-					choice("days_month", "Days in a month", []string{"30: 30", "actual: Actual"}, must, hint("With 30, twelve months are always one year")),
-					number("grace_principal", "Grace on principal, installments", 0, 100), number("grace_interest", "Grace on interest payment, installments", 0, 100), number("interest_free", "Free of interest, installments", 0, 100),
+					yesNo("by_rule", "Take the calculation from a calculation rule", hint("The rule is tested against known results. Otherwise it is set here")),
+					item("calculation_rule", "Calculation rule", calculationRule, must, when("by_rule=true")),
+					choice("amortization", "Repayment", []string{"installments: Equal installments", "principal: Equal principal"}, must, own),
+					choice("method", "Interest method", []string{"declining: Declining balance", "flat: Flat"}, must, own),
+					choice("calculated", "Interest calculated", []string{"period: Same as the repayment period", "daily: Daily"}, must, own),
+					choice("days_year", "Days in a year", []string{"360: 360", "365: 365", "actual: Actual"}, must, start("365"), own),
+					choice("days_month", "Days in a month", []string{"30: 30", "actual: Actual"}, must, hint("With 30, twelve months are always one year"), own),
+					number("grace_principal", "Grace on principal, installments", 0, 100, own), number("grace_interest", "Grace on interest payment, installments", 0, 100, own), number("interest_free", "Free of interest, installments", 0, 100, own),
 					number("days_before_arrears", "Late tolerance, days before arrears", 0, 366), number("days_before_default", "Days before default", 0, 3660),
 					yesNo("tranches", "Pay out in parts"), number("tranches_most", "Most parts", 2, 100, must, when("tranches=true")),
-					yesNo("down_payment", "Down payment"), percent("down_payment_percent", "Down payment %", must, when("down_payment=true"), between("0.01", "99")),
-					yesNo("recalculates", "Calculate interest again after an early payment"),
+					yesNo("down_payment", "Down payment", own), percent("down_payment_percent", "Down payment %", must, when("down_payment=true"), between("0.01", "99")),
+					yesNo("recalculates", "Calculate interest again after an early payment", own),
 					item("bucket", "Groups of late days", bucket), item("breach_rule", "Breach rule", breach),
 					yesNo("guarantee", "Hold guarantee funds"), percent("guarantee_percent", "Smallest guarantee %", must, when("guarantee=true")),
 					yesNo("changeable", "Allow other terms for one loan", start("true"))),
 				section("Payment order",
-					choice("schedule", "Schedule type", []string{"cumulative: Cumulative", "progressive: Progressive"}, must),
+					choice("schedule", "Schedule type", []string{"cumulative: Cumulative", "progressive: Progressive"}, must, own),
 					choice("order", "Paid first", []string{"penalty_fee_interest_principal: Penalties, fees, interest, principal", "interest_principal_penalty_fee: Interest, principal, penalties, fees",
 						"principal_interest_penalty_fee: Principal, interest, penalties, fees"}, must, when("schedule=cumulative")),
 					rows("order_rows", "What is paid first", 10, []field{choice("part", "Part", parts, must)}, must, when("schedule=progressive")),
-					choice("extra_money", "Extra money goes to", []string{"next: The next installment", "last: The last installment", "all: Smaller installments"}, must)),
+					choice("extra_money", "Extra money goes to", []string{"next: The next installment", "last: The last installment", "all: Smaller installments"}, must, own)),
 				section("Charges", items("charges", "Charges", charge, only("applies_to=loan"))),
 				section("Accounting",
 					choice("method_accounting", "Method", []string{"accrual: Periodic accrual", "cash: Cash", "upfront: Upfront accrual"}, must),
@@ -217,6 +220,7 @@ func init() {
 			check: checkShare, try: tryShare},
 	}
 	kinds = append(kinds, priceKinds()...)
+	kinds = append(kinds, ruleKind())
 	kinds = append(kinds, riskKinds()...)
 	kinds = append(kinds, formKinds()...)
 	for n := range kinds {

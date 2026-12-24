@@ -267,9 +267,9 @@ var startingRoles = []startingRole{
 	{"Finance manager", "Looks after the books and checks the entries of the accountants", coreapi.RoleOfficesAll, true,
 		[]string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, nil, []string{"ledger.", "imports."}},
 	{"District manager", "Looks after the branches of a district", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "reports.report"}, nil, nil},
-	{"Branch manager", "Looks after one branch", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "reports.report"}, nil, nil},
+	{"Branch manager", "Looks after one branch", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "reports.report", "products.calculator"}, nil, nil},
 	{"Supervisor", "Checks the work of the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.employee", "organisation.holiday"}, nil, nil},
-	{"Loan officer", "Looks after clients and their loans", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil, nil},
+	{"Loan officer", "Looks after clients and their loans", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday", "products.calculator"}, nil, nil},
 	{"Teller", "Works at the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil, nil},
 }
 
