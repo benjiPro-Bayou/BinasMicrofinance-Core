@@ -1,5 +1,3 @@
-// Package access decides who somebody is and what they may do. It starts with
-// the one-time codes; users and the sign in come with piece 1F.
 package access
 
 import (
@@ -16,39 +14,39 @@ import (
 
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
 )
 
 const (
-	codeLives    = 5 * time.Minute
-	codesPerHour = 6 // for one person; each one costs money
+	codesPerHour = 6 // for one person and kind; each one costs money
 	wrongTries   = 5
 )
 
-// SignInCode is the message with the code of a sign in.
-const SignInCode = "access.sign_in_code"
+// The kinds of codes, which are also the kinds of their messages.
+const (
+	SignInCode  = "access.sign_in_code"
+	ConfirmCode = "access.confirm_code"
+	ResetCode   = "access.reset_code" // the person asked for it
+	FirstCode   = "access.first_code" // an administrator did, for somebody new or after a reset
+)
 
-// Messages are the messages of this module with their first texts.
-func Messages() []messages.Kind {
-	security := func(kind, name, title, body string) messages.Kind {
-		return messages.Kind{Kind: kind, Name: name, Group: "Security", Class: inside.SecurityClass,
-			Fields: []messages.Field{{Name: "time", Text: "Day and time", Sample: "24 Dec 2026, 09:41"}},
-			First:  []string{inside.SMS}, Second: inside.Email, SecondAfter: 120, Title: title, Body: body}
+// form gives the length and the life of a code. One that opens the choice of
+// a password needs no password beside it, so it is longer.
+func form(ctx context.Context, q database.Querier, kind string) (digits int, lives time.Duration, err error) {
+	switch kind {
+	case SignInCode, ConfirmCode:
+		return 6, 5 * time.Minute, nil
+	case ResetCode, FirstCode:
+		r, err := readRules(ctx, q)
+		if kind == ResetCode {
+			return 8, time.Duration(r.Password.OwnCodeMinutes) * time.Minute, err
+		}
+		return 8, time.Duration(r.Password.GivenCodeHours) * time.Hour, err
 	}
-	return []messages.Kind{
-		{Kind: SignInCode, Name: "Sign in code", Group: "Sign in", Class: inside.CodeClass,
-			Fields: []messages.Field{{Name: "code", Text: "The code of 6 digits", Sample: "482913"}},
-			First:  []string{inside.SMS}, Second: inside.SMSSecond, SecondAfter: 30, Title: "Sign in code",
-			Body: "[code] is your code to sign in. It ends after 5 minutes. Never tell it to anybody, also not to our staff."},
-		security("access.new_device", "New phone or browser used", "New sign in",
-			"Your account was used on a new phone or browser on [time]. Not you? Tell your administrator at once."),
-		security("access.password_changed", "Password, code or PIN changed", "Your password was changed",
-			"Your password, code app or PIN was changed on [time]. Not you? Tell your administrator at once."),
-		security("access.phone_changed", "Registered phone changed", "Your phone number was changed",
-			"The phone number for your sign in codes was changed on [time]. Not you? Tell your administrator at once."),
-	}
+	return 0, 0, fmt.Errorf("access: %q is not a code", kind)
 }
 
 // Person is who a code is for.
@@ -80,12 +78,13 @@ func hash(keys *personal.Keys, id uuid.UUID, code string) []byte {
 	return keys.SearchValue("access.code", id.String()+"\n"+code)
 }
 
-func newCode() (string, error) {
-	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
+func newCode(digits int) (string, error) {
+	most := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil)
+	n, err := rand.Int(rand.Reader, most)
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("%06d", n.Int64()), nil
+	return fmt.Sprintf("%0*d", digits, n.Int64()), nil
 }
 
 // hold keeps two requests of the same person from running together.
@@ -94,15 +93,20 @@ func hold(ctx context.Context, tx pgx.Tx, who Person) error {
 	return err
 }
 
-// add ends every code before it and saves a new one.
+// add ends every code of this kind before it and saves a new one. Kinds are
+// apart, so nobody can end the code of a sign in by asking for a new password.
 func add(ctx context.Context, tx pgx.Tx, keys *personal.Keys, who Person, kind string, message uuid.UUID) (code string, id uuid.UUID, ends time.Time, err error) {
+	digits, lives, err := form(ctx, tx, kind)
+	if err != nil {
+		return
+	}
 	recent := 0
 	// A code that no company took cost nothing. When SMS is down for a while,
 	// people must not be locked out for an hour as well.
 	if err = tx.QueryRow(ctx, `
-		SELECT count(*) FROM access.code WHERE subject_kind = $1 AND subject_id = $2
+		SELECT count(*) FROM access.code WHERE subject_kind = $1 AND subject_id = $2 AND kind = $3
 			AND created_at > clock_timestamp() - interval '1 hour' AND state <> 'not_sent'`,
-		who.Kind, who.ID).Scan(&recent); err != nil {
+		who.Kind, who.ID, kind).Scan(&recent); err != nil {
 		return
 	}
 	if recent >= codesPerHour {
@@ -110,10 +114,11 @@ func add(ctx context.Context, tx pgx.Tx, keys *personal.Keys, who Person, kind s
 		return
 	}
 	if _, err = tx.Exec(ctx, `
-		UPDATE access.code SET state = 'replaced' WHERE subject_kind = $1 AND subject_id = $2 AND state = 'open'`, who.Kind, who.ID); err != nil {
+		UPDATE access.code SET state = 'replaced' WHERE subject_kind = $1 AND subject_id = $2 AND kind = $3 AND state = 'open'`,
+		who.Kind, who.ID, kind); err != nil {
 		return
 	}
-	if code, err = newCode(); err != nil {
+	if code, err = newCode(digits); err != nil {
 		return
 	}
 	if id, err = uuid.NewV7(); err != nil {
@@ -125,7 +130,7 @@ func add(ctx context.Context, tx pgx.Tx, keys *personal.Keys, who Person, kind s
 	err = tx.QueryRow(ctx, `
 		INSERT INTO access.code (id, message_id, subject_kind, subject_id, kind, hash, ends_at)
 		VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + $7::interval) RETURNING ends_at`,
-		id, message, who.Kind, who.ID, kind, hash(keys, id, code), codeLives).Scan(&ends)
+		id, message, who.Kind, who.ID, kind, hash(keys, id, code), lives).Scan(&ends)
 	return
 }
 
@@ -190,8 +195,9 @@ func CodeAgain(ctx context.Context, i *program.Institution, message uuid.UUID) (
 }
 
 // CheckCode uses a code up. Only the newest one counts, once, and after five
-// wrong tries it is over.
-func CheckCode(ctx context.Context, i *program.Institution, who Person, kind, code string) error {
+// wrong tries it is over. What the code allows runs in the same transaction:
+// when that is refused, the code still works for the next try.
+func CheckCode(ctx context.Context, i *program.Institution, who Person, code string, then func(pgx.Tx) error, kinds ...string) error {
 	keys, err := i.Keys(ctx)
 	if err != nil {
 		return err
@@ -203,8 +209,8 @@ func CheckCode(ctx context.Context, i *program.Institution, who Person, kind, co
 		var wrong int
 		err := tx.QueryRow(ctx, `
 			SELECT id, hash, wrong FROM access.code
-			WHERE subject_kind = $1 AND subject_id = $2 AND kind = $3 AND state = 'open' AND ends_at > clock_timestamp()
-			FOR UPDATE`, who.Kind, who.ID, kind).Scan(&id, &saved, &wrong)
+			WHERE subject_kind = $1 AND subject_id = $2 AND kind = ANY($3) AND state = 'open' AND ends_at > clock_timestamp()
+			ORDER BY created_at DESC LIMIT 1 FOR UPDATE`, who.Kind, who.ID, kinds).Scan(&id, &saved, &wrong)
 		if errors.Is(err, pgx.ErrNoRows) {
 			answer = ErrCodeWrong
 			return nil
@@ -222,7 +228,18 @@ func CheckCode(ctx context.Context, i *program.Institution, who Person, kind, co
 		}
 		// A wrong try is saved too, so the error is given back outside.
 		_, err = tx.Exec(ctx, `UPDATE access.code SET state = $2, wrong = $3 WHERE id = $1`, id, state, wrong)
-		return err
+		if err != nil || state != "used" {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+			UPDATE access.code SET state = 'replaced'
+			WHERE subject_kind = $1 AND subject_id = $2 AND kind = ANY($3) AND state = 'open'`, who.Kind, who.ID, kinds); err != nil {
+			return err
+		}
+		if then == nil {
+			return nil
+		}
+		return then(tx)
 	})
 	return errors.Join(err, answer)
 }

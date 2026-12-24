@@ -49,18 +49,17 @@ type operation struct {
 	public bool
 	action action.Definition
 	body   *openapi3.Schema
+	// numbered: the sender must give a request number. Everything with a place
+	// in the role matrix does; for the rest the agreement decides.
+	numbered bool
 }
 
-// Authorise finds out who asks and whether they may do the action.
-type Authorise func(r *http.Request, d action.Definition) (change.Actor, error)
+// Authorise finds out who asks and whether they may do the action. What it
+// adds to the context is there for the module. It is not asked for a guest.
+type Authorise func(ctx context.Context, d action.Definition) (context.Context, change.Actor, error)
 
-// ErrNobody is the answer until sign in exists (piece 1F).
+// ErrNobody: there is no session, or it is over.
 var ErrNobody = Problem{Status: http.StatusUnauthorized, Code: "not_signed_in", Message: "sign in first"}
-
-// NobodyYet refuses everything that needs a user.
-func NobodyYet(*http.Request, action.Definition) (change.Actor, error) {
-	return change.Actor{}, ErrNobody
-}
 
 type Guard struct {
 	operations map[string]operation
@@ -104,7 +103,7 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if !known {
 				return nil, fmt.Errorf("%s: action %q is not in the catalogue", name, o.Action)
 			}
-			if (method == "get") != (d.Kind == action.View) {
+			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads {
 				return nil, fmt.Errorf("%s: a %s action does not fit this method", name, d.Kind)
 			}
 			var body *openapi3.Schema
@@ -113,7 +112,9 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 					return nil, fmt.Errorf("%s: the form of the content is missing", name)
 				}
 			}
-			g.operations[name] = operation{action: d, body: body}
+			numbered := d.Kind == action.Change || d.Kind == action.Money ||
+				agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters.GetByInAndName("header", "Request-Number") != nil
+			g.operations[name] = operation{action: d, body: body, numbered: numbered}
 		}
 	}
 	return g, nil
@@ -200,16 +201,31 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 			g.Refuse(w, r, errors.New("httpapi: Log must be the outer handler"))
 			return
 		}
-		actor, err := g.authorise(r, o.action)
-		if err != nil {
-			g.Refuse(w, r, err)
+		// A page of another site may not use the session of a person who has
+		// both open. The cookie does not go along either.
+		if r.Method != http.MethodGet && r.Header.Get("Sec-Fetch-Site") == "cross-site" {
+			g.Refuse(w, r, Problem{Status: http.StatusForbidden, Code: "other_site", Message: "this request comes from another site"})
 			return
 		}
-		a.actor, a.action = actor, o.action
-		if o.action.Kind != action.View {
-			if a.number, err = uuid.Parse(r.Header.Get("Request-Number")); err != nil {
+		a.action = o.action
+		if o.action.Kind != action.Guest {
+			ctx, actor, err := g.authorise(r.Context(), o.action)
+			if err != nil {
+				g.Refuse(w, r, err)
+				return
+			}
+			r, a.actor = r.WithContext(ctx), actor
+		}
+		if r.Method != http.MethodGet {
+			var err error
+			if a.number, err = uuid.Parse(r.Header.Get("Request-Number")); err != nil && o.numbered {
 				g.Refuse(w, r, change.ErrNumberMissing)
 				return
+			} else if err != nil {
+				if a.number, err = uuid.NewV7(); err != nil {
+					g.Refuse(w, r, err)
+					return
+				}
 			}
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 			if err != nil {

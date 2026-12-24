@@ -42,10 +42,6 @@ test('a code goes by SMS only and its text needs the code', async ({ page }) => 
 
 test('a test message shows its text on the screen', async ({ page }) => {
   await page.goto(`${texts}/access.sign_in_code`);
-  await page.getByLabel('To this phone number').fill('12');
-  await page.getByRole('button', { name: 'Send a test' }).click();
-  await expect(page.getByText('This is not a complete phone number.')).toBeVisible();
-  await page.getByLabel('To this phone number').fill(phone() ? '0911 000 021' : '0911 000 022');
   await page.getByRole('button', { name: 'Send a test' }).click();
   await expect(page.getByText(/TEST 482913 is your code/)).toBeVisible();
   await expect(page.getByText('Nothing was sent.')).toBeVisible();

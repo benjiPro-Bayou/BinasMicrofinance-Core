@@ -20,8 +20,8 @@ make check          # format and the rules of the architecture
 make test           # all tests, on a real PostgreSQL, Vault and storage in Docker
 make generate       # after a change in contracts/
 make images RELEASE=1
-deploy/environments/new-copy.sh test 1    # a complete test copy on this machine
-curl localhost:8080/v1/system
+BINAS_TEST_SENDER=on deploy/environments/new-copy.sh test 1    # a complete test copy on this machine
+# then open http://localhost:8080/office and sign in with the codes it printed
 ```
 
 This repository is public. Passwords, keys and data of real people never go in,
