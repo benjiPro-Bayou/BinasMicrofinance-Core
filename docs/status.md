@@ -53,8 +53,6 @@ browser at computer and phone size (`frontend/apps/office-portal/tests`):
 
 Limits:
 
-- **Theme** (feature 5.21) shows a logo and colors but does not save them. Saving
-  needs a second person and comes with 1H, tiles for each role with 1H.
 - Pages that are not built say which piece brings them. In live they are hidden.
 - The search finds pages only. Clients and accounts come with their pieces.
 - The branch portal is made when it gets its first page, from the same parts.
@@ -126,7 +124,7 @@ Limits:
 - **Real SMS** waits for a company. Test copies show the code on the screen.
 - In a copy on one computer the network address of everybody is that of Docker.
 - The tabs for company users and online clients come with those portals, and
-  emergency access with 1H.
+  emergency access came with 1G.
 - The screen "Secrets vault" moved to 1P, where the live Vault is set up.
 - Copies made before 1F must be made again with `new-copy.sh`.
 
