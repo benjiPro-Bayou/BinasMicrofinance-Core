@@ -149,7 +149,7 @@ export const menus: Workspace[] = [
       { name: 'Data tables', path: '/administration/data-tables', sees: ['products.form.view'] },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
       { name: 'Theme', path: '/administration/theme', sees: ['organisation.theme.save'] },
-      { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view', 'products.form.view'] },
+      { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view', 'products.form.view', 'access.system.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/administration/to-check' },

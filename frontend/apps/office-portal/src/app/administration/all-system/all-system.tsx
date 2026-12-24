@@ -1,6 +1,6 @@
 'use client';
 
-import { ListChecks, Palette, ClipboardList, Table2, Server, SlidersHorizontal, Webhook } from 'lucide-react';
+import { KeyRound, ListChecks, Palette, ClipboardList, Table2, Server, SlidersHorizontal, Webhook } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
 import { useRights } from '../../../shared/me';
 
@@ -13,6 +13,7 @@ export function AllSystem() {
         { icon: SlidersHorizontal, name: 'Configuration', note: 'Switches and the business date', href: '/administration/all-system/configuration', sees: 'organisation.setting.view' },
         { icon: Server, name: 'External services', note: 'SMS, email and file storage', href: '/administration/all-system/external-services', sees: 'messages.connection.view' },
         { icon: Webhook, name: 'Hooks', note: 'Tell other systems about events', href: '/administration/all-system/hooks', sees: 'messages.hook.view' },
+        { icon: KeyRound, name: 'Other systems', note: 'Their keys and what they can do', href: '/administration/all-system/other-systems', sees: 'access.system.view' },
         { icon: Table2, name: 'Data tables', note: 'Your own extra fields', href: '/administration/data-tables', sees: 'products.form.view' },
         { icon: ListChecks, name: 'Codes', note: 'Values to choose from', href: '/administration/all-system/lists/code_list', sees: 'products.form.view' },
         { icon: ClipboardList, name: 'Surveys', note: 'Questions with a score', href: '/administration/all-system/lists/survey', sees: 'products.form.view' },

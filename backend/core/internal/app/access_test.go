@@ -551,7 +551,7 @@ func TestUsers(t *testing.T) {
 
 // with adds a header to the requests of this browser.
 func (s tester) with(name, value string) tester {
-	s.header = [2]string{name, value}
+	s.header = with(s.header, map[string]string{name: value})
 	return s
 }
 

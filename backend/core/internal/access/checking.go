@@ -29,6 +29,7 @@ type Checker struct {
 	Roles    []uuid.UUID
 	employee uuid.UUID
 	phone    string
+	knows    []uuid.UUID // who knows a key of this system
 	grants   map[action.Name][]Grant
 }
 
@@ -43,9 +44,10 @@ func upTo(largest *decimal.Decimal, amount decimal.Decimal) bool {
 }
 
 // Same says whether two users are one person: the same member of staff, or
-// the same registered phone.
+// the same registered phone. Whoever knows a key of another system could ask
+// in its name, so for its requests that person is the same too.
 func (c Checker) Same(o Checker) bool {
-	return c.ID == o.ID || c.employee != uuid.Nil && c.employee == o.employee || c.phone != "" && c.phone == o.phone
+	return slices.Contains(o.knows, c.ID) || slices.Contains(c.knows, o.ID) || c.ID == o.ID || c.employee != uuid.Nil && c.employee == o.employee || c.phone != "" && c.phone == o.phone
 }
 
 // Actions are those that this person may check somewhere.
@@ -78,6 +80,10 @@ func (m *Module) Checker(ctx context.Context, q database.Querier, keys *personal
 		return c, err
 	}
 	c.Name, c.Office = a.name(), a.Office
+	if a.system() {
+		c.knows, err = whoKnows(ctx, q, a)
+		return c, err // it never checks
+	}
 	phone, err := keys.Open(ctx, phonePlace, a.ID.String(), a.Phone)
 	if err != nil {
 		return c, err
@@ -237,6 +243,12 @@ func (m *Module) MakerAgain(ctx context.Context, i *program.Institution, user uu
 	if !known || !a.Works {
 		return ctx, change.Actor{}, lost
 	}
+	if a.system() {
+		// Its keys were perhaps stopped because somebody stole one.
+		if keys, err := keysOf(ctx, i.Pool, r.today(), a.ID); err != nil || !slices.ContainsFunc(keys, works) {
+			return ctx, change.Actor{}, errors.Join(err, lost)
+		}
+	}
 	list, err := rightsOf(ctx, i.Pool, r.today(), user, m.givers[d.Name])
 	if err != nil {
 		return ctx, change.Actor{}, err
@@ -287,7 +299,7 @@ func Works(ctx context.Context, q database.Querier, user uuid.UUID) (uuid.UUID, 
 		return uuid.Nil, false, err
 	}
 	a, known, err := one(ctx, q, r.today(), `u.id = $2`, user)
-	return a.Office, known && a.Works, err
+	return a.Office, known && a.Works && !a.system(), err
 }
 
 // TellUsers sends a message to some users and puts it into their inbox.
@@ -296,7 +308,7 @@ func (m *Module) TellUsers(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 	if err != nil {
 		return err
 	}
-	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND u.id = ANY($2)`, users)
+	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND u.kind = 'person' AND u.id = ANY($2)`, users)
 	if err != nil {
 		return err
 	}
