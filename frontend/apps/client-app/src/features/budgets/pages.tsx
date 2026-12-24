@@ -52,7 +52,7 @@ function Remind({ value, onChange, limit }: { value: number; onChange: (n: numbe
   return (
     <View style={{ gap: 9 }}>
       <Txt size={13.5} w="semi">Remind me at</Txt>
-      <View style={{ flexDirection: 'row', gap: 8 }}>{[50, 80, 90].map((n) => <Tap key={n} onPress={() => { tick(); onChange(n); }} role="radio" state={{ selected: n === value }} label={`${n}%`} style={{ flex: 1, minHeight: 46, borderRadius: 99, borderWidth: 1, borderColor: n === value ? color.night : '#D5DDEE', backgroundColor: n === value ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" c={n === value ? color.white : color.ink}>{`${n}%`}</Txt></Tap>)}</View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>{[50, 80, 90].map((n) => <Tap key={n} onPress={() => { tick(); onChange(n); }} role="radio" state={{ selected: n === value }} label={`${n}%`} style={{ flex: 1, minHeight: 46, borderRadius: 99, borderWidth: 1, borderColor: n === value ? color.night : color.pill, backgroundColor: n === value ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" c={n === value ? color.white : color.ink}>{`${n}%`}</Txt></Tap>)}</View>
       <Txt size={13} nums c={color.sub}>{`We tell you at ${money(Math.trunc((limit * value) / 100))}, and again at ${money(limit)}.`}</Txt>
     </View>
   );
@@ -107,7 +107,7 @@ export function BudgetAlerts() {
     <Screen title="Reminders" onBack={go.back}>
       {live.length ? live.map(({ c, b }) => (
         <Card key={c.id} style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: color.night, borderRadius: 16, padding: 14 }}><View style={{ width: 40, height: 40, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(235,217,176,0.6)', alignItems: 'center', justifyContent: 'center' }}><Mark size={22} /></View><View style={{ flex: 1 }}><Txt size={12.5} c={color.onDark}>Binas Core</Txt><Txt size={14} w="medium" c={color.white}>{b.level === 'over' ? `You are over your ${c.name} budget.` : b.level === 'full' ? `Your ${c.name} budget is used up.` : `Your ${c.name} budget is close to its limit.`}</Txt></View></View>
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: color.night, borderRadius: 16, padding: 14 }}><View style={{ width: 40, height: 40, borderRadius: 11, borderWidth: 1, borderColor: color.goldLine, alignItems: 'center', justifyContent: 'center' }}><Mark size={22} /></View><View style={{ flex: 1 }}><Txt size={12.5} c={color.onDark}>Binas Core</Txt><Txt size={14} w="medium" c={color.white}>{b.level === 'over' ? `You are over your ${c.name} budget.` : b.level === 'full' ? `Your ${c.name} budget is used up.` : `Your ${c.name} budget is close to its limit.`}</Txt></View></View>
           <Big value={b.level === 'over' ? `${money(-b.left)} over` : b.level === 'full' ? 'Used up' : `${c.name} is at ${b.percent}%`}><Txt size={14} nums c={color.sub} center>{`You spent ${money(b.spent)} of ${money(b.limit)}. ${b.left > 0 ? `You have ${money(b.left)} left until 31 December.` : 'You can still pay. The new month starts on 1 January.'}`}</Txt></Big>
           <Bar value={b.spent / b.limit} tint={b.level === 'over' ? color.red : color.amber} />
           <Button kind="plain" label="See this budget" onPress={() => go.to('BudgetCategory', { id: c.id })} />

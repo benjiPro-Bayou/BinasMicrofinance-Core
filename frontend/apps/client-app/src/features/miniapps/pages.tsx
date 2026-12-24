@@ -23,23 +23,24 @@ export function MiniApps() {
   const word = q.trim().toLowerCase();
   const hits = word ? MINI_APPS.filter((m) => `${m.name} ${m.company} ${m.group}`.toLowerCase().includes(word)) : null;
   const half = (width - 36 - 14) / 2;
-  const slot = (half - 18 - 7) / 2;
+  // The line around a box in the Light look takes a little of its room.
+  const slot = (half - 18 - 7 - 2 * (shadow.borderWidth ?? 0)) / 2 - 0.5;
   const ride = MINI_APPS[0]!;
-  const Tile = ({ m }: { m: Mini }) => <Tap onPress={() => openMini(go, m.name)} label={m.name} to={0.9} style={{ width: slot, height: slot, borderRadius: 19, backgroundColor: '#F1F4FC', alignItems: 'center', justifyContent: 'center' }}><AppLogo icon={m.icon} tint={m.tint} size={50} radius={16} /></Tap>;
+  const Tile = ({ m }: { m: Mini }) => <Tap onPress={() => openMini(go, m.name)} label={m.name} to={0.9} style={{ width: slot, height: slot, borderRadius: 19, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' }}><AppLogo icon={m.icon} tint={m.tint} size={50} radius={16} /></Tap>;
   return (
     <Screen tabs title="Mini apps">
       <Search value={q} onChange={setQ} placeholder="Search mini apps" />
       {hits ? (hits.length ? <Group>{hits.map((m) => <MiniRow key={m.name} m={m} />)}</Group> : <P center>Nothing found. Try another word.</P>) : (
         <View style={{ gap: 20 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
-            {CATS.map(([c, icon]) => { const on = c === cat; return <Tap key={c} onPress={() => { tick(); setCat(c); }} role="tab" state={{ selected: on }} label={c} style={{ width: (width - 36 - 19) / 3, minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : '#D5DDEE', backgroundColor: on ? color.night : color.white }}><Icon name={icon} size={28} tone={on ? 'gold' : 'blue'} /><Txt size={14} w="semi" c={on ? color.white : color.ink}>{c}</Txt></Tap>; })}
+            {CATS.map(([c, icon]) => { const on = c === cat; return <Tap key={c} onPress={() => { tick(); setCat(c); }} role="tab" state={{ selected: on }} label={c} style={{ width: (width - 36 - 19) / 3, minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : color.pill, backgroundColor: on ? color.night : color.white }}><Icon name={icon} size={28} tone={on ? 'gold' : 'blue'} /><Txt size={14} w="semi" c={on ? color.white : color.ink}>{c}</Txt></Tap>; })}
           </View>
           <Panel id={cat}>
             {cat === 'All' ? (
               <>
                 <View style={{ flexDirection: 'row', gap: 14 }}>
-                  <View style={{ gap: 10 }}><View style={{ width: half, height: half, borderRadius: 26, padding: 9, gap: 7, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.white, ...shadow }}>{NEW_APPS.slice(0, 3).map((m) => <Tile key={m.name} m={m} />)}<Tap onPress={() => go.to('MiniNew')} label="All new apps" to={0.9} style={{ width: slot, height: slot, borderRadius: 19, backgroundColor: '#F1F4FC', flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center', justifyContent: 'center', alignContent: 'center' }}>{NEW_APPS.slice(3).map((m) => <AppLogo key={m.name} icon={m.icon} tint={m.tint} size={25} />)}</Tap></View><Txt w="semi" size={15} center>New apps</Txt></View>
-                  <View style={{ gap: 10 }}><Tap onPress={() => openMini(go, 'Ride')} label="Ride" style={{ width: half, height: half, borderRadius: 26, padding: 9, backgroundColor: color.white, ...shadow }}><View style={{ flex: 1, borderRadius: 19, backgroundColor: '#F1F4FC', alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppLogo icon={ride.icon} tint={ride.tint} size={84} radius={26} /><Txt w="semi" size={15}>Ride</Txt></View></Tap><Txt w="semi" size={15} center>Most used</Txt></View>
+                  <View style={{ gap: 10 }}><View style={{ width: half, height: half, borderRadius: 26, padding: 9, gap: 7, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.white, ...shadow }}>{NEW_APPS.slice(0, 3).map((m) => <Tile key={m.name} m={m} />)}<Tap onPress={() => go.to('MiniNew')} label="All new apps" to={0.9} style={{ width: slot, height: slot, borderRadius: 19, backgroundColor: color.tile, flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center', justifyContent: 'center', alignContent: 'center' }}>{NEW_APPS.slice(3).map((m) => <AppLogo key={m.name} icon={m.icon} tint={m.tint} size={25} />)}</Tap></View><Txt w="semi" size={15} center>New apps</Txt></View>
+                  <View style={{ gap: 10 }}><Tap onPress={() => openMini(go, 'Ride')} label="Ride" style={{ width: half, height: half, borderRadius: 26, padding: 9, backgroundColor: color.white, ...shadow }}><View style={{ flex: 1, borderRadius: 19, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', gap: 10 }}><AppLogo icon={ride.icon} tint={ride.tint} size={84} radius={26} /><Txt w="semi" size={15}>Ride</Txt></View></Tap><Txt w="semi" size={15} center>Most used</Txt></View>
                 </View>
                 {(['Shops', 'Travel', 'Equb', 'Donate', 'Other'] as MiniCategory[]).map((g) => (
                   <View key={g} style={{ gap: 12 }}>
@@ -104,7 +105,7 @@ export function Shop() {
           </View>
           <Panel id={cat}>
             {shops.map((x) => (
-              <View key={x.name} style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: color.night, borderWidth: 1, borderColor: 'rgba(235,217,176,0.5)' }}>
+              <View key={x.name} style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: color.night, borderWidth: 1, borderColor: color.goldLine }}>
                 <NightSky /><Waves hero opacity={0.18} />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14 }}><View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' }}><Product id={x.face} size={42} /></View><View><Txt size={16.5} w="medium" c={color.white}>{x.name}</Txt><Txt size={13.5} c={color.onDark}>{x.where}</Txt></View></View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 16, gap: 10 }}>
@@ -129,7 +130,7 @@ export function Shop() {
 }
 function Stepper({ value, less, more }: { value: number; less: () => void; more: () => void }) {
   const b = (icon: 'minus' | 'plus', label: string, press: () => void) => <Tap onPress={() => { tick(); press(); }} label={label} to={0.85} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={20} /></Tap>;
-  return <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 99, borderWidth: 1, borderColor: '#D5DDEE', backgroundColor: color.white }}>{b('minus', 'One less', less)}<Txt w="bold" nums center style={{ minWidth: 24 }}>{String(value)}</Txt>{b('plus', 'One more', more)}</View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 99, borderWidth: 1, borderColor: color.pill, backgroundColor: color.white }}>{b('minus', 'One less', less)}<Txt w="bold" nums center style={{ minWidth: 24 }}>{String(value)}</Txt>{b('plus', 'One more', more)}</View>;
 }
 export function ShopItem() {
   const go = useGo();

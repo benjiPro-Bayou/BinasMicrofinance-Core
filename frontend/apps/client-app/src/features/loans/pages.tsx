@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { addMonthsToDay, fullDay, money, parseMoney, shortDay, typedMoney } from '@binas/format';
 import { LANGUAGES } from '@binas/languages';
-import { Bar, Big, Button, Buttons, Card, Check, Chip, Facts, Field, Figure, FormCard, Group, H, IconGrid, MoneyTxt, NightBox, Note, P, Pairs, Panel, Row, SampleFile, Screen, Select, StepPills, Steps, Tabs, TextLink, Txt, color } from '@binas/ui-mobile';
+import { Bar, Big, Button, Buttons, Card, Check, Chip, DOTS, Eye, Facts, Field, Figure, FormCard, Group, H, IconGrid, MoneyTxt, NightBox, Note, P, Pairs, Panel, Row, SampleFile, Screen, Select, StepPills, Steps, Tabs, TextLink, Txt, color, tick } from '@binas/ui-mobile';
 import { LOAN_PRINCIPAL, SCHEDULE, TODAY, type AccountId } from '../../data/sample';
 import { divide, loanCost } from '../../data/rules';
-import { accountOf, nameOf, nextPayment, now, payers, set, showBanner, useStore, type Application } from '../../data/store';
+import { accountOf, nameOf, nextPayment, now, payers, set, showBanner, usable, useSeen, useStore, type Application } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { PayFrom, PinSheet, usePayFrom } from '../payments/PaySheets';
 import { share } from '../share';
@@ -19,13 +19,15 @@ export function Loan() {
   const next = nextPayment(s);
   const owe = s.balances.loan;
   const later = SCHEDULE.slice(s.loanPaid).reduce((t, r) => t + r.amount, 0);
+  const { seen, flip } = useSeen();
+  const show = (text: string) => (seen('loan') ? text : DOTS);
   const share1 = (LOAN_PRINCIPAL - owe) / LOAN_PRINCIPAL;
   return (
-    <Screen title={nameOf(s, 'loan')} onBack={go.back} hero={<Figure label="You owe" value={<MoneyTxt w="display" size={42} c={color.white} value={owe} />} facts={[[next ? `Next, ${shortDay(next.day)}` : 'Next', next ? money(next.amount) : 'None'], ['Paid', `${s.loanPaid} of 12`]]} />}>
+    <Screen title={nameOf(s, 'loan')} onBack={go.back} hero={<Figure label="You owe" eye={<Eye on={seen('loan')} of="what you owe" tone="onDark" onPress={() => flip('loan')} />} value={<MoneyTxt hidden={!seen('loan')} w="display" size={42} c={color.white} value={owe} />} facts={[[next ? `Next, ${shortDay(next.day)}` : 'Next', next ? money(next.amount) : 'None'], ['Paid', `${s.loanPaid} of 12`]]} />}>
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt size={14} c={color.sub}>Of the loan paid back</Txt><Txt size={14.5} w="semi">{`${(Math.floor(share1 * 1000) / 10).toFixed(1)}%`}</Txt></View>
         <Bar value={share1} />
-        {owe ? <Facts bare rows={[['Close the loan today', `${money(owe)}, and the interest since 15 Dec`], [`${12 - s.loanPaid} payments left, with interest`, money(later)]]} /> : <P>The loan is paid back. Thank you.</P>}
+        {owe ? <Facts bare rows={[['Close the loan today', `${show(money(owe))}, and the interest since 15 Dec`], [`${12 - s.loanPaid} payments left, with interest`, show(money(later))]]} /> : <P>The loan is paid back. Thank you.</P>}
       </Card>
       {owe ? <Button label="Pay loan" onPress={() => go.to('Repay')} /> : null}
       <IconGrid cells={[{ icon: 'calendar', label: 'Schedule', onPress: () => go.to('Schedule') }, { icon: 'file-text', label: 'Statement', onPress: () => go.to('Statement', { id: 'loan' }) }, { icon: 'info', label: 'Summary', onPress: () => go.to('LoanSummary') }, { icon: 'qr-code', label: 'Loan QR', onPress: () => go.to('Qr') }]} />
@@ -43,15 +45,17 @@ export function Repay() {
   const [text, setText] = useState('');
   const amount = what === 'next' ? (next?.amount ?? 0) : what === 'whole' ? owe : parseMoney(text);
   const p = usePayFrom(amount);
+  const { seen, flip } = useSeen();
+  const show = (text: string) => (seen('loan') ? text : DOTS);
   const tooMuch = what === 'other' && amount > owe;
   if (!next || !owe) return <Screen title="Pay loan" onBack={go.back}><Card><Big value="Paid back"><Txt size={14.5} c={color.sub}>You owe nothing on this loan.</Txt></Big></Card></Screen>;
   return (
-    <Screen title="Pay loan" onBack={go.back}>
-      <Pairs rows={[['Loan', '000000457'], ['Next payment', money(next.amount)], ['Due', fullDay(next.day)], ['You owe now', money(owe)], ['With all later interest', money(SCHEDULE.slice(s.loanPaid).reduce((t, r) => t + r.amount, 0))]]} />
+    <Screen title="Pay loan" onBack={go.back} actions={[{ icon: seen('loan') ? 'eye' : 'eye-off', label: seen('loan') ? 'Hide what I owe' : 'Show what I owe', onPress: () => { tick(); flip('loan'); } }]}>
+      <Pairs rows={[['Loan', '000000457'], ['Next payment', money(next.amount)], ['Due', fullDay(next.day)], ['You owe now', show(money(owe))], ['With all later interest', show(money(SCHEDULE.slice(s.loanPaid).reduce((t, r) => t + r.amount, 0)))]]} />
       <FormCard>
         <Select label="Pay with" value={way} onChange={setWay} options={[{ id: 'card', label: 'My card' }, { id: 'mobile', label: 'Mobile money' }]} />
         <Select label="What to pay" value={what} onChange={setWhat} options={[{ id: 'next', label: 'Next payment' }, { id: 'whole', label: 'Whole loan' }, { id: 'other', label: 'Other amount' }]} />
-        <Field need label="Amount" value={what === 'other' ? text : money(amount)} onChange={what === 'other' ? (t) => setText(typedMoney(t)) : undefined} keys="decimal-pad" error={tooMuch ? `You owe only ${money(owe)}.` : undefined} />
+        <Field need label="Amount" value={what === 'other' ? text : money(amount)} onChange={what === 'other' ? (t) => setText(typedMoney(t)) : undefined} keys="decimal-pad" error={tooMuch ? (seen('loan') ? `You owe only ${money(owe)}.` : 'This is more than you owe.') : undefined} />
       </FormCard>
       {way === 'mobile' ? <Note>Mobile money opens the app of the wallet company. It is not part of this preview, please choose My card.</Note> : <PayFrom pay={p} />}
       <P>Loan payments do not count in a budget.</P>
@@ -73,7 +77,9 @@ export function LoanSummary() {
   const s = useStore((x) => x);
   const paid = SCHEDULE.slice(0, s.loanPaid).reduce((t, r) => t + r.amount, 0);
   const later = SCHEDULE.slice(s.loanPaid).reduce((t, r) => t + r.amount, 0);
-  return <Screen title="Loan summary" onBack={go.back}><Pairs rows={[['Loan', '000000457'], ['Status', s.balances.loan ? 'Active' : 'Paid back'], ['Principal', money(LOAN_PRINCIPAL)], ['Interest', '6,009.59'], ['Fees', '600.00'], ['Penalties', '0.00'], ['Paid, with the fee', money(paid + 600_00)], ['Left, with later interest', money(later)], ['You owe now', money(s.balances.loan)], ['Started', '15 Jul 2026'], ['Ends', '15 Jul 2027'], ['Officer', 'Selam Bekele']]} /></Screen>;
+  const { seen, flip } = useSeen();
+  const show = (text: string) => (seen('loan') ? text : DOTS);
+  return <Screen title="Loan summary" onBack={go.back} actions={[{ icon: seen('loan') ? 'eye' : 'eye-off', label: seen('loan') ? 'Hide what I owe' : 'Show what I owe', onPress: () => { tick(); flip('loan'); } }]}><Pairs rows={[['Loan', '000000457'], ['Status', s.balances.loan ? 'Active' : 'Paid back'], ['Principal', money(LOAN_PRINCIPAL)], ['Interest', '6,009.59'], ['Fees', '600.00'], ['Penalties', '0.00'], ['Paid, with the fee', money(paid + 600_00)], ['Left, with later interest', show(money(later))], ['You owe now', show(money(s.balances.loan))], ['Started', '15 Jul 2026'], ['Ends', '15 Jul 2027'], ['Officer', 'Selam Bekele']]} /></Screen>;
 }
 
 const LOANS = [{ id: 'biz', label: 'Small business loan', sub: '18% a year' }, { id: 'school', label: 'School fee loan', sub: '18% a year' }];
@@ -196,12 +202,16 @@ export function Guarantors() {
 }
 export function GuaranteeAsk() {
   const go = useGo();
+  const s = useStore((x) => x);
+  const { seen, flip } = useSeen();
+  const on = seen('total');
+  const free = payers(s).reduce((t, id) => t + usable(s, id), 0);
   const [ok, setOk] = useState(false);
   const [open, setOpen] = useState(false);
   return (
     <Screen title="A request to you" onBack={go.back} hero={<Figure label="Hana Mulugeta asks you to guarantee" value="10,000.00" facts={[['Their loan', '40,000.00'], ['Time', '12 months']]} />}>
       <Card style={{ gap: 10 }}><P c={color.ink}><Txt w="bold" size={14.5}>What it means.</Txt> If Hana does not pay, we first talk to Hana. After 90 days we can take up to 10,000.00 from your savings.</P><P c={color.ink}>This amount stays on hold in your savings until the loan is paid back or somebody takes your place.</P></Card>
-      <Card style={{ gap: 14 }}><Txt w="display" size={20}>Your savings</Txt><Pairs bare rows={[['You can use now', '28,695.00'], ['After you say yes', '18,695.00'], ['Ends', 'With the loan, planned 23 Dec 2027'], ['Answer before', '28 Dec 2026']]} /></Card>
+      <Card style={{ gap: 14 }}><H eye={<Eye on={on} of="your savings" onPress={() => flip('total')} />}>Your savings</H><Pairs bare rows={[['You can use now', on ? money(free) : DOTS], ['After you say yes', on ? money(free - 10000_00) : DOTS], ['Ends', 'With the loan, planned 23 Dec 2027'], ['Answer before', '28 Dec 2026']]} /></Card>
       <Check label="I say yes because I want to. Nobody forces me." value={ok} onChange={setOk} />
       <Buttons><Button label="Yes, I guarantee" disabled={!ok} onPress={() => setOpen(true)} /><Button kind="danger" label="No, thank you" onPress={() => { set({ guarantee: 'no' }); go.back(); }} /></Buttons>
       <P>Hana sees only yes or no, never your balance.</P>
