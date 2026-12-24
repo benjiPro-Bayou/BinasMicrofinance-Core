@@ -467,6 +467,11 @@ func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[
 	return store.OfficeNames(ctx, q, ids)
 }
 
+// CountryCodes gives the country of each office.
+func CountryCodes(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `SELECT id, country_code FROM organisation.office WHERE id = ANY($1)`, ids)
+}
+
 // OpenOffice refuses an office that does not exist or is closed.
 func OpenOffice(ctx context.Context, tx pgx.Tx, field string, id uuid.UUID) error {
 	_, err := openOffice(ctx, tx, field, id)

@@ -46,6 +46,7 @@ CREATE INDEX client_words ON clients.client USING gin (normal platform.gin_trgm_
 CREATE INDEX client_mobile ON clients.client (mobile_search) WHERE mobile_search IS NOT NULL;
 CREATE INDEX client_staff ON clients.client (staff_id, normal, id) WHERE staff_id IS NOT NULL;
 CREATE INDEX client_pending ON clients.client (id) WHERE status = 'pending';
+CREATE INDEX client_new ON clients.client (active_on, office_id) WHERE status = 'active';
 CREATE INDEX client_check ON clients.client (check_on) WHERE status = 'active' AND check_on IS NOT NULL;
 CREATE INDEX client_paper ON clients.client (paper_until) WHERE status = 'active' AND paper_until IS NOT NULL;
 CREATE INDEX client_public ON clients.client (normal, id) WHERE public_office;

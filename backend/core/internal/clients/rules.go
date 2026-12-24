@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -182,30 +183,40 @@ type facts struct {
 
 func (f facts) company() bool { return f.kind == coreapi.ClientCompanyKind }
 
-// idTypes are the papers that prove who a client is. A company needs each of
-// them, a person one.
-func idTypes(country coreapi.Country, company bool, citizenship *string) (list []coreapi.IdType) {
-	for _, t := range country.Rules.IdTypes {
-		switch t.NeededFor {
-		case coreapi.Companies:
-			if company {
-				list = append(list, t)
-			}
-		case coreapi.ForeignClients:
-			if !company && citizenship != nil && *citizenship != country.Code {
-				list = append(list, t)
-			}
-		case coreapi.AnyClient:
-			if !company && (citizenship == nil || *citizenship == country.Code) {
-				list = append(list, t)
-			}
+// identities are the papers that prove who a client is. A company needs each
+// of them, a person one. Somebody from abroad needs one that is known abroad.
+func (f facts) identities() (list []string) {
+	abroad := f.details.Person != nil && f.details.Person.Citizenship != nil && *f.details.Person.Citizenship != f.country.Code
+	var forAny []string
+	for _, t := range f.country.Rules.IdTypes {
+		switch {
+		case (t.NeededFor == coreapi.Companies) != f.company():
+		case abroad && t.NeededFor == coreapi.AnyClient:
+			forAny = append(forAny, t.Name)
+		default:
+			list = append(list, t.Name)
 		}
+	}
+	if list == nil {
+		return forAny
 	}
 	return list
 }
 
 func (f facts) hasPaper(kind coreapi.ClientPaperKind, typ string) bool {
-	return slices.ContainsFunc(f.papers, func(p paper) bool { return !p.old && p.kind == kind && (typ == "" || value(p.typ) == typ) && !p.ends(f.today) })
+	return slices.ContainsFunc(f.papers, func(p paper) bool { return !p.old && p.kind == kind && (typ == "" || value(p.typ) == typ) })
+}
+
+func (f facts) hasIdentity() bool {
+	names := f.identities()
+	lacks := func(name string) bool { return !f.hasPaper(coreapi.PaperIdentity, name) }
+	switch {
+	case names == nil:
+		return f.hasPaper(coreapi.PaperIdentity, "")
+	case f.company():
+		return !slices.ContainsFunc(names, lacks)
+	}
+	return slices.ContainsFunc(names, func(name string) bool { return !lacks(name) })
 }
 
 // has says whether a client has something that a level needs.
@@ -253,11 +264,7 @@ func (f facts) has(n coreapi.ClientNeed) bool {
 	case coreapi.NeedAddressPaper:
 		return f.hasPaper(coreapi.PaperAddress, "")
 	case coreapi.NeedIdentity:
-		types := idTypes(f.country, f.company(), p.Citizenship)
-		if f.company() {
-			return !slices.ContainsFunc(types, func(t coreapi.IdType) bool { return !f.hasPaper(coreapi.PaperIdentity, t.Name) })
-		}
-		return slices.ContainsFunc(types, func(t coreapi.IdType) bool { return f.hasPaper(coreapi.PaperIdentity, t.Name) }) || len(types) == 0 && f.hasPaper(coreapi.PaperIdentity, "")
+		return f.hasIdentity()
 	case coreapi.NeedPhoto:
 		return f.hasPaper(coreapi.PaperPhoto, "")
 	case coreapi.NeedSignature:
@@ -295,28 +302,18 @@ func (f facts) text(n coreapi.ClientNeed) string {
 	if n != coreapi.NeedIdentity {
 		return needText[n]
 	}
-	var citizenship *string
-	if f.details.Person != nil {
-		citizenship = f.details.Person.Citizenship
-	}
-	names, last := "", " or "
+	names := f.identities()
+	last, end := len(names)-1, " or "
 	if f.company() {
-		last = " and "
+		end = " and "
 	}
-	types := idTypes(f.country, f.company(), citizenship)
-	for n, t := range types {
-		switch {
-		case n > 0 && n == len(types)-1:
-			names += last
-		case n > 0:
-			names += ", "
-		}
-		names += t.Name
+	switch {
+	case names == nil:
+		return "A paper that proves the identity"
+	case last > 0:
+		names = []string{strings.Join(names[:last], ", ") + end + names[last]}
 	}
-	if names == "" {
-		names = "a paper of the state"
-	}
-	return "Identity: " + names
+	return "Identity: " + names[0]
 }
 
 func (f facts) without(needs []coreapi.ClientNeed) []coreapi.ClientMissing {
@@ -359,19 +356,18 @@ func (f facts) missing(r coreapi.ClientRules) []coreapi.ClientMissing {
 		always, least = r.Company, r.LeastCompany
 	}
 	needs := slices.Clone(always)
-	for n, l := range r.Levels[:least] {
-		list, can := levelNeeds(l, f.company())
-		if !can && n+1 < least {
-			continue
-		}
-		for _, x := range list {
-			if !slices.Contains(needs, x) {
-				needs = append(needs, x)
-			}
+	level, _ := levelNeeds(r.Levels[least-1], f.company())
+	for _, x := range level {
+		if !slices.Contains(needs, x) {
+			needs = append(needs, x)
 		}
 	}
 	return f.without(needs)
 }
+
+// reasonAlike is only for the compliance office. Others must not learn that
+// there was a question (rule R35).
+const reasonAlike = "A name like one on a watch list"
 
 // risky adds the points and names the reasons.
 func (f facts) risky(r coreapi.RiskRules) (coreapi.RiskLevel, []string) {
@@ -395,7 +391,7 @@ func (f facts) risky(r coreapi.RiskRules) (coreapi.RiskLevel, []string) {
 	add(d.Work != nil && value(d.Work.MuchCash), r.Points.MuchCash, "Much cash")
 	add(f.company(), r.Points.Company, "Company")
 	add(f.today.Before(f.registeredOn.AddMonths(12)), r.Points.NewClient, "New client")
-	add(f.alike, r.Points.AlikeName, "Looked at by the compliance office")
+	add(f.alike, r.Points.AlikeName, reasonAlike)
 	switch {
 	case points >= r.HighFrom:
 		return coreapi.RiskHigh, reasons
@@ -532,4 +528,9 @@ func (c client) subjects(country string) []watch.Subject {
 		out = append(out, watch.Subject{Record: c.id, Part: &o.Id, Office: c.office, Name: o.Name, BornOn: o.BornOn, Country: o.Country})
 	}
 	return out
+}
+
+// ReasonsForAll leaves out what only the compliance office may see.
+func ReasonsForAll(reasons []string) []string {
+	return slices.DeleteFunc(slices.Clone(reasons), func(r string) bool { return strings.HasPrefix(r, reasonAlike) })
 }

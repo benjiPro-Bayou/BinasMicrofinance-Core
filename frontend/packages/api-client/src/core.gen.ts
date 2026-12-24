@@ -6270,7 +6270,7 @@ export interface components {
             mobile?: string;
             /** @description Without this field the address stays; empty removes it */
             email?: string;
-            /** @description For messages */
+            /** @description The code of the language for messages */
             language?: string;
             classification?: string;
             /** @description The number in another system */
@@ -6382,7 +6382,7 @@ export interface components {
             phone_code: string;
             id_types: components["schemas"]["IdType"][];
             address_levels: string[];
-            languages: string[];
+            languages: components["schemas"]["Language"][];
             /** @description The choices of a field by its name. A field that is not here takes a free text */
             lists: {
                 [key: string]: string[];

@@ -3460,10 +3460,10 @@ type ClientEvent struct {
 
 // ClientForm defines model for ClientForm.
 type ClientForm struct {
-	AddressLevels []string `json:"address_levels"`
-	Country       string   `json:"country"`
-	IdTypes       []IdType `json:"id_types"`
-	Languages     []string `json:"languages"`
+	AddressLevels []string   `json:"address_levels"`
+	Country       string     `json:"country"`
+	IdTypes       []IdType   `json:"id_types"`
+	Languages     []Language `json:"languages"`
 
 	// Lists The choices of a field by its name. A field that is not here takes a free text
 	Lists     map[string][]string `json:"lists"`
@@ -3539,7 +3539,7 @@ type ClientInput struct {
 	ExternalId *string           `json:"external_id,omitempty"`
 	Family     *[]ClientRelative `json:"family,omitempty"`
 
-	// Language For messages
+	// Language The code of the language for messages
 	Language *string `json:"language,omitempty"`
 
 	// Mobile Without this field the number stays; empty removes it
