@@ -21,7 +21,7 @@ func loadWith(environment, file, address string) error {
 	_, err := Load(func(name string) string {
 		return map[string]string{"BINAS_ENVIRONMENT": environment, "BINAS_INSTITUTIONS": file,
 			"BINAS_VAULT_ADDRESS": address, "BINAS_VAULT_ROLE_FILE": "r", "BINAS_VAULT_SECRET_FILE": "s"}[name]
-	})
+	}, "core")
 	return err
 }
 
@@ -55,5 +55,32 @@ func TestUnsafeSettingsAreRefused(t *testing.T) {
 	}
 	if err := loadWith("live", file, "http://vault:8200"); err == nil {
 		t.Error("live without encryption to the Vault was accepted")
+	}
+}
+
+func TestTheTestSender(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "x.json")
+	if err := os.WriteFile(file, []byte("["+one+"]"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	load := func(environment, sender, message string) (Config, error) {
+		return Load(func(name string) string {
+			return map[string]string{"BINAS_ENVIRONMENT": environment, "BINAS_INSTITUTIONS": file, "BINAS_VAULT_ADDRESS": "https://vault:8200",
+				"BINAS_VAULT_ROLE_FILE": "r", "BINAS_VAULT_SECRET_FILE": "s", "BINAS_TEST_SENDER": sender, "BINAS_MESSAGE_ADDRESS": message}[name]
+		}, "message")
+	}
+	for _, environment := range []string{"dev", "test", "training", "live"} {
+		if c, err := load(environment, "", ""); err != nil || c.TestSender {
+			t.Errorf("%s: it must be off by itself: %v", environment, err)
+		}
+	}
+	if c, err := load("test", "on", ""); err != nil || !c.TestSender {
+		t.Errorf("test: %v", err)
+	}
+	if _, err := load("live", "on", ""); err == nil {
+		t.Error("live started with the test sender")
+	}
+	if _, err := load("live", "", "http://message:8081"); err == nil {
+		t.Error("live without encryption between the programs was accepted")
 	}
 }

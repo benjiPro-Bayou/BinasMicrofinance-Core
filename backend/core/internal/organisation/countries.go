@@ -224,3 +224,48 @@ func phone(r coreapi.CountryRules, text string) (string, bool) {
 	}
 	return "+" + digits, abroad && len(digits) >= 8 && len(digits) <= 15
 }
+
+// Languages gives the languages of all active countries by code, and the main
+// one: the default of the country where the head office is. Its time zone
+// counts for the whole institution.
+func Languages(ctx context.Context, q database.Querier) (list []coreapi.Language, main, zone string, err error) {
+	countries, err := store.Countries(ctx, q)
+	if err != nil {
+		return nil, "", "", err
+	}
+	home, err := store.HomeCountry(ctx, q)
+	if err != nil {
+		return nil, "", "", err
+	}
+	known := map[string]bool{}
+	for _, c := range countries {
+		if c.Status != coreapi.CountryStatusActive && c.Code != home {
+			continue
+		}
+		for _, l := range c.Rules.Languages {
+			if c.Code == home && l.Default {
+				main, zone = l.Code, c.Rules.TimeZone
+			}
+			if !known[l.Code] {
+				known[l.Code] = true
+				list = append(list, l)
+			}
+		}
+	}
+	return list, main, zone, nil
+}
+
+// Phone brings a phone number into the form +251911234567, with the rules of
+// the country where the head office is for a number without a country code.
+func Phone(ctx context.Context, q database.Querier, text string) (string, bool, error) {
+	home, err := store.HomeCountry(ctx, q)
+	if err != nil {
+		return "", false, err
+	}
+	c, err := country(ctx, q, home)
+	if err != nil || c == nil {
+		return "", false, err
+	}
+	number, ok := phone(c.Rules, text)
+	return number, ok, nil
+}

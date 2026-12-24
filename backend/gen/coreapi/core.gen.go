@@ -18,6 +18,78 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ConnectionEncryption.
+const (
+	ConnectionEncryptionNone     ConnectionEncryption = "none"
+	ConnectionEncryptionStarttls ConnectionEncryption = "starttls"
+	ConnectionEncryptionTls      ConnectionEncryption = "tls"
+)
+
+// Valid indicates whether the value is a known member of the ConnectionEncryption enum.
+func (e ConnectionEncryption) Valid() bool {
+	switch e {
+	case ConnectionEncryptionNone:
+		return true
+	case ConnectionEncryptionStarttls:
+		return true
+	case ConnectionEncryptionTls:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConnectionName.
+const (
+	ConnectionNameEmail     ConnectionName = "email"
+	ConnectionNameFiles     ConnectionName = "files"
+	ConnectionNameSms       ConnectionName = "sms"
+	ConnectionNameSmsSecond ConnectionName = "sms_second"
+)
+
+// Valid indicates whether the value is a known member of the ConnectionName enum.
+func (e ConnectionName) Valid() bool {
+	switch e {
+	case ConnectionNameEmail:
+		return true
+	case ConnectionNameFiles:
+		return true
+	case ConnectionNameSms:
+		return true
+	case ConnectionNameSmsSecond:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConnectionSender.
+const (
+	ConnectionSenderGateway ConnectionSender = "gateway"
+	ConnectionSenderNone    ConnectionSender = "none"
+	ConnectionSenderS3      ConnectionSender = "s3"
+	ConnectionSenderSmtp    ConnectionSender = "smtp"
+	ConnectionSenderTest    ConnectionSender = "test"
+)
+
+// Valid indicates whether the value is a known member of the ConnectionSender enum.
+func (e ConnectionSender) Valid() bool {
+	switch e {
+	case ConnectionSenderGateway:
+		return true
+	case ConnectionSenderNone:
+		return true
+	case ConnectionSenderS3:
+		return true
+	case ConnectionSenderSmtp:
+		return true
+	case ConnectionSenderTest:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CountryStatus.
 const (
 	CountryStatusActive CountryStatus = "active"
@@ -261,6 +333,30 @@ func (e CurrencyUse) Valid() bool {
 	}
 }
 
+// Defines values for DeliveryState.
+const (
+	Delivered DeliveryState = "delivered"
+	Failed    DeliveryState = "failed"
+	Sent      DeliveryState = "sent"
+	Waiting   DeliveryState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the DeliveryState enum.
+func (e DeliveryState) Valid() bool {
+	switch e {
+	case Delivered:
+		return true
+	case Failed:
+		return true
+	case Sent:
+		return true
+	case Waiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EmployeeStatus.
 const (
 	EmployeeStatusActive   EmployeeStatus = "active"
@@ -411,6 +507,51 @@ func (e IdTypeNeededFor) Valid() bool {
 	}
 }
 
+// Defines values for MessageChannel.
+const (
+	MessageChannelEmail     MessageChannel = "email"
+	MessageChannelSms       MessageChannel = "sms"
+	MessageChannelSmsSecond MessageChannel = "sms_second"
+)
+
+// Valid indicates whether the value is a known member of the MessageChannel enum.
+func (e MessageChannel) Valid() bool {
+	switch e {
+	case MessageChannelEmail:
+		return true
+	case MessageChannelSms:
+		return true
+	case MessageChannelSmsSecond:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MessageKindClass.
+const (
+	Code     MessageKindClass = "code"
+	Payment  MessageKindClass = "payment"
+	Reminder MessageKindClass = "reminder"
+	Security MessageKindClass = "security"
+)
+
+// Valid indicates whether the value is a known member of the MessageKindClass enum.
+func (e MessageKindClass) Valid() bool {
+	switch e {
+	case Code:
+		return true
+	case Payment:
+		return true
+	case Reminder:
+		return true
+	case Security:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentTypeStatus.
 const (
 	PaymentTypeStatusActive   PaymentTypeStatus = "active"
@@ -541,6 +682,91 @@ func (e ListOfficesParamsStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// Connection defines model for Connection.
+type Connection struct {
+	Address     string               `json:"address"`
+	Bucket      string               `json:"bucket"`
+	Encryption  ConnectionEncryption `json:"encryption"`
+	FromAddress string               `json:"from_address"`
+	FromName    string               `json:"from_name"`
+	Name        ConnectionName       `json:"name"`
+	Port        int                  `json:"port"`
+	Reports     bool                 `json:"reports"`
+
+	// Secret The name in the secrets vault that holds the password or key
+	Secret string `json:"secret"`
+
+	// Sender test sends nothing and shows the text instead; only in a test copy that
+	// allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
+	Sender ConnectionSender `json:"sender"`
+
+	// TestSender This copy may use the test sender
+	TestSender bool `json:"test_sender"`
+	Version    int  `json:"version"`
+}
+
+// ConnectionEncryption defines model for ConnectionEncryption.
+type ConnectionEncryption string
+
+// ConnectionInput defines model for ConnectionInput.
+type ConnectionInput struct {
+	Address     *string               `json:"address,omitempty"`
+	Bucket      *string               `json:"bucket,omitempty"`
+	Encryption  *ConnectionEncryption `json:"encryption,omitempty"`
+	FromAddress *string               `json:"from_address,omitempty"`
+
+	// FromName What the phone or the mailbox shows as the sender
+	FromName *string `json:"from_name,omitempty"`
+	Port     *int    `json:"port,omitempty"`
+
+	// Reports The company says whether an SMS arrived
+	Reports *bool `json:"reports,omitempty"`
+
+	// Sender test sends nothing and shows the text instead; only in a test copy that
+	// allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
+	Sender ConnectionSender `json:"sender"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ConnectionList defines model for ConnectionList.
+type ConnectionList struct {
+	Items []Connection `json:"items"`
+}
+
+// ConnectionName defines model for ConnectionName.
+type ConnectionName string
+
+// ConnectionSender test sends nothing and shows the text instead; only in a test copy that
+// allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
+type ConnectionSender string
+
+// ConnectionTest defines model for ConnectionTest.
+type ConnectionTest struct {
+	Text  string `json:"text"`
+	Title string `json:"title"`
+
+	// To A phone number with its country code or an email address; empty for files
+	To string `json:"to"`
+}
+
+// ConnectionTested defines model for ConnectionTested.
+type ConnectionTested struct {
+	Ok bool `json:"ok"`
+
+	// Parts SMS parts
+	Parts int `json:"parts"`
+
+	// Problem Example: no_access
+	Problem *string `json:"problem,omitempty"`
+
+	// Test The test sender took it; nothing was sent
+	Test bool   `json:"test"`
+	Text string `json:"text"`
 }
 
 // Count How many fit the search; 1001 means more than 1,000
@@ -688,6 +914,49 @@ type CurrencyUse string
 // Day A day without a time, always in the Gregorian calendar
 type Day = day.Date
 
+// Delivery defines model for Delivery.
+type Delivery struct {
+	// Channel sms_second is the second SMS company
+	Channel     *MessageChannel    `json:"channel,omitempty"`
+	CreatedAt   time.Time          `json:"created_at"`
+	DeliveredAt *time.Time         `json:"delivered_at,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	Kind        string             `json:"kind"`
+	Name        string             `json:"name"`
+
+	// Problem Example: refused_by_company
+	Problem *string `json:"problem,omitempty"`
+
+	// Second The first way did not work
+	Second bool `json:"second"`
+
+	// State sent: the company took it. delivered: the company says that it arrived.
+	State DeliveryState `json:"state"`
+
+	// TestText Only from the test sender and never for a code
+	TestText *string `json:"test_text,omitempty"`
+
+	// To With hidden digits
+	To string `json:"to"`
+}
+
+// DeliveryCount defines model for DeliveryCount.
+type DeliveryCount struct {
+	Delivered int `json:"delivered"`
+	Failed    int `json:"failed"`
+	Second    int `json:"second"`
+	Sent      int `json:"sent"`
+}
+
+// DeliveryList defines model for DeliveryList.
+type DeliveryList struct {
+	Items []Delivery `json:"items"`
+	Next  *string    `json:"next,omitempty"`
+}
+
+// DeliveryState sent: the company took it. delivered: the company says that it arrived.
+type DeliveryState string
+
 // Employee defines model for Employee.
 type Employee struct {
 	ExternalId *string            `json:"external_id,omitempty"`
@@ -738,6 +1007,14 @@ type EmployeeList struct {
 	Count Count      `json:"count"`
 	Items []Employee `json:"items"`
 	Next  *string    `json:"next,omitempty"`
+}
+
+// EventType defines model for EventType.
+type EventType struct {
+	Text string `json:"text"`
+
+	// Type Example: organisation.office.saved
+	Type string `json:"type"`
 }
 
 // Fund defines model for Fund.
@@ -828,6 +1105,41 @@ type HolidayList struct {
 // HolidayMove defines model for HolidayMove.
 type HolidayMove string
 
+// Hook defines model for Hook.
+type Hook struct {
+	Active       bool               `json:"active"`
+	Address      string             `json:"address"`
+	Events       []string           `json:"events"`
+	FailingSince *time.Time         `json:"failing_since,omitempty"`
+	Id           openapi_types.UUID `json:"id"`
+	LastGood     *time.Time         `json:"last_good,omitempty"`
+	Name         string             `json:"name"`
+	Problem      *string            `json:"problem,omitempty"`
+
+	// Secret The name in the secrets vault that holds the key for its signature
+	Secret  string `json:"secret"`
+	Version int    `json:"version"`
+}
+
+// HookInput defines model for HookInput.
+type HookInput struct {
+	Active  bool     `json:"active"`
+	Address string   `json:"address"`
+	Events  []string `json:"events"`
+	Name    string   `json:"name"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// HookList defines model for HookList.
+type HookList struct {
+	// Events What a hook can listen to
+	Events []EventType `json:"events"`
+	Items  []Hook      `json:"items"`
+}
+
 // IdType defines model for IdType.
 type IdType struct {
 	// Format 9 is a digit, A is a letter, * is both; anything else stands for itself. Empty accepts all
@@ -895,6 +1207,98 @@ type LevelList struct {
 // Live defines model for Live.
 type Live struct {
 	Release string `json:"release"`
+}
+
+// MessageChannel sms_second is the second SMS company
+type MessageChannel string
+
+// MessageField defines model for MessageField.
+type MessageField struct {
+	// Name Example: code
+	Name   string `json:"name"`
+	Sample string `json:"sample"`
+
+	// Text What it is
+	Text string `json:"text"`
+}
+
+// MessageKind defines model for MessageKind.
+type MessageKind struct {
+	// Class Decides the line it waits in and whether it keeps the quiet hours
+	Class MessageKindClass `json:"class"`
+	First []MessageChannel `json:"first"`
+
+	// Group The part of the system it belongs to
+	Group string `json:"group"`
+
+	// Kind Example: access.sign_in_code
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+
+	// Ready Languages that have a text
+	Ready []string `json:"ready"`
+
+	// Second sms_second is the second SMS company
+	Second *MessageChannel `json:"second,omitempty"`
+
+	// SecondAfter Seconds until the second way is used
+	SecondAfter int `json:"second_after"`
+	TextVersion int `json:"text_version"`
+
+	// Version 0 until somebody changed the text of the program
+	Version int `json:"version"`
+}
+
+// MessageKindClass Decides the line it waits in and whether it keeps the quiet hours
+type MessageKindClass string
+
+// MessageKindFull defines model for MessageKindFull.
+type MessageKindFull struct {
+	Fields    []MessageField    `json:"fields"`
+	Kind      MessageKind       `json:"kind"`
+	Languages []MessageLanguage `json:"languages"`
+
+	// MainLanguage Used when a language has no text
+	MainLanguage string `json:"main_language"`
+
+	// Older The last 20 versions before this one
+	Older []OlderTexts  `json:"older"`
+	Texts []MessageText `json:"texts"`
+}
+
+// MessageKindInput defines model for MessageKindInput.
+type MessageKindInput struct {
+	First []MessageChannel `json:"first"`
+
+	// Second sms_second is the second SMS company
+	Second      *MessageChannel `json:"second,omitempty"`
+	SecondAfter int             `json:"second_after"`
+	Texts       []MessageText   `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MessageKindList defines model for MessageKindList.
+type MessageKindList struct {
+	Items []MessageKind `json:"items"`
+}
+
+// MessageLanguage defines model for MessageLanguage.
+type MessageLanguage struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// MessageText defines model for MessageText.
+type MessageText struct {
+	// Body Fields stand in brackets, for example [code]
+	Body     string `json:"body"`
+	Language string `json:"language"`
+
+	// Title The subject of an email
+	Title string `json:"title"`
 }
 
 // Named defines model for Named.
@@ -1000,6 +1404,13 @@ type OfficePlace struct {
 	Office Named `json:"office"`
 }
 
+// OlderTexts defines model for OlderTexts.
+type OlderTexts struct {
+	SavedAt time.Time     `json:"saved_at"`
+	Texts   []MessageText `json:"texts"`
+	Version int           `json:"version"`
+}
+
 // PaymentType defines model for PaymentType.
 type PaymentType struct {
 	Code        string             `json:"code"`
@@ -1053,6 +1464,27 @@ type Problem struct {
 	// Reference Finds the request in the logs
 	Reference  *string   `json:"reference,omitempty"`
 	ServerTime time.Time `json:"server_time"`
+}
+
+// QuietHours defines model for QuietHours.
+type QuietHours struct {
+	// From Example: 21:00
+	From     string `json:"from"`
+	TimeZone string `json:"time_zone"`
+
+	// Until Example: 07:00
+	Until   string `json:"until"`
+	Version int    `json:"version"`
+}
+
+// QuietHoursInput defines model for QuietHoursInput.
+type QuietHoursInput struct {
+	From  string `json:"from"`
+	Until string `json:"until"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
 }
 
 // Ready defines model for Ready.
@@ -1187,6 +1619,9 @@ type CurrencyCode = string
 // Cursor defines model for Cursor.
 type Cursor = string
 
+// DeliveryConnection sms_second is the second SMS company
+type DeliveryConnection = MessageChannel
+
 // FromDay A day without a time, always in the Gregorian calendar
 type FromDay = Day
 
@@ -1195,6 +1630,12 @@ type HolidaysFrom = Day
 
 // Id defines model for Id.
 type Id = openapi_types.UUID
+
+// KindDelivered defines model for KindDelivered.
+type KindDelivered = string
+
+// KindOfMessage defines model for KindOfMessage.
+type KindOfMessage = string
 
 // LevelId defines model for LevelId.
 type LevelId = openapi_types.UUID
@@ -1217,6 +1658,24 @@ type SettingName = string
 // StaffStatus defines model for StaffStatus.
 type StaffStatus string
 
+// StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
+type StateOfDelivery = DeliveryState
+
+// WhichConnection defines model for WhichConnection.
+type WhichConnection = ConnectionName
+
+// SaveConnectionParams defines parameters for SaveConnection.
+type SaveConnectionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// TestConnectionParams defines parameters for TestConnection.
+type TestConnectionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SaveCountryParams defines parameters for SaveCountry.
 type SaveCountryParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -1233,6 +1692,16 @@ type SaveTaxParams struct {
 type SaveCurrencyParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListDeliveriesParams defines parameters for ListDeliveries.
+type ListDeliveriesParams struct {
+	Kind       *KindDelivered      `form:"kind,omitempty" json:"kind,omitempty"`
+	Connection *DeliveryConnection `form:"connection,omitempty" json:"connection,omitempty"`
+	State      *StateOfDelivery    `form:"state,omitempty" json:"state,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListEmployeesParams defines parameters for ListEmployees.
@@ -1279,6 +1748,12 @@ type SaveHolidayParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// SaveHookParams defines parameters for SaveHook.
+type SaveHookParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SaveInstitutionParams defines parameters for SaveInstitution.
 type SaveInstitutionParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -1287,6 +1762,12 @@ type SaveInstitutionParams struct {
 
 // SaveLevelParams defines parameters for SaveLevel.
 type SaveLevelParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// SaveMessageKindParams defines parameters for SaveMessageKind.
+type SaveMessageKindParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
@@ -1333,11 +1814,23 @@ type SavePaymentTypeParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// SaveQuietHoursParams defines parameters for SaveQuietHours.
+type SaveQuietHoursParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SaveSettingParams defines parameters for SaveSetting.
 type SaveSettingParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
+
+// SaveConnectionJSONRequestBody defines body for SaveConnection for application/json ContentType.
+type SaveConnectionJSONRequestBody = ConnectionInput
+
+// TestConnectionJSONRequestBody defines body for TestConnection for application/json ContentType.
+type TestConnectionJSONRequestBody = ConnectionTest
 
 // SaveCountryJSONRequestBody defines body for SaveCountry for application/json ContentType.
 type SaveCountryJSONRequestBody = CountryInput
@@ -1357,11 +1850,17 @@ type SaveFundJSONRequestBody = FundInput
 // SaveHolidayJSONRequestBody defines body for SaveHoliday for application/json ContentType.
 type SaveHolidayJSONRequestBody = HolidayInput
 
+// SaveHookJSONRequestBody defines body for SaveHook for application/json ContentType.
+type SaveHookJSONRequestBody = HookInput
+
 // SaveInstitutionJSONRequestBody defines body for SaveInstitution for application/json ContentType.
 type SaveInstitutionJSONRequestBody = Institution
 
 // SaveLevelJSONRequestBody defines body for SaveLevel for application/json ContentType.
 type SaveLevelJSONRequestBody = LevelInput
+
+// SaveMessageKindJSONRequestBody defines body for SaveMessageKind for application/json ContentType.
+type SaveMessageKindJSONRequestBody = MessageKindInput
 
 // SaveOfficeJSONRequestBody defines body for SaveOffice for application/json ContentType.
 type SaveOfficeJSONRequestBody = OfficeInput
@@ -1375,11 +1874,23 @@ type MoveOfficeJSONRequestBody = OfficeMove
 // SavePaymentTypeJSONRequestBody defines body for SavePaymentType for application/json ContentType.
 type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 
+// SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
+type SaveQuietHoursJSONRequestBody = QuietHoursInput
+
 // SaveSettingJSONRequestBody defines body for SaveSetting for application/json ContentType.
 type SaveSettingJSONRequestBody = SettingInput
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ListConnections Connections to other services
+	// (GET /connections)
+	ListConnections(w http.ResponseWriter, r *http.Request)
+	// SaveConnection Change a connection
+	// (PUT /connections/{connection})
+	SaveConnection(w http.ResponseWriter, r *http.Request, connection WhichConnection, params SaveConnectionParams)
+	// TestConnection Send a test
+	// (POST /connections/{connection}/test)
+	TestConnection(w http.ResponseWriter, r *http.Request, connection WhichConnection, params TestConnectionParams)
 	// ListCountries Countries with their rules
 	// (GET /countries)
 	ListCountries(w http.ResponseWriter, r *http.Request)
@@ -1398,6 +1909,12 @@ type ServerInterface interface {
 	// SaveCurrency Add or change a currency
 	// (PUT /currencies/{currency})
 	SaveCurrency(w http.ResponseWriter, r *http.Request, currency CurrencyCode, params SaveCurrencyParams)
+	// ListDeliveries The newest messages and what became of them
+	// (GET /deliveries)
+	ListDeliveries(w http.ResponseWriter, r *http.Request, params ListDeliveriesParams)
+	// CountDeliveries Messages since midnight
+	// (GET /deliveries/today)
+	CountDeliveries(w http.ResponseWriter, r *http.Request)
 	// ListEmployees Staff by name
 	// (GET /employees)
 	ListEmployees(w http.ResponseWriter, r *http.Request, params ListEmployeesParams)
@@ -1425,6 +1942,12 @@ type ServerInterface interface {
 	// SaveHoliday Add or change a holiday
 	// (PUT /holidays/{id})
 	SaveHoliday(w http.ResponseWriter, r *http.Request, id Id, params SaveHolidayParams)
+	// ListHooks Hooks and how they are doing
+	// (GET /hooks)
+	ListHooks(w http.ResponseWriter, r *http.Request)
+	// SaveHook Add or change a hook
+	// (PUT /hooks/{id})
+	SaveHook(w http.ResponseWriter, r *http.Request, id Id, params SaveHookParams)
 	// GetInstitution The institution
 	// (GET /institution)
 	GetInstitution(w http.ResponseWriter, r *http.Request)
@@ -1437,6 +1960,15 @@ type ServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(w http.ResponseWriter, r *http.Request, id Id, params SaveLevelParams)
+	// ListMessageKinds Every kind of message and how it is sent
+	// (GET /message-kinds)
+	ListMessageKinds(w http.ResponseWriter, r *http.Request)
+	// GetMessageKind One kind of message with its texts
+	// (GET /message-kinds/{kind})
+	GetMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage)
+	// SaveMessageKind Change the texts and the ways of a kind of message
+	// (PUT /message-kinds/{kind})
+	SaveMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage, params SaveMessageKindParams)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(w http.ResponseWriter, r *http.Request, params ListOfficesParams)
@@ -1458,6 +1990,12 @@ type ServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(w http.ResponseWriter, r *http.Request, id Id, params SavePaymentTypeParams)
+	// GetQuietHours When no reminder is sent
+	// (GET /quiet-hours)
+	GetQuietHours(w http.ResponseWriter, r *http.Request)
+	// SaveQuietHours Change the quiet hours
+	// (PUT /quiet-hours)
+	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
 	// ListSettings Switches and values
 	// (GET /settings)
 	ListSettings(w http.ResponseWriter, r *http.Request)
@@ -1477,6 +2015,128 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// ListConnections operation middleware
+func (siw *ServerInterfaceWrapper) ListConnections(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListConnections(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveConnection operation middleware
+func (siw *ServerInterfaceWrapper) SaveConnection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "connection" -------------
+	var connection WhichConnection
+
+	err = runtime.BindStyledParameterWithOptions("simple", "connection", r.PathValue("connection"), &connection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "connection", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveConnectionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveConnection(w, r, connection, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TestConnection operation middleware
+func (siw *ServerInterfaceWrapper) TestConnection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "connection" -------------
+	var connection WhichConnection
+
+	err = runtime.BindStyledParameterWithOptions("simple", "connection", r.PathValue("connection"), &connection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "connection", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TestConnectionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TestConnection(w, r, connection, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // ListCountries operation middleware
 func (siw *ServerInterfaceWrapper) ListCountries(w http.ResponseWriter, r *http.Request) {
@@ -1694,6 +2354,92 @@ func (siw *ServerInterfaceWrapper) SaveCurrency(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveCurrency(w, r, currency, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDeliveries operation middleware
+func (siw *ServerInterfaceWrapper) ListDeliveries(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDeliveriesParams
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "connection" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "connection", r.URL.Query(), &params.Connection, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "connection"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "connection", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDeliveries(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountDeliveries operation middleware
+func (siw *ServerInterfaceWrapper) CountDeliveries(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountDeliveries(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2077,6 +2823,74 @@ func (siw *ServerInterfaceWrapper) SaveHoliday(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListHooks operation middleware
+func (siw *ServerInterfaceWrapper) ListHooks(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHooks(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveHook operation middleware
+func (siw *ServerInterfaceWrapper) SaveHook(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveHookParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveHook(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetInstitution operation middleware
 func (siw *ServerInterfaceWrapper) GetInstitution(w http.ResponseWriter, r *http.Request) {
 
@@ -2195,6 +3009,100 @@ func (siw *ServerInterfaceWrapper) SaveLevel(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveLevel(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMessageKinds operation middleware
+func (siw *ServerInterfaceWrapper) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMessageKinds(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMessageKind operation middleware
+func (siw *ServerInterfaceWrapper) GetMessageKind(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind KindOfMessage
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMessageKind(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMessageKind operation middleware
+func (siw *ServerInterfaceWrapper) SaveMessageKind(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind KindOfMessage
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMessageKindParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMessageKind(w, r, kind, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2558,6 +3466,65 @@ func (siw *ServerInterfaceWrapper) SavePaymentType(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// GetQuietHours operation middleware
+func (siw *ServerInterfaceWrapper) GetQuietHours(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetQuietHours(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveQuietHours operation middleware
+func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveQuietHoursParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveQuietHours(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListSettings operation middleware
 func (siw *ServerInterfaceWrapper) ListSettings(w http.ResponseWriter, r *http.Request) {
 
@@ -2789,6 +3756,18 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/holidays/{id}", wrapper.SaveHoliday)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/settings", wrapper.ListSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/settings/{setting}", wrapper.SaveSetting)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/message-kinds", wrapper.ListMessageKinds)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/message-kinds/{kind}", wrapper.GetMessageKind)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/message-kinds/{kind}", wrapper.SaveMessageKind)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/quiet-hours", wrapper.GetQuietHours)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/quiet-hours", wrapper.SaveQuietHours)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deliveries", wrapper.ListDeliveries)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deliveries/today", wrapper.CountDeliveries)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/connections", wrapper.ListConnections)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/connections/{connection}", wrapper.SaveConnection)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/connections/{connection}/test", wrapper.TestConnection)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/hooks", wrapper.ListHooks)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/hooks/{id}", wrapper.SaveHook)
 
 	return m
 }
@@ -2796,6 +3775,126 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 type ProblemApplicationProblemPlusJSONResponse Problem
 
 type SavedJSONResponse Saved
+
+type ListConnectionsRequestObject struct {
+}
+
+type ListConnectionsResponseObject interface {
+	VisitListConnectionsResponse(w http.ResponseWriter) error
+}
+
+type ListConnections200JSONResponse ConnectionList
+
+func (response ListConnections200JSONResponse) VisitListConnectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListConnectionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListConnectionsdefaultApplicationProblemPlusJSONResponse) VisitListConnectionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveConnectionRequestObject struct {
+	Connection WhichConnection `json:"connection"`
+	Params     SaveConnectionParams
+	Body       *SaveConnectionJSONRequestBody
+}
+
+type SaveConnectionResponseObject interface {
+	VisitSaveConnectionResponse(w http.ResponseWriter) error
+}
+
+type SaveConnection200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveConnection200JSONResponse) VisitSaveConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveConnectiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveConnectiondefaultApplicationProblemPlusJSONResponse) VisitSaveConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestConnectionRequestObject struct {
+	Connection WhichConnection `json:"connection"`
+	Params     TestConnectionParams
+	Body       *TestConnectionJSONRequestBody
+}
+
+type TestConnectionResponseObject interface {
+	VisitTestConnectionResponse(w http.ResponseWriter) error
+}
+
+type TestConnection200JSONResponse ConnectionTested
+
+func (response TestConnection200JSONResponse) VisitTestConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TestConnectiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TestConnectiondefaultApplicationProblemPlusJSONResponse) VisitTestConnectionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type ListCountriesRequestObject struct {
 }
@@ -3025,6 +4124,83 @@ type SaveCurrencydefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveCurrencydefaultApplicationProblemPlusJSONResponse) VisitSaveCurrencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDeliveriesRequestObject struct {
+	Params ListDeliveriesParams
+}
+
+type ListDeliveriesResponseObject interface {
+	VisitListDeliveriesResponse(w http.ResponseWriter) error
+}
+
+type ListDeliveries200JSONResponse DeliveryList
+
+func (response ListDeliveries200JSONResponse) VisitListDeliveriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDeliveriesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListDeliveriesdefaultApplicationProblemPlusJSONResponse) VisitListDeliveriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountDeliveriesRequestObject struct {
+}
+
+type CountDeliveriesResponseObject interface {
+	VisitCountDeliveriesResponse(w http.ResponseWriter) error
+}
+
+type CountDeliveries200JSONResponse DeliveryCount
+
+func (response CountDeliveries200JSONResponse) VisitCountDeliveriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountDeliveriesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CountDeliveriesdefaultApplicationProblemPlusJSONResponse) VisitCountDeliveriesResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -3370,6 +4546,85 @@ func (response SaveHolidaydefaultApplicationProblemPlusJSONResponse) VisitSaveHo
 	return err
 }
 
+type ListHooksRequestObject struct {
+}
+
+type ListHooksResponseObject interface {
+	VisitListHooksResponse(w http.ResponseWriter) error
+}
+
+type ListHooks200JSONResponse HookList
+
+func (response ListHooks200JSONResponse) VisitListHooksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHooksdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListHooksdefaultApplicationProblemPlusJSONResponse) VisitListHooksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveHookRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveHookParams
+	Body   *SaveHookJSONRequestBody
+}
+
+type SaveHookResponseObject interface {
+	VisitSaveHookResponse(w http.ResponseWriter) error
+}
+
+type SaveHook200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveHook200JSONResponse) VisitSaveHookResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveHookdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveHookdefaultApplicationProblemPlusJSONResponse) VisitSaveHookResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetInstitutionRequestObject struct {
 }
 
@@ -3516,6 +4771,124 @@ type SaveLeveldefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveLeveldefaultApplicationProblemPlusJSONResponse) VisitSaveLevelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMessageKindsRequestObject struct {
+}
+
+type ListMessageKindsResponseObject interface {
+	VisitListMessageKindsResponse(w http.ResponseWriter) error
+}
+
+type ListMessageKinds200JSONResponse MessageKindList
+
+func (response ListMessageKinds200JSONResponse) VisitListMessageKindsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMessageKindsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMessageKindsdefaultApplicationProblemPlusJSONResponse) VisitListMessageKindsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMessageKindRequestObject struct {
+	Kind KindOfMessage `json:"kind"`
+}
+
+type GetMessageKindResponseObject interface {
+	VisitGetMessageKindResponse(w http.ResponseWriter) error
+}
+
+type GetMessageKind200JSONResponse MessageKindFull
+
+func (response GetMessageKind200JSONResponse) VisitGetMessageKindResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMessageKinddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMessageKinddefaultApplicationProblemPlusJSONResponse) VisitGetMessageKindResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMessageKindRequestObject struct {
+	Kind   KindOfMessage `json:"kind"`
+	Params SaveMessageKindParams
+	Body   *SaveMessageKindJSONRequestBody
+}
+
+type SaveMessageKindResponseObject interface {
+	VisitSaveMessageKindResponse(w http.ResponseWriter) error
+}
+
+type SaveMessageKind200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMessageKind200JSONResponse) VisitSaveMessageKindResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMessageKinddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMessageKinddefaultApplicationProblemPlusJSONResponse) VisitSaveMessageKindResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -3807,6 +5180,84 @@ func (response SavePaymentTypedefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type GetQuietHoursRequestObject struct {
+}
+
+type GetQuietHoursResponseObject interface {
+	VisitGetQuietHoursResponse(w http.ResponseWriter) error
+}
+
+type GetQuietHours200JSONResponse QuietHours
+
+func (response GetQuietHours200JSONResponse) VisitGetQuietHoursResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetQuietHoursdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitGetQuietHoursResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveQuietHoursRequestObject struct {
+	Params SaveQuietHoursParams
+	Body   *SaveQuietHoursJSONRequestBody
+}
+
+type SaveQuietHoursResponseObject interface {
+	VisitSaveQuietHoursResponse(w http.ResponseWriter) error
+}
+
+type SaveQuietHours200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveQuietHours200JSONResponse) VisitSaveQuietHoursResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveQuietHoursdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSaveQuietHoursResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListSettingsRequestObject struct {
 }
 
@@ -3926,6 +5377,15 @@ func (response GetSystemdefaultApplicationProblemPlusJSONResponse) VisitGetSyste
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// ListConnections Connections to other services
+	// (GET /connections)
+	ListConnections(ctx context.Context, request ListConnectionsRequestObject) (ListConnectionsResponseObject, error)
+	// SaveConnection Change a connection
+	// (PUT /connections/{connection})
+	SaveConnection(ctx context.Context, request SaveConnectionRequestObject) (SaveConnectionResponseObject, error)
+	// TestConnection Send a test
+	// (POST /connections/{connection}/test)
+	TestConnection(ctx context.Context, request TestConnectionRequestObject) (TestConnectionResponseObject, error)
 	// ListCountries Countries with their rules
 	// (GET /countries)
 	ListCountries(ctx context.Context, request ListCountriesRequestObject) (ListCountriesResponseObject, error)
@@ -3944,6 +5404,12 @@ type StrictServerInterface interface {
 	// SaveCurrency Add or change a currency
 	// (PUT /currencies/{currency})
 	SaveCurrency(ctx context.Context, request SaveCurrencyRequestObject) (SaveCurrencyResponseObject, error)
+	// ListDeliveries The newest messages and what became of them
+	// (GET /deliveries)
+	ListDeliveries(ctx context.Context, request ListDeliveriesRequestObject) (ListDeliveriesResponseObject, error)
+	// CountDeliveries Messages since midnight
+	// (GET /deliveries/today)
+	CountDeliveries(ctx context.Context, request CountDeliveriesRequestObject) (CountDeliveriesResponseObject, error)
 	// ListEmployees Staff by name
 	// (GET /employees)
 	ListEmployees(ctx context.Context, request ListEmployeesRequestObject) (ListEmployeesResponseObject, error)
@@ -3971,6 +5437,12 @@ type StrictServerInterface interface {
 	// SaveHoliday Add or change a holiday
 	// (PUT /holidays/{id})
 	SaveHoliday(ctx context.Context, request SaveHolidayRequestObject) (SaveHolidayResponseObject, error)
+	// ListHooks Hooks and how they are doing
+	// (GET /hooks)
+	ListHooks(ctx context.Context, request ListHooksRequestObject) (ListHooksResponseObject, error)
+	// SaveHook Add or change a hook
+	// (PUT /hooks/{id})
+	SaveHook(ctx context.Context, request SaveHookRequestObject) (SaveHookResponseObject, error)
 	// GetInstitution The institution
 	// (GET /institution)
 	GetInstitution(ctx context.Context, request GetInstitutionRequestObject) (GetInstitutionResponseObject, error)
@@ -3983,6 +5455,15 @@ type StrictServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(ctx context.Context, request SaveLevelRequestObject) (SaveLevelResponseObject, error)
+	// ListMessageKinds Every kind of message and how it is sent
+	// (GET /message-kinds)
+	ListMessageKinds(ctx context.Context, request ListMessageKindsRequestObject) (ListMessageKindsResponseObject, error)
+	// GetMessageKind One kind of message with its texts
+	// (GET /message-kinds/{kind})
+	GetMessageKind(ctx context.Context, request GetMessageKindRequestObject) (GetMessageKindResponseObject, error)
+	// SaveMessageKind Change the texts and the ways of a kind of message
+	// (PUT /message-kinds/{kind})
+	SaveMessageKind(ctx context.Context, request SaveMessageKindRequestObject) (SaveMessageKindResponseObject, error)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(ctx context.Context, request ListOfficesRequestObject) (ListOfficesResponseObject, error)
@@ -4004,6 +5485,12 @@ type StrictServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(ctx context.Context, request SavePaymentTypeRequestObject) (SavePaymentTypeResponseObject, error)
+	// GetQuietHours When no reminder is sent
+	// (GET /quiet-hours)
+	GetQuietHours(ctx context.Context, request GetQuietHoursRequestObject) (GetQuietHoursResponseObject, error)
+	// SaveQuietHours Change the quiet hours
+	// (PUT /quiet-hours)
+	SaveQuietHours(ctx context.Context, request SaveQuietHoursRequestObject) (SaveQuietHoursResponseObject, error)
 	// ListSettings Switches and values
 	// (GET /settings)
 	ListSettings(ctx context.Context, request ListSettingsRequestObject) (ListSettingsResponseObject, error)
@@ -4055,6 +5542,98 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// ListConnections operation middleware
+func (sh *strictHandler) ListConnections(w http.ResponseWriter, r *http.Request) {
+	var request ListConnectionsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListConnections(ctx, request.(ListConnectionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListConnections")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListConnectionsResponseObject); ok {
+		if err := validResponse.VisitListConnectionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveConnection operation middleware
+func (sh *strictHandler) SaveConnection(w http.ResponseWriter, r *http.Request, connection WhichConnection, params SaveConnectionParams) {
+	var request SaveConnectionRequestObject
+
+	request.Connection = connection
+	request.Params = params
+
+	var body SaveConnectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveConnection(ctx, request.(SaveConnectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveConnection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveConnectionResponseObject); ok {
+		if err := validResponse.VisitSaveConnectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TestConnection operation middleware
+func (sh *strictHandler) TestConnection(w http.ResponseWriter, r *http.Request, connection WhichConnection, params TestConnectionParams) {
+	var request TestConnectionRequestObject
+
+	request.Connection = connection
+	request.Params = params
+
+	var body TestConnectionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TestConnection(ctx, request.(TestConnectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TestConnection")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TestConnectionResponseObject); ok {
+		if err := validResponse.VisitTestConnectionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // ListCountries operation middleware
@@ -4227,6 +5806,56 @@ func (sh *strictHandler) SaveCurrency(w http.ResponseWriter, r *http.Request, cu
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveCurrencyResponseObject); ok {
 		if err := validResponse.VisitSaveCurrencyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListDeliveries operation middleware
+func (sh *strictHandler) ListDeliveries(w http.ResponseWriter, r *http.Request, params ListDeliveriesParams) {
+	var request ListDeliveriesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDeliveries(ctx, request.(ListDeliveriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDeliveries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDeliveriesResponseObject); ok {
+		if err := validResponse.VisitListDeliveriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountDeliveries operation middleware
+func (sh *strictHandler) CountDeliveries(w http.ResponseWriter, r *http.Request) {
+	var request CountDeliveriesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountDeliveries(ctx, request.(CountDeliveriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountDeliveries")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountDeliveriesResponseObject); ok {
+		if err := validResponse.VisitCountDeliveriesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4486,6 +6115,64 @@ func (sh *strictHandler) SaveHoliday(w http.ResponseWriter, r *http.Request, id 
 	}
 }
 
+// ListHooks operation middleware
+func (sh *strictHandler) ListHooks(w http.ResponseWriter, r *http.Request) {
+	var request ListHooksRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHooks(ctx, request.(ListHooksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHooks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHooksResponseObject); ok {
+		if err := validResponse.VisitListHooksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveHook operation middleware
+func (sh *strictHandler) SaveHook(w http.ResponseWriter, r *http.Request, id Id, params SaveHookParams) {
+	var request SaveHookRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveHookJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveHook(ctx, request.(SaveHookRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveHook")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveHookResponseObject); ok {
+		if err := validResponse.VisitSaveHookResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetInstitution operation middleware
 func (sh *strictHandler) GetInstitution(w http.ResponseWriter, r *http.Request) {
 	var request GetInstitutionRequestObject
@@ -4594,6 +6281,90 @@ func (sh *strictHandler) SaveLevel(w http.ResponseWriter, r *http.Request, id Id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveLevelResponseObject); ok {
 		if err := validResponse.VisitSaveLevelResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMessageKinds operation middleware
+func (sh *strictHandler) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
+	var request ListMessageKindsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMessageKinds(ctx, request.(ListMessageKindsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMessageKinds")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMessageKindsResponseObject); ok {
+		if err := validResponse.VisitListMessageKindsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMessageKind operation middleware
+func (sh *strictHandler) GetMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage) {
+	var request GetMessageKindRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMessageKind(ctx, request.(GetMessageKindRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMessageKind")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMessageKindResponseObject); ok {
+		if err := validResponse.VisitGetMessageKindResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMessageKind operation middleware
+func (sh *strictHandler) SaveMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage, params SaveMessageKindParams) {
+	var request SaveMessageKindRequestObject
+
+	request.Kind = kind
+	request.Params = params
+
+	var body SaveMessageKindJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMessageKind(ctx, request.(SaveMessageKindRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMessageKind")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMessageKindResponseObject); ok {
+		if err := validResponse.VisitSaveMessageKindResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4806,6 +6577,63 @@ func (sh *strictHandler) SavePaymentType(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SavePaymentTypeResponseObject); ok {
 		if err := validResponse.VisitSavePaymentTypeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetQuietHours operation middleware
+func (sh *strictHandler) GetQuietHours(w http.ResponseWriter, r *http.Request) {
+	var request GetQuietHoursRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetQuietHours(ctx, request.(GetQuietHoursRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetQuietHours")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetQuietHoursResponseObject); ok {
+		if err := validResponse.VisitGetQuietHoursResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveQuietHours operation middleware
+func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams) {
+	var request SaveQuietHoursRequestObject
+
+	request.Params = params
+
+	var body SaveQuietHoursJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveQuietHours(ctx, request.(SaveQuietHoursRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveQuietHours")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveQuietHoursResponseObject); ok {
+		if err := validResponse.VisitSaveQuietHoursResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

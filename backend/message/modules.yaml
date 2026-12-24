@@ -1,0 +1,5 @@
+# Which module of the message program may call which. The automatic check
+# (tools/checkcode) refuses anything else.
+texts: []
+delivery: [texts]
+hooks: []

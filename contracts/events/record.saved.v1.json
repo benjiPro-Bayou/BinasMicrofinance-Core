@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "<module>.<record>.saved, version 1",
+  "description": "A record was added or changed. Who wants its content asks the API.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid", "description": "Left out when an institution has only one, such as the quiet hours, or the record has a name instead" },
+    "version": { "type": "integer", "minimum": 1 }
+  }
+}
