@@ -1,8 +1,8 @@
 # One site: the database, the Vault, two core servers with the entry in front
 # of them, the worker for the background, two message servers, two report
 # servers and the storage for the audit copy.
-# Used for development, test and training. Live gets its own servers and an
-# encrypted database connection in piece 1P. Start it with: make up
+# Used for development, test and training. Live has its own servers and
+# encrypted connections, see ../live. Start it with: make up
 name: ${BINAS_PROJECT:-binas}
 
 x-core: &core

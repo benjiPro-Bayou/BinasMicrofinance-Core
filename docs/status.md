@@ -18,7 +18,7 @@
 | 1N Import of old data | Ready |
 | 1O Door for other systems | Ready |
 | 1P Secrets vault (page) | Ready |
-| 1P Servers and recovery | In work |
+| 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
 
 ## 1A Project base
@@ -31,7 +31,7 @@
 
 Not there yet, on purpose:
 
-- **Encryption between the servers** and the second site come in 1P. The Docker
+- **Encryption between the servers** and the second site are in 1P. The Docker
   setup here is for dev, test and training. A live setup is refused without an
   encrypted database connection.
 
@@ -44,7 +44,7 @@ Not there yet, on purpose:
 | A10.8 the trail shows who, what, when and the values before and after | `platform/audit`; the database refuses a change without a line | The screen is in 1G |
 | A10.10 nobody can change the trail unseen | `platform/audit`: seven kinds of tampering by the database administrator are found, also a cut off end; refused attempts are found in the server log | Found by the daily check, not at once. The message to people comes later; now it is an alert in the log |
 | R33 no money without the Vault | `platform/vault`: money stops after the set time | The first money movement is in 1I |
-| The Vault closed, or lost and back from its backup | `tests/end-to-end/vault_test.sh` | One Vault, in containers. The live setup with three Vaults and five key holders comes in 1P |
+| The Vault closed, or lost and back from its backup | `tests/end-to-end/vault_test.sh` | One Vault, in containers. The live setup with three Vaults and five key holders is in 1P |
 
 ## 1C Office portal frame
 
@@ -290,7 +290,7 @@ by district, and an employment letter. Reports on clients, loans and savings com
   the list of kept files come with 2J. So does sending by time.
 - PDF is made by the print window of the browser.
 - The message to compliance about files with more than 5,000 rows comes in 1N.
-- Reports read the main database, at most four at once. The copy for them comes in 1P.
+- Reports read the main database, at most four at once. On the live servers they read its copy (1P).
 - The balance sheet adds up all days since the beginning. Before 2L it needs sums of closed months.
 - Who approves a report reads the query in the request, but does not try it there.
 - Copies made before 1M must be made again with `deploy/environments/new-copy.sh`.
@@ -351,7 +351,37 @@ Limits:
 - An installation from before needs `deploy/vault/institution.sh` once more, and
   its roles get the new rights in the role matrix.
 - Secrets for documents, mobile money and the credit bureau come with their pieces.
-- "Last backup" stays empty until the backup of 1P Servers and recovery runs.
+- "Last backup" stays empty until `deploy/vault/backup.sh` ran once. In live it
+  runs every five minutes.
+
+## 1P Servers and recovery
+
+**Everything here was proven only in containers on one computer. There are no
+real servers yet.** Setup and what to do when something happens:
+`deploy/live/README.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A11.7 a practice switch to the second site finishes within 4 hours and loses at most 5 minutes of data | `tests/end-to-end/live/system_test.sh`: the whole system, from the stop at site 1 to the first answer to staff at site 2. `recovery_test.sh`: the database there and back while payments go on. Both take a few minutes at most and lose nothing | A small database and fast lines. With real people, who must come together to open the Vault, it takes longer. Practice before the first real payment |
+| 11.8 a server is lost and work goes on | `recovery_test.sh`: the machine of the database in charge is killed while payments come in; the copy takes over in about half a minute and no confirmed payment is missing. `vault_test.sh`: one of three Vaults. `system_test.sh`: a machine with programs | |
+| 11.8 site 1 is lost or cut off | `recovery_test.sh`: a person starts site 2; site 1 stops by itself when it sees that, also after a restart, keeps its old data and follows | Payments of the last seconds that had not arrived are missing at site 2. While the line is cut, only people can make sure that site 1 is off |
+| 11.12 backups, and back to a chosen minute | `recovery_test.sh`: both storages, a copy beside the running database, and the whole system; the key of a database cannot destroy an older backup | |
+| The Vault with five key holders | `vault_test.sh`: three of five open it, nobody stays administrator, an access works only from its machine, site 2 opens the backup | New parts of the key when a person leaves were not tried |
+| Encrypted connections | `system_test.sh`: programs, database, Vault, storage, entry. A live program refuses to start without them | |
+| Reports read the copy | `backend/report`: a report waits until the copy has the row of its run; `system_test.sh` | |
+| Monitoring tells people | `system_test.sh`: a lost copy arrives at a receiver. 23 rules in `deploy/live/monitoring/rules.yml` | The other rules were not set off one by one. Real mail and a pager company are not connected |
+
+Limits:
+
+- Firewall rules were tried in the containers. The VPN, the exact clock, disk
+  encryption and the change of the address for the staff are written steps that
+  nobody has tried yet.
+- `release.sh` does not work across machines. A live release is done by hand, one
+  machine at a time.
+- The log of refused attempts stays on the server where they happened. After a
+  change of the server in charge, the daily check reads only the new one.
+- When site 2 works, it has one database without a copy beside it.
+- The load test on real servers is in 2L.
 
 ## 1Q Setup wizard
 

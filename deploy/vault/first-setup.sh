@@ -12,10 +12,4 @@ mkdir -p "$home/vault"
 sed -E 's/.*"unseal_keys_b64":\["([^"]+)".*/\1/' <<< "$answer" > "$home/vault/unseal"
 sed -E 's/.*"root_token":"([^"]+)".*/\1/' <<< "$answer" > "$home/vault/administrator"
 "$vault_folder/unseal.sh" "$copy"
-in_vault sh -ec '
-  vault audit enable file file_path=stdout   # who used which key, values hashed
-  vault auth enable approle
-  vault secrets enable transit
-  vault secrets enable database
-  vault secrets enable -path=secret -version=2 kv
-' > /dev/null
+prepare_vault
