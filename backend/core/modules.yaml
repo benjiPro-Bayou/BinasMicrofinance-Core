@@ -6,4 +6,7 @@ messages: [organisation]
 access: [organisation, messages]
 ledger: [organisation]
 numbers: [organisation]
+# Calculation knows only numbers and dates.
+calculation: []
+products: [organisation, ledger, numbers, calculation]
 approvals: [organisation, messages, access]

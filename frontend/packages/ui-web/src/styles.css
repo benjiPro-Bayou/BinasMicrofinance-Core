@@ -206,6 +206,14 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .line legend { padding: 0 6px; font-weight: 600; }
 .entry-line { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: end; }
 .input.amount { min-width: 130px; text-align: right; font-variant-numeric: tabular-nums; }
+.rows, .choose { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 12px; min-width: 0; }
+.rows > legend, .choose > legend { padding: 0 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.rows-one { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.steps b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--line); font-size: 13px; }
+.steps [aria-current] { border-color: var(--main); font-weight: 600; }
+.steps [aria-current] b { background: var(--main); color: #fff; }
 .number-parts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
 .number-parts li { display: grid; justify-items: start; align-content: start; gap: 4px; font-size: 13px; }
 .number-parts strong { padding: 8px 14px; border-radius: 8px; background: var(--main); color: #fff; font-size: 24px; letter-spacing: .04em; }

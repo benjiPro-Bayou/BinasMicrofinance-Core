@@ -784,6 +784,93 @@ func (e IdTypeNeededFor) Valid() bool {
 	}
 }
 
+// Defines values for ItemFieldType.
+const (
+	FieldAccount     ItemFieldType = "account"
+	FieldAmount      ItemFieldType = "amount"
+	FieldChoice      ItemFieldType = "choice"
+	FieldCurrency    ItemFieldType = "currency"
+	FieldDate        ItemFieldType = "date"
+	FieldDecimal     ItemFieldType = "decimal"
+	FieldFund        ItemFieldType = "fund"
+	FieldHidden      ItemFieldType = "hidden"
+	FieldItem        ItemFieldType = "item"
+	FieldItems       ItemFieldType = "items"
+	FieldList        ItemFieldType = "list"
+	FieldLongText    ItemFieldType = "long_text"
+	FieldNumber      ItemFieldType = "number"
+	FieldPaymentType ItemFieldType = "payment_type"
+	FieldPercent     ItemFieldType = "percent"
+	FieldRows        ItemFieldType = "rows"
+	FieldText        ItemFieldType = "text"
+	FieldYesNo       ItemFieldType = "yes_no"
+)
+
+// Valid indicates whether the value is a known member of the ItemFieldType enum.
+func (e ItemFieldType) Valid() bool {
+	switch e {
+	case FieldAccount:
+		return true
+	case FieldAmount:
+		return true
+	case FieldChoice:
+		return true
+	case FieldCurrency:
+		return true
+	case FieldDate:
+		return true
+	case FieldDecimal:
+		return true
+	case FieldFund:
+		return true
+	case FieldHidden:
+		return true
+	case FieldItem:
+		return true
+	case FieldItems:
+		return true
+	case FieldList:
+		return true
+	case FieldLongText:
+		return true
+	case FieldNumber:
+		return true
+	case FieldPaymentType:
+		return true
+	case FieldPercent:
+		return true
+	case FieldRows:
+		return true
+	case FieldText:
+		return true
+	case FieldYesNo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ItemStatus.
+const (
+	ItemActive ItemStatus = "active"
+	ItemClosed ItemStatus = "closed"
+	ItemDraft  ItemStatus = "draft"
+)
+
+// Valid indicates whether the value is a known member of the ItemStatus enum.
+func (e ItemStatus) Valid() bool {
+	switch e {
+	case ItemActive:
+		return true
+	case ItemClosed:
+		return true
+	case ItemDraft:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LedgerAccountStatus.
 const (
 	LedgerAccountStatusActive   LedgerAccountStatus = "active"
@@ -2634,6 +2721,44 @@ type EventType struct {
 	Type string `json:"type"`
 }
 
+// ExtraColumn defines model for ExtraColumn.
+type ExtraColumn struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+}
+
+// ExtraInput defines model for ExtraInput.
+type ExtraInput struct {
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content ItemContent `json:"content"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ExtraRowValues defines model for ExtraRowValues.
+type ExtraRowValues struct {
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content ItemContent        `json:"content"`
+	Id      openapi_types.UUID `json:"id"`
+	Version int                `json:"version"`
+}
+
+// ExtraTableValues defines model for ExtraTableValues.
+type ExtraTableValues struct {
+	Fields []ItemField        `json:"fields"`
+	Id     openapi_types.UUID `json:"id"`
+	Many   bool               `json:"many"`
+	Name   string             `json:"name"`
+	Rows   []ExtraRowValues   `json:"rows"`
+}
+
+// ExtraTables defines model for ExtraTables.
+type ExtraTables struct {
+	Items []ExtraTableValues `json:"items"`
+}
+
 // Fund defines model for Fund.
 type Fund struct {
 	ExternalId *string            `json:"external_id,omitempty"`
@@ -2777,6 +2902,175 @@ type Institution struct {
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
+}
+
+// Item defines model for Item.
+type Item struct {
+	// Code The number of a product inside account numbers
+	Code *int `json:"code,omitempty"`
+
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content   ItemContent        `json:"content"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+	ShortName *string            `json:"short_name,omitempty"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day         `json:"starts_on"`
+	Status   ItemStatus  `json:"status"`
+	Tested   *ItemTested `json:"tested,omitempty"`
+
+	// UsedBy So many other settings use it now
+	UsedBy  int `json:"used_by"`
+	Version int `json:"version"`
+}
+
+// ItemChoice defines model for ItemChoice.
+type ItemChoice struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// ItemContent The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+type ItemContent map[string]any
+
+// ItemDescription defines model for ItemDescription.
+type ItemDescription struct {
+	// Columns The fields that a list shows
+	Columns []string `json:"columns"`
+	Group   string   `json:"group"`
+	Kind    string   `json:"kind"`
+	Name    string   `json:"name"`
+	Note    *string  `json:"note,omitempty"`
+	Plural  string   `json:"plural"`
+
+	// Sample The sample account. Empty: this kind is not tried first
+	Sample    []ItemField   `json:"sample"`
+	Sections  []ItemSection `json:"sections"`
+	ShortName bool          `json:"short_name"`
+}
+
+// ItemFact defines model for ItemFact.
+type ItemFact struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// ItemField defines model for ItemField.
+type ItemField struct {
+	Accounts *[]LedgerKind `json:"accounts,omitempty"`
+	Choices  *[]ItemChoice `json:"choices,omitempty"`
+
+	// Fields The columns of rows
+	Fields *[]ItemField `json:"fields,omitempty"`
+
+	// Group The group of that kind
+	Group *string `json:"group,omitempty"`
+	Hint  *string `json:"hint,omitempty"`
+	Label string  `json:"label"`
+	Least *string `json:"least,omitempty"`
+
+	// Longest Signs of a text, or rows
+	Longest *int    `json:"longest,omitempty"`
+	Most    *string `json:"most,omitempty"`
+	Name    string  `json:"name"`
+
+	// Of The kind of record that is chosen
+	Of *string `json:"of,omitempty"`
+
+	// Only A value that the chosen record must have, such as applies_to=loan
+	Only     *string `json:"only,omitempty"`
+	Required *bool   `json:"required,omitempty"`
+
+	// Start What a new form begins with
+	Start *string       `json:"start,omitempty"`
+	Type  ItemFieldType `json:"type"`
+
+	// When Shown only when another field has one of these values, such as unit=days,weeks
+	When *string `json:"when,omitempty"`
+}
+
+// ItemFieldType defines model for ItemField.Type.
+type ItemFieldType string
+
+// ItemFull defines model for ItemFull.
+type ItemFull struct {
+	Description ItemDescription `json:"description"`
+
+	// InUse The version that counts today
+	InUse *int `json:"in_use,omitempty"`
+
+	// Names The names of the records and accounts in the content
+	Names map[string]string `json:"names"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today    Day    `json:"today"`
+	Versions []Item `json:"versions"`
+}
+
+// ItemInput defines model for ItemInput.
+type ItemInput struct {
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content ItemContent `json:"content"`
+
+	// Kind The kind once more, so that a request that was sent back finds its form
+	Kind      *string `json:"kind,omitempty"`
+	Name      string  `json:"name"`
+	ShortName *string `json:"short_name,omitempty"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn *Day        `json:"starts_on,omitempty"`
+	Status   ItemStatus  `json:"status"`
+	Tested   *ItemTested `json:"tested,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ItemList defines model for ItemList.
+type ItemList struct {
+	Description ItemDescription `json:"description"`
+	Items       []Item          `json:"items"`
+
+	// Names The names of the records and accounts in the content
+	Names map[string]string `json:"names"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+}
+
+// ItemResult defines model for ItemResult.
+type ItemResult struct {
+	Columns []string   `json:"columns"`
+	Facts   []ItemFact `json:"facts"`
+	Rows    [][]string `json:"rows"`
+}
+
+// ItemSection defines model for ItemSection.
+type ItemSection struct {
+	Fields []ItemField `json:"fields"`
+	Name   string      `json:"name"`
+}
+
+// ItemStatus defines model for ItemStatus.
+type ItemStatus string
+
+// ItemTested defines model for ItemTested.
+type ItemTested struct {
+	Result ItemResult `json:"result"`
+
+	// Sample The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Sample ItemContent `json:"sample"`
+}
+
+// ItemTry defines model for ItemTry.
+type ItemTry struct {
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content ItemContent `json:"content"`
+
+	// Sample The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Sample ItemContent `json:"sample"`
 }
 
 // Language defines model for Language.
@@ -3417,10 +3711,13 @@ type Office struct {
 	BelongsTo *Named `json:"belongs_to,omitempty"`
 
 	// ClosedOn A day without a time, always in the Gregorian calendar
-	ClosedOn     *Day               `json:"closed_on,omitempty"`
-	CountryCode  string             `json:"country_code"`
-	Details      *OfficeDetails     `json:"details,omitempty"`
-	ExternalId   string             `json:"external_id"`
+	ClosedOn    *Day           `json:"closed_on,omitempty"`
+	CountryCode string         `json:"country_code"`
+	Details     *OfficeDetails `json:"details,omitempty"`
+	ExternalId  string         `json:"external_id"`
+
+	// Extra The values of the extra columns
+	Extra        *map[string]string `json:"extra,omitempty"`
 	HoldsClients bool               `json:"holds_clients"`
 	Id           openapi_types.UUID `json:"id"`
 	Level        Named              `json:"level"`
@@ -3486,9 +3783,12 @@ type OfficeInput struct {
 // OfficeList defines model for OfficeList.
 type OfficeList struct {
 	// Count How many fit the search; 1001 means more than 1,000
-	Count Count    `json:"count"`
-	Items []Office `json:"items"`
-	Next  *string  `json:"next,omitempty"`
+	Count Count `json:"count"`
+
+	// ExtraColumns Extra fields that this list shows
+	ExtraColumns *[]ExtraColumn `json:"extra_columns,omitempty"`
+	Items        []Office       `json:"items"`
+	Next         *string        `json:"next,omitempty"`
 }
 
 // OfficeMove defines model for OfficeMove.
@@ -4317,6 +4617,12 @@ type EntryKind = LedgerEntryKind
 // EntryNumber defines model for EntryNumber.
 type EntryNumber = int64
 
+// ExtraRow defines model for ExtraRow.
+type ExtraRow = openapi_types.UUID
+
+// ExtraTable defines model for ExtraTable.
+type ExtraTable = openapi_types.UUID
+
 // From A day without a time, always in the Gregorian calendar
 type From = Day
 
@@ -4331,6 +4637,9 @@ type Id = openapi_types.UUID
 
 // InCurrency defines model for InCurrency.
 type InCurrency = string
+
+// ItemKind defines model for ItemKind.
+type ItemKind = string
 
 // KindDelivered defines model for KindDelivered.
 type KindDelivered = string
@@ -4661,6 +4970,30 @@ type SaveEmployeeParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveEmployeeExtraFieldsParams defines parameters for SaveEmployeeExtraFields.
+type SaveEmployeeExtraFieldsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveFormItemParams defines parameters for SaveFormItem.
+type SaveFormItemParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveFundParams defines parameters for SaveFund.
 type SaveFundParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -4927,6 +5260,18 @@ type CloseOfficeParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveOfficeExtraFieldsParams defines parameters for SaveOfficeExtraFields.
+type SaveOfficeExtraFieldsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // MoveOfficeParams defines parameters for MoveOffice.
 type MoveOfficeParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -4953,6 +5298,30 @@ type AddOfficeNumberCodeParams struct {
 
 // SavePaymentTypeParams defines parameters for SavePaymentType.
 type SavePaymentTypeParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SavePriceItemParams defines parameters for SavePriceItem.
+type SavePriceItemParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveProductItemParams defines parameters for SaveProductItem.
+type SaveProductItemParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -5004,6 +5373,18 @@ type AnswerRequestParams struct {
 type TakeBackRequestParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// SaveRiskItemParams defines parameters for SaveRiskItem.
+type SaveRiskItemParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // SaveRoleMatrixParams defines parameters for SaveRoleMatrix.
@@ -5263,6 +5644,15 @@ type AnswerEmergencyJSONRequestBody = EmergencyAnswer
 // SaveEmployeeJSONRequestBody defines body for SaveEmployee for application/json ContentType.
 type SaveEmployeeJSONRequestBody = EmployeeInput
 
+// SaveEmployeeExtraFieldsJSONRequestBody defines body for SaveEmployeeExtraFields for application/json ContentType.
+type SaveEmployeeExtraFieldsJSONRequestBody = ExtraInput
+
+// TryFormItemJSONRequestBody defines body for TryFormItem for application/json ContentType.
+type TryFormItemJSONRequestBody = ItemTry
+
+// SaveFormItemJSONRequestBody defines body for SaveFormItem for application/json ContentType.
+type SaveFormItemJSONRequestBody = ItemInput
+
 // SaveFundJSONRequestBody defines body for SaveFund for application/json ContentType.
 type SaveFundJSONRequestBody = FundInput
 
@@ -5320,6 +5710,9 @@ type SaveOfficeJSONRequestBody = OfficeInput
 // CloseOfficeJSONRequestBody defines body for CloseOffice for application/json ContentType.
 type CloseOfficeJSONRequestBody = OfficeClosing
 
+// SaveOfficeExtraFieldsJSONRequestBody defines body for SaveOfficeExtraFields for application/json ContentType.
+type SaveOfficeExtraFieldsJSONRequestBody = ExtraInput
+
 // MoveOfficeJSONRequestBody defines body for MoveOffice for application/json ContentType.
 type MoveOfficeJSONRequestBody = OfficeMove
 
@@ -5335,11 +5728,29 @@ type ChoosePasswordJSONRequestBody = NewPassword
 // SavePaymentTypeJSONRequestBody defines body for SavePaymentType for application/json ContentType.
 type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 
+// TryPriceItemJSONRequestBody defines body for TryPriceItem for application/json ContentType.
+type TryPriceItemJSONRequestBody = ItemTry
+
+// SavePriceItemJSONRequestBody defines body for SavePriceItem for application/json ContentType.
+type SavePriceItemJSONRequestBody = ItemInput
+
+// TryProductItemJSONRequestBody defines body for TryProductItem for application/json ContentType.
+type TryProductItemJSONRequestBody = ItemTry
+
+// SaveProductItemJSONRequestBody defines body for SaveProductItem for application/json ContentType.
+type SaveProductItemJSONRequestBody = ItemInput
+
 // SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
 type SaveQuietHoursJSONRequestBody = QuietHoursInput
 
 // AnswerRequestJSONRequestBody defines body for AnswerRequest for application/json ContentType.
 type AnswerRequestJSONRequestBody = ApprovalAnswerInput
+
+// TryRiskItemJSONRequestBody defines body for TryRiskItem for application/json ContentType.
+type TryRiskItemJSONRequestBody = ItemTry
+
+// SaveRiskItemJSONRequestBody defines body for SaveRiskItem for application/json ContentType.
+type SaveRiskItemJSONRequestBody = ItemInput
 
 // SaveRoleMatrixJSONRequestBody defines body for SaveRoleMatrix for application/json ContentType.
 type SaveRoleMatrixJSONRequestBody = RoleMatrixInput
@@ -5481,6 +5892,24 @@ type ServerInterface interface {
 	// SaveEmployee Add or change a member of staff
 	// (PUT /employees/{id})
 	SaveEmployee(w http.ResponseWriter, r *http.Request, id Id, params SaveEmployeeParams)
+	// ListEmployeeExtraFields The extra fields of this record
+	// (GET /employees/{id}/extra-fields)
+	ListEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveEmployeeExtraFields Fill in extra fields
+	// (PUT /employees/{id}/extra-fields/{table}/{row})
+	SaveEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveEmployeeExtraFieldsParams)
+	// ListFormItems The code lists, data tables and surveys of one kind
+	// (GET /forms/{kind})
+	ListFormItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// TryFormItem What code lists, data tables and surveys would do with a sample account; nothing is saved
+	// (POST /forms/{kind}/try)
+	TryFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// GetFormItem One record of the code lists, data tables and surveys with all its versions
+	// (GET /forms/{kind}/{id})
+	GetFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id)
+	// SaveFormItem Add or change one of the code lists, data tables and surveys; a change makes a new version
+	// (PUT /forms/{kind}/{id})
+	SaveFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveFormItemParams)
 	// ListFunds Money sources
 	// (GET /funds)
 	ListFunds(w http.ResponseWriter, r *http.Request)
@@ -5622,6 +6051,12 @@ type ServerInterface interface {
 	// CloseOffice Close an office
 	// (PUT /offices/{id}/closing)
 	CloseOffice(w http.ResponseWriter, r *http.Request, id Id, params CloseOfficeParams)
+	// ListOfficeExtraFields The extra fields of this record
+	// (GET /offices/{id}/extra-fields)
+	ListOfficeExtraFields(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveOfficeExtraFields Fill in extra fields
+	// (PUT /offices/{id}/extra-fields/{table}/{row})
+	SaveOfficeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveOfficeExtraFieldsParams)
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(w http.ResponseWriter, r *http.Request, id Id, params MoveOfficeParams)
@@ -5643,6 +6078,30 @@ type ServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(w http.ResponseWriter, r *http.Request, id Id, params SavePaymentTypeParams)
+	// ListPriceItems The charges, taxes and fees of one kind
+	// (GET /prices/{kind})
+	ListPriceItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// TryPriceItem What charges, taxes and fees would do with a sample account; nothing is saved
+	// (POST /prices/{kind}/try)
+	TryPriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// GetPriceItem One record of the charges, taxes and fees with all its versions
+	// (GET /prices/{kind}/{id})
+	GetPriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id)
+	// SavePriceItem Add or change one of the charges, taxes and fees; a change makes a new version
+	// (PUT /prices/{kind}/{id})
+	SavePriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SavePriceItemParams)
+	// ListProductItems The products of one kind
+	// (GET /products/{kind})
+	ListProductItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// TryProductItem What products would do with a sample account; nothing is saved
+	// (POST /products/{kind}/try)
+	TryProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// GetProductItem One record of the products with all its versions
+	// (GET /products/{kind}/{id})
+	GetProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id)
+	// SaveProductItem Add or change one of the products; a change makes a new version
+	// (PUT /products/{kind}/{id})
+	SaveProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveProductItemParams)
 	// GetQuietHours When no reminder is sent
 	// (GET /quiet-hours)
 	GetQuietHours(w http.ResponseWriter, r *http.Request)
@@ -5664,6 +6123,18 @@ type ServerInterface interface {
 	// TakeBackRequest Take the own request back
 	// (POST /requests/{id}/take-back)
 	TakeBackRequest(w http.ResponseWriter, r *http.Request, id Id, params TakeBackRequestParams)
+	// ListRiskItems The credit rules of one kind
+	// (GET /risk-rules/{kind})
+	ListRiskItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// TryRiskItem What credit rules would do with a sample account; nothing is saved
+	// (POST /risk-rules/{kind}/try)
+	TryRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind)
+	// GetRiskItem One record of the credit rules with all its versions
+	// (GET /risk-rules/{kind}/{id})
+	GetRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id)
+	// SaveRiskItem Add or change one of the credit rules; a change makes a new version
+	// (PUT /risk-rules/{kind}/{id})
+	SaveRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveRiskItemParams)
 	// GetRoleMatrix Every action and every role in one table
 	// (GET /role-matrix)
 	GetRoleMatrix(w http.ResponseWriter, r *http.Request)
@@ -7853,6 +8324,330 @@ func (siw *ServerInterfaceWrapper) SaveEmployee(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveEmployee(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListEmployeeExtraFields operation middleware
+func (siw *ServerInterfaceWrapper) ListEmployeeExtraFields(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListEmployeeExtraFields(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveEmployeeExtraFields operation middleware
+func (siw *ServerInterfaceWrapper) SaveEmployeeExtraFields(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "table" -------------
+	var table ExtraTable
+
+	err = runtime.BindStyledParameterWithOptions("simple", "table", r.PathValue("table"), &table, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "table", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "row" -------------
+	var row ExtraRow
+
+	err = runtime.BindStyledParameterWithOptions("simple", "row", r.PathValue("row"), &row, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "row", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveEmployeeExtraFieldsParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveEmployeeExtraFields(w, r, id, table, row, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListFormItems operation middleware
+func (siw *ServerInterfaceWrapper) ListFormItems(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFormItems(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryFormItem operation middleware
+func (siw *ServerInterfaceWrapper) TryFormItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryFormItem(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetFormItem operation middleware
+func (siw *ServerInterfaceWrapper) GetFormItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetFormItem(w, r, kind, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveFormItem operation middleware
+func (siw *ServerInterfaceWrapper) SaveFormItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveFormItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveFormItem(w, r, kind, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -10211,6 +11006,142 @@ func (siw *ServerInterfaceWrapper) CloseOffice(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListOfficeExtraFields operation middleware
+func (siw *ServerInterfaceWrapper) ListOfficeExtraFields(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOfficeExtraFields(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveOfficeExtraFields operation middleware
+func (siw *ServerInterfaceWrapper) SaveOfficeExtraFields(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "table" -------------
+	var table ExtraTable
+
+	err = runtime.BindStyledParameterWithOptions("simple", "table", r.PathValue("table"), &table, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "table", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "row" -------------
+	var row ExtraRow
+
+	err = runtime.BindStyledParameterWithOptions("simple", "row", r.PathValue("row"), &row, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "row", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveOfficeExtraFieldsParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveOfficeExtraFields(w, r, id, table, row, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // MoveOffice operation middleware
 func (siw *ServerInterfaceWrapper) MoveOffice(w http.ResponseWriter, r *http.Request) {
 
@@ -10555,6 +11486,382 @@ func (siw *ServerInterfaceWrapper) SavePaymentType(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListPriceItems operation middleware
+func (siw *ServerInterfaceWrapper) ListPriceItems(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPriceItems(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryPriceItem operation middleware
+func (siw *ServerInterfaceWrapper) TryPriceItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryPriceItem(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPriceItem operation middleware
+func (siw *ServerInterfaceWrapper) GetPriceItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPriceItem(w, r, kind, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SavePriceItem operation middleware
+func (siw *ServerInterfaceWrapper) SavePriceItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SavePriceItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SavePriceItem(w, r, kind, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListProductItems operation middleware
+func (siw *ServerInterfaceWrapper) ListProductItems(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListProductItems(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryProductItem operation middleware
+func (siw *ServerInterfaceWrapper) TryProductItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryProductItem(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetProductItem operation middleware
+func (siw *ServerInterfaceWrapper) GetProductItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProductItem(w, r, kind, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveProductItem operation middleware
+func (siw *ServerInterfaceWrapper) SaveProductItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveProductItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveProductItem(w, r, kind, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetQuietHours operation middleware
 func (siw *ServerInterfaceWrapper) GetQuietHours(w http.ResponseWriter, r *http.Request) {
 
@@ -10889,6 +12196,194 @@ func (siw *ServerInterfaceWrapper) TakeBackRequest(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.TakeBackRequest(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListRiskItems operation middleware
+func (siw *ServerInterfaceWrapper) ListRiskItems(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRiskItems(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryRiskItem operation middleware
+func (siw *ServerInterfaceWrapper) TryRiskItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryRiskItem(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRiskItem operation middleware
+func (siw *ServerInterfaceWrapper) GetRiskItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRiskItem(w, r, kind, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveRiskItem operation middleware
+func (siw *ServerInterfaceWrapper) SaveRiskItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ItemKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveRiskItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveRiskItem(w, r, kind, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -12879,6 +14374,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats/{kind}/try", wrapper.TryNumber)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices/{id}/number-codes", wrapper.ListOfficeNumberCodes)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/offices/{id}/number-codes", wrapper.AddOfficeNumberCode)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/products/{kind}", wrapper.ListProductItems)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/products/{kind}/try", wrapper.TryProductItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/products/{kind}/{id}", wrapper.GetProductItem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/products/{kind}/{id}", wrapper.SaveProductItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/prices/{kind}", wrapper.ListPriceItems)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/prices/{kind}/try", wrapper.TryPriceItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/prices/{kind}/{id}", wrapper.GetPriceItem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/prices/{kind}/{id}", wrapper.SavePriceItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/risk-rules/{kind}", wrapper.ListRiskItems)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/risk-rules/{kind}/try", wrapper.TryRiskItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/risk-rules/{kind}/{id}", wrapper.GetRiskItem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/risk-rules/{kind}/{id}", wrapper.SaveRiskItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/forms/{kind}", wrapper.ListFormItems)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/forms/{kind}/try", wrapper.TryFormItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/forms/{kind}/{id}", wrapper.GetFormItem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/forms/{kind}/{id}", wrapper.SaveFormItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices/{id}/extra-fields", wrapper.ListOfficeExtraFields)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/offices/{id}/extra-fields/{table}/{row}", wrapper.SaveOfficeExtraFields)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/employees/{id}/extra-fields", wrapper.ListEmployeeExtraFields)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/employees/{id}/extra-fields/{table}/{row}", wrapper.SaveEmployeeExtraFields)
 
 	return m
 }
@@ -14275,6 +15790,277 @@ type SaveEmployeedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveEmployeedefaultApplicationProblemPlusJSONResponse) VisitSaveEmployeeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListEmployeeExtraFieldsRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListEmployeeExtraFieldsResponseObject interface {
+	VisitListEmployeeExtraFieldsResponse(w http.ResponseWriter) error
+}
+
+type ListEmployeeExtraFields200JSONResponse ExtraTables
+
+func (response ListEmployeeExtraFields200JSONResponse) VisitListEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitListEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveEmployeeExtraFieldsRequestObject struct {
+	Id     Id         `json:"id"`
+	Table  ExtraTable `json:"table"`
+	Row    ExtraRow   `json:"row"`
+	Params SaveEmployeeExtraFieldsParams
+	Body   *SaveEmployeeExtraFieldsJSONRequestBody
+}
+
+type SaveEmployeeExtraFieldsResponseObject interface {
+	VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error
+}
+
+type SaveEmployeeExtraFields200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveEmployeeExtraFields200JSONResponse) VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveEmployeeExtraFields202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveEmployeeExtraFields202JSONResponse) VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFormItemsRequestObject struct {
+	Kind ItemKind `json:"kind"`
+}
+
+type ListFormItemsResponseObject interface {
+	VisitListFormItemsResponse(w http.ResponseWriter) error
+}
+
+type ListFormItems200JSONResponse ItemList
+
+func (response ListFormItems200JSONResponse) VisitListFormItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFormItemsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListFormItemsdefaultApplicationProblemPlusJSONResponse) VisitListFormItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryFormItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Body *TryFormItemJSONRequestBody
+}
+
+type TryFormItemResponseObject interface {
+	VisitTryFormItemResponse(w http.ResponseWriter) error
+}
+
+type TryFormItem200JSONResponse ItemResult
+
+func (response TryFormItem200JSONResponse) VisitTryFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryFormItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryFormItemdefaultApplicationProblemPlusJSONResponse) VisitTryFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFormItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Id   Id       `json:"id"`
+}
+
+type GetFormItemResponseObject interface {
+	VisitGetFormItemResponse(w http.ResponseWriter) error
+}
+
+type GetFormItem200JSONResponse ItemFull
+
+func (response GetFormItem200JSONResponse) VisitGetFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetFormItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetFormItemdefaultApplicationProblemPlusJSONResponse) VisitGetFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFormItemRequestObject struct {
+	Kind   ItemKind `json:"kind"`
+	Id     Id       `json:"id"`
+	Params SaveFormItemParams
+	Body   *SaveFormItemJSONRequestBody
+}
+
+type SaveFormItemResponseObject interface {
+	VisitSaveFormItemResponse(w http.ResponseWriter) error
+}
+
+type SaveFormItem200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveFormItem200JSONResponse) VisitSaveFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFormItem202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveFormItem202JSONResponse) VisitSaveFormItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveFormItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveFormItemdefaultApplicationProblemPlusJSONResponse) VisitSaveFormItemResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -16338,6 +18124,102 @@ func (response CloseOfficedefaultApplicationProblemPlusJSONResponse) VisitCloseO
 	return err
 }
 
+type ListOfficeExtraFieldsRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListOfficeExtraFieldsResponseObject interface {
+	VisitListOfficeExtraFieldsResponse(w http.ResponseWriter) error
+}
+
+type ListOfficeExtraFields200JSONResponse ExtraTables
+
+func (response ListOfficeExtraFields200JSONResponse) VisitListOfficeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListOfficeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitListOfficeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeExtraFieldsRequestObject struct {
+	Id     Id         `json:"id"`
+	Table  ExtraTable `json:"table"`
+	Row    ExtraRow   `json:"row"`
+	Params SaveOfficeExtraFieldsParams
+	Body   *SaveOfficeExtraFieldsJSONRequestBody
+}
+
+type SaveOfficeExtraFieldsResponseObject interface {
+	VisitSaveOfficeExtraFieldsResponse(w http.ResponseWriter) error
+}
+
+type SaveOfficeExtraFields200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveOfficeExtraFields200JSONResponse) VisitSaveOfficeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeExtraFields202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveOfficeExtraFields202JSONResponse) VisitSaveOfficeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveOfficeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitSaveOfficeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type MoveOfficeRequestObject struct {
 	Id     Id `json:"id"`
 	Params MoveOfficeParams
@@ -16658,6 +18540,356 @@ func (response SavePaymentTypedefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type ListPriceItemsRequestObject struct {
+	Kind ItemKind `json:"kind"`
+}
+
+type ListPriceItemsResponseObject interface {
+	VisitListPriceItemsResponse(w http.ResponseWriter) error
+}
+
+type ListPriceItems200JSONResponse ItemList
+
+func (response ListPriceItems200JSONResponse) VisitListPriceItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPriceItemsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPriceItemsdefaultApplicationProblemPlusJSONResponse) VisitListPriceItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryPriceItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Body *TryPriceItemJSONRequestBody
+}
+
+type TryPriceItemResponseObject interface {
+	VisitTryPriceItemResponse(w http.ResponseWriter) error
+}
+
+type TryPriceItem200JSONResponse ItemResult
+
+func (response TryPriceItem200JSONResponse) VisitTryPriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryPriceItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryPriceItemdefaultApplicationProblemPlusJSONResponse) VisitTryPriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPriceItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Id   Id       `json:"id"`
+}
+
+type GetPriceItemResponseObject interface {
+	VisitGetPriceItemResponse(w http.ResponseWriter) error
+}
+
+type GetPriceItem200JSONResponse ItemFull
+
+func (response GetPriceItem200JSONResponse) VisitGetPriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPriceItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPriceItemdefaultApplicationProblemPlusJSONResponse) VisitGetPriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePriceItemRequestObject struct {
+	Kind   ItemKind `json:"kind"`
+	Id     Id       `json:"id"`
+	Params SavePriceItemParams
+	Body   *SavePriceItemJSONRequestBody
+}
+
+type SavePriceItemResponseObject interface {
+	VisitSavePriceItemResponse(w http.ResponseWriter) error
+}
+
+type SavePriceItem200JSONResponse struct{ SavedJSONResponse }
+
+func (response SavePriceItem200JSONResponse) VisitSavePriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePriceItem202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SavePriceItem202JSONResponse) VisitSavePriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePriceItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SavePriceItemdefaultApplicationProblemPlusJSONResponse) VisitSavePriceItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProductItemsRequestObject struct {
+	Kind ItemKind `json:"kind"`
+}
+
+type ListProductItemsResponseObject interface {
+	VisitListProductItemsResponse(w http.ResponseWriter) error
+}
+
+type ListProductItems200JSONResponse ItemList
+
+func (response ListProductItems200JSONResponse) VisitListProductItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProductItemsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListProductItemsdefaultApplicationProblemPlusJSONResponse) VisitListProductItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryProductItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Body *TryProductItemJSONRequestBody
+}
+
+type TryProductItemResponseObject interface {
+	VisitTryProductItemResponse(w http.ResponseWriter) error
+}
+
+type TryProductItem200JSONResponse ItemResult
+
+func (response TryProductItem200JSONResponse) VisitTryProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryProductItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryProductItemdefaultApplicationProblemPlusJSONResponse) VisitTryProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProductItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Id   Id       `json:"id"`
+}
+
+type GetProductItemResponseObject interface {
+	VisitGetProductItemResponse(w http.ResponseWriter) error
+}
+
+type GetProductItem200JSONResponse ItemFull
+
+func (response GetProductItem200JSONResponse) VisitGetProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetProductItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetProductItemdefaultApplicationProblemPlusJSONResponse) VisitGetProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveProductItemRequestObject struct {
+	Kind   ItemKind `json:"kind"`
+	Id     Id       `json:"id"`
+	Params SaveProductItemParams
+	Body   *SaveProductItemJSONRequestBody
+}
+
+type SaveProductItemResponseObject interface {
+	VisitSaveProductItemResponse(w http.ResponseWriter) error
+}
+
+type SaveProductItem200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveProductItem200JSONResponse) VisitSaveProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveProductItem202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveProductItem202JSONResponse) VisitSaveProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveProductItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveProductItemdefaultApplicationProblemPlusJSONResponse) VisitSaveProductItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetQuietHoursRequestObject struct {
 }
 
@@ -16936,6 +19168,181 @@ type TakeBackRequestdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response TakeBackRequestdefaultApplicationProblemPlusJSONResponse) VisitTakeBackRequestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRiskItemsRequestObject struct {
+	Kind ItemKind `json:"kind"`
+}
+
+type ListRiskItemsResponseObject interface {
+	VisitListRiskItemsResponse(w http.ResponseWriter) error
+}
+
+type ListRiskItems200JSONResponse ItemList
+
+func (response ListRiskItems200JSONResponse) VisitListRiskItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRiskItemsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListRiskItemsdefaultApplicationProblemPlusJSONResponse) VisitListRiskItemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryRiskItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Body *TryRiskItemJSONRequestBody
+}
+
+type TryRiskItemResponseObject interface {
+	VisitTryRiskItemResponse(w http.ResponseWriter) error
+}
+
+type TryRiskItem200JSONResponse ItemResult
+
+func (response TryRiskItem200JSONResponse) VisitTryRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryRiskItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryRiskItemdefaultApplicationProblemPlusJSONResponse) VisitTryRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRiskItemRequestObject struct {
+	Kind ItemKind `json:"kind"`
+	Id   Id       `json:"id"`
+}
+
+type GetRiskItemResponseObject interface {
+	VisitGetRiskItemResponse(w http.ResponseWriter) error
+}
+
+type GetRiskItem200JSONResponse ItemFull
+
+func (response GetRiskItem200JSONResponse) VisitGetRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRiskItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRiskItemdefaultApplicationProblemPlusJSONResponse) VisitGetRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRiskItemRequestObject struct {
+	Kind   ItemKind `json:"kind"`
+	Id     Id       `json:"id"`
+	Params SaveRiskItemParams
+	Body   *SaveRiskItemJSONRequestBody
+}
+
+type SaveRiskItemResponseObject interface {
+	VisitSaveRiskItemResponse(w http.ResponseWriter) error
+}
+
+type SaveRiskItem200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveRiskItem200JSONResponse) VisitSaveRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRiskItem202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveRiskItem202JSONResponse) VisitSaveRiskItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRiskItemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveRiskItemdefaultApplicationProblemPlusJSONResponse) VisitSaveRiskItemResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -18337,6 +20744,24 @@ type StrictServerInterface interface {
 	// SaveEmployee Add or change a member of staff
 	// (PUT /employees/{id})
 	SaveEmployee(ctx context.Context, request SaveEmployeeRequestObject) (SaveEmployeeResponseObject, error)
+	// ListEmployeeExtraFields The extra fields of this record
+	// (GET /employees/{id}/extra-fields)
+	ListEmployeeExtraFields(ctx context.Context, request ListEmployeeExtraFieldsRequestObject) (ListEmployeeExtraFieldsResponseObject, error)
+	// SaveEmployeeExtraFields Fill in extra fields
+	// (PUT /employees/{id}/extra-fields/{table}/{row})
+	SaveEmployeeExtraFields(ctx context.Context, request SaveEmployeeExtraFieldsRequestObject) (SaveEmployeeExtraFieldsResponseObject, error)
+	// ListFormItems The code lists, data tables and surveys of one kind
+	// (GET /forms/{kind})
+	ListFormItems(ctx context.Context, request ListFormItemsRequestObject) (ListFormItemsResponseObject, error)
+	// TryFormItem What code lists, data tables and surveys would do with a sample account; nothing is saved
+	// (POST /forms/{kind}/try)
+	TryFormItem(ctx context.Context, request TryFormItemRequestObject) (TryFormItemResponseObject, error)
+	// GetFormItem One record of the code lists, data tables and surveys with all its versions
+	// (GET /forms/{kind}/{id})
+	GetFormItem(ctx context.Context, request GetFormItemRequestObject) (GetFormItemResponseObject, error)
+	// SaveFormItem Add or change one of the code lists, data tables and surveys; a change makes a new version
+	// (PUT /forms/{kind}/{id})
+	SaveFormItem(ctx context.Context, request SaveFormItemRequestObject) (SaveFormItemResponseObject, error)
 	// ListFunds Money sources
 	// (GET /funds)
 	ListFunds(ctx context.Context, request ListFundsRequestObject) (ListFundsResponseObject, error)
@@ -18478,6 +20903,12 @@ type StrictServerInterface interface {
 	// CloseOffice Close an office
 	// (PUT /offices/{id}/closing)
 	CloseOffice(ctx context.Context, request CloseOfficeRequestObject) (CloseOfficeResponseObject, error)
+	// ListOfficeExtraFields The extra fields of this record
+	// (GET /offices/{id}/extra-fields)
+	ListOfficeExtraFields(ctx context.Context, request ListOfficeExtraFieldsRequestObject) (ListOfficeExtraFieldsResponseObject, error)
+	// SaveOfficeExtraFields Fill in extra fields
+	// (PUT /offices/{id}/extra-fields/{table}/{row})
+	SaveOfficeExtraFields(ctx context.Context, request SaveOfficeExtraFieldsRequestObject) (SaveOfficeExtraFieldsResponseObject, error)
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(ctx context.Context, request MoveOfficeRequestObject) (MoveOfficeResponseObject, error)
@@ -18499,6 +20930,30 @@ type StrictServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(ctx context.Context, request SavePaymentTypeRequestObject) (SavePaymentTypeResponseObject, error)
+	// ListPriceItems The charges, taxes and fees of one kind
+	// (GET /prices/{kind})
+	ListPriceItems(ctx context.Context, request ListPriceItemsRequestObject) (ListPriceItemsResponseObject, error)
+	// TryPriceItem What charges, taxes and fees would do with a sample account; nothing is saved
+	// (POST /prices/{kind}/try)
+	TryPriceItem(ctx context.Context, request TryPriceItemRequestObject) (TryPriceItemResponseObject, error)
+	// GetPriceItem One record of the charges, taxes and fees with all its versions
+	// (GET /prices/{kind}/{id})
+	GetPriceItem(ctx context.Context, request GetPriceItemRequestObject) (GetPriceItemResponseObject, error)
+	// SavePriceItem Add or change one of the charges, taxes and fees; a change makes a new version
+	// (PUT /prices/{kind}/{id})
+	SavePriceItem(ctx context.Context, request SavePriceItemRequestObject) (SavePriceItemResponseObject, error)
+	// ListProductItems The products of one kind
+	// (GET /products/{kind})
+	ListProductItems(ctx context.Context, request ListProductItemsRequestObject) (ListProductItemsResponseObject, error)
+	// TryProductItem What products would do with a sample account; nothing is saved
+	// (POST /products/{kind}/try)
+	TryProductItem(ctx context.Context, request TryProductItemRequestObject) (TryProductItemResponseObject, error)
+	// GetProductItem One record of the products with all its versions
+	// (GET /products/{kind}/{id})
+	GetProductItem(ctx context.Context, request GetProductItemRequestObject) (GetProductItemResponseObject, error)
+	// SaveProductItem Add or change one of the products; a change makes a new version
+	// (PUT /products/{kind}/{id})
+	SaveProductItem(ctx context.Context, request SaveProductItemRequestObject) (SaveProductItemResponseObject, error)
 	// GetQuietHours When no reminder is sent
 	// (GET /quiet-hours)
 	GetQuietHours(ctx context.Context, request GetQuietHoursRequestObject) (GetQuietHoursResponseObject, error)
@@ -18520,6 +20975,18 @@ type StrictServerInterface interface {
 	// TakeBackRequest Take the own request back
 	// (POST /requests/{id}/take-back)
 	TakeBackRequest(ctx context.Context, request TakeBackRequestRequestObject) (TakeBackRequestResponseObject, error)
+	// ListRiskItems The credit rules of one kind
+	// (GET /risk-rules/{kind})
+	ListRiskItems(ctx context.Context, request ListRiskItemsRequestObject) (ListRiskItemsResponseObject, error)
+	// TryRiskItem What credit rules would do with a sample account; nothing is saved
+	// (POST /risk-rules/{kind}/try)
+	TryRiskItem(ctx context.Context, request TryRiskItemRequestObject) (TryRiskItemResponseObject, error)
+	// GetRiskItem One record of the credit rules with all its versions
+	// (GET /risk-rules/{kind}/{id})
+	GetRiskItem(ctx context.Context, request GetRiskItemRequestObject) (GetRiskItemResponseObject, error)
+	// SaveRiskItem Add or change one of the credit rules; a change makes a new version
+	// (PUT /risk-rules/{kind}/{id})
+	SaveRiskItem(ctx context.Context, request SaveRiskItemRequestObject) (SaveRiskItemResponseObject, error)
 	// GetRoleMatrix Every action and every role in one table
 	// (GET /role-matrix)
 	GetRoleMatrix(ctx context.Context, request GetRoleMatrixRequestObject) (GetRoleMatrixResponseObject, error)
@@ -19554,6 +22021,189 @@ func (sh *strictHandler) SaveEmployee(w http.ResponseWriter, r *http.Request, id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveEmployeeResponseObject); ok {
 		if err := validResponse.VisitSaveEmployeeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListEmployeeExtraFields operation middleware
+func (sh *strictHandler) ListEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListEmployeeExtraFieldsRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListEmployeeExtraFields(ctx, request.(ListEmployeeExtraFieldsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEmployeeExtraFields")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListEmployeeExtraFieldsResponseObject); ok {
+		if err := validResponse.VisitListEmployeeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveEmployeeExtraFields operation middleware
+func (sh *strictHandler) SaveEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveEmployeeExtraFieldsParams) {
+	var request SaveEmployeeExtraFieldsRequestObject
+
+	request.Id = id
+	request.Table = table
+	request.Row = row
+	request.Params = params
+
+	var body SaveEmployeeExtraFieldsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveEmployeeExtraFields(ctx, request.(SaveEmployeeExtraFieldsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveEmployeeExtraFields")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveEmployeeExtraFieldsResponseObject); ok {
+		if err := validResponse.VisitSaveEmployeeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFormItems operation middleware
+func (sh *strictHandler) ListFormItems(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request ListFormItemsRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListFormItems(ctx, request.(ListFormItemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFormItems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListFormItemsResponseObject); ok {
+		if err := validResponse.VisitListFormItemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryFormItem operation middleware
+func (sh *strictHandler) TryFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request TryFormItemRequestObject
+
+	request.Kind = kind
+
+	var body TryFormItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryFormItem(ctx, request.(TryFormItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryFormItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryFormItemResponseObject); ok {
+		if err := validResponse.VisitTryFormItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetFormItem operation middleware
+func (sh *strictHandler) GetFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id) {
+	var request GetFormItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetFormItem(ctx, request.(GetFormItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFormItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetFormItemResponseObject); ok {
+		if err := validResponse.VisitGetFormItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveFormItem operation middleware
+func (sh *strictHandler) SaveFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveFormItemParams) {
+	var request SaveFormItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+	request.Params = params
+
+	var body SaveFormItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveFormItem(ctx, request.(SaveFormItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveFormItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveFormItemResponseObject); ok {
+		if err := validResponse.VisitSaveFormItemResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -20893,6 +23543,68 @@ func (sh *strictHandler) CloseOffice(w http.ResponseWriter, r *http.Request, id 
 	}
 }
 
+// ListOfficeExtraFields operation middleware
+func (sh *strictHandler) ListOfficeExtraFields(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListOfficeExtraFieldsRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListOfficeExtraFields(ctx, request.(ListOfficeExtraFieldsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOfficeExtraFields")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOfficeExtraFieldsResponseObject); ok {
+		if err := validResponse.VisitListOfficeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveOfficeExtraFields operation middleware
+func (sh *strictHandler) SaveOfficeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveOfficeExtraFieldsParams) {
+	var request SaveOfficeExtraFieldsRequestObject
+
+	request.Id = id
+	request.Table = table
+	request.Row = row
+	request.Params = params
+
+	var body SaveOfficeExtraFieldsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveOfficeExtraFields(ctx, request.(SaveOfficeExtraFieldsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveOfficeExtraFields")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveOfficeExtraFieldsResponseObject); ok {
+		if err := validResponse.VisitSaveOfficeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // MoveOffice operation middleware
 func (sh *strictHandler) MoveOffice(w http.ResponseWriter, r *http.Request, id Id, params MoveOfficeParams) {
 	var request MoveOfficeRequestObject
@@ -21107,6 +23819,248 @@ func (sh *strictHandler) SavePaymentType(w http.ResponseWriter, r *http.Request,
 	}
 }
 
+// ListPriceItems operation middleware
+func (sh *strictHandler) ListPriceItems(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request ListPriceItemsRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPriceItems(ctx, request.(ListPriceItemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPriceItems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPriceItemsResponseObject); ok {
+		if err := validResponse.VisitListPriceItemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryPriceItem operation middleware
+func (sh *strictHandler) TryPriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request TryPriceItemRequestObject
+
+	request.Kind = kind
+
+	var body TryPriceItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryPriceItem(ctx, request.(TryPriceItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryPriceItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryPriceItemResponseObject); ok {
+		if err := validResponse.VisitTryPriceItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPriceItem operation middleware
+func (sh *strictHandler) GetPriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id) {
+	var request GetPriceItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPriceItem(ctx, request.(GetPriceItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPriceItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPriceItemResponseObject); ok {
+		if err := validResponse.VisitGetPriceItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SavePriceItem operation middleware
+func (sh *strictHandler) SavePriceItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SavePriceItemParams) {
+	var request SavePriceItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+	request.Params = params
+
+	var body SavePriceItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SavePriceItem(ctx, request.(SavePriceItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SavePriceItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SavePriceItemResponseObject); ok {
+		if err := validResponse.VisitSavePriceItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListProductItems operation middleware
+func (sh *strictHandler) ListProductItems(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request ListProductItemsRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListProductItems(ctx, request.(ListProductItemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListProductItems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListProductItemsResponseObject); ok {
+		if err := validResponse.VisitListProductItemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryProductItem operation middleware
+func (sh *strictHandler) TryProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request TryProductItemRequestObject
+
+	request.Kind = kind
+
+	var body TryProductItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryProductItem(ctx, request.(TryProductItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryProductItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryProductItemResponseObject); ok {
+		if err := validResponse.VisitTryProductItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetProductItem operation middleware
+func (sh *strictHandler) GetProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id) {
+	var request GetProductItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetProductItem(ctx, request.(GetProductItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetProductItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetProductItemResponseObject); ok {
+		if err := validResponse.VisitGetProductItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveProductItem operation middleware
+func (sh *strictHandler) SaveProductItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveProductItemParams) {
+	var request SaveProductItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+	request.Params = params
+
+	var body SaveProductItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveProductItem(ctx, request.(SaveProductItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveProductItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveProductItemResponseObject); ok {
+		if err := validResponse.VisitSaveProductItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetQuietHours operation middleware
 func (sh *strictHandler) GetQuietHours(w http.ResponseWriter, r *http.Request) {
 	var request GetQuietHoursRequestObject
@@ -21294,6 +24248,127 @@ func (sh *strictHandler) TakeBackRequest(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(TakeBackRequestResponseObject); ok {
 		if err := validResponse.VisitTakeBackRequestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRiskItems operation middleware
+func (sh *strictHandler) ListRiskItems(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request ListRiskItemsRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListRiskItems(ctx, request.(ListRiskItemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRiskItems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRiskItemsResponseObject); ok {
+		if err := validResponse.VisitListRiskItemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryRiskItem operation middleware
+func (sh *strictHandler) TryRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind) {
+	var request TryRiskItemRequestObject
+
+	request.Kind = kind
+
+	var body TryRiskItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryRiskItem(ctx, request.(TryRiskItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryRiskItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryRiskItemResponseObject); ok {
+		if err := validResponse.VisitTryRiskItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRiskItem operation middleware
+func (sh *strictHandler) GetRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id) {
+	var request GetRiskItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRiskItem(ctx, request.(GetRiskItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRiskItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRiskItemResponseObject); ok {
+		if err := validResponse.VisitGetRiskItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveRiskItem operation middleware
+func (sh *strictHandler) SaveRiskItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id, params SaveRiskItemParams) {
+	var request SaveRiskItemRequestObject
+
+	request.Kind = kind
+	request.Id = id
+	request.Params = params
+
+	var body SaveRiskItemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveRiskItem(ctx, request.(SaveRiskItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveRiskItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveRiskItemResponseObject); ok {
+		if err := validResponse.VisitSaveRiskItemResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

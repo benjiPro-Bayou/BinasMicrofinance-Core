@@ -225,3 +225,10 @@ func AccountFor(ctx context.Context, q database.Querier, name Activity) (id uuid
 	}
 	return id, err
 }
+
+// Usable says whether a setting may book on this account: active, no header,
+// and of one of these kinds.
+func Usable(ctx context.Context, q database.Querier, id uuid.UUID, kinds []coreapi.LedgerKind) (bool, error) {
+	a, err := account(ctx, q, id)
+	return a != nil && !a.Header && a.Status == coreapi.LedgerAccountStatusActive && slices.Contains(kinds, a.Kind), err
+}

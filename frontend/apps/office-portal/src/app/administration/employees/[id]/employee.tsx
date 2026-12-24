@@ -1,9 +1,10 @@
 'use client';
 
-import { PageHead } from '@binas/ui-web';
+import { PageHead, Tabs } from '@binas/ui-web';
 import { core } from '../../../../core';
 import { useLoad } from '../../../../shared/data';
 import { Loaded } from '../../../../shared/parts';
+import { ExtraFields } from '../../../../shared/settings/extra';
 import { StaffForm } from '../staff-form';
 
 export function Employee({ id }: { id: string }) {
@@ -13,7 +14,10 @@ export function Employee({ id }: { id: string }) {
       {(e) => (
         <>
           <PageHead title={`${e.first_name} ${e.last_name}`} crumb="Employees" />
-          <StaffForm key={e.version} id={id} employee={e} done={employee.again} />
+          <Tabs label="Employee" items={[
+            { name: 'General', content: <StaffForm key={e.version} id={id} employee={e} done={employee.again} /> },
+            { name: 'Extra fields', content: <ExtraFields of="employees" id={id} /> },
+          ]} />
         </>
       )}
     </Loaded>

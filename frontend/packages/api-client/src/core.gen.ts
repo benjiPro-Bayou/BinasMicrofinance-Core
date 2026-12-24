@@ -1848,10 +1848,427 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/products/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products of one kind */
+        get: operations["listProductItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What products would do with a sample account; nothing is saved */
+        post: operations["tryProductItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record of the products with all its versions */
+        get: operations["getProductItem"];
+        /** Add or change one of the products; a change makes a new version */
+        put: operations["saveProductItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prices/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The charges, taxes and fees of one kind */
+        get: operations["listPriceItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prices/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What charges, taxes and fees would do with a sample account; nothing is saved */
+        post: operations["tryPriceItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prices/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record of the charges, taxes and fees with all its versions */
+        get: operations["getPriceItem"];
+        /** Add or change one of the charges, taxes and fees; a change makes a new version */
+        put: operations["savePriceItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/risk-rules/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The credit rules of one kind */
+        get: operations["listRiskItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/risk-rules/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What credit rules would do with a sample account; nothing is saved */
+        post: operations["tryRiskItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/risk-rules/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record of the credit rules with all its versions */
+        get: operations["getRiskItem"];
+        /** Add or change one of the credit rules; a change makes a new version */
+        put: operations["saveRiskItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forms/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The code lists, data tables and surveys of one kind */
+        get: operations["listFormItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forms/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What code lists, data tables and surveys would do with a sample account; nothing is saved */
+        post: operations["tryFormItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forms/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record of the code lists, data tables and surveys with all its versions */
+        get: operations["getFormItem"];
+        /** Add or change one of the code lists, data tables and surveys; a change makes a new version */
+        put: operations["saveFormItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/extra-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The extra fields of this record */
+        get: operations["listOfficeExtraFields"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/extra-fields/{table}/{row}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Fill in extra fields */
+        put: operations["saveOfficeExtraFields"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/extra-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The extra fields of this record */
+        get: operations["listEmployeeExtraFields"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/extra-fields/{table}/{row}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Fill in extra fields */
+        put: operations["saveEmployeeExtraFields"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description The values, by the names of the fields in the description of the kind. Amounts and percentages are texts. */
+        ItemContent: {
+            [key: string]: unknown;
+        };
+        ItemField: {
+            name: string;
+            label: string;
+            /** @enum {string} */
+            type: "text" | "long_text" | "number" | "decimal" | "percent" | "amount" | "date" | "yes_no" | "choice" | "item" | "items" | "account" | "fund" | "currency" | "payment_type" | "list" | "rows" | "hidden";
+            required?: boolean;
+            hint?: string;
+            /** @description Signs of a text, or rows */
+            longest?: number;
+            least?: string;
+            most?: string;
+            /** @description What a new form begins with */
+            start?: string;
+            choices?: components["schemas"]["ItemChoice"][];
+            /** @description The kind of record that is chosen */
+            of?: string;
+            /** @description The group of that kind */
+            group?: string;
+            /** @description A value that the chosen record must have, such as applies_to=loan */
+            only?: string;
+            accounts?: components["schemas"]["LedgerKind"][];
+            /** @description The columns of rows */
+            fields?: components["schemas"]["ItemField"][];
+            /** @description Shown only when another field has one of these values, such as unit=days,weeks */
+            when?: string;
+        };
+        ItemChoice: {
+            value: string;
+            name: string;
+        };
+        ItemSection: {
+            name: string;
+            fields: components["schemas"]["ItemField"][];
+        };
+        ItemDescription: {
+            kind: string;
+            group: string;
+            name: string;
+            plural: string;
+            note?: string;
+            short_name: boolean;
+            sections: components["schemas"]["ItemSection"][];
+            /** @description The fields that a list shows */
+            columns: string[];
+            /** @description The sample account. Empty: this kind is not tried first */
+            sample: components["schemas"]["ItemField"][];
+        };
+        /** @enum {string} */
+        ItemStatus: "draft" | "active" | "closed";
+        ItemTry: {
+            content: components["schemas"]["ItemContent"];
+            sample: components["schemas"]["ItemContent"];
+        };
+        ItemFact: {
+            name: string;
+            value: string;
+        };
+        ItemResult: {
+            facts: components["schemas"]["ItemFact"][];
+            columns: string[];
+            rows: string[][];
+        };
+        ItemTested: {
+            sample: components["schemas"]["ItemContent"];
+            result: components["schemas"]["ItemResult"];
+        };
+        ItemInput: {
+            /** @description The kind once more, so that a request that was sent back finds its form */
+            kind?: string;
+            version: components["schemas"]["Version"];
+            name: string;
+            short_name?: string;
+            status: components["schemas"]["ItemStatus"];
+            starts_on?: components["schemas"]["Day"];
+            content: components["schemas"]["ItemContent"];
+            tested?: components["schemas"]["ItemTested"];
+        };
+        Item: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            short_name?: string;
+            /** @description The number of a product inside account numbers */
+            code?: number;
+            status: components["schemas"]["ItemStatus"];
+            starts_on: components["schemas"]["Day"];
+            content: components["schemas"]["ItemContent"];
+            tested?: components["schemas"]["ItemTested"];
+            /** @description So many other settings use it now */
+            used_by: number;
+        };
+        ItemList: {
+            today: components["schemas"]["Day"];
+            description: components["schemas"]["ItemDescription"];
+            items: components["schemas"]["Item"][];
+            /** @description The names of the records and accounts in the content */
+            names: {
+                [key: string]: string;
+            };
+        };
+        ItemFull: {
+            today: components["schemas"]["Day"];
+            description: components["schemas"]["ItemDescription"];
+            versions: components["schemas"]["Item"][];
+            /** @description The version that counts today */
+            in_use?: number;
+            /** @description The names of the records and accounts in the content */
+            names: {
+                [key: string]: string;
+            };
+        };
+        ExtraRowValues: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            content: components["schemas"]["ItemContent"];
+        };
+        ExtraTableValues: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            many: boolean;
+            fields: components["schemas"]["ItemField"][];
+            rows: components["schemas"]["ExtraRowValues"][];
+        };
+        ExtraTables: {
+            items: components["schemas"]["ExtraTableValues"][];
+        };
+        ExtraInput: {
+            version: components["schemas"]["Version"];
+            content: components["schemas"]["ItemContent"];
+        };
+        ExtraColumn: {
+            key: string;
+            name: string;
+        };
         /** @enum {string} */
         NumberKind: "savings" | "loan" | "share" | "client" | "company" | "virtual" | "receipt";
         NumberPart: {
@@ -2048,6 +2465,10 @@ export interface components {
             version: number;
             name: string;
             external_id: string;
+            /** @description The values of the extra columns */
+            extra?: {
+                [key: string]: string;
+            };
             level: components["schemas"]["Named"];
             position: number;
             holds_clients: boolean;
@@ -2092,6 +2513,8 @@ export interface components {
         };
         OfficeList: {
             items: components["schemas"]["Office"][];
+            /** @description Extra fields that this list shows */
+            extra_columns?: components["schemas"]["ExtraColumn"][];
             next?: string;
             count: components["schemas"]["Count"];
         };
@@ -3660,6 +4083,9 @@ export interface components {
     };
     parameters: {
         NumberKind: components["schemas"]["NumberKind"];
+        ItemKind: string;
+        ExtraTable: string;
+        ExtraRow: string;
         ActivityName: string;
         EntryNumber: number;
         EntryAccount: string;
@@ -6928,6 +7354,530 @@ export interface operations {
                     "application/json": components["schemas"]["OfficeNumberCodes"];
                 };
             };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listProductItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The products of one kind */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryProductItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTry"];
+            };
+        };
+        responses: {
+            /** @description What products would do with a sample account; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProductItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One record of the products with all its versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveProductItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPriceItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The charges, taxes and fees of one kind */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryPriceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTry"];
+            };
+        };
+        responses: {
+            /** @description What charges, taxes and fees would do with a sample account; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPriceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One record of the charges, taxes and fees with all its versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePriceItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRiskItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The credit rules of one kind */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryRiskItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTry"];
+            };
+        };
+        responses: {
+            /** @description What credit rules would do with a sample account; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRiskItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One record of the credit rules with all its versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveRiskItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFormItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The code lists, data tables and surveys of one kind */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryFormItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTry"];
+            };
+        };
+        responses: {
+            /** @description What code lists, data tables and surveys would do with a sample account; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getFormItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One record of the code lists, data tables and surveys with all its versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveFormItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                kind: components["parameters"]["ItemKind"];
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOfficeExtraFields: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The extra fields of this record */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraTables"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveOfficeExtraFields: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                table: components["parameters"]["ExtraTable"];
+                row: components["parameters"]["ExtraRow"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listEmployeeExtraFields: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The extra fields of this record */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraTables"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveEmployeeExtraFields: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                table: components["parameters"]["ExtraTable"];
+                row: components["parameters"]["ExtraRow"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };

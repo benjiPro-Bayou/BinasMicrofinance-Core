@@ -77,6 +77,9 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 		Paths map[string]map[string]struct {
 			Security *[]map[string][]string `yaml:"security"`
 			Action   action.Name            `yaml:"x-action"`
+			// Reads: asks with a content too long for an address, and changes
+			// nothing.
+			Reads bool `yaml:"x-reads"`
 		} `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(spec, &document); err != nil {
@@ -106,7 +109,10 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if !known {
 				return nil, fmt.Errorf("%s: action %q is not in the catalogue", name, o.Action)
 			}
-			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads {
+			if o.Reads && (d.Kind != action.View || method != "post") {
+				return nil, fmt.Errorf("%s: only a POST with an action that looks can be marked x-reads", name)
+			}
+			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads && !o.Reads {
 				return nil, fmt.Errorf("%s: a %s action does not fit this method", name, d.Kind)
 			}
 			var body *openapi3.Schema

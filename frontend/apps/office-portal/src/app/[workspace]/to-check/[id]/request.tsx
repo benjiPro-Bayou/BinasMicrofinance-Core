@@ -114,7 +114,7 @@ function Own({ full, again }: { full: Full; again: () => void }) {
       <div className="row">
         {full.may_correct && <Button look="main" onClick={() => {
           correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {} });
-          router.push(placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined)));
+          router.push(placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind));
         }}>Correct it</Button>}
         {full.may_take_back && <Button look="danger" onClick={() => setAsk(true)}>Take back</Button>}
       </div>
