@@ -1,0 +1,45 @@
+# The machines of the tests: two sites, as small as the real rules allow.
+domain = "binas.internal"
+institutions = ["sample"]
+hosts = ["core.example.et"]
+staff_networks = ["10.77.8.0/24"]
+admin_networks = ["10.77.9.0/24"]
+name_servers = ["127.0.0.11"]
+clock_servers = ["10.77.9.2"]
+
+[release]
+database = "test"
+core = "one"
+message = "one"
+report = "one"
+office_portal = "one"
+
+[limits]
+database_memory = "64MB"
+database_limit = "600m"
+keep_for_other_site = "2GB"
+
+[alerts]
+web_address = "http://10.77.9.2:9000/"
+
+[[site]]
+name = "site-1"
+machine = [
+  { name = "app-a", address = "10.77.1.11", runs = ["programs-1"] },
+  { name = "app-b", address = "10.77.1.12", runs = ["programs-2"] },
+  { name = "database-a", address = "10.77.1.21", runs = ["database-1", "decider-1"] },
+  { name = "database-b", address = "10.77.1.22", runs = ["database-2", "decider-2"] },
+  { name = "small-a", address = "10.77.1.31", runs = ["vault-1", "decider-3"] },
+  { name = "small-b", address = "10.77.1.32", runs = ["vault-2"] },
+  { name = "small-c", address = "10.77.1.33", runs = ["vault-3", "monitor-1"] },
+  { name = "storage-a", address = "10.77.1.41", runs = ["storage-1"] },
+]
+
+[[site]]
+name = "site-2"
+machine = [
+  { name = "app-c", address = "10.77.2.11", runs = ["programs-3"] },
+  { name = "database-c", address = "10.77.2.21", runs = ["database-3", "decider-4"] },
+  { name = "small-d", address = "10.77.2.31", runs = ["vault-4", "monitor-2"] },
+  { name = "storage-b", address = "10.77.2.41", runs = ["storage-2"] },
+]

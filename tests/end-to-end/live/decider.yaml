@@ -1,0 +1,3 @@
+services:
+  decider:
+    network_mode: !override container:${BINAS_TEST_MACHINE}
