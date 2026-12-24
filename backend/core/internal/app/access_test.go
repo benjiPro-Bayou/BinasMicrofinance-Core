@@ -285,7 +285,8 @@ func TestAuthenticatorApp(t *testing.T) {
 	}
 	link("000000", "app_code_wrong")
 	sara.ask("PUT", "/me/app", object{"app_code": appCode(t, app, 0)}, "code_wrong") // no proof from the way before
-	link(appCode(t, app, -1), "")
+	linked := appCode(t, app, -1)
+	link(linked, "")
 	other.ask("GET", "/me", nil, "not_signed_in")
 	sara.ask("POST", "/me/app", nil, "app_linked")
 
@@ -294,7 +295,7 @@ func TestAuthenticatorApp(t *testing.T) {
 	if step["by"] != "app" || step["test_code"] != nil {
 		t.Errorf("a code by SMS although the app is linked: %v", step)
 	}
-	b.ask("POST", "/sign-in/code", object{"code": appCode(t, app, -1)}, "code_wrong") // it linked the app
+	b.ask("POST", "/sign-in/code", object{"code": linked}, "code_wrong") // the clock may have gone on since
 	b.ask("POST", "/sign-in/code", object{"code": appCode(t, app, -4)}, "code_wrong")
 	now := appCode(t, app, 0)
 	b.ask("POST", "/sign-in/code", object{"code": now[:3] + " " + now[3:]}, "")
