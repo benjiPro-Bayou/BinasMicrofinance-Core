@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/google/uuid"
 	"go.yaml.in/yaml/v4"
 
@@ -33,20 +34,28 @@ type Problem struct {
 	Status  int
 	Code    string
 	Message string
+	// Field says which field of the form is wrong, for example "name".
+	Field string
 }
 
 func (p Problem) Error() string { return p.Code + ": " + p.Message }
 
+// Wrong is a problem with one field of a form.
+func Wrong(field, code, message string) Problem {
+	return Problem{Status: http.StatusUnprocessableEntity, Code: code, Message: message, Field: field}
+}
+
 type operation struct {
 	public bool
 	action action.Definition
+	body   *openapi3.Schema
 }
 
 // Authorise finds out who asks and whether they may do the action.
 type Authorise func(r *http.Request, d action.Definition) (change.Actor, error)
 
 // ErrNobody is the answer until sign in exists (piece 1F).
-var ErrNobody = Problem{http.StatusUnauthorized, "not_signed_in", "sign in first"}
+var ErrNobody = Problem{Status: http.StatusUnauthorized, Code: "not_signed_in", Message: "sign in first"}
 
 // NobodyYet refuses everything that needs a user.
 func NobodyYet(*http.Request, action.Definition) (change.Actor, error) {
@@ -71,6 +80,15 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 	if err := yaml.Unmarshal(spec, &document); err != nil {
 		return nil, fmt.Errorf("agreement: %w", err)
 	}
+	agreement, err := openapi3.NewLoader().LoadFromData(spec)
+	if err != nil {
+		return nil, fmt.Errorf("agreement: %w", err)
+	}
+	if agreement.Components != nil {
+		for _, s := range agreement.Components.Schemas {
+			onlyKnownFields(s.Value)
+		}
+	}
 	g := &Guard{operations: map[string]operation{}, authorise: authorise, log: log}
 	for path, methods := range document.Paths {
 		for method, o := range methods {
@@ -89,10 +107,59 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if (method == "get") != (d.Kind == action.View) {
 				return nil, fmt.Errorf("%s: a %s action does not fit this method", name, d.Kind)
 			}
-			g.operations[name] = operation{action: d}
+			var body *openapi3.Schema
+			if b := agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).RequestBody; b != nil {
+				if body = b.Value.Content["application/json"].Schema.Value; body == nil {
+					return nil, fmt.Errorf("%s: the form of the content is missing", name)
+				}
+			}
+			g.operations[name] = operation{action: d, body: body}
 		}
 	}
 	return g, nil
+}
+
+// onlyKnownFields refuses a field that the agreement does not have, because
+// a wrong spelling would otherwise be ignored without a word.
+func onlyKnownFields(s *openapi3.Schema) {
+	no := false
+	if len(s.Properties) > 0 && s.AdditionalProperties.Has == nil && s.AdditionalProperties.Schema == nil {
+		s.AdditionalProperties.Has = &no
+	}
+	for _, p := range s.Properties {
+		if p.Ref == "" {
+			onlyKnownFields(p.Value)
+		}
+	}
+	if s.Items != nil && s.Items.Ref == "" {
+		onlyKnownFields(s.Items.Value)
+	}
+}
+
+var isUUID = openapi3.NewCallbackValidator(func(text string) error { return uuid.Validate(text) })
+
+// fits compares the content with the agreement: required fields, lengths,
+// known choices.
+func (o operation) fits(content []byte) error {
+	if o.body == nil {
+		if len(content) > 0 {
+			return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: "this address takes no content"}
+		}
+		return nil
+	}
+	var value any
+	if err := json.Unmarshal(content, &value); err != nil {
+		return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: "the content is not JSON"}
+	}
+	err := o.body.VisitJSON(value, openapi3.VisitAsRequest(), openapi3.WithStringFormatValidator("uuid", isUUID))
+	var wrong *openapi3.SchemaError
+	if errors.As(err, &wrong) {
+		if wrong.Value == "" { // for example no office or no date chosen
+			return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_missing", "this field is empty")
+		}
+		return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_wrong", wrong.Reason)
+	}
+	return err
 }
 
 type asked struct {
@@ -121,7 +188,7 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		o, known := g.operations[r.Pattern]
 		if !known {
-			g.Refuse(w, r, Problem{http.StatusNotFound, "not_found", "this address does not exist"})
+			g.Refuse(w, r, Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"})
 			return
 		}
 		if o.public {
@@ -146,7 +213,11 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 			}
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 			if err != nil {
-				g.Refuse(w, r, Problem{http.StatusRequestEntityTooLarge, "too_large", "the request is too large"})
+				g.Refuse(w, r, Problem{Status: http.StatusRequestEntityTooLarge, Code: "too_large", Message: "the request is too large"})
+				return
+			}
+			if err := o.fits(body); err != nil {
+				g.Refuse(w, r, err)
 				return
 			}
 			// The method and address belong to what was asked.
@@ -193,7 +264,7 @@ func (g *Guard) Log(next http.Handler) http.Handler {
 			if problem := recover(); problem != nil {
 				g.log.Error("program error", "reference", a.reference, "problem", fmt.Sprint(problem), "stack", string(debug.Stack()))
 				if rec.status == 0 {
-					g.answer(rec, a.reference, Problem{http.StatusInternalServerError, "program_error", "something went wrong here"})
+					g.answer(rec, a.reference, Problem{Status: http.StatusInternalServerError, Code: "program_error", Message: "something went wrong here"})
 				}
 			}
 			if !strings.Contains(r.Pattern, "/health/") {
@@ -225,24 +296,27 @@ func problemOf(err error) Problem {
 	case errors.As(err, &p):
 		return p
 	case errors.Is(err, change.ErrNumberMissing), errors.Is(err, change.ErrNumberForm):
-		return Problem{http.StatusBadRequest, "request_number_missing", "the header Request-Number needs a UUID of version 7"}
+		return Problem{Status: http.StatusBadRequest, Code: "request_number_missing", Message: "the header Request-Number needs a UUID of version 7"}
 	case errors.Is(err, change.ErrNumberTime):
-		return Problem{http.StatusBadRequest, "request_number_time",
-			"the time in the request number is too old or in the future; correct the clock with server_time, and for an old request ask for its status"}
+		return Problem{Status: http.StatusBadRequest, Code: "request_number_time", Message: "the time in the request number is too old or in the future; correct the clock with server_time, and for an old request ask for its status"}
 	case errors.Is(err, change.ErrNumberReused):
-		return Problem{http.StatusConflict, "request_number_reused", "this request number was already used for something else"}
+		return Problem{Status: http.StatusConflict, Code: "request_number_reused", Message: "this request number was already used for something else"}
 	case errors.Is(err, vault.ErrMoneyStopped):
-		return Problem{http.StatusServiceUnavailable, "money_stopped", "no money moves at this moment; try again later with the same request number"}
+		return Problem{Status: http.StatusServiceUnavailable, Code: "money_stopped", Message: "no money moves at this moment; try again later with the same request number"}
 	case errors.Is(err, change.ErrBusy):
-		return Problem{http.StatusServiceUnavailable, "busy", "try again with the same request number"}
+		return Problem{Status: http.StatusServiceUnavailable, Code: "busy", Message: "try again with the same request number"}
 	}
-	return Problem{http.StatusInternalServerError, "program_error", "something went wrong here"}
+	return Problem{Status: http.StatusInternalServerError, Code: "program_error", Message: "something went wrong here"}
 }
 
 func (g *Guard) answer(w http.ResponseWriter, reference string, p Problem) {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(p.Status)
-	_ = json.NewEncoder(w).Encode(map[string]any{
+	content := map[string]any{
 		"code": p.Code, "message": p.Message, "reference": reference, "server_time": time.Now().UTC(),
-	})
+	}
+	if p.Field != "" {
+		content["field"] = p.Field
+	}
+	_ = json.NewEncoder(w).Encode(content)
 }

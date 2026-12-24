@@ -64,6 +64,400 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/institution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The institution */
+        get: operations["getInstitution"];
+        /** Change the institution */
+        put: operations["saveInstitution"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Office levels from the top down */
+        get: operations["listLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/levels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change an office level */
+        put: operations["saveLevel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offices by name */
+        get: operations["listOffices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One office with its address, services and places */
+        get: operations["getOffice"];
+        /** Open or change an office */
+        put: operations["saveOffice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Move an office to another office from a date */
+        put: operations["moveOffice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/closing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Close an office */
+        put: operations["closeOffice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff by name */
+        get: operations["listEmployees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One member of staff */
+        get: operations["getEmployee"];
+        /** Add or change a member of staff */
+        put: operations["saveEmployee"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Countries with their rules */
+        get: operations["listCountries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/countries/{country}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a country */
+        put: operations["saveCountry"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/countries/{country}/taxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tax and pension of a country, the newest first */
+        get: operations["listTaxes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/countries/{country}/taxes/{from}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set tax and pension from a date */
+        put: operations["saveTax"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/currencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Currencies */
+        get: operations["listCurrencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/currencies/{currency}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a currency */
+        put: operations["saveCurrency"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money sources */
+        get: operations["listFunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a money source */
+        put: operations["saveFund"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payment types */
+        get: operations["listPaymentTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a payment type */
+        put: operations["savePaymentType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Holidays that end on or after a day */
+        get: operations["listHolidays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holidays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a holiday */
+        put: operations["saveHoliday"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Switches and values */
+        get: operations["listSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/{setting}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a switch or value */
+        put: operations["saveSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -85,11 +479,7 @@ export interface components {
             institution: string;
             /** @enum {string} */
             environment: "dev" | "test" | "training" | "live";
-            /**
-             * Format: date
-             * @description The working day of the books; it can differ from the date of today
-             */
-            business_date: string;
+            business_date: components["schemas"]["Day"];
             /**
              * Format: date-time
              * @description A phone corrects its clock with this before it makes a request number
@@ -104,10 +494,404 @@ export interface components {
             code: string;
             /** @description For developers, in English */
             message: string;
+            /** @description The field of the form that is wrong, for example rules.phone_code */
+            field?: string;
             /** Format: date-time */
             server_time: string;
             /** @description Finds the request in the logs */
             reference?: string;
+        };
+        /**
+         * Format: date
+         * @description A day without a time, always in the Gregorian calendar
+         */
+        Day: string;
+        /**
+         * @description 0 for a new record, otherwise the version that was read. When somebody
+         *     else changed the record since, the change is refused.
+         */
+        Version: number;
+        Saved: {
+            version: number;
+        };
+        Named: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        Institution: {
+            version: components["schemas"]["Version"];
+            name: string;
+            /** @description The currency of joint reports */
+            group_currency: string;
+        };
+        Level: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @description 1 is the top */
+            position: number;
+            name: string;
+            holds_clients: boolean;
+            offices: number;
+        };
+        LevelInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            /** @description A new level pushes the levels from here on down by one. The position of an existing level stays. */
+            position: number;
+            holds_clients: boolean;
+        };
+        LevelList: {
+            items: components["schemas"]["Level"][];
+        };
+        Service: {
+            /** @example Teller */
+            name: string;
+            open: boolean;
+            /** @example 08:00 */
+            opens: string;
+            /** @example 16:00 */
+            closes: string;
+        };
+        OfficeDetails: {
+            street?: string;
+            city?: string;
+            phone?: string;
+            /** @example 8.9950 */
+            latitude?: string;
+            /** @example 38.7890 */
+            longitude?: string;
+            services?: components["schemas"]["Service"][];
+        };
+        OfficePlace: {
+            from: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+        };
+        Office: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            external_id: string;
+            level: components["schemas"]["Named"];
+            position: number;
+            holds_clients: boolean;
+            belongs_to?: components["schemas"]["Named"];
+            country_code: string;
+            opened_on: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+            /** @description Active staff of the office itself */
+            staff: number;
+            /** @description Open offices directly below it */
+            offices_below: number;
+            manager?: components["schemas"]["Named"];
+            details?: components["schemas"]["OfficeDetails"];
+            /** @description Only for one office. Where it belonged and will belong, the newest first */
+            places?: components["schemas"]["OfficePlace"][];
+        };
+        OfficeInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            external_id: string;
+            /** Format: uuid */
+            level_id: string;
+            /**
+             * Format: uuid
+             * @description For a new office. Later it changes with a move
+             */
+            parent_id?: string;
+            country_code: string;
+            opened_on: components["schemas"]["Day"];
+            /** Format: uuid */
+            manager_id?: string;
+            details: components["schemas"]["OfficeDetails"];
+        };
+        OfficeMove: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            parent_id: string;
+            from: components["schemas"]["Day"];
+        };
+        OfficeClosing: {
+            version: components["schemas"]["Version"];
+        };
+        OfficeList: {
+            items: components["schemas"]["Office"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        /** @description How many fit the search; 1001 means more than 1,000 */
+        Count: number;
+        Employee: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            first_name: string;
+            last_name: string;
+            office: components["schemas"]["Named"];
+            loan_officer: boolean;
+            /** @description Only the last digits can be read */
+            mobile: string;
+            joined_on: components["schemas"]["Day"];
+            external_id?: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        EmployeeInput: {
+            version: components["schemas"]["Version"];
+            first_name: string;
+            last_name: string;
+            /** Format: uuid */
+            office_id: string;
+            loan_officer: boolean;
+            /** @description Leave it out to keep the number; empty takes it away */
+            mobile?: string;
+            joined_on: components["schemas"]["Day"];
+            external_id?: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        EmployeeList: {
+            items: components["schemas"]["Employee"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        Language: {
+            /** @example am */
+            code: string;
+            name: string;
+            own_name: string;
+            default: boolean;
+            client_app: boolean;
+            staff: boolean;
+        };
+        IdType: {
+            name: string;
+            /** @description 9 is a digit, A is a letter, * is both; anything else stands for itself. Empty accepts all */
+            format: string;
+            /** @enum {string} */
+            needed_for: "any_client" | "foreign_clients" | "companies";
+        };
+        CountryRules: {
+            /** @example Africa/Addis_Ababa */
+            time_zone: string;
+            /** @enum {string} */
+            calendar: "gregorian" | "ethiopian" | "both";
+            /** @enum {string} */
+            date_format: "day_month_year" | "year_month_day";
+            /** @enum {string} */
+            number_format: "comma_point" | "space_comma" | "point_comma";
+            /** @enum {string} */
+            week_start: "monday" | "saturday" | "sunday";
+            /**
+             * @description Month and day
+             * @example 07-08
+             */
+            year_start: string;
+            /** @example 251 */
+            phone_code: string;
+            /**
+             * @description Digits after the phone code
+             * @example 9
+             */
+            phone_length: number;
+            languages: components["schemas"]["Language"][];
+            id_types: components["schemas"]["IdType"][];
+            address_levels: string[];
+            /** @description Monday first */
+            working_days: boolean[];
+            /**
+             * @description Where a payment goes that falls due on a day off
+             * @enum {string}
+             */
+            day_off: "next_working_day" | "same_day" | "previous_working_day";
+            extend_daily_loans: boolean;
+        };
+        Country: {
+            code: string;
+            version: number;
+            name: string;
+            base_currency: string;
+            /** @enum {string} */
+            status: "draft" | "active";
+            rules: components["schemas"]["CountryRules"];
+            offices: number;
+        };
+        CountryInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            base_currency: string;
+            /** @enum {string} */
+            status: "draft" | "active";
+            rules: components["schemas"]["CountryRules"];
+        };
+        CountryList: {
+            items: components["schemas"]["Country"][];
+        };
+        TaxBand: {
+            /**
+             * @description Monthly income from which the rate counts
+             * @example 2000
+             */
+            above: string;
+            /**
+             * @description Percent
+             * @example 15
+             */
+            rate: string;
+        };
+        TaxRules: {
+            /**
+             * @description Percent
+             * @example 5
+             */
+            interest_tax: string;
+            income_bands: components["schemas"]["TaxBand"][];
+            /** @description Percent */
+            pension_staff: string;
+            /** @description Percent */
+            pension_company: string;
+        };
+        Tax: {
+            from?: components["schemas"]["Day"];
+            version: components["schemas"]["Version"];
+            rules: components["schemas"]["TaxRules"];
+        };
+        TaxList: {
+            items: components["schemas"]["Tax"][];
+        };
+        /** @enum {string} */
+        CurrencyUse: "exchange" | "savings" | "deposits" | "loans" | "payments";
+        Currency: {
+            code: string;
+            version: number;
+            name: string;
+            symbol: string;
+            decimals: number;
+            /** @enum {string} */
+            rounding: "half_up" | "half_even";
+            /** @description The smallest amount that can be paid in cash */
+            cash_step?: string;
+            uses: components["schemas"]["CurrencyUse"][];
+            /** @description Notes and coins */
+            notes: string[];
+            /** @enum {string} */
+            status: "draft" | "active" | "inactive";
+            /** @description Countries with this base currency */
+            base_of: string[];
+        };
+        CurrencyInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            symbol: string;
+            decimals: number;
+            /** @enum {string} */
+            rounding: "half_up" | "half_even";
+            cash_step?: string;
+            uses: components["schemas"]["CurrencyUse"][];
+            notes: string[];
+            /** @enum {string} */
+            status: "draft" | "active" | "inactive";
+        };
+        CurrencyList: {
+            items: components["schemas"]["Currency"][];
+        };
+        Fund: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            external_id?: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        FundInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            external_id?: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        FundList: {
+            items: components["schemas"]["Fund"][];
+        };
+        PaymentType: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            code: string;
+            name: string;
+            description: string;
+            is_cash: boolean;
+            position: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        PaymentTypeInput: {
+            version: components["schemas"]["Version"];
+            code: string;
+            name: string;
+            description: string;
+            is_cash: boolean;
+            position: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        PaymentTypeList: {
+            items: components["schemas"]["PaymentType"][];
+        };
+        /** @enum {string} */
+        HolidayMove: "next_working_day" | "next_installment" | "chosen_date";
+        Holiday: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            description: string;
+            first_day: components["schemas"]["Day"];
+            last_day: components["schemas"]["Day"];
+            moves_to: components["schemas"]["HolidayMove"];
+            chosen_date?: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        HolidayInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            description: string;
+            first_day: components["schemas"]["Day"];
+            last_day: components["schemas"]["Day"];
+            moves_to: components["schemas"]["HolidayMove"];
+            chosen_date?: components["schemas"]["Day"];
+            /**
+             * Format: uuid
+             * @description The office and all offices below it are closed
+             */
+            office_id: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        HolidayList: {
+            items: components["schemas"]["Holiday"][];
+            next?: string;
+        };
+        Setting: {
+            name: string;
+            version: number;
+            /** @description What it does */
+            text: string;
+            on: boolean;
+            /** @description Always on; nobody can change it */
+            fixed?: boolean;
+        };
+        SettingInput: {
+            version: components["schemas"]["Version"];
+            on: boolean;
+        };
+        SettingList: {
+            items: components["schemas"]["Setting"][];
         };
     };
     responses: {
@@ -120,8 +904,39 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The change is saved */
+        Saved: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Saved"];
+            };
+        };
     };
-    parameters: never;
+    parameters: {
+        /** @description A UUID of version 7, the same for every try */
+        RequestNumber: string;
+        /** @description For a new record the sender makes a UUID of version 7 */
+        Id: string;
+        /** @description ISO 3166 code */
+        CountryCode: string;
+        /** @description ISO 4217 code */
+        CurrencyCode: string;
+        SettingName: string;
+        FromDay: components["schemas"]["Day"];
+        /** @description Each word must be in the name or the code */
+        Search: string;
+        /** @description Only this office and all offices below it */
+        Below: string;
+        LevelId: string;
+        OfficeStatus: "open" | "closed";
+        StaffStatus: "active" | "inactive";
+        HolidaysFrom: components["schemas"]["Day"];
+        /** @description The value "next" of the list before */
+        Cursor: string;
+        Limit: number;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -195,6 +1010,608 @@ export interface operations {
                     "application/json": components["schemas"]["System"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getInstitution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The institution */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Institution"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveInstitution: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Institution"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Office levels from the top down */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLevel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOffices: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                level?: components["parameters"]["LevelId"];
+                status?: components["parameters"]["OfficeStatus"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Offices by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One office with its address, services and places */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Office"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveOffice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveOffice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeMove"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeOffice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeClosing"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listEmployees: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["StaffStatus"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One member of staff */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveEmployee: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCountries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Countries with their rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCountry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description ISO 3166 code */
+                country: components["parameters"]["CountryCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountryInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listTaxes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ISO 3166 code */
+                country: components["parameters"]["CountryCode"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tax and pension of a country, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveTax: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description ISO 3166 code */
+                country: components["parameters"]["CountryCode"];
+                from: components["parameters"]["FromDay"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Tax"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCurrencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Currencies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrencyList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCurrency: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description ISO 4217 code */
+                currency: components["parameters"]["CurrencyCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurrencyInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listFunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Money sources */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveFund: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPaymentTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payment types */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentTypeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePaymentType: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentTypeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listHolidays: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["HolidaysFrom"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Holidays that end on or after a day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveHoliday: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Switches and values */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSetting: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                setting: components["parameters"]["SettingName"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             default: components["responses"]["Problem"];
         };
     };

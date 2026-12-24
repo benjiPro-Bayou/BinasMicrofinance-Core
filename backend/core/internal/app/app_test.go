@@ -41,7 +41,7 @@ type copyOf struct {
 	access vault.Config
 }
 
-func installed(t *testing.T, environment, date string) copyOf {
+func installed(t testing.TB, environment, date string) copyOf {
 	t.Helper()
 	db := testdb.New(t, migrations.Sets()[1:]...)
 	v := testvault.New(t, db.Name)
@@ -50,15 +50,21 @@ func installed(t *testing.T, environment, date string) copyOf {
 	if err != nil {
 		t.Fatal(err)
 	}
-	etb, err := money.NewCurrency("ETB", 2, money.HalfUp)
+	file, err := os.Open("../../../../deploy/start/ethiopia.json")
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer file.Close()
+	begin, err := organisation.ReadStart(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	begin.Name = "Sample Microfinance"
 	if err := pgx.BeginFunc(ctx, db.Owner, func(tx pgx.Tx) error {
 		if _, err := personal.AddKey(ctx, tx, v.Open(t), v.DataKey); err != nil {
 			return err
 		}
-		return organisation.Install(ctx, tx, organisation.InstallationData{BusinessDate: first, BaseCurrency: etb, CurrencyName: "Ethiopian birr"})
+		return organisation.Install(ctx, tx, first, begin)
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +76,7 @@ func installed(t *testing.T, environment, date string) copyOf {
 
 // settings of one program for some institutions. The policy of the first one
 // also gets the others, as on a server that runs several.
-func settings(t *testing.T, environment string, list ...copyOf) config.Config {
+func settings(t testing.TB, environment string, list ...copyOf) config.Config {
 	t.Helper()
 	c := config.Config{Environment: environment, Release: "r1", MaxConnections: 4, Vault: list[0].access}
 	policies := []string{}
