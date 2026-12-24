@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -140,9 +141,26 @@ func (m *Module) Authorise(ctx context.Context, i *program.Institution, v Visito
 	if m.tooMany(me.ID, me.rules.RequestsAMinute) {
 		return ctx, change.Actor{}, errRequests
 	}
+	refused := func(why error) (context.Context, change.Actor, error) {
+		if err := audit.Noted(ctx, i.Pool, audit.Refused, d.Name, me.actor(), audit.Line{Record: "access.user_account", ID: me.ID, Office: me.Office}); err != nil {
+			return ctx, change.Actor{}, err
+		}
+		return ctx, change.Actor{}, why
+	}
+	if me.system() {
+		if !me.Other.reaches(v.Origin) {
+			return refused(errNetwork)
+		}
+		if d.Kind == action.Own && !slices.Contains(ownOfSystems, d.Name) {
+			return refused(errNotAllowed)
+		}
+		if err := keyUsed(ctx, i, me); err != nil {
+			return ctx, change.Actor{}, err
+		}
+	}
 	// Reading who is signed in happens without the person, so it does not keep
 	// a session alive.
-	if d.Name != "access.own.view" {
+	if d.Name != "access.own.view" && !me.system() {
 		if _, err := i.Pool.Exec(ctx, `
 			UPDATE access.session SET last_at = clock_timestamp()
 			WHERE id = $1 AND ended_at IS NULL AND last_at < clock_timestamp() - interval '30 seconds'`, me.session.ID); err != nil {
@@ -156,10 +174,7 @@ func (m *Module) Authorise(ctx context.Context, i *program.Institution, v Visito
 		r, err := m.reachOf(ctx, i, me, d, nil)
 		var p httpapi.Problem
 		if errors.As(err, &p) {
-			if err := audit.Noted(ctx, i.Pool, audit.Refused, d.Name, me.actor(), audit.Line{Record: "access.user_account", ID: me.ID, Office: me.Office}); err != nil {
-				return ctx, change.Actor{}, err
-			}
-			return ctx, change.Actor{}, p
+			return refused(p)
 		}
 		if err != nil {
 			return ctx, change.Actor{}, err
@@ -173,6 +188,9 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 	r, err := m.rules(ctx, i)
 	if err != nil {
 		return me, err
+	}
+	if v.Key != "" {
+		return withKey(ctx, i, r, v)
 	}
 	if r.NetworksFor == coreapi.SecurityRulesNetworksForEverybody && !r.allows(v.Origin) {
 		return me, errNetwork
@@ -198,6 +216,9 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 // Live says who may listen, and a function that says whether that still
 // holds. Listening does not keep a session alive.
 func (m *Module) Live(ctx context.Context, i *program.Institution, v Visitor) (uuid.UUID, func(context.Context) bool, error) {
+	if v.Key != "" { // it hears of events through hooks
+		return uuid.Nil, nil, errNotAllowed
+	}
 	me, err := m.who(ctx, i, v)
 	return me.ID, func(ctx context.Context) bool {
 		_, err := m.who(ctx, i, v)

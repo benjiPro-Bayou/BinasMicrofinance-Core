@@ -1,8 +1,6 @@
 package app
 
 import (
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -328,6 +326,10 @@ func TestAccessReview(t *testing.T) {
 		}
 	}
 	keep()
+	other := signedIn(t, "2026-12-24") // a person can start one too
+	if code, a := other.post("/access-review", nil); code != 200 || other.read("/access-review")["open"] != true {
+		t.Errorf("started by hand: %d %v", code, a)
+	}
 	if v := s.read("/access-review"); v["open"] != false || v["every_months"] != number(3) {
 		t.Errorf("before the first: %v", v)
 	}
@@ -428,6 +430,12 @@ func TestEmergencyAccess(t *testing.T) {
 	if code, a := s.post("/emergency-access/"+e+"/end", nil); code != 409 || a["code"] != "emergency_over" {
 		t.Errorf("end it twice: %d %v", code, a)
 	}
+	e = newID()
+	s.put("/emergency-access/"+e, ask, "")
+	if code, a := s.post("/emergency-access/"+e+"/end", nil); code != 200 {
+		t.Errorf("take it back: %d %v", code, a)
+	}
+	answer(hana, "answered_already", 409)
 }
 
 func TestAuditTrail(t *testing.T) {
@@ -474,15 +482,8 @@ func TestAuditTrail(t *testing.T) {
 		}
 	}
 	// The file: no formulas, and the trail says who took it.
-	r := httptest.NewRequest("GET", "http://"+s.copy.config.Hosts[0]+"/v1/audit-trail/export?record=organisation.fund", nil)
-	r.Header.Set("X-Forwarded-For", "10.0.0.7")
-	for name, value := range s.cookies {
-		r.AddCookie(&http.Cookie{Name: name, Value: value})
-	}
-	w := httptest.NewRecorder()
-	s.app.Handler().ServeHTTP(w, r)
-	if text := w.Body.String(); w.Code != 200 || strings.Count(text, "\n") != 3 || !strings.Contains(text, `'=cmd`) || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/csv") {
-		t.Errorf("the file: %d %s", w.Code, text)
+	if code, text := s.file("GET", "/audit-trail/export?record=organisation.fund", ""); code != 200 || strings.Count(text, "\n") != 3 || !strings.Contains(text, `'=cmd`) {
+		t.Errorf("the file: %d %s", code, text)
 	}
 	if n := len(s.items("/audit-trail?kind=look&action=audit.line.export")); n != 1 {
 		t.Errorf("%d notes about the file", n)

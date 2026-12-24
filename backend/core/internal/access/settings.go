@@ -139,7 +139,7 @@ func (m *Module) Settings(ctx context.Context, i *program.Institution, v Visitor
 		SELECT count(*), count(p.app), count(*) FILTER (WHERE p.locked_until > clock_timestamp()),
 			(SELECT count(*) FROM access.session s WHERE s.ended_at IS NULL AND s.step <> 'code' AND s.ends_at > clock_timestamp()
 				AND s.last_at > clock_timestamp() - make_interval(mins => $1))
-		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE u.status = 'active'`, r.IdleMinutes).
+		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE u.status = 'active' AND u.kind = 'person'`, r.IdleMinutes).
 		Scan(&s.Numbers.Users, &s.Numbers.WithApp, &s.Numbers.Locked, &s.Numbers.SignedIn)
 }
 

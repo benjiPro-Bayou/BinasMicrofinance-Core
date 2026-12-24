@@ -134,14 +134,6 @@ func (a *App) GetFormItem(ctx context.Context, r coreapi.GetFormItemRequestObjec
 	return coreapi.GetFormItem200JSONResponse(found), nil
 }
 
-func (a *App) TryFormItem(ctx context.Context, r coreapi.TryFormItemRequestObject) (coreapi.TryFormItemResponseObject, error) {
-	found, err := products.Try(ctx, current(ctx).Pool, products.GroupForm, r.Kind, *r.Body)
-	if err != nil {
-		return nil, err
-	}
-	return coreapi.TryFormItem200JSONResponse(found), nil
-}
-
 func (a *App) SaveFormItem(ctx context.Context, r coreapi.SaveFormItemRequestObject) (coreapi.SaveFormItemResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return products.Save(ctx, tx, c, products.GroupForm, r.Kind, r.Id, *r.Body)
