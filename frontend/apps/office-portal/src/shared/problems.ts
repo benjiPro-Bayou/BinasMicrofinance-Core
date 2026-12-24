@@ -2,6 +2,12 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  night_only: 'The day end starts between 00:00 and 05:59, when the day is over.',
+  day_end_stays: 'The day end cannot be switched off.',
+  job_runs: 'This job runs already.',
+  day_not_over: 'A day can end when it is over.',
+  too_far_ahead: 'The business date is too far ahead of today.',
+  part_not_failed: 'Only a part that failed runs again.',
   not_signed_in: 'Sign in again.',
   other_site: 'This request came from another web site, so it was refused.',
   sign_in_wrong: 'The username or the password is wrong.',

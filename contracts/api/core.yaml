@@ -1702,6 +1702,103 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /jobs:
+    get:
+      operationId: listJobs
+      summary: The jobs with their steps
+      x-action: jobs.job.view
+      responses:
+        "200":
+          description: The jobs with their steps
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /jobs/{job}:
+    put:
+      operationId: saveJob
+      summary: Change when a job runs
+      x-action: jobs.job.save
+      parameters:
+        - { $ref: "#/components/parameters/JobName" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /jobs/{job}/run:
+    post:
+      operationId: runJob
+      summary: Start a job now
+      x-action: jobs.job.run
+      parameters:
+        - { $ref: "#/components/parameters/JobName" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: Start a job now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /jobs/{job}/runs:
+    get:
+      operationId: listJobRuns
+      summary: When a job ran, the newest first
+      x-action: jobs.job.view
+      parameters:
+        - { $ref: "#/components/parameters/JobName" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: When a job ran, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobRunList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /job-runs/{id}:
+    get:
+      operationId: getJobRun
+      summary: One run with its steps and parts
+      x-action: jobs.job.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One run with its steps and parts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobRunFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /job-parts/{id}/again:
+    post:
+      operationId: runJobPartAgain
+      summary: Run a failed part again
+      x-action: jobs.part.again
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: Run a failed part again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /ledger/accounts:
     get:
       operationId: listLedgerAccounts
@@ -2468,6 +2565,11 @@ components:
       required: true
       description: ISO 3166 code
       schema: { type: string, pattern: "^[A-Z]{2}$" }
+    JobName:
+      name: job
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z][a-z_]{1,40}$" }
     CurrencyCode:
       name: currency
       in: path
@@ -2614,6 +2716,98 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Saved" }
   schemas:
+    JobInput:
+      type: object
+      additionalProperties: false
+      required: [runs_at, active, version]
+      properties:
+        runs_at: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: The time at the head office, example: "00:30" }
+        active: { type: boolean }
+        version: { type: integer, minimum: 1 }
+    JobStep:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        later: { type: string, description: What this step still waits for. It does nothing until then. }
+    Job:
+      type: object
+      required: [job, name, runs_at, active, version, steps, may_run]
+      properties:
+        job: { type: string }
+        name: { type: string }
+        runs_at: { type: string }
+        active: { type: boolean }
+        version: { type: integer }
+        next_run: { type: string, format: date-time, description: Empty while it runs and when it is switched off }
+        may_run: { type: boolean, description: It can be started by hand now }
+        steps: { type: array, items: { $ref: "#/components/schemas/JobStep" } }
+        last_run: { $ref: "#/components/schemas/JobRun" }
+    JobList:
+      type: object
+      required: [items, business_date, today]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Job" } }
+        business_date: { $ref: "#/components/schemas/Day" }
+        today: { $ref: "#/components/schemas/Day" }
+    JobState:
+      type: string
+      enum: [waiting, running, failed, done]
+      x-enum-varnames: [JobWaiting, JobRunning, JobFailed, JobDone]
+    JobRun:
+      type: object
+      required: [id, job, business_date, by_hand, state, started_at, troubles]
+      properties:
+        id: { type: string, format: uuid }
+        job: { type: string }
+        business_date: { $ref: "#/components/schemas/Day" }
+        by_hand: { type: boolean }
+        state: { $ref: "#/components/schemas/JobState" }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        error: { type: string }
+        troubles: { type: integer, description: Records that could not be done }
+    JobRunList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/JobRun" } }
+        next: { type: string }
+    JobTrouble:
+      type: object
+      required: [record_id, error]
+      properties:
+        record_id: { type: string, format: uuid }
+        error: { type: string }
+    JobPart:
+      type: object
+      required: [id, name, state, records, tries, repeated, troubles]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        state: { $ref: "#/components/schemas/JobState" }
+        records: { type: integer, format: int64 }
+        tries: { type: integer }
+        repeated: { type: integer, description: How often somebody ran it again }
+        error: { type: string }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        troubles: { type: array, items: { $ref: "#/components/schemas/JobTrouble" } }
+    JobRunStep:
+      type: object
+      required: [text, state, parts]
+      properties:
+        text: { type: string }
+        later: { type: string }
+        state: { $ref: "#/components/schemas/JobState" }
+        parts: { type: array, items: { $ref: "#/components/schemas/JobPart" } }
+    JobRunFull:
+      type: object
+      required: [run, name, steps]
+      properties:
+        run: { $ref: "#/components/schemas/JobRun" }
+        name: { type: string }
+        steps: { type: array, items: { $ref: "#/components/schemas/JobRunStep" } }
     ItemContent:
       type: object
       description: The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.

@@ -104,7 +104,7 @@ for (const path of ['back-office', 'administration/message-texts', 'administrati
   'administration/roles', 'administration/access-review', 'administration/audit-trail', 'administration/to-check', 'administration/maker-and-checker', 'administration/maker-and-checker/organisation.fund.save',
   'accounting/entries', 'accounting/new-entry', 'accounting/frequent-postings', 'accounting/chart-of-accounts', 'accounting/accounting-rules', 'accounting/activity-mappings', 'accounting/opening-balances', 'administration/account-numbers', 'administration/account-numbers/savings',
   'administration/loans', 'administration/all-products/loan/new', 'administration/deposits', 'administration/all-products', 'administration/all-products/provisioning', 'administration/all-products/provisioning/new',
-  'administration/data-tables', 'administration/all-system/lists/code_list', 'administration/all-system/lists/survey/new']) {
+  'administration/data-tables', 'administration/all-system/lists/code_list', 'administration/all-system/lists/survey/new', 'administration/jobs', 'administration/jobs/day_end']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
