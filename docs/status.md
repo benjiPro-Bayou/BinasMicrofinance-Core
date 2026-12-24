@@ -5,7 +5,8 @@
 | 1A Project base | Ready |
 | 1B Vault and audit trail | Ready |
 | 1C Office portal frame | Ready |
-| 1D to 1Q | Not started |
+| 1D Institution and offices | Ready |
+| 1E to 1Q | Not started |
 
 ## 1A Project base
 
@@ -57,3 +58,27 @@ Limits:
 - The search finds pages only. Clients and accounts come with their pieces.
 - The branch portal is made when it gets its first page, from the same parts.
 - All texts are English.
+
+## 1D Institution and offices
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.2 a new country or currency without a new version; an office takes the rules of its country | `core/internal/app/organisation_test.go`: Kenya with its shilling is added, and the same Saturday payment falls due on another day than in Ethiopia; also from the screen in `frontend/apps/office-portal/tests/organisation.spec.ts` | |
+| A22.1 a level can be renamed or added; a branch moves on a date | same files: a region between head office and districts, a move that starts on its date and keeps the old district for earlier dates | Limits of a district come with limits, in a later stage. They will use the function `organisation.office_and_above` |
+| Size | 840 offices and 10,000 staff, read page by page | The load test is in 2L |
+
+Also there: staff with a sealed phone number that can be searched, funds, payment
+types, working days, holidays for an office and all offices below it, switches.
+
+Limits:
+
+- **The screens need a signed in user**, so a running copy answers "Sign in first"
+  until 1F. The tests sign in a made up user; that code is only in the tests.
+- **A change is saved at once** until 1H sends it to a second person. The audit
+  trail has each change with the reason "approvals_not_built".
+- **No tax and pension rates** are filled in for Ethiopia. The adviser of the
+  institution must confirm them. ID formats are empty for the same reason.
+- Several institutions on one system (feature 5.22) are made on the server, with
+  `deploy/vault/institution.sh`, own database and own keys. Nobody inside an
+  institution sees the others, so the menu has no page for it.
+- Copies made before 1D must be made again with `deploy/environments/new-copy.sh`.

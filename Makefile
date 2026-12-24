@@ -34,8 +34,11 @@ images: ## binas-core and binas-office-portal, both :$(RELEASE)
 	docker build -f deploy/docker/core.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-core:$(RELEASE) backend
 	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
 
-test-portal: ## the finished build of the office portal in a real browser
-	cd frontend && npm run build -w @binas/office-portal && npm run e2e -w @binas/office-portal
+test-portal: ## the finished build of the office portal in a real browser, with the real core
+	cd frontend && npm run build -w @binas/office-portal
+	tests/servers.sh start $(TEST_PORT)
+	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -w @binas/office-portal; \
+		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-release: ## a good and two bad releases on real containers
 	$(MAKE) images RELEASE=one

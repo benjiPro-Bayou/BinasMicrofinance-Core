@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  D: 'Institution and offices (piece 1D)',
   E: 'Messages and codes (piece 1E)',
   F: 'Users and sign in (piece 1F)',
   G: 'Role matrix (piece 1G)',
@@ -122,14 +121,14 @@ export const menus: Workspace[] = [
       { name: 'All', path: '/administration/all-products', waits: piece.K },
     ] },
     { name: 'Organization', icon: Building2, pages: [
-      { name: 'Offices', path: '/administration/offices', waits: piece.D },
+      { name: 'Offices', path: '/administration/offices' },
       { name: 'Office limits', path: '/administration/office-limits', waits: later },
       { name: 'Client blocks', path: '/administration/client-blocks', waits: later },
-      { name: 'Employees', path: '/administration/employees', waits: piece.D },
-      { name: 'Countries', path: '/administration/countries', waits: piece.D },
-      { name: 'Currencies', path: '/administration/currencies', waits: piece.D },
+      { name: 'Employees', path: '/administration/employees' },
+      { name: 'Countries', path: '/administration/countries' },
+      { name: 'Currencies', path: '/administration/currencies' },
       { name: 'Exchange rules', path: '/administration/exchange-rules', waits: later },
-      { name: 'All', path: '/administration/all-organization', waits: piece.D },
+      { name: 'All', path: '/administration/all-organization' },
     ] },
     { name: 'Partners', icon: Plug, pages: [
       { name: 'Integrations', path: '/administration/integrations', waits: later },
@@ -158,7 +157,7 @@ export const menus: Workspace[] = [
       { name: 'Data tables', path: '/administration/data-tables', waits: piece.K },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
       { name: 'Theme', path: '/administration/theme' },
-      { name: 'All', path: '/administration/all-system', waits: later },
+      { name: 'All', path: '/administration/all-system' },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/administration/to-check', waits: piece.H },

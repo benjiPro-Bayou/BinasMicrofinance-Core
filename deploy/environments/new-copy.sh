@@ -76,8 +76,8 @@ SQL
 
 export CORE_RELEASE=$release
 "${compose[@]}" run --rm -T owner migrate
-"${compose[@]}" run --rm -T owner install --institution sample \
-  --business-date "$(TZ=Africa/Addis_Ababa date +%F)" --currency "ETB:2:half_up:Ethiopian birr"
+"${compose[@]}" run --rm -T owner install --institution sample --name "Sample Microfinance" \
+  --business-date "$(TZ=Africa/Addis_Ababa date +%F)" < "$here/../start/ethiopia.json"
 "${compose[@]}" run --rm -T core-worker make-storage --institution sample
 "${compose[@]}" up -d --wait core-a core-b core-worker office-portal-a office-portal-b entry
 echo "the $copy copy runs release $release on http://${BINAS_PORT:-127.0.0.1:8080}/office"
