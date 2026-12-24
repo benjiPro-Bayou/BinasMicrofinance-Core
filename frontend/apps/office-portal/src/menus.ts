@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  I: 'Ledger (piece 1I)',
   J: 'Account numbers (piece 1J)',
   K: 'Products and rules (piece 1K)',
   L: 'Day end (piece 1L)',
@@ -63,15 +62,15 @@ export const menus: Workspace[] = [
       { name: 'Home', path: '/accounting', waits: later },
     ] },
     { name: 'Journal', icon: BookOpen, pages: [
-      { name: 'Entries', path: '/accounting/entries', waits: piece.I },
-      { name: 'New entry', path: '/accounting/new-entry', waits: piece.I },
-      { name: 'Frequent postings', path: '/accounting/frequent-postings', waits: piece.I },
+      { name: 'Entries', path: '/accounting/entries', sees: ['ledger.entry.view'] },
+      { name: 'New entry', path: '/accounting/new-entry', sees: ['ledger.entry.view'] },
+      { name: 'Frequent postings', path: '/accounting/frequent-postings', sees: ['ledger.rule.view'] },
     ] },
     { name: 'Ledger', icon: ListTree, pages: [
-      { name: 'Chart of accounts', path: '/accounting/chart-of-accounts', waits: piece.I },
-      { name: 'Accounting rules', path: '/accounting/accounting-rules', waits: piece.I },
-      { name: 'Activity mappings', path: '/accounting/activity-mappings', waits: piece.I },
-      { name: 'Opening balances', path: '/accounting/opening-balances', waits: piece.I },
+      { name: 'Chart of accounts', path: '/accounting/chart-of-accounts', sees: ['ledger.account.view'] },
+      { name: 'Accounting rules', path: '/accounting/accounting-rules', sees: ['ledger.rule.view'] },
+      { name: 'Activity mappings', path: '/accounting/activity-mappings', sees: ['ledger.mapping.view'] },
+      { name: 'Opening balances', path: '/accounting/opening-balances', sees: ['ledger.entry.view'] },
       { name: 'Borrowing and assets', path: '/accounting/borrowing-and-assets', waits: later },
     ] },
     { name: 'Settlement', icon: GitCompare, pages: [
@@ -90,7 +89,7 @@ export const menus: Workspace[] = [
       { name: 'Accruals', path: '/accounting/accruals', waits: later },
       { name: 'Provisioning', path: '/accounting/provisioning', waits: later },
       { name: 'Expected credit loss', path: '/accounting/expected-credit-loss', waits: later },
-      { name: 'Closures', path: '/accounting/closures', waits: piece.I },
+      { name: 'Closures', path: '/accounting/closures', waits: later },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
       { name: 'All reports', path: '/accounting/all-reports', waits: piece.M },

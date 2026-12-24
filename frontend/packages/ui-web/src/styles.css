@@ -204,6 +204,12 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .only-look { display: contents; }
 .line { display: grid; gap: 12px; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
 .line legend { padding: 0 6px; font-weight: 600; }
+.entry-line { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: end; }
+.input.amount { min-width: 130px; text-align: right; font-variant-numeric: tabular-nums; }
+.tree { padding: 6px 16px; }
+.tree ul { margin: 0; padding: 0; list-style: none; }
+.tree ul ul { margin-left: 8px; padding-left: 18px; border-left: 1px solid var(--line); }
+.tree li { padding: 7px 0; }
 
 /* ---------- dialog ---------- */
 .dialog { width: min(480px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: 14px; color: var(--ink); box-shadow: 0 20px 60px rgb(11 31 68 / .35); }

@@ -1572,6 +1572,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ledger/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The chart of accounts */
+        get: operations["listLedgerAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One account with its balances */
+        get: operations["getLedgerAccount"];
+        /** Add or change an account */
+        put: operations["saveLedgerAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/accounts/{id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete an account that was never used */
+        post: operations["deleteLedgerAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/accounts/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was booked on an account, the newest first */
+        get: operations["listLedgerLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which account the system uses for what */
+        get: operations["listLedgerActivities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/activities/{activity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the account of an activity */
+        put: operations["saveLedgerActivity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounting rules */
+        get: operations["listLedgerRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change an accounting rule */
+        put: operations["saveLedgerRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entries of the ledger, the newest first */
+        get: operations["listLedgerEntries"];
+        put?: never;
+        /** Book an entry by hand */
+        post: operations["bookLedgerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One entry */
+        get: operations["getLedgerEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/entries/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo an entry with another one */
+        post: operations["reverseLedgerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/opening-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book the balances of the old system */
+        post: operations["bookOpeningBalances"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3065,6 +3271,209 @@ export interface components {
             color: string;
             logo?: string;
         };
+        VersionOnly: {
+            version: components["schemas"]["Version"];
+        };
+        MoneyText: string;
+        /** @enum {string} */
+        LedgerKind: "asset" | "liability" | "equity" | "income" | "expense";
+        /** @enum {string} */
+        LedgerManual: "both" | "debit" | "credit" | "none";
+        /** @enum {string} */
+        LedgerEntryKind: "system" | "manual" | "opening" | "reversal";
+        LedgerAccount: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            code: string;
+            name: string;
+            kind: components["schemas"]["LedgerKind"];
+            /** @description Only groups others */
+            header: boolean;
+            /** Format: uuid */
+            parent_id?: string;
+            tag?: string;
+            manual: components["schemas"]["LedgerManual"];
+            description: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        LedgerAccountInput: {
+            version: components["schemas"]["Version"];
+            code: string;
+            name: string;
+            kind: components["schemas"]["LedgerKind"];
+            /** @description Only groups others */
+            header: boolean;
+            /** Format: uuid */
+            parent_id?: string;
+            tag?: string;
+            manual: components["schemas"]["LedgerManual"];
+            description: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        LedgerAccountList: {
+            items: components["schemas"]["LedgerAccount"][];
+        };
+        LedgerBalance: {
+            currency: string;
+            debit: string;
+            credit: string;
+            /** @description Positive on the usual side of the account */
+            balance: string;
+        };
+        LedgerAccountFull: {
+            account: components["schemas"]["LedgerAccount"];
+            balances: components["schemas"]["LedgerBalance"][];
+            /** @description Has entries */
+            used: boolean;
+        };
+        LedgerLine: {
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: int64 */
+            entry_number: number;
+            number: number;
+            date: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+            account: components["schemas"]["LedgerAccountShort"];
+            currency: string;
+            /** @enum {string} */
+            side: "debit" | "credit";
+            amount: string;
+            source: string;
+            kind: components["schemas"]["LedgerEntryKind"];
+            comment?: string;
+        };
+        LedgerAccountShort: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["LedgerKind"];
+        };
+        LedgerLineList: {
+            items: components["schemas"]["LedgerLine"][];
+            next?: string;
+        };
+        LedgerActivity: {
+            activity: string;
+            text: string;
+            kinds: components["schemas"]["LedgerKind"][];
+            account?: components["schemas"]["LedgerAccountShort"];
+            version: number;
+        };
+        LedgerActivityInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            account_id: string;
+        };
+        LedgerActivityList: {
+            items: components["schemas"]["LedgerActivity"][];
+        };
+        LedgerRuleSide: {
+            accounts: string[];
+            /** @description Every account with this tag */
+            tag?: string;
+            /** @description More than one line on this side */
+            many: boolean;
+        };
+        LedgerRule: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            office?: components["schemas"]["Named"];
+            name: string;
+            description: string;
+            debit: components["schemas"]["LedgerRuleSide"];
+            credit: components["schemas"]["LedgerRuleSide"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        LedgerRuleInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            office_id?: string;
+            name: string;
+            description: string;
+            debit: components["schemas"]["LedgerRuleSide"];
+            credit: components["schemas"]["LedgerRuleSide"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        LedgerRuleList: {
+            items: components["schemas"]["LedgerRule"][];
+        };
+        LedgerPart: {
+            /** Format: uuid */
+            account_id: string;
+            amount: components["schemas"]["MoneyText"];
+        };
+        LedgerPayment: {
+            /** Format: uuid */
+            payment_type_id: string;
+            account_number?: string;
+            cheque_number?: string;
+            routing_code?: string;
+            receipt_number?: string;
+            bank_number?: string;
+        };
+        LedgerEntryInput: {
+            /** Format: uuid */
+            office_id: string;
+            currency: string;
+            date?: components["schemas"]["Day"];
+            /** Format: uuid */
+            rule_id?: string;
+            reference?: string;
+            comment?: string;
+            payment?: components["schemas"]["LedgerPayment"];
+            debit: components["schemas"]["LedgerPart"][];
+            credit: components["schemas"]["LedgerPart"][];
+        };
+        LedgerOpeningInput: {
+            /** Format: uuid */
+            office_id: string;
+            currency: string;
+            date: components["schemas"]["Day"];
+            debit: components["schemas"]["LedgerPart"][];
+            credit: components["schemas"]["LedgerPart"][];
+        };
+        LedgerReversalInput: {
+            comment: string;
+        };
+        LedgerBooked: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            number: number;
+        };
+        LedgerEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            number: number;
+            kind: components["schemas"]["LedgerEntryKind"];
+            source: string;
+            date: components["schemas"]["Day"];
+            /** Format: date-time */
+            booked_at: string;
+            office: components["schemas"]["Named"];
+            by: string;
+            rule?: components["schemas"]["Named"];
+            reference?: string;
+            comment?: string;
+            payment?: components["schemas"]["LedgerPayment"];
+            reverses?: components["schemas"]["LedgerBooked"];
+            reversed_by?: components["schemas"]["LedgerBooked"];
+            may_reverse: boolean;
+            lines: components["schemas"]["LedgerLine"][];
+        };
+        LedgerEntryList: {
+            items: components["schemas"]["LedgerEntry"][];
+            next?: string;
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -3096,6 +3505,11 @@ export interface components {
         };
     };
     parameters: {
+        ActivityName: string;
+        EntryNumber: number;
+        EntryAccount: string;
+        EntryKind: components["schemas"]["LedgerEntryKind"];
+        InCurrency: string;
         /** @description A note for the second person, URL encoded, at most 300 letters */
         RequestNote: string;
         /** @description The request that was sent back and is replaced by this one */
@@ -5806,6 +6220,403 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The chart of accounts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccountList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLedgerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One account with its balances */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccountFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLedgerAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerAccountInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    deleteLedgerAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionOnly"];
+            };
+        };
+        responses: {
+            /** @description Delete an account that was never used */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerLines: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["From"];
+                until?: components["parameters"]["Until"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                currency?: components["parameters"]["InCurrency"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was booked on an account, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerLineList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerActivities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which account the system uses for what */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerActivityList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLedgerActivity: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                activity: components["parameters"]["ActivityName"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerActivityInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounting rules */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerRuleList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLedgerRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerRuleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerEntries: {
+        parameters: {
+            query?: {
+                number?: components["parameters"]["EntryNumber"];
+                account?: components["parameters"]["EntryAccount"];
+                kind?: components["parameters"]["EntryKind"];
+                from?: components["parameters"]["From"];
+                until?: components["parameters"]["Until"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Entries of the ledger, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    bookLedgerEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerEntryInput"];
+            };
+        };
+        responses: {
+            /** @description Book an entry by hand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLedgerEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntry"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    reverseLedgerEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerReversalInput"];
+            };
+        };
+        responses: {
+            /** @description Undo an entry with another one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    bookOpeningBalances: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerOpeningInput"];
+            };
+        };
+        responses: {
+            /** @description Book the balances of the old system */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
             202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };

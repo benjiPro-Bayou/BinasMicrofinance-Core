@@ -108,7 +108,7 @@ func (v visit) keep(o access.Opened) {
 
 func (a *App) authorise(ctx context.Context, d action.Definition) (context.Context, change.Actor, error) {
 	if r, is := replayed(ctx); is {
-		return a.access.MakerAgain(ctx, current(ctx), r.Maker, r.Origin, d)
+		return a.access.MakerAgain(ctx, current(ctx), r.Maker, r.Origin, d, r.Amount)
 	}
 	return a.access.Authorise(ctx, current(ctx), visitOf(ctx).Visitor, d)
 }

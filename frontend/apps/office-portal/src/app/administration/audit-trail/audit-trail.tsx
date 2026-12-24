@@ -7,7 +7,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
 import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
 import { useMe } from '../../../shared/me';
-import { fullTime } from '../../../shared/parts';
+import { fullTime, NewestFirst } from '../../../shared/parts';
 import { recordName, records } from '../../../shared/records';
 import { problemOf, type Problem } from '../../../shared/problems';
 
@@ -66,15 +66,7 @@ export function AuditTrail() {
         { name: 'Office', cell: (l) => l.office?.name ?? 'Whole institution' },
         { name: 'Kind', cell: (l) => <Chip tone={kinds[l.kind][1]}>{kinds[l.kind][0]}</Chip> },
       ]} />
-      {list.data && (
-        <div className="pager">
-          <span>The newest first</span>
-          <div className="row">
-            <Button disabled={!pages.previous} onClick={pages.previous}>Previous</Button>
-            <Button disabled={!list.data.next} onClick={pages.next(list.data.next)}>Next</Button>
-          </div>
-        </div>
-      )}
+      {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>
   );
 }

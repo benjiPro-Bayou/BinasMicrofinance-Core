@@ -1702,8 +1702,279 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /ledger/accounts:
+    get:
+      operationId: listLedgerAccounts
+      summary: The chart of accounts
+      x-action: ledger.account.view
+      responses:
+        "200":
+          description: The chart of accounts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerAccountList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/accounts/{id}:
+    get:
+      operationId: getLedgerAccount
+      summary: One account with its balances
+      x-action: ledger.entry.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One account with its balances
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerAccountFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveLedgerAccount
+      summary: Add or change an account
+      x-action: ledger.account.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerAccountInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/accounts/{id}/delete:
+    post:
+      operationId: deleteLedgerAccount
+      summary: Delete an account that was never used
+      x-action: ledger.account.delete
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VersionOnly" }
+      responses:
+        "200":
+          description: Delete an account that was never used
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/accounts/{id}/lines:
+    get:
+      operationId: listLedgerLines
+      summary: What was booked on an account, the newest first
+      x-action: ledger.entry.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/Until" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/InCurrency" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What was booked on an account, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerLineList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/activities:
+    get:
+      operationId: listLedgerActivities
+      summary: Which account the system uses for what
+      x-action: ledger.mapping.view
+      responses:
+        "200":
+          description: Which account the system uses for what
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerActivityList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/activities/{activity}:
+    put:
+      operationId: saveLedgerActivity
+      summary: Choose the account of an activity
+      x-action: ledger.mapping.save
+      parameters:
+        - { $ref: "#/components/parameters/ActivityName" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerActivityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/rules:
+    get:
+      operationId: listLedgerRules
+      summary: Accounting rules
+      x-action: ledger.rule.view
+      responses:
+        "200":
+          description: Accounting rules
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerRuleList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/rules/{id}:
+    put:
+      operationId: saveLedgerRule
+      summary: Add or change an accounting rule
+      x-action: ledger.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerRuleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/entries:
+    get:
+      operationId: listLedgerEntries
+      summary: Entries of the ledger, the newest first
+      x-action: ledger.entry.view
+      parameters:
+        - { $ref: "#/components/parameters/EntryNumber" }
+        - { $ref: "#/components/parameters/EntryAccount" }
+        - { $ref: "#/components/parameters/EntryKind" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/Until" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Entries of the ledger, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerEntryList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: bookLedgerEntry
+      summary: Book an entry by hand
+      x-action: ledger.entry.book
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerEntryInput" }
+      responses:
+        "200":
+          description: Book an entry by hand
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/entries/{id}:
+    get:
+      operationId: getLedgerEntry
+      summary: One entry
+      x-action: ledger.entry.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One entry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerEntry" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/entries/{id}/reverse:
+    post:
+      operationId: reverseLedgerEntry
+      summary: Undo an entry with another one
+      x-action: ledger.entry.reverse
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerReversalInput" }
+      responses:
+        "200":
+          description: Undo an entry with another one
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/opening-balances:
+    post:
+      operationId: bookOpeningBalances
+      summary: Book the balances of the old system
+      x-action: ledger.opening.book
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerOpeningInput" }
+      responses:
+        "200":
+          description: Book the balances of the old system
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
+    ActivityName:
+      name: activity
+      in: path
+      required: true
+      schema: { type: string, maxLength: 40 }
+    EntryNumber:
+      name: number
+      in: query
+      schema: { type: integer, format: int64, minimum: 1 }
+    EntryAccount:
+      name: account
+      in: query
+      schema: { type: string, format: uuid }
+    EntryKind:
+      name: kind
+      in: query
+      schema: { $ref: "#/components/schemas/LedgerEntryKind" }
+    InCurrency:
+      name: currency
+      in: query
+      schema: { type: string, pattern: "^[A-Z]{3}$" }
     RequestNote:
       name: Request-Note
       in: header
@@ -3414,3 +3685,221 @@ components:
         version: { $ref: "#/components/schemas/Version" }
         color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
         logo: { type: string, maxLength: 280000, pattern: "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$" }
+    VersionOnly:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    MoneyText: { type: string, maxLength: 26, pattern: "^[0-9]{1,18}([.][0-9]{1,6})?$" }
+    LedgerKind: { type: string, enum: [asset, liability, equity, income, expense] }
+    LedgerManual: { type: string, enum: [both, debit, credit, none] }
+    LedgerEntryKind: { type: string, enum: [system, manual, opening, reversal] }
+    LedgerAccount:
+      type: object
+      required: [id, version, code, name, kind, header, manual, description, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        code: { type: string, maxLength: 20 }
+        name: { type: string, maxLength: 100 }
+        kind: { $ref: "#/components/schemas/LedgerKind" }
+        header: { type: boolean, description: Only groups others }
+        parent_id: { type: string, format: uuid }
+        tag: { type: string, maxLength: 40 }
+        manual: { $ref: "#/components/schemas/LedgerManual" }
+        description: { type: string, maxLength: 300 }
+        status: { type: string, enum: [active, disabled] }
+    LedgerAccountInput:
+      type: object
+      required: [version, code, name, kind, header, manual, description, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        code: { type: string, maxLength: 20 }
+        name: { type: string, maxLength: 100 }
+        kind: { $ref: "#/components/schemas/LedgerKind" }
+        header: { type: boolean, description: Only groups others }
+        parent_id: { type: string, format: uuid }
+        tag: { type: string, maxLength: 40 }
+        manual: { $ref: "#/components/schemas/LedgerManual" }
+        description: { type: string, maxLength: 300 }
+        status: { type: string, enum: [active, disabled] }
+    LedgerAccountList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerAccount" } }
+    LedgerBalance:
+      type: object
+      required: [currency, debit, credit, balance]
+      properties:
+        currency: { type: string }
+        debit: { type: string }
+        credit: { type: string }
+        balance: { type: string, description: Positive on the usual side of the account }
+    LedgerAccountFull:
+      type: object
+      required: [account, balances, used]
+      properties:
+        account: { $ref: "#/components/schemas/LedgerAccount" }
+        balances: { type: array, items: { $ref: "#/components/schemas/LedgerBalance" } }
+        used: { type: boolean, description: Has entries }
+    LedgerLine:
+      type: object
+      required: [entry_id, entry_number, number, date, office, account, currency, side, amount, source, kind]
+      properties:
+        entry_id: { type: string, format: uuid }
+        entry_number: { type: integer, format: int64 }
+        number: { type: integer }
+        date: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+        account: { $ref: "#/components/schemas/LedgerAccountShort" }
+        currency: { type: string }
+        side: { type: string, enum: [debit, credit] }
+        amount: { type: string }
+        source: { type: string }
+        kind: { $ref: "#/components/schemas/LedgerEntryKind" }
+        comment: { type: string }
+    LedgerAccountShort:
+      type: object
+      required: [id, code, name, kind]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/LedgerKind" }
+    LedgerLineList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerLine" } }
+        next: { type: string }
+    LedgerActivity:
+      type: object
+      required: [activity, text, kinds, version]
+      properties:
+        activity: { type: string }
+        text: { type: string }
+        kinds: { type: array, items: { $ref: "#/components/schemas/LedgerKind" } }
+        account: { $ref: "#/components/schemas/LedgerAccountShort" }
+        version: { type: integer }
+    LedgerActivityInput:
+      type: object
+      required: [version, account_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        account_id: { type: string, format: uuid }
+    LedgerActivityList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerActivity" } }
+    LedgerRuleSide:
+      type: object
+      required: [accounts, many]
+      properties:
+        accounts: { type: array, maxItems: 50, items: { type: string, format: uuid } }
+        tag: { type: string, maxLength: 40, description: Every account with this tag }
+        many: { type: boolean, description: More than one line on this side }
+    LedgerRule:
+      type: object
+      required: [id, version, name, description, debit, credit, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        office: { $ref: "#/components/schemas/Named" }
+        name: { type: string, maxLength: 80 }
+        description: { type: string, maxLength: 300 }
+        debit: { $ref: "#/components/schemas/LedgerRuleSide" }
+        credit: { $ref: "#/components/schemas/LedgerRuleSide" }
+        status: { type: string, enum: [active, disabled] }
+    LedgerRuleInput:
+      type: object
+      required: [version, name, description, debit, credit, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        office_id: { type: string, format: uuid }
+        name: { type: string, maxLength: 80 }
+        description: { type: string, maxLength: 300 }
+        debit: { $ref: "#/components/schemas/LedgerRuleSide" }
+        credit: { $ref: "#/components/schemas/LedgerRuleSide" }
+        status: { type: string, enum: [active, disabled] }
+    LedgerRuleList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerRule" } }
+    LedgerPart:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/MoneyText" }
+    LedgerPayment:
+      type: object
+      required: [payment_type_id]
+      properties:
+        payment_type_id: { type: string, format: uuid }
+        account_number: { type: string, maxLength: 40 }
+        cheque_number: { type: string, maxLength: 40 }
+        routing_code: { type: string, maxLength: 40 }
+        receipt_number: { type: string, maxLength: 40 }
+        bank_number: { type: string, maxLength: 40 }
+    LedgerEntryInput:
+      type: object
+      required: [office_id, currency, debit, credit]
+      properties:
+        office_id: { type: string, format: uuid }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        date: { $ref: "#/components/schemas/Day" }
+        rule_id: { type: string, format: uuid }
+        reference: { type: string, maxLength: 60 }
+        comment: { type: string, maxLength: 300 }
+        payment: { $ref: "#/components/schemas/LedgerPayment" }
+        debit: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/LedgerPart" } }
+        credit: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/LedgerPart" } }
+    LedgerOpeningInput:
+      type: object
+      required: [office_id, currency, date, debit, credit]
+      properties:
+        office_id: { type: string, format: uuid }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        date: { $ref: "#/components/schemas/Day" }
+        debit: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/LedgerPart" } }
+        credit: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/LedgerPart" } }
+    LedgerReversalInput:
+      type: object
+      required: [comment]
+      properties:
+        comment: { type: string, maxLength: 300 }
+    LedgerBooked:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+    LedgerEntry:
+      type: object
+      required: [id, number, kind, source, date, booked_at, office, by, lines, may_reverse]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        kind: { $ref: "#/components/schemas/LedgerEntryKind" }
+        source: { type: string }
+        date: { $ref: "#/components/schemas/Day" }
+        booked_at: { type: string, format: date-time }
+        office: { $ref: "#/components/schemas/Named" }
+        by: { type: string }
+        rule: { $ref: "#/components/schemas/Named" }
+        reference: { type: string }
+        comment: { type: string }
+        payment: { $ref: "#/components/schemas/LedgerPayment" }
+        reverses: { $ref: "#/components/schemas/LedgerBooked" }
+        reversed_by: { $ref: "#/components/schemas/LedgerBooked" }
+        may_reverse: { type: boolean }
+        lines: { type: array, items: { $ref: "#/components/schemas/LedgerLine" } }
+    LedgerEntryList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerEntry" } }
+        next: { type: string }
