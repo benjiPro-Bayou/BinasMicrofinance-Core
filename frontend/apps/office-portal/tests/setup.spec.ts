@@ -9,7 +9,7 @@ test('the wizard says what is missing, and a step is confirmed by two people', a
   await page.getByRole('link', { name: 'Setup wizard' }).last().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Setup wizard');
   const steps = page.getByLabel('Steps', { exact: true }).locator('tbody tr');
-  await expect(steps).toHaveCount(18);
+  await expect(steps).toHaveCount(19);
   const row = (name: string) => steps.filter({ hasText: name });
   await expect(row('Create offices')).toContainText('Completed');
   await expect(row('Choose country and rules')).toContainText('Ethiopia has no tax and pension rates.');

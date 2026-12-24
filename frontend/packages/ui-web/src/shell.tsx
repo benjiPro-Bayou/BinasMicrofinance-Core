@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Bell, Check, ChevronDown, ChevronsUpDown, Menu, Search, X } from 'lucide-react';
 import { fullDay } from '@binas/format';
-import { findPlace, searchMenu, type Workspace } from './menu';
+import { findPlace, searchMenu, type FindRecords, type FoundRecords, type Workspace } from './menu';
 import { useDismiss, usePick } from './hooks';
 import { Logo } from './parts';
 
@@ -24,13 +24,15 @@ type Props = {
   businessDate?: string;
   /** Shown on top of every page of a copy that is not live. */
   copy?: string;
+  /** Finds more than pages with the search on top. */
+  find?: FindRecords;
   unread?: number;
   children: ReactNode;
 };
 
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
 
-export function Shell({ portal, brand, workspaces, others = [], person, businessDate, copy, unread = 0, children }: Props) {
+export function Shell({ portal, brand, workspaces, others = [], person, businessDate, copy, find, unread = 0, children }: Props) {
   const path = usePathname();
   const place = findPlace(workspaces, path);
   const workspace = place?.workspace ?? workspaces.find((w) => path.startsWith(`/${w.id}`)) ?? workspaces[0];
@@ -118,7 +120,7 @@ export function Shell({ portal, brand, workspaces, others = [], person, business
             <Menu size={23} aria-hidden />
           </button>
           <strong className="top-title">{workspace.name}</strong>
-          <FindBox workspaces={workspaces} open={finding} />
+          <FindBox workspaces={workspaces} open={finding} find={find} />
           <button type="button" className="icon-button small-only" aria-label="Search" aria-expanded={finding} onClick={() => setFinding(!finding)}>
             <Search size={21} aria-hidden />
           </button>
@@ -193,36 +195,65 @@ function Switch({ portal, workspaces, current, others }: { portal: string; works
   );
 }
 
-function FindBox({ workspaces, open }: { workspaces: Workspace[]; open: boolean }) {
+function FindBox({ workspaces, open, find }: { workspaces: Workspace[]; open: boolean; find?: FindRecords }) {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const results = searchMenu(workspaces, text);
-  const pick = usePick(results.length, (i) => {
+  const pages = searchMenu(workspaces, text);
+  const wanted = find && text.trim().length > 1 ? text.trim() : '';
+  const records = useRecords(wanted, find);
+  const count = pages.length + (records?.items.length ?? 0);
+  const pick = usePick(count, (i) => {
     input.current?.form?.querySelectorAll<HTMLAnchorElement>('a')[i]?.click();
   });
   const close = () => { setText(''); pick.reset(); };
   const box = useDismiss<HTMLFormElement>(close);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  const what = find ? 'Search clients and the menu' : 'Search the menu';
+  const line = (words: string) => <p className="table-message" role="option" aria-selected={false}>{words}</p>;
   return (
     <form className={`find${open ? ' open' : ''}`} role="search" ref={box} onSubmit={(e) => e.preventDefault()}>
       <label className="with-icon">
-        <span className="vh">Search the menu</span>
+        <span className="vh">{what}</span>
         <Search size={18} aria-hidden />
-        <input ref={input} type="search" className="input" autoComplete="off" placeholder="Search the menu" value={text}
+        <input ref={input} type="search" className="input" autoComplete="off" placeholder={what} value={text}
           role="combobox" aria-expanded={text !== ''} aria-controls="found" aria-activedescendant={pick.at >= 0 ? `found-${pick.at}` : undefined}
           onChange={(e) => { setText(e.target.value); pick.reset(); }} onKeyDown={pick.onKeyDown} />
       </label>
       {text.trim() && (
         <div className="menu" id="found" role="listbox" aria-label="Found">
-          {results.map((r, i) => (
+          {pages.map((r, i) => (
             <Link key={r.path} id={`found-${i}`} role="option" aria-selected={i === pick.at} href={r.path} className="menu-link" onClick={close}>
               {r.name}
               <small>{r.where}</small>
             </Link>
           ))}
-          {results.length === 0 && <p className="table-message" role="option" aria-selected={false}>Nothing found. Try another word.</p>}
+          {!!records?.items.length && (
+            <div role="group" aria-label="Clients and groups">
+              <p className="menu-title" aria-hidden>Clients and groups</p>
+              {records.items.map((r, n) => {
+                const i = pages.length + n;
+                const of = { id: `found-${i}`, role: 'option', 'aria-selected': i === pick.at, className: 'menu-link', onClick: close, children: <>{r.name}<small>{r.where}</small></> } as const;
+                return r.base ? <a key={r.path} href={r.base + r.path} {...of} /> : <Link key={r.path} href={r.path} {...of} />;
+              })}
+            </div>
+          )}
+          {records?.more && line('There are more. Write more letters or a whole number.')}
+          {wanted && !records ? line('Looking for clients') : records?.failed ? line('Clients cannot be searched at this moment.') : count === 0 && line('Nothing found. Try another word.')}
         </div>
       )}
     </form>
   );
+}
+
+/** What belongs to this text. Asks when somebody stops typing. */
+function useRecords(text: string, find?: FindRecords) {
+  const [found, setFound] = useState<FoundRecords & { text: string; failed?: boolean }>();
+  useEffect(() => {
+    if (!find || !text) return;
+    const stop = new AbortController();
+    const done = (answer: FoundRecords, failed?: boolean) => { if (!stop.signal.aborted) setFound({ ...answer, text, failed }); };
+    const wait = setTimeout(() => void find(text, stop.signal).then(done, () => done({ items: [], more: false }, true)), 250);
+    return () => { clearTimeout(wait); stop.abort(); };
+  }, [text, find]);
+  return text && found?.text === text ? found : undefined;
 }

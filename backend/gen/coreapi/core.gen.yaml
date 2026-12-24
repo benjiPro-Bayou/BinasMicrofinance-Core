@@ -6913,6 +6913,7 @@ components:
         may_correct: { type: boolean }
         may_take_back: { type: boolean }
         content: { type: object, additionalProperties: true, description: What the maker sent. Only for the maker }
+        address: { type: string, description: "Where the maker sent it, for example /v1/clients/…/papers/…. Only for the maker" }
         corrected_by: { type: string, format: uuid }
         corrects: { type: string, format: uuid }
     ApprovalAnswerInput:

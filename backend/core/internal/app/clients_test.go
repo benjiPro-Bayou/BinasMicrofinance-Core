@@ -743,7 +743,7 @@ func TestWatchLists(t *testing.T) {
 	if d := rahel.read(path); d["decided_by"] != "rahel watch" || d["reason"] != "Another year and town of birth" {
 		t.Errorf("the decision: %v", d)
 	}
-	rahel.does(path+"/decision", object{"decision": "confirmed", "reason": "Again"}, "decided_already")
+	rahel.does(path+"/decision", object{"decision": "cleared", "reason": "Again"}, "decided_already")
 	// The same answer counts on.
 	officer.put("/clients/"+oscar, with(officer.client(oscar)["details"].(object), object{"classification": "Regular"}), "")
 	if len(rahel.items("/watch-hits")) != 0 {
@@ -758,7 +758,10 @@ func TestWatchLists(t *testing.T) {
 	if c := officer.client(bekele); c["client"].(object)["status"] != "rejected" || c["reason"] != "Compliance office" {
 		t.Errorf("a confirmed client: %v", c["client"])
 	}
-	s.does("/clients/"+bekele+"/status", object{"version": s.version(bekele), "status": "active", "reason": "Please"}, "client_refused")
+	again := func() object { return object{"version": s.version(bekele), "status": "active", "reason": "Please"} }
+	s.does("/clients/"+bekele+"/status", again(), "client_refused")
+	rahel.does("/watch-hits/"+hit["id"].(string)+"/decision", object{"decision": "cleared", "reason": "The passport shows somebody else"}, "")
+	s.does("/clients/"+bekele+"/status", again(), "")
 
 	// A changed list: only what changed is shown, and everybody is compared.
 	marta := officer.registers(person(bole, "Marta", "Ayele", "0911000003", nil))
@@ -784,8 +787,13 @@ func TestWatchLists(t *testing.T) {
 	if got := rahel.ask("POST", "/watch-names/check", object{"name": "Marta Ayele"}, "")["items"].([]any); len(got) != 0 {
 		t.Errorf("a file counts before anybody agreed: %v", got)
 	}
-	rahel.does("/watch-loads/"+load["id"].(string)+"/use", nil, "")
-	rahel.does("/watch-loads/"+load["id"].(string)+"/use", nil, "load_old")
+	file := "/watch-loads/" + load["id"].(string)
+	request = rahel.alone().waits("POST", file+"/use", nil)
+	if rahel.read(file)["load"].(object)["waits"] == nil {
+		t.Error("the file does not show that somebody asked to use it")
+	}
+	dawit.says(request, "approve", "", 200, "approved")
+	rahel.does(file+"/use", nil, "load_old")
 	if got := rahel.ask("POST", "/watch-names/check", object{"name": "marta ayyele"}, "")["items"].([]any); len(got) != 1 {
 		t.Errorf("the name is not found: %v", got)
 	}
@@ -793,7 +801,7 @@ func TestWatchLists(t *testing.T) {
 		t.Errorf("the files: %s", got)
 	}
 	s.worksOnClients()
-	if round := s.read("/watch-lists")["round"].(object); round["checked"] != number(2) || round["ended_at"] == nil {
+	if round := s.read("/watch-lists")["round"].(object); round["checked"] != number(3) || round["ended_at"] == nil {
 		t.Errorf("the comparison of all: %v", round)
 	}
 	if c := officer.client(marta); c["client"].(object)["status"] != "active" {
@@ -804,6 +812,20 @@ func TestWatchLists(t *testing.T) {
 	}
 	if got := rahel.notices(); !strings.Contains(got, "Names on a watch list") {
 		t.Errorf("the compliance office heard nothing: %s", got)
+	}
+
+	// Somebody who has accounts already stays a client, with a high risk that
+	// nobody can lower by hand.
+	path = "/watch-hits/" + rahel.items("/watch-hits")[0].(object)["id"].(string)
+	rahel.does(path+"/decision", object{"decision": "confirmed", "reason": "Same phone"}, "")
+	c = officer.client(marta)
+	if words(c["client"].(object)["status"], c["client"].(object)["risk"], c["risk_reasons"]) != "active high [New client (5) Compliance office]" {
+		t.Errorf("an active client on the list: %v", c)
+	}
+	s.does("/clients/"+marta+"/risk", object{"version": s.version(marta), "risk": "low", "reason": "A good client"}, "client_refused")
+	rahel.does(path+"/decision", object{"decision": "cleared", "reason": "A mistake, the phone is another one"}, "")
+	if c := officer.client(marta); c["client"].(object)["risk"] != "low" || words(c["risk_reasons"]) != "[New client (5)]" {
+		t.Errorf("after the mistake: %v", c)
 	}
 
 	// People with a public office may come, with a closer look.

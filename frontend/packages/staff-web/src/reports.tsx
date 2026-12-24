@@ -216,13 +216,14 @@ export function ReportList({ list, href }: { list: Report[]; href: (r: Report) =
   );
 }
 
-/** The reports that stand on a first page, already worked out. */
-export function Dashboard({ title, fits }: { title: string; fits: (r: Report) => boolean }) {
+/** A first page: its own content, and the reports that stand on it, already worked out. */
+export function Dashboard({ title, fits, actions, children }: { title: string; fits: (r: Report) => boolean; actions?: ReactNode; children?: ReactNode }) {
   const { sees } = useRights();
   return (
     <>
-      <PageHead title={title} />
-      {sees('reports.report.view') ? <ReportTiles fits={fits} /> : <Note>Your role does not open reports, so nothing stands here. Choose your work in the menu.</Note>}
+      <PageHead title={title}>{actions}</PageHead>
+      {children}
+      {sees('reports.report.view') ? <ReportTiles fits={fits} /> : !children && <Note>Your role does not open reports, so nothing stands here. Choose your work in the menu.</Note>}
     </>
   );
 }

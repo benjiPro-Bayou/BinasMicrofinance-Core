@@ -29,6 +29,9 @@ export function findPlace(workspaces: Workspace[], path: string): Place | undefi
 }
 
 export type Found = { name: string; where: string; path: string };
+/** Records behind the search on top, such as clients. `base` is the address of another portal that has the page. */
+export type FoundRecords = { items: (Found & { base?: string })[]; more: boolean };
+export type FindRecords = (text: string, signal: AbortSignal) => Promise<FoundRecords>;
 
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 

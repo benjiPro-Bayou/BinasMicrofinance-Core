@@ -6102,6 +6102,8 @@ export interface components {
             content?: {
                 [key: string]: unknown;
             };
+            /** @description Where the maker sent it, for example /v1/clients/…/papers/…. Only for the maker */
+            address?: string;
             /** Format: uuid */
             corrected_by?: string;
             /** Format: uuid */
