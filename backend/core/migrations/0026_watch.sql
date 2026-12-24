@@ -77,7 +77,6 @@ CREATE TABLE watch.spelling (
     PRIMARY KEY (name_id, normal)
 );
 CREATE INDEX spelling_sound ON watch.spelling USING gin (sound platform.gin_trgm_ops);
-CREATE INDEX spelling_fresh ON watch.spelling USING gin (sound platform.gin_trgm_ops) WHERE fresh;
 GRANT SELECT, INSERT, UPDATE (fresh), DELETE ON watch.spelling TO binas_app;
 
 CREATE TABLE watch.rule (

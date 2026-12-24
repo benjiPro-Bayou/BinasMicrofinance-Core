@@ -3511,7 +3511,7 @@ type ClientFull struct {
 	Papers       []ClientPaper   `json:"papers"`
 	PublicOffice *bool           `json:"public_office,omitempty"`
 
-	// Reason Why it was closed
+	// Reason Why it was closed, rejected or withdrawn
 	Reason       *string        `json:"reason,omitempty"`
 	RiskByHand   *bool          `json:"risk_by_hand,omitempty"`
 	RiskReasons  *[]string      `json:"risk_reasons,omitempty"`
@@ -3673,7 +3673,7 @@ type ClientOwner struct {
 	// ClientId The owner is a client too
 	ClientId *openapi_types.UUID `json:"client_id,omitempty"`
 
-	// Controls Decides without a share
+	// Controls Decides without a share, for example the manager
 	Controls bool               `json:"controls"`
 	Country  *string            `json:"country,omitempty"`
 	Id       openapi_types.UUID `json:"id"`
@@ -5648,6 +5648,23 @@ type Office struct {
 	// Staff Active staff of the office itself
 	Staff   int `json:"staff"`
 	Version int `json:"version"`
+}
+
+// OfficeChoice defines model for OfficeChoice.
+type OfficeChoice struct {
+	// Above The name of the office above it
+	Above      *string            `json:"above,omitempty"`
+	ExternalId string             `json:"external_id"`
+	Id         openapi_types.UUID `json:"id"`
+	Name       string             `json:"name"`
+}
+
+// OfficeChoices defines model for OfficeChoices.
+type OfficeChoices struct {
+	Items []OfficeChoice `json:"items"`
+
+	// More There are more; write more of the name
+	More bool `json:"more"`
 }
 
 // OfficeClosing defines model for OfficeClosing.
@@ -8315,6 +8332,15 @@ type TryNumberParams struct {
 	Number string `form:"number" json:"number"`
 }
 
+// ChooseOfficeParams defines parameters for ChooseOffice.
+type ChooseOfficeParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// WithClients Only offices that hold clients
+	WithClients *bool `form:"with_clients,omitempty" json:"with_clients,omitempty"`
+}
+
 // ListOfficesParams defines parameters for ListOffices.
 type ListOfficesParams struct {
 	// Search Each word must be in the name or the code
@@ -9541,6 +9567,9 @@ type ServerInterface interface {
 	// TryNumber Is this number right
 	// (GET /number-formats/{kind}/try)
 	TryNumber(w http.ResponseWriter, r *http.Request, kind NumberKind, params TryNumberParams)
+	// ChooseOffice Open offices of the whole institution, to choose where something goes
+	// (GET /office-names)
+	ChooseOffice(w http.ResponseWriter, r *http.Request, params ChooseOfficeParams)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(w http.ResponseWriter, r *http.Request, params ListOfficesParams)
@@ -16921,6 +16950,52 @@ func (siw *ServerInterfaceWrapper) TryNumber(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// ChooseOffice operation middleware
+func (siw *ServerInterfaceWrapper) ChooseOffice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChooseOfficeParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "with_clients" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "with_clients", r.URL.Query(), &params.WithClients, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "with_clients"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "with_clients", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChooseOffice(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListOffices operation middleware
 func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Request) {
 
@@ -22261,6 +22336,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/levels", wrapper.ListLevels)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/levels/{id}", wrapper.SaveLevel)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices", wrapper.ListOffices)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-names", wrapper.ChooseOffice)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices/{id}", wrapper.GetOffice)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/offices/{id}", wrapper.SaveOffice)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/offices/{id}/move", wrapper.MoveOffice)
@@ -28057,6 +28133,45 @@ func (response TryNumberdefaultApplicationProblemPlusJSONResponse) VisitTryNumbe
 	return err
 }
 
+type ChooseOfficeRequestObject struct {
+	Params ChooseOfficeParams
+}
+
+type ChooseOfficeResponseObject interface {
+	VisitChooseOfficeResponse(w http.ResponseWriter) error
+}
+
+type ChooseOffice200JSONResponse OfficeChoices
+
+func (response ChooseOffice200JSONResponse) VisitChooseOfficeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChooseOfficedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChooseOfficedefaultApplicationProblemPlusJSONResponse) VisitChooseOfficeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListOfficesRequestObject struct {
 	Params ListOfficesParams
 }
@@ -32767,6 +32882,9 @@ type StrictServerInterface interface {
 	// TryNumber Is this number right
 	// (GET /number-formats/{kind}/try)
 	TryNumber(ctx context.Context, request TryNumberRequestObject) (TryNumberResponseObject, error)
+	// ChooseOffice Open offices of the whole institution, to choose where something goes
+	// (GET /office-names)
+	ChooseOffice(ctx context.Context, request ChooseOfficeRequestObject) (ChooseOfficeResponseObject, error)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(ctx context.Context, request ListOfficesRequestObject) (ListOfficesResponseObject, error)
@@ -36686,6 +36804,32 @@ func (sh *strictHandler) TryNumber(w http.ResponseWriter, r *http.Request, kind 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(TryNumberResponseObject); ok {
 		if err := validResponse.VisitTryNumberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChooseOffice operation middleware
+func (sh *strictHandler) ChooseOffice(w http.ResponseWriter, r *http.Request, params ChooseOfficeParams) {
+	var request ChooseOfficeRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChooseOffice(ctx, request.(ChooseOfficeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChooseOffice")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChooseOfficeResponseObject); ok {
+		if err := validResponse.VisitChooseOfficeResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

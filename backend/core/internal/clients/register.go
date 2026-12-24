@@ -230,7 +230,7 @@ func Check(ctx context.Context, q database.Querier, k *personal.Keys, today day.
 			return out, err
 		}
 	}
-	out.Wrong = slices.Concat([]coreapi.ClientWrong{}, f.wrong)
+	out.Wrong = append([]coreapi.ClientWrong{}, f.wrong...)
 	return out, nil
 }
 

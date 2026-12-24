@@ -119,6 +119,15 @@
     {"key": "guarantor", "kind": "code_list", "name": "Guarantor relationship", "content": {"values": [{"value": "Family", "active": true}, {"value": "Friend", "active": true}, {"value": "Colleague", "active": true}, {"value": "Business partner", "active": true}]}},
     {"key": "write_off", "kind": "code_list", "name": "Write off reason", "content": {"values": [{"value": "Death", "active": true}, {"value": "Business closed", "active": true}, {"value": "Cannot be found", "active": true}]}},
     {"key": "income_source", "kind": "code_list", "name": "Income source", "content": {"values": [{"value": "Salary", "active": true}, {"value": "Trade", "active": true}, {"value": "Farming", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "marital_status", "kind": "code_list", "name": "Marital status", "content": {"values": [{"value": "Single", "active": true}, {"value": "Married", "active": true}, {"value": "Divorced", "active": true}, {"value": "Widowed", "active": true}]}},
+    {"key": "education", "kind": "code_list", "name": "Education", "content": {"values": [{"value": "No school", "active": true}, {"value": "Primary school", "active": true}, {"value": "Secondary school", "active": true}, {"value": "Vocational training", "active": true}, {"value": "College or university", "active": true}]}},
+    {"key": "profession", "kind": "code_list", "name": "Profession", "content": {"values": [{"value": "Trader", "active": true}, {"value": "Farmer", "active": true}, {"value": "Craftsperson", "active": true}, {"value": "Employee", "active": true}, {"value": "Civil servant", "active": true}, {"value": "Driver", "active": true}, {"value": "Homemaker", "active": true}, {"value": "Student", "active": true}, {"value": "Retired", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "relationship", "kind": "code_list", "name": "Family relationship", "content": {"values": [{"value": "Husband", "active": true}, {"value": "Wife", "active": true}, {"value": "Child", "active": true}, {"value": "Parent", "active": true}, {"value": "Brother or sister", "active": true}, {"value": "Other relative", "active": true}]}},
+    {"key": "legal_form", "kind": "code_list", "name": "Legal form of a company", "content": {"values": [{"value": "Sole proprietorship", "active": true}, {"value": "Private limited company", "active": true}, {"value": "Share company", "active": true}, {"value": "Partnership", "active": true}, {"value": "Cooperative", "active": true}, {"value": "Association", "active": true}]}},
+    {"key": "business_line", "kind": "code_list", "name": "Business line", "content": {"values": [{"value": "Trade", "active": true}, {"value": "Farming", "active": true}, {"value": "Manufacturing", "active": true}, {"value": "Services", "active": true}, {"value": "Transport", "active": true}, {"value": "Construction", "active": true}, {"value": "Hotel and restaurant", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "close_reason", "kind": "code_list", "name": "Reason to close a client", "content": {"values": [{"value": "Wish of the client", "active": true}, {"value": "Moved away", "active": true}, {"value": "Death", "active": true}, {"value": "Business closed", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "reject_reason", "kind": "code_list", "name": "Reason to reject a client", "content": {"values": [{"value": "Papers not complete", "active": true}, {"value": "Outside the service area", "active": true}, {"value": "Wrong data", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "withdraw_reason", "kind": "code_list", "name": "Reason to withdraw a registration", "content": {"values": [{"value": "Wish of the client", "active": true}, {"value": "Registered twice", "active": true}, {"value": "Other", "active": true}]}},
     {"key": "early", "kind": "delinquency_range", "name": "Early", "content": {"from": 1, "to": 30}},
     {"key": "middle", "kind": "delinquency_range", "name": "Middle", "content": {"from": 31, "to": 60}},
     {"key": "late", "kind": "delinquency_range", "name": "Late", "content": {"from": 61, "to": 90}},
@@ -131,6 +140,10 @@
       {"category": "Doubtful", "from": 61, "to": 90, "rate": "50", "provision_account": "#12900", "expense_account": "#53100"},
       {"category": "Loss", "from": 91, "rate": "100", "provision_account": "#12900", "expense_account": "#53100"}
     ]}}
+  ],
+  "watch_lists": [
+    {"name": "United Nations Security Council list", "kind": "sanctions", "needed": true},
+    {"name": "People with a public office", "kind": "public_office", "needed": false}
   ],
   "reports": [
     {

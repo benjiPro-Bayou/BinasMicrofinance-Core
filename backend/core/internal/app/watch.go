@@ -33,9 +33,23 @@ func nameUser(ctx context.Context, q database.Querier, texts ...*string) error {
 }
 
 func (a *App) ListWatchLists(ctx context.Context, _ coreapi.ListWatchListsRequestObject) (coreapi.ListWatchListsResponseObject, error) {
-	out, err := watch.Lists(ctx, current(ctx).Pool)
+	q := current(ctx).Pool
+	out, err := watch.Lists(ctx, q)
 	if err != nil {
 		return nil, err
+	}
+	ids := make([]uuid.UUID, len(out.Items))
+	for n, l := range out.Items {
+		ids[n] = l.Id
+	}
+	waits, err := approvals.Waiting(ctx, q, "watch.list", ids)
+	if err != nil {
+		return nil, err
+	}
+	for n, l := range out.Items {
+		if w, there := waits[l.Id]; there {
+			out.Items[n].Waits = &w
+		}
 	}
 	return coreapi.ListWatchLists200JSONResponse(out), nil
 }

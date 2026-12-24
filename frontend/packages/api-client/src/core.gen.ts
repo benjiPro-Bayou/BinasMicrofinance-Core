@@ -133,6 +133,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/office-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open offices of the whole institution, to choose where something goes
+         * @description A list of offices shows only those that the user may see. This one has all
+         *     of them, but only with their names, for example to move a client to
+         *     another branch.
+         */
+        get: operations["chooseOffice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/offices/{id}": {
         parameters: {
             query?: never;
@@ -4131,6 +4153,19 @@ export interface components {
             /** @description Only for one office. Where it belonged and will belong, the newest first */
             places?: components["schemas"]["OfficePlace"][];
         };
+        OfficeChoices: {
+            items: components["schemas"]["OfficeChoice"][];
+            /** @description There are more; write more of the name */
+            more: boolean;
+        };
+        OfficeChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            external_id: string;
+            /** @description The name of the office above it */
+            above?: string;
+        };
         OfficeInput: {
             version: components["schemas"]["Version"];
             name: string;
@@ -6210,7 +6245,7 @@ export interface components {
             country?: string;
             /** @description Percent */
             share?: string;
-            /** @description Decides without a share */
+            /** @description Decides without a share, for example the manager */
             controls: boolean;
             /**
              * Format: uuid
@@ -6409,7 +6444,7 @@ export interface components {
             looked_on?: components["schemas"]["Day"];
             active_on?: components["schemas"]["Day"];
             closed_on?: components["schemas"]["Day"];
-            /** @description Why it was closed */
+            /** @description Why it was closed, rejected or withdrawn */
             reason?: string;
             merged_into?: components["schemas"]["Named"];
             merged_from?: components["schemas"]["Named"][];
@@ -6877,6 +6912,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OfficeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    chooseOffice: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only offices that hold clients */
+                with_clients?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The first ones by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeChoices"];
                 };
             };
             default: components["responses"]["Problem"];

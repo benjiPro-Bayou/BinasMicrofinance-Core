@@ -119,6 +119,22 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	return answer, err
 }
 
+const mostChoices = 20
+
+// Choices gives open offices of the whole institution. Their names are no
+// secret, and somebody may send a client to an office that they cannot see.
+func Choices(ctx context.Context, q database.Querier, p coreapi.ChooseOfficeParams) (out coreapi.OfficeChoices, err error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return out, err
+	}
+	out.Items, err = store.Choices(ctx, q, date, listing.Words(p.Search), p.WithClients != nil && *p.WithClients, mostChoices+1)
+	if out.More = len(out.Items) > mostChoices; out.More {
+		out.Items = out.Items[:mostChoices]
+	}
+	return out, err
+}
+
 func Office(ctx context.Context, q database.Querier, id uuid.UUID) (coreapi.Office, error) {
 	o, err := office(ctx, q, id)
 	if err != nil {

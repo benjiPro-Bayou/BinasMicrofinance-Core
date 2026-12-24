@@ -80,6 +80,14 @@ func withoutClients(ctx context.Context, tx pgx.Tx, offices ...uuid.UUID) error 
 	return err
 }
 
+func (a *App) ChooseOffice(ctx context.Context, r coreapi.ChooseOfficeRequestObject) (coreapi.ChooseOfficeResponseObject, error) {
+	out, err := organisation.Choices(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ChooseOffice200JSONResponse(out), nil
+}
+
 func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObject) (coreapi.ListOfficesResponseObject, error) {
 	list, err := organisation.Offices(ctx, current(ctx).Pool, r.Params)
 	if err != nil {

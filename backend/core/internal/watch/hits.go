@@ -207,6 +207,7 @@ const atOnce = 500
 // Compare goes on with the comparison of all clients for some seconds. It says
 // whether there is more to do.
 func Compare(ctx context.Context, i *program.Institution, everybody Everybody, until time.Time) (more bool, err error) {
+	var m *near
 	for more = true; more && time.Now().Before(until); {
 		err := pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
 			if err := lockNames(ctx, tx, false); err != nil {
@@ -221,6 +222,11 @@ func Compare(ctx context.Context, i *program.Institution, everybody Everybody, u
 			}
 			if err != nil {
 				return err
+			}
+			if m == nil || m.round != round {
+				if m, err = fresh(ctx, tx, round); err != nil {
+					return err
+				}
 			}
 			subjects, last, err := everybody(ctx, tx, after, atOnce)
 			if err != nil {
@@ -238,7 +244,7 @@ func Compare(ctx context.Context, i *program.Institution, everybody Everybody, u
 			if err != nil {
 				return err
 			}
-			if _, err := keep(ctx, tx, subjects, true, r.Least); err != nil {
+			if _, err := keep(ctx, tx, subjects, m, r.Least); err != nil {
 				return err
 			}
 			clients := map[uuid.UUID]bool{}
