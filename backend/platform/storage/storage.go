@@ -1,0 +1,114 @@
+// Package storage keeps files outside the database, in any storage with an S3
+// interface. A locked file cannot be changed or removed before its time, also
+// not by an administrator of the storage.
+package storage
+
+import (
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io"
+	"time"
+
+	"github.com/minio/minio-go/v7"
+	"github.com/minio/minio-go/v7/pkg/credentials"
+)
+
+type Config struct {
+	Endpoint, Bucket     string
+	AccessKey, SecretKey string
+	Plain                bool // no encryption on the way, only for test copies
+}
+
+type Bucket struct {
+	client *minio.Client
+	name   string
+}
+
+// File is one saved file. Version tells it apart from a later file with the
+// same name, which never replaces it.
+type File struct {
+	Name, Version string
+	SHA256        []byte
+	LockedUntil   time.Time
+}
+
+// ErrNotLocked: the storage took the file but does not protect it.
+var ErrNotLocked = errors.New("the storage does not lock the file")
+
+func Open(c Config) (*Bucket, error) {
+	client, err := minio.New(c.Endpoint, &minio.Options{
+		Creds: credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""), Secure: !c.Plain, BucketLookup: minio.BucketLookupPath})
+	if err != nil {
+		return nil, err
+	}
+	return &Bucket{client, c.Bucket}, nil
+}
+
+// MakeLocked makes the bucket. Locking can only be switched on now.
+func (b *Bucket) MakeLocked(ctx context.Context) error {
+	return b.client.MakeBucket(ctx, b.name, minio.MakeBucketOptions{ObjectLocking: true})
+}
+
+// SaveLocked saves what write writes and locks it. Then it asks the storage
+// for the lock and reads the whole file back, because a promise is not enough.
+func (b *Bucket) SaveLocked(ctx context.Context, name string, until time.Time, write func(io.Writer) error) (File, error) {
+	until = until.UTC().Truncate(time.Second)
+	reader, writer := io.Pipe()
+	sent := sha256.New()
+	go func() { writer.CloseWithError(write(io.MultiWriter(writer, sent))) }()
+	info, err := b.client.PutObject(ctx, b.name, name, reader, -1, minio.PutObjectOptions{
+		ContentType: "application/gzip", PartSize: 16 << 20, SendContentMd5: true,
+		Mode: minio.Compliance, RetainUntilDate: until})
+	reader.CloseWithError(err) // ends the writer when the storage gave up
+	if err != nil {
+		return File{}, err
+	}
+	f := File{Name: name, Version: info.VersionID, SHA256: sent.Sum(nil), LockedUntil: until}
+	if err := b.Verify(ctx, f); err != nil {
+		return File{}, err
+	}
+	return f, nil
+}
+
+// Verify checks that the file is still there, unchanged and locked.
+func (b *Bucket) Verify(ctx context.Context, f File) error {
+	mode, until, err := b.client.GetObjectRetention(ctx, b.name, f.Name, f.Version)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrNotLocked, err)
+	}
+	if f.Version == "" || mode == nil || *mode != minio.Compliance || until == nil || until.Before(f.LockedUntil) {
+		return ErrNotLocked
+	}
+	h := sha256.New()
+	if err := b.Read(ctx, f, h); err != nil {
+		return err
+	}
+	if string(h.Sum(nil)) != string(f.SHA256) {
+		return fmt.Errorf("storage: %s is not what was saved", f.Name)
+	}
+	return nil
+}
+
+func (b *Bucket) Read(ctx context.Context, f File, to io.Writer) error {
+	object, err := b.client.GetObject(ctx, b.name, f.Name, minio.GetObjectOptions{VersionID: f.Version})
+	if err != nil {
+		return err
+	}
+	defer object.Close()
+	_, err = io.Copy(to, object)
+	return err
+}
+
+// Names lists the files whose names start with prefix.
+func (b *Bucket) Names(ctx context.Context, prefix string) ([]string, error) {
+	var names []string
+	for o := range b.client.ListObjects(ctx, b.name, minio.ListObjectsOptions{Prefix: prefix, Recursive: true}) {
+		if o.Err != nil {
+			return nil, o.Err
+		}
+		names = append(names, o.Key)
+	}
+	return names, nil
+}

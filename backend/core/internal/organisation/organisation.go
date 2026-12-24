@@ -5,11 +5,11 @@ package organisation
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/organisation/internal/store"
 	"binascore.local/backend/platform/action"
+	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
@@ -48,16 +48,14 @@ type InstallationData struct {
 
 // Install fills an empty database. It runs as the owner of the database, once.
 func Install(ctx context.Context, tx pgx.Tx, d InstallationData) error {
-	request, err := uuid.NewV7()
+	c, err := change.OnServer(ctx, tx, "organisation.institution.install", d.BusinessDate, change.Installation)
 	if err != nil {
 		return err
 	}
-	var id uuid.UUID
-	if err := tx.QueryRow(ctx, `
-		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
-		VALUES ($1, 'organisation.institution.install', $2, $3, $4, $5) RETURNING id`,
-		request, change.System, uuid.Nil, d.BusinessDate, change.Installation).Scan(&id); err != nil {
+	if err := store.Install(ctx, tx, c.ID, d.BusinessDate, d.BaseCurrency, d.CurrencyName); err != nil {
 		return err
 	}
-	return store.Install(ctx, tx, id, d.BusinessDate, d.BaseCurrency, d.CurrencyName)
+	return audit.Changed(ctx, tx, c, audit.Line{Record: "organisation.institution", New: map[string]any{
+		"business_date": d.BusinessDate.String(), "base_currency": d.BaseCurrency.Code(), "currency_name": d.CurrencyName,
+		"decimals": d.BaseCurrency.Decimals(), "rounding": d.BaseCurrency.Rounding()}})
 }

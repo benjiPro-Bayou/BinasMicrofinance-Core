@@ -40,7 +40,7 @@ traffic
 answers=$(settle)
 echo "   answers:$answers"
 [[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "requests were lost"
-[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+[ "$(releases)" = "binas-core:two binas-core:two binas-core:two " ] || fail "running: $(releases)"
 
 echo "2. a release that never gets ready"
 traffic
@@ -48,14 +48,14 @@ traffic
 answers=$(settle)
 echo "   answers:$answers"
 [[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "requests were lost"
-[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+[ "$(releases)" = "binas-core:two binas-core:two binas-core:two " ] || fail "running: $(releases)"
 
 echo "3. a release that answers with errors"
 traffic
 "$root/deploy/release/release.sh" test bad-errors > "$work/log" 2>&1 && fail "it was accepted"
 answers=$(settle)
 echo "   answers:$answers"
-[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+[ "$(releases)" = "binas-core:two binas-core:two binas-core:two " ] || fail "running: $(releases)"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "$address")" = 200 ] || fail "not working after going back"
 
 echo "4. one server stops"

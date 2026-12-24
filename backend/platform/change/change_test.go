@@ -2,6 +2,7 @@ package change_test
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"sync"
 	"testing"
@@ -10,6 +11,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/platform/action"
+	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/testdb"
@@ -17,12 +20,16 @@ import (
 
 var ctx = context.Background()
 
-func setup(t *testing.T) (testdb.Database, *change.Runner) {
+func setup(t *testing.T) (testdb.Database, change.Runner) {
 	db := testdb.New(t)
 	db.Exec(t, `CREATE TABLE public.payment (change_id uuid REFERENCES platform.change, amount platform.amount);
 		GRANT INSERT, SELECT ON public.payment TO binas_app`)
 	date, _ := day.Parse("2026-12-24")
-	return db, change.NewRunner(func(context.Context, pgx.Tx) (day.Date, error) { return date, nil })
+	return db, change.Runner{
+		BusinessDate: func(context.Context, pgx.Tx) (day.Date, error) { return date, nil },
+		Fingerprint:  func(b []byte) []byte { s := sha256.Sum256(b); return s[:] },
+		MoneyAllowed: func() error { return nil },
+	}
 }
 
 func request(t *testing.T, content string) change.Request {
@@ -30,13 +37,16 @@ func request(t *testing.T, content string) change.Request {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return change.Request{Number: number, Action: "sample.payment.create", Content: []byte(content),
+	return change.Request{Number: number, Action: "sample.payment.create", Kind: action.Money, Content: []byte(content),
 		Actor:    change.Actor{Kind: change.User, ID: uuid.New()},
 		Approval: change.Approval{NoReason: change.ApprovalsNotBuilt}}
 }
 
 func pay(ctx context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
-	_, err := tx.Exec(ctx, `INSERT INTO public.payment VALUES ($1, 185.00)`, c.ID)
+	if _, err := tx.Exec(ctx, `INSERT INTO public.payment VALUES ($1, 185.00)`, c.ID); err != nil {
+		return change.Answer{}, err
+	}
+	err := audit.Changed(ctx, tx, c, audit.Line{Record: "sample.payment", New: map[string]string{"amount": "185.00"}})
 	return change.Answer{Status: 201, Body: []byte(`{"payment":"` + c.ID.String() + `"}`)}, err
 }
 
@@ -161,5 +171,23 @@ func TestAnAnswerIsGivenOnce(t *testing.T) {
 	}
 	if _, err := db.App.Exec(ctx, `UPDATE platform.request SET answer_body = 'other'`); err == nil {
 		t.Error("a saved answer was changed")
+	}
+}
+
+func TestNoMoneyWhileItIsStopped(t *testing.T) {
+	db, runner := setup(t)
+	stopped := errors.New("stopped")
+	runner.MoneyAllowed = func() error { return stopped }
+	q := request(t, `x`)
+	if _, _, err := runner.Do(ctx, db.App, q, pay); !errors.Is(err, stopped) {
+		t.Errorf("money: %v", err)
+	}
+	q.Kind = action.Change
+	if _, _, err := runner.Do(ctx, db.App, q, pay); err != nil {
+		t.Errorf("a change without money: %v", err)
+	}
+	q.Kind = action.View
+	if _, _, err := runner.Do(ctx, db.App, q, pay); err == nil {
+		t.Error("a change was made under the name of reading")
 	}
 }

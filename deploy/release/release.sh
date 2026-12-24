@@ -43,15 +43,18 @@ both_up() { entry_up core-a && entry_up core-b; }
 both_up || { echo "both servers must work before a release starts" >&2; exit 1; }
 old_a=$(setting CORE_A_RELEASE)
 old_b=$(setting CORE_B_RELEASE)
+old_worker=$(setting CORE_WORKER_RELEASE)
 
 go_back() {
   echo "release $new failed on $1: going back" >&2
   set_release CORE_A_RELEASE "$old_a"
   set_release CORE_B_RELEASE "$old_b"
+  set_release CORE_WORKER_RELEASE "$old_worker"
   start core-a
   entry_up core-a
   start core-b
   entry_up core-b
+  start core-worker
   echo "back on $old_a and $old_b" >&2
   exit 1
 }
@@ -76,4 +79,7 @@ for server in core-a core-b; do
   done
   entry_up "$server" || go_back "$server"
 done
-echo "release $new runs on both servers"
+# The worker last: nobody waits for it, and it does not answer requests.
+set_release CORE_WORKER_RELEASE "$new"
+start core-worker || go_back core-worker
+echo "release $new runs on both servers and the worker"
