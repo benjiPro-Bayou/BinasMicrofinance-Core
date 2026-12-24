@@ -26,4 +26,5 @@
 - **The first two administrators are made on the server** with the command
   `add-administrator`. There is no built in user and no first password.
 - **Until roles come (1G)**, a user is an administrator with every right or a user
-  with none. Any other start would have been a half made role matrix.
+  with none. Any other start would have been a half made role matrix. Replaced by
+  decision 7.

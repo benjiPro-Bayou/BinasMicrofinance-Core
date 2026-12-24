@@ -859,6 +859,7 @@ paths:
         - { $ref: "#/components/parameters/Search" }
         - { $ref: "#/components/parameters/Below" }
         - { $ref: "#/components/parameters/UserState" }
+        - { $ref: "#/components/parameters/RoleOf" }
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
       responses:
@@ -991,6 +992,336 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
         default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/roles:
+    put:
+      operationId: giveRoles
+      summary: Give and take the roles of a user
+      description: The list is the whole new state. Nobody gives a right that they do not have, and nobody changes their own roles.
+      x-action: access.user.give_roles
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserRolesInput" }
+      responses:
+        "200":
+          description: Give and take the roles of a user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RightsSaved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /role-matrix:
+    get:
+      operationId: getRoleMatrix
+      summary: Every action and every role in one table
+      x-action: access.matrix.view
+      responses:
+        "200":
+          description: Every action and every role in one table
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RoleMatrix" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveRoleMatrix
+      summary: Change cells of the role matrix
+      description: It counts from the next request of each user.
+      x-action: access.matrix.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoleMatrixInput" }
+      responses:
+        "200":
+          description: Change cells of the role matrix
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RightsSaved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /role-matrix/versions:
+    get:
+      operationId: listMatrixVersions
+      summary: Older versions of the role matrix
+      x-action: access.matrix.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: Older versions of the role matrix
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatrixVersionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /role-matrix/versions/{number}/use:
+    post:
+      operationId: useMatrixVersion
+      summary: Use the rights of an older version again
+      description: A role that is newer than that version stays as it is.
+      x-action: access.matrix.save
+      parameters:
+        - { $ref: "#/components/parameters/MatrixNumber" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatrixAgain" }
+      responses:
+        "200":
+          description: Use the rights of an older version again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RightsSaved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /roles/{id}:
+    put:
+      operationId: saveRole
+      summary: Add or change a role
+      description: A new role has no rights, or those of the role in "copy_of".
+      x-action: access.role.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoleInput" }
+      responses:
+        "200":
+          description: Add or change a role
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RightsSaved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /conflicts:
+    get:
+      operationId: listConflicts
+      summary: Rights that do not fit together, and who has both
+      x-action: access.matrix.view
+      responses:
+        "200":
+          description: Rights that do not fit together, and who has both
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConflictList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /conflicts/{id}:
+    put:
+      operationId: saveConflict
+      summary: Add or change two rights that do not fit together
+      x-action: access.conflict.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConflictInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /access-review:
+    get:
+      operationId: getAccessReview
+      summary: The review of the roles of all users
+      x-action: access.review.view
+      responses:
+        "200":
+          description: The review of the roles of all users
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessReview" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: startAccessReview
+      summary: Start a review now
+      x-action: access.review.start
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: Start a review now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /access-review/users:
+    get:
+      operationId: listReviewUsers
+      summary: Users of the open review
+      x-action: access.review.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ReviewState" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Users of the open review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewUserList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /access-review/users/{id}:
+    put:
+      operationId: answerReview
+      summary: Keep or take away the roles of a user
+      description: Nobody answers for themselves.
+      x-action: access.review.answer
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewAnswerInput" }
+      responses:
+        "200":
+          description: Keep or take away the roles of a user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /emergency-access:
+    get:
+      operationId: listEmergencies
+      summary: Emergency access, the newest first
+      x-action: access.emergency.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: Emergency access, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmergencyList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /emergency-access/{id}:
+    put:
+      operationId: askEmergency
+      summary: Ask for one right for a few hours
+      x-action: access.emergency.ask
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmergencyInput" }
+      responses:
+        "200":
+          description: Ask for one right for a few hours
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /emergency-access/{id}/answer:
+    post:
+      operationId: answerEmergency
+      summary: Agree or refuse
+      description: It starts when two people agreed who neither asked for it nor get it.
+      x-action: access.emergency.agree
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmergencyAnswer" }
+      responses:
+        "200":
+          description: Agree or refuse
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /emergency-access/{id}/end:
+    post:
+      operationId: endEmergency
+      summary: End emergency access early
+      x-action: access.emergency.ask
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: End emergency access early
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /audit-trail:
+    get:
+      operationId: listAuditLines
+      summary: Who did what and when
+      x-action: audit.line.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/Until" }
+        - { $ref: "#/components/parameters/TrailAction" }
+        - { $ref: "#/components/parameters/TrailRecord" }
+        - { $ref: "#/components/parameters/RecordId" }
+        - { $ref: "#/components/parameters/Actor" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/TrailKind" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Who did what and when
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditLineList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /audit-trail/{id}:
+    get:
+      operationId: getAuditLine
+      summary: One line with the values before and after
+      x-action: audit.line.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One line with the values before and after
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditLineFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /audit-trail/export:
+    get:
+      operationId: exportAuditLines
+      summary: The found lines as a file, at most 100,000
+      x-action: audit.line.export
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/Until" }
+        - { $ref: "#/components/parameters/TrailAction" }
+        - { $ref: "#/components/parameters/TrailRecord" }
+        - { $ref: "#/components/parameters/RecordId" }
+        - { $ref: "#/components/parameters/Actor" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/TrailKind" }
+      responses:
+        "200":
+          description: The found lines as a file, at most 100,000
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
   /sessions:
     get:
       operationId: listSessions
@@ -1113,6 +1444,47 @@ components:
       required: true
       description: From the authenticator app, or a recovery code
       schema: { type: string, maxLength: 20 }
+    From:
+      name: from
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    Until:
+      name: until
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    TrailAction:
+      name: action
+      in: query
+      schema: { type: string, maxLength: 120 }
+    TrailRecord:
+      name: record
+      in: query
+      schema: { type: string, maxLength: 80 }
+    RecordId:
+      name: record_id
+      in: query
+      schema: { type: string, format: uuid }
+    Actor:
+      name: actor
+      in: query
+      schema: { type: string, format: uuid }
+    TrailKind:
+      name: kind
+      in: query
+      schema: { $ref: "#/components/schemas/TrailKind" }
+    RoleOf:
+      name: role
+      in: query
+      schema: { type: string, format: uuid }
+    ReviewState:
+      name: state
+      in: query
+      schema: { type: string, enum: [open, answered] }
+    MatrixNumber:
+      name: number
+      in: path
+      required: true
+      schema: { type: integer }
     UserState:
       name: state
       in: query
@@ -1932,7 +2304,7 @@ components:
       enum: [password, app, recovery_codes]
     Me:
       type: object
-      required: [id, username, name, office, email, phone, administrator, step, needs, recovery_left, password_set_at, idle_minutes, unread, password_rules]
+      required: [id, username, name, office, email, phone, administrator, roles, rights, exports, step, needs, recovery_left, password_set_at, idle_minutes, unread, password_rules]
       properties:
         id: { type: string, format: uuid }
         username: { type: string }
@@ -1940,7 +2312,13 @@ components:
         office: { $ref: "#/components/schemas/Named" }
         email: { type: string }
         phone: { type: string }
-        administrator: { type: boolean }
+        administrator: { type: boolean, description: May give roles and rights in all offices }
+        roles: { type: array, items: { type: string } }
+        rights:
+          type: object
+          description: The level for each action. The screens hide what is missing; the core checks it again
+          additionalProperties: { $ref: "#/components/schemas/RightLevel" }
+        exports: { type: boolean }
         step: { $ref: "#/components/schemas/SessionStep" }
         needs: { type: array, items: { $ref: "#/components/schemas/Need" } }
         app_linked_at: { type: string, format: date-time }
@@ -1975,7 +2353,7 @@ components:
         disabled: switched off, or outside the days of the access.
     User:
       type: object
-      required: [id, version, username, name, office, state, administrator, by]
+      required: [id, version, username, name, office, state, roles, by]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -1983,7 +2361,7 @@ components:
         name: { type: string }
         office: { $ref: "#/components/schemas/Named" }
         state: { $ref: "#/components/schemas/UserState" }
-        administrator: { type: boolean }
+        roles: { type: array, items: { type: string }, description: Names of the roles that count today }
         by: { type: string, enum: [sms, app], description: Where the code at sign in comes from }
         last_sign_in: { type: string, format: date-time }
     UserList:
@@ -2003,7 +2381,7 @@ components:
         result: { type: string, enum: [signed_in, wrong_password, wrong_code, locked, refused, asked_code] }
     UserFull:
       type: object
-      required: [id, version, username, first_name, last_name, email, office, language, phone, administrator, needs_app, starts_on, status, state, recovery_left, tries]
+      required: [id, version, username, first_name, last_name, email, office, language, phone, roles, needs_app, starts_on, status, state, recovery_left, tries]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -2015,7 +2393,7 @@ components:
         employee: { $ref: "#/components/schemas/Named" }
         language: { type: string }
         phone: { type: string }
-        administrator: { type: boolean }
+        roles: { type: array, items: { $ref: "#/components/schemas/UserRole" } }
         needs_app: { type: boolean }
         starts_on: { $ref: "#/components/schemas/Day" }
         ends_on: { $ref: "#/components/schemas/Day" }
@@ -2027,7 +2405,7 @@ components:
         tries: { type: array, items: { $ref: "#/components/schemas/SignInTry" }, description: The newest 20 }
     UserInput:
       type: object
-      required: [version, username, first_name, last_name, office_id, administrator, needs_app, starts_on, status]
+      required: [version, username, first_name, last_name, office_id, needs_app, starts_on, status]
       properties:
         version: { $ref: "#/components/schemas/Version" }
         username: { type: string, minLength: 3, maxLength: 40, description: Stays as it is once saved }
@@ -2038,7 +2416,6 @@ components:
         office_id: { type: string, format: uuid }
         employee_id: { type: string, format: uuid }
         language: { type: string, maxLength: 11 }
-        administrator: { type: boolean, description: May do everything, until roles come with piece 1G }
         needs_app: { type: boolean }
         starts_on: { $ref: "#/components/schemas/Day" }
         ends_on: { $ref: "#/components/schemas/Day" }
@@ -2066,6 +2443,309 @@ components:
       required: [reason]
       properties:
         reason: { type: string, enum: [lost_phone, app_deleted, codes_seen] }
+    RightLevel:
+      type: string
+      enum: [see, make, check, both]
+      description: "make: can ask for it. check: can approve what others made. both: never the own request"
+    Amount:
+      type: string
+      pattern: '^[0-9]{1,15}([.][0-9]{1,6})?$'
+    UserRole:
+      type: object
+      required: [role, starts_on]
+      properties:
+        role: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+    UserRolesInput:
+      type: object
+      required: [version, roles]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        roles:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [role_id, starts_on]
+            properties:
+              role_id: { type: string, format: uuid }
+              office_id: { type: string, format: uuid, description: Without it the office of the user counts }
+              starts_on: { $ref: "#/components/schemas/Day" }
+              ends_on: { $ref: "#/components/schemas/Day" }
+    RightsSaved:
+      type: object
+      required: [version, warnings]
+      properties:
+        version: { type: integer }
+        warnings: { type: array, items: { $ref: "#/components/schemas/Together" }, description: Rights that do not fit together after this change }
+    Together:
+      type: object
+      required: [first, second, who, why]
+      properties:
+        first: { type: string }
+        second: { type: string }
+        who: { type: string, description: The user or role that has both }
+        why: { type: string }
+    Role:
+      type: object
+      required: [id, version, name, description, offices, working_hours, known_network, needs_app, exports, status, users, own, rights]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        offices: { $ref: "#/components/schemas/RoleOffices" }
+        working_hours: { type: boolean }
+        known_network: { type: boolean }
+        needs_app: { type: boolean }
+        exports: { type: boolean }
+        status: { type: string, enum: [active, disabled] }
+        users: { type: integer }
+        own: { type: boolean, description: Who asks has this role }
+        rights: { type: array, items: { $ref: "#/components/schemas/Right" } }
+    RoleOffices:
+      type: string
+      enum: [own, below, all]
+      description: "own: the office of the user. below: with every office below it"
+    Right:
+      type: object
+      required: [action, level]
+      properties:
+        action: { type: string }
+        level: { $ref: "#/components/schemas/RightLevel" }
+        largest: { $ref: "#/components/schemas/Amount" }
+    RoleInput:
+      type: object
+      required: [version, name, description, offices, working_hours, known_network, needs_app, exports, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 40 }
+        description: { type: string, maxLength: 300 }
+        offices: { $ref: "#/components/schemas/RoleOffices" }
+        working_hours: { type: boolean }
+        known_network: { type: boolean }
+        needs_app: { type: boolean }
+        exports: { type: boolean }
+        status: { type: string, enum: [active, disabled] }
+        copy_of: { type: string, format: uuid, description: Only for a new role }
+    MatrixAction:
+      type: object
+      required: [action, text, group, levels, money, given, emergency]
+      properties:
+        action: { type: string }
+        text: { type: string }
+        group: { type: string }
+        levels: { type: array, items: { $ref: "#/components/schemas/RightLevel" }, description: What a cell can hold }
+        money: { type: boolean }
+        given: { type: boolean, description: At least one role has it. A new action starts without }
+        emergency: { type: boolean, description: It can be given for a few hours in an emergency }
+    RoleMatrix:
+      type: object
+      required: [version, actions, roles]
+      properties:
+        version: { type: integer }
+        actions: { type: array, items: { $ref: "#/components/schemas/MatrixAction" } }
+        roles: { type: array, items: { $ref: "#/components/schemas/Role" } }
+    RoleMatrixInput:
+      type: object
+      required: [version, cells]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        cells:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items:
+            type: object
+            required: [role_id, action]
+            properties:
+              role_id: { type: string, format: uuid }
+              action: { type: string, maxLength: 120 }
+              level: { $ref: "#/components/schemas/RightLevel" }
+              largest: { $ref: "#/components/schemas/Amount" }
+    MatrixAgain:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    MatrixDifference:
+      type: object
+      required: [role, what, old, new]
+      properties:
+        role: { type: string }
+        what: { type: string }
+        old: { type: string }
+        new: { type: string }
+    MatrixVersion:
+      type: object
+      required: [number, made_at, made_by, changes]
+      properties:
+        number: { type: integer }
+        made_at: { type: string, format: date-time }
+        made_by: { type: string }
+        changes: { type: array, items: { $ref: "#/components/schemas/MatrixDifference" } }
+    MatrixVersionList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MatrixVersion" } }
+        next: { type: string }
+    ConflictLevel:
+      type: string
+      enum: [see, make, check]
+    ConflictInput:
+      type: object
+      required: [version, first_action, first_level, second_action, second_level, refuse, why, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        first_action: { type: string, maxLength: 120 }
+        first_level: { $ref: "#/components/schemas/ConflictLevel" }
+        second_action: { type: string, maxLength: 120 }
+        second_level: { $ref: "#/components/schemas/ConflictLevel" }
+        refuse: { type: boolean, description: Otherwise it only warns }
+        why: { type: string, minLength: 1, maxLength: 200 }
+        status: { type: string, enum: [active, disabled] }
+    Conflict:
+      type: object
+      required: [id, version, first_action, first_level, second_action, second_level, refuse, why, status, who]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        first_action: { type: string }
+        first_level: { $ref: "#/components/schemas/ConflictLevel" }
+        second_action: { type: string }
+        second_level: { $ref: "#/components/schemas/ConflictLevel" }
+        refuse: { type: boolean }
+        why: { type: string }
+        status: { type: string, enum: [active, disabled] }
+        who: { type: array, items: { $ref: "#/components/schemas/Named" }, description: At most 20 users with both }
+    ConflictList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Conflict" } }
+    AccessReview:
+      type: object
+      required: [every_months, open, users, answered, taken, unused]
+      properties:
+        every_months: { type: integer }
+        open: { type: boolean }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        answers_until: { $ref: "#/components/schemas/Day" }
+        users: { type: integer }
+        answered: { type: integer }
+        taken: { type: integer }
+        unused: { type: integer, description: Did not sign in for 60 days }
+    ReviewFinding:
+      type: string
+      enum: [locked, unused, together, administrator, several_roles]
+    ReviewUser:
+      type: object
+      required: [user, username, office, roles, findings, own]
+      properties:
+        user: { $ref: "#/components/schemas/Named" }
+        username: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        roles: { type: array, items: { $ref: "#/components/schemas/UserRole" } }
+        last_sign_in: { type: string, format: date-time }
+        findings: { type: array, items: { $ref: "#/components/schemas/ReviewFinding" } }
+        own: { type: boolean }
+        answer: { type: string, enum: [keep, take] }
+        taken: { type: array, items: { type: string } }
+        note: { type: string }
+        by: { type: string }
+    ReviewUserList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReviewUser" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    ReviewAnswerInput:
+      type: object
+      required: [take]
+      properties:
+        take: { type: array, maxItems: 20, items: { type: string, format: uuid }, description: Roles that end now. Empty keeps all }
+        note: { type: string, maxLength: 300 }
+    EmergencyInput:
+      type: object
+      required: [user_id, action, hours, why]
+      properties:
+        user_id: { type: string, format: uuid }
+        action: { type: string, maxLength: 120 }
+        hours: { type: integer, minimum: 1, maximum: 12 }
+        why: { type: string, minLength: 5, maxLength: 300 }
+    EmergencyAnswer:
+      type: object
+      required: [agree]
+      properties:
+        agree: { type: boolean }
+    Emergency:
+      type: object
+      required: [id, user, action, action_text, hours, why, asked_by, asked_at, state, agreed_by, changes, may_answer]
+      properties:
+        id: { type: string, format: uuid }
+        user: { $ref: "#/components/schemas/Named" }
+        action: { type: string }
+        action_text: { type: string }
+        hours: { type: integer }
+        why: { type: string }
+        asked_by: { type: string }
+        asked_at: { type: string, format: date-time }
+        state: { type: string, enum: [waiting, active, over, refused, too_late] }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        agreed_by: { type: array, items: { type: string } }
+        changes: { type: integer, description: What the person did with it }
+        may_answer: { type: boolean }
+    EmergencyList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Emergency" } }
+        next: { type: string }
+    TrailKind:
+      type: string
+      enum: [change, look, refused]
+      description: "look: somebody opened hidden data or a report. refused: somebody tried what they may not do"
+    AuditLine:
+      type: object
+      required: [id, at, kind, action, action_text, by, record]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        kind: { $ref: "#/components/schemas/TrailKind" }
+        action: { type: string }
+        action_text: { type: string }
+        by: { type: string }
+        by_id: { type: string, format: uuid }
+        record: { type: string }
+        record_id: { type: string, format: uuid }
+        name: { type: string, description: Of the record, when it has one }
+        office: { $ref: "#/components/schemas/Named" }
+    AuditLineList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuditLine" } }
+        next: { type: string }
+    AuditValue:
+      type: object
+      required: [field]
+      properties:
+        field: { type: string }
+        old: { type: string }
+        new: { type: string }
+    AuditLineFull:
+      type: object
+      required: [line, values]
+      properties:
+        line: { $ref: "#/components/schemas/AuditLine" }
+        origin: { type: string }
+        reason: { type: string, description: Why it needed no second person }
+        values: { type: array, items: { $ref: "#/components/schemas/AuditValue" } }
     Session:
       type: object
       required: [id, user, username, office, origin, device, since, last_at, own]
@@ -2105,7 +2785,7 @@ components:
         range: { type: string, minLength: 1, maxLength: 60, example: 10.1.0.0/16 }
     SecurityRules:
       type: object
-      required: [password, tries, locked_minutes, app_needed_for, idle_minutes, longest_hours, sessions, networks, requests_a_minute, wrong_a_minute]
+      required: [password, tries, locked_minutes, app_needed_for, idle_minutes, longest_hours, sessions, networks, networks_for, work_from, work_until, requests_a_minute, wrong_a_minute, review_months, review_days]
       properties:
         password: { $ref: "#/components/schemas/PasswordRules" }
         tries: { type: integer, minimum: 3, maximum: 10, description: Wrong passwords or codes until the user is locked }
@@ -2114,7 +2794,12 @@ components:
         idle_minutes: { type: integer, minimum: 5, maximum: 240 }
         longest_hours: { type: integer, minimum: 1, maximum: 24 }
         sessions: { type: integer, minimum: 1, maximum: 10, description: For each user at the same time }
-        networks: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/Network" }, description: Only these addresses may use the portals; empty means all }
+        networks: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/Network" }, description: The networks of the institution }
+        networks_for: { type: string, enum: [roles, everybody], description: Who may use the portals only from these networks. roles - only those whose role says so }
+        work_from: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        work_until: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: For roles that count only in working hours }
+        review_months: { type: integer, minimum: 1, maximum: 12, description: Between two reviews of access }
+        review_days: { type: integer, minimum: 7, maximum: 60, description: To answer a review }
         requests_a_minute: { type: integer, minimum: 60, maximum: 6000, description: For each user }
         wrong_a_minute: { type: integer, minimum: 3, maximum: 1000, description: Wrong tries from one network address }
     SecuritySettings:

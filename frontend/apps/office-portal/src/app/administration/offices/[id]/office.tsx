@@ -6,6 +6,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
 import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
 import { Form, fullDay, Loaded } from '../../../../shared/parts';
+import { Can } from '../../../../shared/me';
 
 type Office = Schemas['Office'];
 type Service = Schemas['Service'];
@@ -56,7 +57,7 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
         { name: 'Hours', cell: (s) => s.open ? `${s.opens} to ${s.closes}` : '' },
       ]} />}
       {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
-      {!o.closed_on && o.belongs_to && <div className="row"><Button look="danger" onClick={() => setAsking(true)}>Close this office</Button></div>}
+      {!o.closed_on && o.belongs_to && <Can make="organisation.office.close"><div className="row"><Button look="danger" onClick={() => setAsking(true)}>Close this office</Button></div></Can>}
       <Confirm open={asking} title={`Close ${o.name}?`} action="Close the office" danger busy={saving.busy} onClose={() => setAsking(false)} onConfirm={async () => {
         const body = { version: o.version };
         const done = await saving.save({ close: o.id, ...body }, (header) => core.PUT('/offices/{id}/closing', { params: { path: { id: o.id }, header }, body }));
@@ -80,7 +81,7 @@ function Edit({ office: o, again }: { office: Office; again: () => void }) {
   const { at } = saving;
   const change = (i: number, s: Partial<Service>) => set('services', f.services.map((old, n) => n === i ? { ...old, ...s } : old));
   return (
-    <Form title="Edit the office" saving={saving} onSave={async () => {
+    <Form right="organisation.office.save" title="Edit the office" saving={saving} onSave={async () => {
       const { street, city, phone, latitude, longitude, services, manager, ...rest } = f;
       const body = { ...rest, version: o.version, level_id: o.level.id, country_code: o.country_code, manager_id: manager?.id, details: { street, city, phone, latitude, longitude, services } };
       if (await saving.save({ id: o.id, ...body }, (header) => core.PUT('/offices/{id}', { params: { path: { id: o.id }, header }, body }))) again();

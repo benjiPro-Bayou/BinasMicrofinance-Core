@@ -173,13 +173,14 @@ func (s tester) read(path string) object {
 func (s tester) items(path string) []any { s.t.Helper(); return s.read(path)["items"].([]any) }
 
 // put saves and expects a code: "" for success.
-func (s tester) put(path string, body object, expected string) {
+func (s tester) put(path string, body object, expected string) object {
 	s.t.Helper()
 	code, a := s.send("PUT", path, body, uuid.Must(uuid.NewV7()))
 	got, _ := a["code"].(string)
 	if got != expected || (expected == "") != (code == 200) {
 		s.t.Errorf("PUT %s: %d %v, expected %q", path, code, a, expected)
 	}
+	return a
 }
 
 func (s tester) level(name string) string {
@@ -647,7 +648,7 @@ func TestScreens(t *testing.T) {
 	fill(t, s, 800, 200)
 	// One for each kind of screen. The tests sign in through the portal.
 	for _, name := range []string{"computer.screen", "phone.screen"} {
-		_, code := s.newUser(name, object{"administrator": true})
+		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
 		s.begin(name, code)
 	}
 	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)

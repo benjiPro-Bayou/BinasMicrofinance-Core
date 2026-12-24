@@ -154,7 +154,7 @@ func (m *Module) Start(ctx context.Context, i *program.Institution, v Visitor, i
 		return step, Opened{}, err
 	}
 	name := cleanName(in.Username)
-	a, known, err := one(ctx, i.Pool, `u.username = $1`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
 	if err != nil {
 		return step, Opened{}, err
 	}
@@ -183,7 +183,7 @@ func (m *Module) Start(ctx context.Context, i *program.Institution, v Visitor, i
 		if err = t.right(ctx, tx, a.ID, false); err != nil {
 			return err
 		}
-		if !a.Works(g.r) {
+		if !a.Works {
 			return g.note(ctx, tx, a.ID, refused)
 		}
 		opened.Token, _, err = startSession(ctx, tx, g.keys, a.ID, v)
@@ -286,8 +286,8 @@ func (g guest) half(ctx context.Context) (session, account, error) {
 	if err != nil {
 		return s, account{}, err
 	}
-	a, known, err := one(ctx, g.i.Pool, `u.id = $1`, s.User)
-	if err == nil && (!known || !a.Works(g.r) || s.Step != coreapi.SessionStepCode) {
+	a, known, err := one(ctx, g.i.Pool, g.r.today(), `u.id = $2`, s.User)
+	if err == nil && (!known || !a.Works || s.Step != coreapi.SessionStepCode) {
 		err = httpapi.ErrNobody
 	}
 	return s, a, err
@@ -418,8 +418,8 @@ func needs(a account, r rules) []coreapi.Need {
 }
 
 func appNeeded(a account, r rules) bool {
-	return a.NeedsApp || r.AppNeededFor == coreapi.Everybody ||
-		a.Administrator && r.AppNeededFor == coreapi.Administrators
+	return a.NeedsApp || r.AppNeededFor == coreapi.SecurityRulesAppNeededForEverybody ||
+		a.Administrator && r.AppNeededFor == coreapi.SecurityRulesAppNeededForAdministrators
 }
 
 // newPhoneWaits: a phone number that was just changed cannot open the account
@@ -427,7 +427,7 @@ func appNeeded(a account, r rules) bool {
 const newPhoneWaits = 24 * time.Hour
 
 // Forgotten sends a code for a new password. The answer never says whether
-// somebody got one. An administrator needs another administrator.
+// somebody got one. Who decides about access or approves needs an administrator.
 func (m *Module) Forgotten(ctx context.Context, i *program.Institution, v Visitor, name string) (coreapi.CodeAsked, error) {
 	answer := coreapi.CodeAsked{By: coreapi.CodeAskedBySms}
 	g, err := m.guest(ctx, i, v)
@@ -435,7 +435,7 @@ func (m *Module) Forgotten(ctx context.Context, i *program.Institution, v Visito
 		return answer, err
 	}
 	name = cleanName(name)
-	a, known, err := one(ctx, i.Pool, `u.username = $1`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
 	if err != nil {
 		return answer, err
 	}
@@ -447,7 +447,7 @@ func (m *Module) Forgotten(ctx context.Context, i *program.Institution, v Visito
 	if err := g.note(ctx, i.Pool, a.ID, askedCode); err != nil {
 		return answer, err
 	}
-	if !a.Works(g.r) || a.Administrator || a.locked() || a.PhoneChanged != nil && time.Since(*a.PhoneChanged) < newPhoneWaits {
+	if !a.Works || a.Strong || a.locked() || a.PhoneChanged != nil && time.Since(*a.PhoneChanged) < newPhoneWaits {
 		return answer, nil
 	}
 	send := func(ctx context.Context) (coreapi.CodeAsked, error) { return m.sendCode(ctx, i, g.keys, a, ResetCode) }
@@ -484,7 +484,7 @@ func (m *Module) Choose(ctx context.Context, i *program.Institution, v Visitor, 
 	if err := checkPassword(g.r.Password, in.Password, name, institution.Name); err != nil {
 		return err
 	}
-	a, known, err := one(ctx, i.Pool, `u.username = $1`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
 	if err != nil {
 		return err
 	}
@@ -498,7 +498,7 @@ func (m *Module) Choose(ctx context.Context, i *program.Institution, v Visitor, 
 	if err != nil {
 		return err
 	}
-	if !a.Works(g.r) {
+	if !a.Works {
 		return errors.Join(g.wrong(ctx, a, t, wrongCode), errCode)
 	}
 	actor := change.Actor{Kind: change.User, ID: a.ID, Origin: v.Origin}

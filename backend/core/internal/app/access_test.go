@@ -28,12 +28,17 @@ func (s tester) newUser(name string, change object) (id, code string) {
 	first, last, _ := strings.Cut(name, ".")
 	id = newID()
 	form := with(object{"version": 0, "username": name, "first_name": first, "last_name": last, "email": name + "@binas.test", "phone": "0911 23 45 67",
-		"office_id": s.top(), "administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}, change)
+		"office_id": s.top(), "needs_app": false, "starts_on": "2020-01-01", "status": "active"}, change)
+	roles, _ := form["roles"].([]any)
+	delete(form, "roles")
 	status, a := s.send("PUT", "/users/"+id, form, uuid.Must(uuid.NewV7()))
 	if status != 200 {
 		s.t.Fatalf("new user: %d %v", status, a)
 	}
 	code, _ = a["test_code"].(string)
+	if roles != nil {
+		s.put("/users/"+id+"/roles", object{"version": 1, "roles": roles}, "")
+	}
 	return id, code
 }
 
@@ -400,7 +405,7 @@ func TestSessions(t *testing.T) {
 	// Switched off, and a last day that is over: at once.
 	user := s.read("/users/" + id)
 	form := object{"version": user["version"], "username": "sara.bekele", "first_name": "Sara", "last_name": "Bekele", "office_id": s.top(),
-		"administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "disabled"}
+		"needs_app": false, "starts_on": "2020-01-01", "status": "disabled"}
 	s.put("/users/"+id, form, "")
 	b.ask("GET", "/me", nil, "not_signed_in")
 	s.browser().ask("POST", "/sign-in", object{"username": "sara.bekele", "password": goodPassword}, "access_ended")
@@ -428,7 +433,7 @@ func TestUsers(t *testing.T) {
 	testSenders(s)
 	district := s.office("District East", "DE", "District", s.top())
 	form := object{"version": 0, "username": "sara.bekele", "first_name": "Sara", "last_name": "Bekele", "phone": "0911234567", "email": "sara@binas.test",
-		"office_id": district, "administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}
+		"office_id": district, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}
 	id := newID()
 	for name, c := range map[string]struct {
 		change object
@@ -502,8 +507,8 @@ func TestUsers(t *testing.T) {
 	s.put("/users/"+me, with(form, object{"version": 1, "username": "abel.desta"}), "own_access")
 	hana := administrator(t, s.app, s.copy, "hana.tesfaye")
 	own := object{"username": "abel.desta", "first_name": "Abel", "last_name": "Desta", "office_id": s.top()}
-	hana.put("/users/"+me, with(with(form, own), object{"version": 1, "administrator": false}), "last_administrators")
-	hana.put("/users/"+me, with(with(form, own), object{"version": 1, "administrator": true}), "")
+	hana.put("/users/"+me, with(with(form, own), object{"version": 2, "status": "disabled"}), "last_administrators")
+	hana.put("/users/"+me, with(with(form, own), object{"version": 2}), "")
 	if _, err := s.app.AddFirstAdministrator(ctx, s.copy.config.Code, access.First{Username: "third.one", FirstName: "a", LastName: "b", Phone: "0911234567"}); err == nil ||
 		!strings.Contains(err.Error(), "two administrators") {
 		t.Errorf("a third one from the server: %v", err)

@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
@@ -40,17 +41,21 @@ func (m *Module) AddFirst(ctx context.Context, i *program.Institution, f First) 
 		return out, err
 	}
 	err = pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(7310021)`); err != nil {
+		if err := holdRights(ctx, tx); err != nil {
 			return err
 		}
-		ready := 0
-		if err := tx.QueryRow(ctx, `SELECT count(*)`+userFrom+`WHERE u.administrator AND u.status = 'active' AND p.password IS NOT NULL`).Scan(&ready); err != nil {
+		r, err := readRules(ctx, tx)
+		if err != nil {
 			return err
 		}
-		if ready >= fewestAdministrators {
+		ready, err := administrators(ctx, tx, r.today())
+		if err != nil {
+			return err
+		}
+		if len(ready) >= fewestAdministrators {
 			return errors.New("two administrators can sign in already; they add everybody else in the portal")
 		}
-		a, known, err := one(ctx, tx, `u.username = $1`, name)
+		a, known, err := one(ctx, tx, r.today(), `u.username = $2`, name)
 		if err != nil {
 			return err
 		}
@@ -58,10 +63,6 @@ func (m *Module) AddFirst(ctx context.Context, i *program.Institution, f First) 
 			return fmt.Errorf("%s has a user already", name)
 		}
 		if !known {
-			r, err := readRules(ctx, tx)
-			if err != nil {
-				return err
-			}
 			top, err := organisation.TopOffice(ctx, tx)
 			if err != nil {
 				return err
@@ -79,10 +80,25 @@ func (m *Module) AddFirst(ctx context.Context, i *program.Institution, f First) 
 				return err
 			}
 			if _, err := m.Save(ctx, tx, keys, c, id, coreapi.UserInput{Username: name, FirstName: f.FirstName, LastName: f.LastName, Email: &f.Email,
-				Phone: &f.Phone, OfficeId: top, Administrator: true, StartsOn: r.today(), Status: coreapi.UserInputStatusActive}); err != nil {
+				Phone: &f.Phone, OfficeId: top, StartsOn: r.today(), Status: coreapi.UserInputStatusActive}); err != nil {
 				return err
 			}
-			if a, _, err = one(ctx, tx, `u.id = $1`, id); err != nil {
+			role, err := m.addStartingRoles(ctx, tx, c)
+			if err != nil {
+				return err
+			}
+			if _, err := m.withRights(ctx, tx, keys, r, func() error {
+				_, err := m.giveRoles(ctx, tx, c, r, id, coreapi.UserRolesInput{Version: 1, Roles: []struct {
+					EndsOn   *coreapi.Day        `json:"ends_on,omitempty"`
+					OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+					RoleId   openapi_types.UUID  `json:"role_id"`
+					StartsOn coreapi.Day         `json:"starts_on"`
+				}{{RoleId: role, StartsOn: r.today()}}})
+				return err
+			}); err != nil {
+				return err
+			}
+			if a, _, err = one(ctx, tx, r.today(), `u.id = $2`, id); err != nil {
 				return err
 			}
 		}

@@ -21,7 +21,7 @@ export function PasswordRules() {
 function Rules({ settings, security }: { settings: Schemas['SecuritySettings']; security: ReturnType<typeof useSecurity> }) {
   const { f, set } = useForm(settings.rules.password);
   return (
-    <Form saving={security.saving} fields={[]} onSave={() => void security.save(settings.version, { ...settings.rules, password: f })}>
+    <Form right="access.setting.save" saving={security.saving} fields={[]} onSave={() => void security.save(settings.version, { ...settings.rules, password: f })}>
       <Fields>
         <NumberField label="Shortest length" unit="characters" least={10} most={64} value={f.shortest} onChange={(n) => set('shortest', n)} />
         <NumberField label="Cannot repeat the last" unit="passwords" least={0} most={20} value={f.not_last} onChange={(n) => set('not_last', n)} />
