@@ -27,6 +27,7 @@ func (a *App) Work(ctx context.Context) {
 	for _, i := range a.institutions.List {
 		go a.watchDangers(ctx, i)
 		go a.countLedger(ctx, i)
+		go a.runJobs(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
 		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))
@@ -46,7 +47,7 @@ func (a *App) watchDangers(ctx context.Context, i *program.Institution) {
 		}
 		err := i.Check(ctx)
 		if err == nil {
-			err = a.access.Watch(ctx, i)
+			err = errors.Join(a.access.Watch(ctx, i), a.tellFailures(ctx, i))
 		}
 		if err != nil && ctx.Err() == nil {
 			a.log.Error("alerts to the administrators failed", "alert", "work_failed", "institution", i.Code, "error", err.Error())

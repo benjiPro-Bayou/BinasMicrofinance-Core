@@ -29,7 +29,7 @@ export function Configuration() {
         </> },
         { name: 'Business date', content: (
           <Loaded from={system}>
-            {(s) => <Card title="Business date"><Details items={[['Today in the books', fullDay(s.business_date)]]} /><p>The day end moves this date (piece 1L). Nobody can change it by hand.</p></Card>}
+            {(s) => <Card title="Business date"><Details items={[['Today in the books', fullDay(s.business_date)]]} /><p>The day end moves this date in the night, one day at a time. Nobody can change it by hand.</p></Card>}
           </Loaded>
         ) },
       ]} />

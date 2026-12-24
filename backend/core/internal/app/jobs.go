@@ -1,0 +1,145 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"binascore.local/backend/core/internal/jobs"
+	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/program"
+)
+
+// regularJobs is the order of the day end and what else runs every day. The
+// order is part of the program: a wrong one would take wrong interest and
+// penalties. The empty places are filled by the modules of the later stages.
+func regularJobs() []jobs.Job {
+	return []jobs.Job{
+		{Name: jobs.DayEnd, Text: "Day end", Steps: []jobs.Step{
+			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Later: "Cash and teller"},
+			{Name: "partners", Text: "Take over the last payments of partners", Later: "Partners"},
+			{Name: "automatic", Text: "Standing instructions and automatic loan payments", Later: "Savings and loans"},
+			{Name: "late", Text: "Count late days and add penalties", Later: "Loans"},
+			{Name: "interest", Text: "Calculate and book interest with tax", Later: "Savings and loans"},
+			{Name: "month", Text: "Revaluation and provisions at the end of a month", Later: "Month and year end"},
+			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
+			{Name: "date", Text: "Move to the next business date", Moves: true, Whole: organisation.NextBusinessDate},
+		}},
+		{Name: jobs.CleanUp, Text: "Make room and remove old records", Steps: []jobs.Step{
+			{Name: "add", Text: "Make room for the next weeks", Whole: addParts},
+			{Name: "remove", Text: "Remove what is older than it must be kept", Whole: removeParts},
+		}},
+	}
+}
+
+// checkLedger stops the day end when the books do not fit.
+func checkLedger(ctx context.Context, tx pgx.Tx, _ change.Record) error {
+	list, err := ledger.Check(ctx, tx)
+	if err != nil || len(list) == 0 {
+		return err
+	}
+	var texts []string
+	for _, d := range list[:min(len(list), 5)] {
+		texts = append(texts, fmt.Sprintf("%s %s: %s and %s", d.What, d.About, d.Left, d.Right))
+	}
+	return fmt.Errorf("the books do not fit in %d places: %s", len(list), strings.Join(texts, "; "))
+}
+
+func addParts(ctx context.Context, tx pgx.Tx, _ change.Record) error {
+	_, err := tx.Exec(ctx, `SELECT platform.add_parts(120)`)
+	return err
+}
+
+func removeParts(ctx context.Context, tx pgx.Tx, _ change.Record) error {
+	_, err := tx.Exec(ctx, `SELECT platform.remove_old_parts()`)
+	return err
+}
+
+// runJobs brings the jobs further every few seconds. It is apart, because a
+// day end can take hours.
+func (a *App) runJobs(ctx context.Context, i *program.Institution) {
+	every := time.NewTicker(3 * time.Second)
+	defer every.Stop()
+	e := a.jobs
+	e.Log = a.log.With("institution", i.Code)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-every.C:
+		}
+		if err := e.Work(ctx, i.Pool); err != nil && ctx.Err() == nil {
+			a.log.Error("the jobs did not go on", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+		}
+	}
+}
+
+// tellFailures sends an alert for each part of a job that waits for a person.
+func (a *App) tellFailures(ctx context.Context, i *program.Institution) error {
+	list, err := jobs.Failures(ctx, i.Pool)
+	if err != nil {
+		return err
+	}
+	for _, f := range list {
+		if err := a.access.JobFailed(ctx, i, fmt.Sprintf("%s %d", f.Part, f.Repeated), time.Now()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (a *App) ListJobs(ctx context.Context, _ coreapi.ListJobsRequestObject) (coreapi.ListJobsResponseObject, error) {
+	list, err := a.jobs.List(ctx, current(ctx).Pool)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListJobs200JSONResponse(list), nil
+}
+
+func (a *App) SaveJob(ctx context.Context, r coreapi.SaveJobRequestObject) (coreapi.SaveJobResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.jobs.Save(ctx, tx, c, r.Job, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveJob200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) RunJob(ctx context.Context, r coreapi.RunJobRequestObject) (coreapi.RunJobResponseObject, error) {
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return a.jobs.Start(ctx, tx, c, r.Job) })
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.RunJob200JSONResponse(d), nil
+}
+
+func (a *App) ListJobRuns(ctx context.Context, r coreapi.ListJobRunsRequestObject) (coreapi.ListJobRunsResponseObject, error) {
+	list, err := a.jobs.Runs(ctx, current(ctx).Pool, r.Job, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListJobRuns200JSONResponse(list), nil
+}
+
+func (a *App) GetJobRun(ctx context.Context, r coreapi.GetJobRunRequestObject) (coreapi.GetJobRunResponseObject, error) {
+	found, err := a.jobs.Run(ctx, current(ctx).Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetJobRun200JSONResponse(found), nil
+}
+
+func (a *App) RunJobPartAgain(ctx context.Context, r coreapi.RunJobPartAgainRequestObject) (coreapi.RunJobPartAgainResponseObject, error) {
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return a.jobs.Again(ctx, tx, c, r.Id) })
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.RunJobPartAgain200JSONResponse(d), nil
+}

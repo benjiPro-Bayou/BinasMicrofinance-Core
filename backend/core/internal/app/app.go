@@ -12,6 +12,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/numbers"
@@ -38,6 +39,7 @@ type App struct {
 	messages     *messages.Module
 	access       *access.Module
 	approvals    *approvals.Module
+	jobs         jobs.Engine
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -47,7 +49,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -68,6 +70,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
 	a.approvals = approvals.New(a.access, catalogue)
+	a.jobs = jobs.Engine{Jobs: regularJobs(), Log: log, AnyDay: cfg.Environment != "live"}
 	return a, nil
 }
 
