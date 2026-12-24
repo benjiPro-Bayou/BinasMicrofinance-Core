@@ -5111,7 +5111,7 @@ type GroupFull struct {
 	MayChange     bool           `json:"may_change"`
 	Members       []GroupMember  `json:"members"`
 
-	// MissingLists Planned meetings of the last weeks without a list of who came
+	// MissingLists Planned meetings of the last weeks and of today without a list of who came
 	MissingLists []Day `json:"missing_lists"`
 	NextMeetings []Day `json:"next_meetings"`
 

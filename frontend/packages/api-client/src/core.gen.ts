@@ -7215,7 +7215,7 @@ export interface components {
             /** @description It meets when its center meets */
             with_center?: boolean;
             next_meetings: components["schemas"]["Day"][];
-            /** @description Planned meetings of the last weeks without a list of who came */
+            /** @description Planned meetings of the last weeks and of today without a list of who came */
             missing_lists: components["schemas"]["Day"][];
             staff_history: components["schemas"]["ClientPeriod"][];
             waits?: components["schemas"]["Waits"];

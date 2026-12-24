@@ -7,6 +7,7 @@ const texts: Record<string, string> = {
   client_refused: 'The compliance office did not agree to this client.',
   clients_left: 'There are clients here. Move them to another office first.',
   not_member: 'This client is not a member.',
+  group_loan_open: 'The group has an open loan, so its members stay until it is paid.',
   too_many_drafts: 'You keep very many forms already. Send some of them or throw them away.',
   paper_used: 'Another client has a paper with this number. Look for that client.',
   decided_already: 'Somebody has decided this already.',
@@ -303,10 +304,18 @@ const texts: Record<string, string> = {
   list_one_row: 'A list shows only tables with one row for each record.',
   product_codes_used: 'Account numbers have no room for one more product. Give the product part more digits first.',
   chosen_date_wrong: 'Choose a day after the holiday.',
+  language_wrong: 'This language is there twice, or no country uses it.',
+  setting_fixed: 'This setting is always on.',
+  number_used: 'This number was given already.',
+  customer_account: 'This client account is closed or does not fit here.',
+  money_stopped: 'No money moves at this moment. Try again later.',
+  cursor_wrong: 'The list has changed. Start again at the first page.',
+  too_large: 'This is too large to be sent.',
+  unknown_institution: 'No institution uses this address.',
 };
 
 const named = new Set(['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
-  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong']);
+  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong']);
 
 export type Problem = { code: string; text: string; field?: string };
 

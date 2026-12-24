@@ -86,7 +86,7 @@ export function People({ c: { details: { addresses, family, owners, person } }, 
   return (
     <>
       {(addresses ?? []).map((a, n) => (
-        <Card key={n} title={`${addressTypes[a.type]} address`} right={a.current ? <Chip tone="good">Of now</Chip> : <Chip tone="off">Before</Chip>}>
+        <Card key={n} title={`${addressTypes[a.type]} address`} right={a.current ? <Chip tone="good">Current</Chip> : <Chip tone="off">Before</Chip>}>
           <Details items={[
             ...(a.areas ?? []).flatMap((area, i): Pair[] => (area ? [[form.address_levels[i] ?? 'Area', area]] : [])),
             ...([['Town or city', a.city], ['Street and house', a.street], ['Postal code', a.postal_code], ['Country', countryName(a.country)], ['Place on the map', a.latitude && `${a.latitude}, ${a.longitude}`]] as Pair[]).filter(([, v]) => v),

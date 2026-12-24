@@ -98,7 +98,7 @@ function State({ c }: { c: Full }) {
       {status === 'pending' && <Note tone="wait">The compliance office looks at this client first. Until it agrees there are no accounts.</Note>}
       {c.merged_into && <Note tone="wait">This record was joined with <Link href={`/back-office/clients/${c.merged_into.id}`}>{c.merged_into.name}</Link>. Everything is there now.</Note>}
       {!c.merged_into && c.closed_on && <Note tone="wait">{statuses[status][0]} on {fullDay(c.closed_on)}. {c.reason}</Note>}
-      {c.missing.length > 0 && !c.closed_on && <Note tone="bad">Something is missing: {c.missing.map((m) => m.text).join(', ')}.{c.level_until && ` The level of now ends on ${fullDay(c.level_until)}.`}</Note>}
+      {c.missing.length > 0 && !c.closed_on && <Note tone="bad">Something is missing: {c.missing.map((m) => m.text).join(', ')}.{c.level_until && ` The present level ends on ${fullDay(c.level_until)}.`}</Note>}
     </>
   );
 }

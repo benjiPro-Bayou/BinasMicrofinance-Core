@@ -7,6 +7,9 @@ import { core } from '@binas/staff-web/core';
 import { useLoad, usePages } from '@binas/staff-web/data';
 import { fullDay, fullTime, Loaded, NewestFirst } from '@binas/staff-web/parts';
 
+/** A new client comes with papers, and each of them has its own entry. */
+const nameOf = ({ action_text, values }: Schemas['ClientEvent']) => { const paper = values.find((v) => v.field === 'paper')?.new; return paper ? `${action_text}, ${paper}` : action_text; };
+
 /** What happened to a client, a group or a center, and who looked after it. */
 export function History({ id, periods }: { id: string; periods: Schemas['ClientPeriod'][] }) {
   const pages = usePages(id);
@@ -18,8 +21,8 @@ export function History({ id, periods }: { id: string; periods: Schemas['ClientP
           <ul className="notices">{items.map((e) => (
             <li key={e.id}>
               <details>
-                <summary><strong>{e.action_text}</strong> <span className="soft">{e.by}, {fullTime(e.at)}</span></summary>
-                <Changes label={`${e.action_text}, ${fullTime(e.at)}`} values={e.values} empty="No values." />
+                <summary><strong>{nameOf(e)}</strong> <span className="soft">{e.by}, {fullTime(e.at)}</span></summary>
+                <Changes label={`${nameOf(e)}, ${fullTime(e.at)}`} values={e.values} empty="No values." />
               </details>
             </li>
           ))}</ul>

@@ -45,7 +45,8 @@
     "./same-portal": "./src/same-portal.ts",
     "./settings/extra": "./src/settings/extra.tsx",
     "./settings/fields": "./src/settings/fields.tsx",
-    "./settings/kinds": "./src/settings/kinds.ts"
+    "./settings/kinds": "./src/settings/kinds.ts",
+    "./uploading": "./src/uploading.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

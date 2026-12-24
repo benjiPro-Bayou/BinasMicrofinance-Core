@@ -30,7 +30,7 @@ function NewNote({ id, done }: { id: string; done: () => void }) {
   const { f, set } = useForm({ text: '' }, right);
   const saving = useSaving();
   return (
-    <Form title="New note" right={right} atOnce action="Add the note" saving={saving} fields={['text']} onSave={async () => {
+    <Form title="New note" right={right} saving={saving} fields={['text']} onSave={async () => {
       if (await saving.save({ id, ...f }, (header) => core.POST('/clients/{id}/notes', { params: { path: { id }, header }, body: f }))) { set('text', ''); done(); }
     }}>
       <TextArea label="Text" required maxLength={2000} value={f.text} onChange={(e) => set('text', e.target.value)} problem={saving.at('text')} hint="Everybody who may see this client can read it. A note cannot be changed later." />

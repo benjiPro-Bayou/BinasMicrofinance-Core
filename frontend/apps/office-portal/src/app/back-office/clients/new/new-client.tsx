@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Button, Card, Fields, FindField, Note, PageHead, type Choice } from '@binas/ui-web';
+import { Button, Card, Fields, FindField, Note, PageHead } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { emptyEntry, fromRegistration, nameOf, partOf, tablesFor, toRegistration, valueAt, type Entry, type Part } from '@binas/staff-web/clients/entry';
-import { Addresses, ExtraTables, General, Papers, People, useClientForm } from '@binas/staff-web/clients/form';
+import { officeOf, staffOf } from '@binas/staff-web/clients/find';
+import { Addresses, changed, ExtraTables, General, Papers, People, useClientForm, type Change } from '@binas/staff-web/clients/form';
 import { needed } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { correcting, type Correcting } from '@binas/staff-web/correcting';
@@ -15,6 +16,7 @@ import { useMe } from '@binas/staff-web/me';
 import { newId } from '@binas/staff-web/new-id';
 import { Form, Loaded } from '@binas/staff-web/parts';
 import { problemOf, type Problem } from '@binas/staff-web/problems';
+import { useUploading } from '@binas/staff-web/uploading';
 import { Review, type Checked } from './review';
 
 const right = 'clients.client.register';
@@ -22,18 +24,9 @@ type Registration = Schemas['ClientRegistration'];
 /** What the form begins with: nothing, a form that was kept, or a request that was sent back. */
 type Start = { e: Entry; id: string; draft: { id: string; version: number } };
 
-async function named(path: '/offices/{id}' | '/employees/{id}', id: string | undefined, signal: AbortSignal): Promise<Choice | undefined> {
-  if (!id) return undefined;
-  if (path === '/offices/{id}') { const { data } = await core.GET(path, { params: { path: { id } }, signal }); return data && { id, name: data.name }; }
-  const { data } = await core.GET(path, { params: { path: { id } }, signal });
-  return data && { id, name: `${data.first_name} ${data.last_name}` };
-}
-
-async function sentBack({ content, files }: Correcting, signal: AbortSignal) {
+async function sentBack({ content, files }: Correcting) {
   const sent = content as unknown as Registration;
-  const [office, staff, employee] = await Promise.all([
-    named('/offices/{id}', sent.client.office_id, signal), named('/employees/{id}', sent.client.staff_id, signal), named('/employees/{id}', sent.client.person?.employee_id, signal),
-  ]);
+  const [office, staff, employee] = await Promise.all([officeOf(sent.client.office_id), staffOf(sent.client.staff_id), staffOf(sent.client.person?.employee_id)]);
   return fromRegistration(sent, { office, staff, employee, files });
 }
 
@@ -42,7 +35,7 @@ export function NewClient({ draft }: { draft?: string }) {
   const [back] = useState(correcting);
   const start = useLoad<Start>(`start ${draft}`, async (signal) => {
     const fresh = { id: newId(), draft: { id: newId(), version: 0 } };
-    if (back?.action === right) return { data: { ...fresh, e: await sentBack(back, signal) } };
+    if (back?.action === right) return { data: { ...fresh, e: await sentBack(back) } };
     if (draft) {
       const { data, error } = await core.GET('/drafts/{id}', { params: { path: { id: draft } }, signal });
       return data ? { data: { ...(data.content as Pick<Start, 'e' | 'id'>), draft: data.draft } } : { error };
@@ -69,9 +62,10 @@ function Steps({ start }: { start: Start }) {
   const [kept, setKept] = useState<Problem | 'busy' | 'yes'>();
   const { data: form, problem } = useClientForm(e.office?.id);
   const saving = useSaving();
+  const uploading = useUploading();
   const { id } = start;
   const body = useMemo(() => toRegistration(e, id, form?.country ?? '', form ? tablesFor(form, e.kind) : []), [e, id, form]);
-  const change = (next: Partial<Entry>) => { setKept(undefined); setE((now) => ({ ...now, ...next })); };
+  const change: Change = (next) => { setKept(undefined); setE((now) => changed(now, next)); };
 
   if (!form) {
     return (
@@ -139,7 +133,7 @@ function Steps({ start }: { start: Start }) {
         <div className="row">
           <Button disabled={step === 0} onClick={() => setPart(parts[step - 1]![0])}>Back</Button>
           {!last && <Button look="main" onClick={() => setPart(parts[step + 1]![0])}>Next: {parts[step + 1]![1]}</Button>}
-          <Button disabled={kept === 'busy'} onClick={() => void keep()}>Save and go on later</Button>
+          <Button disabled={kept === 'busy' || uploading} onClick={() => void keep()}>Save and go on later</Button>
         </div>
         <div aria-live="polite">
           {kept === 'yes' && <Note tone="good">Kept. You find it on the list of clients. It stays there for 30 days, and only you can see it.</Note>}

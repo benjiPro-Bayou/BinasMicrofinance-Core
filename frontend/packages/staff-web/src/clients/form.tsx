@@ -30,10 +30,14 @@ export function useClientForm(office?: string) {
   return state;
 }
 
+/** New values, or what makes them out of those of the moment. */
+export type Change = (next: Partial<Entry> | ((now: Entry) => Partial<Entry>)) => void;
+export const changed = (now: Entry, next: Parameters<Change>[0]): Entry => ({ ...now, ...(typeof next === 'function' ? next(now) : next) });
+
 /** What all parts of the form share. */
 export type Work = {
   e: Entry;
-  change: (next: Partial<Entry>) => void;
+  change: Change;
   form: ClientForm;
   /** What this client must have. */
   needs: Need[];
@@ -101,7 +105,7 @@ const owner: One[] = [
 ];
 
 const choose = (options: Option[], value: string, must?: boolean) => [
-  { value: '', name: must ? 'Choose' : 'None' }, ...options,
+  { value: '', name: must ? 'Choose' : 'Not given' }, ...options,
   // A value that is not in the list any more still shows.
   ...(value && !options.some((o) => o.value === value) ? [{ value, name: value }] : []),
 ];
@@ -215,7 +219,7 @@ export function Addresses({ e, change, ...w }: Work) {
     ...((row.country || country) === country ? levels.map((label, n) => ({ path: `areas.${n}`, label, longest: 60 })) : []),
     { path: 'city', label: 'Town or city', longest: 60 }, { path: 'street', label: 'Street and house', longest: 120 }, { path: 'postal_code', label: 'Postal code', longest: 20 },
     { path: 'latitude', label: 'Latitude', type: 'amount' }, { path: 'longitude', label: 'Longitude', type: 'amount' },
-    { path: 'current', label: 'Is the address of now', type: 'yes' },
+    { path: 'current', label: 'The current address', type: 'yes' },
   ];
   return (
     <Lines {...w} title="Addresses" one="an address" field="addresses" most={10} lines={e.addresses} fields={fields} start={(path) => (path === 'country' ? country : '')} onChange={(addresses) => change({ addresses })} onAdd={newAddress}
@@ -231,9 +235,9 @@ export function PaperFields({ paper: p, company, form, at, place, saved, onChang
   place?: (file: FileFacts) => From;
   /** The last signs of the number that is saved. */
   saved?: string;
-  onChange: (paper: Paper) => void;
+  onChange: (change: (now: Paper) => Paper) => void;
 }) {
-  const set = (name: string, value: string) => onChange({ ...p, row: { ...p.row, [name]: value } });
+  const set = (name: string, value: string) => onChange((now) => ({ ...now, row: { ...now.row, [name]: value } }));
   const types = form.id_types.filter((t) => (t.needed_for === 'companies') === company);
   const looks = types.find((t) => t.name === p.row.type)?.format;
   const alone = p.kind === 'photo' || p.kind === 'signature';
@@ -251,7 +255,7 @@ export function PaperFields({ paper: p, company, form, at, place, saved, onChang
       )}
       {!alone && date('valid_until', 'Valid until', { hint: 'Empty when it never ends' })}
       {p.kind !== 'identity' && !alone && <TextField label="What it is" maxLength={200} value={p.row.note ?? ''} onChange={(e) => set('note', e.target.value)} problem={at('note')} hint="For example an electricity bill" />}
-      <FilesField label={p.kind === 'identity' ? 'Front and back' : alone ? paperKinds[p.kind] : 'Pictures or PDF'} required picture={alone} value={p.files} place={place} onChange={(files) => onChange({ ...p, files })} problem={at('files')} />
+      <FilesField label={p.kind === 'identity' ? 'Front and back' : alone ? paperKinds[p.kind] : 'Pictures or PDF'} required picture={alone} value={p.files} place={place} onChange={(change) => onChange((now) => ({ ...now, files: change(now.files) }))} problem={at('files')} />
     </Fields>
   );
 }
@@ -260,13 +264,17 @@ const provers = ['address', 'income', 'other'] as const;
 
 export function Papers({ e, change, form, needs, at }: Work) {
   const sent = sentPapers(e.papers);
-  const set = (next: Paper) => change({ papers: e.papers.map((p) => (p.id === next.id ? next : p)) });
+  const set = (id: string) => (how: (now: Paper) => Paper) => change(({ papers }) => ({ papers: papers.map((p) => (p.id === id ? how(p) : p)) }));
   const problem = (p: Paper) => (name: string) => at(`papers.${sent.indexOf(p)}.paper.${name}`);
   const picture = (kind: PaperKind) => {
     const now = e.papers.find((p) => p.kind === kind);
     return (
       <FilesField label={paperKinds[kind]} picture required={needs.includes(kind as Need)} value={now?.files ?? []} problem={now && problem(now)('files')}
-        onChange={(files) => (now ? set({ ...now, files }) : change({ papers: [...e.papers, { ...newPaper(kind), files }] }))} />
+        onChange={(how) => change(({ papers }) => {
+          const old = papers.find((p) => p.kind === kind);
+          const next = { ...(old ?? newPaper(kind)), files: how(old?.files ?? []) };
+          return { papers: old ? papers.map((p) => (p === old ? next : p)) : [...papers, next] };
+        })} />
     );
   };
   const some = (title: string, one: string, kinds: readonly PaperKind[], next: PaperKind) => (
@@ -274,9 +282,9 @@ export function Papers({ e, change, form, needs, at }: Work) {
       <legend>{title}</legend>
       {e.papers.filter((p) => kinds.includes(p.kind)).map((p, n) => (
         <div className="rows-one" role="group" aria-label={`${title}, ${n + 1}`} key={p.id}>
-          {kinds.length > 1 && <Pills label="What it proves" value={p.kind} onChange={(kind) => set({ ...p, kind })} options={kinds.map((value) => ({ value, name: paperKinds[value] }))} />}
-          <PaperFields paper={p} company={e.kind === 'company'} form={form} at={problem(p)} onChange={set} />
-          <div className="row"><Button aria-label={`Remove ${one} ${n + 1}`} onClick={() => change({ papers: e.papers.filter((o) => o.id !== p.id) })}>Remove</Button></div>
+          {kinds.length > 1 && <Pills label="What it proves" value={p.kind} onChange={(kind) => set(p.id)((now) => ({ ...now, kind }))} options={kinds.map((value) => ({ value, name: paperKinds[value] }))} />}
+          <PaperFields paper={p} company={e.kind === 'company'} form={form} at={problem(p)} onChange={set(p.id)} />
+          <div className="row"><Button aria-label={`Remove ${one} ${n + 1}`} onClick={() => change(({ papers }) => ({ papers: papers.filter((o) => o.id !== p.id) }))}>Remove this paper</Button></div>
         </div>
       ))}
       <div className="row"><Button onClick={() => change({ papers: [...e.papers, newPaper(next)] })}>Add {one}</Button></div>

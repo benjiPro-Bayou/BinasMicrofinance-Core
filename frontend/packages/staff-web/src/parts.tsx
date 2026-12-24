@@ -9,6 +9,7 @@ import type { Schemas } from '@binas/api-client';
 import type { Saving, usePages } from './data';
 import { useRights } from './me';
 import type { Problem } from './problems';
+import { useUploading } from './uploading';
 
 export { fullDay };
 
@@ -49,7 +50,7 @@ export function Form({ title, right, action, atOnce, wrong, hideSend, saving, fi
   /** Not the last step yet. */
   hideSend?: boolean;
   saving: Saving;
-  /** The fields that show their own problem. */
+  /** The fields that show their own problem. With a dot at the end, all lines of a list. */
   fields: string[];
   onSave: () => void;
   onCancel?: () => void;
@@ -57,6 +58,8 @@ export function Form({ title, right, action, atOnce, wrong, hideSend, saving, fi
 }) {
   const { problem, busy, saved, sent } = saving;
   const may = useRights().makes(right);
+  const waits = useUploading();
+  const elsewhere = !fields.some((f) => f === problem?.field || (f.endsWith('.') && problem?.field?.startsWith(f)));
   if (sent) {
     return (
       <Card title={title}>
@@ -66,17 +69,19 @@ export function Form({ title, right, action, atOnce, wrong, hideSend, saving, fi
     );
   }
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy && !hideSend) { saving.begin(right); onSave(); } }}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy && !waits && !hideSend) { saving.begin(right); onSave(); } }}>
       <Card title={title}>
         {may ? children : <fieldset className="only-look" disabled>{children}</fieldset>}
         {!may && <Note>You can look at this, but not change it.</Note>}
         {may && !atOnce && !hideSend && <Fields><TextField label="Note for the second person" maxLength={300} value={saving.note} onChange={(e) => saving.setNote(e.target.value)} hint="Why, if it is not clear" /></Fields>}
-        {problem && !fields.includes(problem.field ?? '') && <Note tone="bad">{problem.text}{problem.field && ` (${problem.field})`}</Note>}
+        {problem && elsewhere && <Note tone="bad">{problem.text}{problem.field && ` (${problem.field})`}</Note>}
         {saved && !problem && <Note tone="good">Saved.</Note>}
-        <div className="row">
-          {may && !hideSend && <Button look="main" type="submit" disabled={busy || wrong}>{busy ? 'Sending' : action ?? 'Send for approval'}</Button>}
-          {onCancel && <Button onClick={onCancel}>Cancel</Button>}
-        </div>
+        {((may && !hideSend) || onCancel) && (
+          <div className="row">
+            {may && !hideSend && <Button look="main" type="submit" disabled={busy || waits || wrong}>{busy ? 'Sending' : waits ? 'Uploading files' : action ?? 'Send for approval'}</Button>}
+            {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+          </div>
+        )}
       </Card>
     </form>
   );

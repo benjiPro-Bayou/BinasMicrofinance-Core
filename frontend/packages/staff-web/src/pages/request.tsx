@@ -57,12 +57,12 @@ function Known({ full, again }: { full: Full; again: () => void }) {
           ...(full.corrected_by ? [['Replaced by', link(full.corrected_by, 'The corrected request')] as [string, React.ReactNode]] : []),
         ]} />
       </Card>
+      {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {full.lines.map((l, n) => (
         <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
           <Changes label={n ? `What changes, ${n + 1}` : 'What changes'} values={l.values} empty="No values." />
         </Card>
       ))}
-      {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {logo && r.record === 'organisation.theme' && <Card title="New logo"><img src={logo} alt="The new logo" style={{ maxWidth: 200, maxHeight: 200 }} /></Card>}
       {full.may_answer ? <Check full={full} done={(a) => { setAnswered(a); again(); dispatchEvent(new Event(newNotice)); }} />
         : r.state === 'waiting' && full.why_not && !full.may_take_back && <Note>{problemOf({ code: full.why_not }).text}</Note>}

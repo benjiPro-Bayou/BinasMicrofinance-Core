@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { CheckField, Note, PageHead, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { fromInput, toInput, valueAt, type Entry } from '@binas/staff-web/clients/entry';
-import { Addresses, General, People, type ClientForm } from '@binas/staff-web/clients/form';
+import { Addresses, changed, General, People, type Change, type ClientForm } from '@binas/staff-web/clients/form';
 import { needed } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
@@ -49,7 +49,7 @@ function Edit({ c, form, employee }: Loading) {
   }, [e, gone, form, c.version]);
   // A text stays at its field until somebody changes the field.
   const at = (field: string) => (saving.at(field) && JSON.stringify(valueAt(sent, field)) === JSON.stringify(valueAt(body, field)) ? saving.at(field) : undefined);
-  const shared = { e, change: (next: Partial<Entry>) => setE((now) => ({ ...now, ...next })), form, needs: needed(form.rules, e.kind), at };
+  const shared = { e, change: ((next) => setE((now) => changed(now, next))) as Change, form, needs: needed(form.rules, e.kind), at };
   const saved = { mobile: c.client.mobile, email: c.email };
   const field = saving.problem?.field;
   return (

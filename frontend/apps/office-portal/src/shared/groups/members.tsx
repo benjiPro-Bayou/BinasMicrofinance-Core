@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, CheckField, Fields, FindField, Note, Pills, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { findClients, findGroups } from '@binas/staff-web/clients/find';
+import { clientsOf, findClients, findGroups } from '@binas/staff-web/clients/find';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
 import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
@@ -20,13 +20,8 @@ const right = 'groups.member.change';
 async function sentBack(center: boolean): Promise<Start> {
   const back = corrected(right, 'members');
   const sent = back?.content as { add?: string[]; remove?: string[]; members?: string[]; to?: string } | undefined;
-  const named = (ids: string[] = [], groups: boolean) => Promise.all(ids.map(async (id): Promise<Choice[]> => {
-    const path = { params: { path: { id } } };
-    const found = groups ? (await core.GET('/groups/{id}', path)).data?.group : (await core.GET('/clients/{id}', path)).data?.client;
-    return found ? [{ id, name: found.name, note: found.number }] : [];
-  }));
-  const [added, to] = await Promise.all([named(sent?.add, center), named(sent?.to ? [sent.to] : [], true)]);
-  return { what: sent?.members ? 'move' : sent?.remove?.length ? 'remove' : 'add', added: added.flat(), chosen: sent?.members ?? sent?.remove ?? [], to: to.flat()[0] };
+  const [added, to] = await Promise.all([clientsOf(sent?.add, center), clientsOf(sent?.to ? [sent.to] : [], true)]);
+  return { what: sent?.members ? 'move' : sent?.remove?.length ? 'remove' : 'add', added, chosen: sent?.members ?? sent?.remove ?? [], to: to[0] };
 }
 
 /** Adds members, takes them out or moves them. For a center its groups are the members. */
@@ -45,7 +40,7 @@ function Change({ g, rules, done, first }: Props & { first: Start }) {
   const [chosen, setChosen] = useState(() => first.chosen.filter((x) => members.some((m) => m.id === x)));
   const [to, setTo] = useState(first.to);
   const saving = useSaving(undefined, 'members');
-  const { at } = saving;
+  const { at, within } = saving;
   const save = async () => {
     const path = { id };
     const ok = what === 'move'
@@ -55,13 +50,13 @@ function Change({ g, rules, done, first }: Props & { first: Start }) {
     if (ok) done();
   };
   return (
-    <Form title={center ? 'Change the groups' : 'Change the members'} right={right} saving={saving} wrong={what === 'add' ? !added.length : !chosen.length} fields={['add', 'remove', 'members', 'to', 'reason']} onSave={() => void save()}>
+    <Form title={center ? 'Change the groups' : 'Change the members'} right={right} saving={saving} wrong={what === 'add' ? !added.length : !chosen.length} fields={['add', 'add.', 'remove', 'remove.', 'members', 'members.', 'to', 'reason']} onSave={() => void save()}>
       <Pills label="What to do" value={what} onChange={(next) => { setWhat(next); setChosen([]); }} options={[
         { value: 'add', name: center ? 'Add groups' : 'Add members' }, ...(members.length ? [{ value: 'remove' as const, name: 'Take out' }, { value: 'move' as const, name: `Move to another ${kind}` }] : []),
       ]} />
       {what === 'add' ? (
         <>
-          <Fields><FindField label={center ? 'Add a group' : 'Add a client'} value={undefined} find={center ? findGroups('group', { center: 'none' }) : findClients('person')} problem={at('add')}
+          <Fields><FindField label={center ? 'Add a group' : 'Add a client'} value={undefined} find={center ? findGroups('group', { center: 'none' }) : findClients('person')} problem={within('add')}
             onChange={(c) => c && !added.some((a) => a.id === c.id) && setAdded([...added, c])} hint={center ? 'Of the same branch, and of no other center' : `At most ${rules.group_most} members, all of the same branch`} /></Fields>
           {added.length > 0 && <ul className="file-list">{added.map((c) => <li key={c.id}><span>{c.name}</span><span className="soft">{c.note}</span><Button aria-label={`Do not add ${c.name}`} onClick={() => setAdded(added.filter((a) => a.id !== c.id))}>Remove</Button></li>)}</ul>}
         </>
@@ -70,7 +65,7 @@ function Change({ g, rules, done, first }: Props & { first: Start }) {
           <fieldset className="choose">
             <legend>Which {thing}s</legend>
             <div className="choices">{members.map((m) => <CheckField key={m.id} label={m.name} checked={chosen.includes(m.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, m.id] : chosen.filter((x) => x !== m.id))} />)}</div>
-            {(at('remove') ?? at('members')) && <span className="field-problem" role="alert">{at('remove') ?? at('members')}</span>}
+            {(within('remove') ?? within('members')) && <span className="field-problem" role="alert">{within('remove') ?? within('members')}</span>}
           </fieldset>
           <Fields>
             {what === 'move' && <FindField label={`New ${kind}`} required value={to} onChange={setTo} find={findGroups(center ? 'center' : 'group')} problem={at('to')} />}

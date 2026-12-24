@@ -44,7 +44,7 @@ function Known({ lists: { items, round, open } }: { lists: Schemas['WatchLists']
         { name: 'To look at', value: some(open) },
         { name: 'Names on the lists', value: count(inUse.reduce((sum, l) => sum + l.names, 0)), note: `${inUse.length} ${inUse.length === 1 ? 'list' : 'lists'} in use` },
         { name: 'Last change of a list', value: last ? fullTime(last) : 'Never' },
-        { name: 'Clients compared', value: round ? count(round.checked) : 'None yet', note: round ? (round.ended_at ? `All of them, until ${fullTime(round.ended_at)}` : 'Goes on in the background') : 'All are compared when a list changes' },
+        { name: 'Clients compared', value: !round ? 'None yet' : round.ended_at ? 'All' : count(round.checked), note: !round ? 'All are compared when a list changes' : round.ended_at ? `${count(round.checked)} again on ${fullTime(round.ended_at)}` : 'Goes on in the background' },
       ]} />
       {empty.length > 0 && <Note tone="bad">No client becomes active, because these lists have no names yet: {empty.map((l, n) => <span key={l.id}>{n > 0 && ', '}<Link href={`${home}/lists/${l.id}`}>{l.name}</Link></span>)}. <Chip tone="bad">Load a file</Chip></Note>}
     </>
