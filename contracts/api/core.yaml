@@ -7025,7 +7025,7 @@ components:
         company: { $ref: "#/components/schemas/ClientCompany" }
         mobile: { type: string, maxLength: 30, description: "Without this field the number stays; empty removes it" }
         email: { type: string, maxLength: 200, description: "Without this field the address stays; empty removes it" }
-        language: { type: string, maxLength: 40, description: For messages }
+        language: { type: string, maxLength: 10, description: The code of the language for messages }
         classification: { type: string, maxLength: 60 }
         external_id: { type: string, maxLength: 34, description: The number in another system }
         work: { $ref: "#/components/schemas/ClientWork" }
@@ -7140,7 +7140,7 @@ components:
         phone_code: { type: string }
         id_types: { type: array, items: { $ref: "#/components/schemas/IdType" } }
         address_levels: { type: array, items: { type: string } }
-        languages: { type: array, items: { type: string } }
+        languages: { type: array, items: { $ref: "#/components/schemas/Language" } }
         lists:
           type: object
           additionalProperties: { type: array, items: { type: string } }

@@ -192,8 +192,8 @@ func papers(ctx context.Context, q database.Querier, client uuid.UUID) ([]paper,
 	})
 }
 
-// ends says whether a paper is over on a day.
-func (p paper) ends(today day.Date) bool { return p.validUntil != nil && p.validUntil.Before(today) }
+// over says whether a paper has ended.
+func (p paper) over(today day.Date) bool { return p.validUntil != nil && p.validUntil.Before(today) }
 
 func hidden(ctx context.Context, k *personal.Keys, place string, id uuid.UUID, sealed []byte) (string, error) {
 	if sealed == nil {
@@ -232,7 +232,7 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 	put("looked after by", c.staff, c.staff != nil)
 	put("reason", c.reason, c.reason != nil)
 	put("risk", c.risk, c.risk != nil)
-	put("risk because of", c.riskReasons, len(c.riskReasons) > 0)
+	put("risk because of", ReasonsForAll(c.riskReasons), len(c.riskReasons) > 0)
 	put("risk set by hand", c.riskByHand, c.riskByHand != nil)
 	put("next check on", c.checkOn, c.checkOn != nil)
 	put("checked on", c.lookedOn, c.lookedOn != nil)
