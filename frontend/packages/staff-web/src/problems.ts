@@ -239,6 +239,8 @@ const texts: Record<string, string> = {
   status_wrong: 'A new record is a draft or active.',
   test_first: 'Try it on a sample account first, and again after each change.',
   sample_outside: 'This is outside the limits.',
+  tests_few: 'A rule needs at least 3 known results, worked out in another way.',
+  penalty_twice: 'Only one penalty can count for a late installment. Take the penalty of the rule or one charge.',
   sample_impossible: 'Nothing can be calculated with these values.',
   sample_long: 'Take a shorter term for the test.',
   grace_long: 'At least one installment must be left after the grace.',
@@ -267,6 +269,6 @@ export function problemOf(error: unknown): Problem {
   const p = error as Partial<Schemas['Problem']> | undefined;
   if (!p?.code) return { code: 'no_answer', text: 'No answer from the system. Check the connection and try again.' };
   // The core names the two rights and who has them, the record that would not fit any more, or what is wrong in a query or a file.
-  if (['rights_conflict', 'breaks_other', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
+  if (['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
   return { code: p.code, field: p.field, text: texts[p.code] ?? `This did not work. Tell your administrator this number: ${p.reference ?? p.code}` };
 }

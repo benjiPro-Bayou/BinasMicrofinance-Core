@@ -86,8 +86,11 @@ const (
 // interest that late principal goes on to earn.
 type Penalty struct {
 	Amount decimal.Decimal // once for each late installment
-	Rate   decimal.Decimal // percent for one year on On
-	On     PenaltyOn
+	// Percent of On, once for each late installment, between two amounts. Zero
+	// as the highest one: no limit.
+	Percent, OnceLeast, OnceMost decimal.Decimal
+	Rate                         decimal.Decimal // percent for one year on On
+	On                           PenaltyOn
 	// After so many days; with FromDue they count too when they are over.
 	After   int
 	FromDue bool
@@ -102,6 +105,7 @@ type PenaltyOn string
 
 const (
 	OnPrincipal PenaltyOn = "principal"
+	OnInterest  PenaltyOn = "interest"
 	OnBoth      PenaltyOn = "principal_interest"
 	OnAll       PenaltyOn = "all"  // with fees
 	OnLoan      PenaltyOn = "loan" // all principal, also what is not due yet
@@ -177,6 +181,8 @@ type Due struct {
 
 	numbers, late decimal.Decimal // of penalties and of interest on late principal
 	planned       decimal.Decimal // interest without that on late principal
+	once          decimal.Decimal // the part of the penalty that does not grow
+	fined         bool
 	penaltyTax    decimal.Decimal
 	changes       int // of terms, before it
 }
@@ -303,8 +309,8 @@ func (c Contract) valid() bool {
 	}
 	p, l := c.Penalty, c.Terms.Loan
 	return c.Terms.valid() && c.Extra.valid() && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
-		!p.Amount.IsNegative() && !p.Rate.IsNegative() && p.After >= 0 && !p.Most.IsNegative() && !p.MostPercent.IsNegative() &&
-		(p.Rate.IsZero() || slices.Contains([]PenaltyOn{OnPrincipal, OnBoth, OnAll, OnLoan}, p.On) && (p.YearDays == 360 || p.YearDays == 365)) &&
+		!p.Amount.IsNegative() && !p.Rate.IsNegative() && !p.Percent.IsNegative() && !p.OnceLeast.IsNegative() && !p.OnceMost.IsNegative() && p.After >= 0 && !p.Most.IsNegative() && !p.MostPercent.IsNegative() &&
+		(p.Rate.IsZero() && p.Percent.IsZero() || slices.Contains([]PenaltyOn{OnPrincipal, OnInterest, OnBoth, OnAll, OnLoan}, p.On)) && (p.Rate.IsZero() || p.YearDays == 360 || p.YearDays == 365) &&
 		!c.Early.Amount.IsNegative() && !c.Early.Percent.IsNegative()
 }
 
@@ -536,7 +542,7 @@ func (s *run) countWith(until day.Date) {
 		if d.Number == 0 {
 			continue // no penalty on a charge by hand
 		}
-		on := map[PenaltyOn]decimal.Decimal{OnPrincipal: open.Principal, OnBoth: open.Principal.Add(agreed), OnAll: open.Principal.Add(agreed).Add(open.Fee)}[p.On]
+		on := map[PenaltyOn]decimal.Decimal{OnPrincipal: open.Principal, OnInterest: agreed, OnBoth: open.Principal.Add(agreed), OnAll: open.Principal.Add(agreed).Add(open.Fee)}[p.On]
 		if p.On == OnLoan && first {
 			on, first = loan, false
 		}
@@ -547,6 +553,16 @@ func (s *run) countWith(until day.Date) {
 			d.numbers = d.numbers.Add(on.Mul(p.Rate).Mul(whole(days)))
 		}
 		if is > p.After {
+			if !d.fined {
+				d.fined, d.once = true, p.Amount
+				if p.Percent.IsPositive() {
+					share := decimal.Max(s.r.Percent(on, p.Percent), p.OnceLeast)
+					if p.OnceMost.IsPositive() {
+						share = decimal.Min(share, p.OnceMost)
+					}
+					d.once = d.once.Add(share)
+				}
+			}
 			s.penalise(d)
 		}
 	}
@@ -558,7 +574,7 @@ func (s *run) penalise(d *Due) {
 	if p.Rate.IsPositive() {
 		penalty = s.r.Divide(d.numbers, whole(100*p.YearDays))
 	}
-	more := penalty.Add(p.Amount).Sub(d.Penalty)
+	more := penalty.Add(d.once).Sub(d.Penalty)
 	if most := s.most(); most.IsPositive() {
 		more = decimal.Min(more, most.Sub(s.total))
 	}

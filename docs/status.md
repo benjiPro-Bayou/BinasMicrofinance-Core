@@ -20,7 +20,7 @@
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
-| 2A Interest, fees and schedules | Calculation ready; calculator and rules in the office portal in work |
+| 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 
 ## 1A Project base
@@ -244,8 +244,7 @@ Limits:
 - The test of a loan says so when it leaves something out: grace, a down
   payment and charges that come later, such as a late fee.
 - Not in the forms: interest refund, income that is added to the loan, and buy
-  down fees. Loan types (2E), account types (2C) and calculation rules (2A) keep
-  their place in the menu.
+  down fees. Loan types (2E) and account types (2C) keep their place in the menu.
 - The percentages of the standard provisioning criteria are samples. Compliance
   must confirm them.
 - The connection to a credit bureau and its password are not on this page.
@@ -402,8 +401,11 @@ Limits:
 
 ## 2A Interest, fees and schedules
 
-Only calculation, in `core/internal/calculation`. No screen and no account uses
-the new part yet.
+The calculation is in `core/internal/calculation`. In the office portal are
+"Loan calculator" (Back office, Loans) and "Calculation" (Administration,
+Products), tried in a real browser at computer and phone size
+(`frontend/apps/office-portal/tests/calculator.spec.ts`). No account uses the
+savings part yet, and no loan is kept yet.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -418,11 +420,19 @@ the new part yet.
 | A14.5 a penalty never passes its highest total and is not added for our own delay | `TestPenaltyStops` | |
 | A14.6 a payment with an earlier date gives the same balance | `TestPaymentWithAnEarlierDate` | |
 | A14.7 the true cost contains every fee that must be paid | `Terms.Offer`; `TestOffer` and 11 examples of the European Commission | Shown before signing when the applications come (2D) |
-| A14.8 calculator, application and schedule give the same result | All will call `Terms.Offer` | Proven when the pages exist |
-| A14.9 a new rule cannot start before its tests pass and a second person agrees | Not yet | Next part of 2A |
+| A14.8 calculator, application and schedule give the same result | `core/internal/app/calculator_test.go`: test of a product, calculator and contract of a loan, also with days off. All call `products.LoanContract` | The application (2D) and the loan (2E) must call it too |
+| A14.9 a new rule cannot start before its tests pass and a second person agrees | `core/internal/app/calculation_test.go`: a rule with one wrong cent is refused, a new version waits for its day, a kept contract stays; the second person is the same as for every setting | |
+| 14.29 the calculator | `TestCompareLoans`: five ways, checked with the figures of the approved screens | For staff. Clients get it with their apps in stage 3. "Start application" comes with 2D |
 
 Limits:
 
+- "Run all tests" on the page of the rules asks for each rule and keeps nothing.
+- The calculator compares ways to pay back only without a product, because a
+  product has one way.
+- A calculation rule has no choice for rent or a share of the profit (5x), nor for
+  the day of a group meeting; the group gives that day when it takes a loan (2E).
+- Terms that change with the loan cycle of a client are not in the calculator,
+  because it knows no client.
 - Periods end with the months of the Gregorian calendar, or count from the first
   day of the account. Months of the Ethiopian calendar are not possible.
 - With an average or a lowest balance, the rate at the end of a period counts

@@ -273,7 +273,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .side, .top, .page-tabs, .copy-mark, .pager, .tools, .no-print { display: none; }
+  .side, .top, .page-tabs, .tabs, .copy-mark, .pager, .tools, .no-print { display: none; }
   .card, .letter { border: 0; padding: 0; }
   .table thead { display: table-header-group; }
   .table tr { break-inside: avoid; }
