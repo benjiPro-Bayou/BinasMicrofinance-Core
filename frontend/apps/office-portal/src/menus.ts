@@ -120,7 +120,7 @@ export const menus: Workspace[] = [
       { name: 'Countries', path: '/administration/countries', sees: ['organisation.country.view'] },
       { name: 'Currencies', path: '/administration/currencies', sees: ['organisation.currency.view'] },
       { name: 'Exchange rules', path: '/administration/exchange-rules', waits: later },
-      { name: 'All', path: '/administration/all-organization', sees: ['organisation.fund.view', 'organisation.payment_type.view', 'organisation.holiday.view', 'access.setting.view'] },
+      { name: 'All', path: '/administration/all-organization', sees: ['organisation.fund.view', 'organisation.payment_type.view', 'organisation.holiday.view', 'access.setting.view', 'imports.file.view'] },
     ] },
     { name: 'Partners', icon: Plug, pages: [
       { name: 'Integrations', path: '/administration/integrations', waits: later },

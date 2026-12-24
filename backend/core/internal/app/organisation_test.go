@@ -700,6 +700,7 @@ func TestScreens(t *testing.T) {
 	}
 	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
 	go s.app.Watch(t.Context())
+	go s.app.runImports(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Host = host

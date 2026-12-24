@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, CalendarDays, Coins, CreditCard, Globe, KeyRound, Landmark, Users } from 'lucide-react';
+import { Building2, CalendarDays, Coins, CreditCard, FileUp, Globe, KeyRound, Landmark, Users } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
 import { useRights } from '../../../shared/me';
 
@@ -19,6 +19,7 @@ export function AllOrganization() {
         { icon: Landmark, name: 'Funds', note: 'Money sources', href: `${at}/all-organization/funds`, sees: 'organisation.fund.view' },
         { icon: CreditCard, name: 'Payment types', note: 'Cash, bank, mobile money', href: `${at}/all-organization/payment-types`, sees: 'organisation.payment_type.view' },
         { icon: KeyRound, name: 'Password rules', note: 'Length, age and codes', href: `${at}/all-organization/password-rules`, sees: 'access.setting.view' },
+        { icon: FileUp, name: 'Bulk import', note: 'Old data from Excel and CSV', href: `${at}/all-organization/bulk-import`, sees: 'imports.file.view' },
       ].filter((t) => sees(t.sees))} />
     </>
   );

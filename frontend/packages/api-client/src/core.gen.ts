@@ -1811,6 +1811,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/import-kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The kinds of files that bring old data into the system */
+        get: operations["listImportKinds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-kinds/{kind}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An empty file with the headings */
+        get: operations["getImportTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-kinds/{kind}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a file and try it. Nothing is added */
+        post: operations["uploadImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Files that were uploaded, the newest first */
+        get: operations["listImports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One file with its first wrong rows */
+        get: operations["getImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The file again, each row with what became of it */
+        get: operations["getImportResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{id}/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the good rows of a file */
+        post: operations["loadImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{id}/booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book the good rows of a file with money */
+        post: operations["bookImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ledger/accounts": {
         parameters: {
             query?: never;
@@ -2367,6 +2503,99 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        FileForm: "excel" | "csv";
+        FileContent: {
+            name: string;
+            type: string;
+            /** Format: byte */
+            content: string;
+        };
+        /** @enum {string} */
+        ImportColumnType: "text" | "date" | "number" | "yes_no" | "choice";
+        ImportColumn: {
+            name: string;
+            type: components["schemas"]["ImportColumnType"];
+            required: boolean;
+            hint: string;
+            choices: string[];
+        };
+        ImportKind: {
+            kind: string;
+            name: string;
+            /** @description Goes to /booking and not to /load */
+            money: boolean;
+            /** @description Who asks may import this kind */
+            may: boolean;
+            columns: components["schemas"]["ImportColumn"][];
+            rows_most: number;
+            /** @description The columns that name one record */
+            key: string[];
+            /** @description Rows with the same key are one record */
+            grouped: boolean;
+        };
+        ImportKindList: {
+            items: components["schemas"]["ImportKind"][];
+        };
+        /** @enum {string} */
+        ImportState: "trying" | "tried" | "loading" | "done" | "failed";
+        ImportSum: {
+            name: string;
+            /** @description What the file says */
+            file: string;
+            /** @description What the old system says */
+            old?: string;
+            /** @description What was added */
+            loaded?: string;
+        };
+        Import: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            number: number;
+            kind: string;
+            name: string;
+            by: components["schemas"]["Named"];
+            /** Format: date-time */
+            uploaded_at: string;
+            columns: string[];
+            /** @description Columns of the file that no field takes */
+            ignored: string[];
+            rows: number;
+            records: number;
+            state: components["schemas"]["ImportState"];
+            /** @description Rows that can be added */
+            good: number;
+            wrong: number;
+            added: number;
+            sums: components["schemas"]["ImportSum"][];
+            error?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            rows_kept: boolean;
+            waits?: components["schemas"]["Waits"];
+        };
+        ImportList: {
+            items: components["schemas"]["Import"][];
+            next?: string;
+        };
+        ImportWrong: {
+            row: number;
+            column: string;
+            reason: string;
+        };
+        ImportFull: {
+            file: components["schemas"]["Import"];
+            wrong: components["schemas"]["ImportWrong"][];
+        };
+        ImportOld: {
+            name: string;
+            value: string;
+        };
+        ImportLoad: {
+            /** @description What the old system says for each sum of the file */
+            old: components["schemas"]["ImportOld"][];
+        };
         JobInput: {
             /**
              * @description The time at the head office
@@ -4077,6 +4306,8 @@ export interface components {
             requests_a_minute: number;
             /** @description Wrong tries from one network address */
             wrong_a_minute: number;
+            /** @description A file with more rows is told to everybody who sees who took reports out */
+            export_told_rows: number;
         };
         SecuritySettings: {
             version: number;
@@ -4639,6 +4870,11 @@ export interface components {
         StaffStatus: "active" | "inactive";
         HolidaysFrom: components["schemas"]["Day"];
         ReportWhat: components["schemas"]["ReportWhat"];
+        ImportKindName: string;
+        ImportOfKind: string;
+        FileForm: components["schemas"]["FileForm"];
+        FileName: string;
+        OnlyWrong: boolean;
         /** @description The value "next" of the list before */
         Cursor: string;
         Limit: number;
@@ -7695,6 +7931,230 @@ export interface operations {
                     "application/json": components["schemas"]["ReportRunList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listImportKinds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kinds of files with their columns */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportKindList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getImportTemplate: {
+        parameters: {
+            query: {
+                form: components["parameters"]["FileForm"];
+            };
+            header?: never;
+            path: {
+                kind: components["parameters"]["ImportKindName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An empty file with the headings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileContent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    uploadImport: {
+        parameters: {
+            query: {
+                name: components["parameters"]["FileName"];
+            };
+            header?: never;
+            path: {
+                kind: components["parameters"]["ImportKindName"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description The file is read. The trial goes on in the background */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Import"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listImports: {
+        parameters: {
+            query?: {
+                kind?: components["parameters"]["ImportOfKind"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Files that were uploaded, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One file with its first wrong rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getImportResult: {
+        parameters: {
+            query?: {
+                only_wrong?: components["parameters"]["OnlyWrong"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file again, each row with what became of it */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    loadImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportLoad"];
+            };
+        };
+        responses: {
+            /** @description The background work adds the rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    bookImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportLoad"];
+            };
+        };
+        responses: {
+            /** @description The background work books the rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
