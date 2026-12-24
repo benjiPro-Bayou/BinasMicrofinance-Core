@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/program"
@@ -29,6 +30,7 @@ func (a *App) Work(ctx context.Context) {
 		go a.countLedger(ctx, i)
 		go a.runJobs(ctx, i)
 		go a.runImports(ctx, i)
+		go a.runSecrets(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
 		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))
@@ -99,7 +101,11 @@ func errUnknown(code string) error { return fmt.Errorf("institution %q is not in
 // auditStorage reads the access each time, so it can change without a stop.
 func (a *App) auditStorage(ctx context.Context, i *program.Institution) (*storage.Bucket, error) {
 	s := i.Config.AuditStorage
-	access, err := i.Vault.Secret(ctx, s.Secret)
+	place, err := secrets.Places(ctx, i.Pool)
+	if err != nil {
+		return nil, err
+	}
+	access, err := i.Vault.Secret(ctx, place(auditStorage, s.Secret))
 	if err != nil {
 		return nil, err
 	}

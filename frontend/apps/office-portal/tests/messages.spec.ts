@@ -74,7 +74,7 @@ test('a mail server is set up, and its password stays in the Vault', async ({ pa
   await change(page);
   await page.reload();
   await page.getByRole('combobox', { name: 'Sender' }).selectOption('Mail server');
-  await expect(page.getByText(/^secret\/message-.*\/email$/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'In the secrets vault' })).toHaveAttribute('href', '/office/administration/secrets-vault/email');
   await expect(page.locator('input[type=password]')).toHaveCount(0);
 });
 
@@ -92,5 +92,7 @@ test('a hook is added', async ({ page }) => {
   await change(page);
   await page.reload();
   await page.getByRole('button', { name: `Edit ${name}` }).click();
-  await expect(page.getByText(/^secret\/message-.*\/hook-/)).toBeVisible();
+  await page.getByRole('link', { name: 'secrets vault' }).click();
+  await expect(page.getByRole('heading', { name: `Signature for ${name}` })).toBeVisible();
+  await expect(page.getByText('Not needed yet')).toBeVisible(); // it is not active
 });

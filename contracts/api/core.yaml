@@ -1456,6 +1456,128 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
         default: { $ref: "#/components/responses/Problem" }
+  /vault:
+    get:
+      operationId: getVault
+      summary: How the secrets vault is doing and which program may do what in it
+      x-action: secrets.secret.view
+      responses:
+        "200":
+          description: How the secrets vault is doing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vault" }
+        default: { $ref: "#/components/responses/Problem" }
+  /secrets:
+    get:
+      operationId: listSecrets
+      summary: Passwords and keys with their dates
+      description: No answer ever holds a value.
+      x-action: secrets.secret.view
+      responses:
+        "200":
+          description: Passwords and keys with their dates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecretList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /secrets/{secret}:
+    put:
+      operationId: saveSecret
+      summary: Use a new password or key
+      description: |
+        First `POST /secrets/{secret}/values/{value}` puts it into the vault,
+        then this request points to it. So what waits for a second person never
+        holds a password. A key between two programs is made by the system and
+        comes without a value.
+      x-action: secrets.secret.save
+      parameters:
+        - { $ref: "#/components/parameters/WhichSecret" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SecretInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /secrets/{secret}/values/{value}:
+    post:
+      operationId: putSecretValue
+      summary: Put a new password or key into the vault. Nothing uses it yet
+      description: It needs the right to change secrets. It is never written into the database, into a log or into the audit trail, and nobody can read it again.
+      x-action: secrets.secret.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/WhichSecret" }
+        - { $ref: "#/components/parameters/ValueNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SecretValue" }
+      responses:
+        "200":
+          description: It is in the vault
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /secrets/{secret}/back:
+    post:
+      operationId: takeSecretBack
+      summary: Use the password or key before again
+      description: It works as long as the one before is kept.
+      x-action: secrets.secret.save
+      parameters:
+        - { $ref: "#/components/parameters/WhichSecret" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SecretBack" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /vault-keys:
+    get:
+      operationId: listVaultKeys
+      summary: Encryption keys with their versions
+      x-action: secrets.secret.view
+      responses:
+        "200":
+          description: Encryption keys with their versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VaultKeyList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /vault-keys/{vault_key}/rotate:
+    post:
+      operationId: rotateVaultKey
+      summary: Make a new version of an encryption key
+      description: The background work does it within a minute. What was closed or signed before still opens.
+      x-action: secrets.key.rotate
+      parameters:
+        - { $ref: "#/components/parameters/WhichVaultKey" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: Make a new version of an encryption key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /systems:
     get:
       operationId: listSystems
@@ -2937,6 +3059,22 @@ components:
       required: true
       description: For a new record the sender makes a UUID of version 7
       schema: { type: string, format: uuid }
+    WhichSecret:
+      name: secret
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z][a-z0-9_-]{1,60}$" }
+    ValueNumber:
+      name: value
+      in: path
+      required: true
+      description: The sender makes a UUID of version 7
+      schema: { type: string, format: uuid }
+    WhichVaultKey:
+      name: vault_key
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/VaultKeyName" }
     KeyNumber:
       name: key
       in: path
@@ -4335,7 +4473,7 @@ components:
       enum: [sms, sms_second, email, files]
     Connection:
       type: object
-      required: [name, version, sender, address, port, encryption, from_name, from_address, bucket, reports, secret, test_sender]
+      required: [name, version, sender, address, port, encryption, from_name, from_address, bucket, reports, test_sender]
       properties:
         name: { $ref: "#/components/schemas/ConnectionName" }
         version: { type: integer }
@@ -4347,7 +4485,6 @@ components:
         from_address: { type: string }
         bucket: { type: string }
         reports: { type: boolean }
-        secret: { type: string, description: The name in the secrets vault that holds the password or key }
         test_sender: { type: boolean, description: This copy may use the test sender }
     ConnectionSender:
       type: string
@@ -4394,7 +4531,7 @@ components:
         parts: { type: integer, description: "SMS parts, 0 for others" }
     Hook:
       type: object
-      required: [id, version, name, address, events, active, secret]
+      required: [id, version, name, address, events, active]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -4402,7 +4539,6 @@ components:
         address: { type: string }
         events: { type: array, items: { type: string } }
         active: { type: boolean }
-        secret: { type: string, description: The name in the secrets vault that holds the key for its signature }
         last_good: { type: string, format: date-time }
         failing_since: { type: string, format: date-time }
         problem: { type: string }
@@ -4699,6 +4835,97 @@ components:
         version: { type: integer }
         warnings: { type: array, items: { $ref: "#/components/schemas/Together" }, description: Rights that do not fit together after this change }
     SystemState: { type: string, enum: [active, new, disabled], description: new - no key works }
+    VaultState:
+      type: string
+      enum: [open, closed, away]
+      description: Closed means that people with parts of the key must open it, away means no answer
+    Vault:
+      type: object
+      required: [state, answered_at, grace_minutes, money_stopped, programs]
+      properties:
+        state: { $ref: "#/components/schemas/VaultState" }
+        version: { type: string }
+        key_parts: { type: integer, description: So many parts of its key exist }
+        key_needed: { type: integer, description: So many parts open it }
+        answered_at: { type: string, format: date-time }
+        grace_minutes: { type: integer, description: Money still moves so long when it does not answer }
+        money_stopped: { type: boolean }
+        backup_at: { type: string, format: date-time }
+        programs: { type: array, items: { $ref: "#/components/schemas/VaultProgram" } }
+    VaultProgram:
+      type: object
+      required: [name, may, session_minutes, only_known_addresses]
+      properties:
+        name: { type: string }
+        may: { type: array, items: { type: string } }
+        session_minutes: { type: integer }
+        only_known_addresses: { type: boolean }
+    SecretState:
+      type: string
+      enum: [good, soon, due, missing, not_needed, unknown]
+    SecretReason:
+      type: string
+      enum: [planned, known, asked]
+      description: A planned change, the value may be known to others, or the provider asked
+    SecretList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Secret" } }
+    Secret:
+      type: object
+      required: [name, version, text, fields, used_by, state, every_days]
+      properties:
+        name: { type: string }
+        version: { type: integer }
+        text: { type: string }
+        fields: { type: array, items: { type: string }, description: Empty for a key that the system makes itself }
+        used_by: { type: array, items: { type: string } }
+        state: { $ref: "#/components/schemas/SecretState" }
+        changed_at: { type: string, format: date-time }
+        changed_by: { type: string }
+        reason: { $ref: "#/components/schemas/SecretReason" }
+        every_days: { type: integer }
+        next_at: { type: string, format: date-time }
+        kept_until: { type: string, format: date-time, description: So long the one before can be used again }
+    SecretValue:
+      type: object
+      required: [values]
+      properties:
+        values: { type: object, maxProperties: 5, additionalProperties: { type: string, maxLength: 8000 } }
+    SecretInput:
+      type: object
+      required: [version, keep_hours, every_days, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        value: { type: string, format: uuid, description: The number under which the value was put into the vault }
+        keep_hours: { type: integer, minimum: 0, maximum: 168, description: The one before can be used again for so long. 0 takes it out as soon as every program has the new one }
+        every_days: { type: integer, minimum: 1, maximum: 730, description: You are asked for the next change then }
+        reason: { $ref: "#/components/schemas/SecretReason" }
+    SecretBack:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    VaultKeyName:
+      type: string
+      enum: [core-data, message-data, core-audit]
+    VaultKeyList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/VaultKey" } }
+    VaultKey:
+      type: object
+      required: [name, text, protects, version, rotated_at, busy]
+      properties:
+        name: { $ref: "#/components/schemas/VaultKeyName" }
+        text: { type: string }
+        protects: { type: string }
+        version: { type: integer }
+        rotated_at: { type: string, format: date-time }
+        every_days: { type: integer, description: It changes by itself after so many days }
+        busy: { type: boolean, description: A new version is being made }
     OtherSystemList:
       type: object
       required: [items]
@@ -4828,7 +5055,7 @@ components:
       properties:
         action: { type: string }
         text: { type: string }
-        group: { type: string }
+        group: { type: string, minLength: 1 }
         levels: { type: array, items: { $ref: "#/components/schemas/RightLevel" }, description: What a cell can hold }
         money: { type: boolean }
         given: { type: boolean, description: At least one role has it. A new action starts without }
@@ -5245,7 +5472,7 @@ components:
       properties:
         action: { type: string }
         text: { type: string }
-        group: { type: string }
+        group: { type: string, minLength: 1 }
         money: { type: boolean }
         check: { type: string, enum: [before, afterwards, apart] }
         checkers: { type: integer, description: Users who have the right to check it }

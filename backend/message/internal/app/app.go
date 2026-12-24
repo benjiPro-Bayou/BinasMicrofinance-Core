@@ -16,9 +16,12 @@ import (
 	"binascore.local/backend/message/internal/delivery"
 	"binascore.local/backend/message/internal/hooks"
 	"binascore.local/backend/message/migrations"
+	"binascore.local/backend/platform/audit"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/inside"
+	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
 )
 
@@ -76,7 +79,27 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	inside.Handle(a.inside, "GET /hooks", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) ([]inside.HookState, error) {
 		return a.hooks[i.Code].States(ctx)
 	})
+	inside.Handle(a.inside, "POST /data-keys", newDataKey)
 	return a, nil
+}
+
+// newDataKey closes new texts with a new key. Old ones keep theirs.
+func newDataKey(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) (inside.NewDataKey, error) {
+	var made inside.NewDataKey
+	return made, pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		date, err := Program.BusinessDate(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if made.Version, err = personal.AddKey(ctx, tx, i.Vault, Program.DataKey(i.Code)); err != nil {
+			return err
+		}
+		c, err := change.OnServer(ctx, tx, "platform.data_key.create", date, change.ServerWork)
+		if err != nil {
+			return err
+		}
+		return audit.Changed(ctx, tx, c, audit.Line{Record: "platform.data_key", New: made})
+	})
 }
 
 func (a *App) Close() { a.institutions.Close() }

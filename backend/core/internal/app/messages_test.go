@@ -345,7 +345,7 @@ func TestHooksWithTheMessageProgram(t *testing.T) {
 			t.Fatal("no event")
 		}
 	}
-	if h := s.items("/hooks")[0].(object); h["problem"] != nil || h["secret"] != "secret/message-"+s.copy.config.Code+"/hook-"+id {
+	if h := s.items("/hooks")[0].(object); h["problem"] != nil {
 		t.Errorf("state: %v", h)
 	}
 }
@@ -439,7 +439,7 @@ func TestConnections(t *testing.T) {
 		s.put("/connections/"+c.name, c.form, c.code)
 	}
 	list := s.items("/connections")
-	if len(list) != 4 || list[1].(object)["sender"] != "none" || list[0].(object)["secret"] != "secret/message-"+s.copy.config.Code+"/sms" {
+	if len(list) != 4 || list[1].(object)["sender"] != "none" {
 		t.Errorf("connections: %v", list)
 	}
 }

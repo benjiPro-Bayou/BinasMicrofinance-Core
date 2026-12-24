@@ -2,7 +2,9 @@
 # products call payments and accounts, and those call the ledger. The ledger
 # only asks which offices, currencies and dates there are. The automatic check (tools/checkcode) refuses anything else.
 organisation: []
-messages: [organisation]
+# Passwords and keys. Which ones there are, the others say.
+secrets: []
+messages: [organisation, secrets]
 access: [organisation, messages]
 ledger: [organisation]
 numbers: [organisation]
