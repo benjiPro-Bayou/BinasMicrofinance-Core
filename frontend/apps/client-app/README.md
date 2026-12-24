@@ -29,7 +29,7 @@ APK: see `scripts/build-apk.sh`. The signing key is never in the repository.
 
 - Settings, App, Mode: Fancy (blue and gold, the first one) or Light (blue and white). Both looks are one set of values in `packages/ui-mobile/src/theme.ts`.
 - Amounts are hidden until the client taps an eye. Settings can turn the hiding at the start off.
-- The client is made up. For another name in a private build see `src/data/client.ts`.
+- The name and birth month of the client are in `src/data/client.ts`.
 - Settings, Preview: choose how the next payment ends, open the special screens, go back to the first samples.
 - The PIN is kept only while the app is open. After that, any 6 digits open the preview.
 - Not real: SMS codes, camera, files, map, push messages, calls, reading aloud.
