@@ -49,6 +49,8 @@ type Institution struct {
 	Hosts        []string `json:"hosts"`
 	Database     Database `json:"database"`
 	AuditStorage *Storage `json:"audit_storage"`
+	// FileStorage keeps photos and papers. Each file is sealed before it goes.
+	FileStorage *Storage `json:"file_storage"`
 }
 
 // Database has no user and no password: the Vault makes them.
@@ -74,7 +76,8 @@ type Storage struct {
 	Secret string `json:"secret"`
 	// Plain switches encryption off, for a test copy on one machine.
 	Plain bool `json:"plain"`
-	// KeepDays is how long nobody, no administrator either, can delete a file.
+	// KeepDays is how long nobody, no administrator either, can delete a file
+	// of the audit trail.
 	KeepDays int `json:"keep_days"`
 }
 
@@ -198,6 +201,13 @@ func (c Config) check(program string) error {
 			return fmt.Errorf("institution %q: audit_storage needs endpoint, bucket, secret and keep_days", i.Code)
 		} else if program == "core" && c.Environment == "live" && (st == nil || st.Plain || st.KeepDays < 1827) {
 			return fmt.Errorf("institution %q: live needs audit_storage, encrypted, for at least 1827 days", i.Code)
+		}
+		if st := i.FileStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays != 0) {
+			return fmt.Errorf("institution %q: file_storage needs endpoint, bucket and secret, and no keep_days", i.Code)
+		} else if st != nil && i.AuditStorage != nil && st.Endpoint == i.AuditStorage.Endpoint && st.Bucket == i.AuditStorage.Bucket {
+			return fmt.Errorf("institution %q: papers and the audit trail need a bucket each", i.Code)
+		} else if program == "core" && c.Environment == "live" && (st == nil || st.Plain) {
+			return fmt.Errorf("institution %q: live needs file_storage, encrypted", i.Code)
 		}
 	}
 	return nil

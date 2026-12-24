@@ -119,7 +119,7 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if !known {
 				return nil, fmt.Errorf("%s: action %q is not in the catalogue", name, o.Action)
 			}
-			if o.Reads && (d.Kind != action.View || method != "post") {
+			if o.Reads && (d.Kind != action.View && d.Kind != action.Own || method != "post") {
 				return nil, fmt.Errorf("%s: only a POST with an action that looks can be marked x-reads", name)
 			}
 			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads && !o.Reads {

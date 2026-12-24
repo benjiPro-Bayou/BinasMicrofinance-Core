@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const one = `{"code":"a","hosts":["a.test"],"database":{"host":"db","name":"a","vault_role":"r","tls":"verify-full"},"audit_storage":{"endpoint":"s:9000","bucket":"b","secret":"s","keep_days":3653}}`
+const one = `{"code":"a","hosts":["a.test"],"database":{"host":"db","name":"a","vault_role":"r","tls":"verify-full"},"audit_storage":{"endpoint":"s:9000","bucket":"b","secret":"s","keep_days":3653},"file_storage":{"endpoint":"s:9000","bucket":"files","secret":"f"}}`
 
 func load(t *testing.T, environment, institutions string) error {
 	file := filepath.Join(t.TempDir(), "institutions.json")
@@ -38,7 +38,10 @@ func TestUnsafeSettingsAreRefused(t *testing.T) {
 		"live not encrypted": {"live", "[" + strings.Replace(one, "verify-full", "disable", 1) + "]"},
 		"same host":          {"test", "[" + one + "," + strings.Replace(strings.Replace(one, `"code":"a"`, `"code":"b"`, 1), `"name":"a"`, `"name":"b"`, 1) + "]"},
 		"storage not locked": {"live", "[" + strings.Replace(one, "3653", "30", 1) + "]"},
-		"live without copy":  {"live", "[" + one[:strings.Index(one, `,"audit_storage"`)] + "}]"},
+		"live without copy":  {"live", "[" + one[:strings.Index(one, `,"audit_storage"`)] + one[strings.Index(one, `,"file_storage"`):] + "]"},
+		"live without files": {"live", "[" + one[:strings.Index(one, `,"file_storage"`)] + "}]"},
+		"files not hidden":   {"live", "[" + strings.Replace(one, `"secret":"f"`, `"secret":"f","plain":true`, 1) + "]"},
+		"one bucket for all": {"test", "[" + strings.Replace(one, `"files"`, `"b"`, 1) + "]"},
 	}
 	for name, c := range bad {
 		if err := load(t, c[0], c[1]); err == nil {
