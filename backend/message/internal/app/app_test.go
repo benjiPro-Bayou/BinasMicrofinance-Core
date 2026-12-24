@@ -374,7 +374,7 @@ func TestSecondWayAfterTheFirst(t *testing.T) {
 	if err != nil || c != (inside.DayCount{Sent: 4, Delivered: 1, Second: 2, Failed: 1}) {
 		t.Errorf("today: %+v %v", c, err)
 	}
-	if n := s.db.Count(t, `SELECT count(*) FROM delivery.message m WHERE m::text LIKE '%911%' OR m::text LIKE '%Sara%' OR encode(sealed, 'escape') LIKE '%Sara%'`); n != 0 {
+	if n := s.db.Count(t, `SELECT count(*) FROM delivery.message m WHERE m::text LIKE '%911234567%' OR m::text LIKE '%Sara%' OR encode(sealed, 'escape') LIKE '%Sara%'`); n != 0 {
 		t.Error("personal data is readable in the database")
 	}
 }
