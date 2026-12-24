@@ -74,3 +74,27 @@ func After(ctx context.Context, q database.Querier, c Cursor, limit int) ([]Even
 		return e, err
 	})
 }
+
+// Page gives the events of some types after a place, and the place to go on
+// from, also when none of the events that happened is of these types.
+func Page(ctx context.Context, q database.Querier, c Cursor, types map[string]bool, limit int) ([]Event, Cursor, error) {
+	list, err := After(ctx, q, c, limit)
+	if err != nil {
+		return nil, c, err
+	}
+	var wanted []Event
+	for _, e := range list {
+		c = e.Cursor
+		if types[e.Type] {
+			wanted = append(wanted, e)
+		}
+	}
+	return wanted, c, nil
+}
+
+// Now is the place of a reader who wants only what happens from here on.
+func Now(ctx context.Context, q database.Querier) (Cursor, error) {
+	var next int64
+	err := q.QueryRow(ctx, `SELECT pg_snapshot_xmin(pg_current_snapshot())::text::bigint`).Scan(&next)
+	return Cursor{Transaction: uint64(max(next-1, 0)), Position: 1<<63 - 1}, err
+}

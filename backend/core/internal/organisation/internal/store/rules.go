@@ -158,3 +158,12 @@ func SaveSetting(ctx context.Context, tx pgx.Tx, change uuid.UUID, name string, 
 		UPDATE organisation.setting SET value = $2, change_id = $3, version = version + 1 WHERE name = $1 AND version = $4`,
 		name, value, change)
 }
+
+// HomeCountry is the country of the head office.
+func HomeCountry(ctx context.Context, q database.Querier) (string, error) {
+	var code string
+	err := q.QueryRow(ctx, `
+		SELECT o.country_code FROM organisation.office o JOIN organisation.level l ON l.id = o.level_id
+		WHERE l.position = 1 ORDER BY o.id LIMIT 1`).Scan(&code)
+	return code, err
+}

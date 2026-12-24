@@ -17,3 +17,6 @@
   outside the repository. Database passwords come from the Vault and change by
   themselves. After a restart of the machine, open the Vault with
   `deploy/vault/unseal.sh <copy>`.
+- `BINAS_TEST_SENDER=on new-copy.sh <copy> <release>` makes a copy that needs no SMS
+  company: choose "Test sender" in External services, and the text and code are
+  shown instead of sent. The live system refuses to start with this.

@@ -86,3 +86,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The Vault closed, back and lost, on real containers
         run: make test-vault
+
+  message:
+    needs: [backend, agreement-and-frontend, released-files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The message program next to the core, on real containers
+        run: make test-message

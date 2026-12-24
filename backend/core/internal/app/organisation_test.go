@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
 )
 
@@ -33,9 +34,16 @@ type tester struct {
 
 func signedIn(t testing.TB, date string) tester {
 	t.Helper()
+	return signedInWith(t, date, func(*config.Config) {})
+}
+
+func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester {
+	t.Helper()
 	c := installed(t, "test", date)
 	user := uuid.New()
-	a, err := newApp(ctx, settings(t, "test", c), slog.New(slog.NewTextHandler(io.Discard, nil)),
+	cfg := settings(t, "test", c)
+	adapt(&cfg)
+	a, err := newApp(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)),
 		func(*http.Request, action.Definition) (change.Actor, error) {
 			return change.Actor{Kind: change.User, ID: user, Origin: "10.0.0.7"}, nil
 		})
@@ -106,6 +114,15 @@ func (s tester) level(name string) string {
 func (s tester) top() string {
 	s.t.Helper()
 	return s.items("/offices?search=head")[0].(object)["id"].(string)
+}
+
+func jsonOf(t testing.TB, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }
 
 func newID() string { return uuid.Must(uuid.NewV7()).String() }
@@ -543,7 +560,8 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := signedIn(t, "2026-12-24")
+	s := withMessages(t, "2026-12-24", true)
+	testSenders(s)
 	fill(t, s, 800, 200)
 	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
 	host := s.copy.config.Hosts[0]

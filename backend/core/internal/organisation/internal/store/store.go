@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/money"
+	"binascore.local/backend/platform/record"
 )
 
 // businessDateLock is shared by every change and taken alone by the day end.
@@ -21,9 +22,6 @@ const (
 	businessDateLock = 7_310_010
 	structureLock    = 7_310_011
 )
-
-// ErrChanged means that the record has another version than the one read.
-var ErrChanged = errors.New("somebody else changed this record")
 
 func ShareBusinessDate(ctx context.Context, tx pgx.Tx) error {
 	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock_shared($1)`, businessDateLock)
@@ -63,22 +61,8 @@ func Currency(ctx context.Context, q database.Querier, code string) (money.Curre
 	return money.NewCurrency(code, decimals, rounding)
 }
 
-// save runs an INSERT for version 0 and an UPDATE for a later one. The UPDATE
-// has the version in its condition, so an old form changes nothing.
 func save(ctx context.Context, tx pgx.Tx, version int, insert, update string, args ...any) error {
-	sql := update
-	if version == 0 {
-		sql = insert
-	}
-	args = append(args, version)
-	done, err := tx.Exec(ctx, sql, args...)
-	if err != nil {
-		return err
-	}
-	if done.RowsAffected() == 0 {
-		return ErrChanged
-	}
-	return nil
+	return record.Write(ctx, tx, version, insert, update, args...)
 }
 
 func rows[T any](ctx context.Context, q database.Querier, scan pgx.RowToFunc[T], sql string, args ...any) ([]T, error) {

@@ -6,14 +6,15 @@
 | 1B Vault and audit trail | Ready |
 | 1C Office portal frame | Ready |
 | 1D Institution and offices | Ready |
-| 1E to 1Q | Not started |
+| 1E Messages and codes | Ready |
+| 1F to 1Q | Not started |
 
 ## 1A Project base
 
 | Criterion | Proven by | Limits |
 |---|---|---|
 | A11.2 the same request sent ten times is done once and gets the same answer | `platform/change`: ten one after the other and ten at the same moment, on PostgreSQL | With a sample payment. Repeated with a real ledger entry in 1I |
-| A11.9 no release while a money or permission test fails; test copies have no real data | `.github/workflows/checks.yml`; `core/internal/app`: a test program refuses live data | The test sender for SMS comes in 1E. Release images are not stored anywhere yet |
+| A11.9 no release while a money or permission test fails; test copies have no real data | `.github/workflows/checks.yml`; `core/internal/app`: a test program refuses live data | Release images are not stored anywhere yet |
 | One server at a time, with a way back | `tests/end-to-end/release_test.sh`: no request lost in a good release, two bad releases go back by themselves | Only reading requests; the load test is in 2L |
 
 Not there yet, on purpose:
@@ -82,3 +83,26 @@ Limits:
   `deploy/vault/institution.sh`, own database and own keys. Nobody inside an
   institution sees the others, so the menu has no page for it.
 - Copies made before 1D must be made again with `deploy/environments/new-copy.sh`.
+
+## 1E Messages and codes
+
+A second program, `backend/message`, with its own database. It sends what the
+core tells it to and reports what became of it.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.15 a text in each language, a second way when the first fails, a delivery report | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | SMS and email. Push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
+| A5.18 a hook tells another system about an event, signed and in order | `core/internal/app/messages_test.go`, `message/internal/app` | Web only |
+| Codes: 6 digits, 5 minutes, only the newest, 5 wrong tries, 6 an hour | `core/internal/app/messages_test.go` | The sign in that uses them is 1F |
+| The core works on without the message program | `tests/end-to-end/message_test.sh`, on real containers | |
+
+Limits:
+
+- **No real SMS company was tried.** The connection for one is built and tested
+  against a made up company. A company with another form needs a small adapter.
+- **The test sender** shows the text and the code instead of sending. It is off
+  unless `BINAS_TEST_SENDER=on`, and a live program refuses to start with it.
+- "Delivered" is known only from a company that reports it. Mail never does.
+- Bulk notices come in stage 3, texts about payments with their pieces.
+- Passwords of services are written in the Vault, not on a screen.
+- Copies made before 1E must be made again with `new-copy.sh`.

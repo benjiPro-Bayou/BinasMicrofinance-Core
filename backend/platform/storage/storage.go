@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -111,4 +112,27 @@ func (b *Bucket) Names(ctx context.Context, prefix string) ([]string, error) {
 		names = append(names, o.Key)
 	}
 	return names, nil
+}
+
+// ErrRefused: the storage answers but does not know the key or the bucket.
+var ErrRefused = errors.New("the storage refuses this access")
+
+// Try saves a small file, reads it back and removes it.
+func (b *Bucket) Try(ctx context.Context, name string) error {
+	content := "a test of Binas Core"
+	info, err := b.client.PutObject(ctx, b.name, name, strings.NewReader(content), int64(len(content)), minio.PutObjectOptions{ContentType: "text/plain"})
+	if err != nil {
+		if code := minio.ToErrorResponse(err).StatusCode; code >= 400 && code < 500 {
+			return fmt.Errorf("%w: %w", ErrRefused, err)
+		}
+		return err
+	}
+	var back strings.Builder
+	if err := b.Read(ctx, File{Name: name, Version: info.VersionID}, &back); err != nil {
+		return err
+	}
+	if back.String() != content {
+		return errors.New("storage: the file came back changed")
+	}
+	return b.client.RemoveObject(ctx, b.name, name, minio.RemoveObjectOptions{VersionID: info.VersionID})
 }

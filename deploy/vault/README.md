@@ -9,6 +9,11 @@ to the Vault, in two files (`vault_role`, `vault_secret`).
 | `transit/keys/core-<institution>-audit` | Signs the audit trail; cannot be taken out |
 | `database/roles/core-<institution>-app`, `-owner` | Makes database logins that end after an hour |
 | `secret/core-<institution>/…` | Access to other systems, such as the storage |
+| `secret/message-<institution>/…` | Access to the SMS companies and the mail server, keys of hooks |
+| `secret/inside-<institution>/core-message` | The key with which the two programs know each other |
+
+The message program has the same keys and logins as the core, with `message` in
+place of `core`. Neither program can open what belongs to the other.
 
 `policies/` says what a program may do. One institution never sees another.
 
@@ -17,7 +22,7 @@ to the Vault, in two files (`vault_role`, `vault_secret`).
 | Script | Does |
 |---|---|
 | `first-setup.sh <copy>` | Prepares a new Vault (called by `new-copy.sh`) |
-| `institution.sh <copy> <institution>` | Keys, logins and access of one institution |
+| `institution.sh <copy> <institution> [core\|message]` | Keys, logins and access of one institution, for one program |
 | `unseal.sh <copy>` | Opens the Vault after a restart |
 | `backup.sh <copy> <file>`, `restore.sh <copy> <file>` | Backup of everything in it |
 
