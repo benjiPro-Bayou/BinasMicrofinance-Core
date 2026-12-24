@@ -1,0 +1,102 @@
+# The machines of the live system. This is a sample: the addresses are made up.
+# plan.py makes the settings, the names and the firewall of every machine from
+# it. The real plan stays out of the repository.
+
+domain = "binas.internal"        # only inside; nobody outside sees it
+institutions = ["sample"]
+hosts = ["core.example.et"]      # what the staff type in the browser
+staff_networks = ["10.20.0.0/16"] # offices and the VPN of the staff
+admin_networks = ["10.1.9.0/28", "10.2.9.0/28"] # the VPN of the administrators
+name_servers = ["10.1.0.2", "10.2.0.2"]
+clock_servers = ["10.1.0.2", "10.2.0.2"]
+
+[release]
+database = "1.0.0"
+core = "1.0.0"
+message = "1.0.0"
+report = "1.0.0"
+office_portal = "1.0.0"
+
+[limits]
+database_memory = "64GB"         # a quarter of the memory of the machine
+database_limit = "200g"
+keep_for_other_site = "500GB"
+
+[alerts]                         # one or both; the password of the mail server goes into the file monitor/mail_password
+mail_to = "watch@example.et"
+mail_from = "alerts@example.et"
+mail_server = "10.1.0.5:587"
+mail_user = "alerts@example.et"
+web_address = ""                 # gets every alert as JSON, for example a pager company
+
+# The site that is in charge first.
+[[site]]
+name = "site-1"
+
+[[site.machine]]
+name = "app-a"
+address = "10.1.0.11"
+runs = ["programs-1"]
+
+[[site.machine]]
+name = "app-b"
+address = "10.1.0.12"
+runs = ["programs-2"]
+
+[[site.machine]]
+name = "database-a"
+address = "10.1.0.21"
+runs = ["database-1", "decider-1"]
+
+[[site.machine]]
+name = "database-b"
+address = "10.1.0.22"
+runs = ["database-2", "decider-2"]
+
+[[site.machine]]
+name = "small-a"
+address = "10.1.0.31"
+runs = ["vault-1", "decider-3"]
+
+[[site.machine]]
+name = "small-b"
+address = "10.1.0.32"
+runs = ["vault-2"]
+
+[[site.machine]]
+name = "small-c"
+address = "10.1.0.33"
+runs = ["vault-3", "monitor-1"]
+
+[[site.machine]]
+name = "storage-a"
+address = "10.1.0.41"
+runs = ["storage-1"]
+
+[[site]]
+name = "site-2"
+
+[[site.machine]]
+name = "app-c"
+address = "10.2.0.11"
+runs = ["programs-3"]
+
+[[site.machine]]
+name = "app-d"
+address = "10.2.0.12"
+runs = ["programs-4"]
+
+[[site.machine]]
+name = "database-c"
+address = "10.2.0.21"
+runs = ["database-3", "decider-4"]
+
+[[site.machine]]
+name = "small-d"
+address = "10.2.0.31"
+runs = ["vault-4", "monitor-2"]
+
+[[site.machine]]
+name = "storage-b"
+address = "10.2.0.41"
+runs = ["storage-2"]
