@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Icon, Mark, NightSky, Rosette, Waves, type IconName, type IconTone } from './art/Art';
-import { color, LOOKS, shadow, type LookName } from './theme';
+import { color, isLight, LOOKS, round, shadow, type LookName } from './theme';
 import { Txt } from './text';
 
 export const tick = () => { Haptics.selectionAsync().catch(() => {}); };
@@ -37,53 +37,62 @@ export function Button({ label, onPress, kind = 'main', icon, disabled }: { labe
     </>
   );
   return (
-    <Tap onPress={onPress && (() => { tick(); onPress(); })} disabled={disabled} label={label} style={[{ borderRadius: 16 }, main && !disabled ? { boxShadow: '0 10px 22px -12px rgba(20,58,148,0.8)' } : null]}>
+    <Tap onPress={onPress && (() => { tick(); onPress(); })} disabled={disabled} label={label} style={[{ borderRadius: round.button }, main && !disabled && !isLight() ? { boxShadow: '0 10px 22px -12px rgba(20,58,148,0.8)' } : null]}>
       {main
-        ? <LinearGradient colors={['#2152C4', color.deep]} style={s.btn}>{inner}</LinearGradient>
-        : <View style={[s.btn, { backgroundColor: color.white, borderWidth: 1, borderColor: kind === 'danger' ? '#E6BDB9' : '#CDD6EA' }]}>{inner}</View>}
+        ? <LinearGradient colors={isLight() ? [color.deep, color.deep] : ['#2152C4', color.deep]} style={btn()}>{inner}</LinearGradient>
+        : <View style={[btn(), { backgroundColor: color.white, borderWidth: 1, borderColor: kind === 'danger' ? '#E6BDB9' : '#CDD6EA' }]}>{inner}</View>}
     </Tap>
   );
 }
 export const Buttons = ({ children }: { children: ReactNode }) => <View style={{ gap: 10 }}>{children}</View>;
 
-export const Card = ({ children, style, pad = 18 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) => <View style={[s.card, { padding: pad }, style]}>{children}</View>;
+export const Card = ({ children, style, pad = 18 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) => <View style={[card(), { padding: pad }, style]}>{children}</View>;
 
 export type Tone = 'good' | 'wait' | 'bad' | 'info';
-const CHIP: Record<Tone, [string, string]> = { good: [color.goodBg, color.good], wait: ['#FCEFD0', color.warn], bad: [color.badBg, color.bad], info: ['#E3EAFB', color.deep] };
+const chipColors = (tone: Tone): [string, string] => ({ good: [color.goodBg, color.good], wait: [color.waitBg, color.warn], bad: [color.badBg, color.bad], info: [color.infoBg, color.deep] } as Record<Tone, [string, string]>)[tone];
 export const Chip = ({ tone = 'info', children }: { tone?: Tone; children: string }) => (
-  <View style={{ alignSelf: 'center', backgroundColor: CHIP[tone][0], borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 }}><Txt size={12.5} w="semi" c={CHIP[tone][1]}>{children}</Txt></View>
+  <View style={{ alignSelf: 'center', backgroundColor: chipColors(tone)[0], borderRadius: isLight() ? 99 : 7, paddingHorizontal: 8, paddingVertical: 2 }}><Txt size={12.5} w="semi" c={chipColors(tone)[1]}>{children}</Txt></View>
 );
 export const DefaultTag = () => (
-  <View style={{ borderRadius: 99, borderWidth: 1, borderColor: color.gold, backgroundColor: color.night, paddingHorizontal: 9, paddingVertical: 1 }}><Txt size={11.5} w="semi" c={color.gold}>Default</Txt></View>
+  <View style={{ borderRadius: 99, borderWidth: 1, borderColor: isLight() ? color.tint : color.gold, backgroundColor: isLight() ? color.tint : color.night, paddingHorizontal: 9, paddingVertical: 1 }}><Txt size={11.5} w="semi" c={isLight() ? '#0A4FAE' : color.gold}>Default</Txt></View>
 );
 
-export const H = ({ children, more, onMore }: { children: string; more?: string; onMore?: () => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6, marginBottom: -6, minHeight: more ? 44 : 30 }}>
+/** Shows or hides an amount. */
+export const Eye = ({ on, of, onPress, tone, size = 25, box = 44 }: { on: boolean; of: string; onPress: () => void; tone?: IconTone; size?: number; box?: number }) => (
+  <Tap onPress={() => { tick(); onPress(); }} label={`${on ? 'Hide' : 'Show'} ${of}`} to={0.88} style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}><Icon name={on ? 'eye' : 'eye-off'} size={size} tone={tone} /></Tap>
+);
+
+export const H = ({ children, more, onMore, eye }: { children: string; more?: string; onMore?: () => void; eye?: ReactNode }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6, marginBottom: -6, minHeight: more || eye ? 44 : 30 }}>
     <Txt w="display" size={21} accessibilityRole="header" style={{ flex: 1 }}>{children}</Txt>
+    {eye}
     {more ? <Tap onPress={onMore} label={`${more}, ${children}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 44 }}><Txt w="semi" size={14.5} c={color.deep}>{more}</Txt><Icon name="chevron-right" size={16} /></Tap> : null}
   </View>
 );
 
 /** A round pearl button with an icon or two letters. */
-export const Bead = ({ icon, letters, size = 44, tone }: { icon?: IconName; letters?: string; size?: number; tone?: IconTone }) => (
+export const Bead = ({ icon, letters, size = 44, tone }: { icon?: IconName; letters?: string; size?: number; tone?: IconTone }) => isLight() ? (
+  <View style={{ width: size, height: size, borderRadius: size / 4, backgroundColor: color.tint, alignItems: 'center', justifyContent: 'center' }}>{icon ? <Icon name={icon} size={size * 0.6} tone={tone} /> : <Txt size={14} w="semi" c={color.deep}>{letters}</Txt>}</View>
+) : (
   <LinearGradient colors={['#FFFFFF', '#FFFFFF', color.tint]} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: color.pearlLine, alignItems: 'center', justifyContent: 'center' }}>
     {icon ? <Icon name={icon} size={size * 0.56} tone={tone} /> : <Txt size={14} w="semi" c={color.deep}>{letters}</Txt>}
   </LinearGradient>
 );
 export const Ring = ({ children, size = 58, dark }: { children: ReactNode; size?: number; dark?: boolean }) => (
-  <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: dark ? color.gold : '#C9D4EC', backgroundColor: dark ? 'rgba(255,255,255,0.06)' : color.white, alignItems: 'center', justifyContent: 'center' }}>
-    {typeof children === 'string' ? <Txt w="medium" size={Math.max(14, size * 0.33)} c={dark ? color.white : color.deep}>{children}</Txt> : children}
+  <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: dark ? color.gold : isLight() ? color.tint : '#C9D4EC', backgroundColor: isLight() ? (dark ? color.white : color.tint) : dark ? 'rgba(255,255,255,0.06)' : color.white, alignItems: 'center', justifyContent: 'center' }}>
+    {typeof children === 'string' ? <Txt w={isLight() ? 'semi' : 'medium'} size={Math.max(14, size * 0.33)} c={dark && !isLight() ? color.white : color.deep}>{children}</Txt> : children}
   </View>
 );
 
-export type RowProps = { icon?: IconName; letters?: string; lead?: ReactNode; title: string; sub?: string; value?: string; valueColor?: string; under?: string; chip?: [Tone, string]; tag?: boolean; onPress?: () => void; right?: ReactNode; iconTone?: IconTone };
-export function Row({ icon, letters, lead, title, sub, value, valueColor, under, chip, tag, onPress, right, iconTone }: RowProps) {
+export type RowProps = { icon?: IconName; letters?: string; lead?: ReactNode; title: string; sub?: string; value?: string; /** An amount below the title, with room for millions. */ amount?: string; valueColor?: string; under?: string; chip?: [Tone, string]; tag?: boolean; onPress?: () => void; right?: ReactNode; iconTone?: IconTone };
+export function Row({ icon, letters, lead, title, sub, amount, value, valueColor, under, chip, tag, onPress, right, iconTone }: RowProps) {
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 12 }}>
       {lead ?? (icon || letters ? <Bead icon={icon} letters={letters} tone={iconTone} /> : null)}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}><Txt w="semi" size={15.5} line={1.3}>{title}</Txt>{tag ? <DefaultTag /> : null}</View>
         {sub ? <Txt size={13.5} c={color.sub}>{sub}</Txt> : null}
+        {amount ? <Txt w="semi" size={16} nums>{amount}</Txt> : null}
       </View>
       {value || under || chip ? (
         <View style={{ alignItems: 'flex-end', gap: 3 }}>
@@ -101,7 +110,7 @@ export function Row({ icon, letters, lead, title, sub, value, valueColor, under,
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const kids = React.Children.toArray(children).filter(Boolean);
   if (!kids.length) return null;
-  return <View style={[s.card, { paddingHorizontal: 16, paddingVertical: 2 }, style]}>{kids.map((k, i) => <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: color.line } : null}>{k}</View>)}</View>;
+  return <View style={[card(), { paddingHorizontal: 16, paddingVertical: 2 }, style]}>{kids.map((k, i) => <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: color.line } : null}>{k}</View>)}</View>;
 }
 
 /** Label on the left, value on the right. */
@@ -116,7 +125,7 @@ export function Facts({ rows, total, bare }: { rows: [string, string][]; total?:
       </View>
     );
   });
-  return bare ? <View>{list}</View> : <View style={[s.card, { paddingHorizontal: 18, paddingVertical: 4 }]}>{list}</View>;
+  return bare ? <View>{list}</View> : <View style={[card(), { paddingHorizontal: 18, paddingVertical: 4 }]}>{list}</View>;
 }
 /** Small facts in two columns. */
 export const Pairs = ({ rows, bare }: { rows: [string, string][]; bare?: boolean }) => {
@@ -134,10 +143,10 @@ export const TextLink = ({ children, onPress }: { children: string; onPress: () 
 );
 
 export function Note({ children, kind = 'info', action, onAction }: { children: string; kind?: 'info' | 'warn' | 'bad' | 'bell'; action?: string; onAction?: () => void }) {
-  const [bg, fg, line, icon] = { info: ['#E8EFFD', '#2B4377', '#E8EFFD', 'info'], warn: [color.warnBg, '#6B4A05', color.warnLine, 'alert-triangle'], bad: [color.badBg, color.bad, '#EFC6C1', 'alert-triangle'], bell: [color.warnBg, '#6B4A05', color.warnLine, 'bell'] }[kind] as [string, string, string, IconName];
+  const [bg, fg, line, icon] = { info: [color.noteBg, color.noteInk, color.noteBg, 'info'], warn: [color.warnBg, color.warnInk, color.warnLine, 'alert-triangle'], bad: [color.badBg, color.bad, isLight() ? color.badBg : '#EFC6C1', 'alert-triangle'], bell: [color.warnBg, color.warnInk, color.warnLine, 'bell'] }[kind] as [string, string, string, IconName];
   return (
-    <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: 16, backgroundColor: bg, borderWidth: 1, borderColor: line }}>
-      <Icon name={icon} size={24} />
+    <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: isLight() ? 12 : 16, backgroundColor: bg, borderWidth: 1, borderColor: line }}>
+      <Icon name={icon} size={24} one={isLight() ? fg : undefined} />
       <View style={{ flex: 1 }}>
         <Txt size={14} c={fg} line={1.5}>{children}</Txt>
         {action ? <Tap onPress={onAction} role="link" label={action} style={{ alignSelf: 'flex-start', paddingVertical: 6 }}><Txt size={14} w="bold" c={fg} style={{ textDecorationLine: 'underline' }}>{action}</Txt></Tap> : null}
@@ -173,7 +182,7 @@ export function Bar({ value, more = 0, tint = color.deep, dark, height = 7 }: { 
   return (
     <View style={{ height, borderRadius: height, backgroundColor: dark ? 'rgba(255,255,255,0.22)' : '#E1E8F6', overflow: 'hidden', flexDirection: 'row' }}>
       <Animated.View style={[{ backgroundColor: tint }, w]} />
-      {b > 0 ? <LinearGradient colors={['#E6C985', '#C09343']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${b * 100}%` }} /> : null}
+      {b > 0 ? <LinearGradient colors={isLight() ? [color.more, color.more] : ['#E6C985', '#C09343']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${b * 100}%` }} /> : null}
     </View>
   );
 }
@@ -185,7 +194,7 @@ export const IconGrid = ({ cells, box = true, cols = 4 }: { cells: Cell[]; box?:
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
       {cells.map((x) => (
         <Tap key={x.label} onPress={x.onPress} label={x.label} to={0.92} style={{ width: `${100 / cols}%`, minHeight: 92, alignItems: 'center', gap: 9, paddingTop: 8, paddingHorizontal: 2 }}>
-          {x.app ? <AppLogo icon={x.icon} tint={x.app} /> : <LinearGradient colors={['#FFFFFF', '#FFFFFF', color.tint]} style={{ width: 54, height: 54, borderRadius: 18, borderWidth: 1, borderColor: color.pearlLine, alignItems: 'center', justifyContent: 'center' }}><Icon name={x.icon} size={33} /></LinearGradient>}
+          {x.app ? <AppLogo icon={x.icon} tint={x.app} /> : <LinearGradient colors={isLight() ? [color.tint, color.tint] : ['#FFFFFF', '#FFFFFF', color.tint]} style={{ width: 54, height: 54, borderRadius: round.tile, borderWidth: isLight() ? 0 : 1, borderColor: color.pearlLine, alignItems: 'center', justifyContent: 'center' }}><Icon name={x.icon} size={33} /></LinearGradient>}
           <Txt size={13} w="medium" center line={1.25}>{x.label}</Txt>
         </Tap>
       ))}
@@ -194,43 +203,51 @@ export const IconGrid = ({ cells, box = true, cols = 4 }: { cells: Cell[]; box?:
   return box ? <Card pad={8} style={{ paddingBottom: 12 }}>{g}</Card> : g;
 };
 export const AppLogo = ({ icon, tint, size = 54, radius = size / 3, off }: { icon: IconName; tint: string; size?: number; radius?: number; off?: boolean }) => (
-  <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: tint, borderWidth: 1, borderColor: 'rgba(235,217,176,0.6)', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.5 : 1 }}>
-    <LinearGradient colors={['rgba(255,255,255,0.34)', 'rgba(255,255,255,0)']} end={{ x: 0.7, y: 0.75 }} style={StyleSheet.absoluteFill} />
+  <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: tint, borderWidth: isLight() ? 0 : 1, borderColor: 'rgba(235,217,176,0.6)', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.5 : 1 }}>
+    {isLight() ? null : <LinearGradient colors={['rgba(255,255,255,0.34)', 'rgba(255,255,255,0)']} end={{ x: 0.7, y: 0.75 }} style={StyleSheet.absoluteFill} />}
     <Icon name={icon} size={size * 0.6} tone="onDark" inlay={tint} />
   </View>
 );
 
 /** The face of an account card. */
-export function AccountCard({ look, name, value, number, note, isDefault, width = 272, height = 160 }: { look: LookName; name: string; value: ReactNode | string; number: string; note: string; isDefault?: boolean; width?: number | `${number}%`; height?: number }) {
+export function AccountCard({ look, name, value, eye, number, note, isDefault, width = 272, height = 160 }: { look: LookName; name: string; value: ReactNode | string; eye?: ReactNode; number: string; note: string; isDefault?: boolean; width?: number | `${number}%`; height?: number }) {
   const l = LOOKS[look];
   const light = l.text !== '#FFFFFF';
   return (
-    <LinearGradient colors={l.colors} locations={l.at} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width, height, borderRadius: 20, borderWidth: 1, borderColor: light ? 'rgba(255,255,255,0.8)' : 'rgba(235,217,176,0.55)', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, justifyContent: 'space-between', overflow: 'hidden' }}>
+    <LinearGradient colors={l.colors} locations={l.at} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width, height, borderRadius: round.account, borderWidth: 1, borderColor: isLight() ? (light ? color.line : 'rgba(255,255,255,0.5)') : light ? 'rgba(255,255,255,0.8)' : 'rgba(235,217,176,0.55)', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, justifyContent: 'space-between', overflow: 'hidden' }}>
       <Waves line={light ? (look === 'Gold' ? '#7A5A1C' : '#23489E') : color.gold} opacity={light ? 0.45 : 0.42} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Txt w="medium" size={15} c={l.text} numberOfLines={1} style={{ flexShrink: 1 }}>{name}</Txt>{isDefault ? <DefaultTag /> : null}<View style={{ flex: 1 }} /><Mark size={26} stroke={light ? color.ink : color.gold} />
       </View>
       <View style={{ gap: 7 }}>
-        {typeof value === 'string' ? <Txt w="display" size={28} c={l.text}>{value}</Txt> : value}
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}>{typeof value === 'string' ? <Txt w="display" size={28} c={l.text}>{value}</Txt> : value}</View>{eye ? <View style={{ marginVertical: -8, marginRight: -11 }}>{eye}</View> : null}</View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}><Txt size={13} nums c={l.text}>{number}</Txt><Txt size={13} nums c={l.text} numberOfLines={1} style={{ flexShrink: 1 }}>{note}</Txt></View>
       </View>
     </LinearGradient>
   );
 }
 export const CardThumb = ({ look, size = 56, plus }: { look: LookName; size?: number; plus?: boolean }) => (
-  <LinearGradient colors={LOOKS[look].colors} locations={LOOKS[look].at} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: size, height: size * 0.68, borderRadius: 9, borderWidth: 1, borderColor: color.gold, alignItems: 'center', justifyContent: 'center' }}>
+  <LinearGradient colors={LOOKS[look].colors} locations={LOOKS[look].at} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: size, height: size * 0.68, borderRadius: 9, borderWidth: 1, borderColor: isLight() ? color.line : color.gold, alignItems: 'center', justifyContent: 'center' }}>
     {plus ? <Icon name="plus" size={18} /> : <Mark size={20} stroke={LOOKS[look].text} />}
   </LinearGradient>
 );
 
 /** Night blue box with light on it, for the main figure inside a page. */
-export const NightBox = ({ children }: { children: ReactNode }) => <View style={{ borderRadius: 22, overflow: 'hidden', padding: 18, backgroundColor: color.night }}><NightSky /><Waves hero opacity={0.3} />{children}</View>;
+export const NightBox = ({ children }: { children: ReactNode }) => <View style={{ borderRadius: round.card, overflow: 'hidden', padding: 18, backgroundColor: color.night }}><NightSky /><Waves hero opacity={0.3} />{children}</View>;
 
 /** The large figure of a header, with up to two small facts below. */
-export const Figure = ({ label, value, facts = [] }: { label: string; value: ReactNode | string; facts?: [string, string][] }) => (
+export const Figure = ({ label, value, eye, facts = [] }: { label: string; value: ReactNode | string; eye?: ReactNode; facts?: [string, string][] }) => isLight() ? (
+  <View style={{ gap: 16 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View style={{ flex: 1, gap: 3 }}><Txt size={14} c={color.onDark}>{label}</Txt>{typeof value === 'string' ? <Txt w="display" size={36} c={color.white} adjustsFontSizeToFit numberOfLines={1}>{value}</Txt> : value}</View>
+      {eye ? <View style={{ borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)' }}>{eye}</View> : null}
+    </View>
+    {facts.length ? <View style={{ flexDirection: 'row', gap: 8 }}>{facts.map(([a, b]) => <View key={a} style={{ flexGrow: 1, flexShrink: 1, gap: 2, paddingLeft: 9, borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.45)' }}><Txt size={13} c={color.onDark}>{a}</Txt><Txt size={facts.length > 2 ? 14 : 15} w="semi" nums c={color.white} adjustsFontSizeToFit numberOfLines={1}>{b}</Txt></View>)}</View> : null}
+  </View>
+) : (
   <View style={{ gap: 20, paddingTop: 8 }}>
-    <View style={{ alignItems: 'center', gap: 4 }}><Txt size={14} c={color.onDark} center>{label}</Txt>{typeof value === 'string' ? <Txt w="display" size={42} c={color.white} center adjustsFontSizeToFit numberOfLines={1}>{value}</Txt> : value}</View>
-    {facts.length ? <View style={{ flexDirection: 'row' }}>{facts.map(([a, b], i) => <View key={a} style={{ flex: 1, alignItems: 'center', gap: 3, borderLeftWidth: i ? 1 : 0, borderLeftColor: 'rgba(235,217,176,0.38)' }}><Txt size={13} c={color.onDark} center>{a}</Txt><Txt size={16} w="medium" nums c={color.white} center>{b}</Txt></View>)}</View> : null}
+    <View style={{ alignItems: 'center', gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: eye ? -8 : 0 }}>{eye ? <View style={{ width: 44 }} /> : null}<Txt size={14} c={color.onDark} center>{label}</Txt>{eye}</View>{typeof value === 'string' ? <Txt w="display" size={42} c={color.white} center adjustsFontSizeToFit numberOfLines={1}>{value}</Txt> : value}</View>
+    {facts.length ? <View style={{ flexDirection: 'row' }}>{facts.map(([a, b], i) => <View key={a} style={{ flex: 1, alignItems: 'center', gap: 3, borderLeftWidth: i ? 1 : 0, borderLeftColor: isLight() ? 'rgba(255,255,255,0.38)' : 'rgba(235,217,176,0.38)' }}><Txt size={13} c={color.onDark} center>{a}</Txt><Txt size={16} w="medium" nums c={color.white} center>{b}</Txt></View>)}</View> : null}
   </View>
 );
 
@@ -254,7 +271,5 @@ export const Big = ({ value, children }: { value: string; children?: ReactNode }
   <View style={{ alignItems: 'center', gap: 7, paddingVertical: 8 }}><Txt w="display" size={value.length < 13 ? 38 : 28} center>{value}</Txt>{children}</View>
 );
 
-const s = StyleSheet.create({
-  btn: { minHeight: 54, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 12 },
-  card: { backgroundColor: color.white, borderRadius: 22, ...shadow },
-});
+const btn = (): ViewStyle => ({ minHeight: isLight() ? 50 : 54, borderRadius: round.button, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 12 });
+const card = (): ViewStyle => ({ backgroundColor: color.white, borderRadius: round.card, ...shadow });

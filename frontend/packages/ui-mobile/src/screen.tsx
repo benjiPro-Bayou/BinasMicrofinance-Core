@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, Mark, NightSky, Rosette, Waves, type IconName } from './art/Art';
 import { Tap } from './parts';
 import { Txt } from './text';
-import { color } from './theme';
+import { color, isLight } from './theme';
 
 export type BarAction = { icon: IconName; label: string; onPress: () => void; badge?: number };
 type Props = {
@@ -24,7 +24,11 @@ type Props = {
 const BAR = 56;
 
 /** The parts of the page, also when they come inside <>…</>, so that each one gets the same space. */
-const flat = (children: ReactNode): ReactNode[] => React.Children.toArray(children).flatMap((k) => (React.isValidElement<{ children?: ReactNode }>(k) && k.type === React.Fragment ? flat(k.props.children) : [k]));
+const flat = (children: ReactNode, path = ''): ReactNode[] => React.Children.toArray(children).flatMap((k) => {
+  if (!React.isValidElement<{ children?: ReactNode }>(k)) return [k];
+  const key = `${path}${k.key}`;
+  return k.type === React.Fragment ? flat(k.props.children, key) : [React.cloneElement(k, { key })];
+});
 
 /** A long page shows its first parts at once and adds the others one after another, so that it opens without a pause. */
 const AT_ONCE = 3;
@@ -38,8 +42,47 @@ function useParts(count: number) {
   return shown;
 }
 
+type PageProps = Props & {
+  /** Home: large buttons on the header. In the Light look they are in a white card that lies over its edge. */
+  quick?: ReactNode;
+};
+export const Screen = (p: PageProps) => (isLight() ? <LightScreen {...p} /> : <FancyScreen {...p} />);
+
+const LIGHT_BAR = 58;
+/** A page of the Light look: a white bar, or the large title of a main page, and flat cards. Only Home has a blue head. */
+function LightScreen({ title, onBack, actions = [], hero, quick, children, tabs, scrollRef }: PageProps) {
+  const inset = useSafeAreaInsets();
+  const kids = flat(children);
+  const shown = useParts(kids.length);
+  // Home and the welcome pages have a blue head in place of a title.
+  const home = !title;
+  return (
+    <View style={{ flex: 1, backgroundColor: color.ground }}>
+      {home ? <View style={{ height: inset.top, backgroundColor: color.night }} /> : (
+        <View style={{ paddingTop: inset.top, backgroundColor: onBack ? color.white : color.ground, borderBottomWidth: onBack ? 1 : 0, borderBottomColor: color.line }}>
+          <View style={{ height: onBack ? LIGHT_BAR : 64, flexDirection: 'row', alignItems: 'center', gap: onBack ? 2 : 10, paddingLeft: onBack ? 6 : 16, paddingRight: 6 }}>
+            {onBack ? <Tap onPress={onBack} label="Back" to={0.88} style={side}><Icon name="arrow-left" size={29} one={color.ink} /></Tap> : <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: color.deep, alignItems: 'center', justifyContent: 'center' }}><Mark size={24} stroke={color.white} /></View>}
+            <Txt accessibilityRole="header" numberOfLines={1} w="semi" size={onBack ? 18.5 : 25} line={1.25} style={{ flex: 1 }}>{title}</Txt>
+            {actions.map((a) => <BarButton key={a.label} {...a} ink />)}
+          </View>
+        </View>
+      )}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <Animated.ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: inset.bottom + (tabs ? 100 : 24) }}>
+          {home && hero ? <View style={{ backgroundColor: color.night, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingHorizontal: 18, paddingTop: onBack ? 0 : 12, paddingBottom: quick ? 66 : 24 }}>{onBack ? <View style={{ marginLeft: -12 }}><Tap onPress={onBack} label="Back" to={0.88} style={side}><Icon name="arrow-left" size={29} tone="onDark" /></Tap></View> : null}{hero}</View> : null}
+          <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }}>
+            {home && quick ? <View style={{ marginTop: -66, backgroundColor: color.white, borderRadius: 18, borderWidth: 1, borderColor: color.line, paddingVertical: 12, paddingHorizontal: 6 }}>{quick}</View> : null}
+            {!home && hero ? <View style={{ backgroundColor: color.night, borderRadius: 18, padding: 18, overflow: 'hidden' }}>{hero}</View> : null}
+            {kids.slice(0, shown).map((k, i) => <View key={(k as { key?: string }).key ?? i}>{k}</View>)}
+          </View>
+        </Animated.ScrollView>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
 /** A page: blue header, and a light sheet with round corners that slides over it. */
-export function Screen({ title, onBack, actions = [], hero, children, tabs, deco = 'waves', scrollRef }: Props) {
+function FancyScreen({ title, onBack, actions = [], hero, quick, children, tabs, deco = 'waves', scrollRef }: PageProps) {
   const inset = useSafeAreaInsets();
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
@@ -55,7 +98,7 @@ export function Screen({ title, onBack, actions = [], hero, children, tabs, deco
           <View style={{ backgroundColor: color.night, overflow: 'hidden', paddingTop: inset.top + (title === undefined ? 14 : BAR), paddingBottom: hero ? 46 : 28 }}>
             <NightSky />
             {hero ? (deco === 'waves' ? <Waves hero opacity={0.3} /> : <View style={{ position: 'absolute', right: -190, top: -150 }}><Rosette size={400} opacity={0.24} /></View>) : null}
-            {hero ? <Animated.View style={[{ paddingHorizontal: 20 }, fade]}>{hero}</Animated.View> : null}
+            {hero ? <Animated.View style={[{ paddingHorizontal: 20 }, fade]}>{hero}{quick ? <View style={{ paddingTop: 18 }}>{quick}</View> : null}</Animated.View> : null}
           </View>
           <View style={{ flexGrow: 1, marginTop: -26, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: color.ground, paddingHorizontal: 18, paddingTop: 24, paddingBottom: inset.bottom + (tabs ? 124 : 28), gap: 18 }}>
             {kids.slice(0, shown).map((k, i) => <Animated.View key={(k as { key?: string }).key ?? i} entering={i < 7 ? FadeInDown.duration(340).delay(i < AT_ONCE ? 40 + i * 45 : 0) : undefined}>{k}</Animated.View>)}
@@ -79,10 +122,10 @@ export function Screen({ title, onBack, actions = [], hero, children, tabs, deco
   );
 }
 const side = { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' } as const;
-export const BarButton = ({ icon, label, onPress, badge }: BarAction) => (
+export const BarButton = ({ icon, label, onPress, badge, ink }: BarAction & { ink?: boolean }) => (
   <Tap onPress={onPress} label={badge ? `${label}, ${badge}` : label} to={0.88} style={side}>
-    <Icon name={icon} size={29} tone="onDark" />
-    {badge ? <View style={{ position: 'absolute', right: 3, top: 3, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt size={11} w="bold" c={color.night} line={1.3}>{String(badge)}</Txt></View> : null}
+    <Icon name={icon} size={29} tone="onDark" one={ink ? color.ink : undefined} />
+    {badge ? <View style={{ position: 'absolute', right: 3, top: 3, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: ink ? color.deep : color.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><Txt size={11} w="bold" c={ink ? color.white : color.night} line={1.3}>{String(badge)}</Txt></View> : null}
   </Tap>
 );
 

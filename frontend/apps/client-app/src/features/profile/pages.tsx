@@ -3,14 +3,36 @@ import { View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { shortDay } from '@binas/format';
 import { LANGUAGES, language } from '@binas/languages';
-import { Big, Button, Buttons, Card, Chip, Field, FormCard, Group, H, Mark, Note, P, Pairs, Panel, Ring, Row, SampleFile, SampleMap, Screen, Search, Select, Steps, Switch, Tabs, TextLink, Txt, color } from '@binas/ui-mobile';
+import { Big, Button, Buttons, Card, Chip, Field, FormCard, Group, H, Mark, Note, P, Pairs, Panel, Radio, Ring, Row, SampleFile, SampleMap, Screen, Search, Select, Steps, Switch, Tabs, Tap, TextLink, Txt, color, round, tick, type AppLook } from '@binas/ui-mobile';
+import { CLIENT } from '../../data/client';
 import { TODAY, type AccountId } from '../../data/sample';
 import { accountOf, nameOf, payers, reset, set, setSetting, showBanner, useStore, type Outcome, type State } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import type { Routes } from '../../navigation/routes';
 
-const VERSION = 'Preview 0.1.0';
+const VERSION = 'Preview 0.2.0';
 type SettingName = keyof State['settings'];
+const APP_LOOKS: { id: AppLook; title: string; sub: string; back: string; line: string }[] = [
+  { id: 'fancy', title: 'Fancy', sub: 'Blue and gold', back: '#0A1740', line: '#EBD9B0' },
+  { id: 'light', title: 'Light', sub: 'Blue and white', back: '#0B62D6', line: '#FFFFFF' },
+];
+function LookChoice() {
+  const now = useStore((s) => s.appLook);
+  return (
+    <View style={{ gap: 7 }}>
+      <Txt size={13.5} w="semi">Mode</Txt>
+      <View style={{ flexDirection: 'row', gap: 12 }} accessibilityRole="radiogroup">
+        {APP_LOOKS.map((l) => (
+          <Tap key={l.id} onPress={() => { tick(); set({ appLook: l.id }); }} role="radio" state={{ selected: now === l.id }} label={l.title} style={{ flex: 1, padding: 10, gap: 9, borderRadius: round.field, borderWidth: now === l.id ? 2 : 1, borderColor: now === l.id ? color.deep : color.pill, backgroundColor: color.white }}>
+            <View style={{ height: 66, borderRadius: 10, overflow: 'hidden', backgroundColor: '#F2F6FD', borderWidth: 1, borderColor: color.line }}><View style={{ height: 40, backgroundColor: l.back, alignItems: 'center', justifyContent: 'center' }}><Mark size={24} stroke={l.line} /></View></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ flex: 1 }}><Txt w="semi" size={15}>{l.title}</Txt><Txt size={13} c={color.sub}>{l.sub}</Txt></View><Radio on={now === l.id} /></View>
+          </Tap>
+        ))}
+      </View>
+      <Txt size={13} c={color.sub}>The whole app changes at once. The choice stays on this phone.</Txt>
+    </View>
+  );
+}
 function SwitchRow({ name, title, sub }: { name: SettingName; title: string; sub?: string }) {
   const on = useStore((s) => s.settings[name]);
   return <Row title={title} sub={sub} right={<Switch label={title} value={on} onChange={(v) => setSetting({ [name]: v })} />} />;
@@ -36,7 +58,7 @@ export function Profile() {
         <Row icon="smartphone" title="My phone" sub="One phone at a time" onPress={() => go.to('Phones')} />
         <Row icon="lock-keyhole" title="PIN" sub="6 digits, change it" onPress={() => go.to('PinChange')} />
         <Row icon="shield-check" title="My data" sub="What we keep and who can see it" onPress={() => go.to('MyData')} />
-        <Row icon="settings" title="Settings" sub="Language, theme, fingerprint" onPress={() => go.to('Settings')} />
+        <Row icon="settings" title="Settings" sub="Language, mode, fingerprint" onPress={() => go.to('Settings')} />
         <Row icon="log-out" title="Sign out" onPress={() => go.start('Login')} />
       </Group>
     </Screen>
@@ -45,7 +67,7 @@ export function Profile() {
 export function Details() {
   const go = useGo();
   const name = useStore((s) => s.name);
-  return <Screen title="My details" onBack={go.back}><Pairs rows={[['Name', name], ['Birth date', '12 Aug 1984'], ['Mobile', '+251 9•• ••• 247'], ['Email', 'Not given'], ['Address', 'House 114, Bole'], ['Group', 'Selam Fire group'], ['ID', 'Kebele ID, •••• 4471']]} /><Button label="Ask to change" onPress={() => go.to('DetailsAsk')} /></Screen>;
+  return <Screen title="My details" onBack={go.back}><Pairs rows={[['Name', name], ['Birth date', CLIENT.birth], ['Mobile', '+251 9•• ••• 247'], ['Email', 'Not given'], ['Address', 'House 114, Bole'], ['Group', 'Selam Fire group'], ['ID', 'Kebele ID, •••• 4471']]} /><Button label="Ask to change" onPress={() => go.to('DetailsAsk')} /></Screen>;
 }
 export function DetailsAsk() {
   const go = useGo();
@@ -70,7 +92,7 @@ export function Alias() {
   const go = useGo();
   const s = useStore((x) => x);
   const [type, setType] = useState<'name' | 'phone'>('name');
-  const [name, setName] = useState('almaz.t');
+  const [name, setName] = useState(CLIENT.newAlias);
   const [into, setInto] = useState<AccountId>('sav');
   const [find, setFind] = useState(false);
   const clean = name.trim().toLowerCase();
@@ -140,7 +162,6 @@ export function Settings() {
   const go = useGo();
   const s = useStore((x) => x);
   const [tab, setTab] = useState(useParams('Settings').tab ?? 'app');
-  const [theme, setTheme] = useState('light');
   const [w, setW] = useState({ now: '', next: '', again: '' });
   const differ = !!w.again && w.next !== w.again;
   return (
@@ -152,10 +173,9 @@ export function Settings() {
             <FormCard>
               <Select label="Language" value={s.language} onChange={(id) => set({ language: id })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.own, sub: l.english || undefined }))} />
               {language(s.language).ready ? null : <Note>The texts in this language are not written yet. The preview stays in English.</Note>}
-              <Select label="Theme" value={theme} onChange={setTheme} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }, { id: 'same', label: 'Same as phone' }]} />
-              {theme === 'light' ? null : <Note>The dark theme is not drawn yet. The preview stays light.</Note>}
+              <LookChoice />
             </FormCard>
-            <Group><SwitchRow name="hide" title="Hide balances on home" /><SwitchRow name="remind" title="Payment reminders" /></Group>
+            <Group><SwitchRow name="hide" title="Hide amounts when the app opens" /><SwitchRow name="remind" title="Payment reminders" /></Group>
             <H>Easier to use</H>
             <Group><SwitchRow name="larger" title="Larger text" /><SwitchRow name="read" title="Read the screen to me" sub="Not in this preview" /><SwitchRow name="pictures" title="Pictures with each step" sub="Not in this preview" /></Group>
             <H>Messages</H>

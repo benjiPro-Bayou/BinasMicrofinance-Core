@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { TextInput, View, useWindowDimensions } from 'react-native';
 import { money } from '@binas/format';
 import { LANGUAGES, language } from '@binas/languages';
-import { Big, Button, Buttons, Card, Check, Chip, DarkPage, Field, FormCard, Group, Mark, Note, P, Panel, PinPad, Radio, Row, SampleFile, Screen, Seal, Select, StepPills, Steps, Tabs, Tap, TextLink, Txt, buzz, color, font } from '@binas/ui-mobile';
+import { Big, Button, Buttons, Card, Check, Chip, DarkPage, Field, FormCard, Group, Mark, Note, P, Panel, PinPad, Radio, Row, SampleFile, Screen, Seal, Select, StepPills, Steps, Tabs, Tap, TextLink, Txt, buzz, color, font, isLight } from '@binas/ui-mobile';
+import { CLIENT } from '../../data/client';
 import { PHONE } from '../../data/sample';
 import { isEasyPin } from '../../data/rules';
-import { getState, now, pin, set, useStore } from '../../data/store';
+import { getState, hideAgain, now, pin, set, useStore } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { askFinger, checkPin, pinHint } from '../payments/PaySheets';
 
@@ -25,7 +26,7 @@ export function Language() {
     <Screen deco="rosette" hero={<Welcome title="Choose your language" sub="The app and our messages use it. You can change it later in Settings." />}>
       <View style={{ gap: 10 }} accessibilityRole="radiogroup">
         {LANGUAGES.map((l) => (
-          <Tap key={l.id} onPress={() => setId(l.id)} role="radio" state={{ selected: id === l.id }} label={l.english || l.own} to={0.985} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, borderRadius: 16, paddingHorizontal: 18, backgroundColor: color.white, borderWidth: id === l.id ? 1.5 : 1, borderColor: id === l.id ? '#C8A25A' : '#DDE3F0' }}>
+          <Tap key={l.id} onPress={() => setId(l.id)} role="radio" state={{ selected: id === l.id }} label={l.english || l.own} to={0.985} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, borderRadius: 16, paddingHorizontal: 18, backgroundColor: color.white, borderWidth: id === l.id ? 1.5 : 1, borderColor: id === l.id ? isLight() ? color.deep : '#C8A25A' : '#DDE3F0' }}>
             <View style={{ flex: 1 }}><Txt w="semi" size={15.5}>{l.own}</Txt>{l.english ? <Txt size={13} c={color.sub}>{l.english}</Txt> : null}</View><Radio on={id === l.id} />
           </Tap>
         ))}
@@ -38,7 +39,7 @@ export function Language() {
 
 export function Login() {
   const go = useGo();
-  const [user, setUser] = useState('almaz.tesfaye');
+  const [user, setUser] = useState(CLIENT.user);
   const [word, setWord] = useState('sample-only');
   const [tried, setTried] = useState(false);
   const bad = tried && (!user || !word);
@@ -88,7 +89,7 @@ export function Register() {
       <Buttons>
         <Button label="Continue" onPress={() => { setTried(true); if (!all) { buzz('error'); return; } set({ name: `${f.first.trim()} ${f.last.trim()}` }); go.to('Otp', { next: 'SetPin' }); }} />
         <Button kind="plain" label="I have an account" onPress={go.back} />
-        <Button kind="plain" label="Preview: fill in a sample" onPress={() => { setF({ account: '000000812', first: 'Almaz', last: 'Tesfaye', mobile: '0911 000 247', email: '', user: 'almaz.tesfaye', word: 'sample-only', again: 'sample-only' }); setTerms(true); setPhone(true); }} />
+        <Button kind="plain" label="Preview: fill in a sample" onPress={() => { setF({ account: '000000812', first: CLIENT.first, last: CLIENT.last, mobile: '0911 000 247', email: '', user: CLIENT.user, word: 'sample-only', again: 'sample-only' }); setTerms(true); setPhone(true); }} />
       </Buttons>
       <P>Only your own account works in the app.</P>
       <TextLink onPress={() => go.to('NoApp')}>Joint or company account?</TextLink>
@@ -102,7 +103,7 @@ function CodeField({ value, onChange, error }: { value: string; onChange: (t: st
     <View style={{ gap: 7 }}>
       <Txt size={13.5} w="semi">Code from SMS</Txt>
       <TextInput value={value.replace(/(\d{3})(?=\d)/, '$1 ')} onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" placeholder="000 000" placeholderTextColor="#A3ACC4" accessibilityLabel="Code from SMS" maxLength={7} autoComplete="sms-otp"
-        style={{ minHeight: 60, borderRadius: 16, borderWidth: error ? 2 : 1, borderColor: error ? color.red : '#8C9ABB', backgroundColor: color.white, paddingHorizontal: 18, fontFamily: font.medium, fontSize: 25, letterSpacing: 5, color: color.ink }} />
+        style={{ minHeight: 60, borderRadius: 16, borderWidth: error ? 2 : 1, borderColor: error ? color.red : color.field, backgroundColor: color.white, paddingHorizontal: 18, fontFamily: font.medium, fontSize: 25, letterSpacing: 5, color: color.ink }} />
       {error ? <Txt size={13} w="medium" c={color.red}>{error}</Txt> : null}
     </View>
   );
@@ -141,6 +142,13 @@ function PinPage({ title, sub, hint, onFull, onFinger, onBack, forgot }: { title
   const go = useGo();
   const { height, width } = useWindowDimensions();
   const size = Math.min(78, (width - 110) / 3.4, (height - 330) / 5.6);
+  if (isLight()) return (
+    <Screen onBack={onBack} hero={<Welcome title={title} sub={sub} />}>
+      <View style={{ paddingTop: 12 }}><PinPad size={76} onFull={onFull} onFinger={onFinger} /></View>
+      {forgot ? <Tap onPress={() => go.to('PinForgot')} style={{ alignSelf: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 }}><Txt w="semi" size={15} c={color.deep}>Forgot PIN?</Txt></Tap> : null}
+      <Txt size={12.5} c={color.sub} center>{hint}</Txt>
+    </Screen>
+  );
   return (
     <DarkPage onBack={onBack}>
       <View style={{ alignItems: 'center', gap: 8, paddingTop: 22 }}><Mark size={34} /><Txt w="display" size={30} c={color.white} center style={{ marginTop: 14 }}>{title}</Txt><Txt size={15} c={color.onDark} center>{sub}</Txt></View>
@@ -168,7 +176,7 @@ export function Pin() {
   const go = useGo();
   const first = useStore((s) => s.name).split(' ')[0];
   const finger = useStore((s) => s.settings.finger);
-  const open = () => { set({ signedUp: true }); go.main(); };
+  const open = () => { hideAgain(); set({ signedUp: true }); go.main(); };
   const useFinger = async () => { if (await askFinger('Open Binas Core')) open(); };
   return <PinPage title="Enter your PIN" sub={`Hello ${first}.`} hint={pinHint()} forgot onFinger={finger ? useFinger : undefined} onFull={(p) => checkPin(p, () => go.to('PinLocked')) || void open()} />;
 }

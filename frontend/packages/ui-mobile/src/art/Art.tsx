@@ -1,8 +1,9 @@
 import React, { memo, useMemo } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { color } from '../theme';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { color, isLight } from '../theme';
 import { ICONS, type IconName, type SvgNode } from './icons.data';
+import { LINE_ICONS } from './line-icons.data';
 import { PRODUCTS } from './products.data';
 
 // Made by scripts/draw-lines.cjs
@@ -22,7 +23,7 @@ const TONES: Record<IconTone, Record<string, string[]>> = {
   green: { B: ['#4CCB9C', '#0F7F5C', '#064A36'], D: ['#0F6D50', '#063D2D'], G: ['#FFE9AE', '#DDAE4C', '#9C6A16'], I: ['#FFFFFF', '#D9F5EA'], K: ['#052E22'] },
 };
 
-const TAGS: Record<string, React.ComponentType<any>> = { path: Path, circle: Circle, rect: Rect, ellipse: Ellipse, g: G, defs: Defs, linearGradient: LinearGradient, stop: Stop, clipPath: ClipPath };
+const TAGS: Record<string, React.ComponentType<any>> = { path: Path, line: Line, polyline: Polyline, circle: Circle, rect: Rect, ellipse: Ellipse, g: G, defs: Defs, linearGradient: LinearGradient, stop: Stop, clipPath: ClipPath };
 
 function draw(nodes: SvgNode[], paint: (v: string) => string): React.ReactNode {
   return nodes.map(([tag, attrs, kids], i) => {
@@ -37,8 +38,17 @@ function draw(nodes: SvgNode[], paint: (v: string) => string): React.ReactNode {
 
 type IconProps = { name: IconName; size?: number; tone?: IconTone; one?: string; inlay?: string };
 
+const LINE_TONES: Record<IconTone, () => string> = { blue: () => color.deep, onDark: () => color.white, gold: () => color.white, red: () => color.red, green: () => color.good };
+/** The icon of the Light look: plain lines in one color. */
+function LineIcon({ name, size = 28, tone = 'blue', one }: IconProps) {
+  // The small arrows fill their box, the others leave some air around them.
+  const air = size < 24 ? 0 : 3;
+  return <Svg width={size} height={size} viewBox={`${-air} ${-air} ${24 + 2 * air} ${24 + 2 * air}`} fill="none" stroke={one ?? LINE_TONES[tone]()} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{draw(LINE_ICONS[name], (v) => v)}</Svg>;
+}
+
 /** The own icon set: sapphire enamel, gold and pearl. `one` draws it in a single color. */
-export const Icon = memo(function Icon({ name, size = 28, tone = 'blue', one, inlay }: IconProps) {
+export const Icon = memo(function Icon(p: IconProps) { return isLight() ? <LineIcon {...p} /> : <FancyIcon {...p} />; });
+const FancyIcon = memo(function FancyIcon({ name, size = 28, tone = 'blue', one, inlay }: IconProps) {
   const body = useMemo(() => {
     const t = TONES[tone];
     return draw(ICONS[name], (v) => {
@@ -78,6 +88,7 @@ export const Mark = memo(function Mark({ size = 26, stroke = color.gold }: { siz
 
 /** Woven fine lines, like on a banknote. Fills its parent. */
 export const Waves = memo(function Waves({ line = color.gold, opacity = 0.34, hero = false }: { line?: string; opacity?: number; hero?: boolean }) {
+  if (isLight()) return null;
   return (
     <View style={[StyleSheet.absoluteFill, { opacity, pointerEvents: 'none' }]}>
       <Image source={hero ? WAVES_HERO : WAVES_CARD} fadeDuration={0} resizeMode="stretch" tintColor={line} accessible={false} style={{ width: '100%', height: '100%' }} />
@@ -85,11 +96,13 @@ export const Waves = memo(function Waves({ line = color.gold, opacity = 0.34, he
   );
 });
 export const Rosette = memo(function Rosette({ size, line = color.gold, opacity = 0.4, seal = false }: { size: number; line?: string; opacity?: number; seal?: boolean }) {
+  if (isLight()) return seal ? <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: line, opacity: 0.14 }} /> : null;
   return <Image source={seal ? SEAL : ROSETTE} fadeDuration={0} tintColor={line} accessible={false} style={{ width: size, height: size, opacity }} />;
 });
 
 /** The blue of the header, with light from the top right. Fills its parent. */
 export const NightSky = memo(function NightSky() {
+  if (isLight()) return <View style={[StyleSheet.absoluteFill, { backgroundColor: color.night, pointerEvents: 'none' }]} />;
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">

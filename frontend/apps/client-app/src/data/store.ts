@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { money, shortDay, type Day, type Minor } from '@binas/format';
 import type { LanguageId } from '@binas/languages';
-import type { IconName, LookName } from '@binas/ui-mobile';
+import type { AppLook, IconName, LookName } from '@binas/ui-mobile';
+import { CLIENT } from './client';
 import { budgetState } from './rules';
 import { ACCOUNTS, CATEGORIES, DAY_LIMIT, DAY_USED, LINES, MINIMUM, PEOPLE, PHONE, SCHEDULE, TODAY, category, type AccountId, type CategoryId, type Line, type Person } from './sample';
 
@@ -25,7 +26,7 @@ export type Order = { id: string; items: Record<string, number>; total: Minor; t
 export type Alias = { name: string; into: AccountId };
 
 export type State = {
-  signedUp: boolean; name: string; language: LanguageId; languageChosen: boolean;
+  signedUp: boolean; name: string; appLook: AppLook; language: LanguageId; languageChosen: boolean;
   balances: Record<AccountId, Minor>; lines: Line[]; seq: number; sentToday: Minor;
   main: AccountId; ask: boolean; order: AccountId[]; hidden: AccountId[]; blocked: AccountId[]; nick: Partial<Record<AccountId, string>>; look: Record<AccountId, LookName>;
   limits: Record<CategoryId, Minor>; remind: Partial<Record<CategoryId, number>>;
@@ -37,26 +38,27 @@ export type State = {
 };
 
 const first = (): State => ({
-  signedUp: false, name: 'Almaz Tesfaye', language: 'en', languageChosen: false,
+  signedUp: false, name: CLIENT.name, appLook: 'fancy', language: 'en', languageChosen: false,
   balances: Object.fromEntries(ACCOUNTS.map((a) => [a.id, a.balance])) as State['balances'], lines: LINES, seq: 91911, sentToday: DAY_USED,
   main: 'day', ask: false, order: ACCOUNTS.map((a) => a.id), hidden: ['usd', 'sch'], blocked: [], nick: {}, look: Object.fromEntries(ACCOUNTS.map((a) => [a.id, a.look])) as State['look'],
   limits: Object.fromEntries(CATEGORIES.map((c) => [c.id, c.limit])) as State['limits'], remind: {},
-  loanPaid: 5, charge: true, people: PEOPLE, aliases: [{ name: 'almaz.shop', into: 'sav' }, { name: PHONE, into: 'sav' }], cart: { coffee: 2, honey: 1 }, orders: [],
+  loanPaid: 5, charge: true, people: PEOPLE, aliases: [{ name: CLIENT.alias, into: 'sav' }, { name: PHONE, into: 'sav' }], cart: { coffee: 2, honey: 1 }, orders: [],
   applications: [{ id: 'a1', title: 'Small business loan, 40,000.00', status: 'Pending', day: '23 Dec 2026, 12:20', kind: 'loan' }],
   notices: [
     { id: 'n1', icon: 'bell', title: 'Longer hours in Merkato', sub: 'News from us', day: TODAY, news: true, unread: true },
     { id: 'n2', icon: 'hand-coins', title: 'Payment due on 15 Jan', sub: '5,500.80 for loan 000000457', day: TODAY, to: 'Repay', unread: true },
     { id: 'n3', icon: 'arrow-down-to-line', title: '2,000.00 received', sub: 'Savings 000000812', day: '2026-12-21', to: 'Activity' },
     { id: 'n4', icon: 'gauge', title: 'School budget is used up', sub: '2,500.00 of 2,500.00', day: '2026-12-01', to: 'BudgetAlerts' },
-    { id: 'n5', icon: 'percent', title: 'Interest of 112.60 added', sub: 'Savings 000000812', day: '2026-11-30', to: 'Activity' },
+    { id: 'n5', icon: 'percent', title: 'Interest of 32,640.00 added', sub: 'Savings 000000812', day: '2026-11-30', to: 'Activity' },
   ],
   pocket: ['sav', 'sch'], guarantee: 'waiting', askedGuarantors: [], report: false,
-  settings: { hide: false, finger: true, fingerPay: false, larger: false, remind: true, read: false, pictures: false, lock: true, offers: false, sms: false, otherLoans: true, location: true, shareName: false },
+  settings: { hide: true, finger: true, fingerPay: false, larger: false, remind: true, read: false, pictures: false, lock: true, offers: false, sms: false, otherLoans: true, location: true, shareName: false },
   outcome: 'paid',
 });
 
 // ---------- the store
-const KEY = 'binas.preview.1';
+// A new number each time the samples change, so that a phone with an older preview gets the new ones.
+const KEY = 'binas.preview.2';
 let state = first();
 const listeners = new Set<() => void>();
 let saving: ReturnType<typeof setTimeout> | undefined;
@@ -68,7 +70,7 @@ export function set(change: Partial<State> | ((s: State) => Partial<State>)) {
   clearTimeout(saving);
   saving = setTimeout(() => { AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {}); }, 250);
 }
-export const setSetting = (change: Partial<State['settings']>) => set((s) => ({ settings: { ...s.settings, ...change } }));
+export const setSetting = (change: Partial<State['settings']>) => { if ('hide' in change) hideAgain(); set((s) => ({ settings: { ...s.settings, ...change } })); };
 export async function load() {
   try {
     const text = await AsyncStorage.getItem(KEY);
@@ -82,11 +84,24 @@ export async function load() {
   listeners.forEach((l) => l());
 }
 /** Back to the sample data, still signed in and in the same language. */
-export const reset = () => set((s) => ({ ...first(), signedUp: s.signedUp, name: s.name, language: s.language, languageChosen: s.languageChosen }));
+export const reset = () => { hideAgain(); set((s) => ({ ...first(), signedUp: s.signedUp, name: s.name, appLook: s.appLook, language: s.language, languageChosen: s.languageChosen })); };
 
 export function useStore<T>(pick: (s: State) => T): T {
   const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => state);
   return pick(s);
+}
+
+// ---------- hidden amounts: what was opened with an eye button is never written to the phone
+export type SeenKey = AccountId | 'total' | 'latest' | 'activity' | 'statement' | 'pocket' | `lines-${AccountId}`;
+let turned: SeenKey[] = [];
+const eyeListeners = new Set<() => void>();
+const turn = (keys: SeenKey[]) => { turned = keys; eyeListeners.forEach((l) => l()); };
+export const hideAgain = () => turn([]);
+/** Amounts start hidden, or start open when the setting says so. Each eye button turns only its own part. */
+export function useSeen() {
+  const hide = useStore((s) => s.settings.hide);
+  const now = useSyncExternalStore((l) => { eyeListeners.add(l); return () => eyeListeners.delete(l); }, () => turned, () => turned);
+  return { seen: (k: SeenKey) => now.includes(k) === hide, flip: (k: SeenKey) => turn(now.includes(k) ? now.filter((x) => x !== k) : [...now, k]) };
 }
 
 // ---------- the PIN lives only while the app is open, it is never written to the phone

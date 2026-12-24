@@ -3,14 +3,14 @@
     "name": "Binas Core",
     "slug": "binas-client-app",
     "scheme": "binascore",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F7FB",
     "android": {
       "package": "com.binascore.client.preview",
-      "versionCode": 1,
+      "versionCode": 3,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {

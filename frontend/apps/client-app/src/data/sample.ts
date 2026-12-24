@@ -17,14 +17,14 @@ export type Account = {
   use: 'pay' | 'fx' | 'no'; why: string; look: LookName;
 };
 export const ACCOUNTS: Account[] = [
-  { id: 'day', name: 'Everyday', product: 'Voluntary savings', number: '000000826', tail: '•••• 826', balance: 9320_00, currency: 'ETB', use: 'pay', why: '', look: 'Gold' },
-  { id: 'sav', name: 'Voluntary savings', product: 'Voluntary savings', number: '000000812', tail: '•••• 812', balance: 18450_00, currency: 'ETB', use: 'pay', why: '', look: 'Sapphire' },
-  { id: 'biz', name: 'My stall', product: 'Voluntary savings', number: '000000839', tail: '•••• 839', balance: 1075_00, currency: 'ETB', use: 'pay', why: '', look: 'Emerald' },
+  { id: 'day', name: 'Everyday', product: 'Voluntary savings', number: '000000826', tail: '•••• 826', balance: 2459320_00, currency: 'ETB', use: 'pay', why: '', look: 'Gold' },
+  { id: 'sav', name: 'Voluntary savings', product: 'Voluntary savings', number: '000000812', tail: '•••• 812', balance: 5618450_00, currency: 'ETB', use: 'pay', why: '', look: 'Sapphire' },
+  { id: 'biz', name: 'My stall', product: 'Voluntary savings', number: '000000839', tail: '•••• 839', balance: 1301075_00, currency: 'ETB', use: 'pay', why: '', look: 'Emerald' },
   { id: 'loan', name: 'Small business loan', product: 'Loan', number: '000000457', tail: '•••• 457', balance: 36295_45, currency: 'ETB', use: 'no', why: 'A loan cannot pay', look: 'Midnight' },
-  { id: 'dep', name: '12 month deposit', product: 'Fixed deposit', number: '000000640', tail: '•••• 640', balance: 40000_00, currency: 'ETB', use: 'no', why: 'Locked until 1 Sep 2027', look: 'Pearl' },
-  { id: 'usd', name: 'US dollar savings', product: 'Foreign currency savings', number: '000000844', tail: '•••• 844', balance: 120_00, currency: 'USD', use: 'fx', why: 'Only for exchange', look: 'Wine' },
-  { id: 'sch', name: 'School fee deposit', product: 'Recurring deposit', number: '000000655', tail: '•••• 655', balance: 7500_00, currency: 'ETB', use: 'no', why: 'Locked until 1 Sep 2027', look: 'Pearl' },
-  { id: 'sha', name: 'Member shares', product: 'Shares', number: '25 shares', tail: '25 shares', balance: 2500_00, currency: 'ETB', use: 'no', why: 'Shares cannot pay', look: 'Sapphire' },
+  { id: 'dep', name: '12 month deposit', product: 'Fixed deposit', number: '000000640', tail: '•••• 640', balance: 4000000_00, currency: 'ETB', use: 'no', why: 'Locked until 1 Sep 2027', look: 'Pearl' },
+  { id: 'usd', name: 'US dollar savings', product: 'Foreign currency savings', number: '000000844', tail: '•••• 844', balance: 1048120_00, currency: 'USD', use: 'fx', why: 'Only for exchange', look: 'Wine' },
+  { id: 'sch', name: 'School fee deposit', product: 'Recurring deposit', number: '000000655', tail: '•••• 655', balance: 1500000_00, currency: 'ETB', use: 'no', why: 'Locked until 1 Sep 2027', look: 'Pearl' },
+  { id: 'sha', name: 'Member shares', product: 'Shares', number: '000000903', tail: '•••• 903', balance: 2500000_00, currency: 'ETB', use: 'no', why: 'Shares cannot pay', look: 'Sapphire' },
 ];
 
 export type CategoryId = 'food' | 'ride' | 'bill' | 'shop' | 'fam' | 'hea' | 'sch' | 'fun' | 'oth';
@@ -63,31 +63,31 @@ const raw: Partial<Record<AccountId, string>> = {
 2026-12-04|bus|Bus|Transport|-15000
 2026-12-03|fork-knife|Food company|Food|-50000
 2026-12-01|graduation-cap|School fee, December|School|-250000
-2026-11-30|percent|Interest|7% a year|4820
+2026-11-30|percent|Interest|7% a year|1432000
 2026-11-25|receipt|Salary, Selam Flour Mill|November|777000
 2026-11-20|fork-knife|Market, Merkato|Food|-278000
 2026-11-08|user|Eden Gebre|Family|-340000
 2026-11-05|graduation-cap|School fee, November|School|-250000
-2026-10-31|percent|Interest|7% a year|6130
+2026-10-31|percent|Interest|7% a year|1435000
 2026-10-25|receipt|Salary, Selam Flour Mill|October|777000
 2026-10-18|fork-knife|Market, Merkato|Food|-278000
 2026-10-05|user|Eden Gebre|Family|-340000
 2026-10-03|graduation-cap|School fee, October|School|-250000
-2026-09-30|percent|Interest|7% a year|5890`,
+2026-09-30|percent|Interest|7% a year|1418000`,
   sav: `2026-12-21|arrow-down-to-line|Deposit|Bole branch|200000
 2026-12-15|hand-coins|Loan payment|Loan •••• 457|-550080
-2026-11-30|percent|Interest|7% a year|11260
+2026-11-30|percent|Interest|7% a year|3264000
 2026-11-24|arrow-down-to-line|Deposit|Bole branch|600000
 2026-11-12|arrow-up-from-line|Withdrawal|Bole branch|-150000
-2026-10-31|percent|Interest|7% a year|9840
+2026-10-31|percent|Interest|7% a year|3258000
 2026-10-20|arrow-down-to-line|Deposit|Bole branch|300000
-2026-09-30|percent|Interest|7% a year|8170`,
+2026-09-30|percent|Interest|7% a year|3243000`,
   biz: `2026-12-19|qr-code|Paid with your QR code|2 clients|65000
 2026-12-07|repeat|To Everyday|Own transfer|-300000
 2026-12-04|qr-code|Paid with your QR code|5 clients|218000
-2026-11-30|percent|Interest|7% a year|340
+2026-11-30|percent|Interest|7% a year|756000
 2026-11-28|truck|Adama Grain Supply|Goods|-90000`,
-  usd: `2026-11-30|percent|Interest|1% a year|10
+  usd: `2026-11-30|percent|Interest|1% a year|87000
 2026-11-02|banknote|From exchange|Rate 151.20|5000`,
   loan: `2026-12-15|hand-coins|Payment 5|principal 4,883.12, interest 617.68|-488312
 2026-11-15|hand-coins|Payment 4|principal 4,810.96, interest 689.84|-481096
@@ -95,10 +95,10 @@ const raw: Partial<Record<AccountId, string>> = {
 2026-09-15|hand-coins|Payment 2|principal 4,669.81, interest 830.99|-466981
 2026-08-15|hand-coins|Payment 1|principal 4,600.80, interest 900.00|-460080
 2026-07-15|landmark|Loan paid out|Bole branch|6000000`,
-  dep: '2026-09-01|lock-keyhole|Deposit opened|12 months, 10% a year|4000000',
-  sch: `2026-12-01|repeat|Monthly saving|From Everyday|250000
-2026-11-01|repeat|Monthly saving|From Everyday|250000
-2026-10-01|repeat|Monthly saving|From Everyday|250000`,
+  dep: '2026-09-01|lock-keyhole|Deposit opened|12 months, 10% a year|400000000',
+  sch: `2026-12-01|repeat|Monthly saving|From Everyday|50000000
+2026-11-01|repeat|Monthly saving|From Everyday|50000000
+2026-10-01|repeat|Monthly saving|From Everyday|50000000`,
 };
 /** Newest first. */
 export const LINES: Line[] = (Object.keys(raw) as AccountId[])
