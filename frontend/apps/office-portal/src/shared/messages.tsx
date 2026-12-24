@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Button, Card, Note } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../core';
-import { useSaving } from './data';
+import { core } from '@binas/staff-web/core';
+import { useSaving } from '@binas/staff-web/data';
 
 export type Channel = Schemas['MessageChannel'];
 export const channelNames: Record<Channel, string> = { sms: 'SMS', sms_second: 'Second SMS company', email: 'Email' };

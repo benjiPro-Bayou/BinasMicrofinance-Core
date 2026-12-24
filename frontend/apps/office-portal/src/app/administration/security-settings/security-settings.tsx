@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Details, Fields, Figures, Note, PageHead, SelectField, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { useForm } from '../../../shared/data';
-import { Form, Loaded } from '../../../shared/parts';
+import { useForm } from '@binas/staff-web/data';
+import { Form, Loaded } from '@binas/staff-web/parts';
 import { NumberField, useSecurity, type SecurityRules } from '../../../shared/security';
 
 export function SecuritySettings() {

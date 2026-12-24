@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { approve, change, sent } from './people';
-import { expect, phone, test } from './quiet';
+import { approve, change, sent } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 // Both screen sizes run at once on one database, so each has its own names.
 const mine = (name: string) => `${name} ${phone() ? 'P' : 'C'}`;

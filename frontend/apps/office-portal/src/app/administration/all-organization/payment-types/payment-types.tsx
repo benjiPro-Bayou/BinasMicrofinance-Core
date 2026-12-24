@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Button, CheckField, Chip, Fields, PageHead, SelectField, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form } from '../../../../shared/parts';
-import { newId } from '../../../../shared/new-id';
-import { Can } from '../../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
+import { Can } from '@binas/staff-web/me';
 
 type PaymentType = Schemas['PaymentType'];
 

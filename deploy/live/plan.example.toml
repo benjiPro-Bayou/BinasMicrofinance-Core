@@ -16,6 +16,7 @@ core = "1.0.0"
 message = "1.0.0"
 report = "1.0.0"
 office_portal = "1.0.0"
+branch_portal = "1.0.0"
 
 [limits]
 database_memory = "64GB"         # a quarter of the memory of the machine

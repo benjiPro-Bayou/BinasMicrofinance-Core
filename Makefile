@@ -30,16 +30,18 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message, binas-report and binas-office-portal, all :$(RELEASE)
+images: ## binas-core, binas-message, binas-report, binas-office-portal and binas-branch-portal, all :$(RELEASE)
 	for program in core message report; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
-	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
+	for portal in office branch; do \
+		docker build -f deploy/docker/portal.Dockerfile $(BUILD_ARGS) --build-arg PORTAL=$$portal --build-arg RELEASE=$(RELEASE) \
+			-t binas-$$portal-portal:$(RELEASE) frontend || exit 1; done
 
-test-portal: ## the finished build of the office portal in a real browser, with the real core
-	cd frontend && npm run build -w @binas/office-portal
+test-portal: ## the finished builds of the staff portals in a real browser, with the real core
+	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal
 	tests/servers.sh start $(TEST_PORT)
-	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -w @binas/office-portal; \
+	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e; \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-release: ## a good and two bad releases on real containers

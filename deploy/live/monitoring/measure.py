@@ -10,7 +10,8 @@ SETTINGS, OUT = pathlib.Path("/settings"), pathlib.Path("/measured/parts.prom")
 QUESTIONS = {
     "programs": {"core": "https://127.0.0.1:8443/v1/health/ready", "worker": "http://127.0.0.1:8471/v1/health/ready",
                  "message": "https://127.0.0.1:8453/v1/health/ready", "report": "https://127.0.0.1:8463/v1/health/ready",
-                 "office-portal": "http://127.0.0.1:3000/office/health", "entry": "http://127.0.0.1:8080/entry-ready"},
+                 "office-portal": "http://127.0.0.1:3000/office/health", "branch-portal": "http://127.0.0.1:3001/branch/health",
+                 "entry": "http://127.0.0.1:8080/entry-ready"},
     "decider": {"decider": "http://127.0.0.1:2381/health"},
 }
 here = ssl.create_default_context()

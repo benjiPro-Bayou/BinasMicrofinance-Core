@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { kinds, kindsOf } from '../../../../shared/settings/kinds';
+import { kinds, kindsOf } from '@binas/staff-web/settings/kinds';
 import { SettingLists } from '../../../../shared/settings/setting';
 
 export const metadata: Metadata = { title: 'All products' };

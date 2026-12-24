@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Brings a new release of one program to one server at a time. If the new
 # server does not get ready, or answers with errors, the old release comes back.
-#   release.sh <copy> <release> [core|message|report|office-portal]
+#   release.sh <copy> <release> [core|message|report|office-portal|branch-portal]
 # The database changes run first. They always work with the old release too, so
 # going back never needs a change of the database.
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 copy=${1:?which copy}
 new=${2:?which release}
 program=${3:-core}
-case $program in core | message | report | office-portal) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
+case $program in core | message | report | office-portal | branch-portal) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
 watch=${BINAS_WATCH_SECONDS:-15}
 allowed=${BINAS_ALLOWED_ERRORS:-0}
 here=$(cd "$(dirname "$0")" && pwd)

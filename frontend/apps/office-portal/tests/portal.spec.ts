@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, phone, test } from './quiet';
+import { expect, phone, test } from '../../../tests/quiet';
 
 test('the menu leads to a page and shows where one is', async ({ page }) => {
   await page.goto('/office');

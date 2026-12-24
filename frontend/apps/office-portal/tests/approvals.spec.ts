@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test';
-import { change, second, send } from './people';
-import { expect, phone, test } from './quiet';
+import { change, second, send } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 const own = (name: string) => `${name} ${test.info().project.name} ${Date.now() % 1_000_000}`;
 const checker = async (browser: Browser) => (await browser.newContext({ storageState: second() })).newPage();

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { environment } from '../../environment';
+import { environment } from '@binas/staff-web/environment';
 import { Parts } from './parts';
 
 export const metadata: Metadata = { title: 'Parts' };

@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, PageHead, Table, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useLoad } from '../../../../shared/data';
-import { Can } from '../../../../shared/me';
-import { newId } from '../../../../shared/new-id';
-import { fullDay, fullTime } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { Can } from '@binas/staff-web/me';
+import { newId } from '@binas/staff-web/new-id';
+import { fullDay, fullTime } from '@binas/staff-web/parts';
 import { SystemForm } from './system-form';
 
 type State = Schemas['SystemState'];

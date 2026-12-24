@@ -12,10 +12,14 @@ import { Logo } from './parts';
 export type Brand = { name: string; logo?: string };
 export type Person = { name: string; role: string };
 
+/** Another portal under the same address and the same sign in. */
+export type OtherPortal = { name: string; base: string; menus: Workspace[] };
+
 type Props = {
   portal: string;
   brand: Brand;
   workspaces: Workspace[];
+  others?: OtherPortal[];
   person?: Person;
   businessDate?: string;
   /** Shown on top of every page of a copy that is not live. */
@@ -26,7 +30,7 @@ type Props = {
 
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
 
-export function Shell({ portal, brand, workspaces, person, businessDate, copy, unread = 0, children }: Props) {
+export function Shell({ portal, brand, workspaces, others = [], person, businessDate, copy, unread = 0, children }: Props) {
   const path = usePathname();
   const place = findPlace(workspaces, path);
   const workspace = place?.workspace ?? workspaces.find((w) => path.startsWith(`/${w.id}`)) ?? workspaces[0];
@@ -66,7 +70,7 @@ export function Shell({ portal, brand, workspaces, person, businessDate, copy, u
             <X size={22} aria-hidden />
           </button>
         </div>
-        {workspaces.length > 1 && <Switch workspaces={workspaces} current={workspace} />}
+        {(workspaces.length > 1 || others.length > 0) && <Switch portal={portal} workspaces={workspaces} current={workspace} others={others} />}
         <nav aria-label={workspace.name}>
           {workspace.sections.map((section) => {
             const { name, icon: Icon, pages: [first, ...more] } = section;
@@ -152,7 +156,8 @@ export function Shell({ portal, brand, workspaces, person, businessDate, copy, u
   );
 }
 
-function Switch({ workspaces, current }: { workspaces: Workspace[]; current: Workspace }) {
+/** Changes the kind of work, also to one of another portal. That one is an own program, so its page is loaded as a whole. */
+function Switch({ portal, workspaces, current, others }: { portal: string; workspaces: Workspace[]; current: Workspace; others: OtherPortal[] }) {
   const [open, setOpen] = useState(false);
   const box = useDismiss<HTMLDivElement>(() => setOpen(false));
   return (
@@ -163,6 +168,7 @@ function Switch({ workspaces, current }: { workspaces: Workspace[]; current: Wor
       </button>
       {open && (
         <div className="menu">
+          {others.length > 0 && <p className="menu-title">{portal}</p>}
           {workspaces.map((w) => {
             const first = w.sections[0]?.pages[0];
             return first && (
@@ -172,6 +178,15 @@ function Switch({ workspaces, current }: { workspaces: Workspace[]; current: Wor
               </Link>
             );
           })}
+          {others.map((o) => (
+            <div key={o.base} role="group" aria-label={o.name}>
+              <p className="menu-title">{o.name}</p>
+              {o.menus.map((w) => {
+                const first = w.sections[0]?.pages[0];
+                return first && <a key={w.id} href={o.base + first.path} className="menu-link">{w.name}</a>;
+              })}
+            </div>
+          ))}
         </div>
       )}
     </div>

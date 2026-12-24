@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, CheckField, Chip, Fields, PageHead, SelectField, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { reasonText } from '../../../../shared/messages';
-import { newId } from '../../../../shared/new-id';
-import { Form, fullTime } from '../../../../shared/parts';
-import { Can } from '../../../../shared/me';
+import { newId } from '@binas/staff-web/new-id';
+import { Form, fullTime } from '@binas/staff-web/parts';
+import { Can } from '@binas/staff-web/me';
 
 type Hook = Schemas['Hook'];
 
