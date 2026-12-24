@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/organisation"
@@ -346,4 +347,21 @@ func (m *Module) sent(ctx context.Context, keys *personal.Keys, r request, out *
 	content := map[string]any{}
 	out.Content = &content
 	return json.Unmarshal([]byte(body), &content)
+}
+
+// Waiting gives the open request about each of these records.
+func Waiting(ctx context.Context, q database.Querier, recordType string, ids []uuid.UUID) (map[uuid.UUID]coreapi.Waits, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT ON (record_id) record_id, id, number FROM approvals.request
+		WHERE record_type = $1 AND record_id = ANY($2) AND state = 'waiting' ORDER BY record_id, id`, recordType, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]coreapi.Waits{}
+	var record uuid.UUID
+	var w coreapi.Waits
+	_, err = pgx.ForEachRow(rows, []any{&record, &w.RequestId, &w.Number}, func() error {
+		out[record] = w
+		return nil
+	})
+	return out, err
 }

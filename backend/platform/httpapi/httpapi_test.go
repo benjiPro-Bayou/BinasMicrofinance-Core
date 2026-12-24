@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -140,11 +141,34 @@ func TestAnAgreementWithAGapIsRefused(t *testing.T) {
 		"open change":                      "paths: { /x: { post: { security: [] } } }",
 		"change behind a GET":              "paths: { /x: { get: { x-action: sample.payment.create } } }",
 		"reading behind a POST":            "paths: { /x: { post: { x-action: sample.payment.list } } }",
+		"a file for a change":              "paths: { /x: { post: { x-action: sample.payment.create, x-file: true } } }",
 		"a change that says it only reads": "paths: { /x: { post: { x-action: sample.payment.create, x-reads: true } } }",
 	} {
 		if _, err := NewGuard([]byte(text), "/v1", catalogue(t), nobody, quiet); err == nil {
 			t.Errorf("%s was accepted", name)
 		}
+	}
+}
+
+// A file is larger than a form and is not read before its operation wants it.
+func TestAFileGoesThroughAsItIs(t *testing.T) {
+	text := "paths: { /files: { post: { x-action: sample.payment.list, x-reads: true, x-file: true, requestBody: { content: { application/octet-stream: { schema: { type: string } } } } } } }"
+	g, err := NewGuard([]byte(text), "/v1", catalogue(t), func(ctx context.Context, _ action.Definition) (context.Context, change.Actor, error) {
+		return ctx, change.Actor{Kind: change.User, ID: uuid.New()}, nil
+	}, quiet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("POST /v1/files", g.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n, err := io.Copy(io.Discard, r.Body)
+		fmt.Fprint(w, n, err)
+	})))
+	if code, body, _ := call(g.Log(mux), "POST", "/v1/files", strings.Repeat("x", maxBody+5)); code != 200 || body != fmt.Sprint(maxBody+5, " <nil>") {
+		t.Errorf("a large file: %d %s", code, body)
+	}
+	if code, _, _ := call(g.Log(mux), "POST", "/v1/files", strings.Repeat("x", maxBody+5), "Sec-Fetch-Site", "cross-site"); code != 403 {
+		t.Errorf("a file from another site: %d", code)
 	}
 }
 

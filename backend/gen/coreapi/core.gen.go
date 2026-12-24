@@ -670,6 +670,24 @@ func (e EmployeeInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for FileForm.
+const (
+	FileCsv   FileForm = "csv"
+	FileExcel FileForm = "excel"
+)
+
+// Valid indicates whether the value is a known member of the FileForm enum.
+func (e FileForm) Valid() bool {
+	switch e {
+	case FileCsv:
+		return true
+	case FileExcel:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FundStatus.
 const (
 	FundStatusActive   FundStatus = "active"
@@ -778,6 +796,60 @@ func (e IdTypeNeededFor) Valid() bool {
 	case Companies:
 		return true
 	case ForeignClients:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImportColumnType.
+const (
+	ImportChoice ImportColumnType = "choice"
+	ImportDate   ImportColumnType = "date"
+	ImportNumber ImportColumnType = "number"
+	ImportText   ImportColumnType = "text"
+	ImportYesNo  ImportColumnType = "yes_no"
+)
+
+// Valid indicates whether the value is a known member of the ImportColumnType enum.
+func (e ImportColumnType) Valid() bool {
+	switch e {
+	case ImportChoice:
+		return true
+	case ImportDate:
+		return true
+	case ImportNumber:
+		return true
+	case ImportText:
+		return true
+	case ImportYesNo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImportState.
+const (
+	ImportDone    ImportState = "done"
+	ImportFailed  ImportState = "failed"
+	ImportLoading ImportState = "loading"
+	ImportTried   ImportState = "tried"
+	ImportTrying  ImportState = "trying"
+)
+
+// Valid indicates whether the value is a known member of the ImportState enum.
+func (e ImportState) Valid() bool {
+	switch e {
+	case ImportDone:
+		return true
+	case ImportFailed:
+		return true
+	case ImportLoading:
+		return true
+	case ImportTried:
+		return true
+	case ImportTrying:
 		return true
 	default:
 		return false
@@ -2957,6 +3029,16 @@ type ExtraTables struct {
 	Items []ExtraTableValues `json:"items"`
 }
 
+// FileContent defines model for FileContent.
+type FileContent struct {
+	Content []byte `json:"content"`
+	Name    string `json:"name"`
+	Type    string `json:"type"`
+}
+
+// FileForm defines model for FileForm.
+type FileForm string
+
 // Fund defines model for Fund.
 type Fund struct {
 	ExternalId *string            `json:"external_id,omitempty"`
@@ -3090,6 +3172,117 @@ type IdType struct {
 
 // IdTypeNeededFor defines model for IdType.NeededFor.
 type IdTypeNeededFor string
+
+// Import defines model for Import.
+type Import struct {
+	Added   int        `json:"added"`
+	By      Named      `json:"by"`
+	Columns []string   `json:"columns"`
+	EndedAt *time.Time `json:"ended_at,omitempty"`
+	Error   *string    `json:"error,omitempty"`
+
+	// Good Rows that can be added
+	Good int                `json:"good"`
+	Id   openapi_types.UUID `json:"id"`
+
+	// Ignored Columns of the file that no field takes
+	Ignored    []string    `json:"ignored"`
+	Kind       string      `json:"kind"`
+	Name       string      `json:"name"`
+	Number     int64       `json:"number"`
+	Records    int         `json:"records"`
+	Rows       int         `json:"rows"`
+	RowsKept   bool        `json:"rows_kept"`
+	State      ImportState `json:"state"`
+	Sums       []ImportSum `json:"sums"`
+	UploadedAt time.Time   `json:"uploaded_at"`
+	Waits      *Waits      `json:"waits,omitempty"`
+	Wrong      int         `json:"wrong"`
+}
+
+// ImportColumn defines model for ImportColumn.
+type ImportColumn struct {
+	Choices  []string         `json:"choices"`
+	Hint     string           `json:"hint"`
+	Name     string           `json:"name"`
+	Required bool             `json:"required"`
+	Type     ImportColumnType `json:"type"`
+}
+
+// ImportColumnType defines model for ImportColumnType.
+type ImportColumnType string
+
+// ImportFull defines model for ImportFull.
+type ImportFull struct {
+	File  Import        `json:"file"`
+	Wrong []ImportWrong `json:"wrong"`
+}
+
+// ImportKind defines model for ImportKind.
+type ImportKind struct {
+	Columns []ImportColumn `json:"columns"`
+
+	// Grouped Rows with the same key are one record
+	Grouped bool `json:"grouped"`
+
+	// Key The columns that name one record
+	Key  []string `json:"key"`
+	Kind string   `json:"kind"`
+
+	// May Who asks may import this kind
+	May bool `json:"may"`
+
+	// Money Goes to /booking and not to /load
+	Money    bool   `json:"money"`
+	Name     string `json:"name"`
+	RowsMost int    `json:"rows_most"`
+}
+
+// ImportKindList defines model for ImportKindList.
+type ImportKindList struct {
+	Items []ImportKind `json:"items"`
+}
+
+// ImportList defines model for ImportList.
+type ImportList struct {
+	Items []Import `json:"items"`
+	Next  *string  `json:"next,omitempty"`
+}
+
+// ImportLoad defines model for ImportLoad.
+type ImportLoad struct {
+	// Old What the old system says for each sum of the file
+	Old []ImportOld `json:"old"`
+}
+
+// ImportOld defines model for ImportOld.
+type ImportOld struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// ImportState defines model for ImportState.
+type ImportState string
+
+// ImportSum defines model for ImportSum.
+type ImportSum struct {
+	// File What the file says
+	File string `json:"file"`
+
+	// Loaded What was added
+	Loaded *string `json:"loaded,omitempty"`
+	Name   string  `json:"name"`
+
+	// Old What the old system says
+	Old *string `json:"old,omitempty"`
+}
+
+// ImportWrong defines model for ImportWrong.
+type ImportWrong struct {
+	Column string `json:"column"`
+	Reason string `json:"reason"`
+	Row    int    `json:"row"`
+}
 
 // Institution defines model for Institution.
 type Institution struct {
@@ -4638,10 +4831,13 @@ type Saved struct {
 
 // SecurityRules defines model for SecurityRules.
 type SecurityRules struct {
-	AppNeededFor  SecurityRulesAppNeededFor `json:"app_needed_for"`
-	IdleMinutes   int                       `json:"idle_minutes"`
-	LockedMinutes int                       `json:"locked_minutes"`
-	LongestHours  int                       `json:"longest_hours"`
+	AppNeededFor SecurityRulesAppNeededFor `json:"app_needed_for"`
+
+	// ExportToldRows A file with more rows is told to everybody who sees who took reports out
+	ExportToldRows int `json:"export_told_rows"`
+	IdleMinutes    int `json:"idle_minutes"`
+	LockedMinutes  int `json:"locked_minutes"`
+	LongestHours   int `json:"longest_hours"`
 
 	// Networks The networks of the institution
 	Networks []Network `json:"networks"`
@@ -5167,6 +5363,9 @@ type ExtraRow = openapi_types.UUID
 // ExtraTable defines model for ExtraTable.
 type ExtraTable = openapi_types.UUID
 
+// FileName defines model for FileName.
+type FileName = string
+
 // From A day without a time, always in the Gregorian calendar
 type From = Day
 
@@ -5178,6 +5377,12 @@ type HolidaysFrom = Day
 
 // Id defines model for Id.
 type Id = openapi_types.UUID
+
+// ImportKindName defines model for ImportKindName.
+type ImportKindName = string
+
+// ImportOfKind defines model for ImportOfKind.
+type ImportOfKind = string
 
 // InCurrency defines model for InCurrency.
 type InCurrency = string
@@ -5205,6 +5410,9 @@ type MatrixNumber = int
 
 // OfficeStatus defines model for OfficeStatus.
 type OfficeStatus string
+
+// OnlyWrong defines model for OnlyWrong.
+type OnlyWrong = bool
 
 // ProofCode defines model for ProofCode.
 type ProofCode = string
@@ -5584,6 +5792,54 @@ type SaveHookParams struct {
 
 	// RequestCorrects The request that was sent back and is replaced by this one
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// UploadImportParams defines parameters for UploadImport.
+type UploadImportParams struct {
+	Name FileName `form:"name" json:"name"`
+}
+
+// GetImportTemplateParams defines parameters for GetImportTemplate.
+type GetImportTemplateParams struct {
+	Form FileForm `form:"form" json:"form"`
+}
+
+// ListImportsParams defines parameters for ListImports.
+type ListImportsParams struct {
+	Kind *ImportOfKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// BookImportParams defines parameters for BookImport.
+type BookImportParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// LoadImportParams defines parameters for LoadImport.
+type LoadImportParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetImportResultParams defines parameters for GetImportResult.
+type GetImportResultParams struct {
+	OnlyWrong *OnlyWrong `form:"only_wrong,omitempty" json:"only_wrong,omitempty"`
 }
 
 // SaveInstitutionParams defines parameters for SaveInstitution.
@@ -6275,6 +6531,12 @@ type SaveHolidayJSONRequestBody = HolidayInput
 // SaveHookJSONRequestBody defines body for SaveHook for application/json ContentType.
 type SaveHookJSONRequestBody = HookInput
 
+// BookImportJSONRequestBody defines body for BookImport for application/json ContentType.
+type BookImportJSONRequestBody = ImportLoad
+
+// LoadImportJSONRequestBody defines body for LoadImport for application/json ContentType.
+type LoadImportJSONRequestBody = ImportLoad
+
 // SaveInstitutionJSONRequestBody defines body for SaveInstitution for application/json ContentType.
 type SaveInstitutionJSONRequestBody = Institution
 
@@ -6562,6 +6824,30 @@ type ServerInterface interface {
 	// SaveHook Add or change a hook
 	// (PUT /hooks/{id})
 	SaveHook(w http.ResponseWriter, r *http.Request, id Id, params SaveHookParams)
+	// ListImportKinds The kinds of files that bring old data into the system
+	// (GET /import-kinds)
+	ListImportKinds(w http.ResponseWriter, r *http.Request)
+	// UploadImport Upload a file and try it. Nothing is added
+	// (POST /import-kinds/{kind}/files)
+	UploadImport(w http.ResponseWriter, r *http.Request, kind ImportKindName, params UploadImportParams)
+	// GetImportTemplate An empty file with the headings
+	// (GET /import-kinds/{kind}/template)
+	GetImportTemplate(w http.ResponseWriter, r *http.Request, kind ImportKindName, params GetImportTemplateParams)
+	// ListImports Files that were uploaded, the newest first
+	// (GET /imports)
+	ListImports(w http.ResponseWriter, r *http.Request, params ListImportsParams)
+	// GetImport One file with its first wrong rows
+	// (GET /imports/{id})
+	GetImport(w http.ResponseWriter, r *http.Request, id Id)
+	// BookImport Book the good rows of a file with money
+	// (POST /imports/{id}/booking)
+	BookImport(w http.ResponseWriter, r *http.Request, id Id, params BookImportParams)
+	// LoadImport Add the good rows of a file
+	// (POST /imports/{id}/load)
+	LoadImport(w http.ResponseWriter, r *http.Request, id Id, params LoadImportParams)
+	// GetImportResult The file again, each row with what became of it
+	// (GET /imports/{id}/result)
+	GetImportResult(w http.ResponseWriter, r *http.Request, id Id, params GetImportResultParams)
 	// GetInstitution The institution
 	// (GET /institution)
 	GetInstitution(w http.ResponseWriter, r *http.Request)
@@ -9712,6 +9998,415 @@ func (siw *ServerInterfaceWrapper) SaveHook(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveHook(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListImportKinds operation middleware
+func (siw *ServerInterfaceWrapper) ListImportKinds(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListImportKinds(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UploadImport operation middleware
+func (siw *ServerInterfaceWrapper) UploadImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ImportKindName
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UploadImportParams
+
+	// ------------- Required query parameter "name" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "name", r.URL.Query(), &params.Name, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UploadImport(w, r, kind, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetImportTemplate operation middleware
+func (siw *ServerInterfaceWrapper) GetImportTemplate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind ImportKindName
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetImportTemplateParams
+
+	// ------------- Required query parameter "form" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "form", r.URL.Query(), &params.Form, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "form"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "form", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetImportTemplate(w, r, kind, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListImports operation middleware
+func (siw *ServerInterfaceWrapper) ListImports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListImportsParams
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListImports(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetImport operation middleware
+func (siw *ServerInterfaceWrapper) GetImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetImport(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BookImport operation middleware
+func (siw *ServerInterfaceWrapper) BookImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BookImportParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BookImport(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LoadImport operation middleware
+func (siw *ServerInterfaceWrapper) LoadImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LoadImportParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LoadImport(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetImportResult operation middleware
+func (siw *ServerInterfaceWrapper) GetImportResult(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetImportResultParams
+
+	// ------------- Optional query parameter "only_wrong" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "only_wrong", r.URL.Query(), &params.OnlyWrong, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "only_wrong"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "only_wrong", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetImportResult(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15711,6 +16406,14 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/report-tries", wrapper.TryReport)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-sources", wrapper.ListReportSources)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-runs", wrapper.ListReportRuns)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/import-kinds", wrapper.ListImportKinds)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/import-kinds/{kind}/template", wrapper.GetImportTemplate)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/import-kinds/{kind}/files", wrapper.UploadImport)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/imports", wrapper.ListImports)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/imports/{id}", wrapper.GetImport)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/imports/{id}/result", wrapper.GetImportResult)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/imports/{id}/load", wrapper.LoadImport)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/imports/{id}/booking", wrapper.BookImport)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/accounts", wrapper.ListLedgerAccounts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/accounts/{id}", wrapper.GetLedgerAccount)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/ledger/accounts/{id}", wrapper.SaveLedgerAccount)
@@ -17754,6 +18457,373 @@ type SaveHookdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveHookdefaultApplicationProblemPlusJSONResponse) VisitSaveHookResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImportKindsRequestObject struct {
+}
+
+type ListImportKindsResponseObject interface {
+	VisitListImportKindsResponse(w http.ResponseWriter) error
+}
+
+type ListImportKinds200JSONResponse ImportKindList
+
+func (response ListImportKinds200JSONResponse) VisitListImportKindsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImportKindsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListImportKindsdefaultApplicationProblemPlusJSONResponse) VisitListImportKindsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadImportRequestObject struct {
+	Kind   ImportKindName `json:"kind"`
+	Params UploadImportParams
+	Body   io.Reader
+}
+
+type UploadImportResponseObject interface {
+	VisitUploadImportResponse(w http.ResponseWriter) error
+}
+
+type UploadImport200JSONResponse Import
+
+func (response UploadImport200JSONResponse) VisitUploadImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadImportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UploadImportdefaultApplicationProblemPlusJSONResponse) VisitUploadImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImportTemplateRequestObject struct {
+	Kind   ImportKindName `json:"kind"`
+	Params GetImportTemplateParams
+}
+
+type GetImportTemplateResponseObject interface {
+	VisitGetImportTemplateResponse(w http.ResponseWriter) error
+}
+
+type GetImportTemplate200JSONResponse FileContent
+
+func (response GetImportTemplate200JSONResponse) VisitGetImportTemplateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImportTemplatedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetImportTemplatedefaultApplicationProblemPlusJSONResponse) VisitGetImportTemplateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImportsRequestObject struct {
+	Params ListImportsParams
+}
+
+type ListImportsResponseObject interface {
+	VisitListImportsResponse(w http.ResponseWriter) error
+}
+
+type ListImports200JSONResponse ImportList
+
+func (response ListImports200JSONResponse) VisitListImportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImportsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListImportsdefaultApplicationProblemPlusJSONResponse) VisitListImportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImportRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetImportResponseObject interface {
+	VisitGetImportResponse(w http.ResponseWriter) error
+}
+
+type GetImport200JSONResponse ImportFull
+
+func (response GetImport200JSONResponse) VisitGetImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetImportdefaultApplicationProblemPlusJSONResponse) VisitGetImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookImportRequestObject struct {
+	Id     Id `json:"id"`
+	Params BookImportParams
+	Body   *BookImportJSONRequestBody
+}
+
+type BookImportResponseObject interface {
+	VisitBookImportResponse(w http.ResponseWriter) error
+}
+
+type BookImport200JSONResponse Done
+
+func (response BookImport200JSONResponse) VisitBookImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookImport202JSONResponse struct{ WaitsJSONResponse }
+
+func (response BookImport202JSONResponse) VisitBookImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookImportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BookImportdefaultApplicationProblemPlusJSONResponse) VisitBookImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadImportRequestObject struct {
+	Id     Id `json:"id"`
+	Params LoadImportParams
+	Body   *LoadImportJSONRequestBody
+}
+
+type LoadImportResponseObject interface {
+	VisitLoadImportResponse(w http.ResponseWriter) error
+}
+
+type LoadImport200JSONResponse Done
+
+func (response LoadImport200JSONResponse) VisitLoadImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadImport202JSONResponse struct{ WaitsJSONResponse }
+
+func (response LoadImport202JSONResponse) VisitLoadImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LoadImportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response LoadImportdefaultApplicationProblemPlusJSONResponse) VisitLoadImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImportResultRequestObject struct {
+	Id     Id `json:"id"`
+	Params GetImportResultParams
+}
+
+type GetImportResultResponseObject interface {
+	VisitGetImportResultResponse(w http.ResponseWriter) error
+}
+
+type GetImportResult200ResponseHeaders struct {
+	ContentDisposition *string
+}
+
+type GetImportResult200TextcsvResponse struct {
+	Body          io.Reader
+	Headers       GetImportResult200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetImportResult200TextcsvResponse) VisitGetImportResultResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "text/csv")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	if response.Headers.ContentDisposition != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Content-Disposition", *response.Headers.ContentDisposition, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Content-Disposition: %w", err)
+			}
+			w.Header().Set("Content-Disposition", v)
+		}
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetImportResultdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetImportResultdefaultApplicationProblemPlusJSONResponse) VisitGetImportResultResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -22789,6 +23859,30 @@ type StrictServerInterface interface {
 	// SaveHook Add or change a hook
 	// (PUT /hooks/{id})
 	SaveHook(ctx context.Context, request SaveHookRequestObject) (SaveHookResponseObject, error)
+	// ListImportKinds The kinds of files that bring old data into the system
+	// (GET /import-kinds)
+	ListImportKinds(ctx context.Context, request ListImportKindsRequestObject) (ListImportKindsResponseObject, error)
+	// UploadImport Upload a file and try it. Nothing is added
+	// (POST /import-kinds/{kind}/files)
+	UploadImport(ctx context.Context, request UploadImportRequestObject) (UploadImportResponseObject, error)
+	// GetImportTemplate An empty file with the headings
+	// (GET /import-kinds/{kind}/template)
+	GetImportTemplate(ctx context.Context, request GetImportTemplateRequestObject) (GetImportTemplateResponseObject, error)
+	// ListImports Files that were uploaded, the newest first
+	// (GET /imports)
+	ListImports(ctx context.Context, request ListImportsRequestObject) (ListImportsResponseObject, error)
+	// GetImport One file with its first wrong rows
+	// (GET /imports/{id})
+	GetImport(ctx context.Context, request GetImportRequestObject) (GetImportResponseObject, error)
+	// BookImport Book the good rows of a file with money
+	// (POST /imports/{id}/booking)
+	BookImport(ctx context.Context, request BookImportRequestObject) (BookImportResponseObject, error)
+	// LoadImport Add the good rows of a file
+	// (POST /imports/{id}/load)
+	LoadImport(ctx context.Context, request LoadImportRequestObject) (LoadImportResponseObject, error)
+	// GetImportResult The file again, each row with what became of it
+	// (GET /imports/{id}/result)
+	GetImportResult(ctx context.Context, request GetImportResultRequestObject) (GetImportResultResponseObject, error)
 	// GetInstitution The institution
 	// (GET /institution)
 	GetInstitution(ctx context.Context, request GetInstitutionRequestObject) (GetInstitutionResponseObject, error)
@@ -24476,6 +25570,233 @@ func (sh *strictHandler) SaveHook(w http.ResponseWriter, r *http.Request, id Id,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveHookResponseObject); ok {
 		if err := validResponse.VisitSaveHookResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListImportKinds operation middleware
+func (sh *strictHandler) ListImportKinds(w http.ResponseWriter, r *http.Request) {
+	var request ListImportKindsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListImportKinds(ctx, request.(ListImportKindsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListImportKinds")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListImportKindsResponseObject); ok {
+		if err := validResponse.VisitListImportKindsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UploadImport operation middleware
+func (sh *strictHandler) UploadImport(w http.ResponseWriter, r *http.Request, kind ImportKindName, params UploadImportParams) {
+	var request UploadImportRequestObject
+
+	request.Kind = kind
+	request.Params = params
+
+	request.Body = r.Body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UploadImport(ctx, request.(UploadImportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UploadImport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UploadImportResponseObject); ok {
+		if err := validResponse.VisitUploadImportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetImportTemplate operation middleware
+func (sh *strictHandler) GetImportTemplate(w http.ResponseWriter, r *http.Request, kind ImportKindName, params GetImportTemplateParams) {
+	var request GetImportTemplateRequestObject
+
+	request.Kind = kind
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetImportTemplate(ctx, request.(GetImportTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetImportTemplate")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetImportTemplateResponseObject); ok {
+		if err := validResponse.VisitGetImportTemplateResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListImports operation middleware
+func (sh *strictHandler) ListImports(w http.ResponseWriter, r *http.Request, params ListImportsParams) {
+	var request ListImportsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListImports(ctx, request.(ListImportsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListImports")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListImportsResponseObject); ok {
+		if err := validResponse.VisitListImportsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetImport operation middleware
+func (sh *strictHandler) GetImport(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetImportRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetImport(ctx, request.(GetImportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetImport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetImportResponseObject); ok {
+		if err := validResponse.VisitGetImportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BookImport operation middleware
+func (sh *strictHandler) BookImport(w http.ResponseWriter, r *http.Request, id Id, params BookImportParams) {
+	var request BookImportRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BookImportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BookImport(ctx, request.(BookImportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BookImport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BookImportResponseObject); ok {
+		if err := validResponse.VisitBookImportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LoadImport operation middleware
+func (sh *strictHandler) LoadImport(w http.ResponseWriter, r *http.Request, id Id, params LoadImportParams) {
+	var request LoadImportRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body LoadImportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LoadImport(ctx, request.(LoadImportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LoadImport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LoadImportResponseObject); ok {
+		if err := validResponse.VisitLoadImportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetImportResult operation middleware
+func (sh *strictHandler) GetImportResult(w http.ResponseWriter, r *http.Request, id Id, params GetImportResultParams) {
+	var request GetImportResultRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetImportResult(ctx, request.(GetImportResultRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetImportResult")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetImportResultResponseObject); ok {
+		if err := validResponse.VisitGetImportResultResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

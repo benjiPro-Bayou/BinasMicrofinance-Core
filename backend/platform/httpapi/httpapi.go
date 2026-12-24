@@ -29,8 +29,13 @@ import (
 	"binascore.local/backend/platform/vault"
 )
 
-// maxBody is enough for every form. Files take another way.
-const maxBody = 1 << 20
+// maxBody is enough for every form. An operation that takes a file (x-file)
+// reads it itself, up to maxFile, and may take fileTime for it.
+const (
+	maxBody  = 1 << 20
+	maxFile  = 100 << 20
+	fileTime = 10 * time.Minute
+)
 
 // Problem is an answer that says what is wrong.
 type Problem struct {
@@ -55,6 +60,7 @@ type operation struct {
 	// numbered: the sender must give a request number. Everything with a place
 	// in the role matrix does; for the rest the agreement decides.
 	numbered bool
+	file     bool
 }
 
 // Authorise finds out who asks and whether they may do the action. What it
@@ -80,6 +86,8 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			// Reads: asks with a content too long for an address, and changes
 			// nothing.
 			Reads bool `yaml:"x-reads"`
+			// File: the content is a file and not a form.
+			File bool `yaml:"x-file"`
 		} `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(spec, &document); err != nil {
@@ -115,15 +123,20 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads && !o.Reads {
 				return nil, fmt.Errorf("%s: a %s action does not fit this method", name, d.Kind)
 			}
+			// A change is kept with its content until somebody approves it, and a
+			// file is too large for that.
+			if o.File && !o.Reads {
+				return nil, fmt.Errorf("%s: a change does not take a file; upload it first", name)
+			}
 			var body *openapi3.Schema
-			if b := agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).RequestBody; b != nil {
+			if b := agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).RequestBody; b != nil && !o.File {
 				if body = b.Value.Content["application/json"].Schema.Value; body == nil {
 					return nil, fmt.Errorf("%s: the form of the content is missing", name)
 				}
 			}
 			numbered := d.Kind == action.Change || d.Kind == action.Money ||
 				agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters.GetByInAndName("header", "Request-Number") != nil
-			g.operations[name] = operation{action: d, body: body, numbered: numbered}
+			g.operations[name] = operation{action: d, body: body, numbered: numbered, file: o.File}
 		}
 	}
 	return g, nil
@@ -249,6 +262,16 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 					g.Refuse(w, r, Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: "Request-Corrects needs the number of a request"})
 					return
 				}
+			}
+			if o.file {
+				c := http.NewResponseController(w)
+				if err := errors.Join(c.SetReadDeadline(time.Now().Add(fileTime)), c.SetWriteDeadline(time.Now().Add(fileTime))); err != nil && !errors.Is(err, http.ErrNotSupported) {
+					g.Refuse(w, r, err)
+					return
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, maxFile)
+				next.ServeHTTP(w, r)
+				return
 			}
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 			if err != nil {
