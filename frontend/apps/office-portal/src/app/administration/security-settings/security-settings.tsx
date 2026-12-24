@@ -70,6 +70,7 @@ function Known({ settings: s, security, open, setOpen }: { settings: Schemas['Se
                 options={[{ value: 'everybody', name: 'Everybody' }, { value: 'roles', name: 'Only roles that are set so' }]} />
               <NumberField label="Requests a minute for each user" least={60} most={6000} value={f.requests_a_minute} onChange={(n) => set('requests_a_minute', n)} />
               <NumberField label="Wrong tries a minute from one address" least={3} most={1000} value={f.wrong_a_minute} onChange={(n) => set('wrong_a_minute', n)} hint="A whole branch may share one address" />
+              <NumberField label="Rows in a file that compliance is told about" least={10} most={20000} value={f.export_told_rows} onChange={(n) => set('export_told_rows', n)} hint="Everybody who may see who exported reports gets a notice" />
             </Fields>
           </>,
         ) },

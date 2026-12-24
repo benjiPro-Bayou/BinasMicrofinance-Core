@@ -1,4 +1,4 @@
-package file
+package sheet
 
 import (
 	"archive/zip"
@@ -7,17 +7,15 @@ import (
 	"io"
 	"strings"
 	"testing"
-
-	"binascore.local/backend/platform/inside"
 )
 
 func p(text string) *string { return &text }
 
-func TestFiles(t *testing.T) {
-	table := inside.ReportTable{Columns: []inside.ReportColumn{{Name: "Name", Type: "text"}, {Name: "=Sum", Type: "number"}},
+func TestWrite(t *testing.T) {
+	table := Table{Columns: []Column{{Name: "Name", Type: "text"}, {Name: "=Sum", Type: "number"}},
 		Rows:   [][]*string{{p("=HYPERLINK(1)"), p("-1234.50")}, {p("ሰላም <&>"), nil}, {p("long"), p("12345678901234567.89")}},
-		Totals: []*string{nil, p("12345678901233333.39")}, Count: 3}
-	heading := []inside.ReportFact{{Name: "Number", Value: "RP-1"}, {Name: "Made by", Value: "@abel"}}
+		Totals: []*string{nil, p("12345678901233333.39")}}
+	heading := []Fact{{Name: "Number", Value: "RP-1"}, {Name: "Made by", Value: "@abel"}}
 
 	out, err := Write("csv", heading, table)
 	if err != nil {

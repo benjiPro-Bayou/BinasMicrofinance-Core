@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
@@ -34,6 +35,7 @@ func regularJobs() []jobs.Job {
 		{Name: jobs.CleanUp, Text: "Make room and remove old records", Steps: []jobs.Step{
 			{Name: "add", Text: "Make room for the next weeks", Whole: addParts},
 			{Name: "remove", Text: "Remove what is older than it must be kept", Whole: removeParts},
+			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
 		}},
 	}
 }

@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -63,6 +64,15 @@ type OfficeFilter struct {
 	Date      day.Date
 }
 
+// byKey: with "or no key" in it, the database may choose a way through the
+// whole table, and one record would take longer the more there are.
+func byKey(id *uuid.UUID, table, where string) string {
+	if id == nil {
+		return where
+	}
+	return strings.Replace(where, "($1::uuid IS NULL OR "+table+".id = $1)", table+".id = $1", 1)
+}
+
 const officeWhere = `
 	WHERE ($1::uuid IS NULL OR o.id = $1)
 	AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(o.name || ' ' || o.external_id)) = 0)
@@ -95,7 +105,7 @@ func Offices(ctx context.Context, q database.Querier, f OfficeFilter, limit int)
 		JOIN organisation.level l ON l.id = o.level_id
 		LEFT JOIN place ON place.office_id = o.id
 		LEFT JOIN organisation.office p ON p.id = place.parent_id
-		LEFT JOIN organisation.employee m ON m.id = o.manager_id`+officeWhere+`
+		LEFT JOIN organisation.employee m ON m.id = o.manager_id`+byKey(f.ID, "o", officeWhere)+`
 		AND ($9::uuid IS NULL OR (lower(o.name), o.id) > ($8, $9))
 		ORDER BY lower(o.name), o.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
@@ -209,7 +219,7 @@ func Employees(ctx context.Context, q database.Querier, f EmployeeFilter, limit 
 		return e, err
 	}, `
 		SELECT e.id, e.version, e.first_name, e.last_name, o.id, o.name, e.loan_officer, e.mobile, e.joined_on, e.external_id, e.status
-		FROM organisation.employee e JOIN organisation.office o ON o.id = e.office_id`+employeeWhere+`
+		FROM organisation.employee e JOIN organisation.office o ON o.id = e.office_id`+byKey(f.ID, "e", employeeWhere)+`
 		AND ($9::uuid IS NULL OR (lower(e.first_name || ' ' || e.last_name), e.id) > ($8, $9))
 		ORDER BY lower(e.first_name || ' ' || e.last_name), e.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
