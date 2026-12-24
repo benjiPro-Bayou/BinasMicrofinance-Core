@@ -4,6 +4,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"errors"
@@ -50,6 +51,37 @@ func Open(c Config) (*Bucket, error) {
 // MakeLocked makes the bucket. Locking can only be switched on now.
 func (b *Bucket) MakeLocked(ctx context.Context) error {
 	return b.client.MakeBucket(ctx, b.name, minio.MakeBucketOptions{ObjectLocking: true})
+}
+
+// Make makes a bucket whose files may be removed again.
+func (b *Bucket) Make(ctx context.Context) error {
+	return b.client.MakeBucket(ctx, b.name, minio.MakeBucketOptions{})
+}
+
+// Save saves a small file whole. It never replaces another one.
+func (b *Bucket) Save(ctx context.Context, name string, content []byte) error {
+	o := minio.PutObjectOptions{ContentType: "application/octet-stream", SendContentMd5: true}
+	o.SetMatchETagExcept("*")
+	_, err := b.client.PutObject(ctx, b.name, name, bytes.NewReader(content), int64(len(content)), o)
+	return err
+}
+
+// ErrMissing: the storage does not have this file.
+var ErrMissing = errors.New("storage: this file is missing")
+
+// Load reads a small file whole.
+func (b *Bucket) Load(ctx context.Context, name string) ([]byte, error) {
+	var out bytes.Buffer
+	err := b.Read(ctx, File{Name: name}, &out)
+	if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+		return nil, fmt.Errorf("%w: %s", ErrMissing, name)
+	}
+	return out.Bytes(), err
+}
+
+// Remove takes a file away. One that is not there is no mistake.
+func (b *Bucket) Remove(ctx context.Context, name string) error {
+	return b.client.RemoveObject(ctx, b.name, name, minio.RemoveObjectOptions{})
 }
 
 // SaveLocked saves what write writes and locks it. Then it asks the storage
