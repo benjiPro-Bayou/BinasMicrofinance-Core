@@ -26,7 +26,7 @@ function Edit({ full, done }: { full: Full; done: () => void }) {
   const code = kind.class === 'code';
   const [open, setOpen] = useState(0);
   const [language, setLanguage] = useState(main);
-  const { f, set } = useForm({ first: kind.first.join(','), second: kind.second ?? '', after: kind.second_after || 120, texts: byLanguage(full.texts) });
+  const { f, set } = useForm({ first: kind.first.join(','), second: kind.second ?? '', after: kind.second_after || 120, texts: byLanguage(full.texts) }, 'messages.rule.save');
   const saving = useSaving();
   const has = (l: string) => !!(f.texts[l]?.title.trim() || f.texts[l]?.body.trim());
   const sent = languages.filter((l) => has(l.code));

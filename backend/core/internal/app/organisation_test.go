@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -37,7 +36,12 @@ type tester struct {
 	appKey  string
 	codes   []string // recovery codes
 	header  [2]string
+	// second says yes to what this one asks. Without it, a change waits.
+	second *tester
 }
+
+// alone is the same person, whose changes wait for somebody.
+func (s tester) alone() tester { s.second = nil; return s }
 
 func signedIn(t testing.TB, date string) tester {
 	t.Helper()
@@ -51,12 +55,15 @@ func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester 
 	c := installed(t, "test", date)
 	cfg := settings(t, "test", c)
 	adapt(&cfg)
-	a, err := New(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	a, err := New(ctx, cfg, slog.New(slog.NewTextHandler(t.Output(), &slog.HandlerOptions{Level: slog.LevelError})))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(a.Close)
-	s := administrator(t, a, c, "abel.desta")
+	s, hana := administrator(t, a, c, "abel.desta", "0911234567"), administrator(t, a, c, "hana.tesfaye", "0911765432")
+	s.second = &hana
+	hana.second = new(tester)
+	*hana.second = s.alone()
 	// Tests ask faster than people.
 	rules := s.read("/security-settings")
 	s.put("/security-settings", object{"version": 0, "rules": with(rules["rules"].(object), object{"requests_a_minute": 6000, "wrong_a_minute": 1000})}, "")
@@ -66,11 +73,11 @@ func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester 
 const goodPassword = "Correct-horse-7-battery"
 
 // administrator goes the whole way of one of the first two administrators.
-func administrator(t testing.TB, a *App, c copyOf, name string) tester {
+func administrator(t testing.TB, a *App, c copyOf, name, phone string) tester {
 	t.Helper()
 	first, last, _ := strings.Cut(name, ".")
 	given, err := a.AddFirstAdministrator(ctx, c.config.Code, access.First{Username: name, FirstName: first, LastName: last,
-		Email: name + "@binas.test", Phone: "0911234567", App: true})
+		Email: name + "@binas.test", Phone: phone, App: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +129,39 @@ func appCode(t testing.TB, key string, step int64) string {
 
 type object = map[string]any
 
+// send also gets the yes of the second person, if one is needed.
 func (s tester) send(method, path string, body any, number uuid.UUID) (int, object) {
+	s.t.Helper()
+	code, a := s.sendOnly(method, path, body, number)
+	if code != http.StatusAccepted || s.second == nil {
+		return code, a
+	}
+	id := a["request_id"].(string)
+	code, a = s.second.answer(id, "approve", "")
+	a["sent"] = a["code_sent"]
+	if code != http.StatusOK {
+		return code, a
+	}
+	var text string
+	if err := s.copy.db.App.QueryRow(ctx, `SELECT q.answer_body FROM platform.request q JOIN platform.change c ON c.id = q.change_id WHERE c.approval_id = $1`, id).Scan(&text); err != nil {
+		s.t.Fatal(err)
+	}
+	if err := json.Unmarshal([]byte(text), &a); err != nil {
+		s.t.Fatal(err)
+	}
+	return code, a
+}
+
+func (s tester) answer(request, answer, reason string) (int, object) {
+	s.t.Helper()
+	body := object{"answer": answer}
+	if reason != "" {
+		body["reason"] = reason
+	}
+	return s.sendOnly("POST", "/requests/"+request+"/answer", body, uuid.Must(uuid.NewV7()))
+}
+
+func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, object) {
 	s.t.Helper()
 	content := ""
 	if body != nil {
@@ -646,8 +685,8 @@ func TestScreens(t *testing.T) {
 	s := withMessages(t, "2026-12-24", true)
 	testSenders(s)
 	fill(t, s, 800, 200)
-	// One for each kind of screen. The tests sign in through the portal.
-	for _, name := range []string{"computer.screen", "phone.screen"} {
+	// Two for each kind of screen, because one of them approves what the other one asks. The tests sign in through the portal.
+	for _, name := range []string{"computer.screen", "phone.screen", "computer.second", "phone.second"} {
 		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
 		s.begin(name, code)
 	}

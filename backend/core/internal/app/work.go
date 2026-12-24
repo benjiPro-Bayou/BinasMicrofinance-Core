@@ -27,7 +27,7 @@ func (a *App) Work(ctx context.Context) {
 		go a.watchDangers(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
-		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i))
+		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))
 	})
 }
 

@@ -84,7 +84,7 @@ const empty = { name: '', external_id: '', level_id: '', opened_on: '', country_
 
 function NewOffice({ levels }: { levels: Level[] }) {
   const lowest = levels.at(-1);
-  const { f, set, setForm } = useForm({ ...empty, level_id: lowest?.id ?? '' });
+  const { f, set, setForm } = useForm({ ...empty, level_id: lowest?.id ?? '' }, 'organisation.office.save');
   const [id, setId] = useState(newId);
   const countries = useLoad('countries', (signal) => core.GET('/countries', { signal }));
   const active = countries.data?.items.filter((c) => c.status === 'active') ?? [];
@@ -135,7 +135,7 @@ function Levels({ levels, again }: { levels: Level[]; again: () => void }) {
 
 function LevelForm({ level, levels, done, cancel }: { level?: Level; levels: Level[]; done: () => void; cancel: () => void }) {
   const [id] = useState(() => level?.id ?? newId());
-  const { f, set } = useForm({ name: level?.name ?? '', position: level?.position ?? levels.length + 1, holds_clients: level?.holds_clients ?? false });
+  const { f, set } = useForm({ name: level?.name ?? '', position: level?.position ?? levels.length + 1, holds_clients: level?.holds_clients ?? false }, 'organisation.level.save');
   const saving = useSaving();
   return (
     <Form right="organisation.level.save" title={level ? `Edit ${level.name}` : 'New level'} saving={saving} fields={['name', 'position']} onCancel={cancel} onSave={async () => {

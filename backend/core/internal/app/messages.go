@@ -94,7 +94,7 @@ func (a *App) GetMessageKind(ctx context.Context, r coreapi.GetMessageKindReques
 }
 
 func (a *App) SaveMessageKind(ctx context.Context, r coreapi.SaveMessageKindRequestObject) (coreapi.SaveMessageKindResponseObject, error) {
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.messages.SaveKind(ctx, tx, c, r.Kind, *r.Body)
 	})
 	if err != nil {
@@ -112,7 +112,7 @@ func (a *App) GetQuietHours(ctx context.Context, _ coreapi.GetQuietHoursRequestO
 }
 
 func (a *App) SaveQuietHours(ctx context.Context, r coreapi.SaveQuietHoursRequestObject) (coreapi.SaveQuietHoursResponseObject, error) {
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return messages.SaveQuietHours(ctx, tx, c, *r.Body)
 	})
 	if err != nil {
@@ -146,7 +146,7 @@ func (a *App) ListConnections(ctx context.Context, _ coreapi.ListConnectionsRequ
 }
 
 func (a *App) SaveConnection(ctx context.Context, r coreapi.SaveConnectionRequestObject) (coreapi.SaveConnectionResponseObject, error) {
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.messages.SaveConnection(ctx, tx, c, r.Connection, *r.Body)
 	})
 	if err != nil {
@@ -165,7 +165,7 @@ func (a *App) TestConnection(ctx context.Context, r coreapi.TestConnectionReques
 	if err != nil {
 		return nil, err
 	}
-	tested, err := changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.ConnectionTested, error) {
+	tested, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.ConnectionTested, error) {
 		return a.messages.Test(ctx, tx, in, c, r.Connection, own, *r.Body)
 	})
 	if err != nil {
@@ -183,7 +183,7 @@ func (a *App) ListHooks(ctx context.Context, _ coreapi.ListHooksRequestObject) (
 }
 
 func (a *App) SaveHook(ctx context.Context, r coreapi.SaveHookRequestObject) (coreapi.SaveHookResponseObject, error) {
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.messages.SaveHook(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {

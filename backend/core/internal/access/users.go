@@ -112,6 +112,7 @@ type saved struct {
 	Office      string  `json:"office_id"`
 	Employee    *string `json:"employee_id,omitempty"`
 	Language    string  `json:"language"`
+	Phone       string  `json:"phone,omitempty"` // the last digits only, for who checks a change
 	PhoneSealed string  `json:"phone_sealed"`
 	NeedsApp    bool    `json:"needs_app"`
 	StartsOn    string  `json:"starts_on"`
@@ -132,6 +133,21 @@ func readUser(ctx context.Context, q database.Querier, id uuid.UUID) (*saved, er
 	}
 	s.PhoneSealed = base64.StdEncoding.EncodeToString(phone)
 	return &s, err
+}
+
+// savedUser adds the end of the phone number to what the audit trail keeps.
+func savedUser(ctx context.Context, q database.Querier, keys *personal.Keys, id uuid.UUID) (*saved, error) {
+	s, err := readUser(ctx, q, id)
+	if s == nil || err != nil {
+		return nil, err
+	}
+	sealed, err := base64.StdEncoding.DecodeString(s.PhoneSealed)
+	if err != nil {
+		return nil, err
+	}
+	phone, err := keys.Open(ctx, phonePlace, id.String(), sealed)
+	s.Phone = phone.String()
+	return s, err
 }
 
 func User(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.UserFull, error) {
@@ -280,7 +296,7 @@ func (m *Module) Save(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 			"user_account_pkey":            record.Changed,
 			"user_account_username_key":    httpapi.Wrong("username", "username_taken", "somebody has this user name"),
 			"user_account_employee_id_key": httpapi.Wrong("employee_id", "employee_taken", "this member of staff has a user"),
-		}, func() (*saved, error) { return readUser(ctx, tx, id) }, func() error {
+		}, func() (*saved, error) { return savedUser(ctx, tx, keys, id) }, func() error {
 			args := []any{id, in.FirstName, in.LastName, email, in.OfficeId, in.EmployeeId, language, in.NeedsApp, in.StartsOn, in.EndsOn, in.Status, c.ID}
 			if in.Version > 0 {
 				return record.Write(ctx, tx, in.Version, "", `
@@ -374,7 +390,7 @@ func (m *Module) ChangePhone(ctx context.Context, tx pgx.Tx, keys *personal.Keys
 		return 0, err
 	}
 	version, err := record.Save(ctx, tx, c, audit.Line{Record: "access.user_account", ID: id, Office: a.Office}, in.Version, nil,
-		func() (*saved, error) { return readUser(ctx, tx, id) }, func() error {
+		func() (*saved, error) { return savedUser(ctx, tx, keys, id) }, func() error {
 			return record.Write(ctx, tx, in.Version, "", `
 				UPDATE access.user_account SET phone = $2, phone_changed_at = clock_timestamp(), change_id = $3, version = version + 1
 				WHERE id = $1 AND version = $4`, id, phone, c.ID)

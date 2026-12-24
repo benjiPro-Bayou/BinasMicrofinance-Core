@@ -8,18 +8,11 @@ import { core } from '../../../core';
 import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
 import { useMe } from '../../../shared/me';
 import { fullTime } from '../../../shared/parts';
+import { recordName, records } from '../../../shared/records';
 import { problemOf, type Problem } from '../../../shared/problems';
 
 type Kind = Schemas['TrailKind'];
 export const kinds: Record<Kind, [string, Tone]> = { change: ['Changed', 'good'], look: ['Looked', 'info'], refused: ['Refused', 'bad'] };
-
-/** The names of records as people say them. A record without a name here shows its own. */
-const records: Record<string, string> = {
-  'access.user_account': 'User', 'access.role': 'Role', 'access.conflict': 'Rights that do not fit', 'access.review': 'Access review', 'access.emergency': 'Emergency access', 'access.security_setting': 'Security settings',
-  'audit.line': 'Audit trail', 'organisation.office': 'Office', 'organisation.employee': 'Employee', 'organisation.level': 'Level', 'organisation.country': 'Country', 'organisation.country_tax': 'Tax and pension',
-  'organisation.currency': 'Currency', 'organisation.fund': 'Fund', 'organisation.payment_type': 'Payment type', 'organisation.holiday': 'Holiday', 'organisation.institution': 'Institution', 'organisation.setting': 'Setting',
-};
-export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');
 
 export function AuditTrail() {
   const { me } = useMe();

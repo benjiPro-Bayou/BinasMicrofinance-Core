@@ -16,7 +16,7 @@ test('white words can be read on the color of every workspace', () => {
 
 test('a page is shown to those who may see something on it', () => {
   const paths = (rights: Record<string, string>) => shownMenus(true, rights).flatMap((w) => w.sections.flatMap((s) => s.pages.map((p) => p.path)));
-  assert.deepEqual(paths({ 'organisation.office.view': 'see' }), ['/administration/offices', '/administration/theme']);
+  assert.deepEqual(paths({ 'organisation.office.view': 'see' }), ['/back-office/to-check', '/administration/offices', '/administration/to-check']);
 });
 
 test('live shows only finished pages', () => {

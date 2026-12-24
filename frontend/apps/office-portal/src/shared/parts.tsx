@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Button, Card, Note } from '@binas/ui-web';
+import { Button, Card, Fields, Note, TextField } from '@binas/ui-web';
 import { fullDay } from '@binas/format';
+import type { Schemas } from '@binas/api-client';
 import type { Saving } from './data';
 import { useRights } from './me';
 import type { Problem } from './problems';
@@ -23,15 +26,26 @@ export function Loaded<T>({ from, children }: { from: { data?: T; problem?: Prob
   return <>{children(from.data)}</>;
 }
 
-/**
- * A form with its button. A problem that belongs to no field is shown above the button.
- * With maker and checker (piece 1H) this button sends the change for approval.
- */
-export function Form({ title, right, action = 'Save', saving, fields, onSave, onCancel, children }: {
+/** The request that a change became. */
+export function SentForApproval({ of: { request_id, number } }: { of: Schemas['Waits'] }) {
+  const workspace = usePathname().split('/')[1];
+  return <>Sent for approval as <Link href={`/${workspace}/to-check/${request_id}`}>request {number}</Link>. Nothing changes until a second person approves.</>;
+}
+
+/** What became of a button that is not in a form. */
+export const Went = ({ saving: { problem, sent } }: { saving: Saving }) =>
+  problem ? <Note tone="bad">{problem.text}</Note> : sent ? <Note tone="good"><SentForApproval of={sent} /></Note> : null;
+
+/** A form with its button, which sends the change for approval. A problem that belongs to no field is shown above the button. */
+export function Form({ title, right, action, atOnce, wrong, saving, fields, onSave, onCancel, children }: {
   title?: string;
   /** Without this right somebody can only look. */
   right: string;
   action?: string;
+  /** Has its own way with a second person, so it is not sent for approval. */
+  atOnce?: boolean;
+  /** Something is wrong that the core need not say. */
+  wrong?: boolean;
   saving: Saving;
   /** The fields that show their own problem. */
   fields: string[];
@@ -39,17 +53,26 @@ export function Form({ title, right, action = 'Save', saving, fields, onSave, on
   onCancel?: () => void;
   children: ReactNode;
 }) {
-  const { problem, busy, saved } = saving;
+  const { problem, busy, saved, sent } = saving;
   const may = useRights().makes(right);
+  if (sent) {
+    return (
+      <Card title={title}>
+        <Note tone="good"><SentForApproval of={sent} /></Note>
+        <div className="row"><Button onClick={onCancel ?? saving.back}>{onCancel ? 'Close' : 'Back to the form'}</Button></div>
+      </Card>
+    );
+  }
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy) onSave(); }}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy) { saving.begin(right); onSave(); } }}>
       <Card title={title}>
         {may ? children : <fieldset className="only-look" disabled>{children}</fieldset>}
         {!may && <Note>You can look at this, but not change it.</Note>}
+        {may && !atOnce && <Fields><TextField label="Note for the second person" maxLength={300} value={saving.note} onChange={(e) => saving.setNote(e.target.value)} hint="Why, if it is not clear" /></Fields>}
         {problem && !fields.includes(problem.field ?? '') && <Note tone="bad">{problem.text}{problem.field && ` (${problem.field})`}</Note>}
         {saved && !problem && <Note tone="good">Saved.</Note>}
         <div className="row">
-          {may && <Button look="main" type="submit" disabled={busy}>{busy ? 'Saving' : action}</Button>}
+          {may && <Button look="main" type="submit" disabled={busy || wrong}>{busy ? 'Sending' : action ?? 'Send for approval'}</Button>}
           {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         </div>
       </Card>

@@ -33,7 +33,7 @@ func Actions() []action.Definition {
 		{Name: "messages.delivery.view", Kind: action.View, Text: "See the delivery report"},
 		{Name: "messages.connection.view", Kind: action.View, Text: "See the external services"},
 		{Name: "messages.connection.save", Kind: action.Change, Text: "Change an external service"},
-		{Name: "messages.connection.test", Kind: action.Change, Text: "Send a test through an external service"},
+		{Name: "messages.connection.test", Kind: action.Change, Check: action.Apart, Text: "Send a test through an external service"},
 		{Name: "messages.hook.view", Kind: action.View, Text: "See hooks"},
 		{Name: "messages.hook.save", Kind: action.Change, Text: "Add or change a hook"},
 	}

@@ -258,7 +258,7 @@ const administratorRole = "Administrator"
 var startingRoles = []startingRole{
 	{"Auditor", "Sees everything and changes nothing", coreapi.RoleOfficesAll, true, []string{"*"}, nil},
 	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix"}, nil},
-	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "audit."}, nil},
+	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "approvals.", "audit."}, nil},
 	{"Back office", "Keeps offices, staff and settings", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages."},
 		[]string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type"}},
 	{"Accountant", "Keeps the books", coreapi.RoleOfficesAll, true, []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, nil},

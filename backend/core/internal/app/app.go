@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/migrations"
@@ -33,6 +34,8 @@ type App struct {
 	institutions *program.Institutions
 	messages     *messages.Module
 	access       *access.Module
+	approvals    *approvals.Module
+	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
 	inside       http.Handler
@@ -41,7 +44,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -52,7 +55,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}}
-	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages())
+	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages(), approvals.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +63,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	if err != nil {
 		return nil, err
 	}
-	a.access = access.New(a.messages, catalogue)
+	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
+	a.approvals = approvals.New(a.access, catalogue)
 	return a, nil
 }
 
@@ -69,11 +73,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	if err != nil {
 		return nil, err
 	}
-	catalogue, err := Catalogue()
-	if err != nil {
-		return nil, err
-	}
-	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, a.authorise, log)
+	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", a.catalogue, a.authorise, log)
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +89,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	}
 	server := coreapi.NewStrictHandlerWithOptions(a, nil, coreapi.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc:  notReadable,
-		ResponseErrorHandlerFunc: guard.Refuse,
+		ResponseErrorHandlerFunc: waitsOr(guard.Refuse),
 	})
 	router := http.NewServeMux()
 	coreapi.HandlerWithOptions(server, coreapi.StdHTTPServerOptions{

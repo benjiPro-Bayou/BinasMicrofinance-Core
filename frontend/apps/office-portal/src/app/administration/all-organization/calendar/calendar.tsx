@@ -54,7 +54,7 @@ function HolidayForm({ holiday: h, done }: { holiday?: Holiday; done: () => void
   const { f, set } = useForm({
     name: h?.name ?? '', description: h?.description ?? '', first_day: h?.first_day ?? '', last_day: h?.last_day ?? '', moves_to: h?.moves_to ?? ('next_working_day' as Holiday['moves_to']),
     chosen_date: h?.chosen_date ?? '', status: h?.status ?? ('active' as const), office: h?.office as Choice | undefined,
-  });
+  }, 'organisation.holiday.save');
   const saving = useSaving();
   const { at } = saving;
   return (

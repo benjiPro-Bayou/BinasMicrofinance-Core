@@ -1,0 +1,339 @@
+package approvals
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
+
+	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/listing"
+	"binascore.local/backend/platform/personal"
+	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
+	"binascore.local/backend/platform/record"
+)
+
+// group holds the actions that somebody may check in the same offices.
+type group struct {
+	actions []string
+	where   reach.Reach
+}
+
+func (p person) groups() []group {
+	var list []group
+	for _, c := range append([]access.Checker{p.Checker}, p.forAway...) {
+		for name, r := range c.Actions() {
+			n := slices.IndexFunc(list, func(g group) bool {
+				return g.where.Everywhere == r.Everywhere && (r.Everywhere || slices.Equal(g.where.Offices, r.Offices))
+			})
+			if n < 0 {
+				list = append(list, group{where: r})
+				n = len(list) - 1
+			}
+			if !slices.Contains(list[n].actions, string(name)) {
+				list[n].actions = append(list[n].actions, string(name))
+			}
+		}
+	}
+	return list
+}
+
+type choice struct {
+	words  []string
+	number *int64
+	action *string
+	below  []uuid.UUID
+}
+
+func choose(ctx context.Context, q database.Querier, p coreapi.ListRequestsParams) (c choice, err error) {
+	c.words, c.action = listing.Words(p.Search), p.Action
+	if len(c.words) == 1 {
+		if n, err := strconv.ParseInt(c.words[0], 10, 64); err == nil {
+			c.number, c.words = &n, []string{}
+		}
+	}
+	if p.Below != nil {
+		c.below, err = organisation.OfficesBelow(ctx, q, *p.Below)
+	}
+	return c, err
+}
+
+const chosen = ` AND ($1::bigint IS NULL OR r.number = $1) AND ($2::text IS NULL OR r.action = $2) AND ($3::uuid[] IS NULL OR r.offices && $3)
+	AND NOT EXISTS (SELECT FROM unnest($4::text[]) w WHERE position(w IN lower(coalesce(r.name, '') || ' ' || r.maker_name)) = 0)`
+
+// toCheck gives the oldest requests that somebody can answer, after a number.
+func (m *Module) toCheck(ctx context.Context, i *program.Institution, keys *personal.Keys, p person, c choice, after *uuid.UUID, limit int) (found []request, next *uuid.UUID, err error) {
+	const at = 100
+	groups := p.groups()
+	for range 20 { // so that a person with thousands of others' requests waits not long
+		var page []request
+		more := false
+		for _, g := range groups {
+			list, err := m.requests(ctx, i.Pool, `r.state = 'waiting' AND r.maker_id <> $5 AND r.action = ANY($6)
+				AND ($7 OR NOT r.whole AND r.offices <@ $8::uuid[]) AND ($9::uuid IS NULL OR r.id > $9)
+				AND NOT EXISTS (SELECT FROM approvals.step s WHERE s.request_id = r.id AND s.user_id = $5 AND s.what = 'approved')`+chosen+`
+				ORDER BY r.id LIMIT $10`, c.number, c.action, c.below, c.words, p.ID, g.actions, g.where.Everywhere, slices.Concat([]uuid.UUID{}, g.where.Offices), after, at)
+			if err != nil {
+				return nil, nil, err
+			}
+			more = more || len(list) == at
+			page = append(page, list...)
+		}
+		slices.SortFunc(page, func(a, b request) int { return strings.Compare(a.Id.String(), b.Id.String()) })
+		page = slices.CompactFunc(page, func(a, b request) bool { return a.Id == b.Id })
+		// Behind the first hundred another group may still have an older one.
+		if more && len(page) > at {
+			page = page[:at]
+		}
+		for _, r := range page {
+			maker, err := m.access.Checker(ctx, i.Pool, keys, r.maker, nil)
+			if err != nil {
+				return nil, nil, err
+			}
+			_, _, err = m.may(ctx, i.Pool, keys, r, p, maker)
+			if _, no := isProblem(err); no {
+				after = &r.Id
+				continue
+			}
+			if err != nil {
+				return nil, nil, err
+			}
+			if len(found) == limit {
+				return found, after, nil
+			}
+			found = append(found, r)
+			after = &r.Id
+		}
+		if !more {
+			return found, nil, nil
+		}
+	}
+	return found, after, nil
+}
+
+func (m *Module) List(ctx context.Context, i *program.Institution, p coreapi.ListRequestsParams) (coreapi.ApprovalList, error) {
+	out := coreapi.ApprovalList{Items: []coreapi.Approval{}}
+	keys, me, err := institutionKeys(ctx, i)
+	if err != nil {
+		return out, err
+	}
+	_, after, err := listing.ReadCursor(p.Cursor)
+	if err != nil {
+		return out, err
+	}
+	c, err := choose(ctx, i.Pool, p)
+	if err != nil {
+		return out, err
+	}
+	limit := listing.Limit(p.Limit)
+	var list []request
+	if p.List == coreapi.ListRequestsParamsListToCheck {
+		who, err := m.person(ctx, i.Pool, keys, me.ID, &me)
+		if err != nil {
+			return out, err
+		}
+		var next *uuid.UUID
+		if list, next, err = m.toCheck(ctx, i, keys, who, c, after, limit); err != nil {
+			return out, err
+		}
+		if next != nil {
+			out.Next = listing.Cursor{ID: *next}.Text()
+		}
+	} else {
+		where := `r.maker_id = $5`
+		if p.List == coreapi.ListRequestsParamsListDone {
+			where = `r.id IN (SELECT s.request_id FROM approvals.step s WHERE s.user_id = $5 AND s.what IN ('approved', 'rejected', 'sent_back'))`
+		}
+		if list, err = m.requests(ctx, i.Pool, where+` AND ($6::uuid IS NULL OR r.id < $6)`+chosen+` ORDER BY r.id DESC LIMIT $7`,
+			c.number, c.action, c.below, c.words, me.ID, after, limit+1); err != nil {
+			return out, err
+		}
+		if len(list) > limit {
+			list = list[:limit]
+			out.Next = listing.Cursor{ID: list[limit-1].Id}.Text()
+		}
+	}
+	for _, r := range list {
+		out.Items = append(out.Items, r.Approval)
+	}
+	return out, nil
+}
+
+func (m *Module) Numbers(ctx context.Context, i *program.Institution) (coreapi.ApprovalNumbers, error) {
+	var out coreapi.ApprovalNumbers
+	keys, me, err := institutionKeys(ctx, i)
+	if err != nil {
+		return out, err
+	}
+	who, err := m.person(ctx, i.Pool, keys, me.ID, &me)
+	if err != nil {
+		return out, err
+	}
+	list, _, err := m.toCheck(ctx, i, keys, who, choice{words: []string{}}, nil, 100)
+	if err != nil {
+		return out, err
+	}
+	if out.ToCheck = len(list); len(list) > 0 {
+		out.Oldest = &list[0].AskedAt
+	}
+	return out, i.Pool.QueryRow(ctx, `
+		SELECT count(*) FILTER (WHERE state = 'waiting' AND NOT afterwards), count(*) FILTER (WHERE state = 'sent_back') FROM approvals.request WHERE maker_id = $1`, me.ID).
+		Scan(&out.Waiting, &out.SentBack)
+}
+
+// Read gives one request to its maker, to those who may check it, and to
+// those who answered it.
+func (m *Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.ApprovalFull, error) {
+	out := coreapi.ApprovalFull{Lines: []coreapi.ApprovalLine{}, History: []coreapi.ApprovalEvent{}, Who: []string{}}
+	keys, me, err := institutionKeys(ctx, i)
+	if err != nil {
+		return out, err
+	}
+	r, known, err := m.one(ctx, i.Pool, id)
+	if err != nil {
+		return out, err
+	}
+	if !known {
+		return out, record.NotFound
+	}
+	out.Request, out.Note, out.EndsAt, out.Corrects = r.Approval, r.note, r.endsAt, r.corrects
+	p, err := m.person(ctx, i.Pool, keys, me.ID, &me)
+	if err != nil {
+		return out, err
+	}
+	mine := r.maker == me.ID
+	sees := mine || slices.ContainsFunc(append([]access.Checker{p.Checker}, p.forAway...), func(c access.Checker) bool { return c.Covers(r.name, r.offices, r.whole) })
+	rows, err := i.Pool.Query(ctx, `SELECT what, at, user_id, for_id, reason FROM approvals.step WHERE request_id = $1 ORDER BY id`, id)
+	if err != nil {
+		return out, err
+	}
+	defer rows.Close()
+	type who struct{ by, away *uuid.UUID }
+	var people []who
+	var all []uuid.UUID
+	for rows.Next() {
+		var e coreapi.ApprovalEvent
+		var w who
+		var reason string
+		if err := rows.Scan(&e.What, &e.At, &w.by, &w.away, &reason); err != nil {
+			return out, err
+		}
+		if reason != "" {
+			e.Reason = &reason
+		}
+		for _, u := range []*uuid.UUID{w.by, w.away} {
+			if u != nil {
+				all = append(all, *u)
+				sees = sees || *u == me.ID
+			}
+		}
+		people, out.History = append(people, w), append(out.History, e)
+	}
+	if err := rows.Err(); err != nil {
+		return out, err
+	}
+	if !sees {
+		return out, record.NotFound
+	}
+	names, err := access.Names(ctx, i.Pool, all)
+	if err != nil {
+		return out, err
+	}
+	name := func(u *uuid.UUID) *string {
+		if u == nil {
+			return nil
+		}
+		n := names[*u]
+		return &n
+	}
+	for n, w := range people {
+		out.History[n].By, out.History[n].For = name(w.by), name(w.away)
+	}
+	if r.origin != "" {
+		out.Origin = &r.origin
+	}
+	places, err := organisation.OfficeNames(ctx, i.Pool, r.offices)
+	if err != nil {
+		return out, err
+	}
+	for _, l := range r.lines {
+		values, err := l.entry().Differences()
+		if err != nil {
+			return out, err
+		}
+		x := coreapi.ApprovalLine{Record: l.Record, RecordId: l.ID, Name: l.Name, Values: []coreapi.AuditValue{}}
+		if l.Office != nil {
+			x.Office = &coreapi.Named{Id: *l.Office, Name: places[*l.Office]}
+		}
+		for _, v := range values {
+			x.Values = append(x.Values, coreapi.AuditValue{Field: v.Field, Old: v.Old, New: v.New})
+		}
+		out.Lines = append(out.Lines, x)
+	}
+	if err := nameThem(ctx, i.Pool, r.who); err != nil {
+		return out, err
+	}
+	for _, w := range r.who {
+		switch {
+		case w.Kind == coreapi.ApprovalWhoKindHigher:
+			out.Who = append(out.Who, "Somebody at a higher office")
+		case w.Name != nil && *w.Name != "":
+			out.Who = append(out.Who, *w.Name)
+		default:
+			out.Who = append(out.Who, "Somebody with the right to check")
+		}
+	}
+	if mine {
+		out.MayTakeBack = !r.Afterwards && (r.State == coreapi.ApprovalStateWaiting || r.State == coreapi.ApprovalStateSentBack)
+		if out.MayCorrect = r.State == coreapi.ApprovalStateSentBack; out.MayCorrect {
+			if err := m.sent(ctx, keys, r, &out); err != nil {
+				return out, err
+			}
+		}
+	}
+	// The trail keeps no picture, but the checker must see it.
+	if r.name == "organisation.theme.save" && out.Content == nil {
+		if err := m.sent(ctx, keys, r, &out); err != nil {
+			return out, err
+		}
+	}
+	if err := i.Pool.QueryRow(ctx, `SELECT (SELECT id FROM approvals.request WHERE corrects_id = $1 LIMIT 1)`, id).Scan(&out.CorrectedBy); err != nil {
+		return out, err
+	}
+	if r.State != coreapi.ApprovalStateWaiting {
+		return out, nil
+	}
+	maker, err := m.access.Checker(ctx, i.Pool, keys, r.maker, nil)
+	if err != nil {
+		return out, err
+	}
+	_, _, err = m.may(ctx, i.Pool, keys, r, p, maker)
+	if no, is := isProblem(err); is {
+		out.WhyNot = &no.Code
+		return out, nil
+	}
+	out.MayAnswer = err == nil
+	return out, err
+}
+
+// sent gives the maker the form as it was, to correct it.
+func (m *Module) sent(ctx context.Context, keys *personal.Keys, r request, out *coreapi.ApprovalFull) error {
+	text, err := keys.Open(ctx, contentPlace, r.Id.String(), r.content)
+	if err != nil {
+		return err
+	}
+	_, body, _ := strings.Cut(text.Reveal(), "\n")
+	if body == "" {
+		return nil
+	}
+	content := map[string]any{}
+	out.Content = &content
+	return json.Unmarshal([]byte(body), &content)
+}

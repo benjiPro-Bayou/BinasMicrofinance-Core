@@ -3,7 +3,7 @@
 import { CheckField, Fields, SelectField, TextArea, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
-import { useForm, useSaving } from '../../../shared/data';
+import { doneNow, useForm, useSaving } from '../../../shared/data';
 import { Form } from '../../../shared/parts';
 import { reaches, type Role } from '../../../shared/rights';
 
@@ -12,14 +12,14 @@ export function RoleForm({ id, role, roles, done }: { id: string; role?: Role; r
   const { f, set } = useForm({
     name: role?.name ?? '', description: role?.description ?? '', offices: role?.offices ?? ('own' as const), working_hours: role?.working_hours ?? false,
     known_network: role?.known_network ?? false, needs_app: role?.needs_app ?? false, exports: role?.exports ?? false, status: role?.status ?? ('active' as const), copy_of: '',
-  });
+  }, 'access.role.save');
   const saving = useSaving();
   return (
-    <Form right="access.role.save" title={role ? 'Edit the role' : 'New role'} action={role ? 'Save' : 'Create the role'} saving={saving} fields={['name', 'copy_of', 'known_network', 'exports']} onSave={async () => {
+    <Form right="access.role.save" title={role ? 'Edit the role' : 'New role'} saving={saving} fields={['name', 'copy_of', 'known_network', 'exports']} onSave={async () => {
       const { copy_of, ...rest } = f;
       const body = { ...rest, version: role?.version ?? 0, copy_of: copy_of || undefined };
       let answer: Schemas['RightsSaved'] | undefined;
-      const ok = await saving.save({ id, ...body }, async (header) => { const got = await core.PUT('/roles/{id}', { params: { path: { id }, header }, body }); answer = got.data; return got; });
+      const ok = await saving.save({ id, ...body }, async (header) => { const got = await core.PUT('/roles/{id}', { params: { path: { id }, header }, body }); answer = doneNow(got); return got; });
       if (ok && answer) done(answer);
     }}>
       <Fields>

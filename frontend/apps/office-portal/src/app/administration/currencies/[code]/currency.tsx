@@ -31,7 +31,7 @@ function Edit({ currency: c, known, again }: { currency?: Currency; known: Curre
   const { f, set, setForm } = useForm({
     name: c?.name ?? '', symbol: c?.symbol ?? '', decimals: c?.decimals ?? 2, rounding: c?.rounding ?? ('half_up' as const), cash_step: c?.cash_step ?? '',
     uses: c?.uses ?? ([] as Use[]), notes: c?.notes.join(' ') ?? '', status: c?.status ?? ('draft' as const),
-  });
+  }, 'organisation.currency.save');
   // The names and decimals come from the browser as a proposal. A currency it does not know can be typed.
   const [world] = useState(() => {
     const names = new Intl.DisplayNames('en', { type: 'currency' });

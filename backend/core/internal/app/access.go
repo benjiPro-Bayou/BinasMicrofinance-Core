@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
@@ -106,6 +107,9 @@ func (v visit) keep(o access.Opened) {
 }
 
 func (a *App) authorise(ctx context.Context, d action.Definition) (context.Context, change.Actor, error) {
+	if r, is := replayed(ctx); is {
+		return a.access.MakerAgain(ctx, current(ctx), r.Maker, r.Origin, d)
+	}
 	return a.access.Authorise(ctx, current(ctx), visitOf(ctx).Visitor, d)
 }
 
@@ -265,7 +269,7 @@ func (a *App) SaveUser(ctx context.Context, r coreapi.SaveUserRequestObject) (co
 	if err != nil {
 		return nil, err
 	}
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.access.Save(ctx, tx, keys, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -286,7 +290,7 @@ func (a *App) ChangeUserPhone(ctx context.Context, r coreapi.ChangeUserPhoneRequ
 	if err != nil {
 		return nil, err
 	}
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.access.ChangePhone(ctx, tx, keys, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -296,7 +300,7 @@ func (a *App) ChangeUserPhone(ctx context.Context, r coreapi.ChangeUserPhoneRequ
 }
 
 func (a *App) ResetUser(ctx context.Context, r coreapi.ResetUserRequestObject) (coreapi.ResetUserResponseObject, error) {
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.access.Reset(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -310,14 +314,14 @@ func (a *App) ResetUser(ctx context.Context, r coreapi.ResetUserRequestObject) (
 }
 
 // act is a change that gives nothing back.
-func act(ctx context.Context, work func(ctx context.Context, tx pgx.Tx, c change.Record) error) (coreapi.Done, error) {
-	return changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.Done, error) {
+func act(ctx context.Context, a *App, work func(ctx context.Context, tx pgx.Tx, c change.Record) error) (coreapi.Done, error) {
+	return changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.Done, error) {
 		return isDone, work(ctx, tx, c)
 	})
 }
 
 func (a *App) UnlockUser(ctx context.Context, r coreapi.UnlockUserRequestObject) (coreapi.UnlockUserResponseObject, error) {
-	d, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return access.Unlock(ctx, tx, c, r.Id) })
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return access.Unlock(ctx, tx, c, r.Id) })
 	if err != nil {
 		return nil, err
 	}
@@ -329,7 +333,7 @@ func (a *App) UnlinkUserApp(ctx context.Context, r coreapi.UnlinkUserAppRequestO
 	if err != nil {
 		return nil, err
 	}
-	d, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
 		return a.access.UnlinkUserApp(ctx, tx, keys, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -339,7 +343,7 @@ func (a *App) UnlinkUserApp(ctx context.Context, r coreapi.UnlinkUserAppRequestO
 }
 
 func (a *App) SignOutUser(ctx context.Context, r coreapi.SignOutUserRequestObject) (coreapi.SignOutUserResponseObject, error) {
-	d, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
 		return access.SignOutUser(ctx, tx, c, r.Id)
 	})
 	if err != nil {
@@ -357,7 +361,7 @@ func (a *App) ListSessions(ctx context.Context, r coreapi.ListSessionsRequestObj
 }
 
 func (a *App) EndSession(ctx context.Context, r coreapi.EndSessionRequestObject) (coreapi.EndSessionResponseObject, error) {
-	d, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	d, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
 		return access.EndSession(ctx, tx, c, r.Id)
 	})
 	if err != nil {
@@ -376,7 +380,7 @@ func (a *App) GetSecuritySettings(ctx context.Context, _ coreapi.GetSecuritySett
 
 func (a *App) SaveSecuritySettings(ctx context.Context, r coreapi.SaveSecuritySettingsRequestObject) (coreapi.SaveSecuritySettingsResponseObject, error) {
 	v := visitOf(ctx).Visitor
-	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return access.SaveSettings(ctx, tx, c, v, *r.Body)
 	})
 	if err != nil {
@@ -402,7 +406,7 @@ func (a *App) rightsSaved(ctx context.Context, work func(context.Context, pgx.Tx
 	if err != nil {
 		return coreapi.RightsSaved{}, err
 	}
-	return changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.RightsSaved, error) {
+	return changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.RightsSaved, error) {
 		return work(ctx, tx, keys, c)
 	})
 }
@@ -413,7 +417,7 @@ func (a *App) actWithKeys(ctx context.Context, work func(context.Context, pgx.Tx
 	if err != nil {
 		return coreapi.Done{}, err
 	}
-	return act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return work(ctx, tx, keys, c) })
+	return act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return work(ctx, tx, keys, c) })
 }
 
 func (a *App) GiveRoles(ctx context.Context, r coreapi.GiveRolesRequestObject) (coreapi.GiveRolesResponseObject, error) {
@@ -481,7 +485,7 @@ func (a *App) ListConflicts(ctx context.Context, r coreapi.ListConflictsRequestO
 }
 
 func (a *App) SaveConflict(ctx context.Context, r coreapi.SaveConflictRequestObject) (coreapi.SaveConflictResponseObject, error) {
-	out, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+	out, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.access.SaveConflict(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -555,7 +559,7 @@ func (a *App) AnswerEmergency(ctx context.Context, r coreapi.AnswerEmergencyRequ
 }
 
 func (a *App) EndEmergency(ctx context.Context, r coreapi.EndEmergencyRequestObject) (coreapi.EndEmergencyResponseObject, error) {
-	out, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	out, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
 		return a.access.EndEmergency(ctx, tx, c, r.Id)
 	})
 	if err != nil {
@@ -575,6 +579,12 @@ func (a *App) ListAuditLines(ctx context.Context, r coreapi.ListAuditLinesReques
 func (a *App) GetAuditLine(ctx context.Context, r coreapi.GetAuditLineRequestObject) (coreapi.GetAuditLineResponseObject, error) {
 	out, err := a.access.TrailLine(ctx, current(ctx), r.Id)
 	if err != nil {
+		return nil, err
+	}
+	if out.RequestId, out.ApprovedBy, err = approvals.Behind(ctx, current(ctx).Pool, r.Id); err != nil {
+		return nil, err
+	}
+	if err := nameKeys(ctx, current(ctx).Pool, out.Values); err != nil {
 		return nil, err
 	}
 	return coreapi.GetAuditLine200JSONResponse(out), nil

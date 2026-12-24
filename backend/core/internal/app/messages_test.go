@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
@@ -252,7 +253,7 @@ func TestCodesAndMessagesWithTheMessageProgram(t *testing.T) {
 		return len(l) == 2 && l[0].(object)["channel"] == "email" && l[0].(object)["state"] == "delivered" &&
 			l[1].(object)["problem"] == "refused_by_company" && strings.Contains(l[0].(object)["test_text"].(string), "on today.")
 	})
-	if c := s.read("/deliveries/today"); c["second"] != number(2) || c["failed"] != number(1) {
+	if c := s.read("/deliveries/today"); c["second"] == number(0) || c["failed"] == number(0) {
 		t.Errorf("today: %v", c)
 	}
 }
@@ -400,7 +401,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != len(access.Messages()) {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }

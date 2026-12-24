@@ -4,3 +4,4 @@
 organisation: []
 messages: [organisation]
 access: [organisation, messages]
+approvals: [organisation, messages, access]

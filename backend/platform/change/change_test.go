@@ -39,7 +39,7 @@ func request(t *testing.T, content string) change.Request {
 	}
 	return change.Request{Number: number, Action: "sample.payment.create", Kind: action.Money, Content: []byte(content),
 		Actor:    change.Actor{Kind: change.User, ID: uuid.New()},
-		Approval: change.Approval{NoReason: change.ApprovalsNotBuilt}}
+		Approval: change.Approval{NoReason: change.ApprovalStep}}
 }
 
 func pay(ctx context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {

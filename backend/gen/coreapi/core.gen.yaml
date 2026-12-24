@@ -86,6 +86,8 @@ paths:
       x-action: organisation.institution.save
       parameters:
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -93,6 +95,7 @@ paths:
             schema: { $ref: "#/components/schemas/Institution" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /levels:
     get:
@@ -114,6 +117,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -121,6 +126,7 @@ paths:
             schema: { $ref: "#/components/schemas/LevelInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /offices:
     get:
@@ -162,6 +168,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -169,6 +177,7 @@ paths:
             schema: { $ref: "#/components/schemas/OfficeInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /offices/{id}/move:
     put:
@@ -178,6 +187,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -185,6 +196,7 @@ paths:
             schema: { $ref: "#/components/schemas/OfficeMove" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /offices/{id}/closing:
     put:
@@ -194,6 +206,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -201,6 +215,7 @@ paths:
             schema: { $ref: "#/components/schemas/OfficeClosing" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /employees:
     get:
@@ -241,6 +256,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -248,6 +265,7 @@ paths:
             schema: { $ref: "#/components/schemas/EmployeeInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /countries:
     get:
@@ -269,6 +287,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/CountryCode" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -276,6 +296,7 @@ paths:
             schema: { $ref: "#/components/schemas/CountryInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /countries/{country}/taxes:
     get:
@@ -300,6 +321,8 @@ paths:
         - { $ref: "#/components/parameters/CountryCode" }
         - { $ref: "#/components/parameters/FromDay" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -307,6 +330,7 @@ paths:
             schema: { $ref: "#/components/schemas/Tax" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /currencies:
     get:
@@ -328,6 +352,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/CurrencyCode" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -335,6 +361,7 @@ paths:
             schema: { $ref: "#/components/schemas/CurrencyInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /funds:
     get:
@@ -356,6 +383,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -363,6 +392,7 @@ paths:
             schema: { $ref: "#/components/schemas/FundInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /payment-types:
     get:
@@ -384,6 +414,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -391,6 +423,7 @@ paths:
             schema: { $ref: "#/components/schemas/PaymentTypeInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /holidays:
     get:
@@ -416,6 +449,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -423,6 +458,7 @@ paths:
             schema: { $ref: "#/components/schemas/HolidayInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /settings:
     get:
@@ -444,6 +480,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/SettingName" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -451,6 +489,7 @@ paths:
             schema: { $ref: "#/components/schemas/SettingInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /message-kinds:
     get:
@@ -485,6 +524,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/KindOfMessage" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -492,6 +533,7 @@ paths:
             schema: { $ref: "#/components/schemas/MessageKindInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /quiet-hours:
     get:
@@ -511,6 +553,8 @@ paths:
       x-action: messages.quiet_hours.save
       parameters:
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -518,6 +562,7 @@ paths:
             schema: { $ref: "#/components/schemas/QuietHoursInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /deliveries:
     get:
@@ -568,6 +613,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/WhichConnection" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -575,6 +622,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConnectionInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /connections/{connection}/test:
     post:
@@ -585,6 +633,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/WhichConnection" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -617,6 +667,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -624,6 +676,7 @@ paths:
             schema: { $ref: "#/components/schemas/HookInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /sign-in:
     post:
@@ -891,6 +944,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -902,6 +957,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /users/{id}/phone:
     put:
@@ -912,6 +968,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -919,6 +977,7 @@ paths:
             schema: { $ref: "#/components/schemas/UserPhone" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /users/{id}/reset:
     post:
@@ -929,6 +988,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -940,6 +1001,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /users/{id}/unlock:
     post:
@@ -949,12 +1011,15 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       responses:
         "200":
           description: Unlock after wrong tries
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /users/{id}/unlink-app:
     post:
@@ -965,6 +1030,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -976,6 +1043,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /users/{id}/sign-out:
     post:
@@ -985,6 +1053,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       responses:
         "200":
           description: Sign a user out everywhere
@@ -1001,6 +1071,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1012,6 +1084,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RightsSaved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /role-matrix:
     get:
@@ -1032,6 +1105,8 @@ paths:
       x-action: access.matrix.save
       parameters:
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1043,6 +1118,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RightsSaved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /role-matrix/versions:
     get:
@@ -1067,6 +1143,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/MatrixNumber" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1078,6 +1156,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RightsSaved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /roles/{id}:
     put:
@@ -1088,6 +1167,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1099,6 +1180,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RightsSaved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /conflicts:
     get:
@@ -1120,6 +1202,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1127,6 +1211,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConflictInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /access-review:
     get:
@@ -1146,12 +1231,15 @@ paths:
       x-action: access.review.start
       parameters:
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       responses:
         "200":
           description: Start a review now
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /access-review/users:
     get:
@@ -1180,6 +1268,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1214,6 +1304,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1235,6 +1327,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1255,6 +1349,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       responses:
         "200":
           description: End emergency access early
@@ -1347,6 +1443,8 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/Id" }
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       responses:
         "200":
           description: End one session
@@ -1372,6 +1470,8 @@ paths:
       x-action: access.setting.save
       parameters:
         - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
       requestBody:
         required: true
         content:
@@ -1379,9 +1479,246 @@ paths:
             schema: { $ref: "#/components/schemas/SecuritySettingsInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests:
+    get:
+      operationId: listRequests
+      summary: Requests to a second person
+      description: What the user may check with the oldest first, or what the user made or answered with the newest first.
+      x-action: approvals.request.view
+      parameters:
+        - { $ref: "#/components/parameters/RequestList" }
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/TrailAction" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Requests to a second person
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/numbers:
+    get:
+      operationId: countRequests
+      summary: How much waits
+      x-action: approvals.request.view
+      responses:
+        "200":
+          description: How much waits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/{id}:
+    get:
+      operationId: getRequest
+      summary: One request with the values before and after
+      x-action: approvals.request.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One request with the values before and after
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/{id}/answer:
+    post:
+      operationId: answerRequest
+      summary: Approve, reject or send back
+      description: The last yes runs the request of the maker at once, with all checks again.
+      x-action: approvals.request.answer
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalAnswerInput" }
+      responses:
+        "200":
+          description: Approve, reject or send back
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalAnswered" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/{id}/take-back:
+    post:
+      operationId: takeBackRequest
+      summary: Take the own request back
+      x-action: approvals.request.take_back
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: Take the own request back
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /approval-rules:
+    get:
+      operationId: listApprovalRules
+      summary: Who checks what
+      x-action: approvals.rule.view
+      responses:
+        "200":
+          description: Who checks what
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalRules" }
+        default: { $ref: "#/components/responses/Problem" }
+  /approval-rules/{id}:
+    put:
+      operationId: saveApprovalRule
+      summary: Add or change a rule
+      x-action: approvals.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalRuleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /approval-times:
+    get:
+      operationId: getApprovalTimes
+      summary: How long a request waits
+      x-action: approvals.times.view
+      responses:
+        "200":
+          description: How long a request waits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalTimesSaved" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveApprovalTimes
+      summary: Change how long a request waits
+      x-action: approvals.times.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalTimesInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /stand-ins:
+    get:
+      operationId: listStandIns
+      summary: Who checks for whom
+      x-action: approvals.stand_in.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Who checks for whom
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StandInList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /stand-ins/{id}:
+    put:
+      operationId: saveStandIn
+      summary: Let somebody check for a person who is away
+      x-action: approvals.stand_in.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StandInInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /approval-report:
+    get:
+      operationId: getApprovalReport
+      summary: Who made and who checked
+      x-action: approvals.report.view
+      parameters:
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/Until" }
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: Who made and who checked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalReport" }
+        default: { $ref: "#/components/responses/Problem" }
+  /theme:
+    get:
+      operationId: getTheme
+      summary: Name, color and logo of the institution
+      security: []
+      responses:
+        "200":
+          description: Name, color and logo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Theme" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveTheme
+      summary: Change the color and the logo
+      x-action: organisation.theme.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ThemeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
+    RequestNote:
+      name: Request-Note
+      in: header
+      description: A note for the second person, URL encoded, at most 300 letters
+      schema: { type: string, maxLength: 2700 }
+    RequestCorrects:
+      name: Request-Corrects
+      in: header
+      description: The request that was sent back and is replaced by this one
+      schema: { type: string, format: uuid }
+    RequestList:
+      name: list
+      in: query
+      required: true
+      schema: { type: string, enum: [to_check, mine, done] }
     RequestNumber:
       name: Request-Number
       in: header
@@ -1530,6 +1867,11 @@ components:
       in: cookie
       name: __Host-binas_session
   responses:
+    Waits:
+      description: Nothing is changed yet. The request waits for a second person
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Waits" }
     Problem:
       description: What is wrong and how to correct it
       content:
@@ -2745,6 +3087,8 @@ components:
         line: { $ref: "#/components/schemas/AuditLine" }
         origin: { type: string }
         reason: { type: string, description: Why it needed no second person }
+        request_id: { type: string, format: uuid, description: The request that was approved }
+        approved_by: { type: array, items: { type: string } }
         values: { type: array, items: { $ref: "#/components/schemas/AuditValue" } }
     Session:
       type: object
@@ -2823,3 +3167,250 @@ components:
       properties:
         version: { $ref: "#/components/schemas/Version" }
         rules: { $ref: "#/components/schemas/SecurityRules" }
+    Waits:
+      type: object
+      required: [request_id, number]
+      properties:
+        request_id: { type: string, format: uuid }
+        number: { type: integer, format: int64, description: For people }
+    ApprovalState:
+      type: string
+      enum: [waiting, approved, rejected, sent_back, corrected, taken_back, ended]
+    Approval:
+      type: object
+      required: [id, number, action, action_text, record, maker, asked_at, state, afterwards, checkers, yes, raised, money]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        action: { type: string }
+        action_text: { type: string }
+        record: { type: string }
+        record_id: { type: string, format: uuid }
+        name: { type: string, description: Of the record }
+        office: { $ref: "#/components/schemas/Named" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        money: { type: boolean }
+        maker: { type: string }
+        asked_at: { type: string, format: date-time }
+        state: { $ref: "#/components/schemas/ApprovalState" }
+        afterwards: { type: boolean, description: It was stopped at once and is only checked now }
+        checkers: { type: integer, description: How many people must agree }
+        yes: { type: array, items: { type: string }, description: Who agreed so far }
+        raised: { type: boolean, description: Nobody answered in time so somebody at a higher office may }
+        closed_at: { type: string, format: date-time }
+    ApprovalList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Approval" } }
+        next: { type: string }
+    ApprovalNumbers:
+      type: object
+      required: [to_check, waiting, sent_back]
+      properties:
+        to_check: { type: integer, description: 100 stands for 100 or more }
+        oldest: { type: string, format: date-time }
+        waiting: { type: integer, description: Own requests that wait }
+        sent_back: { type: integer, description: Own requests to correct }
+    ApprovalLine:
+      type: object
+      required: [record, values]
+      properties:
+        record: { type: string }
+        record_id: { type: string, format: uuid }
+        name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        values: { type: array, items: { $ref: "#/components/schemas/AuditValue" } }
+    ApprovalEvent:
+      type: object
+      required: [what, at]
+      properties:
+        what: { type: string, enum: [sent, approved, rejected, sent_back, corrected, taken_back, reminded, raised, ended] }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        for: { type: string, description: The person who is away }
+        reason: { type: string }
+    ApprovalFull:
+      type: object
+      required: [request, note, lines, who, history, may_answer, may_correct, may_take_back]
+      properties:
+        request: { $ref: "#/components/schemas/Approval" }
+        note: { type: string }
+        origin: { type: string }
+        ends_at: { type: string, format: date-time }
+        lines: { type: array, items: { $ref: "#/components/schemas/ApprovalLine" } }
+        who: { type: array, items: { type: string }, description: Who must agree }
+        history: { type: array, items: { $ref: "#/components/schemas/ApprovalEvent" } }
+        may_answer: { type: boolean }
+        why_not: { type: string, description: The code of the reason }
+        may_correct: { type: boolean }
+        may_take_back: { type: boolean }
+        content: { type: object, additionalProperties: true, description: What the maker sent. Only for the maker }
+        corrected_by: { type: string, format: uuid }
+        corrects: { type: string, format: uuid }
+    ApprovalAnswerInput:
+      type: object
+      required: [answer]
+      properties:
+        answer: { type: string, enum: [approve, reject, send_back] }
+        reason: { type: string, maxLength: 300, description: Needed for reject and send back }
+    ApprovalAnswered:
+      type: object
+      required: [state]
+      properties:
+        state: { $ref: "#/components/schemas/ApprovalState" }
+        code_sent: { type: boolean, description: For a change that sends a code }
+        test_code: { type: string, description: Only in a test copy }
+    ApprovalWho:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [right, higher, role, user], description: Everybody with the right to check, somebody at a higher office, a role, or one person }
+        id: { type: string, format: uuid }
+        name: { type: string }
+    ApprovalStep:
+      type: object
+      required: [from_amount, who]
+      properties:
+        from_amount: { $ref: "#/components/schemas/Amount" }
+        who: { type: array, minItems: 1, maxItems: 3, items: { $ref: "#/components/schemas/ApprovalWho" }, description: One checker for each }
+    ApprovalRule:
+      type: object
+      required: [id, version, action, starts_at, steps, then_higher, reason, status, counts]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        action: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        starts_at: { type: string, format: date-time }
+        steps: { type: array, items: { $ref: "#/components/schemas/ApprovalStep" } }
+        then_higher: { type: boolean }
+        reason: { type: string }
+        status: { type: string, enum: [active, disabled] }
+        counts: { type: boolean, description: It counts now }
+    ApprovalCheck:
+      type: object
+      required: [action, text, group, money, check, checkers]
+      properties:
+        action: { type: string }
+        text: { type: string }
+        group: { type: string }
+        money: { type: boolean }
+        check: { type: string, enum: [before, afterwards, apart] }
+        checkers: { type: integer, description: Users who have the right to check it }
+    ApprovalRules:
+      type: object
+      required: [actions, rules]
+      properties:
+        actions: { type: array, items: { $ref: "#/components/schemas/ApprovalCheck" } }
+        rules: { type: array, items: { $ref: "#/components/schemas/ApprovalRule" } }
+    ApprovalRuleInput:
+      type: object
+      required: [version, action, steps, then_higher, reason, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        action: { type: string, maxLength: 100 }
+        office_id: { type: string, format: uuid }
+        starts_at: { type: string, format: date-time, description: Empty for as soon as it is approved }
+        steps: { type: array, minItems: 1, maxItems: 5, items: { $ref: "#/components/schemas/ApprovalStep" } }
+        then_higher: { type: boolean }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+        status: { type: string, enum: [active, disabled] }
+    ApprovalTimes:
+      type: object
+      required: [remind_minutes, higher_minutes, end_days, stop_minutes]
+      properties:
+        remind_minutes: { type: integer, minimum: 5, maximum: 1440, description: Then the checkers get a message }
+        higher_minutes: { type: integer, minimum: 10, maximum: 4320, description: Then somebody at a higher office may answer }
+        end_days: { type: integer, minimum: 1, maximum: 30, description: Working days until a request ends }
+        stop_minutes: { type: integer, minimum: 10, maximum: 1440, description: What was stopped at once must be checked before }
+    ApprovalTimesSaved:
+      type: object
+      required: [version, times]
+      properties:
+        version: { type: integer }
+        times: { $ref: "#/components/schemas/ApprovalTimes" }
+    ApprovalTimesInput:
+      type: object
+      required: [version, times]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        times: { $ref: "#/components/schemas/ApprovalTimes" }
+    StandIn:
+      type: object
+      required: [id, version, away, user, starts_on, ends_on, reason, status, counts]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        away: { $ref: "#/components/schemas/Named" }
+        user: { $ref: "#/components/schemas/Named" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        reason: { type: string }
+        status: { type: string, enum: [active, disabled] }
+        counts: { type: boolean, description: Today }
+    StandInList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/StandIn" } }
+        next: { type: string }
+    StandInInput:
+      type: object
+      required: [version, away_id, user_id, starts_on, ends_on, reason, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        away_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+        status: { type: string, enum: [active, disabled] }
+    ApprovalCounts:
+      type: object
+      required: [asked, approved, rejected, sent_back, taken_back, ended, waiting]
+      properties:
+        asked: { type: integer }
+        approved: { type: integer }
+        rejected: { type: integer }
+        sent_back: { type: integer, description: Also those that were corrected since }
+        taken_back: { type: integer }
+        ended: { type: integer }
+        waiting: { type: integer }
+        middle_minutes: { type: integer, description: Half of the answers came faster }
+    ApprovalActionCounts:
+      type: object
+      required: [text, counts]
+      properties:
+        text: { type: string }
+        counts: { $ref: "#/components/schemas/ApprovalCounts" }
+    ApprovalPair:
+      type: object
+      required: [maker, checker, answers, refused]
+      properties:
+        maker: { type: string }
+        checker: { type: string }
+        answers: { type: integer }
+        refused: { type: integer, description: Rejected or sent back }
+    ApprovalReport:
+      type: object
+      required: [all, actions, pairs]
+      properties:
+        all: { $ref: "#/components/schemas/ApprovalCounts" }
+        actions: { type: array, items: { $ref: "#/components/schemas/ApprovalActionCounts" } }
+        pairs: { type: array, items: { $ref: "#/components/schemas/ApprovalPair" }, description: The 100 pairs with the most answers }
+    Theme:
+      type: object
+      required: [version, name, color]
+      properties:
+        version: { type: integer }
+        name: { type: string }
+        color: { type: string }
+        logo: { type: string, description: A picture as a data address }
+    ThemeInput:
+      type: object
+      required: [version, color]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+        logo: { type: string, maxLength: 280000, pattern: "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$" }

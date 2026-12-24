@@ -249,6 +249,14 @@ func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID, date d
 	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 }
 
+func OfficesAbove(ctx context.Context, q database.Querier, id uuid.UUID, date day.Date) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT office_id FROM organisation.office_and_above($1, $2) WHERE office_id <> $1 ORDER BY steps`, id, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	rows, err := q.Query(ctx, `SELECT id, name FROM organisation.office WHERE id = ANY($1)`, ids)
 	if err != nil {
