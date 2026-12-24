@@ -48,7 +48,7 @@ function Edit({ country: c, countries, again }: { country?: Country; countries: 
   const router = useRouter();
   const [code, setCode] = useState(c?.code ?? '');
   const [like, setLike] = useState('');
-  const { f, set, setForm } = useForm({ name: c?.name ?? '', base_currency: c?.base_currency ?? '', status: c?.status ?? ('draft' as const), rules: c?.rules ?? start });
+  const { f, set, setForm } = useForm({ name: c?.name ?? '', base_currency: c?.base_currency ?? '', status: c?.status ?? ('draft' as const), rules: c?.rules ?? start }, 'organisation.country.save');
   const [world] = useState(() => c ? [] : worldCountries().filter((w) => !countries.some((x) => x.code === w.value)));
   const [zones] = useState(() => ['UTC', ...Intl.supportedValuesOf('timeZone')]);
   const currencies = useLoad('currencies', (signal) => core.GET('/currencies', { signal })).data?.items ?? [];

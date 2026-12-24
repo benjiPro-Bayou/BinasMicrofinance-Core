@@ -5,10 +5,10 @@ import { useState } from 'react';
 import { Button, Card, CheckField, Chip, Confirm, Fields, Note, PageHead, Pager, SelectField, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
-import { useForm, useLoad, usePages, useSaving } from '../../../shared/data';
+import { doneNow, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
 import { Can } from '../../../shared/me';
 import { newId } from '../../../shared/new-id';
-import { Form, fullTime, Loaded } from '../../../shared/parts';
+import { Went, Form, fullTime, Loaded } from '../../../shared/parts';
 import { levels, reaches, useMatrix, Warnings, type Matrix } from '../../../shared/rights';
 import { MatrixTab, RightField, RoleLink } from './matrix';
 import { RoleForm } from './role-form';
@@ -75,7 +75,7 @@ function ConflictForm({ matrix, conflict: c, cancel, done }: { matrix: Matrix; c
   const { f, set, setForm } = useForm({
     first_action: c?.first_action ?? '', first_level: c?.first_level ?? ('make' as const), second_action: c?.second_action ?? '', second_level: c?.second_level ?? ('make' as const),
     refuse: c?.refuse ?? false, why: c?.why ?? '', status: c?.status ?? ('active' as const),
-  });
+  }, 'access.conflict.save');
   const saving = useSaving();
   type L = Conflict['first_level'];
   return (
@@ -99,18 +99,18 @@ function Versions({ matrix, again }: { matrix: Matrix; again: () => void }) {
   const list = useLoad(`${matrix.version}${pages.cursor}`, (signal) => core.GET('/role-matrix/versions', { params: { query: { cursor: pages.cursor } }, signal }));
   const [ask, setAsk] = useState<number>();
   const [warnings, setWarnings] = useState<Schemas['Together'][]>();
-  const saving = useSaving();
+  const saving = useSaving('access.matrix.save');
   const use = async () => {
     if (ask === undefined) return;
     const body = { version: matrix.version };
     let answer: Schemas['RightsSaved'] | undefined;
-    const ok = await saving.save({ use: ask, ...body }, async (header) => { const got = await core.POST('/role-matrix/versions/{number}/use', { params: { path: { number: ask }, header }, body }); answer = got.data; return got; });
+    const ok = await saving.save({ use: ask, ...body }, async (header) => { const got = await core.POST('/role-matrix/versions/{number}/use', { params: { path: { number: ask }, header }, body }); answer = doneNow(got); return got; });
     setAsk(undefined);
     if (ok) { setWarnings(answer?.warnings); again(); }
   };
   return (
     <>
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Warnings of={warnings} />
       <Loaded from={list}>{({ items, next }) => (
         <>
@@ -124,7 +124,7 @@ function Versions({ matrix, again }: { matrix: Matrix; again: () => void }) {
           {(pages.previous || next) && <Pager from={pages.page * 20 + 1} shown={items.length} count={matrix.version} thing="versions" onPrevious={pages.previous} onNext={pages.next(next)} />}
         </>
       )}</Loaded>
-      <Confirm open={ask !== undefined} title={`Use version ${ask} again?`} action="Use it" busy={saving.busy} onClose={() => setAsk(undefined)} onConfirm={() => void use()}>
+      <Confirm open={ask !== undefined} title={`Use version ${ask} again?`} action="Send for approval" busy={saving.busy} onClose={() => setAsk(undefined)} onConfirm={() => void use()}>
         <p>Every role gets the rights that it had in that version. Roles that are newer stay as they are. It counts from the next click of every user.</p>
       </Confirm>
     </>

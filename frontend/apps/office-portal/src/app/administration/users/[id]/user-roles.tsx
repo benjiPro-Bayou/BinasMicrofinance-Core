@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button, Fields, FindField, Note, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
-import { findOffices, useSaving } from '../../../../shared/data';
+import { doneNow, findOffices, useSaving } from '../../../../shared/data';
 import { useRights } from '../../../../shared/me';
 import { Form, Loaded } from '../../../../shared/parts';
 import { reaches, useMatrix } from '../../../../shared/rights';
@@ -27,7 +27,7 @@ export function UserRoles({ user: u, done }: { user: UserFull; done: (answer: Sc
       <Form right="access.user.give_roles" title="Roles" saving={saving} fields={fields} onSave={async () => {
         const body = { version: u.version, roles: lines.map((l) => ({ role_id: l.role, office_id: l.office?.id, starts_on: l.starts_on, ends_on: l.ends_on || undefined })) };
         let answer: Schemas['RightsSaved'] | undefined;
-        const ok = await saving.save({ user: u.id, ...body }, async (header) => { const got = await core.PUT('/users/{id}/roles', { params: { path: { id: u.id }, header }, body }); answer = got.data; return got; });
+        const ok = await saving.save({ user: u.id, ...body }, async (header) => { const got = await core.PUT('/users/{id}/roles', { params: { path: { id: u.id }, header }, body }); answer = doneNow(got); return got; });
         if (ok && answer) done(answer);
       }}>
         {lines.length === 0 && <Note>This user has no role: they can sign in and see only the own account.</Note>}

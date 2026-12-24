@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  H: 'Maker and checker (piece 1H)',
   I: 'Ledger (piece 1I)',
   J: 'Account numbers (piece 1J)',
   K: 'Products and rules (piece 1K)',
@@ -52,7 +51,7 @@ export const menus: Workspace[] = [
       { name: 'Salary and bulk files', path: '/back-office/salary-and-bulk-files', waits: later },
     ] },
     { name: 'To check', icon: Inbox, pages: [
-      { name: 'To check', path: '/back-office/to-check', waits: piece.H },
+      { name: 'To check', path: '/back-office/to-check' },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
       { name: 'Reports', path: '/back-office/reports', waits: piece.M },
@@ -100,7 +99,7 @@ export const menus: Workspace[] = [
       { name: 'Income statement', path: '/accounting/income-statement', waits: piece.M },
     ] },
     { name: 'To check', icon: Inbox, pages: [
-      { name: 'To check', path: '/accounting/to-check', waits: piece.H },
+      { name: 'To check', path: '/accounting/to-check' },
     ] },
   ] },
   { id: 'administration', name: 'Administration', color: '#27507F', sections: [
@@ -139,7 +138,7 @@ export const menus: Workspace[] = [
     { name: 'Users', icon: UserCog, pages: [
       { name: 'Users', path: '/administration/users', sees: ['access.user.view'] },
       { name: 'Roles', path: '/administration/roles', sees: ['access.matrix.view'] },
-      { name: 'Maker and checker', path: '/administration/maker-and-checker', waits: piece.H },
+      { name: 'Maker and checker', path: '/administration/maker-and-checker', sees: ['approvals.rule.view', 'approvals.times.view', 'approvals.stand_in.view', 'approvals.report.view'] },
       { name: 'Access review', path: '/administration/access-review', sees: ['access.review.view'] },
     ] },
     { name: 'Security', icon: Shield, pages: [
@@ -154,11 +153,11 @@ export const menus: Workspace[] = [
       { name: 'Jobs', path: '/administration/jobs', waits: piece.L },
       { name: 'Data tables', path: '/administration/data-tables', waits: piece.K },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
-      { name: 'Theme', path: '/administration/theme' },
+      { name: 'Theme', path: '/administration/theme', sees: ['organisation.theme.save'] },
       { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
-      { name: 'To check', path: '/administration/to-check', waits: piece.H },
+      { name: 'To check', path: '/administration/to-check' },
     ] },
   ] },
   { id: 'compliance', name: 'Compliance', color: '#2B5C9E', sections: [
@@ -187,6 +186,8 @@ export function shownMenus(live: boolean, rights?: Record<string, unknown>): Wor
       const pages = s.pages.filter((p) => !(live && p.waits) && (!rights || !p.sees || p.sees.some((action) => action in rights)));
       return pages.length ? [{ ...s, pages }] : [];
     });
-    return sections.length ? [{ ...w, sections }] : [];
+    // Everybody has own requests, and one place to see them is enough.
+    const work = sections.some((s) => s.pages.some((p) => !p.path.endsWith('/to-check')));
+    return work || (sections.length && w.id === 'back-office') ? [{ ...w, sections }] : [];
   });
 }

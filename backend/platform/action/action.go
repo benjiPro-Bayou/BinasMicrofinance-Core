@@ -32,6 +32,19 @@ const (
 	Guest Kind = "guest"
 )
 
+// Check says when a second person looks at a change.
+type Check string
+
+const (
+	// Before is the rule: nothing changes until somebody else approves. A new
+	// action starts with it because it is the empty value.
+	Before Check = ""
+	// Afterwards is for a stop: it works at once and is checked then.
+	Afterwards Check = "afterwards"
+	// Apart is for what has its own second person, or changes nothing.
+	Apart Check = "apart"
+)
+
 type Definition struct {
 	Name Name
 	Kind Kind
@@ -41,6 +54,8 @@ type Definition struct {
 	// list of offices for the form of a user. Who has the action has them. The
 	// view of the same record always comes with it.
 	Needs []Name
+	// Check is empty for nearly everything. A test holds the few others.
+	Check Check
 }
 
 // Record is the first two parts, for example "ledger.journal_entry".

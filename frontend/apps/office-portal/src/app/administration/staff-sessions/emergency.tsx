@@ -4,21 +4,15 @@ import { useState } from 'react';
 import { Button, Chip, Confirm, Fields, FindField, Note, Pager, SelectField, Table, TextArea, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
-import { useForm, useLoad, usePages, useSaving } from '../../../shared/data';
+import { findUsers, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
 import { useRights } from '../../../shared/me';
 import { newId } from '../../../shared/new-id';
-import { Form, fullTime, Loaded } from '../../../shared/parts';
+import { Went, Form, fullTime, Loaded } from '../../../shared/parts';
 import { useMatrix } from '../../../shared/rights';
 import { NumberField } from '../../../shared/security';
 
 type Emergency = Schemas['Emergency'];
 const states: Record<Emergency['state'], [string, Tone]> = { waiting: ['Waits for two people', 'wait'], active: ['Active', 'good'], over: ['Over', 'off'], refused: ['Refused', 'bad'], too_late: ['Not answered in time', 'off'] };
-
-const findUsers = async (text: string, signal: AbortSignal): Promise<Choice[]> => {
-  const { data } = await core.GET('/users', { params: { query: { search: text, state: 'active', limit: 8 } }, signal });
-  if (!data) throw new Error('no answer');
-  return data.items.map((u) => ({ id: u.id, name: u.name, note: `${u.username}, ${u.office.name}` }));
-};
 
 export function EmergencyAccess() {
   const pages = usePages('emergency');
@@ -41,7 +35,7 @@ export function EmergencyAccess() {
       <Note>One right for a few hours, when something cannot wait. It starts when two other people agree, ends by itself, and everything done with it is in the audit trail.</Note>
       {makes('access.emergency.ask') && !asking && <div className="row"><Button onClick={() => setAsking(true)}>Ask for emergency access</Button></div>}
       {asking && <Ask done={() => { setAsking(false); list.again(); }} cancel={() => setAsking(false)} />}
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Table label="Emergency access" rows={list.data?.items} rowKey={(e) => e.id} problem={list.problem?.text} empty="Nobody asked yet." columns={[
         { name: 'For', cell: (e) => e.user.name },
         { name: 'Right', cell: (e) => <>{e.action_text}<br /><span className="soft">{e.why}</span></> },
@@ -72,11 +66,11 @@ export function EmergencyAccess() {
 function Ask({ done, cancel }: { done: () => void; cancel: () => void }) {
   const matrix = useMatrix();
   const [id] = useState(newId);
-  const { f, set } = useForm({ user: undefined as Choice | undefined, action: '', hours: 2, why: '' });
+  const { f, set } = useForm({ user: undefined as Choice | undefined, action: '', hours: 2, why: '' }, 'access.emergency.ask');
   const saving = useSaving();
   return (
     <Loaded from={matrix}>{(m) => (
-      <Form right="access.emergency.ask" action="Ask two people" title="Ask for emergency access" saving={saving} fields={['user_id', 'action', 'why']} onCancel={cancel} onSave={async () => {
+      <Form right="access.emergency.ask" atOnce action="Ask two people" title="Ask for emergency access" saving={saving} fields={['user_id', 'action', 'why']} onCancel={cancel} onSave={async () => {
         const body = { user_id: f.user?.id ?? '', action: f.action, hours: f.hours, why: f.why };
         if (await saving.save({ id, ...body }, (header) => core.PUT('/emergency-access/{id}', { params: { path: { id }, header }, body }))) done();
       }}>

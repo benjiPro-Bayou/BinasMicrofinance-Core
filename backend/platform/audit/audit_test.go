@@ -101,7 +101,7 @@ func TestALineShowsTheValuesBeforeAndAfter(t *testing.T) {
 		n, _ := uuid.NewV7()
 		_, _, err := runner.Do(ctx, s.db.App, change.Request{Number: n, Action: "sample.branch.change", Kind: action.Change,
 			Actor:    change.Actor{Kind: change.User, ID: who, Origin: "10.0.0.7"},
-			Approval: change.Approval{NoReason: change.ApprovalsNotBuilt}},
+			Approval: change.Approval{NoReason: change.ApprovalStep}},
 			func(ctx context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
 				return change.Answer{Status: 200}, audit.Changed(ctx, tx, c, audit.Line{
 					Record: "sample.branch", ID: record, Office: office, Old: old, New: new})

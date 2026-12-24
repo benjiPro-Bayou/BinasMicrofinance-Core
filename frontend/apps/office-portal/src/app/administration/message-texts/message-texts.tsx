@@ -99,7 +99,7 @@ function Quiet() {
 }
 
 function QuietForm({ quiet, done }: { quiet: Schemas['QuietHours']; done: () => void }) {
-  const { f, set } = useForm({ from: quiet.from, until: quiet.until });
+  const { f, set } = useForm({ from: quiet.from, until: quiet.until }, 'messages.quiet_hours.save');
   const saving = useSaving();
   return (
     <Form right="messages.quiet_hours.save" title="Quiet hours" saving={saving} fields={['from', 'until']} onSave={async () => {

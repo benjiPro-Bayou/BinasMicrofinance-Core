@@ -42,7 +42,7 @@ function Edit({ connection: c, title, done }: { connection: Connection; title: s
   const { f, set } = useForm({
     sender: c.sender, address: c.address, port: c.port || 587, encryption: c.port ? c.encryption : c.name === 'email' ? 'starttls' as const : c.encryption,
     from_name: c.from_name, from_address: c.from_address, bucket: c.bucket, reports: c.reports,
-  });
+  }, 'messages.connection.save');
   const saving = useSaving();
   const sms = f.sender === 'gateway';
   const mail = f.sender === 'smtp';

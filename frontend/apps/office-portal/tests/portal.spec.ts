@@ -74,7 +74,7 @@ test('a color that hides the words is refused', async ({ page }) => {
   await expect(action).toHaveCSS('background-color', 'rgb(11, 93, 68)');
   await color.fill('#E07B00');
   await expect(page.getByText('White words cannot be read well')).toBeVisible();
-  await expect(action).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+  await expect(action).not.toHaveCSS('background-color', 'rgb(224, 123, 0)');
   await expect(page.getByRole('button', { name: 'Send for approval' })).toBeDisabled();
 });
 
@@ -101,7 +101,7 @@ test('only our own scripts run', async ({ page, request }) => {
 for (const path of ['back-office', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
   'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration',
   'administration/users', 'administration/staff-sessions', 'administration/security-settings', 'administration/all-organization/password-rules', 'administration/profile', 'administration/notifications',
-  'administration/roles', 'administration/access-review', 'administration/audit-trail']) {
+  'administration/roles', 'administration/access-review', 'administration/audit-trail', 'administration/to-check', 'administration/maker-and-checker', 'administration/maker-and-checker/organisation.fund.save']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

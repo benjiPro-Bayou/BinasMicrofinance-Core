@@ -45,6 +45,7 @@ func Actions() []action.Definition {
 	list := []action.Definition{
 		{Name: "organisation.office.move", Kind: action.Change, Text: "Move an office to another office from a date"},
 		{Name: "organisation.office.close", Kind: action.Change, Text: "Close an office"},
+		{Name: "organisation.theme.save", Kind: action.Change, Text: "Change the color and the logo"},
 		{Name: "organisation.country_tax.save", Kind: action.Change, Text: "Set tax and pension of a country", Needs: []action.Name{"organisation.country.view"}},
 	}
 	// What a form offers to choose from.

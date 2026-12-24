@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
-import type { Page } from '@playwright/test';
-import { expect } from './quiet';
+import { newRequestNumber } from '@binas/api-client';
+import { request, type Locator, type Page } from '@playwright/test';
+import { expect, test } from './quiet';
 
 export const password = 'Correct-horse-7-battery';
 
@@ -33,3 +34,30 @@ export function appCode(key: string, steps = 0) {
   const at = sum[19]! & 15;
   return String((sum.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
+
+/** The other administrator of this screen size, who approves what the first one asks. */
+export const second = () => `test-results/${test.info().project.name}-second.json`;
+
+/** Sends a form for approval and gives the id of the request. */
+export async function send(page: Page, form: Page | Locator = page) {
+  await form.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  return sent(page);
+}
+
+/** The id of the request that the page tells about. */
+export async function sent(page: Page) {
+  const link = page.getByText(/^Sent for approval as/).getByRole('link', { name: /^request \d+$/ });
+  await expect(link).toBeVisible();
+  return (await link.getAttribute('href'))!.split('/').at(-1)!;
+}
+
+/** The second administrator approves without a look at the screen. Tests of the screen "To check" do it by hand. */
+export async function approve(id: string) {
+  const context = await request.newContext({ storageState: second(), baseURL: 'http://127.0.0.1:3101' });
+  const answer = await context.post(`/v1/requests/${id}/answer`, { data: { answer: 'approve' }, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  const body = await answer.json() as { state?: string; test_code?: string };
+  expect(body).toMatchObject({ state: 'approved' });
+  await context.dispose();
+  return body;
+}
+export const change = async (page: Page, form?: Page | Locator) => approve(await send(page, form));

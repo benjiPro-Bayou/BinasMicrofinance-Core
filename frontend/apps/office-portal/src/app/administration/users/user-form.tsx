@@ -3,7 +3,7 @@
 import { CheckField, Fields, FindField, Note, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
-import { findOffices, findStaff, useForm, useSaving } from '../../../shared/data';
+import { doneNow, findOffices, findStaff, useForm, useSaving } from '../../../shared/data';
 import { Form } from '../../../shared/parts';
 
 type User = Schemas['UserFull'];
@@ -18,7 +18,7 @@ export function UserForm({ id, user: u, done }: { id: string; user?: User; done:
     username: u?.username ?? '', first_name: u?.first_name ?? '', last_name: u?.last_name ?? '', email: u?.email ?? '', phone: '',
     needs_app: u?.needs_app ?? false, starts_on: u?.starts_on ?? today(), ends_on: u?.ends_on ?? '', status: u?.status ?? ('active' as const),
     office: u?.office as Choice | undefined, employee: u?.employee as Choice | undefined,
-  });
+  }, 'access.user.save');
   const saving = useSaving();
   const { at } = saving;
   return (
@@ -28,7 +28,7 @@ export function UserForm({ id, user: u, done }: { id: string; user?: User; done:
       let answer: Schemas['CodeSent'] | undefined;
       const ok = await saving.save({ id, ...body }, async (header) => {
         const got = await core.PUT('/users/{id}', { params: { path: { id }, header }, body });
-        answer = got.data;
+        answer = doneNow(got);
         return got;
       });
       if (ok && answer) done(answer);

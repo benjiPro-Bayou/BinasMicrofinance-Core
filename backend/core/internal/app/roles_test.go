@@ -233,7 +233,7 @@ func TestNobodyGivesMoreThanTheyHave(t *testing.T) {
 	s.put("/roles/"+newID(), with(roleForm, object{"name": "copy"}), "name_taken")
 
 	// Whoever may give a new password to somebody stronger would get their rights.
-	boss, _ := s.newUser("hana.tesfaye", object{"office_id": east, "roles": []any{s.as("Administrator")}})
+	boss, _ := s.newUser("almaz.boss", object{"office_id": east, "roles": []any{s.as("Administrator")}})
 	sara.put("/users/"+boss+"/phone", object{"version": 2, "phone": "0922334455"}, "stronger_user")
 	sara.post403("/users/"+boss+"/reset", object{"checked": "call"}, "stronger_user")
 	if _, a := sara.post("/users/"+other+"/reset", object{"checked": "call"}); a["sent"] != true {
@@ -334,7 +334,7 @@ func TestAccessReview(t *testing.T) {
 	s.copy.db.Exec(t, `ALTER TABLE access.matrix_version DISABLE TRIGGER USER; UPDATE access.matrix_version SET made_at = made_at - interval '4 months'`)
 	keep()
 	keep()
-	if v := s.read("/access-review"); v["open"] != true || v["users"] != number(4) || v["answered"] != number(0) {
+	if v := s.read("/access-review"); v["open"] != true || v["users"] != number(5) || v["answered"] != number(0) {
 		t.Errorf("the review: %v", v)
 	}
 	if !strings.Contains(sara.notices(), "Confirm the roles of your people") {
@@ -371,7 +371,7 @@ func TestAccessReview(t *testing.T) {
 		t.Errorf("roles without an answer: %v", r)
 	}
 	sara.refused("/access-review", "not_allowed")
-	if v := s.read("/access-review"); v["open"] != false || v["answered"] != number(4) {
+	if v := s.read("/access-review"); v["open"] != false || v["answered"] != number(5) {
 		t.Errorf("after the review: %v", v)
 	}
 	s.read("/users")
@@ -387,7 +387,7 @@ func TestEmergencyAccess(t *testing.T) {
 		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
 		return s.begin(name, code)
 	}
-	hana, meron := admin("hana.tesfaye"), admin("meron.kassa")
+	hana, meron := *s.second, admin("meron.kassa")
 	e := newID()
 	ask := object{"user_id": id, "action": "organisation.fund.save", "hours": 2, "why": "The fund list is wrong at day end"}
 	s.put("/emergency-access/"+e, with(ask, object{"action": "access.user.give_roles"}), "action_not_here")
@@ -455,7 +455,7 @@ func TestAuditTrail(t *testing.T) {
 	if len(user) != 1 {
 		t.Fatalf("lines of the district: %v", user)
 	}
-	if got := string(jsonOf(t, s.read("/audit-trail/"+user[0].(object)["id"].(string)))); strings.Contains(got, "sealed") || !strings.Contains(got, `"new":"hidden"`) {
+	if got := string(jsonOf(t, s.read("/audit-trail/"+user[0].(object)["id"].(string)))); strings.Contains(got, "sealed") || strings.Contains(got, "1234567") || !strings.Contains(got, `•4567"`) {
 		t.Errorf("a sealed value: %s", got)
 	}
 	if n := len(s.items("/audit-trail?search=desta+abel&action=organisation.fund.save")); n != 2 {
