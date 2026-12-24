@@ -29,7 +29,7 @@ import (
 // that the compliance office confirms.
 var (
 	firstRules = coreapi.ClientRules{AdultAge: 18, Person: []coreapi.ClientNeed{coreapi.NeedGender}, Company: []coreapi.ClientNeed{coreapi.NeedLegalForm, coreapi.NeedBusinessLine},
-		LeastPerson: 1, LeastCompany: 2, OwnerShare: 25, PaperDays: 30,
+		LeastPerson: 1, LeastCompany: 2, OwnerShare: 25, PaperDays: 30, OldLevelDays: 365, GroupLeast: 3, GroupMost: 30,
 		Levels: []coreapi.ClientLevel{
 			{Name: "Phone only", Person: []coreapi.ClientNeed{coreapi.NeedPhone}, Most: ptr("30000"), MostADay: ptr("5000")},
 			{Name: "ID checked", Person: []coreapi.ClientNeed{coreapi.NeedPhone, coreapi.NeedIdentity, coreapi.NeedPhoto},
@@ -57,6 +57,9 @@ func rule[T any](ctx context.Context, q database.Querier, name string, first T) 
 
 func Rules(ctx context.Context, q database.Querier) (r coreapi.ClientRules, err error) {
 	r, r.Version, err = rule(ctx, q, "clients", firstRules)
+	if r.GroupMost == 0 { // rules that were saved before there were groups
+		r.GroupLeast, r.GroupMost, r.OldLevelDays = firstRules.GroupLeast, firstRules.GroupMost, firstRules.OldLevelDays
+	}
 	return r, err
 }
 
@@ -101,6 +104,9 @@ func SaveRules(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.Clien
 				return 0, httpapi.Wrong(wrongText("levels", n, "company"), "need_wrong", "a higher level needs everything of the one before")
 			}
 		}
+	}
+	if in.GroupMost < in.GroupLeast {
+		return 0, httpapi.Wrong("group_most", "order_wrong", "a group cannot have fewer members than it needs")
 	}
 	if in.Levels[in.LeastCompany-1].Company == nil {
 		return 0, httpapi.Wrong("least_company", "need_wrong", "companies cannot have this level")
@@ -203,8 +209,11 @@ func (f facts) identities() (list []string) {
 	return list
 }
 
+// hasPaper: a paper of which only the number is known proves nothing.
 func (f facts) hasPaper(kind coreapi.ClientPaperKind, typ string) bool {
-	return slices.ContainsFunc(f.papers, func(p paper) bool { return !p.old && p.kind == kind && (typ == "" || value(p.typ) == typ) })
+	return slices.ContainsFunc(f.papers, func(p paper) bool {
+		return !p.old && len(p.files) > 0 && p.kind == kind && (typ == "" || value(p.typ) == typ)
+	})
 }
 
 func (f facts) hasIdentity() bool {
@@ -351,15 +360,25 @@ func (f facts) reaches(r coreapi.ClientRules) (level int, next []coreapi.ClientM
 
 // missing is what a client must have in any case.
 func (f facts) missing(r coreapi.ClientRules) []coreapi.ClientMissing {
-	always, least := r.Person, r.LeastPerson
 	if f.company() {
-		always, least = r.Company, r.LeastCompany
+		return f.lacks(r, r.LeastCompany)
 	}
-	needs := slices.Clone(always)
-	level, _ := levelNeeds(r.Levels[least-1], f.company())
-	for _, x := range level {
-		if !slices.Contains(needs, x) {
-			needs = append(needs, x)
+	return f.lacks(r, r.LeastPerson)
+}
+
+// lacks is what a client must have in any case or for a level.
+func (f facts) lacks(r coreapi.ClientRules, level int) []coreapi.ClientMissing {
+	needs, least := r.Person, r.LeastPerson
+	if f.company() {
+		needs, least = r.Company, r.LeastCompany
+	}
+	needs = slices.Clone(needs)
+	for _, l := range r.Levels[:min(max(level, least), len(r.Levels))] {
+		more, _ := levelNeeds(l, f.company())
+		for _, x := range more {
+			if !slices.Contains(needs, x) {
+				needs = append(needs, x)
+			}
 		}
 	}
 	return f.without(needs)
@@ -413,7 +432,15 @@ func (f facts) derive(r coreapi.ClientRules, risk coreapi.RiskRules) {
 	if f.kind != coreapi.ClientPersonKind && !f.company() {
 		return
 	}
-	f.level, _ = f.reaches(r)
+	reached, _ := f.reaches(r)
+	if f.levelUntil != nil && (reached >= f.client.level || f.levelUntil.Before(f.today)) {
+		f.levelUntil = nil
+	}
+	if f.levelUntil == nil {
+		f.client.level = reached
+	}
+	f.client.level = min(f.client.level, len(r.Levels))
+	f.incomplete = len(f.lacks(r, f.client.level)) > 0
 	level, reasons := f.risky(risk)
 	if f.riskByHand == nil || f.client.risk == nil {
 		f.client.risk, f.riskByHand = &level, nil
@@ -505,7 +532,7 @@ func again(ctx context.Context, tx pgx.Tx, keys *personal.Keys, today day.Date, 
 			}
 		}
 		changed++
-		if err := now.save(ctx, tx, c, keys, &before, nil); err != nil {
+		if err := now.save(ctx, tx, c, keys, &before); err != nil {
 			return changed, err
 		}
 	}
@@ -515,7 +542,7 @@ func again(ctx context.Context, tx pgx.Tx, keys *personal.Keys, today day.Date, 
 // differs looks only at what is derived.
 func (c client) differs(o client) bool {
 	date := func(d *day.Date) string { return value(d).String() }
-	return c.level != o.level || value(c.risk) != value(o.risk) || !slices.Equal(c.riskReasons, o.riskReasons) || date(c.checkOn) != date(o.checkOn) || date(c.paperUntil) != date(o.paperUntil)
+	return c.level != o.level || date(c.levelUntil) != date(o.levelUntil) || c.incomplete != o.incomplete || value(c.risk) != value(o.risk) || !slices.Equal(c.riskReasons, o.riskReasons) || date(c.checkOn) != date(o.checkOn) || date(c.paperUntil) != date(o.paperUntil)
 }
 
 // subjects are the names that are compared with the watch lists.

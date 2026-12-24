@@ -3,6 +3,7 @@ package imports
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -66,7 +67,7 @@ func (m Module) Upload(ctx context.Context, i *program.Institution, actor change
 	}
 	hash := sha256.New()
 	next, excel, err := sheet.Open(io.TeeReader(content, hash))
-	r := reader{kind: k, columns: columns, next: next, excel: excel, most: m.most(k, excel), units: map[[16]byte]int{}, sums: map[string]decimal.Decimal{}}
+	r := reader{kind: k, columns: columns, next: next, excel: excel, most: m.most(k, excel), units: map[[16]byte]int{}, once: map[uint64][2]int32{}, sums: map[string]decimal.Decimal{}}
 	if err == nil {
 		err = r.heading()
 	}
@@ -176,6 +177,7 @@ type reader struct {
 	rows    int
 	records int
 	units   map[[16]byte]int
+	once    map[uint64][2]int32 // the first row of the record, and the row
 	sums    map[string]decimal.Decimal
 }
 
@@ -293,6 +295,18 @@ func (r *reader) row() (*raw, *httpapi.Problem, error) {
 		}
 		if out.unit == r.at {
 			r.records++
+		}
+		if r.kind.Once != nil {
+			values := r.kind.Once(row)
+			for _, column := range slices.Sorted(maps.Keys(values)) {
+				sum := sha256.Sum256([]byte(values[column]))
+				key := binary.BigEndian.Uint64(sum[:])
+				if first, seen := r.once[key]; !seen {
+					r.once[key] = [2]int32{int32(out.unit), int32(r.at)}
+				} else if int(first[0]) != out.unit && wrong == nil {
+					wrong = &httpapi.Problem{Field: column, Message: "the same is in " + rowText(int(first[1]))}
+				}
+			}
 		}
 		if r.kind.Sums != nil {
 			for name, v := range r.kind.Sums(row) {

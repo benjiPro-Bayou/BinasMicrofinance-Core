@@ -29,7 +29,9 @@ func (a *App) Work(ctx context.Context) {
 		go a.watchDangers(ctx, i)
 		go a.countLedger(ctx, i)
 		go a.runJobs(ctx, i)
-		go a.runImports(ctx, i)
+		for range filesAtOnce {
+			go a.runImports(ctx, i)
+		}
 		go a.runSecrets(ctx, i)
 		go a.runClients(ctx, i)
 	}

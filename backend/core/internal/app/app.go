@@ -15,6 +15,7 @@ import (
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/files"
+	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
@@ -55,6 +56,7 @@ type App struct {
 	files        files.Module
 	filesAt      sync.Map // by the code of the institution
 	clients      clients.Module
+	groups       groups.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -64,7 +66,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -92,6 +94,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 			return a.access.ReachWith(ctx, i, name, nil)
 		}}
 	a.files = files.Module{Storage: a.filePlaces}
+	a.groups.Join(&a.clients)
 	return a, nil
 }
 

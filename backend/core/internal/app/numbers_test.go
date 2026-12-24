@@ -104,7 +104,7 @@ func TestAccountNumbers(t *testing.T) {
 
 	// The old number still finds the account, also one from another system.
 	if err := b.book(func(ctx context.Context, tx pgx.Tx, c change.Record) error {
-		return numbers.AddOld(ctx, tx, c, coreapi.NumberSavings, savings.Record, "BL-100 442")
+		return oldNumber(ctx, tx, c, coreapi.NumberSavings, savings.Record, "BL-100 442")
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -116,13 +116,13 @@ func TestAccountNumbers(t *testing.T) {
 	}
 	// An old number that looks like the next new one: the new one steps over it.
 	if err := b.book(func(ctx context.Context, tx pgx.Tx, c change.Record) error {
-		return numbers.AddOld(ctx, tx, c, coreapi.NumberSavings, uuid.Must(uuid.NewV7()), "000300000023")
+		return oldNumber(ctx, tx, c, coreapi.NumberSavings, uuid.Must(uuid.NewV7()), "000300000023")
 	}); err != nil {
 		t.Fatal(err)
 	}
 	b.wants(account1(bole), "000300000031")
 	if err := b.book(func(ctx context.Context, tx pgx.Tx, c change.Record) error {
-		return numbers.AddOld(ctx, tx, c, coreapi.NumberLoan, uuid.Must(uuid.NewV7()), "000300000031")
+		return oldNumber(ctx, tx, c, coreapi.NumberLoan, uuid.Must(uuid.NewV7()), "000300000031")
 	}); codeOf(err) != "number_used" {
 		t.Errorf("a number twice: %v", err)
 	}
@@ -136,6 +136,14 @@ func TestAccountNumbers(t *testing.T) {
 			t.Errorf("%s is %s, expected %s", text, got, expected)
 		}
 	}
+}
+
+func oldNumber(ctx context.Context, tx pgx.Tx, c change.Record, kind coreapi.NumberKind, record uuid.UUID, number string) error {
+	list, err := numbers.AddOld(ctx, tx, c, false, []numbers.Before{{Kind: kind, Record: record, Number: number}})
+	if err == nil {
+		err = list[0]
+	}
+	return err
 }
 
 func account1(office uuid.UUID) numbers.Want {
@@ -173,6 +181,24 @@ func TestNumbersRunOut(t *testing.T) {
 	s.does(codes, object{}, "")
 	if got := fmt.Sprint(s.read(codes)["codes"]); got != "[2 3 70 71]" {
 		t.Errorf("codes: %s", got)
+	}
+	// Many in one go: they take what is left of one code and go on with the next.
+	want, many := account1(bole), []numbers.Want{}
+	for range 8 {
+		want.Record = uuid.Must(uuid.NewV7())
+		many = append(many, want)
+	}
+	if err := b.book(func(ctx context.Context, tx pgx.Tx, c change.Record) (err error) {
+		got, err = numbers.GiveMany(ctx, tx, c, many)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for n := range got {
+		got[n] = got[n][:7]
+	}
+	if expected := "[0003015 0003016 0003017 0003018 0003019 0070014 0070015 0070016]"; fmt.Sprint(got) != expected {
+		t.Errorf("%v, expected %s", got, expected)
 	}
 	// The product needs a longer part than the format has.
 	if _, err := b.number(numbers.Want{Kind: coreapi.NumberSavings, Office: bole, Product: 100}); err == nil {

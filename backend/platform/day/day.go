@@ -29,6 +29,12 @@ func (d Date) Before(o Date) bool    { return d.t.Before(o.t) }
 func (d Date) Weekday() time.Weekday { return d.t.Weekday() }
 func (d Date) Year() int             { return d.t.Year() }
 
+// Parts gives the year, the month and the day of the month.
+func (d Date) Parts() (year, month, date int) { return d.t.Year(), int(d.t.Month()), d.t.Day() }
+
+// DaysTo gives the days until another day, less than none when it was before.
+func (d Date) DaysTo(o Date) int { return int(o.t.Sub(d.t) / (24 * time.Hour)) }
+
 // AddMonths goes some months on. The 31st becomes the last day of a shorter
 // month.
 func (d Date) AddMonths(n int) Date {

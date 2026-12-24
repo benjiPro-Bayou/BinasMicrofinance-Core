@@ -3836,6 +3836,201 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /groups:
+    get:
+      operationId: listGroups
+      summary: Groups or centers
+      x-action: groups.group.view
+      parameters:
+        - { $ref: "#/components/parameters/GroupKindIs" }
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ClientStatusIs" }
+        - { $ref: "#/components/parameters/ClientStaff" }
+        - { $ref: "#/components/parameters/GroupCenter" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Groups or centers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}:
+    get:
+      operationId: getGroup
+      summary: A group or a center with its members and meetings
+      x-action: groups.group.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A group or a center with its members and meetings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveGroup
+      summary: Make a group or a center, or change its name
+      x-action: groups.group.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/members:
+    post:
+      operationId: changeGroupMembers
+      summary: Add members and take members out
+      x-action: groups.member.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupMembersInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/moved-members:
+    post:
+      operationId: moveGroupMembers
+      summary: Move members to another group, or groups to another center
+      x-action: groups.member.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupMembersMove" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/roles:
+    put:
+      operationId: saveGroupRoles
+      summary: Say who leads a group
+      x-action: groups.member.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupRolesInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/schedule:
+    put:
+      operationId: saveGroupSchedule
+      summary: Say when a group or a center meets
+      x-action: groups.group.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupScheduleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/meetings:
+    get:
+      operationId: listGroupMeetings
+      summary: Meetings that took place, the newest first
+      x-action: groups.group.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Meetings that took place, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupMeetingList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /groups/{id}/meetings/{day}:
+    get:
+      operationId: getGroupMeeting
+      summary: Who came to a meeting
+      x-action: groups.group.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/MeetingDay" }
+      responses:
+        "200":
+          description: Who came to a meeting
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GroupMeetingFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveGroupMeeting
+      summary: Record who came to a meeting
+      x-action: groups.meeting.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/MeetingDay" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupMeetingInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /meetings:
+    get:
+      operationId: listMeetings
+      summary: Groups that meet on one day
+      x-action: groups.group.view
+      parameters:
+        - { $ref: "#/components/parameters/OnDay" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ClientStaff" }
+      responses:
+        "200":
+          description: Groups that meet on one day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeetingList" }
+        default: { $ref: "#/components/responses/Problem" }
   /search:
     get:
       operationId: search
@@ -3874,6 +4069,26 @@ components:
       name: kind
       in: query
       schema: { type: string, enum: [person, company] }
+    GroupKindIs:
+      name: kind
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/GroupKind" }
+    GroupCenter:
+      name: center
+      in: query
+      description: The number of a center, or none for groups without one
+      schema: { type: string, maxLength: 36 }
+    MeetingDay:
+      name: day
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    OnDay:
+      name: day
+      in: query
+      description: The business date when it is left out
+      schema: { $ref: "#/components/schemas/Day" }
     ClientStatusIs:
       name: status
       in: query
@@ -3886,8 +4101,8 @@ components:
     ClientDue:
       name: due
       in: query
-      description: Only clients whose data must be checked again, or whose papers end soon
-      schema: { type: string, enum: [check, paper] }
+      description: "Only clients whose data must be checked again, whose papers end soon, or whose data are not complete"
+      schema: { type: string, enum: [check, paper, data] }
     ClientRisk:
       name: risk
       in: query
@@ -7198,13 +7413,14 @@ components:
         extra_columns: { type: array, items: { $ref: "#/components/schemas/ExtraColumn" } }
     ClientSummary:
       type: object
-      required: [active, joined, pending, check_due, paper_due, groups, centers]
+      required: [active, joined, pending, check_due, paper_due, data_due, groups, centers]
       properties:
         active: { type: integer, format: int64, description: Persons and companies }
         joined: { type: integer, format: int64, description: Active since the first day of this month }
         pending: { type: integer, format: int64 }
         check_due: { $ref: "#/components/schemas/Count" }
         paper_due: { $ref: "#/components/schemas/Count" }
+        data_due: { $ref: "#/components/schemas/Count" }
         groups: { type: integer, format: int64 }
         centers: { type: integer, format: int64 }
     ClientPerson:
@@ -7421,14 +7637,16 @@ components:
         kind: { type: string, enum: [all, person, company], x-enum-varnames: [TableForAll, TableForPersons, TableForCompanies] }
     ClientFull:
       type: object
-      required: [client, version, details, papers, next_level, may_decide, staff_history]
+      required: [client, version, details, papers, missing, next_level, may_decide, staff_history]
       properties:
         client: { $ref: "#/components/schemas/Client" }
         version: { type: integer }
         details: { $ref: "#/components/schemas/ClientInput" }
         email: { type: string, description: Only the beginning and the end }
         papers: { type: array, items: { $ref: "#/components/schemas/ClientPaper" } }
+        missing: { type: array, items: { $ref: "#/components/schemas/ClientMissing" }, description: "What every client must have or the level of now needs. A client from an old system can lack something" }
         next_level: { type: array, items: { $ref: "#/components/schemas/ClientMissing" } }
+        level_until: { $ref: "#/components/schemas/Day" }
         risk_reasons: { type: array, items: { type: string } }
         risk_by_hand: { type: boolean }
         public_office: { type: boolean }
@@ -7442,6 +7660,7 @@ components:
         waits: { $ref: "#/components/schemas/Waits" }
         may_decide: { type: boolean, description: This client can still be changed }
         staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
+        groups: { type: array, items: { $ref: "#/components/schemas/ClientGroup" }, description: "The group of now first, then those before" }
     ClientPeriod:
       type: object
       required: [what, from]
@@ -7549,7 +7768,7 @@ components:
         most_a_day: { $ref: "#/components/schemas/Amount" }
     ClientRules:
       type: object
-      required: [version, adult_age, person, company, levels, least_person, least_company, owner_share, paper_days]
+      required: [version, adult_age, person, company, levels, least_person, least_company, owner_share, paper_days, old_level_days, group_least, group_most]
       properties:
         version: { $ref: "#/components/schemas/Version" }
         adult_age: { type: integer, minimum: 0, maximum: 30, description: Younger persons cannot become clients }
@@ -7560,6 +7779,210 @@ components:
         least_company: { type: integer, minimum: 1, maximum: 3 }
         owner_share: { type: integer, minimum: 1, maximum: 100, description: Percent from which somebody counts as a real owner }
         paper_days: { type: integer, minimum: 0, maximum: 365, description: So many days before its end a paper is on the list }
+        old_level_days: { type: integer, minimum: 0, maximum: 1095, description: So many days a client from an old system keeps the level of there while papers are missing }
+        group_least: { type: integer, minimum: 1, maximum: 200, description: So many members a new group needs }
+        group_most: { type: integer, minimum: 1, maximum: 200 }
+    GroupKind:
+      type: string
+      enum: [group, center]
+      x-enum-varnames: [KindGroup, KindCenter]
+    Group:
+      type: object
+      required: [id, kind, number, name, office, status, members]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/GroupKind" }
+        number: { type: string }
+        name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        staff: { $ref: "#/components/schemas/Named" }
+        center: { $ref: "#/components/schemas/Named" }
+        status: { $ref: "#/components/schemas/ClientStatus" }
+        members: { type: integer, description: "Persons and companies, for a center those of all its groups" }
+        groups: { type: integer, description: Only of a center }
+        next_meeting: { $ref: "#/components/schemas/Day" }
+        time: { type: string }
+    GroupList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Group" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    GroupRole:
+      type: object
+      required: [member_id, role]
+      properties:
+        member_id: { type: string, format: uuid }
+        role: { type: string, minLength: 1, maxLength: 60, description: "One of the list of roles in a group, such as Leader" }
+    GroupSchedule:
+      type: object
+      required: [starts_on, time, repeats, every]
+      properties:
+        starts_on: { $ref: "#/components/schemas/Day" }
+        time: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        repeats: { type: string, enum: [day, week, month], x-enum-varnames: [RepeatsDay, RepeatsWeek, RepeatsMonth] }
+        every: { type: integer, minimum: 1, maximum: 12, description: "2 with week is every second week" }
+        same_weekday: { type: boolean, description: "Only with month: the same weekday, such as every second Wednesday, and not the same date" }
+        place: { type: string, maxLength: 100 }
+    GroupInput:
+      type: object
+      required: [version, kind, name, office_id]
+      description: "Members, roles, schedule, staff and center only count for a new one; later each has its own step"
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        kind: { $ref: "#/components/schemas/GroupKind" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        office_id: { type: string, format: uuid }
+        external_id: { type: string, maxLength: 60 }
+        staff_id: { type: string, format: uuid }
+        center_id: { type: string, format: uuid }
+        members: { type: array, maxItems: 200, items: { type: string, format: uuid }, description: "Clients of a group, or groups of a center" }
+        roles: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/GroupRole" } }
+        schedule: { $ref: "#/components/schemas/GroupSchedule" }
+    GroupMembersInput:
+      type: object
+      required: [version, add, remove]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        add: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+        remove: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+        reason: { type: string, maxLength: 200, description: Needed when somebody is taken out }
+    GroupMembersMove:
+      type: object
+      required: [version, to, members, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        to: { type: string, format: uuid }
+        members: { type: array, minItems: 1, maxItems: 200, items: { type: string, format: uuid } }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    GroupRolesInput:
+      type: object
+      required: [version, roles]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        roles: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/GroupRole" }, description: All roles from now on }
+    GroupScheduleInput:
+      type: object
+      required: [version]
+      description: "Without a schedule it has no meetings of its own from today on, and a group meets when its center does"
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        schedule: { $ref: "#/components/schemas/GroupSchedule" }
+    GroupMember:
+      type: object
+      required: [id, number, name, status, roles, since]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        name: { type: string }
+        status: { $ref: "#/components/schemas/ClientStatus" }
+        roles: { type: array, items: { type: string } }
+        since: { $ref: "#/components/schemas/Day" }
+        members: { type: integer, description: Only of a group in a center }
+    GroupFull:
+      type: object
+      required: [group, version, may_change, registered_on, members, next_meetings, missing_lists, staff_history, few_members]
+      properties:
+        group: { $ref: "#/components/schemas/Group" }
+        version: { type: integer }
+        may_change: { type: boolean }
+        external_id: { type: string }
+        registered_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+        reason: { type: string, description: Why it was closed }
+        members: { type: array, items: { $ref: "#/components/schemas/GroupMember" } }
+        few_members: { type: boolean, description: It has fewer members than a group needs }
+        schedule: { $ref: "#/components/schemas/GroupSchedule" }
+        later_schedule: { $ref: "#/components/schemas/GroupSchedule" }
+        with_center: { type: boolean, description: It meets when its center meets }
+        next_meetings: { type: array, items: { $ref: "#/components/schemas/Day" } }
+        missing_lists: { type: array, items: { $ref: "#/components/schemas/Day" }, description: Planned meetings of the last weeks without a list of who came }
+        staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    Attendance:
+      type: string
+      enum: [present, late, absent, leave]
+      x-enum-varnames: [CamePresent, CameLate, CameAbsent, CameLeave]
+    GroupMeeting:
+      type: object
+      required: [day, present, late, absent, leave]
+      properties:
+        day: { $ref: "#/components/schemas/Day" }
+        present: { type: integer }
+        late: { type: integer }
+        absent: { type: integer }
+        leave: { type: integer, description: Away with a reason that was told before }
+        groups: { type: integer, description: "Only of a center: the groups with a list" }
+        note: { type: string }
+    GroupMeetingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/GroupMeeting" } }
+        next: { type: string }
+    GroupMeetingFull:
+      type: object
+      required: [day, version, planned, members]
+      properties:
+        day: { $ref: "#/components/schemas/Day" }
+        version: { type: integer, description: 0 while there is no list }
+        planned: { type: boolean }
+        note: { type: string }
+        members:
+          type: array
+          items:
+            type: object
+            required: [id, number, name]
+            properties:
+              id: { type: string, format: uuid }
+              number: { type: string }
+              name: { type: string }
+              came: { $ref: "#/components/schemas/Attendance" }
+              has_list: { type: boolean, description: "Only of a center, whose members are groups: it is recorded who came" }
+    GroupMeetingInput:
+      type: object
+      required: [version, members]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        note: { type: string, maxLength: 500 }
+        members:
+          type: array
+          minItems: 1
+          maxItems: 200
+          description: Everybody who was a member on that day
+          items:
+            type: object
+            required: [id, came]
+            properties:
+              id: { type: string, format: uuid }
+              came: { $ref: "#/components/schemas/Attendance" }
+    Meeting:
+      type: object
+      required: [group, time, has_list]
+      properties:
+        group: { $ref: "#/components/schemas/Group" }
+        time: { type: string }
+        place: { type: string }
+        with_center: { type: boolean, description: It meets together with its center }
+        has_list: { type: boolean, description: It is recorded who came }
+    MeetingList:
+      type: object
+      required: [day, items, more]
+      properties:
+        day: { $ref: "#/components/schemas/Day" }
+        items: { type: array, items: { $ref: "#/components/schemas/Meeting" } }
+        more: { type: boolean, description: "There are more than one page shows, so an office or a member of staff must be chosen" }
+    ClientGroup:
+      type: object
+      required: [id, number, name, roles, since]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        name: { type: string }
+        roles: { type: array, items: { type: string } }
+        since: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
     RiskPoints:
       type: object
       required: [public_office, abroad, much_cash, company, new_client, alike_name]
