@@ -1,10 +1,10 @@
 'use client';
 
 import { PageHead, Tabs } from '@binas/ui-web';
-import { core } from '../../../../core';
-import { useLoad } from '../../../../shared/data';
-import { Loaded } from '../../../../shared/parts';
-import { ExtraFields } from '../../../../shared/settings/extra';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { Loaded } from '@binas/staff-web/parts';
+import { ExtraFields } from '@binas/staff-web/settings/extra';
 import { StaffForm } from '../staff-form';
 
 export function Employee({ id }: { id: string }) {

@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, Chip, Confirm, Details, Figures, Note, PageHead, Table, Tabs, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useLoad, useSaving } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
-import { fullTime, Loaded, Went } from '../../../shared/parts';
-import { some } from '../../../shared/requests';
+import { core } from '@binas/staff-web/core';
+import { useLoad, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { fullTime, Loaded, Went } from '@binas/staff-web/parts';
+import { some } from '@binas/staff-web/requests';
 import { Activity } from './activity';
 
 type Vault = Schemas['Vault'];

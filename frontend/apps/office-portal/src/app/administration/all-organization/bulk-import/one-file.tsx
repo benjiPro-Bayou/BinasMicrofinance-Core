@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { Chip, Details, Fields, Figures, Note, PageHead, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { amount, typed } from '../../../../shared/amounts';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form, fullTime, Loaded, SentForApproval } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { amount, typed } from '@binas/staff-web/amounts';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form, fullTime, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { useWatch } from '../../jobs/run';
 import { count, counted, home, ResultLink, StateOf, useKinds, works, type File } from './files';
 

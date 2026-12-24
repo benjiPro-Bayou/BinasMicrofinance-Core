@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { Chip, PageHead, Table, Tabs } from '@binas/ui-web';
-import { core } from '../../../../core';
-import { useLoad } from '../../../../shared/data';
-import { Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { Loaded } from '@binas/staff-web/parts';
 import { ReportForm } from '../form';
 
 export function Report({ id }: { id: string }) {

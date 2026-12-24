@@ -1,6 +1,6 @@
 import { Note } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { TestCode } from '../../../shared/codes';
+import { TestCode } from '@binas/staff-web/codes';
 
 /** After a first password or a reset. An administrator never sees the code, only in a test copy. */
 export function CodeWent({ sent }: { sent: Schemas['CodeSent'] }) {

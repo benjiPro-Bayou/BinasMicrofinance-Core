@@ -3,10 +3,10 @@
 import { useMemo, useState } from 'react';
 import { Button, Card, Chip, Details, Note, SearchBox, Table, Tools } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../../core';
+import { core } from '@binas/staff-web/core';
 import { servicesOf, type Agreement, type Field, type Service } from '../../../../../shared/agreement';
-import { useLoad } from '../../../../../shared/data';
-import { Loaded } from '../../../../../shared/parts';
+import { useLoad } from '@binas/staff-web/data';
+import { Loaded } from '@binas/staff-web/parts';
 
 /** What the roles of a system allow today, from the same agreement that the core checks every request against. */
 export function Services({ system: s }: { system: Schemas['OtherSystemFull'] }) {

@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Button, Card, Chip, Details, Fields, PageHead, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { money, sides } from '../../../../shared/amounts';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { accountName, cameFrom, entryKinds, kinds, paymentFields } from '../../../../shared/ledger';
-import { useRights } from '../../../../shared/me';
-import { Form, fullDay, fullTime, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { money, sides } from '@binas/staff-web/amounts';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { accountName, cameFrom, entryKinds, kinds, paymentFields } from '@binas/staff-web/ledger';
+import { useRights } from '@binas/staff-web/me';
+import { Form, fullDay, fullTime, Loaded } from '@binas/staff-web/parts';
 
 type Full = Schemas['LedgerEntry'];
 

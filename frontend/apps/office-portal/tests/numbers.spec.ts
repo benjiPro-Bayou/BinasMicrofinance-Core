@@ -1,5 +1,5 @@
-import { approve, change, sent } from './people';
-import { expect, phone, test } from './quiet';
+import { approve, change, sent } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 test('a new format is built, checked and used from its day', async ({ page }) => {
   // Each screen size has its own kind of number, because both run at once.

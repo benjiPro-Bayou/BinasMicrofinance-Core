@@ -2,8 +2,8 @@
 
 import { AlarmClock, Banknote, Boxes, CalendarClock, ChartNoAxesColumn, CircleDollarSign, Gem, Handshake, Landmark, Layers, Percent, PiggyBank, Receipt, Repeat, Scale, Search, ShieldAlert, Umbrella, type LucideIcon } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
-import { useRights } from '../../../shared/me';
-import { kinds, kindsOf, placeOfKind, rightOf } from '../../../shared/settings/kinds';
+import { useRights } from '@binas/staff-web/me';
+import { kinds, kindsOf, placeOfKind, rightOf } from '@binas/staff-web/settings/kinds';
 
 const icons: Record<string, LucideIcon> = {
   loan: Banknote, savings: PiggyBank, fixed_deposit: CalendarClock, recurring_deposit: Repeat, share: ChartNoAxesColumn, charge: Receipt, tax_component: Percent, tax_group: Layers, floating_rate: Scale, transfer_fee: CircleDollarSign,

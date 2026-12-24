@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ButtonLink, Fields, FindField, PageHead, SelectField, Table, TextField, Tools, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { money } from '../../../shared/amounts';
-import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
-import { AccountField, accountName, entryKinds, useChart } from '../../../shared/ledger';
-import { useRights } from '../../../shared/me';
-import { fullDay, NewestFirst } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { money } from '@binas/staff-web/amounts';
+import { findOffices, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { AccountField, accountName, entryKinds, useChart } from '@binas/staff-web/ledger';
+import { useRights } from '@binas/staff-web/me';
+import { fullDay, NewestFirst } from '@binas/staff-web/parts';
 
 type Kind = Schemas['LedgerEntryKind'];
 
