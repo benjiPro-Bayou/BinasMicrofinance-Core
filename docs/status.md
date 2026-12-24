@@ -20,6 +20,7 @@
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
+| 2A Interest, fees and schedules | Savings ready; loans in work |
 
 ## 1A Project base
 
@@ -398,3 +399,22 @@ Limits:
   They need somebody who knows the law of the country.
 - An installation from before gets the new rights in the role matrix.
 - The PIN of clients belongs to stage 3; the step shows the rules for staff.
+
+## 2A Interest, fees and schedules
+
+Only calculation, in `core/internal/calculation`. No screen and no account uses
+the new part yet.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A17.1 each rule has at least three known results from outside the system, equal to the last cent | `savings_test.go` with `testdata/known_savings.json`: 90 accounts day by day, deposits, missed parts and dividends, worked out by another program with exact fractions | No accountant has checked them yet |
+| A17.2 interest of each day adds up to the interest posted; tax is a line of its own | the same test takes every account one day after the other as well | |
+| A17.3 the amount for early closing is known before the client says yes | `Deposit.Close` and `Deposit.Take` | The page comes with the accounts (2C) |
+| A17.4 every channel shows the same money that can be used | One function, `Money.Usable` | The channels come later and must use it |
+
+Limits:
+
+- Periods end with the months of the Gregorian calendar, or count from the first
+  day of the account. Months of the Ethiopian calendar are not possible.
+- With an average or a lowest balance, the rate at the end of a period counts
+  for the whole period.
