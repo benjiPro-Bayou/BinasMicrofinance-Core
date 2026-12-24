@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
@@ -662,4 +663,64 @@ func Everybody(ctx context.Context, q database.Querier, after *uuid.UUID, limit 
 		out = append(out, c.subjects(countries[c.office])...)
 	}
 	return out, &list[len(list)-1].id, err
+}
+
+// target says to which kind of record the extra fields of a client belong.
+func target(ctx context.Context, q database.Querier, id uuid.UUID) (c *client, of products.Target, err error) {
+	if c, err = one(ctx, q, id); err != nil {
+		return nil, "", err
+	}
+	if c == nil {
+		return nil, "", record.NotFound
+	}
+	of = products.OfClient
+	switch c.kind {
+	case coreapi.ClientGroupKind:
+		of = products.OfGroup
+	case coreapi.ClientCenterKind:
+		of = products.OfCenter
+	}
+	return c, of, reach.Check(ctx, c.office)
+}
+
+// Extra gives the extra fields of a client. Some tables are only for persons
+// or only for companies.
+func Extra(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.ExtraTables, err error) {
+	c, of, err := target(ctx, q, id)
+	if err != nil {
+		return out, err
+	}
+	if out, err = products.Extra(ctx, q, of, id); err != nil || of != products.OfClient {
+		return out, err
+	}
+	tables, err := products.ClientTables(ctx, q)
+	out.Items = slices.DeleteFunc(out.Items, func(t coreapi.ExtraTableValues) bool {
+		return !slices.ContainsFunc(tables, func(k products.ClientTable) bool {
+			return k.Id == t.Id && (k.Kind == "all" || k.Kind == string(c.kind))
+		})
+	})
+	return out, err
+}
+
+// SaveExtra changes the extra fields of a client.
+func SaveExtra(ctx context.Context, tx pgx.Tx, r change.Record, id, table, row uuid.UUID, in coreapi.ExtraInput) (int, error) {
+	c, of, err := target(ctx, tx, id)
+	switch {
+	case err != nil:
+		return 0, err
+	case c.status == coreapi.ClientMerged:
+		return 0, errMerged
+	case !c.open():
+		return 0, errOver
+	}
+	if of == products.OfClient {
+		shown, err := Extra(ctx, tx, id)
+		if err != nil {
+			return 0, err
+		}
+		if !slices.ContainsFunc(shown.Items, func(t coreapi.ExtraTableValues) bool { return t.Id == table }) {
+			return 0, record.NotFound
+		}
+	}
+	return products.SaveExtra(ctx, tx, r, of, c.office, id, table, row, in)
 }

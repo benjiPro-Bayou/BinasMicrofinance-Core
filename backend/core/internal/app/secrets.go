@@ -29,6 +29,10 @@ func (a *App) secretsOf(ctx context.Context, q database.Querier, i *program.Inst
 		list = append(list, secrets.Secret{Name: auditStorage, Text: "Access to the storage of the audit trail", Base: s.Secret,
 			Fields: []string{"access_key", "secret_key"}, UsedBy: []string{"core"}, Needed: true})
 	}
+	if s := i.Config.FileStorage; s != nil {
+		list = append(list, secrets.Secret{Name: fileStorage, Text: "Access to the storage of photos and papers", Base: s.Secret,
+			Fields: []string{"access_key", "secret_key"}, UsedBy: []string{"core"}, Needed: true})
+	}
 	return append(list, secrets.Doors(i.Code)...), nil
 }
 
