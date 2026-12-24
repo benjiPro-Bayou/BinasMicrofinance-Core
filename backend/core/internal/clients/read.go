@@ -92,6 +92,23 @@ func (w *where) offices(list []uuid.UUID) {
 	}
 }
 
+// lookedAfterBy takes the number of a member of staff, or "nobody".
+func (w *where) lookedAfterBy(staff *string) error {
+	if staff == nil {
+		return nil
+	}
+	id, err := uuid.Parse(*staff)
+	switch {
+	case *staff == "nobody":
+		w.parts = append(w.parts, `c.staff_id IS NULL`)
+	case err != nil:
+		return httpapi.Wrong("staff", "field_wrong", "this is not the number of a member of staff")
+	default:
+		w.and(`c.staff_id = ?`, id)
+	}
+	return nil
+}
+
 func (w *where) text() string { return `WHERE ` + strings.Join(w.parts, ` AND `) }
 
 // within gives the offices that the user may see, or those of them below one.
@@ -132,16 +149,8 @@ func List(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 	default:
 		w.parts = append(w.parts, `c.status IN ('pending', 'active')`)
 	}
-	if p.Staff != nil {
-		id, err := uuid.Parse(*p.Staff)
-		switch {
-		case *p.Staff == "nobody":
-			w.parts = append(w.parts, `c.staff_id IS NULL`)
-		case err != nil:
-			return out, httpapi.Wrong("staff", "field_wrong", "this is not the number of a member of staff")
-		default:
-			w.and(`c.staff_id = ?`, id)
-		}
+	if err := w.lookedAfterBy(p.Staff); err != nil {
+		return out, err
 	}
 	if p.Due != nil {
 		if err := w.due(ctx, q, coreapi.ClientDue(*p.Due), today); err != nil {
@@ -207,8 +216,12 @@ func count(ctx context.Context, q database.Querier, chosen string, args []any) (
 }
 
 func (w *where) due(ctx context.Context, q database.Querier, what coreapi.ClientDue, today day.Date) error {
-	if what == coreapi.ClientDueCheck {
+	switch what {
+	case coreapi.ClientDueCheck:
 		w.and(`c.check_on <= ?`, today)
+		return nil
+	case coreapi.ClientDueData:
+		w.parts = append(w.parts, `c.incomplete`)
 		return nil
 	}
 	rules, err := Rules(ctx, q)
@@ -370,7 +383,7 @@ func Summary(ctx context.Context, q database.Querier, today day.Date, below *uui
 	if err := q.QueryRow(ctx, `SELECT count(*) FROM clients.client WHERE status = 'active' AND active_on >= $1 AND kind IN ('person', 'company') AND ($2::uuid[] IS NULL OR office_id = ANY($2))`, first, offices).Scan(&out.Joined); err != nil {
 		return out, err
 	}
-	for what, to := range map[coreapi.ClientDue]*coreapi.Count{coreapi.ClientDueCheck: &out.CheckDue, coreapi.ClientDuePaper: &out.PaperDue} {
+	for what, to := range map[coreapi.ClientDue]*coreapi.Count{coreapi.ClientDueCheck: &out.CheckDue, coreapi.ClientDuePaper: &out.PaperDue, coreapi.ClientDueData: &out.DataDue} {
 		w := where{parts: []string{`c.status = 'active'`}}
 		w.offices(offices)
 		if err := w.due(ctx, q, what, today); err != nil {
@@ -402,7 +415,7 @@ func Get(ctx context.Context, q database.Querier, k *personal.Keys, today day.Da
 	}
 	d := c.details
 	out = coreapi.ClientFull{Client: short[0], Version: c.version, MayDecide: c.open(), Reason: c.reason, LookedOn: c.lookedOn, ActiveOn: c.activeOn, ClosedOn: c.closedOn,
-		NextLevel: []coreapi.ClientMissing{}, Papers: []coreapi.ClientPaper{}, StaffHistory: []coreapi.ClientPeriod{},
+		Missing: []coreapi.ClientMissing{}, NextLevel: []coreapi.ClientMissing{}, LevelUntil: c.levelUntil, Papers: []coreapi.ClientPaper{}, StaffHistory: []coreapi.ClientPeriod{},
 		Details: coreapi.ClientInput{Version: c.version, OfficeId: c.office, StaffId: c.staff, Person: d.Person, Company: d.Company, Language: d.Language, Classification: d.Classification,
 			ExternalId: d.ExternalID, Work: d.Work}}
 	if d.Addresses != nil {
@@ -437,6 +450,7 @@ func Get(ctx context.Context, q database.Querier, k *personal.Keys, today day.Da
 		if err != nil {
 			return out, err
 		}
+		out.Missing = x.lacks(rules, c.level)
 		_, out.NextLevel = x.reaches(rules)
 	}
 	if out.Papers, err = x.shown(ctx, q, k); err != nil {
@@ -620,7 +634,7 @@ func Notes(ctx context.Context, q database.Querier, id uuid.UUID, cursor *string
 
 // fields are the lists of the system that the form of a client uses.
 var fields = []string{"gender", "marital_status", "education", "profession", "classification", "income_source", "relationship", "legal_form", "business_line",
-	"close_reason", "reject_reason", "withdraw_reason"}
+	"close_reason", "reject_reason", "withdraw_reason", "group_role", "group_close_reason"}
 
 // Form says what a new client needs in an office.
 func Form(ctx context.Context, q database.Querier, k *personal.Keys, today day.Date, id uuid.UUID) (out coreapi.ClientForm, err error) {

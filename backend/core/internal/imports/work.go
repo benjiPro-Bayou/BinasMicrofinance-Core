@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/organisation"
@@ -85,6 +85,9 @@ func (m Module) one(ctx context.Context, i *program.Institution, id uuid.UUID) e
 		return err
 	}
 	w := work{Module: m, i: i, kind: k, file: f}
+	if k.Many != nil {
+		w.many = k.Many()
+	}
 	if w.keys, err = i.Keys(ctx); err != nil {
 		return err
 	}
@@ -101,10 +104,17 @@ func (m Module) one(ctx context.Context, i *program.Institution, id uuid.UUID) e
 	if err == nil || ctx.Err() != nil {
 		return err
 	}
+	if database.Code(err) == database.CodeDeadlock {
+		return nil // another file has the same offices; the next look goes on
+	}
 	// Not a wrong row but trouble. It is tried again, and then somebody must
 	// look at it.
+	text := "the server had trouble with this file"
+	if p := (httpapi.Problem{}); errors.As(err, &p) {
+		text = p.Message // for example no number format for clients
+	}
 	_, more := i.Pool.Exec(ctx, `UPDATE imports.file SET tries = tries + 1, error = $2, ended_at = CASE WHEN tries + 1 >= $3 AND state = 'trying' THEN clock_timestamp() END,
-		state = CASE WHEN tries + 1 >= $3 AND state = 'trying' THEN 'failed' ELSE state END WHERE id = $1`, id, "the server had trouble with this file", mostTries)
+		state = CASE WHEN tries + 1 >= $3 AND state = 'trying' THEN 'failed' ELSE state END WHERE id = $1`, id, text, mostTries)
 	return errors.Join(err, more)
 }
 
@@ -113,6 +123,7 @@ type work struct {
 	i    *program.Institution
 	keys *personal.Keys
 	kind Kind
+	many Many
 	file coreapi.Import
 }
 
@@ -176,68 +187,128 @@ type result struct {
 }
 
 // add makes one record in a part of the transaction that is undone when it
-// fails. The database checks everything that it otherwise checks at the end.
+// fails.
 func (w work) add(ctx context.Context, tx pgx.Tx, u unit) (out result, _ error) {
 	out.unit = u
 	err := pgx.BeginFunc(ctx, tx, func(tx pgx.Tx) error {
-		date, err := organisation.BusinessDate(ctx, tx)
-		if err != nil {
-			return err
-		}
-		name := load
-		if w.kind.Money {
-			name = book
-		}
-		c, err := change.OnServer(ctx, tx, name, date, change.ServerWork)
+		c, err := w.change(ctx, tx)
 		if err != nil {
 			return err
 		}
 		if out.record, err = w.kind.Add(ctx, tx, w.i, c, u.rows); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `SET CONSTRAINTS ALL IMMEDIATE`)
-		return errors.Join(err, later(ctx, tx, err))
+		return checked(ctx, tx)
 	})
-	if err == nil {
-		return out, nil
+	if err != nil {
+		if out.wrong = why(u, err); out.wrong == nil || ctx.Err() != nil {
+			return out, err
+		}
+		out.record = uuid.Nil
 	}
-	var at At
-	var p httpapi.Problem
-	var pg *pgconn.PgError
-	switch {
-	case ctx.Err() != nil:
-		return out, err
-	case errors.As(err, &at):
-	case errors.As(err, &p):
-		at = At{Row: u.first, Problem: p}
-	case errors.As(err, &pg) && (pg.Code[:2] == "22" || pg.Code[:2] == "23"):
-		at = At{Row: u.first, Problem: httpapi.Problem{Message: "the database refuses this (" + pg.ConstraintName + ")"}}
-	default:
-		return out, err
-	}
-	out.record, out.wrong = uuid.Nil, &at
 	return out, nil
 }
 
-// later puts the checks back to the end of the transaction for the next one.
-func later(ctx context.Context, tx pgx.Tx, err error) error {
-	if err != nil {
-		return nil
+// all makes many records in one such part. When the database itself refuses
+// one of them, each half is done alone, until the wrong one is found.
+func (w work) all(ctx context.Context, tx pgx.Tx, list []unit, trial bool) ([]result, error) {
+	out, records, added := make([]result, len(list)), make([][]Row, len(list)), 0
+	for n, u := range list {
+		out[n].unit, records[n] = u, u.rows
 	}
-	_, err = tx.Exec(ctx, `SET CONSTRAINTS ALL DEFERRED`)
-	return err
+	err := pgx.BeginFunc(ctx, tx, func(tx pgx.Tx) error {
+		c, err := w.change(ctx, tx)
+		if err != nil {
+			return err
+		}
+		made, err := w.many(ctx, tx, w.i, c, trial, records)
+		if err != nil {
+			return err
+		}
+		for n, m := range made {
+			if m.Err == nil {
+				out[n].record = m.ID
+				added++
+			} else if out[n].wrong = why(list[n], m.Err); out[n].wrong == nil {
+				return m.Err
+			}
+		}
+		if trial || added == 0 {
+			return undo
+		}
+		return checked(ctx, tx)
+	})
+	switch {
+	case err == nil || errors.Is(err, undo):
+		return out, nil
+	case ctx.Err() != nil || !refused(err):
+		return nil, err
+	case len(list) == 1:
+		return []result{{unit: list[0], wrong: why(list[0], err)}}, nil
+	}
+	first, err := w.all(ctx, tx, list[:len(list)/2], trial)
+	if err != nil {
+		return nil, err
+	}
+	second, err := w.all(ctx, tx, list[len(list)/2:], trial)
+	return append(first, second...), err
+}
+
+func (w work) change(ctx context.Context, tx pgx.Tx) (change.Record, error) {
+	date, err := organisation.BusinessDate(ctx, tx)
+	if err != nil {
+		return change.Record{}, err
+	}
+	name := load
+	if w.kind.Money {
+		name = book
+	}
+	return change.OnServer(ctx, tx, name, date, change.ServerWork)
+}
+
+// checked lets the database check now what it otherwise checks at the end.
+func checked(ctx context.Context, tx pgx.Tx) error {
+	for _, sql := range []string{`SET CONSTRAINTS ALL IMMEDIATE`, `SET CONSTRAINTS ALL DEFERRED`} {
+		if _, err := tx.Exec(ctx, sql); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// why says what is wrong with a record, or nothing when the trouble is not one
+// of the record.
+func why(u unit, err error) *At {
+	var at At
+	var p httpapi.Problem
+	switch {
+	case errors.As(err, &at):
+		return &at
+	case errors.As(err, &p):
+		return &At{Row: u.first, Problem: p}
+	case refused(err):
+		return &At{Row: u.first, Problem: httpapi.Problem{Message: "the database refuses this (" + database.Constraint(err) + ")"}}
+	}
+	return nil
+}
+
+// refused: the database found a value that it does not take.
+func refused(err error) bool {
+	code := database.Code(err)
+	return strings.HasPrefix(code, "22") || strings.HasPrefix(code, "23")
 }
 
 // write keeps what became of the rows.
 func write(ctx context.Context, tx pgx.Tx, id uuid.UUID, list []result, good string) error {
 	b := &pgx.Batch{}
+	units, records := []int{}, []*uuid.UUID{}
 	for _, r := range list {
 		if r.wrong == nil {
 			var record *uuid.UUID
 			if good == "added" {
 				record = &r.record
 			}
-			b.Queue(`UPDATE imports.row SET state = $3, record_id = $4 WHERE file_id = $1 AND unit = $2 AND state IN ('new', 'good')`, id, r.unit.first, good, record)
+			units, records = append(units, r.unit.first), append(records, record)
 			continue
 		}
 		text := r.wrong.Message
@@ -247,6 +318,8 @@ func write(ctx context.Context, tx pgx.Tx, id uuid.UUID, list []result, good str
 		b.Queue(`UPDATE imports.row SET state = 'wrong', field = CASE WHEN number = $3 THEN $4 ELSE '' END, error = CASE WHEN number = $3 THEN $5 ELSE 'row ' || $3::int || ' of the same record is wrong' END
 			WHERE file_id = $1 AND unit = $2 AND state IN ('new', 'good')`, id, r.unit.first, r.wrong.Row, r.wrong.Field, text)
 	}
+	b.Queue(`UPDATE imports.row r SET state = $4, record_id = x.record FROM unnest($2::integer[], $3::uuid[]) x(unit, record)
+		WHERE r.file_id = $1 AND r.unit = x.unit AND r.state IN ('new', 'good')`, id, units, records, good)
 	if err := tx.SendBatch(ctx, b).Close(); err != nil {
 		return err
 	}
@@ -268,6 +341,34 @@ func write(ctx context.Context, tx pgx.Tx, id uuid.UUID, list []result, good str
 
 var undo = errors.New("imports: only a trial")
 
+// some adds records until the time of one go is over. It gives what became of
+// those that it came to.
+func (w work) some(ctx context.Context, tx pgx.Tx, list []unit, trial bool) (done []result, err error) {
+	if w.many != nil {
+		return w.all(ctx, tx, list, trial)
+	}
+	for begin := time.Now(); len(done) < len(list) && (trial && w.kind.Together || time.Since(begin) <= holds); {
+		r, err := w.add(ctx, tx, list[len(done)])
+		if err != nil {
+			return nil, err
+		}
+		done = append(done, r)
+	}
+	return done, nil
+}
+
+// size gives the rows of the next go. Many records at once cannot stop in the
+// middle, so their number follows the time.
+func (w work) size(now int, spent time.Duration) int {
+	switch {
+	case w.many != nil && spent > holds:
+		return max(now/2, first)
+	case w.many != nil && 2*spent > holds:
+		return now
+	}
+	return min(now*2, inOneGo)
+}
+
 // try adds every record and takes it back again.
 func (w work) try(ctx context.Context) error {
 	size, after := first, 0
@@ -283,16 +384,10 @@ func (w work) try(ctx context.Context) error {
 			break
 		}
 		begin := time.Now()
-		done := make([]result, 0, len(list))
+		var done []result
 		err = pgx.BeginFunc(ctx, w.i.Pool, func(tx pgx.Tx) error {
-			for _, u := range list {
-				r, err := w.add(ctx, tx, u)
-				if err != nil {
-					return err
-				}
-				if done = append(done, r); !w.kind.Together && time.Since(begin) > holds {
-					break
-				}
+			if done, err = w.some(ctx, tx, list, true); err != nil {
+				return err
 			}
 			return undo
 		})
@@ -303,7 +398,7 @@ func (w work) try(ctx context.Context) error {
 			return err
 		}
 		after = done[len(done)-1].unit.first
-		size = min(size*2, max(size, inOneGo))
+		size = w.size(size, time.Since(begin))
 	}
 	_, err := w.i.Pool.Exec(ctx, `UPDATE imports.file SET state = 'tried', ended_at = clock_timestamp() WHERE id = $1 AND state = 'trying'`, w.file.Id)
 	return err
@@ -325,22 +420,16 @@ func (w work) load(ctx context.Context) error {
 			if _, err := organisation.HoldBusinessDate(ctx, tx); err != nil {
 				return err
 			}
-			done := make([]result, 0, len(list))
-			for _, u := range list {
-				r, err := w.add(ctx, tx, u)
-				if err != nil {
-					return err
-				}
-				if done = append(done, r); time.Since(begin) > holds {
-					break
-				}
+			done, err := w.some(ctx, tx, list, false)
+			if err != nil {
+				return err
 			}
 			after = done[len(done)-1].unit.first
 			return write(ctx, tx, w.file.Id, done, "added")
 		}); err != nil {
 			return err
 		}
-		size = min(size*2, inOneGo)
+		size = w.size(size, time.Since(begin))
 	}
 	return w.finish(ctx)
 }

@@ -78,12 +78,29 @@ type Kind struct {
 	// Together: a row may need an earlier one of the same file, so all are
 	// tried in one go.
 	Together bool
+	// Once gives values that only one record of a file can have, by the column
+	// that is to blame.
+	Once func(r Row) map[string]string
 	// Add makes one record of its rows and gives its key.
 	Add func(ctx context.Context, tx pgx.Tx, i *program.Institution, c change.Record, rows []Row) (uuid.UUID, error)
+	// Many takes the place of Add for records of which there are millions. It
+	// is made once for each file, so what it learns in one go it can use in
+	// the next.
+	Many func() Many
 	// Sums adds up what the file says. Found gives the same from the records
 	// that were added, read again from the database.
 	Sums  func(r Row) map[string]decimal.Decimal
 	Found func(ctx context.Context, q database.Querier, records []uuid.UUID) (count int, sums map[string]decimal.Decimal, err error)
+}
+
+// Many adds the records of one go. It gives what became of each, in the same
+// order. A trial writes nothing.
+type Many func(ctx context.Context, tx pgx.Tx, i *program.Institution, c change.Record, trial bool, records [][]Row) ([]Made, error)
+
+// Made is the key of a new record, or what is wrong with it.
+type Made struct {
+	ID  uuid.UUID
+	Err error
 }
 
 // At says in which row of a record something is wrong.

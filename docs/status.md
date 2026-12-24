@@ -299,7 +299,7 @@ by district, and an employment letter. Reports on clients, loans and savings com
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A5.10 an import shows each wrong line with the reason; the good lines can be loaded alone | `core/internal/app/imports_test.go`, `frontend/apps/office-portal/tests/imports.spec.ts` | Offices, employees, chart of accounts, charges, products, opening balances and journal entries. Clients, groups, savings, loans, shares and guarantors come with their pieces in stage 2 |
+| A5.10 an import shows each wrong line with the reason; the good lines can be loaded alone | `core/internal/app/imports_test.go`, `frontend/apps/office-portal/tests/imports.spec.ts` | Offices, employees, chart of accounts, charges, products, opening balances and journal entries. Persons, companies, groups and members came with 2B. Savings, loans, shares and guarantors come with their pieces |
 | A11.8 after the import, the number of accounts and all balances equal the old system | `core/internal/app/imports_test.go`: old system, file and books beside each other, read again from the books | For the ledger. Balances of clients follow with their accounts in stage 2 |
 | A server stops in the middle | `core/internal/app/imports_test.go`: the import goes on, and no row is there twice | |
 | R88 compliance is told about a large export | `core/internal/app/imports_test.go` | The second person above 20,000 rows comes with larger files in 2J |
@@ -307,8 +307,8 @@ by district, and an employment letter. Reports on clients, loans and savings com
 Limits:
 
 - A small test machine takes about 100 members of staff a second, first for the
-  trial and then for the import. Clients and accounts of a whole institution
-  need a faster way, which comes with them in stage 2.
+  trial and then for the import. Clients have a faster way (2B); accounts and
+  loans get it with 2C and 2E.
 - Users are not imported. Each new user gets a code by SMS, so somebody adds
   them when they start.
 - Tables inside a product, for example rates by amount, are filled in on its page.
@@ -462,6 +462,30 @@ Limits:
 - A paper number with fewer than four letters or digits is not found by the search.
 - Copies made before must be made again with `new-copy.sh`, because the storage
   of photos and papers is new.
+
+## 2B Clients and identity, the second part
+
+Groups, centers, their meetings, and the import of clients from an old system, in
+the backend. **No page uses it yet.** Decisions: `docs/decisions/0020-groups-and-old-clients.md`.
+How to prepare the files: `docs/guides/old-clients.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.4 members can join, leave and move | `TestGroups`, `TestCenters` | The loan module says who cannot leave because of a group loan (2E); the test uses a stand-in |
+| A1.4 attendance is kept for every meeting | `TestMeetings`, `core/internal/groups/schedule_test.go` | Savings and installments paid at a meeting come with 2C, 2E and 2F |
+| A5.10 a file with persons, companies, groups or members shows each wrong row with the reason, and the good ones come in | `TestImportOfClients`, `TestImportOfCompaniesAndGroups`, `TestOneBadRowOfMany` | Family and extra fields are added on the page of a client. Photos and papers are not imported |
+| Ten million old clients fit into a weekend | `TestManyOldClients`: 100,000 clients in 153 seconds, with one file at a time on the test computer | Measured with few clients in the database. Real servers: 2L |
+| The level of the old system ends by itself | `TestImportOfClients` | |
+
+Limits:
+
+- Who looks after a client counts from the day of the import, not from the day
+  in the old system. When the client joined, and when a member came to the group,
+  are taken from the file.
+- Two people in one file with the same phone, day of birth and a name that sounds
+  alike are found when the file is loaded, not when it is tried. The second one
+  stays outside with the reason.
+- Moving a group with more than 1,000 members and groups in one step is refused.
 
 ## 2F Branch portal, the frame
 

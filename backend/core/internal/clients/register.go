@@ -15,7 +15,6 @@ import (
 
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/numbers"
-	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
@@ -30,23 +29,25 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
-// save writes a client with its line in the audit trail. more only goes into
-// that line.
-func (c *client) save(ctx context.Context, tx pgx.Tx, r change.Record, k *personal.Keys, before *client, more map[string]any) error {
+// save writes a client with its line in the audit trail.
+func (c *client) save(ctx context.Context, tx pgx.Tx, r change.Record, k *personal.Keys, before *client) error {
 	text, err := json.Marshal(c.details)
 	if err != nil {
 		return err
 	}
 	if err := record.Write(ctx, tx, c.version, `
 		INSERT INTO clients.client (id, kind, number, registered_on, office_id, staff_id, status, reason, name, normal, local_normal, born_on, mobile, mobile_search, email, details,
-			level, risk, risk_reasons, risk_by_hand, public_office, alike, looked_on, check_on, paper_until, active_on, closed_on, merged_into, change_id, version)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30::integer + 1)`, `
+			level, risk, risk_reasons, risk_by_hand, public_office, alike, looked_on, check_on, paper_until, active_on, closed_on, merged_into, change_id, level_until, incomplete, version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32::integer + 1)`, `
 		UPDATE clients.client SET office_id = $5, staff_id = $6, status = $7, reason = $8, name = $9, normal = $10, local_normal = $11, born_on = $12, mobile = $13, mobile_search = $14, email = $15, details = $16,
 			level = $17, risk = $18, risk_reasons = $19, risk_by_hand = $20, public_office = $21, alike = $22, looked_on = $23, check_on = $24, paper_until = $25, active_on = $26, closed_on = $27,
-			merged_into = $28, change_id = $29, version = version + 1 WHERE id = $1 AND kind = $2 AND number = $3 AND registered_on = $4 AND version = $30`,
+			merged_into = $28, change_id = $29, level_until = $30, incomplete = $31, version = version + 1 WHERE id = $1 AND kind = $2 AND number = $3 AND registered_on = $4 AND version = $32`,
 		c.id, c.kind, c.number, c.registeredOn, c.office, c.staff, c.status, c.reason, c.name, c.normal, c.local, c.bornOn, c.mobile, c.mobileSearch, c.email, text,
-		c.level, c.risk, c.riskReasons, c.riskByHand, c.publicOffice, c.alike, c.lookedOn, c.checkOn, c.paperUntil, c.activeOn, c.closedOn, c.mergedInto, r.ID); errors.Is(err, record.ErrVersion) {
+		c.level, c.risk, c.riskReasons, c.riskByHand, c.publicOffice, c.alike, c.lookedOn, c.checkOn, c.paperUntil, c.activeOn, c.closedOn, c.mergedInto, r.ID,
+		c.levelUntil, c.incomplete); errors.Is(err, record.ErrVersion) {
 		return record.Changed
+	} else if database.Constraint(err) == "client_group_name" {
+		return httpapi.Wrong("name", "name_used", "this office already has a "+string(c.kind)+" with this name")
 	} else if err != nil {
 		return err
 	}
@@ -59,14 +60,9 @@ func (c *client) save(ctx context.Context, tx pgx.Tx, r change.Record, k *person
 			return err
 		}
 	}
-	after, err := c.kept(ctx, k, r.Trial())
-	if err != nil {
+	if line.New, err = c.kept(ctx, k, r.Trial()); err != nil {
 		return err
 	}
-	for name, v := range more {
-		after[name] = v
-	}
-	line.New = after
 	if err := audit.Changed(ctx, tx, r, line); err != nil {
 		return err
 	}
@@ -108,49 +104,55 @@ func (p *paper) save(ctx context.Context, tx pgx.Tx, r change.Record, k *persona
 
 // period ends what was until today and begins what is from now on.
 func period(ctx context.Context, tx pgx.Tx, r change.Record, client uuid.UUID, what coreapi.ClientPeriodWhat, now *uuid.UUID) error {
-	if _, err := tx.Exec(ctx, `UPDATE clients.period SET until_on = $3 WHERE client_id = $1 AND what = $2 AND until_on IS NULL`, client, what, r.BusinessDate); err != nil || now == nil {
+	if _, err := tx.Exec(ctx, `UPDATE clients.period SET until_on = $3 WHERE client_id = $1 AND what = $2 AND until_on IS NULL`, client, what, r.BusinessDate); err != nil {
 		return err
+	}
+	return begins(ctx, tx, r, client, what, now)
+}
+
+func begins(ctx context.Context, tx pgx.Tx, r change.Record, client uuid.UUID, what coreapi.ClientPeriodWhat, now *uuid.UUID) error {
+	if now == nil {
+		return nil
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO clients.period (client_id, what, value_id, from_on, change_id) VALUES ($1, $2, $3, $4, $5)`, client, what, now, r.BusinessDate, r.ID)
 	return err
 }
 
-// office looks at the office of a client: it is open and holds clients.
-func (f *form) office(ctx context.Context, q database.Querier, field string, id uuid.UUID) (country coreapi.Country, ok bool, err error) {
-	o, err := organisation.Office(ctx, q, id)
-	switch {
-	case errors.Is(err, record.NotFound) || err == nil && o.ClosedOn != nil:
-		f.no(field, "office_not_open", "this office does not exist or is closed")
-		return country, false, nil
-	case err != nil:
-		return country, false, err
-	case !o.HoldsClients:
-		f.no(field, "office_without_clients", "this office does not hold clients; choose a branch")
-	}
-	country, err = organisation.CountryOf(ctx, q, o.CountryCode)
-	return country, err == nil, err
+// fresh gives a client who is not saved yet.
+func fresh(id uuid.UUID, in coreapi.ClientInput, today day.Date) facts {
+	return facts{today: today, client: &client{id: id, office: in.OfficeId, staff: in.StaffId, status: coreapi.ClientPending, registeredOn: today, riskReasons: []string{}}}
 }
 
-// build brings a registration into a client who is not saved yet. What is
-// wrong stands in the form.
+// build reads a registration with everything that the form needs for it.
 func build(ctx context.Context, q database.Querier, k *personal.Keys, today day.Date, id uuid.UUID, in coreapi.ClientRegistration) (x facts, f form, err error) {
 	if f, err = newForm(ctx, q, k); err != nil {
 		return x, f, err
 	}
-	x = facts{today: today, client: &client{id: id, office: in.Client.OfficeId, staff: in.Client.StaffId, status: coreapi.ClientPending, registeredOn: today, riskReasons: []string{}}}
+	x = fresh(id, in.Client, today)
+	if whole, err := f.build(ctx, q, &x, in); err != nil || !whole {
+		return x, f, err
+	}
+	x.derive(f.rules, f.risk)
+	return x, f, f.tables(ctx, q, x, value(in.Extra))
+}
+
+// build brings a registration into a client who is not saved yet. What is
+// wrong stands in the form. Without the office and the kind of the client the
+// rest cannot be read.
+func (f *form) build(ctx context.Context, q database.Querier, x *facts, in coreapi.ClientRegistration) (whole bool, err error) {
 	f.prefix = "client."
 	country, known, err := f.office(ctx, q, "office_id", x.office)
 	if err != nil || !known {
-		return x, f, err
+		return false, err
 	}
 	x.country = country
 	if x.staff != nil {
-		if err := f.note(organisation.OfficerFor(ctx, q, "staff_id", *x.staff, x.office)); err != nil {
-			return x, f, err
+		if err := f.officer(ctx, q, *x.staff, x.office); err != nil {
+			return false, err
 		}
 	}
-	if err := f.fill(ctx, q, x, in.Client); err != nil || x.kind == "" {
-		return x, f, err
+	if err := f.fill(ctx, q, *x, in.Client); err != nil || x.kind == "" {
+		return false, err
 	}
 	f.prefix = ""
 	for n, p := range in.Papers {
@@ -158,17 +160,16 @@ func build(ctx context.Context, q database.Querier, k *personal.Keys, today day.
 		if err := record.NewID(p.Id, 0); err != nil {
 			f.no(field+"id", "id_form", "a new record needs a UUID of version 7")
 		}
-		next, err := f.paper(ctx, q, x, field+"paper.", p.Id, p.Paper, nil)
+		next, err := f.paper(ctx, q, *x, field+"paper.", p.Id, p.Paper, nil)
 		if err != nil {
-			return x, f, err
+			return false, err
 		}
 		if slices.ContainsFunc(x.papers, func(o paper) bool { return o.id == p.Id || o.kind == p.Paper.Kind && alone(o.kind) }) {
 			f.no(field+"id", "row_twice", "this paper is there twice")
 		}
 		x.papers = append(x.papers, next)
 	}
-	x.derive(f.rules, f.risk)
-	return x, f, f.tables(ctx, q, x, value(in.Extra))
+	return true, nil
 }
 
 // alone: a client has only one photo and one signature in use.
@@ -292,19 +293,12 @@ func Register(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record,
 	if err := x.give(ctx, tx, r); err != nil {
 		return 0, err
 	}
-	if err := x.save(ctx, tx, r, k, nil, nil); err != nil {
-		return 0, err
-	}
-	for n := range x.papers {
-		p := &x.papers[n]
+	for n, p := range x.papers {
 		if err := files.Attach(ctx, tx, r, fmt.Sprintf("papers.%d.paper.files", n), Record, id, p.files); err != nil {
 			return 0, err
 		}
-		if err := p.save(ctx, tx, r, k, x.client, nil); err != nil {
-			return 0, err
-		}
 	}
-	if err := errors.Join(period(ctx, tx, r, id, coreapi.PeriodOffice, &x.office), period(ctx, tx, r, id, coreapi.PeriodStaff, x.staff)); err != nil {
+	if err := x.keep(ctx, tx, r, k); err != nil {
 		return 0, err
 	}
 	for n, e := range value(in.Extra) {
@@ -317,18 +311,35 @@ func Register(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record,
 	return x.version, nil
 }
 
+// keep writes a new client with papers and the first periods.
+func (x facts) keep(ctx context.Context, tx pgx.Tx, r change.Record, k *personal.Keys) error {
+	if err := x.save(ctx, tx, r, k, nil); err != nil {
+		return err
+	}
+	for n := range x.papers {
+		if err := x.papers[n].save(ctx, tx, r, k, x.client, nil); err != nil {
+			return err
+		}
+	}
+	return errors.Join(begins(ctx, tx, r, x.id, coreapi.PeriodOffice, &x.office), begins(ctx, tx, r, x.id, coreapi.PeriodStaff, x.staff))
+}
+
 // give takes the next number. A change that is only tried uses none.
 func (c *client) give(ctx context.Context, tx pgx.Tx, r change.Record) (err error) {
 	if r.Trial() {
 		c.number = "-"
 		return nil
 	}
-	kind := coreapi.NumberClient
-	if c.kind == coreapi.ClientCompanyKind {
-		kind = coreapi.NumberCompany
-	}
-	c.number, err = numbers.Give(ctx, tx, r, numbers.Want{Kind: kind, Record: c.id, Office: c.office})
+	c.number, err = numbers.Give(ctx, tx, r, c.wants())
 	return err
+}
+
+func (c *client) wants() numbers.Want {
+	w := numbers.Want{Kind: coreapi.NumberClient, Record: c.id, Office: c.office}
+	if c.kind == coreapi.ClientCompanyKind {
+		w.Kind = coreapi.NumberCompany
+	}
+	return w
 }
 
 // anyVersion is for a change that does not begin with the form of a client.
@@ -403,7 +414,7 @@ func Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id 
 		}
 	}
 	x.derive(f.rules, f.risk)
-	err = x.save(ctx, tx, r, k, &before, nil)
+	err = x.save(ctx, tx, r, k, &before)
 	return x.version, err
 }
 
@@ -474,7 +485,7 @@ func SavePaper(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record
 		}
 	}
 	if x.derive(f.rules, f.risk); before.differs(*x.client) {
-		if err := x.save(ctx, tx, r, k, &before, nil); err != nil {
+		if err := x.save(ctx, tx, r, k, &before); err != nil {
 			return 0, err
 		}
 	}
