@@ -573,10 +573,9 @@ func together(ctx context.Context, q database.Querier, today day.Date) ([]pair, 
 	rows, err := q.Query(ctx, `
 		WITH wanted AS (SELECT first_action AS action FROM access.conflict WHERE status = 'active' UNION SELECT second_action FROM access.conflict WHERE status = 'active'),
 		has AS MATERIALIZED (
-			SELECT 'user' AS kind, u.id, u.first_name || ' ' || u.last_name AS name, x.action, x.level
-			FROM access.role_right x JOIN access.role r ON r.id = x.role_id AND r.status = 'active' JOIN access.user_role a ON a.role_id = r.id
-			JOIN access.user_account u ON u.id = a.user_id AND u.status = 'active'
-			WHERE x.action IN (SELECT action FROM wanted) AND coalesce(a.ends_on, 'infinity') >= $1::date
+			SELECT 'user' AS kind, u.id, u.first_name || ' ' || u.last_name AS name, h.action, h.level
+			FROM access.held h JOIN access.user_account u ON u.id = h.user_id AND u.status = 'active'
+			WHERE h.role_id IS NOT NULL AND h.action IN (SELECT action FROM wanted) AND coalesce(h.ends_on, 'infinity') >= $1::date
 			UNION ALL
 			SELECT 'role', r.id, r.name, x.action, x.level FROM access.role_right x JOIN access.role r ON r.id = x.role_id AND r.status = 'active'
 			WHERE x.action IN (SELECT action FROM wanted))
