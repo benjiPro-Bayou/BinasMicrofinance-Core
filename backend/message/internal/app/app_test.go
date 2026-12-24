@@ -295,7 +295,8 @@ func (s *scene) work() {
 	s.Helper()
 	short, stop := context.WithCancel(ctx)
 	done := make(chan struct{})
-	go func() { s.app.Work(short); close(done) }()
+	app := s.app // a test may put another one in its place
+	go func() { app.Work(short); close(done) }()
 	s.Cleanup(func() { stop(); <-done })
 }
 

@@ -91,8 +91,9 @@ core tells it to and reports what became of it.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A5.15 a text in each language, a second way when the first fails, a delivery report | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | SMS and email. Push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
-| A5.18 a hook tells another system about an event, signed and in order | `core/internal/app/messages_test.go`, `message/internal/app` | Web only |
+| A5.18 the second way is used when the first fails; "delivered" only when the company reports it. Each text in the language of the person (part of A5.17) | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | A changed text needs a second person from 1H on. SMS and email only: push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
+| A5.15 a test can be sent through each connection | `core/internal/app/messages_test.go` | |
+| Feature 5.24: a hook tells another system about an event, signed and in order | `core/internal/app/messages_test.go`, `message/internal/app` | Web only |
 | Codes: 6 digits, 5 minutes, only the newest, 5 wrong tries, 6 an hour | `core/internal/app/messages_test.go` | The sign in that uses them is 1F |
 | The core works on without the message program | `tests/end-to-end/message_test.sh`, on real containers | |
 
