@@ -249,24 +249,28 @@ type startingRole struct {
 	name, description string
 	offices           coreapi.RoleOffices
 	exports           bool
-	// see: records whose view it has; make: records it also changes.
-	see, make []string
+	// see: records whose view it has; make and check: records that it also
+	// changes, or says yes to.
+	see, make, check []string
 }
 
 const administratorRole = "Administrator"
 
 var startingRoles = []startingRole{
-	{"Auditor", "Sees everything and changes nothing", coreapi.RoleOfficesAll, true, []string{"*"}, nil},
-	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix"}, nil},
-	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "approvals.", "audit."}, nil},
+	{"Auditor", "Sees everything and changes nothing", coreapi.RoleOfficesAll, true, []string{"*"}, nil, nil},
+	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger."}, nil, nil},
+	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "approvals.", "audit.", "ledger."}, nil, nil},
 	{"Back office", "Keeps offices, staff and settings", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages."},
-		[]string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type"}},
-	{"Accountant", "Keeps the books", coreapi.RoleOfficesAll, true, []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, nil},
-	{"District manager", "Looks after the branches of a district", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil},
-	{"Branch manager", "Looks after one branch", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil},
-	{"Supervisor", "Checks the work of the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.employee", "organisation.holiday"}, nil},
-	{"Loan officer", "Looks after clients and their loans", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil},
-	{"Teller", "Works at the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil},
+		[]string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type"}, nil},
+	{"Accountant", "Keeps the books", coreapi.RoleOfficesAll, true, []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"},
+		[]string{"ledger."}, nil},
+	{"Finance manager", "Looks after the books and checks the entries of the accountants", coreapi.RoleOfficesAll, true,
+		[]string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, nil, []string{"ledger."}},
+	{"District manager", "Looks after the branches of a district", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil, nil},
+	{"Branch manager", "Looks after one branch", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil, nil},
+	{"Supervisor", "Checks the work of the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.employee", "organisation.holiday"}, nil, nil},
+	{"Loan officer", "Looks after clients and their loans", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil, nil},
+	{"Teller", "Works at the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil, nil},
 }
 
 // AddStartingRoles gives a new institution its roles and says which one is
@@ -298,6 +302,8 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 			switch {
 			case d.Kind != action.View && has(s.make, d.Name):
 				rights[d.Name] = cell{Level: coreapi.RightLevelMake}
+			case d.Kind != action.View && has(s.check, d.Name):
+				rights[d.Name] = cell{Level: coreapi.RightLevelCheck}
 			case has(s.see, d.Name):
 				rights[d.Name] = cell{Level: coreapi.RightLevelSee}
 			}

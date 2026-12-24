@@ -10,13 +10,14 @@
 | 1F Users and sign in | Ready |
 | 1G Roles and access | Ready |
 | 1H Maker and checker | Ready |
-| 1I to 1Q | Not started |
+| 1I Ledger | Ready |
+| 1J to 1Q | Not started |
 
 ## 1A Project base
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A11.2 the same request sent ten times is done once and gets the same answer | `platform/change`: ten one after the other and ten at the same moment, on PostgreSQL | With a sample payment. Repeated with a real ledger entry in 1I |
+| A11.2 the same request sent ten times is done once and gets the same answer | `platform/change`: ten one after the other and ten at the same moment, on PostgreSQL | With a sample payment, and with ledger entries in 1I |
 | A11.9 no release while a money or permission test fails; test copies have no real data | `.github/workflows/checks.yml`; `core/internal/app`: a test program refuses live data | Release images are not stored anywhere yet |
 | One server at a time, with a way back | `tests/end-to-end/release_test.sh`: no request lost in a good release, two bad releases go back by themselves | Only reading requests; the load test is in 2L |
 
@@ -164,7 +165,7 @@ computer and on a phone.
 |---|---|---|
 | A10.3, A25.1 | Every action of the list is read from the program itself: a new one without a checker fails the tests. Nothing changes before the yes, through the screen or the API | Only the office portal exists; other portals use the same door |
 | A25.2 | The own request is refused with two roles, as a stand in, and with a second user of the same member of staff | |
-| A25.3, A5.17 | A rule for one office, by amount, with up to three people, counts from its start time, and waits for a checker itself | No action moves money yet, so amounts are proven with a sample action. Rules by product and risk come with the products (1K) |
+| A25.3, A5.17 | A rule for one office, by amount, with up to three people, counts from its start time, and waits for a checker itself | Since 1I the amount of an entry by hand counts. Rules by product and risk come with the products (1K) |
 | A25.4 | There is no switch for the checker | The cash withdrawal at the counter comes in 2F |
 | A25.6 | The page of the checker hears of a request at once; old and new values; reject and send back need a reason | |
 | A25.7 | When a record changed meanwhile, the approval is refused and says why | Balance, limits and blocks come with the accounts |
@@ -182,3 +183,24 @@ Limits:
 - When somebody who said yes to a request for two people loses the right, that
   yes no longer counts, and the request may wait until it ends or is taken back.
 - Copies made before 1H must be made again with `new-copy.sh`.
+
+## 1I Ledger
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.1 an entry is saved only when debit and credit are equal; accounts for debit only, credit only or no entries by hand are respected | `core/internal/app/ledger_test.go`, also directly against the database without the program; `frontend/apps/office-portal/tests/ledger.spec.ts` | |
+| A4.2 an account with entries cannot be deleted; an activity needs an account before it is used | same files | Eight activities so far. Each piece that books something adds its own |
+| A4.3 opening balances are booked only when both sides are equal | same files | One office and one currency at a time. A list from a file comes in 1N |
+| A11.1 one million payments at once leave debit equal to credit, without a rounding loss | `TestManyPaymentsAtOnce` with `TEST_PAYMENTS=1000000`. Each change runs it with fewer payments. Figures in `decisions/0009-ledger.md` | On the test machine. The load test on real servers is in 2L |
+| The screens and the heavy work do not take each other's place | The core runs in two groups from the same program: `core-a` and `core-b` answer screens, `core-worker` does the heavy work, each with own processor, memory and database connections | The heavy work so far is adding up. The day end comes in 1L |
+
+Limits:
+
+- **The chart of accounts is a sample.** The institution gives its own before
+  the first real entry.
+- Entries by hand go back 31 days at most. Closing a period comes in stage 2 and
+  replaces this.
+- There are no exchange rates yet, so an amount in another currency needs the
+  checker for the largest amounts.
+- The trial balance and the reports for the authority come in 1M.
+- Copies made before 1I must be made again with `deploy/environments/new-copy.sh`.

@@ -14,5 +14,7 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('organisation.office.save', 'x'), '/administration/offices/x');
   assert.equal(placeOf('organisation.office.save', 'x', true), '/administration/offices');
   assert.equal(placeOf('organisation.fund.save', 'x'), '/administration/all-organization/funds');
+  assert.equal(placeOf('ledger.entry.book', 'x'), '/accounting/new-entry');
+  assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');
   assert.equal(placeOf('approvals.rule.save', 'x'), '/administration/maker-and-checker');
 });

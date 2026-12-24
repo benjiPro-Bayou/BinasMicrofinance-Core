@@ -81,6 +81,10 @@ type Record struct {
 	amount       *decimal.Decimal
 }
 
+// Unvalued is told to Moves when nobody can say the amount in the base
+// currency yet. It is above every limit, so the strictest rule counts.
+var Unvalued = decimal.New(1, 17)
+
 // Moves says how much money the change moves, in the base currency. The rules
 // for checkers count from amounts.
 func (c Record) Moves(amount decimal.Decimal) {

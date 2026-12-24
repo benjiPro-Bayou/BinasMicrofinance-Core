@@ -26,8 +26,14 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'messages.rule': ['message-texts'], 'messages.quiet_hours': ['message-texts'], 'messages.connection': ['all-system/external-services'], 'messages.hook': ['all-system/hooks'],
 };
 
+const accounting: Record<string, [path: string, own?: boolean]> = {
+  'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
+};
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean) {
-  const [path, own] = pages[action.split('.').slice(0, 2).join('.')] ?? ['maker-and-checker'];
-  return `/administration/${path}${own && record && !fresh ? `/${record}` : ''}`;
+  if (action === 'ledger.entry.reverse') return '/accounting/entries';
+  const name = action.split('.').slice(0, 2).join('.');
+  const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];
+  return `/${name in accounting ? 'accounting' : 'administration'}/${path}${own && record && !fresh ? `/${record}` : ''}`;
 }

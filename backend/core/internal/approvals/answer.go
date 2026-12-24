@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/organisation"
@@ -26,6 +27,7 @@ type Replay struct {
 	Request uuid.UUID
 	Maker   uuid.UUID
 	Origin  string
+	Amount  decimal.Decimal
 	Content string // method, address and body, as they came
 	// Approve writes the last yes. It runs first in the transaction of the
 	// change, so both are saved or none.
@@ -104,7 +106,7 @@ func (m *Module) answer(ctx context.Context, i *program.Institution, id uuid.UUI
 			if err != nil {
 				return out, err
 			}
-			answer, err := run(ctx, Replay{Request: id, Maker: r.maker, Origin: r.origin, Content: content.Reveal(), Approve: v.approve})
+			answer, err := run(ctx, Replay{Request: id, Maker: r.maker, Origin: r.origin, Amount: r.amount(), Content: content.Reveal(), Approve: v.approve})
 			if err != nil {
 				return out, err
 			}
@@ -283,7 +285,7 @@ func (m *Module) TakeBack(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		New: map[string]any{"number": r.Number, "answer": "taken back", "action": r.name}}); err != nil {
 		return err
 	}
-	checkers, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.maker)
+	checkers, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.amount(), r.maker)
 	if err != nil {
 		return err
 	}

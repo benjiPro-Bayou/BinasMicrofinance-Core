@@ -1,0 +1,43 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+
+	"github.com/jackc/pgx/v5"
+
+	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/platform/day"
+)
+
+// Start is what a new, empty database needs before the first start. A file
+// for Ethiopia is in deploy/start; another country is another file.
+type Start struct {
+	organisation.Start
+	Ledger ledger.Start `json:"ledger"`
+}
+
+// ReadStart reads a start file and refuses a field it does not know.
+func ReadStart(r io.Reader) (s Start, err error) {
+	d := json.NewDecoder(r)
+	d.DisallowUnknownFields()
+	if err := d.Decode(&s); err != nil {
+		return s, fmt.Errorf("start file: %w", err)
+	}
+	if len(s.Levels) == 0 {
+		return s, errors.New("start file: it needs at least one office level")
+	}
+	return s, nil
+}
+
+// Install fills an empty database. It runs as the owner of the database, once.
+func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
+	if err := organisation.Install(ctx, tx, date, s.Start); err != nil {
+		return err
+	}
+	return ledger.Install(ctx, tx, date, s.Ledger)
+}

@@ -364,6 +364,14 @@ func currency(ctx context.Context, q database.Querier, code string) (*coreapi.Cu
 	return one(list, err, func(c coreapi.Currency) bool { return c.Code == code })
 }
 
+// ActiveCurrency gives a currency that is in use, or says so at the field.
+func ActiveCurrency(ctx context.Context, q database.Querier, field, code string) (money.Currency, error) {
+	if err := activeCurrency(ctx, q, field, code); err != nil {
+		return money.Currency{}, err
+	}
+	return store.Currency(ctx, q, code)
+}
+
 func activeCurrency(ctx context.Context, q database.Querier, field, code string) error {
 	c, err := currency(ctx, q, code)
 	if err != nil {

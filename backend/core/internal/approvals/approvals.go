@@ -14,6 +14,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/messages"
@@ -21,6 +22,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
@@ -118,6 +120,14 @@ type request struct {
 	corrects   *uuid.UUID
 	endsAt     *time.Time
 	votes      []vote
+	sum        *string // the amount for the rules, also when nobody can value it yet
+}
+
+func (r request) amount() decimal.Decimal {
+	if r.sum == nil {
+		return decimal.Zero
+	}
+	return decimal.RequireFromString(*r.sum) // the database holds only numbers there
 }
 
 type vote struct {
@@ -149,10 +159,13 @@ func (m *Module) requests(ctx context.Context, q database.Querier, where string,
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (r request, err error) {
 		var users, away []uuid.UUID
-		err = row.Scan(&r.Id, &r.Number, &r.name, &r.maker, &r.origin, &r.AskedAt, &r.main, &r.offices, &r.whole, &r.Record, &r.RecordId, &r.Approval.Name, &r.Amount,
+		err = row.Scan(&r.Id, &r.Number, &r.name, &r.maker, &r.origin, &r.AskedAt, &r.main, &r.offices, &r.whole, &r.Record, &r.RecordId, &r.Approval.Name, &r.sum,
 			&r.note, &r.content, &r.lines, &r.who, &r.thenHigher, &r.Afterwards, &r.corrects, &r.State, &r.ClosedAt, &r.Raised, &r.endsAt, &users, &away)
 		for n := range users {
 			r.votes = append(r.votes, vote{users[n], away[n]})
+		}
+		if amount := r.amount(); !amount.IsZero() && amount.LessThan(change.Unvalued) {
+			r.Amount = r.sum
 		}
 		return r, err
 	})
@@ -249,7 +262,7 @@ func (m *Module) higher(ctx context.Context, q database.Querier, r request, c ac
 // places gives the open places that a person can fill, as somebody.
 func (m *Module) places(ctx context.Context, q database.Querier, r request, c access.Checker) ([]bool, error) {
 	fits := make([]bool, len(r.who))
-	if !c.Covers(r.name, r.offices, r.whole) {
+	if !c.Covers(r.name, r.offices, r.whole, r.amount()) {
 		return fits, nil
 	}
 	higher, err := m.higher(ctx, q, r, c)

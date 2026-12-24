@@ -24,7 +24,6 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/app"
 	"binascore.local/backend/core/internal/messages"
-	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/program"
@@ -56,13 +55,13 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 		}
 		defer input.Close()
 	}
-	start, err := organisation.ReadStart(input)
+	start, err := app.ReadStart(input)
 	if err != nil {
 		return err
 	}
 	start.Name = *name
 	return app.Program.Install(ctx, cfg, log, *code, func(ctx context.Context, tx pgx.Tx) error {
-		if err := organisation.Install(ctx, tx, first, start); err != nil || !cfg.TestSender {
+		if err := app.Install(ctx, tx, first, start); err != nil || !cfg.TestSender {
 			return err
 		}
 		return messages.InstallTestSenders(ctx, tx, first)
