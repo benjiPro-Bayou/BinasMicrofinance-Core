@@ -35,6 +35,7 @@ type Filter struct {
 	Actors      []uuid.UUID
 	Offices     []uuid.UUID // nothing: all, also lines without an office
 	Before      *uuid.UUID  // the last line of the page before
+	Values      bool        // also the values before and after
 }
 
 // Entry is a saved line.
@@ -64,16 +65,23 @@ func scan(r pgx.CollectableRow, more ...any) (e Entry, err error) {
 
 // Find gives the newest lines first.
 func Find(ctx context.Context, q database.Querier, f Filter, limit int) ([]Entry, error) {
-	rows, err := q.Query(ctx, entry+lines+`
+	rows, err := q.Query(ctx, entry+`, CASE WHEN $11 THEN l.old_values END, CASE WHEN $11 THEN l.new_values END`+lines+`
 		WHERE l.id >= platform.first_key_of($1) AND l.id < platform.first_key_of($2)
 			AND ($3::text IS NULL OR l.kind = $3) AND ($4::text IS NULL OR l.action = $4) AND ($5::text IS NULL OR l.record_type = $5)
 			AND ($6::uuid IS NULL OR l.record_id = $6) AND ($7::uuid[] IS NULL OR l.actor_id = ANY($7)) AND ($8::uuid[] IS NULL OR l.office_id = ANY($8))
 			AND ($9::uuid IS NULL OR l.id < $9)
-		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit)
+		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit, f.Values)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Entry, error) { return scan(r) })
+	return pgx.CollectRows(rows, withValues)
+}
+
+func withValues(r pgx.CollectableRow) (Entry, error) {
+	var old, new []byte
+	e, err := scan(r, &old, &new)
+	e.Old, e.New = old, new
+	return e, err
 }
 
 // Read gives one line with its values, or false.
@@ -102,12 +110,7 @@ func Of(ctx context.Context, tx pgx.Tx, changeID uuid.UUID) ([]Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Entry, error) {
-		var old, new []byte
-		e, err := scan(r, &old, &new)
-		e.Old, e.New = old, new
-		return e, err
-	})
+	return pgx.CollectRows(rows, withValues)
 }
 
 // Difference is one field before and after.

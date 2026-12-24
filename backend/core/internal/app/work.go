@@ -31,6 +31,7 @@ func (a *App) Work(ctx context.Context) {
 		go a.runJobs(ctx, i)
 		go a.runImports(ctx, i)
 		go a.runSecrets(ctx, i)
+		go a.runClients(ctx, i)
 	}
 	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
 		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i), a.approvals.Keep(ctx, i))
@@ -84,14 +85,18 @@ func (a *App) Worked(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-// MakeStorage makes the storage for the audit copy of a new institution.
+// MakeStorage makes the storage of a new institution: for the audit copy, and
+// for photos and papers.
 func (a *App) MakeStorage(ctx context.Context, code string) error {
 	if i, known := a.institutions.ByCode(code); known && i.Config.AuditStorage != nil {
 		bucket, err := a.auditStorage(ctx, i)
-		if err != nil {
-			return err
+		if err == nil {
+			err = bucket.MakeLocked(ctx)
 		}
-		return bucket.MakeLocked(ctx)
+		if err == nil {
+			err = a.makeFilePlaces(ctx, i)
+		}
+		return err
 	}
 	return fmt.Errorf("institution %q has no audit_storage in the settings", code)
 }
@@ -100,16 +105,19 @@ func errUnknown(code string) error { return fmt.Errorf("institution %q is not in
 
 // auditStorage reads the access each time, so it can change without a stop.
 func (a *App) auditStorage(ctx context.Context, i *program.Institution) (*storage.Bucket, error) {
-	s := i.Config.AuditStorage
+	return a.openStorage(ctx, i, auditStorage, i.Config.AuditStorage, i.Config.AuditStorage.Endpoint)
+}
+
+func (a *App) openStorage(ctx context.Context, i *program.Institution, name string, s *config.Storage, endpoint string) (*storage.Bucket, error) {
 	place, err := secrets.Places(ctx, i.Pool)
 	if err != nil {
 		return nil, err
 	}
-	access, err := i.Vault.Secret(ctx, place(auditStorage, s.Secret))
+	access, err := i.Vault.Secret(ctx, place(name, s.Secret))
 	if err != nil {
 		return nil, err
 	}
-	return storage.Open(storage.Config{Endpoint: s.Endpoint, Bucket: s.Bucket, Plain: s.Plain,
+	return storage.Open(storage.Config{Endpoint: endpoint, Bucket: s.Bucket, Plain: s.Plain, Tries: 3,
 		AccessKey: access["access_key"], SecretKey: access["secret_key"]})
 }
 

@@ -29,7 +29,8 @@ for who in app owner; do
 [{"code": "sample", "hosts": ["$host"],
   "database": {"host": "database", "name": "core_sample", "vault_role": "core-sample-$who", "tls": "disable"},
   "audit_storage": {"endpoint": "storage:9000", "bucket": "core-sample-audit", "secret": "core-sample/audit-storage",
-                    "plain": true, "keep_days": 30}}]
+                    "plain": true, "keep_days": 30},
+  "file_storage": {"endpoint": "storage:9000", "bucket": "core-sample-files", "secret": "core-sample/file-storage", "plain": true}}]
 JSON
   cat > "$home/message-$who/institutions.json" <<JSON
 [{"code": "sample",
@@ -80,7 +81,8 @@ compose=(docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml"
 "$here/../vault/institution.sh" "$copy" sample report
 . "$here/../vault/common.sh" "$copy"
 { sed -n 's/^ROOT_ACCESS_KEY=//p; s/^ROOT_SECRET_KEY=//p' "$home/storage/env"; } |
-  in_vault sh -ec 'read -r a; read -r s; vault kv put -mount=secret core-sample/audit-storage access_key="$a" secret_key="$s"' > /dev/null
+  in_vault sh -ec 'read -r a; read -r s
+    for place in audit-storage file-storage; do vault kv put -mount=secret "core-sample/$place" access_key="$a" secret_key="$s"; done' > /dev/null
 
 export CORE_RELEASE=$release
 "${compose[@]}" run --rm -T owner migrate

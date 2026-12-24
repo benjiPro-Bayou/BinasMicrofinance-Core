@@ -8,10 +8,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/program"
@@ -36,6 +38,8 @@ func regularJobs() []jobs.Job {
 			{Name: "add", Text: "Make room for the next weeks", Whole: addParts},
 			{Name: "remove", Text: "Remove what is older than it must be kept", Whole: removeParts},
 			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
+			{Name: "forms", Text: "Remove saved forms that nobody went on with", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return approvals.ForgetDrafts(ctx, tx) }},
+			{Name: "watch", Text: "Remove files of watch lists that nobody used", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return watch.Forget(ctx, tx) }},
 		}},
 	}
 }

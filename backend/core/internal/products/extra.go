@@ -24,7 +24,63 @@ type Target string
 const (
 	OfOffice   Target = "office"
 	OfEmployee Target = "employee"
+	OfClient   Target = "client"
+	OfGroup    Target = "group"
+	OfCenter   Target = "center"
 )
+
+// ClientTable is a data table for clients.
+type ClientTable struct {
+	coreapi.ExtraTableValues        // without rows
+	Kind                     string // all, person or company
+	Needed                   bool   // it has a column that must be filled in
+}
+
+// ClientTables gives the data tables for clients, for a form.
+func ClientTables(ctx context.Context, q database.Querier) (list []ClientTable, err error) {
+	tables, err := tablesOf(ctx, q, OfClient)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range tables {
+		c := content(t.Content)
+		x := ClientTable{Kind: c.text("client_kind"), Needed: !c.yes("many") && slices.ContainsFunc(c.rows("columns"), func(r content) bool { return r.yes("required") }),
+			ExtraTableValues: coreapi.ExtraTableValues{Id: t.Id, Name: t.Name, Many: c.yes("many"), Rows: []coreapi.ExtraRowValues{}}}
+		if x.Fields, err = extraFields(ctx, q, t); err != nil {
+			return nil, err
+		}
+		list = append(list, x)
+	}
+	return list, nil
+}
+
+// Choices gives the values of the lists that forms of the system use, by the
+// key of the list. A list that is closed is not there, and a form then takes
+// a free text.
+func Choices(ctx context.Context, q database.Querier) (map[string][]string, error) {
+	rows, err := q.Query(ctx, `SELECT i.key, v.content FROM products.item i JOIN products.version v ON v.item_id = i.id AND v.version = i.version WHERE i.key IS NOT NULL AND v.status = 'active'`)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]string{}
+	var name string
+	var text []byte
+	_, err = pgx.ForEachRow(rows, []any{&name, &text}, func() error {
+		c, err := plainText(text)
+		if err != nil {
+			return err
+		}
+		values := []string{}
+		for _, row := range content(c).rows("values") {
+			if row.yes("active") {
+				values = append(values, row.text("value"))
+			}
+		}
+		out[name] = values
+		return nil
+	})
+	return out, err
+}
 
 func checkTable(_ *reader, c content) error {
 	columns := c.rows("columns")

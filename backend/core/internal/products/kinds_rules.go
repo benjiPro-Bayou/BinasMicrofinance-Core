@@ -110,7 +110,7 @@ func formKinds() []kind {
 			check: checkValues},
 
 		{ItemDescription: coreapi.ItemDescription{Kind: dataTable, Group: GroupForm, Name: "Data table", Plural: "Data tables", Columns: []string{"belongs_to", "many", "columns"},
-			Note: ptr("Offices and employees show their extra fields now. The others show them as soon as their pages are built."),
+			Note: ptr("Offices, employees, clients, groups and centers show their extra fields now. Loans and savings show them as soon as their pages are built."),
 			Sections: []coreapi.ItemSection{
 				section("Table", choice("belongs_to", "Belongs to", []string{"office: Office", "employee: Employee", "client: Client", "group: Group", "center: Center", "loan: Loan", "savings: Savings"}, must),
 					choice("client_kind", "Client kind", []string{"all: All", "person: Person", "company: Company"}, must, when("belongs_to=client")), yesNo("many", "Many rows for each record")),

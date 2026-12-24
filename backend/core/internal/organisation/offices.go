@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -116,6 +117,22 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	}
 	answer.Count, err = store.CountOffices(ctx, q, f, listing.MostCounted)
 	return answer, err
+}
+
+const mostChoices = 20
+
+// Choices gives open offices of the whole institution. Their names are no
+// secret, and somebody may send a client to an office that they cannot see.
+func Choices(ctx context.Context, q database.Querier, p coreapi.ChooseOfficeParams) (out coreapi.OfficeChoices, err error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return out, err
+	}
+	out.Items, err = store.Choices(ctx, q, date, listing.Words(p.Search), p.WithClients != nil && *p.WithClients, mostChoices+1)
+	if out.More = len(out.Items) > mostChoices; out.More {
+		out.Items = out.Items[:mostChoices]
+	}
+	return out, err
 }
 
 func Office(ctx context.Context, q database.Querier, id uuid.UUID) (coreapi.Office, error) {
@@ -466,6 +483,20 @@ func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[
 	return store.OfficeNames(ctx, q, ids)
 }
 
+// OfficesOn gives the open offices of a level.
+func OfficesOn(ctx context.Context, q database.Querier, level uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM organisation.office WHERE level_id = $1 AND closed_on IS NULL`, level)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// CountryCodes gives the country of each office.
+func CountryCodes(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `SELECT id, country_code FROM organisation.office WHERE id = ANY($1)`, ids)
+}
+
 // OpenOffice refuses an office that does not exist or is closed.
 func OpenOffice(ctx context.Context, tx pgx.Tx, field string, id uuid.UUID) error {
 	_, err := openOffice(ctx, tx, field, id)
@@ -489,6 +520,26 @@ func EmployeePlace(ctx context.Context, q database.Querier, id uuid.UUID) (name 
 		return "", office, nil
 	}
 	return name, office, err
+}
+
+// OfficerFor refuses a member of staff who left or who works neither in this
+// office nor in one above it.
+func OfficerFor(ctx context.Context, q database.Querier, field string, id, office uuid.UUID) error {
+	e, err := employee(ctx, q, id)
+	if err != nil {
+		return err
+	}
+	if e == nil || e.Status != coreapi.EmployeeStatusActive {
+		return httpapi.Wrong(field, "not_found", "this person does not work here")
+	}
+	if e.Office.Id == office {
+		return nil
+	}
+	above, err := OfficesAbove(ctx, q, office)
+	if err == nil && !slices.Contains(above, e.Office.Id) {
+		err = httpapi.Wrong(field, "other_office", "this person works in another office")
+	}
+	return err
 }
 
 // TopOffice is the head office.

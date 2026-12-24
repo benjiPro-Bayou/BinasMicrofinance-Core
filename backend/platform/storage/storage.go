@@ -4,7 +4,9 @@
 package storage
 
 import (
+	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -20,6 +22,7 @@ type Config struct {
 	Endpoint, Bucket     string
 	AccessKey, SecretKey string
 	Plain                bool // no encryption on the way, only for test copies
+	Tries                int  // for each request; 0 is what the library does
 }
 
 type Bucket struct {
@@ -40,16 +43,74 @@ var ErrNotLocked = errors.New("the storage does not lock the file")
 
 func Open(c Config) (*Bucket, error) {
 	client, err := minio.New(c.Endpoint, &minio.Options{
-		Creds: credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""), Secure: !c.Plain, BucketLookup: minio.BucketLookupPath})
+		Creds: credentials.NewStaticV4(c.AccessKey, c.SecretKey, ""), Secure: !c.Plain, BucketLookup: minio.BucketLookupPath, MaxRetries: c.Tries})
 	if err != nil {
 		return nil, err
 	}
 	return &Bucket{client, c.Bucket}, nil
 }
 
-// MakeLocked makes the bucket. Locking can only be switched on now.
+// MakeLocked makes the bucket, when it is not there yet. Locking can only be
+// switched on now.
 func (b *Bucket) MakeLocked(ctx context.Context) error {
-	return b.client.MakeBucket(ctx, b.name, minio.MakeBucketOptions{ObjectLocking: true})
+	return b.make(ctx, minio.MakeBucketOptions{ObjectLocking: true})
+}
+
+func (b *Bucket) make(ctx context.Context, o minio.MakeBucketOptions) error {
+	there, err := b.client.BucketExists(ctx, b.name)
+	if err != nil || there {
+		return err
+	}
+	return b.client.MakeBucket(ctx, b.name, o)
+}
+
+// Make makes a bucket whose files may be removed again, when it is not there
+// yet. Then it saves, reads and removes a file, because a promise is not enough.
+func (b *Bucket) Make(ctx context.Context) error {
+	if err := b.make(ctx, minio.MakeBucketOptions{}); err != nil {
+		return err
+	}
+	name := "test/" + rand.Text()
+	if err := b.Save(ctx, name, []byte(name)); err != nil {
+		return err
+	}
+	back, err := b.Load(ctx, name)
+	if err == nil && string(back) != name {
+		err = errors.New("storage: the file came back changed")
+	}
+	return errors.Join(err, b.Remove(ctx, name))
+}
+
+// ErrThere: a file with this name is there already.
+var ErrThere = errors.New("storage: this file is there already")
+
+// Save saves a small file whole. It never replaces another one.
+func (b *Bucket) Save(ctx context.Context, name string, content []byte) error {
+	o := minio.PutObjectOptions{ContentType: "application/octet-stream", SendContentMd5: true}
+	o.SetMatchETagExcept("*")
+	_, err := b.client.PutObject(ctx, b.name, name, bytes.NewReader(content), int64(len(content)), o)
+	if minio.ToErrorResponse(err).Code == "PreconditionFailed" {
+		return fmt.Errorf("%w: %s", ErrThere, name)
+	}
+	return err
+}
+
+// ErrMissing: the storage does not have this file.
+var ErrMissing = errors.New("storage: this file is missing")
+
+// Load reads a small file whole.
+func (b *Bucket) Load(ctx context.Context, name string) ([]byte, error) {
+	var out bytes.Buffer
+	err := b.Read(ctx, File{Name: name}, &out)
+	if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+		return nil, fmt.Errorf("%w: %s", ErrMissing, name)
+	}
+	return out.Bytes(), err
+}
+
+// Remove takes a file away. One that is not there is no mistake.
+func (b *Bucket) Remove(ctx context.Context, name string) error {
+	return b.client.RemoveObject(ctx, b.name, name, minio.RemoveObjectOptions{})
 }
 
 // SaveLocked saves what write writes and locks it. Then it asks the storage

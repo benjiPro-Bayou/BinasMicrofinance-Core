@@ -26,9 +26,10 @@ part database-c database up -d > /dev/null 2>&1
 step "Vault, institution, programs"
 vaults > /dev/null 2>&1
 institution
-# The copies of the audit trail go to the storage of the other site.
-{ read -r a; read -r s; } < <(sed 's/^[a-z_]*=//' "$machines/storage-b/storage/given/audit")
-printf '{"access_key": "%s", "secret_key": "%s"}' "$a" "$s" | live look.sh kv put -mount=secret core-sample/audit-storage - > /dev/null
+for what in audit:audit-storage files:file-storage; do
+  { read -r a; read -r s; } < <(sed 's/^[a-z_]*=//' "$machines/storage-a/storage/given/${what%:*}")
+  printf '{"access_key": "%s", "secret_key": "%s"}' "$a" "$s" | live look.sh kv put -mount=secret "core-sample/${what#*:}" - > /dev/null
+done
 second() { BINAS_NETWORK=container:$prefix-small-d BINAS_TEST_MACHINE=$prefix-small-d BINAS_MACHINE=$prefix-small-d "$root/deploy/vault/second-site.sh" "$machines/small-d" "$@"; }
 cp -r "$machines/live/backup" "$machines/small-d/vault-backup/access"
 programs() { local m=$1; shift; BINAS_ACCESS=$machines/$m/run part "$m" programs "$@"; }
@@ -37,7 +38,7 @@ access app-b
 programs app-a run --rm -T owner migrate > "$work/log" 2>&1 || { cat "$work/log"; fail "migrate"; }
 programs app-a run --rm -T owner install --institution sample --name "Sample Microfinance" --business-date "$(TZ=Africa/Addis_Ababa date +%F)" \
   < "$root/deploy/start/ethiopia.json" > "$work/log" 2>&1 || { cat "$work/log"; fail "install"; }
-programs app-a run --rm -T worker make-storage --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "storage of the audit trail"; }
+programs app-a run --rm -T worker make-storage --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "storage of the audit trail and of papers"; }
 programs app-a run --rm -T message-owner migrate > "$work/log" 2>&1 || { cat "$work/log"; fail "migrate"; }
 programs app-a run --rm -T message-owner install --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "install"; }
 for m in app-a app-b; do programs $m up -d > /dev/null 2>&1 & done
@@ -112,7 +113,10 @@ for who in samuel tigist hana; do
 done
 export BINAS_VAULT_SERVERS=https://vault-4.binas.internal:8200
 within 30 access app-c || fail "no access for the second site"
-programs app-c up -d > /dev/null 2>&1
+programs app-c up -d > /dev/null 2>&1 &
+# The audit trail now goes to the storage of the first site, photos and papers to both.
+programs app-c run --rm -T worker make-storage --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "the storages of the second site"; }
+wait $!
 within 120 answers app-c /v1/system || fail "the second site does not answer"
 within 60 answers app-c /office/health || fail "the screens of the second site do not answer"
 within 60 answers app-c /branch/health || fail "the branch screens of the second site do not answer"

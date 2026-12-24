@@ -2,15 +2,18 @@ package app
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/reach"
 )
 
@@ -51,12 +54,38 @@ func (a *App) ListLevels(ctx context.Context, r coreapi.ListLevelsRequestObject)
 
 func (a *App) SaveLevel(ctx context.Context, r coreapi.SaveLevelRequestObject) (coreapi.SaveLevelResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		if !r.Body.HoldsClients {
+			offices, err := organisation.OfficesOn(ctx, tx, r.Id)
+			if err != nil {
+				return 0, err
+			}
+			if err := withoutClients(ctx, tx, offices...); err != nil {
+				return 0, err
+			}
+		}
 		return organisation.SaveLevel(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
 		return nil, err
 	}
 	return coreapi.SaveLevel200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+// withoutClients refuses while an office still has clients.
+func withoutClients(ctx context.Context, tx pgx.Tx, offices ...uuid.UUID) error {
+	has, err := clients.InOffice(ctx, tx, offices...)
+	if err == nil && has {
+		err = httpapi.Problem{Status: http.StatusConflict, Code: "clients_left", Message: "move the clients to another office first"}
+	}
+	return err
+}
+
+func (a *App) ChooseOffice(ctx context.Context, r coreapi.ChooseOfficeRequestObject) (coreapi.ChooseOfficeResponseObject, error) {
+	out, err := organisation.Choices(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ChooseOffice200JSONResponse(out), nil
 }
 
 func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObject) (coreapi.ListOfficesResponseObject, error) {
@@ -120,6 +149,9 @@ func (a *App) MoveOffice(ctx context.Context, r coreapi.MoveOfficeRequestObject)
 
 func (a *App) CloseOffice(ctx context.Context, r coreapi.CloseOfficeRequestObject) (coreapi.CloseOfficeResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		if err := withoutClients(ctx, tx, r.Id); err != nil {
+			return 0, err
+		}
 		return organisation.CloseOffice(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {

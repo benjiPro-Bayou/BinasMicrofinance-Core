@@ -14,6 +14,8 @@ import (
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/reports"
+	"binascore.local/backend/core/internal/watch"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
 )
 
@@ -25,6 +27,7 @@ type Start struct {
 	Numbers numbers.Start  `json:"numbers"`
 	Rules   products.Start `json:"rules"`
 	Reports reports.Start  `json:"reports"`
+	Watch   watch.Start    `json:"watch_lists"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -56,6 +59,13 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		return err
 	}
 	if err := products.Install(ctx, tx, date, s.Rules); err != nil {
+		return err
+	}
+	c, err := change.OnServer(ctx, tx, "watch.list.save", date, change.Installation)
+	if err != nil {
+		return err
+	}
+	if err := watch.Install(ctx, tx, c, s.Watch); err != nil {
 		return err
 	}
 	return reports.Install(ctx, tx, date, s.Reports)

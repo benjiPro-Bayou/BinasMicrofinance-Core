@@ -438,6 +438,31 @@ Limits:
 - With an average or a lowest balance, the rate at the end of a period counts
   for the whole period.
 
+## 2B Clients and identity, the first part
+
+The record of a client, papers, watch lists, levels, risk and search, in the
+backend. **No page uses it yet.** Groups, centers, meetings, the import of clients
+and the pages come in the next two parts.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.1 search by name, phone or ID number shows only what the user may see, within 2 seconds | `TestFindClients`, `TestManyClients` | Account and receipt numbers come with 2C and 2F. With one million clients on the test computer the slowest answer took 0.12 seconds. Real servers: 2L |
+| A1.2 nothing is sent while a needed field or paper is missing; a begun registration can be continued | `TestBecomeAClient`, `TestFilesAndSavedForms` | |
+| A1.3 each step follows its approval rule; a client with a loan or a balance cannot be closed | `TestChangeAClient` | Accounts and loans add their reasons with 2C and 2E |
+| A1.18 (part) a client who may be there already is shown before saving | `TestBecomeAClient`, `TestJoinTwoRecords` | Two records can be joined; accounts move with them from 2C on |
+| A15.1 levels, and a company needs its real owners | `TestLevelsAndRisk` | The limits of each level count from 2D on |
+| A15.2 nobody is active before the check with the watch lists, and all are checked again within a day after a change | `TestWatchLists`, `TestManyClients`: one million took 40 seconds, so ten million take about 7 minutes | Lists are read from a file. The names on them come from the compliance office |
+| A15.3 the level of risk has a reason and a next date | `TestLevelsAndRisk` | |
+| Photos and papers survive a lost storage | `TestPapersLieAtTwoPlaces`; the live setup in `system_test.sh` | Those of the last minutes of a lost site can be missing |
+
+Limits:
+
+- The amounts of the levels, the points of the risk and all lists of words in
+  `deploy/start/ethiopia.json` are samples.
+- A paper number with fewer than four letters or digits is not found by the search.
+- Copies made before must be made again with `new-copy.sh`, because the storage
+  of photos and papers is new.
+
 ## 2F Branch portal, the frame
 
 The first part of 2F. It meets no acceptance criterion alone. What was tried, in a

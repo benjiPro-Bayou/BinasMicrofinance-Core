@@ -296,6 +296,15 @@ func Find(ctx context.Context, q database.Querier, number string) ([]Found, erro
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (f Found, err error) { return f, r.Scan(&f.Kind, &f.Record, &f.Old) })
 }
 
+// Old gives the numbers that a record had in other systems.
+func Old(ctx context.Context, q database.Querier, id uuid.UUID) ([]string, error) {
+	rows, err := q.Query(ctx, `SELECT number FROM numbers.given WHERE record_id = $1 AND old ORDER BY number`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
 // Codes gives the codes of an office, the oldest first.
 func Codes(ctx context.Context, q database.Querier, office uuid.UUID) ([]int, error) {
 	rows, err := q.Query(ctx, `SELECT code FROM numbers.office_code WHERE office_id = $1 ORDER BY code`, office)

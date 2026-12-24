@@ -3,6 +3,7 @@ package approvals
 import (
 	"context"
 	"encoding/json"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/database"
@@ -288,6 +290,9 @@ func (m *Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID)
 		}
 		out.Lines = append(out.Lines, x)
 	}
+	if err := papers(ctx, i.Pool, r.lines, &out); err != nil {
+		return out, err
+	}
 	if err := nameThem(ctx, i.Pool, r.who); err != nil {
 		return out, err
 	}
@@ -332,6 +337,32 @@ func (m *Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID)
 	}
 	out.MayAnswer = err == nil
 	return out, err
+}
+
+var key = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+
+// papers lists the photos and papers that the request brings.
+func papers(ctx context.Context, q database.Querier, lines []line, out *coreapi.ApprovalFull) error {
+	var ids []uuid.UUID
+	for _, l := range lines {
+		for _, found := range key.FindAll(l.New, -1) {
+			if id := uuid.MustParse(string(found)); !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
+	}
+	known, err := files.Facts(ctx, q, ids)
+	if err != nil || len(known) == 0 {
+		return err
+	}
+	list := []coreapi.File{}
+	for _, id := range ids {
+		if f, is := known[id]; is {
+			list = append(list, f)
+		}
+	}
+	out.Files = &list
+	return nil
 }
 
 // sent gives the maker the form as it was, to correct it.
