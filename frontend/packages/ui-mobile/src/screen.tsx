@@ -1,4 +1,4 @@
-import React, { type ReactNode, type Ref } from 'react';
+import React, { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, interpolate, Extrapolation } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,18 @@ const BAR = 56;
 /** The parts of the page, also when they come inside <>…</>, so that each one gets the same space. */
 const flat = (children: ReactNode): ReactNode[] => React.Children.toArray(children).flatMap((k) => (React.isValidElement<{ children?: ReactNode }>(k) && k.type === React.Fragment ? flat(k.props.children) : [k]));
 
+/** A long page shows its first parts at once and adds the others one after another, so that it opens without a pause. */
+const AT_ONCE = 3;
+function useParts(count: number) {
+  const [shown, setShown] = useState(AT_ONCE);
+  useEffect(() => {
+    if (shown >= count) return;
+    const t = setTimeout(() => setShown((n) => n + 1), 50);
+    return () => clearTimeout(t);
+  }, [shown, count]);
+  return shown;
+}
+
 /** A page: blue header, and a light sheet with round corners that slides over it. */
 export function Screen({ title, onBack, actions = [], hero, children, tabs, deco = 'waves', scrollRef }: Props) {
   const inset = useSafeAreaInsets();
@@ -35,6 +47,7 @@ export function Screen({ title, onBack, actions = [], hero, children, tabs, deco
   const cover = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [reach * 0.3, reach], [0, 1], Extrapolation.CLAMP) }));
   const fade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, 160], [1, 0.25], Extrapolation.CLAMP), transform: [{ translateY: Math.max(0, y.value) * 0.28 }] }));
   const kids = flat(children);
+  const shown = useParts(kids.length);
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -45,7 +58,7 @@ export function Screen({ title, onBack, actions = [], hero, children, tabs, deco
             {hero ? <Animated.View style={[{ paddingHorizontal: 20 }, fade]}>{hero}</Animated.View> : null}
           </View>
           <View style={{ flexGrow: 1, marginTop: -26, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: color.ground, paddingHorizontal: 18, paddingTop: 24, paddingBottom: inset.bottom + (tabs ? 124 : 28), gap: 18 }}>
-            {kids.map((k, i) => <Animated.View key={(k as { key?: string }).key ?? i} entering={i < 7 ? FadeInDown.duration(340).delay(40 + i * 45) : undefined}>{k}</Animated.View>)}
+            {kids.slice(0, shown).map((k, i) => <Animated.View key={(k as { key?: string }).key ?? i} entering={i < 7 ? FadeInDown.duration(340).delay(i < AT_ONCE ? 40 + i * 45 : 0) : undefined}>{k}</Animated.View>)}
           </View>
         </Animated.ScrollView>
       </KeyboardAvoidingView>
