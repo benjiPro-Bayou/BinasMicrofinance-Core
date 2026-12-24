@@ -208,7 +208,8 @@ sides. Somebody must see that site 1 is off, or that its programs are stopped.
 
 Then the same steps, with `switch.py emergency` in step 2. It says from when the
 last change is that arrived. Payments after that are missing. The branches have
-receipts of them.
+receipts of them. The backups start again in a new folder, with a full one. The
+old folder still has everything from before; delete it after a year.
 
 A site that comes back sees that the other one is in charge and stops by itself.
 It never takes payments again until a person says so.
@@ -246,9 +247,10 @@ To put **the whole system** back to a minute, everything after it is lost. Stop
 the programs, then all databases of both sites with `down -v`, and empty the
 deciders of both sites (`BINAS_PART=decider … down -v`, then `up -d`). Add to
 `/etc/binas/env` of the first server of site 1 `BINAS_RESTORE_TO="<minute>"` and
-`BINAS_SWITCH_NUMBER="<higher than switch.py show said>"`, start it, wait until
-it leads, take the two lines out again and start the others. This way was tried
-up to the restore beside the running database, not yet as a whole.
+`BINAS_SWITCH_NUMBER="<higher than switch.py show said>"`, and when
+`switch.py show` said another folder than `binas`, `BINAS_BACKUPS="<folder>"`. Start it, wait until
+it leads, take the two lines out again and start the others. Site 2
+copies everything again.
 
 ## The Vault is closed
 

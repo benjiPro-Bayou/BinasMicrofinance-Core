@@ -4,7 +4,7 @@ import os
 
 import yaml
 
-from common import DATA, HERE, JOINED, NAME, RUN, SETTINGS, SITE, THERE, left_out, short
+from common import DATA, HERE, JOINED, NAME, RUN, SETTINGS, SITE, THERE, left_out, place, short
 
 SLOT = "other_site"  # keeps what the other site has not read yet
 HOLDER = {"cacert": f"{SETTINGS}/authority.pem", "cert": f"{RUN}/tls/server.pem", "key": f"{RUN}/tls/server.key"}
@@ -29,6 +29,7 @@ def patroni():
         "check_timeline": True,
         "slots": {SLOT: {"type": "physical"}} if THERE else {},
         "in_charge": {"number": int(os.environ.get("BINAS_SWITCH_NUMBER") or 1),
+                      "backups": place(None),
                       "without_storage": os.environ.get("BINAS_WITHOUT_STORAGE", "").split()},
         "postgresql": {
             "use_pg_rewind": True,
@@ -54,6 +55,10 @@ def patroni():
         first["backup"] = {
             "command": f"pgbackrest --stanza=binas --type=time --target='{moment}' --target-action=promote restore",
             "keep_existing_recovery_conf": True, "no_params": True}
+    # There is no restore_command: a copy gets the changes only from the server in
+    # charge, which keeps them for it. In the storage of the backups there may be
+    # changes of a site that was lost and went on alone, and a lost storage must
+    # not hold up a server that takes over.
     return {
         "scope": f"binas-{SITE}", "name": short(NAME),
         "restapi": {
@@ -85,7 +90,6 @@ def patroni():
                 # The log of refused attempts is part of the audit trail, see ../server-log.sql.
                 "logging_collector": "on", "log_destination": "jsonlog", "log_directory": "log", "log_filename": "postgresql-%a.log",
                 "log_truncate_on_rotation": "on", "log_rotation_age": "1d", "log_rotation_size": 0},
-            "recovery_conf": {"restore_command": "pgbackrest --stanza=binas archive-get %f \"%p\""},
             "pg_hba": [
                 "local all postgres peer",
                 "hostssl replication replicator all cert map=servers",
@@ -104,20 +108,20 @@ def storage_sites():
         return [s["site"] for s in json.load(f)["storages"]]
 
 
-def pgbackrest(without):
+def pgbackrest(without, folder):
     """backup.json names the storages, on both sites, and the password that closes the backups."""
     with open(f"{SETTINGS}/backup.json") as f:
         given = json.load(f)
     lines = ["[global]", "compress-type=zst", "start-fast=y", f"process-max={os.environ.get('BINAS_BACKUP_PROCESSES', 2)}",
              "archive-async=y", "spool-path=/var/spool/pgbackrest", "lock-path=/tmp/pgbackrest", "log-level-console=warn", "log-level-file=off",
-             "io-timeout=10"]  # a lost storage must not hold up a server that takes over
+             "io-timeout=10"]
     for s in given["storages"]:
         if s["site"] in without:
             continue
         repo = f"repo{s['number']}"
         lines += [f"{repo}-type=s3", f"{repo}-s3-endpoint={s['endpoint']}", f"{repo}-s3-bucket=database-backup", f"{repo}-s3-region=us-east-1",
                   f"{repo}-s3-uri-style=path", f"{repo}-s3-key={s['access_key']}", f"{repo}-s3-key-secret={s['secret_key']}",
-                  f"{repo}-storage-ca-file={SETTINGS}/authority.pem", f"{repo}-path=/binas",
+                  f"{repo}-storage-ca-file={SETTINGS}/authority.pem", f"{repo}-path=/{folder}",
                   f"{repo}-cipher-type=aes-256-cbc", f"{repo}-cipher-pass={given['password']}",
                   f"{repo}-retention-full={os.environ.get('BINAS_KEEP_FULL_BACKUPS', 5)}", f"{repo}-bundle=y", f"{repo}-block=y"]
     return "\n".join([*lines, "[binas]", f"pg1-path={DATA}", f"pg1-socket-path={RUN}", ""])
@@ -147,5 +151,5 @@ def take(config=None):
             changed |= write(f"{RUN}/tls/{name}", f.read())
     changed |= write(f"{RUN}/patroni.yml", yaml.safe_dump(patroni(), sort_keys=False, width=1000))
     without = left_out(config) if config else os.environ.get("BINAS_WITHOUT_STORAGE", "").split()
-    write(f"{RUN}/pgbackrest.conf", pgbackrest(without))  # read again at each call
+    write(f"{RUN}/pgbackrest.conf", pgbackrest(without, place(config)))  # read again at each call
     return changed

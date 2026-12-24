@@ -18,7 +18,7 @@ import time
 
 import yaml
 
-from common import ALIVE, DATA, HERE, HOME, JOINED, NAME, SITE, THERE, ask, leader, left_out, number, run, state
+from common import ALIVE, DATA, HERE, HOME, JOINED, NAME, SITE, THERE, ask, leader, left_out, number, place, run, state
 from settings import follow, storage_sites
 
 PATIENCE = 180  # seconds for each step
@@ -54,10 +54,18 @@ def show():
             s = state(server)
             if s:
                 config = ask(server, "/config")
-                print(f"  {server}: {s['role']}, place {s['place']}, change number {number(config)}"
+                print(f"  {server}: {s['role']}, place {s['place']}, change number {number(config)}, backups in {place(config)}"
                       + (f", no backups to {', '.join(left_out(config))}" if left_out(config) else ""))
             else:
                 print(f"  {server}: does not answer")
+
+
+def prepare_backups(here, folder, without):
+    """The first thing that a server writes when it takes over must already go to the
+    right folder. Without it, a later restore would not find the way past this change."""
+    ask(here["server"], "/config", {"in_charge": {"backups": folder, "without_storage": without}})
+    say("the servers of this site get the place of the backups")
+    time.sleep(12)  # start.py looks every five seconds
 
 
 def take_over(here, now):
@@ -76,8 +84,10 @@ def planned():
     behind = there["place"] - here["place"]
     if behind > 64 * 1024 * 1024:
         sys.exit(f"this site is {behind // 1024 // 1024} MB behind; wait until it is near")
-    before = number(ask(there["server"], "/config"))
+    theirs = ask(there["server"], "/config")
+    before = number(theirs)
     yes(f"No payments are possible for about a minute. {SITE} takes over from now on.", SITE)
+    prepare_backups(here, place(theirs), left_out(theirs))
     start = time.monotonic()
     say("the other site stops taking payments and follows this one")
     ask(there["server"], "/config", {"standby_cluster": follow(HERE), "in_charge": {"number": before + 1}})
@@ -108,15 +118,12 @@ def emergency():
     print(f"The last change that arrived here is of {answer.stdout.strip() or 'an unknown time'}. Later ones are missing here.")
     yes(f"{SITE} takes over now.", SITE)
     lost = [site for site in storage_sites() if site != SITE]
-    # A server that takes over looks for the last changes in the backups. It
-    # must not wait there for the storage that is lost.
-    ask(here["server"], "/config", {"in_charge": {"without_storage": lost}})
-    say("a moment, until no server asks the lost storage any more")
-    time.sleep(15)
-    take_over(here, number(ask(here["server"], "/config")) + 1)
+    now = number(ask(here["server"], "/config")) + 1
+    prepare_backups(here, f"binas-{now}", lost)
+    take_over(here, now)
     say(f"{SITE} takes payments. Now start the programs of this site, see the README.")
     if lost:
-        say(f"backups go only to {SITE} from now on. When the other storage is back: switch.py storage all")
+        say(f"backups start again in binas-{now}, and go only to {SITE} from now on. When the other storage is back: switch.py storage all")
 
 
 def join():

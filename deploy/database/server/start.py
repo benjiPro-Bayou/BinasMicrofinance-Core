@@ -26,7 +26,7 @@ import yaml
 import backup
 import measure
 import settings
-from common import ALIVE, DATA, HERE, NAME, RUN, THERE, ask, leader, log, number, run
+from common import ALIVE, DATA, HERE, NAME, RUN, THERE, ask, leader, log, number, run, state
 
 CONFIRMED = pathlib.Path(RUN, "confirmed")  # made by confirm.py
 ALONE = 60 * int(os.environ.get("BINAS_ALONE_MINUTES", 10))
@@ -64,9 +64,11 @@ def reason_to_wait():
         if last_number() < number(mine):
             return "server_missed_switch", "the other site was put in charge while this server was away; run switch.py join here"
         return None
+    there, theirs = other_site()
+    if there and there["role"] == "primary" and theirs > number(mine):
+        return "other_site_in_charge", "the other site is in charge; bring this one back with switch.py join"
     if leader([server for server in HERE if server != NAME]):
         return None  # another server of this site leads
-    there, theirs = other_site()
     if there and there["role"] == "primary" and theirs >= number(mine):
         return "other_site_in_charge", "the other site is in charge; bring this one back with switch.py join"
     if there:
@@ -78,14 +80,16 @@ def reason_to_wait():
 
 
 def overtaken(config):
-    """True when this server takes payments although the other site was put in charge."""
-    if not THERE:
-        return False
-    me = leader([NAME])
-    if not me or me["role"] != "primary":
+    """True when this site believes to be in charge although the other one was put in charge."""
+    if not THERE or config.get("standby_cluster"):
         return False
     there, theirs = other_site()
     return bool(there) and there["role"] == "primary" and theirs > number(config)
+
+
+def leads():
+    me = state(NAME)
+    return bool(me) and me["role"] == "primary"
 
 
 class Stopped(Exception):
@@ -137,6 +141,10 @@ def main():
                 run("psql", "-U", "postgres", "-c", "SELECT pg_reload_conf()")
             if overtaken(config):
                 log("the other site was put in charge: this server stops", alert="other_site_in_charge")
+                # The copies see the same. The one in charge stops last, or a copy would take its place.
+                until = time.time() + 20
+                while leads() and time.time() < until and any(state(s) for s in HERE if s != NAME):
+                    time.sleep(0.5)
                 end(server)
                 server = None
                 continue
