@@ -139,6 +139,11 @@ func (m *Module) Watch(ctx context.Context, i *program.Institution) error {
 	return m.once(ctx, i, auditChanged, "audit "+checked.UTC().Format(time.RFC3339), *checked)
 }
 
+// JobFailed tells that a job stopped, once for each time that it did.
+func (m *Module) JobFailed(ctx context.Context, i *program.Institution, about string, at time.Time) error {
+	return m.once(ctx, i, jobFailed, "job "+about, at)
+}
+
 func (m *Module) once(ctx context.Context, i *program.Institution, kind, about string, at time.Time) error {
 	keys, err := i.Keys(ctx)
 	if err != nil {

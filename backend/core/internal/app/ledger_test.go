@@ -38,7 +38,11 @@ func (s tester) account(code string) string {
 
 func (s tester) does(path string, body object, expected string) object {
 	s.t.Helper()
-	code, a := s.send("POST", path, body, uuid.Must(uuid.NewV7()))
+	var content any // nothing at all, and not "null"
+	if body != nil {
+		content = body
+	}
+	code, a := s.send("POST", path, content, uuid.Must(uuid.NewV7()))
 	got, _ := a["code"].(string)
 	if got != expected || (expected == "") != (code == 200) {
 		s.t.Errorf("POST %s: %d %v, expected %q", path, code, a, expected)

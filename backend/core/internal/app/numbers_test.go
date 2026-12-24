@@ -98,9 +98,7 @@ func TestAccountNumbers(t *testing.T) {
 	if row["planned"] == nil || fmt.Sprint(row["now"].(object)["format"].(object)["length"]) != "13" {
 		t.Errorf("before its day: %v", row)
 	}
-	if _, err := s.copy.db.Owner.Exec(ctx, `UPDATE organisation.business_date SET date = '2026-12-24'`); err != nil {
-		t.Fatal(err)
-	}
+	s.moveBusinessDate("2026-12-24")
 	b.wants(account1(bole), "000300000015")
 	b.wants(account1(piassa), "000400000014")
 

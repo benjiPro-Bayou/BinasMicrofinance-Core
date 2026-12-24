@@ -6,6 +6,7 @@ export const records: Record<string, string> = {
   'organisation.theme': 'Theme', 'approvals.request': 'Request', 'approvals.rule': 'Who checks', 'approvals.setting': 'Waiting time of requests', 'approvals.stand_in': 'Stand in',
   'ledger.account': 'Ledger account', 'ledger.mapping': 'Activity', 'ledger.rule': 'Accounting rule', 'ledger.entry': 'Journal entry',
   'products.product': 'Product', 'products.price': 'Charge, tax or rate', 'products.risk': 'Rule for loans', 'products.form': 'List or data table', 'products.extra': 'Extra fields',
+  'jobs.job': 'Job', 'jobs.run': 'Run of a job', 'jobs.part': 'Part of a job', 'organisation.business_date': 'Business date',
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
 };
 export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');
