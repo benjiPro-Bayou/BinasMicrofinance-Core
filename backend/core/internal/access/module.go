@@ -110,6 +110,8 @@ func Messages() []messages.Kind {
 		alert(reviewStarted, "Access review started", "Confirm the roles of your people", "An access review started. Roles that nobody confirms end after [time]. Answer in the office portal, under Access review."),
 		alert(keyEnds, "Key of another system ends", "A key ends soon", "A key of [system] ends after [time]. Without a new one that system stops working. Look at it in the office portal, under System and Other systems.",
 			messages.Field{Name: "system", Text: "Name of the system", Sample: "Payroll (system)"}),
+		alert(secretDue, "Password or key needs a change", "Change a password or key", "[secret]: the day for a new one is [time]. Change it in the office portal, under Security and Secrets vault.",
+			messages.Field{Name: "secret", Text: "Name of the password or key", Sample: "Key of the SMS company"}),
 		alert(vaultAway, "Secrets vault away", "The secrets vault does not answer", "The secrets vault does not answer since [time]. Payments stop soon."),
 		alert(auditChanged, "Audit trail changed", "The audit trail was changed", "The check of the audit trail on [time] found records that somebody changed or removed."),
 		alert(largeExport, "Large file taken out", "A large file left the system", "[user] took a file with [rows] rows out on [time]. Which one is in the office portal, under Reports, Made and exported, or in the audit trail.", who, rows),
@@ -127,6 +129,7 @@ const (
 	emergencyStarted   = "access.emergency_started"
 	reviewStarted      = "access.review_started"
 	keyEnds            = "access.key_ends"
+	secretDue          = "access.secret_due"
 	vaultAway          = "access.vault_away"
 	jobFailed          = "access.job_failed"
 	largeExport        = "access.large_export"

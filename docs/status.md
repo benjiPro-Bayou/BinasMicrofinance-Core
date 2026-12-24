@@ -17,7 +17,9 @@
 | 1M Reports | Ready |
 | 1N Import of old data | Ready |
 | 1O Door for other systems | Ready |
-| 1P, 1Q | Not started |
+| 1P Secrets vault (page) | Ready |
+| 1P Servers and recovery | In work |
+| 1Q Setup wizard | Not started |
 
 ## 1A Project base
 
@@ -333,3 +335,20 @@ Limits:
 - Roles that exist already do not get the new rights by themselves. In a system
   that was installed before 1O an administrator gives them in the role matrix.
 - Copies made before 1O must be made again with `deploy/environments/new-copy.sh`.
+
+## 1P Secrets vault (page)
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A10.6 a secret changes without a stop | `TestSecretsOfTheMessageProgram`: hooks are signed with the new key after the approval and with the old one before it. `TestEncryptionKeysAndDates`: a new version of all three keys on running programs, and data from before still opens | With a test hook. No real SMS company or mail server was used |
+| A10.6 nobody can read a secret on a screen | `TestSecretsOfTheMessageProgram`: the core gets "no" when it reads the secret, cannot write over it, and the value is not in the audit trail, the events or the tables of secrets. No operation answers with a value. Browser test `secrets.spec.ts` | Who read a secret is only in the record of the Vault itself |
+
+What else is there: who may do what, the changes from the audit trail, a
+reminder 14 days before a date, use the one before again.
+
+Limits:
+
+- An installation from before needs `deploy/vault/institution.sh` once more, and
+  its roles get the new rights in the role matrix.
+- Secrets for documents, mobile money and the credit bureau come with their pieces.
+- "Last backup" stays empty until the backup of 1P Servers and recovery runs.
