@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Button, Card, Details, Fields, Note, PageHead, Pills, SelectField, Table, Tabs, TextArea, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { channelNames, SendTest, waitText, type Channel } from '../../../../shared/messages';
-import { Form, fullTime, Loaded } from '../../../../shared/parts';
+import { Form, fullTime, Loaded } from '@binas/staff-web/parts';
 import { filled, smsSize } from '../../../../shared/sms';
 
 type Full = Schemas['MessageKindFull'];

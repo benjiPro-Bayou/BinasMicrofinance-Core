@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { Fields, Note, PageHead, SelectField } from '@binas/ui-web';
-import { Loaded } from '../../../shared/parts';
-import { OneReport, useReports } from '../../../shared/reports';
+import { Loaded } from '@binas/staff-web/parts';
+import { OneReport, useReports } from '@binas/staff-web/reports';
 
 export function Choose({ id }: { id?: string }) {
   const reports = useReports();

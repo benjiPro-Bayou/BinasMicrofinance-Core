@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ButtonLink, Card, Chip, Details, Fields, Note, PageHead, SearchBox, SelectField, Table, Tabs, Tools } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { amount } from '../../../shared/amounts';
-import { useCalm, useLoad, usePages } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
-import { fullDay, fullTime, NewestFirst } from '../../../shared/parts';
-import { areas, did, kinds } from '../../../shared/reports';
+import { core } from '@binas/staff-web/core';
+import { amount } from '@binas/staff-web/amounts';
+import { useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { fullDay, fullTime, NewestFirst } from '@binas/staff-web/parts';
+import { areas, did, kinds } from '@binas/staff-web/reports';
 
 export function Reports() {
   const { makes, sees } = useRights();

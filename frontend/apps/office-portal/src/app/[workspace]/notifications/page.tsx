@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Notifications } from './notifications';
+import { Notifications } from '@binas/staff-web/pages/notifications';
 
 export const metadata: Metadata = { title: 'Notifications' };
 export default function Page() {

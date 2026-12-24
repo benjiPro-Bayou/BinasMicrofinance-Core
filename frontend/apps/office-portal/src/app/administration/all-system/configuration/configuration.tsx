@@ -2,9 +2,9 @@
 
 import { Button, Card, Chip, Details, Note, PageHead, Table, Tabs } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useLoad, useSaving } from '../../../../shared/data';
-import { Went, fullDay, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad, useSaving } from '@binas/staff-web/data';
+import { Went, fullDay, Loaded } from '@binas/staff-web/parts';
 
 export function Configuration() {
   const list = useLoad('settings', (signal) => core.GET('/settings', { signal }));

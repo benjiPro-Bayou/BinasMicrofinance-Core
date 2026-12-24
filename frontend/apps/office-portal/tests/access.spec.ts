@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
-import { appCode, approve, change, givePassword, password, sent, shownCode, signIn } from './people';
-import { expect, phone, test } from './quiet';
+import { appCode, approve, change, givePassword, password, sent, shownCode, signIn } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 const nobody = { cookies: [], origins: [] };
 
