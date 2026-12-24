@@ -49,6 +49,8 @@ class Plan:
             sys.exit("a plan has one or two sites with different names")
         self.machines = [(s, m) for s in self.plan["site"] for m in s["machine"]]
         self.parts = [Part(self.plan, s, m, text) for s, m in self.machines for text in m["runs"]]
+        if len(self.plan["institutions"]) != 1:
+            sys.exit("a system has one institution for now; its programs have one access to the Vault")
         self.check()
 
     def of(self, kind, site=None):
@@ -178,7 +180,7 @@ telemetry {{
         return {
             "database": [(DATABASE, at("database") + at("programs", near) + at("vault", near)), (PATRONI, at("database") + monitors)],
             "decider": [(DECIDER, at("database", near)), (DECIDER_PEER, at("decider", near))],
-            "vault": [(VAULT, at("programs", near) + at("vault", near) + admins + monitors), (VAULT_PEER, at("vault", near))],
+            "vault": [(VAULT, at("programs", near) + at("vault") + admins + monitors), (VAULT_PEER, at("vault", near))],
             "storage": [(STORAGE, at("database") + at("programs") + admins + monitors)],
             "programs": [(ENTRY, self.plan["staff_networks"] + admins + monitors), (ENTRY_MEASURED, monitors),
                          *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE))],
@@ -275,6 +277,10 @@ table inet binas {{
                         put(folder / f"{program}-{who}" / "institutions.json", self.institutions(program, who, p.site))
                 elif p.kind == "vault":
                     put(folder / "vault" / "server.hcl", self.vault(p))
+                    if other := self.of("vault", self.other(p.site)) if self.other(p.site) else []:
+                        # For ../vault/second-site.sh, which takes the backup of the Vault of the other site.
+                        put(folder / "vault-backup" / "env", f'BINAS_VAULT_SERVERS="{" ".join(f"https://{v.name}:{VAULT}" for v in other)}"\n')
+                        put(folder / "vault-backup" / "names", self.names())
                 elif p.kind == "monitor":
                     for job, targets in self.targets(p.site).items():
                         put(folder / "monitor" / "targets" / f"{job}.json", json.dumps(targets, indent=2) + "\n")
@@ -287,6 +293,7 @@ table inet binas {{
         put(out / "live" / "env", "".join(f'{name}="{value}"\n' for name, value in {
             "BINAS_VAULT_SERVERS": " ".join(f"https://{v.name}:{VAULT}" for v in self.of("vault", self.sites[0])),
             "BINAS_DATABASE_HOSTS": databases,
+            "BINAS_VAULT_BACKUP_ADDRESSES": ",".join(f"{v.address}/32" for v in self.of("vault")),
             "BINAS_PROGRAM_ADDRESSES": ",".join(f"{p.address}/32" for p in self.of("programs")),
             "BINAS_PROGRAM_MACHINES": " ".join(f"{p.machine}={p.address}" for p in self.of("programs")),
         }.items()))

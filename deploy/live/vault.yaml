@@ -1,0 +1,28 @@
+# One server of the Vault. Site 1 has three of them; one may be lost without a
+# stop. Site 2 has one that is filled from the last backup when it is needed.
+# Closed after every start: three of the five people open it, see
+# ../vault/README.md.
+name: ${BINAS_PROJECT:-binas-vault}
+
+services:
+  vault:
+    image: hashicorp/vault:2.2.3
+    container_name: ${VAULT_NAME:?for example vault-1.binas.internal}
+    network_mode: host
+    command: ["vault", "server", "-config=/run/settings/server.hcl"]
+    environment:
+      SKIP_SETCAP: "1"
+    volumes:
+      - ${BINAS_SETTINGS:?folder of this machine}/vault:/run/settings:ro
+      - vault:/vault/file
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    # Its records say who used which key. They go to the machine of the
+    # monitoring, see watch.yaml.
+    logging:
+      driver: json-file
+      options: { max-size: 50m, max-file: "10" }
+    restart: unless-stopped
+
+volumes:
+  vault:

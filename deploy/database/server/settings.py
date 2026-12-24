@@ -4,7 +4,7 @@ import os
 
 import yaml
 
-from common import DATA, HERE, NAME, RUN, SETTINGS, SITE, THERE
+from common import DATA, HERE, JOINED, NAME, RUN, SETTINGS, SITE, THERE, left_out
 
 SLOT = "other_site"  # keeps what the other site has not read yet
 HOLDER = {"cacert": f"{SETTINGS}/authority.pem", "cert": f"{RUN}/tls/server.pem", "key": f"{RUN}/tls/server.key"}
@@ -28,7 +28,8 @@ def patroni():
         "maximum_lag_on_failover": 1048576,
         "check_timeline": True,
         "slots": {SLOT: {"type": "physical"}} if THERE else {},
-        "in_charge": {"number": int(os.environ.get("BINAS_SWITCH_NUMBER") or 1)},
+        "in_charge": {"number": int(os.environ.get("BINAS_SWITCH_NUMBER") or 1),
+                      "without_storage": os.environ.get("BINAS_WITHOUT_STORAGE", "").split()},
         "postgresql": {
             "use_pg_rewind": True,
             "use_slots": True,
@@ -43,7 +44,9 @@ def patroni():
             },
         },
     }
-    if os.environ.get("BINAS_FOLLOWS_OTHER_SITE") == "yes":
+    if JOINED.exists():
+        dynamic["in_charge"]["number"] = int(JOINED.read_text())
+    if JOINED.exists() or os.environ.get("BINAS_FOLLOWS_OTHER_SITE") == "yes":
         dynamic["standby_cluster"] = follow(THERE)
     first = {"dcs": dynamic, "initdb": [{"encoding": "UTF8"}, {"locale": "en_US.utf8"}, "data-checksums"]}
     if moment := os.environ.get("BINAS_RESTORE_TO"):
@@ -97,18 +100,21 @@ def patroni():
     }
 
 
-def storages():
+def storage_sites():
     with open(f"{SETTINGS}/backup.json") as f:
-        return json.load(f)["storages"]
+        return [s["site"] for s in json.load(f)["storages"]]
 
 
-def pgbackrest():
+def pgbackrest(without):
     """backup.json names the storages, on both sites, and the password that closes the backups."""
     with open(f"{SETTINGS}/backup.json") as f:
         given = json.load(f)
     lines = ["[global]", "compress-type=zst", "start-fast=y", f"process-max={os.environ.get('BINAS_BACKUP_PROCESSES', 2)}",
-             "archive-async=y", "spool-path=/var/spool/pgbackrest", "lock-path=/tmp/pgbackrest", "log-level-console=warn", "log-level-file=off"]
+             "archive-async=y", "spool-path=/var/spool/pgbackrest", "lock-path=/tmp/pgbackrest", "log-level-console=warn", "log-level-file=off",
+             "io-timeout=10"]  # a lost storage must not hold up a server that takes over
     for s in given["storages"]:
+        if s["site"] in without:
+            continue
         repo = f"repo{s['number']}"
         lines += [f"{repo}-type=s3", f"{repo}-s3-endpoint={s['endpoint']}", f"{repo}-s3-bucket=database-backup", f"{repo}-s3-region=us-east-1",
                   f"{repo}-s3-uri-style=path", f"{repo}-s3-key={s['access_key']}", f"{repo}-s3-key-secret={s['secret_key']}",
@@ -132,13 +138,15 @@ def write(file, content):
     return True
 
 
-def take():
-    """Brings all settings and certificates up to date. True when something changed."""
+def take(config=None):
+    """Brings all settings and certificates up to date. True when something changed.
+    config is what the deciding servers keep for this site, once they are asked."""
     os.makedirs(f"{RUN}/tls", mode=0o700, exist_ok=True)
     changed = False
     for name in ("server.key", "server.pem"):
         with open(f"{SETTINGS}/{name}") as f:
             changed |= write(f"{RUN}/tls/{name}", f.read())
     changed |= write(f"{RUN}/patroni.yml", yaml.safe_dump(patroni(), sort_keys=False, width=1000))
-    write(f"{RUN}/pgbackrest.conf", pgbackrest())  # read again at each call
+    without = left_out(config) if config else os.environ.get("BINAS_WITHOUT_STORAGE", "").split()
+    write(f"{RUN}/pgbackrest.conf", pgbackrest(without))  # read again at each call
     return changed

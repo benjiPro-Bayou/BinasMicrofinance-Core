@@ -42,7 +42,6 @@ cat > "$home/report-app/institutions.json" <<JSON
   "database": {"host": "database", "name": "core_sample", "vault_role": "report-sample-app", "tls": "disable"}}]
 JSON
 openssl rand -hex 24 > "$home/database/postgres_password"
-for database in core_sample message_sample; do openssl rand -hex 24 > "$home/vault/$database"; done
 printf 'ROOT_ACCESS_KEY=%s\nROOT_SECRET_KEY=%s\n' "$(openssl rand -hex 10)" "$(openssl rand -hex 20)" > "$home/storage/env"
 # The program in the container is user 65532 and may only read. The folder
 # above it stays closed for everybody else on this machine.
@@ -71,27 +70,7 @@ compose=(docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml"
 "${compose[@]}" up -d --wait database
 "${compose[@]}" up -d vault storage
 
-# Nobody has a lasting login to the database of the institution. The Vault
-# makes short ones for the groups: the owner changes the tables, the program
-# only uses them, and binas_report reads a few views for the reports.
-{
-  echo "CREATE ROLE binas_app NOLOGIN; CREATE ROLE binas_report NOLOGIN;"
-  for database in core_sample message_sample; do
-    # Every program has the group binas_app in its own database. Only the group
-    # <database>_app may connect there, so no program reaches the database of
-    # another one.
-    cat <<SQL
-CREATE ROLE ${database}_app NOLOGIN;
-CREATE ROLE ${database}_owner NOLOGIN;
-CREATE ROLE ${database}_vault LOGIN CREATEROLE PASSWORD '$(cat "$home/vault/$database")';
-GRANT binas_app, binas_report, ${database}_app, ${database}_owner TO ${database}_vault WITH ADMIN OPTION, INHERIT FALSE, SET FALSE;
-CREATE DATABASE $database OWNER ${database}_owner;
-REVOKE ALL ON DATABASE $database FROM PUBLIC;
-GRANT CONNECT ON DATABASE $database TO ${database}_app, ${database}_vault;
-SQL
-  done
-} | "${compose[@]}" exec -T database psql -v ON_ERROR_STOP=1 -q -U postgres
-"${compose[@]}" exec -T database psql -v ON_ERROR_STOP=1 -q -U postgres core_sample < "$here/../database/server-log.sql"
+"$here/../database/institution.sh" "$home/vault" sample | "${compose[@]}" exec -T database psql -v ON_ERROR_STOP=1 -q -U postgres
 
 "$here/../vault/first-setup.sh" "$copy"
 "$here/../vault/institution.sh" "$copy" sample core
