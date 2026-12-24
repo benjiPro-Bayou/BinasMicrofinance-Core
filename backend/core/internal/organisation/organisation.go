@@ -45,13 +45,20 @@ func Actions() []action.Definition {
 	list := []action.Definition{
 		{Name: "organisation.office.move", Kind: action.Change, Text: "Move an office to another office from a date"},
 		{Name: "organisation.office.close", Kind: action.Change, Text: "Close an office"},
-		{Name: "organisation.country_tax.save", Kind: action.Change, Text: "Set tax and pension of a country"},
+		{Name: "organisation.country_tax.save", Kind: action.Change, Text: "Set tax and pension of a country", Needs: []action.Name{"organisation.country.view"}},
+	}
+	// What a form offers to choose from.
+	needs := map[string][]action.Name{
+		"office":   {"organisation.level.view", "organisation.country.view", "organisation.employee.view"},
+		"employee": {"organisation.office.view"},
+		"holiday":  {"organisation.office.view", "organisation.country.view"},
+		"country":  {"organisation.currency.view"},
 	}
 	for _, r := range records {
 		name := "organisation." + r.record
 		list = append(list,
 			action.Definition{Name: action.Name(name + ".view"), Kind: action.View, Text: "See " + r.many},
-			action.Definition{Name: action.Name(name + ".save"), Kind: action.Change, Text: "Add or change " + r.one})
+			action.Definition{Name: action.Name(name + ".save"), Kind: action.Change, Text: "Add or change " + r.one, Needs: needs[r.record]})
 	}
 	return list
 }

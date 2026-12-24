@@ -164,7 +164,8 @@ services:
       retries: 10
     ports:
       - "${BINAS_PORT:-127.0.0.1:8080}:8080"
-    mem_limit: 256m
+    ulimits: { nofile: "${BINAS_OPEN_FILES:-100000}" }
+    mem_limit: 1g
     restart: unless-stopped
 
 networks:

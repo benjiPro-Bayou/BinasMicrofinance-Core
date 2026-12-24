@@ -7,6 +7,7 @@ import { core } from '../../../../core';
 import { useForm, useLoad, useSaving } from '../../../../shared/data';
 import { Form } from '../../../../shared/parts';
 import { newId } from '../../../../shared/new-id';
+import { Can } from '../../../../shared/me';
 
 type PaymentType = Schemas['PaymentType'];
 
@@ -15,7 +16,7 @@ export function PaymentTypes() {
   const list = useLoad('payment types', (signal) => core.GET('/payment-types', { signal }));
   return (
     <>
-      <PageHead title="Payment types" crumb="All organization"><Button look="main" onClick={() => setEdit('new')}>New payment type</Button></PageHead>
+      <PageHead title="Payment types" crumb="All organization"><Can make="organisation.payment_type.save"><Button look="main" onClick={() => setEdit('new')}>New payment type</Button></Can></PageHead>
       {edit && <Edit key={edit === 'new' ? 'new' : edit.id} type={edit === 'new' ? undefined : edit} last={list.data?.items.at(-1)?.position ?? 0} cancel={() => setEdit(undefined)} done={() => { setEdit(undefined); list.again(); }} />}
       <Table label="Payment types" rows={list.data?.items} rowKey={(p) => p.id} problem={list.problem?.text} columns={[
         { name: 'Type', cell: (p) => p.name },
@@ -37,7 +38,7 @@ function Edit({ type: p, last, done, cancel }: { type?: PaymentType; last: numbe
   const saving = useSaving();
   const { at } = saving;
   return (
-    <Form title={p ? 'Edit the payment type' : 'New payment type'} saving={saving} fields={['name', 'code', 'position']} onCancel={cancel} onSave={async () => {
+    <Form right="organisation.payment_type.save" title={p ? 'Edit the payment type' : 'New payment type'} saving={saving} fields={['name', 'code', 'position']} onCancel={cancel} onSave={async () => {
       const body = { ...f, version: p?.version ?? 0 };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/payment-types/{id}', { params: { path: { id }, header }, body }))) done();
     }}>

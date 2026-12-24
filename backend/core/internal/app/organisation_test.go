@@ -1,6 +1,10 @@
 package app
 
 import (
+	"crypto/hmac"
+	"crypto/sha1"
+	"encoding/base32"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,24 +16,27 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/organisation"
-	"binascore.local/backend/platform/action"
-	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
 )
 
-// tester signs in a made up user. It exists only in tests: the program itself
-// has no way to skip the sign in.
+// tester is one browser of somebody who signed in the way everybody does.
 type tester struct {
-	t    testing.TB
-	app  *App
-	copy copyOf
-	user uuid.UUID
+	t       testing.TB
+	app     *App
+	copy    copyOf
+	user    uuid.UUID
+	cookies map[string]string
+	appKey  string
+	codes   []string // recovery codes
+	header  [2]string
 }
 
 func signedIn(t testing.TB, date string) tester {
@@ -37,21 +44,80 @@ func signedIn(t testing.TB, date string) tester {
 	return signedInWith(t, date, func(*config.Config) {})
 }
 
+// signedInWith has the first administrator, with an authenticator app, because
+// most tests run without the message program.
 func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester {
 	t.Helper()
 	c := installed(t, "test", date)
-	user := uuid.New()
 	cfg := settings(t, "test", c)
 	adapt(&cfg)
-	a, err := newApp(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)),
-		func(*http.Request, action.Definition) (change.Actor, error) {
-			return change.Actor{Kind: change.User, ID: user, Origin: "10.0.0.7"}, nil
-		})
+	a, err := New(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(a.Close)
-	return tester{t, a, c, user}
+	s := administrator(t, a, c, "abel.desta")
+	// Tests ask faster than people.
+	rules := s.read("/security-settings")
+	s.put("/security-settings", object{"version": 0, "rules": with(rules["rules"].(object), object{"requests_a_minute": 6000, "wrong_a_minute": 1000})}, "")
+	return s
+}
+
+const goodPassword = "Correct-horse-7-battery"
+
+// administrator goes the whole way of one of the first two administrators.
+func administrator(t testing.TB, a *App, c copyOf, name string) tester {
+	t.Helper()
+	first, last, _ := strings.Cut(name, ".")
+	given, err := a.AddFirstAdministrator(ctx, c.config.Code, access.First{Username: name, FirstName: first, LastName: last,
+		Email: name + "@binas.test", Phone: "0911234567", App: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := tester{t: t, app: a, copy: c, cookies: map[string]string{}, appKey: given.AppKey}
+	s.ask("POST", "/password/new", object{"username": name, "code": given.Code, "password": goodPassword}, "")
+	if step := s.ask("POST", "/sign-in", object{"username": name, "password": goodPassword}, ""); step["step"] != "code" || step["by"] != "app" {
+		t.Fatalf("after the password: %v", step)
+	}
+	if step := s.ask("POST", "/sign-in/code", object{"code": appCode(t, given.AppKey, 0)}, ""); step["step"] != "setup" {
+		t.Fatalf("after the first code: %v", step)
+	}
+	for _, code := range s.ask("POST", "/me/recovery-codes", object{}, "")["codes"].([]any) {
+		s.codes = append(s.codes, code.(string))
+	}
+	me := s.read("/me")
+	if me["step"] != "open" || me["username"] != name {
+		t.Fatalf("after the setup: %v", me)
+	}
+	s.user = uuid.MustParse(me["id"].(string))
+	return s
+}
+
+// ask sends without a request number and expects a code: "" for success.
+func (s tester) ask(method, path string, body any, expected string) object {
+	s.t.Helper()
+	code, a := s.send(method, path, body, uuid.Nil)
+	got, _ := a["code"].(string)
+	if got != expected || (expected == "") != (code == 200) {
+		s.t.Fatalf("%s %s: %d %v, expected %q", method, path, code, a, expected)
+	}
+	return a
+}
+
+// appCode is an authenticator app, written after RFC 6238.
+func appCode(t testing.TB, key string, step int64) string {
+	t.Helper()
+	secret, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := hmac.New(sha1.New, secret)
+	var at [8]byte
+	binary.BigEndian.PutUint64(at[:], uint64(time.Now().Unix()/30+step))
+	h.Write(at[:])
+	sum := h.Sum(nil)
+	from := sum[19] & 15
+	return fmt.Sprintf("%06d", (binary.BigEndian.Uint32(sum[from:])&0x7fffffff)%1_000_000)
 }
 
 type object = map[string]any
@@ -70,8 +136,24 @@ func (s tester) send(method, path string, body any, number uuid.UUID) (int, obje
 	if number != uuid.Nil {
 		r.Header.Set("Request-Number", number.String())
 	}
+	r.Header.Set("X-Forwarded-For", "10.0.0.7")
+	r.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/150.0 Safari/537.36")
+	if s.header[0] != "" {
+		r.Header.Set(s.header[0], s.header[1])
+	}
+	for name, value := range s.cookies {
+		r.AddCookie(&http.Cookie{Name: name, Value: value})
+	}
 	w := httptest.NewRecorder()
 	s.app.Handler().ServeHTTP(w, r)
+	for _, c := range w.Result().Cookies() {
+		if !c.Secure || !c.HttpOnly || c.SameSite != http.SameSiteStrictMode || c.Path != "/" || c.Domain != "" {
+			s.t.Errorf("the cookie %s is not protected: %v", c.Name, c)
+		}
+		if s.cookies[c.Name] = c.Value; c.MaxAge < 0 {
+			delete(s.cookies, c.Name)
+		}
+	}
 	var answer object
 	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
 		s.t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body)
@@ -91,13 +173,14 @@ func (s tester) read(path string) object {
 func (s tester) items(path string) []any { s.t.Helper(); return s.read(path)["items"].([]any) }
 
 // put saves and expects a code: "" for success.
-func (s tester) put(path string, body object, expected string) {
+func (s tester) put(path string, body object, expected string) object {
 	s.t.Helper()
 	code, a := s.send("PUT", path, body, uuid.Must(uuid.NewV7()))
 	got, _ := a["code"].(string)
 	if got != expected || (expected == "") != (code == 200) {
 		s.t.Errorf("PUT %s: %d %v, expected %q", path, code, a, expected)
 	}
+	return a
 }
 
 func (s tester) level(name string) string {
@@ -552,7 +635,7 @@ func fill(t testing.TB, s tester, branches, staff int) {
 	s.copy.db.Exec(t, `ANALYZE`)
 }
 
-// TestScreens serves the core with a made up user for the browser tests of
+// TestScreens serves the core with two administrators for the browser tests of
 // the portal. It is part of the tests, so no program that is released has it.
 // The portal is reached through this server, as it is through the entry.
 func TestScreens(t *testing.T) {
@@ -563,10 +646,19 @@ func TestScreens(t *testing.T) {
 	s := withMessages(t, "2026-12-24", true)
 	testSenders(s)
 	fill(t, s, 800, 200)
+	// One for each kind of screen. The tests sign in through the portal.
+	for _, name := range []string{"computer.screen", "phone.screen"} {
+		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
+		s.begin(name, code)
+	}
 	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
+	go s.app.Watch(t.Context())
 	host := s.copy.config.Hosts[0]
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Host = host
+		if r.Header.Get("Origin") != "" {
+			r.Header.Set("Origin", "https://"+host)
+		}
 		s.app.Handler().ServeHTTP(w, r)
 	})}
 	go func() { <-t.Context().Done(); server.Close() }()

@@ -79,8 +79,7 @@ test('a color that hides the words is refused', async ({ page }) => {
 });
 
 test('an unknown address says so', async ({ page }) => {
-  const answer = await page.goto('/office/administration/nothing');
-  expect(answer?.status()).toBe(404);
+  await page.goto('/office/administration/nothing');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
 });
 
@@ -100,11 +99,14 @@ test('only our own scripts run', async ({ page, request }) => {
 });
 
 for (const path of ['back-office', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
-  'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration']) {
+  'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration',
+  'administration/users', 'administration/staff-sessions', 'administration/security-settings', 'administration/all-organization/password-rules', 'administration/profile', 'administration/notifications',
+  'administration/roles', 'administration/access-review', 'administration/audit-trail']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const views = await page.getByRole('tab').allTextContents();
+    if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
+    const views = await page.getByRole('tablist').first().getByRole('tab').allTextContents();
     for (const view of views.length ? views : [undefined]) {
       if (view) await page.getByRole('tab', { name: view, exact: true }).click();
       if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);

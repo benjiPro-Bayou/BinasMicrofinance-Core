@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -22,7 +23,33 @@ func NewWorker(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, 
 // Work runs until the context ends.
 func (a *App) Work(ctx context.Context) {
 	go a.Watch(ctx)
-	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error { return a.keeper(i).Work(ctx) })
+	for _, i := range a.institutions.List {
+		go a.watchDangers(ctx, i)
+	}
+	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
+		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i))
+	})
+}
+
+// watchDangers tells the administrators what no request notices. It is apart
+// from the work on the audit trail, whose trouble it may have to tell.
+func (a *App) watchDangers(ctx context.Context, i *program.Institution) {
+	every := time.NewTicker(15 * time.Second)
+	defer every.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-every.C:
+		}
+		err := i.Check(ctx)
+		if err == nil {
+			err = a.access.Watch(ctx, i)
+		}
+		if err != nil && ctx.Err() == nil {
+			a.log.Error("alerts to the administrators failed", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+		}
+	}
 }
 
 // Worked says yes while the background work of every institution succeeds.
@@ -45,6 +72,8 @@ func (a *App) MakeStorage(ctx context.Context, code string) error {
 	}
 	return fmt.Errorf("institution %q has no audit_storage in the settings", code)
 }
+
+func errUnknown(code string) error { return fmt.Errorf("institution %q is not in the settings", code) }
 
 // auditStorage reads the access each time, so it can change without a stop.
 func (a *App) auditStorage(ctx context.Context, i *program.Institution) (*storage.Bucket, error) {

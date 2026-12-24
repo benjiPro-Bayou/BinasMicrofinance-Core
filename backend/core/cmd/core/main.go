@@ -4,6 +4,7 @@
 //	core install   fill a new, empty database (as its owner)
 //	core new-key   use a new key for personal data from now on (as its owner)
 //	core make-storage   make the locked storage for the audit copy
+//	core add-administrator   add one of the first two administrators
 //	core serve     answer requests
 //	core work      do the work in the background
 //	core health    ask a running program whether it is ready
@@ -12,6 +13,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -19,7 +21,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/app"
+	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
@@ -28,7 +32,7 @@ import (
 
 func main() {
 	app.Program.Main(map[string]program.Command{
-		"install": install, "make-storage": makeStorage, "serve": serve, "work": work,
+		"install": install, "make-storage": makeStorage, "add-administrator": addAdministrator, "serve": serve, "work": work,
 	})
 }
 
@@ -58,7 +62,10 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 	}
 	start.Name = *name
 	return app.Program.Install(ctx, cfg, log, *code, func(ctx context.Context, tx pgx.Tx) error {
-		return organisation.Install(ctx, tx, first, start)
+		if err := organisation.Install(ctx, tx, first, start); err != nil || !cfg.TestSender {
+			return err
+		}
+		return messages.InstallTestSenders(ctx, tx, first)
 	})
 }
 
@@ -74,6 +81,37 @@ func makeStorage(ctx context.Context, cfg config.Config, log *slog.Logger, args 
 	}
 	defer a.Close()
 	return a.MakeStorage(ctx, *code)
+}
+
+// addAdministrator prints the code with which the first two administrators
+// choose their passwords. They add everybody else in the portal.
+func addAdministrator(ctx context.Context, cfg config.Config, log *slog.Logger, args []string) error {
+	var f access.First
+	flags := flag.NewFlagSet("add-administrator", flag.ContinueOnError)
+	code := flags.String("institution", "", "code of the institution")
+	flags.StringVar(&f.Username, "username", "", "user name, for example abel.desta")
+	flags.StringVar(&f.FirstName, "first-name", "", "first name")
+	flags.StringVar(&f.LastName, "last-name", "", "last name")
+	flags.StringVar(&f.Email, "email", "", "email address for alerts")
+	flags.StringVar(&f.Phone, "phone", "", "phone number for the codes")
+	flags.BoolVar(&f.App, "authenticator", false, "also print the key for an authenticator app; needed when no SMS company is connected yet")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	a, err := app.NewWorker(ctx, cfg, log)
+	if err != nil {
+		return err
+	}
+	defer a.Close()
+	given, err := a.AddFirstAdministrator(ctx, *code, f)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("user name: %s\ncode for the first password: %s\n", f.Username, given.Code)
+	if given.AppKey != "" {
+		fmt.Printf("key for the authenticator app: %s\n%s\n", given.AppKey, given.AppAddress)
+	}
+	return nil
 }
 
 func work(ctx context.Context, cfg config.Config, log *slog.Logger, _ []string) error {

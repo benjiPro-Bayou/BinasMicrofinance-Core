@@ -633,6 +633,733 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with a password
+         * @description The password alone opens nothing. The next step is a code.
+         */
+        post: operations["startSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sign-in/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with a code
+         * @description A code by SMS, from an authenticator app, or one of the recovery codes
+         */
+        post: operations["proveSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sign-in/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the code again
+         * @description Every code before it stops working
+         */
+        post: operations["sendSignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/password/forgotten": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a code for a new password
+         * @description The answer is the same for a user name that does not exist
+         */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/password/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose a new password with a code
+         * @description For somebody new, or somebody who forgot the password. It does not sign in.
+         */
+        post: operations["choosePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is signed in */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out */
+        post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send me a code
+         * @description To prove a change of the own account
+         */
+        post: operations["sendOwnCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change my password
+         * @description All other sessions end
+         */
+        put: operations["changeOwnPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Prove the authenticator app */
+        put: operations["linkApp"];
+        /**
+         * Start to link an authenticator app
+         * @description The key is shown once. The app works after one code is proved.
+         */
+        post: operations["startApp"];
+        /** Go back to codes by SMS */
+        delete: operations["unlinkApp"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make ten recovery codes
+         * @description They are shown once. The codes before them stop working.
+         */
+        post: operations["makeRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notifications */
+        get: operations["listNotices"];
+        put?: never;
+        /** Mark all as read */
+        post: operations["readNotices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users of the staff portals */
+        get: operations["listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One user */
+        get: operations["getUser"];
+        /**
+         * Add or change a user
+         * @description A new user gets a code by SMS and chooses a password with it
+         */
+        put: operations["saveUser"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the registered phone
+         * @description The old number gets a message. The new one cannot reset the password for 24 hours.
+         */
+        put: operations["changeUserPhone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a code for a new password
+         * @description It goes to the registered phone. All sessions end. Nobody sees the password.
+         */
+        post: operations["resetUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock after wrong tries */
+        post: operations["unlockUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/unlink-app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlink the authenticator app of a user
+         * @description For a lost phone. Codes come by SMS again and all sessions end.
+         */
+        post: operations["unlinkUserApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign a user out everywhere */
+        post: operations["signOutUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Give and take the roles of a user
+         * @description The list is the whole new state. Nobody gives a right that they do not have, and nobody changes their own roles.
+         */
+        put: operations["giveRoles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/role-matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every action and every role in one table */
+        get: operations["getRoleMatrix"];
+        /**
+         * Change cells of the role matrix
+         * @description It counts from the next request of each user.
+         */
+        put: operations["saveRoleMatrix"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/role-matrix/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Older versions of the role matrix */
+        get: operations["listMatrixVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/role-matrix/versions/{number}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use the rights of an older version again
+         * @description A role that is newer than that version stays as it is.
+         */
+        post: operations["useMatrixVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add or change a role
+         * @description A new role has no rights, or those of the role in "copy_of".
+         */
+        put: operations["saveRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rights that do not fit together, and who has both */
+        get: operations["listConflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conflicts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change two rights that do not fit together */
+        put: operations["saveConflict"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The review of the roles of all users */
+        get: operations["getAccessReview"];
+        put?: never;
+        /** Start a review now */
+        post: operations["startAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-review/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users of the open review */
+        get: operations["listReviewUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-review/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep or take away the roles of a user
+         * @description Nobody answers for themselves.
+         */
+        put: operations["answerReview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emergency-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Emergency access, the newest first */
+        get: operations["listEmergencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emergency-access/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ask for one right for a few hours */
+        put: operations["askEmergency"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emergency-access/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agree or refuse
+         * @description It starts when two people agreed who neither asked for it nor get it.
+         */
+        post: operations["answerEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/emergency-access/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End emergency access early */
+        post: operations["endEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-trail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who did what and when */
+        get: operations["listAuditLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-trail/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One line with the values before and after */
+        get: operations["getAuditLine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-trail/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The found lines as a file, at most 100,000 */
+        get: operations["exportAuditLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is signed in now */
+        get: operations["listSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End one session */
+        post: operations["endSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules for signing in */
+        get: operations["getSecuritySettings"];
+        /** Change the rules for signing in */
+        put: operations["saveSecuritySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1228,9 +1955,8 @@ export interface components {
         ConnectionList: {
             items: components["schemas"]["Connection"][];
         };
+        /** @description It goes to the registered phone or the email address of who asks */
         ConnectionTest: {
-            /** @description A phone number with its country code or an email address; empty for files */
-            to: string;
             title: string;
             text: string;
         };
@@ -1277,6 +2003,590 @@ export interface components {
             /** @description What a hook can listen to */
             events: components["schemas"]["EventType"][];
         };
+        Done: {
+            done: boolean;
+        };
+        Password: string;
+        ShortCode: string;
+        PasswordProof: {
+            username: string;
+            password: components["schemas"]["Password"];
+        };
+        CodeProof: {
+            code: components["schemas"]["ShortCode"];
+        };
+        SignInStep: {
+            step: components["schemas"]["SessionStep"];
+            /**
+             * @description Where the code comes from
+             * @enum {string}
+             */
+            by?: "sms" | "app";
+            /** @description The end of the registered number */
+            phone?: string;
+            /**
+             * Format: date-time
+             * @description Of the code by SMS. Missing when no SMS company took it
+             */
+            ends_at?: string;
+            test_code?: components["schemas"]["TestCode"];
+        };
+        /**
+         * @description code: the password was right and a code is missing. setup: something of
+         *     the own account comes first, see "needs". open: signed in.
+         * @enum {string}
+         */
+        SessionStep: "code" | "setup" | "open";
+        /** @description The code itself. Only in a test copy whose test sender is switched on. */
+        TestCode: string;
+        WhoForgot: {
+            username: string;
+        };
+        CodeAsked: {
+            /** @enum {string} */
+            by: "sms" | "app";
+            phone?: string;
+            /** Format: date-time */
+            ends_at?: string;
+            test_code?: components["schemas"]["TestCode"];
+        };
+        NewPassword: {
+            username: string;
+            code: components["schemas"]["ShortCode"];
+            password: components["schemas"]["Password"];
+        };
+        Proof: {
+            /** @description Not needed while the first codes are made */
+            code?: string;
+        };
+        OwnPassword: {
+            old: components["schemas"]["Password"];
+            password: components["schemas"]["Password"];
+            code?: string;
+        };
+        AppKey: {
+            /** @description To type into the app */
+            key: string;
+            /** @description The content of the picture that the app scans */
+            address: string;
+        };
+        AppProof: {
+            app_code: string;
+            /** @description From the way before; not needed at the first sign in */
+            code?: string;
+        };
+        RecoveryCodes: {
+            codes: string[];
+        };
+        /** @enum {string} */
+        Need: "password" | "app" | "recovery_codes";
+        Me: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            name: string;
+            office: components["schemas"]["Named"];
+            email: string;
+            phone: string;
+            /** @description May give roles and rights in all offices */
+            administrator: boolean;
+            roles: string[];
+            /** @description The level for each action. The screens hide what is missing; the core checks it again */
+            rights: {
+                [key: string]: components["schemas"]["RightLevel"];
+            };
+            exports: boolean;
+            step: components["schemas"]["SessionStep"];
+            needs: components["schemas"]["Need"][];
+            /** Format: date-time */
+            app_linked_at?: string;
+            app_needed?: boolean;
+            recovery_left: number;
+            /** Format: date-time */
+            password_set_at: string;
+            password_ends_on?: components["schemas"]["Day"];
+            idle_minutes: number;
+            /** @description 100 means 100 or more */
+            unread: number;
+            password_rules: components["schemas"]["PasswordRules"];
+            before?: components["schemas"]["SignInTry"];
+        };
+        Notice: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            text: string;
+            /** Format: date-time */
+            created_at: string;
+            read: boolean;
+        };
+        NoticeList: {
+            items: components["schemas"]["Notice"][];
+            next?: string;
+        };
+        /**
+         * @description new: no password chosen yet. locked: too many wrong tries, for a while.
+         *     disabled: switched off, or outside the days of the access.
+         * @enum {string}
+         */
+        UserState: "active" | "new" | "locked" | "disabled";
+        User: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            username: string;
+            name: string;
+            office: components["schemas"]["Named"];
+            state: components["schemas"]["UserState"];
+            /** @description Names of the roles that count today */
+            roles: string[];
+            /**
+             * @description Where the code at sign in comes from
+             * @enum {string}
+             */
+            by: "sms" | "app";
+            /** Format: date-time */
+            last_sign_in?: string;
+        };
+        UserList: {
+            items: components["schemas"]["User"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        SignInTry: {
+            /** Format: date-time */
+            at: string;
+            /** @description Network address */
+            origin: string;
+            device: string;
+            /** @enum {string} */
+            result: "signed_in" | "wrong_password" | "wrong_code" | "locked" | "refused" | "asked_code";
+        };
+        UserFull: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            username: string;
+            first_name: string;
+            last_name: string;
+            email: string;
+            office: components["schemas"]["Named"];
+            employee?: components["schemas"]["Named"];
+            language: string;
+            phone: string;
+            roles: components["schemas"]["UserRole"][];
+            needs_app: boolean;
+            starts_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+            state: components["schemas"]["UserState"];
+            /** Format: date-time */
+            locked_until?: string;
+            /** Format: date-time */
+            app_linked_at?: string;
+            recovery_left: number;
+            /** @description The newest 20 */
+            tries: components["schemas"]["SignInTry"][];
+        };
+        UserInput: {
+            version: components["schemas"]["Version"];
+            /** @description Stays as it is once saved */
+            username: string;
+            first_name: string;
+            last_name: string;
+            email?: string;
+            /** @description Only for a new user. Later it changes on its own */
+            phone?: string;
+            /** Format: uuid */
+            office_id: string;
+            /** Format: uuid */
+            employee_id?: string;
+            language?: string;
+            needs_app: boolean;
+            starts_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        CodeSent: {
+            version: number;
+            /** @description False when no SMS company took it. Then send it again later */
+            sent: boolean;
+            test_code?: components["schemas"]["TestCode"];
+        };
+        UserPhone: {
+            version: components["schemas"]["Version"];
+            phone: string;
+        };
+        UserReset: {
+            /**
+             * @description How the person was recognised
+             * @enum {string}
+             */
+            checked: "face_to_face" | "call";
+        };
+        UserUnlink: {
+            /** @enum {string} */
+            reason: "lost_phone" | "app_deleted" | "codes_seen";
+        };
+        /**
+         * @description make: can ask for it. check: can approve what others made. both: never the own request
+         * @enum {string}
+         */
+        RightLevel: "see" | "make" | "check" | "both";
+        Amount: string;
+        UserRole: {
+            role: components["schemas"]["Named"];
+            office?: components["schemas"]["Named"];
+            starts_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+        };
+        UserRolesInput: {
+            version: components["schemas"]["Version"];
+            roles: {
+                /** Format: uuid */
+                role_id: string;
+                /**
+                 * Format: uuid
+                 * @description Without it the office of the user counts
+                 */
+                office_id?: string;
+                starts_on: components["schemas"]["Day"];
+                ends_on?: components["schemas"]["Day"];
+            }[];
+        };
+        RightsSaved: {
+            version: number;
+            /** @description Rights that do not fit together after this change */
+            warnings: components["schemas"]["Together"][];
+        };
+        Together: {
+            first: string;
+            second: string;
+            /** @description The user or role that has both */
+            who: string;
+            why: string;
+        };
+        Role: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            description: string;
+            offices: components["schemas"]["RoleOffices"];
+            working_hours: boolean;
+            known_network: boolean;
+            needs_app: boolean;
+            exports: boolean;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            users: number;
+            /** @description Who asks has this role */
+            own: boolean;
+            rights: components["schemas"]["Right"][];
+        };
+        /**
+         * @description own: the office of the user. below: with every office below it
+         * @enum {string}
+         */
+        RoleOffices: "own" | "below" | "all";
+        Right: {
+            action: string;
+            level: components["schemas"]["RightLevel"];
+            largest?: components["schemas"]["Amount"];
+        };
+        RoleInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            description: string;
+            offices: components["schemas"]["RoleOffices"];
+            working_hours: boolean;
+            known_network: boolean;
+            needs_app: boolean;
+            exports: boolean;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /**
+             * Format: uuid
+             * @description Only for a new role
+             */
+            copy_of?: string;
+        };
+        MatrixAction: {
+            action: string;
+            text: string;
+            group: string;
+            /** @description What a cell can hold */
+            levels: components["schemas"]["RightLevel"][];
+            money: boolean;
+            /** @description At least one role has it. A new action starts without */
+            given: boolean;
+            /** @description It can be given for a few hours in an emergency */
+            emergency: boolean;
+        };
+        RoleMatrix: {
+            version: number;
+            actions: components["schemas"]["MatrixAction"][];
+            roles: components["schemas"]["Role"][];
+        };
+        RoleMatrixInput: {
+            version: components["schemas"]["Version"];
+            cells: {
+                /** Format: uuid */
+                role_id: string;
+                action: string;
+                level?: components["schemas"]["RightLevel"];
+                largest?: components["schemas"]["Amount"];
+            }[];
+        };
+        MatrixAgain: {
+            version: components["schemas"]["Version"];
+        };
+        MatrixDifference: {
+            role: string;
+            what: string;
+            old: string;
+            new: string;
+        };
+        MatrixVersion: {
+            number: number;
+            /** Format: date-time */
+            made_at: string;
+            made_by: string;
+            changes: components["schemas"]["MatrixDifference"][];
+        };
+        MatrixVersionList: {
+            items: components["schemas"]["MatrixVersion"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        ConflictLevel: "see" | "make" | "check";
+        ConflictInput: {
+            version: components["schemas"]["Version"];
+            first_action: string;
+            first_level: components["schemas"]["ConflictLevel"];
+            second_action: string;
+            second_level: components["schemas"]["ConflictLevel"];
+            /** @description Otherwise it only warns */
+            refuse: boolean;
+            why: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        Conflict: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            first_action: string;
+            first_level: components["schemas"]["ConflictLevel"];
+            second_action: string;
+            second_level: components["schemas"]["ConflictLevel"];
+            refuse: boolean;
+            why: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /** @description At most 20 users with both */
+            who: components["schemas"]["Named"][];
+        };
+        ConflictList: {
+            items: components["schemas"]["Conflict"][];
+        };
+        AccessReview: {
+            every_months: number;
+            open: boolean;
+            starts_on?: components["schemas"]["Day"];
+            answers_until?: components["schemas"]["Day"];
+            users: number;
+            answered: number;
+            taken: number;
+            /** @description Did not sign in for 60 days */
+            unused: number;
+        };
+        /** @enum {string} */
+        ReviewFinding: "locked" | "unused" | "together" | "administrator" | "several_roles";
+        ReviewUser: {
+            user: components["schemas"]["Named"];
+            username: string;
+            office: components["schemas"]["Named"];
+            roles: components["schemas"]["UserRole"][];
+            /** Format: date-time */
+            last_sign_in?: string;
+            findings: components["schemas"]["ReviewFinding"][];
+            own: boolean;
+            /** @enum {string} */
+            answer?: "keep" | "take";
+            taken?: string[];
+            note?: string;
+            by?: string;
+        };
+        ReviewUserList: {
+            items: components["schemas"]["ReviewUser"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        ReviewAnswerInput: {
+            /** @description Roles that end now. Empty keeps all */
+            take: string[];
+            note?: string;
+        };
+        EmergencyInput: {
+            /** Format: uuid */
+            user_id: string;
+            action: string;
+            hours: number;
+            why: string;
+        };
+        EmergencyAnswer: {
+            agree: boolean;
+        };
+        Emergency: {
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["Named"];
+            action: string;
+            action_text: string;
+            hours: number;
+            why: string;
+            asked_by: string;
+            /** Format: date-time */
+            asked_at: string;
+            /** @enum {string} */
+            state: "waiting" | "active" | "over" | "refused" | "too_late";
+            /** Format: date-time */
+            starts_at?: string;
+            /** Format: date-time */
+            ends_at?: string;
+            agreed_by: string[];
+            /** @description What the person did with it */
+            changes: number;
+            may_answer: boolean;
+        };
+        EmergencyList: {
+            items: components["schemas"]["Emergency"][];
+            next?: string;
+        };
+        /**
+         * @description look: somebody opened hidden data or a report. refused: somebody tried what they may not do
+         * @enum {string}
+         */
+        TrailKind: "change" | "look" | "refused";
+        AuditLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            kind: components["schemas"]["TrailKind"];
+            action: string;
+            action_text: string;
+            by: string;
+            /** Format: uuid */
+            by_id?: string;
+            record: string;
+            /** Format: uuid */
+            record_id?: string;
+            /** @description Of the record */
+            name?: string;
+            office?: components["schemas"]["Named"];
+        };
+        AuditLineList: {
+            items: components["schemas"]["AuditLine"][];
+            next?: string;
+        };
+        AuditValue: {
+            field: string;
+            old?: string;
+            new?: string;
+        };
+        AuditLineFull: {
+            line: components["schemas"]["AuditLine"];
+            origin?: string;
+            /** @description Why it needed no second person */
+            reason?: string;
+            values: components["schemas"]["AuditValue"][];
+        };
+        Session: {
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["Named"];
+            username: string;
+            office: components["schemas"]["Named"];
+            origin: string;
+            device: string;
+            /** Format: date-time */
+            since: string;
+            /** Format: date-time */
+            last_at: string;
+            /** @description The session that asks */
+            own: boolean;
+        };
+        SessionList: {
+            items: components["schemas"]["Session"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        PasswordRules: {
+            shortest: number;
+            number: boolean;
+            symbol: boolean;
+            not_last: number;
+            /** @description 0 means never */
+            ends_after_days: number;
+            /** @description How long a code works that the person asked for */
+            own_code_minutes: number;
+            /** @description How long a code works that an administrator sent */
+            given_code_hours: number;
+        };
+        Network: {
+            name: string;
+            /** @example 10.1.0.0/16 */
+            range: string;
+        };
+        SecurityRules: {
+            password: components["schemas"]["PasswordRules"];
+            /** @description Wrong passwords or codes until the user is locked */
+            tries: number;
+            locked_minutes: number;
+            /** @enum {string} */
+            app_needed_for: "nobody" | "administrators" | "everybody";
+            idle_minutes: number;
+            longest_hours: number;
+            /** @description For each user at the same time */
+            sessions: number;
+            /** @description The networks of the institution */
+            networks: components["schemas"]["Network"][];
+            /**
+             * @description Who may use the portals only from these networks. roles - only those whose role says so
+             * @enum {string}
+             */
+            networks_for: "roles" | "everybody";
+            work_from: string;
+            /** @description For roles that count only in working hours */
+            work_until: string;
+            /** @description Between two reviews of access */
+            review_months: number;
+            /** @description To answer a review */
+            review_days: number;
+            /** @description For each user */
+            requests_a_minute: number;
+            /** @description Wrong tries from one network address */
+            wrong_a_minute: number;
+        };
+        SecuritySettings: {
+            version: number;
+            rules: components["schemas"]["SecurityRules"];
+            your_address: string;
+            numbers: {
+                users: number;
+                with_app: number;
+                locked: number;
+                signed_in: number;
+            };
+        };
+        SecuritySettingsInput: {
+            version: components["schemas"]["Version"];
+            rules: components["schemas"]["SecurityRules"];
+        };
     };
     responses: {
         /** @description What is wrong and how to correct it */
@@ -1314,6 +2624,19 @@ export interface components {
         DeliveryConnection: components["schemas"]["MessageChannel"];
         StateOfDelivery: components["schemas"]["DeliveryState"];
         FromDay: components["schemas"]["Day"];
+        /** @description From the authenticator app, or a recovery code */
+        ProofCode: string;
+        From: components["schemas"]["Day"];
+        Until: components["schemas"]["Day"];
+        TrailAction: string;
+        TrailRecord: string;
+        RecordId: string;
+        Actor: string;
+        TrailKind: components["schemas"]["TrailKind"];
+        RoleOf: string;
+        ReviewState: "open" | "answered";
+        MatrixNumber: number;
+        UserState: components["schemas"]["UserState"];
         /** @description Each word must be in the name or the code */
         Search: string;
         /** @description Only this office and all offices below it */
@@ -2269,6 +3592,1198 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HookInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    startSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordProof"];
+            };
+        };
+        responses: {
+            /** @description Sign in with a password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    proveSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeProof"];
+            };
+        };
+        responses: {
+            /** @description Sign in with a code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendSignInCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Send the code again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhoForgot"];
+            };
+        };
+        responses: {
+            /** @description Ask for a code for a new password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeAsked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    choosePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPassword"];
+            };
+        };
+        responses: {
+            /** @description Choose a new password with a code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who is signed in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendOwnCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Send me a code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeAsked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeOwnPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnPassword"];
+            };
+        };
+        responses: {
+            /** @description Change my password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    linkApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppProof"];
+            };
+        };
+        responses: {
+            /** @description Prove the authenticator app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Start to link an authenticator app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppKey"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    unlinkApp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description From the authenticator app, or a recovery code */
+                "Proof-Code": components["parameters"]["ProofCode"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Go back to codes by SMS */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Proof"];
+            };
+        };
+        responses: {
+            /** @description Make ten recovery codes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listNotices: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My notifications */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    readNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mark all as read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listUsers: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["UserState"];
+                role?: components["parameters"]["RoleOf"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users of the staff portals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveUser: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserInput"];
+            };
+        };
+        responses: {
+            /** @description Add or change a user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeUserPhone: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserPhone"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resetUser: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserReset"];
+            };
+        };
+        responses: {
+            /** @description Send a code for a new password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    unlockUser: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unlock after wrong tries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    unlinkUserApp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUnlink"];
+            };
+        };
+        responses: {
+            /** @description Unlink the authenticator app of a user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    signOutUser: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign a user out everywhere */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveRoles: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRolesInput"];
+            };
+        };
+        responses: {
+            /** @description Give and take the roles of a user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsSaved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRoleMatrix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every action and every role in one table */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMatrix"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveRoleMatrix: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleMatrixInput"];
+            };
+        };
+        responses: {
+            /** @description Change cells of the role matrix */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsSaved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMatrixVersions: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Older versions of the role matrix */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatrixVersionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    useMatrixVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                number: components["parameters"]["MatrixNumber"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatrixAgain"];
+            };
+        };
+        responses: {
+            /** @description Use the rights of an older version again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsSaved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveRole: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleInput"];
+            };
+        };
+        responses: {
+            /** @description Add or change a role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RightsSaved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listConflicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rights that do not fit together, and who has both */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveConflict: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConflictInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The review of the roles of all users */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Start a review now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReviewUsers: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["ReviewState"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users of the open review */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewUserList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description Keep or take away the roles of a user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listEmergencies: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Emergency access, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askEmergency: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyInput"];
+            };
+        };
+        responses: {
+            /** @description Ask for one right for a few hours */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerEmergency: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyAnswer"];
+            };
+        };
+        responses: {
+            /** @description Agree or refuse */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    endEmergency: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description End emergency access early */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAuditLines: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                from?: components["parameters"]["From"];
+                until?: components["parameters"]["Until"];
+                action?: components["parameters"]["TrailAction"];
+                record?: components["parameters"]["TrailRecord"];
+                record_id?: components["parameters"]["RecordId"];
+                actor?: components["parameters"]["Actor"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                kind?: components["parameters"]["TrailKind"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who did what and when */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLineList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAuditLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One line with the values before and after */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLineFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportAuditLines: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                from?: components["parameters"]["From"];
+                until?: components["parameters"]["Until"];
+                action?: components["parameters"]["TrailAction"];
+                record?: components["parameters"]["TrailRecord"];
+                record_id?: components["parameters"]["RecordId"];
+                actor?: components["parameters"]["Actor"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                kind?: components["parameters"]["TrailKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The found lines as a file, at most 100,000 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSessions: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who is signed in now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    endSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description End one session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSecuritySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rules for signing in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecuritySettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSecuritySettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecuritySettingsInput"];
             };
         };
         responses: {

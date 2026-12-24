@@ -15,7 +15,9 @@ import (
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/personal"
+	"binascore.local/backend/platform/reach"
 )
 
 const mobilePlace = "organisation.employee.mobile"
@@ -33,7 +35,7 @@ func show(ctx context.Context, k *personal.Keys, e *store.Employee) error {
 }
 
 func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p coreapi.ListEmployeesParams) (coreapi.EmployeeList, error) {
-	name, id, err := readCursor(p.Cursor)
+	name, id, err := listing.ReadCursor(p.Cursor)
 	if err != nil {
 		return coreapi.EmployeeList{}, err
 	}
@@ -41,7 +43,7 @@ func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p core
 	if err != nil {
 		return coreapi.EmployeeList{}, err
 	}
-	f := store.EmployeeFilter{Words: words(p.Search), Mobiles: [][]byte{}, Below: p.Below, AfterName: name, AfterID: id, Date: date}
+	f := store.EmployeeFilter{Words: listing.Words(p.Search), Mobiles: [][]byte{}, Below: p.Below, AfterName: name, AfterID: id, Date: date, Within: reach.List(ctx)}
 	if p.Status != nil {
 		s := string(*p.Status)
 		f.Status = &s
@@ -57,7 +59,7 @@ func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p core
 			}
 		}
 	}
-	limit := limitOf(p.Limit)
+	limit := listing.Limit(p.Limit)
 	list, err := store.Employees(ctx, q, f, limit+1)
 	if err != nil {
 		return coreapi.EmployeeList{}, err
@@ -66,7 +68,7 @@ func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p core
 	if len(list) > limit {
 		list = list[:limit]
 		last := list[limit-1]
-		answer.Next = cursor{strings.ToLower(last.FirstName + " " + last.LastName), last.Id}.text()
+		answer.Next = listing.Cursor{Sort: strings.ToLower(last.FirstName + " " + last.LastName), ID: last.Id}.Text()
 	}
 	for _, e := range list {
 		if err := show(ctx, k, &e); err != nil {
@@ -74,7 +76,7 @@ func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p core
 		}
 		answer.Items = append(answer.Items, e.Employee)
 	}
-	answer.Count, err = store.CountEmployees(ctx, q, f, mostCounted)
+	answer.Count, err = store.CountEmployees(ctx, q, f, listing.MostCounted)
 	return answer, err
 }
 
@@ -119,6 +121,11 @@ func SaveEmployee(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Rec
 	old, err := employee(ctx, tx, id)
 	if err != nil {
 		return 0, err
+	}
+	if old != nil {
+		if err := reach.Check(ctx, old.Office.Id); err != nil {
+			return 0, err
+		}
 	}
 	if in.Status == coreapi.EmployeeInputStatusActive || old == nil || old.Office.Id != in.OfficeId {
 		if _, err := openOffice(ctx, tx, "office_id", in.OfficeId); err != nil {

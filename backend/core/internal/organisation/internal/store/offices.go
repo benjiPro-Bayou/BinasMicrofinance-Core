@@ -57,7 +57,8 @@ type OfficeFilter struct {
 	Below     *uuid.UUID
 	Level     *uuid.UUID
 	Open      *bool
-	AfterName string // the last office of the page before, in small letters
+	Within    []uuid.UUID // nothing: all offices
+	AfterName string      // the last office of the page before, in small letters
 	AfterID   *uuid.UUID
 	Date      day.Date
 }
@@ -67,9 +68,12 @@ const officeWhere = `
 	AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(o.name || ' ' || o.external_id)) = 0)
 	AND ($3::uuid IS NULL OR o.id IN (SELECT office_id FROM organisation.office_and_below($3, $6)))
 	AND ($4::uuid IS NULL OR o.level_id = $4)
-	AND ($5::boolean IS NULL OR (o.closed_on IS NULL) = $5)`
+	AND ($5::boolean IS NULL OR (o.closed_on IS NULL) = $5)
+	AND ($7::uuid[] IS NULL OR o.id = ANY($7))`
 
-func (f OfficeFilter) args() []any { return []any{f.ID, f.Words, f.Below, f.Level, f.Open, f.Date} }
+func (f OfficeFilter) args() []any {
+	return []any{f.ID, f.Words, f.Below, f.Level, f.Open, f.Date, f.Within}
+}
 
 func Offices(ctx context.Context, q database.Querier, f OfficeFilter, limit int) ([]coreapi.Office, error) {
 	return rows(ctx, q, func(r pgx.CollectableRow) (o coreapi.Office, err error) {
@@ -92,12 +96,12 @@ func Offices(ctx context.Context, q database.Querier, f OfficeFilter, limit int)
 		LEFT JOIN place ON place.office_id = o.id
 		LEFT JOIN organisation.office p ON p.id = place.parent_id
 		LEFT JOIN organisation.employee m ON m.id = o.manager_id`+officeWhere+`
-		AND ($8::uuid IS NULL OR (lower(o.name), o.id) > ($7, $8))
-		ORDER BY lower(o.name), o.id LIMIT $9`, append(f.args(), f.AfterName, f.AfterID, limit)...)
+		AND ($9::uuid IS NULL OR (lower(o.name), o.id) > ($8, $9))
+		ORDER BY lower(o.name), o.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
 
 func CountOffices(ctx context.Context, q database.Querier, f OfficeFilter, limit int) (n int, err error) {
-	err = q.QueryRow(ctx, `SELECT count(*) FROM (SELECT FROM organisation.office o`+officeWhere+` LIMIT $7) x`,
+	err = q.QueryRow(ctx, `SELECT count(*) FROM (SELECT FROM organisation.office o`+officeWhere+` LIMIT $8) x`,
 		append(f.args(), limit)...).Scan(&n)
 	return n, err
 }
@@ -174,6 +178,7 @@ type EmployeeFilter struct {
 	Mobiles   [][]byte // search values, when the text looks like a phone number
 	Below     *uuid.UUID
 	Status    *string
+	Within    []uuid.UUID // nothing: all offices
 	AfterName string
 	AfterID   *uuid.UUID
 	Date      day.Date
@@ -184,10 +189,11 @@ const employeeWhere = `
 	AND (e.mobile_search = ANY($3::bytea[]) OR NOT EXISTS (SELECT FROM unnest($2::text[]) w
 		WHERE position(w IN lower(e.first_name || ' ' || e.last_name || ' ' || coalesce(e.external_id, ''))) = 0))
 	AND ($4::uuid IS NULL OR e.office_id IN (SELECT office_id FROM organisation.office_and_below($4, $6)))
-	AND ($5::text IS NULL OR e.status = $5)`
+	AND ($5::text IS NULL OR e.status = $5)
+	AND ($7::uuid[] IS NULL OR e.office_id = ANY($7))`
 
 func (f EmployeeFilter) args() []any {
-	return []any{f.ID, f.Words, f.Mobiles, f.Below, f.Status, f.Date}
+	return []any{f.ID, f.Words, f.Mobiles, f.Below, f.Status, f.Date, f.Within}
 }
 
 // Employee is a member of staff with the sealed phone number.
@@ -204,12 +210,12 @@ func Employees(ctx context.Context, q database.Querier, f EmployeeFilter, limit 
 	}, `
 		SELECT e.id, e.version, e.first_name, e.last_name, o.id, o.name, e.loan_officer, e.mobile, e.joined_on, e.external_id, e.status
 		FROM organisation.employee e JOIN organisation.office o ON o.id = e.office_id`+employeeWhere+`
-		AND ($8::uuid IS NULL OR (lower(e.first_name || ' ' || e.last_name), e.id) > ($7, $8))
-		ORDER BY lower(e.first_name || ' ' || e.last_name), e.id LIMIT $9`, append(f.args(), f.AfterName, f.AfterID, limit)...)
+		AND ($9::uuid IS NULL OR (lower(e.first_name || ' ' || e.last_name), e.id) > ($8, $9))
+		ORDER BY lower(e.first_name || ' ' || e.last_name), e.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
 
 func CountEmployees(ctx context.Context, q database.Querier, f EmployeeFilter, limit int) (n int, err error) {
-	err = q.QueryRow(ctx, `SELECT count(*) FROM (SELECT FROM organisation.employee e`+employeeWhere+` LIMIT $7) x`,
+	err = q.QueryRow(ctx, `SELECT count(*) FROM (SELECT FROM organisation.employee e`+employeeWhere+` LIMIT $8) x`,
 		append(f.args(), limit)...).Scan(&n)
 	return n, err
 }
@@ -233,4 +239,29 @@ func MobileSearch(ctx context.Context, q database.Querier, employee uuid.UUID) (
 func Manages(ctx context.Context, q database.Querier, employee uuid.UUID) (yes bool, err error) {
 	err = q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM organisation.office WHERE manager_id = $1 AND closed_on IS NULL)`, employee).Scan(&yes)
 	return yes, err
+}
+
+func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID, date day.Date) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT office_id FROM organisation.office_and_below($1, $2)`, top, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	rows, err := q.Query(ctx, `SELECT id, name FROM organisation.office WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	names := map[uuid.UUID]string{}
+	var id uuid.UUID
+	var name string
+	_, err = pgx.ForEachRow(rows, []any{&id, &name}, func() error { names[id] = name; return nil })
+	return names, err
+}
+
+func TopOffice(ctx context.Context, q database.Querier) (id uuid.UUID, err error) {
+	return id, q.QueryRow(ctx, `
+		SELECT o.id FROM organisation.office o JOIN organisation.level l ON l.id = o.level_id WHERE l.position = 1 ORDER BY o.id LIMIT 1`).Scan(&id)
 }

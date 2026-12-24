@@ -50,7 +50,7 @@ function Edit({ connection: c, title, done }: { connection: Connection; title: s
   const choices: Sender[] = ['none', ...(c.test_sender ? ['test' as const] : []), real[c.name]];
   return (
     <>
-      <Form title={title} saving={saving} fields={['sender', 'address', 'port', 'encryption', 'from_name', 'from_address', 'bucket']} onSave={async () => {
+      <Form right="messages.connection.save" title={title} saving={saving} fields={['sender', 'address', 'port', 'encryption', 'from_name', 'from_address', 'bucket']} onSave={async () => {
         const body = { ...f, version: c.version, port: mail ? f.port : 0 };
         if (await saving.save({ name: c.name, ...body }, (header) => core.PUT('/connections/{connection}', { params: { path: { connection: c.name }, header }, body }))) done();
       }}>

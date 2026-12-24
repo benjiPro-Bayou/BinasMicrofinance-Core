@@ -7,7 +7,9 @@
 | 1C Office portal frame | Ready |
 | 1D Institution and offices | Ready |
 | 1E Messages and codes | Ready |
-| 1F to 1Q | Not started |
+| 1F Users and sign in | Ready |
+| 1G Roles and access | Ready |
+| 1H to 1Q | Not started |
 
 ## 1A Project base
 
@@ -19,7 +21,6 @@
 
 Not there yet, on purpose:
 
-- **Nobody can sign in.** Every operation that needs a user is refused until 1F.
 - **No approvals.** Each change must name its approval or a reason. Until 1H the
   reason is "approvals_not_built"; 1H removes it.
 - **Encryption between the servers** and the second site come in 1P. The Docker
@@ -34,7 +35,7 @@ Not there yet, on purpose:
 |---|---|---|
 | A10.6 a secret changes without a stop | `platform/vault`: a program works on while its database login changes three times; `tests/end-to-end/vault_test.sh`: a new data key on running servers | |
 | A10.7 personal data is not readable in a copy of the database | `platform/personal`; old values open after both keys were changed | There is no personal data yet. The first is a staff phone number in 1F |
-| A10.8 the trail shows who, what, when and the values before and after | `platform/audit`; the database refuses a change without a line | The screen for it comes in 1G |
+| A10.8 the trail shows who, what, when and the values before and after | `platform/audit`; the database refuses a change without a line | The screen is in 1G |
 | A10.10 nobody can change the trail unseen | `platform/audit`: seven kinds of tampering by the database administrator are found, also a cut off end; refused attempts are found in the server log | Found by the daily check, not at once. The message to people comes later; now it is an alert in the log |
 | R33 no money without the Vault | `platform/vault`: money stops after the set time | The first money movement is in 1I |
 | The Vault closed, or lost and back from its backup | `tests/end-to-end/vault_test.sh` | One Vault, in containers. The live setup with three Vaults and five key holders comes in 1P |
@@ -54,7 +55,7 @@ browser at computer and phone size (`frontend/apps/office-portal/tests`):
 Limits:
 
 - **Theme** (feature 5.21) shows a logo and colors but does not save them. Saving
-  needs a second person and comes with 1H, tiles for each role with 1G.
+  needs a second person and comes with 1H, tiles for each role with 1H.
 - Pages that are not built say which piece brings them. In live they are hidden.
 - The search finds pages only. Clients and accounts come with their pieces.
 - The branch portal is made when it gets its first page, from the same parts.
@@ -73,8 +74,6 @@ types, working days, holidays for an office and all offices below it, switches.
 
 Limits:
 
-- **The screens need a signed in user**, so a running copy answers "Sign in first"
-  until 1F. The tests sign in a made up user; that code is only in the tests.
 - **A change is saved at once** until 1H sends it to a second person. The audit
   trail has each change with the reason "approvals_not_built".
 - **No tax and pension rates** are filled in for Ethiopia. The adviser of the
@@ -107,3 +106,57 @@ Limits:
 - Bulk notices come in stage 3, texts about payments with their pieces.
 - Passwords of services are written in the Vault, not on a screen.
 - Copies made before 1E must be made again with `new-copy.sh`.
+
+## 1F Users and sign in
+
+Server tests: `core/internal/app/access_test.go`. Screens, in a real browser with
+the real programs: `frontend/apps/office-portal/tests/access.spec.ts` and
+`sign-in.setup.ts`. Whole copy behind the entry: `tests/end-to-end/message_test.sh`.
+
+| Criterion | What is proven | Limits |
+|---|---|---|
+| A10.4 | A password alone opens nothing; five wrong tries lock for 30 minutes; an administrator ends a session, and its open page closes at once | |
+| A10.5 | An address outside the list of networks is refused, and nobody can lock themselves out | Registered phones for the field app come with that app. The rules "tellers only from the branch" are in 1G |
+| A10.9 | Locked user, new administrator, Vault away and audit trail damaged: told in the portal and by email or SMS | "Many records exported" comes with exports (1N). "Sign in from a new country" is not built: it needs a list of addresses from a company. A new browser is told to the user instead |
+| A10.12, A10.13 | Codes by SMS without ever linking an app; the app can be made a duty; a code works once | The app codes were checked with the values of the standard (RFC 6238), **not with a real Google Authenticator** |
+| A10.14 | Recovery codes work once; unlinking ends all sessions and tells the user | The second person comes with 1H |
+| A10.16 | Password changed with the old one and a new code; other sessions end, the user gets a message | |
+| A10.17, A10.18 | A code of 8 digits opens the choice of a new password; the same answer for an unknown name; administrators cannot use it alone | The second person comes with 1H |
+| A10.19 | The old number gets a message, the new one cannot reset for 24 hours | The second person comes with 1H |
+
+Limits:
+
+- **No second person yet** for a new user, a reset or a new phone. That is 1H.
+- **Real SMS** waits for a company. Test copies show the code on the screen.
+- In a copy on one computer the network address of everybody is that of Docker.
+- The tabs for company users and online clients come with those portals, and
+  emergency access with 1H.
+- The screen "Secrets vault" moved to 1P, where the live Vault is set up.
+- Copies made before 1F must be made again with `new-copy.sh`.
+
+## 1G Roles and access
+
+Server tests: `core/internal/app/roles_test.go`. Screens in a real browser with
+the real programs: `frontend/apps/office-portal/tests/access.spec.ts`.
+
+| Criterion | What is proven | Limits |
+|---|---|---|
+| A10.1 | A new role is made on a screen, gets rights, and works at once. Nobody gives a right that they do not have | |
+| A10.2 | An action outside the offices, the working hours or the network of the role is refused, and a role stops after its last day | The limit by amount can be set through the API but nothing uses it: no piece moves money yet (1I) |
+| A10.8 | The audit trail has a screen: who, what, when, values before and after, tries that were refused, a CSV file | At most 92 days at once and 100,000 lines in a file |
+| A10.11 | Roles that nobody confirmed by the last day end. Emergency access needs two other people and ends by itself | |
+| A10.20 | After a cell goes from "make" to "see", the next click is refused without a new sign in | **The second administrator comes with 1H** |
+| A10.21 | New roles and new actions start with no rights; two rights that do not fit give a warning or are refused; an older version can be used again | The second check comes with 1H |
+| A5.16 | The rights of a user reach only the own institution, office or offices below | |
+
+Limits:
+
+- **No second person yet** for a change of rights or roles. That is 1H.
+- No pair of rights "that do not fit together" is set at the start. The
+  institution decides which.
+- The starting roles (Teller, Supervisor, Accountant and so on) are a suggestion.
+  Their rights grow with the pieces that bring their work.
+- "Only the clients of this loan officer" and "sees the full ID number" come with
+  the clients.
+- The matrix for company users comes with the corporate portal.
+- Copies made before 1G must be made again with `new-copy.sh`.

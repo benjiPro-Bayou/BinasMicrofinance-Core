@@ -17,7 +17,9 @@ import (
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/money"
+	"binascore.local/backend/platform/reach"
 )
 
 // fromTheStart is the date of the first place of every office.
@@ -85,7 +87,7 @@ func SaveLevel(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in
 }
 
 func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParams) (coreapi.OfficeList, error) {
-	name, id, err := readCursor(p.Cursor)
+	name, id, err := listing.ReadCursor(p.Cursor)
 	if err != nil {
 		return coreapi.OfficeList{}, err
 	}
@@ -93,12 +95,12 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	if err != nil {
 		return coreapi.OfficeList{}, err
 	}
-	f := store.OfficeFilter{Words: words(p.Search), Below: p.Below, Level: p.Level, AfterName: name, AfterID: id, Date: date}
+	f := store.OfficeFilter{Words: listing.Words(p.Search), Below: p.Below, Level: p.Level, AfterName: name, AfterID: id, Date: date, Within: reach.List(ctx)}
 	if p.Status != nil {
 		open := *p.Status == coreapi.ListOfficesParamsStatusOpen
 		f.Open = &open
 	}
-	limit := limitOf(p.Limit)
+	limit := listing.Limit(p.Limit)
 	list, err := store.Offices(ctx, q, f, limit+1)
 	if err != nil {
 		return coreapi.OfficeList{}, err
@@ -106,12 +108,12 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	answer := coreapi.OfficeList{Items: list}
 	if len(list) > limit {
 		last := list[limit-1]
-		answer.Items, answer.Next = list[:limit], cursor{strings.ToLower(last.Name), last.Id}.text()
+		answer.Items, answer.Next = list[:limit], listing.Cursor{Sort: strings.ToLower(last.Name), ID: last.Id}.Text()
 	}
 	for i := range answer.Items {
 		answer.Items[i].Details = nil // only for one office
 	}
-	answer.Count, err = store.CountOffices(ctx, q, f, mostCounted)
+	answer.Count, err = store.CountOffices(ctx, q, f, listing.MostCounted)
 	return answer, err
 }
 
@@ -189,6 +191,13 @@ func SaveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 	if old == nil {
 		if err := newOffice(ctx, tx, in); err != nil {
 			return 0, err
+		}
+		// A new office is in reach when the one above it is.
+		if in.ParentId != nil {
+			if err := reach.Check(ctx, *in.ParentId); err != nil {
+				return 0, err
+			}
+			ctx = reach.Also(ctx, id)
 		}
 	} else {
 		if old.ClosedOn != nil {
@@ -292,6 +301,9 @@ func MoveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 	}
 	if o.BelongsTo == nil {
 		return 0, httpapi.Wrong("id", "top_stays", "the top office belongs to nobody")
+	}
+	if err := reach.Check(ctx, in.ParentId); err != nil {
+		return 0, err
 	}
 	if !c.BusinessDate.Before(in.From) {
 		return 0, byConstraint["office_place_later"]
@@ -419,4 +431,39 @@ func SaveCurrency(ctx context.Context, tx pgx.Tx, c change.Record, code string, 
 	return saved(ctx, tx, c, audit.Line{Record: "organisation.currency"}, in.Version,
 		func() (*coreapi.Currency, error) { return currency(ctx, tx, code) },
 		func() error { return store.SaveCurrency(ctx, tx, c.ID, code, in) })
+}
+
+// OfficesBelow gives an office and all offices below it today. OfficeNames
+// gives the names of some offices. Both are for modules that only keep the
+// number of an office.
+func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID) ([]uuid.UUID, error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	return store.OfficesBelow(ctx, q, top, date)
+}
+
+func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return store.OfficeNames(ctx, q, ids)
+}
+
+// OpenOffice refuses an office that does not exist or is closed.
+func OpenOffice(ctx context.Context, tx pgx.Tx, field string, id uuid.UUID) error {
+	_, err := openOffice(ctx, tx, field, id)
+	return err
+}
+
+// EmployeeName gives the name of an active member of staff, or nothing.
+func EmployeeName(ctx context.Context, q database.Querier, id uuid.UUID) (string, error) {
+	e, err := employee(ctx, q, id)
+	if err != nil || e == nil {
+		return "", err
+	}
+	return e.FirstName + " " + e.LastName, nil
+}
+
+// TopOffice is the head office.
+func TopOffice(ctx context.Context, q database.Querier) (uuid.UUID, error) {
+	return store.TopOffice(ctx, q)
 }
