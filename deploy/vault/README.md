@@ -18,6 +18,8 @@ program has no keys, only a login that reads the views for reports, and
 `secret/inside-<institution>/core-report`.
 
 `policies/` says what a program may do. One institution never sees another.
+After a change of these files run `institution.sh` again for every institution
+of an existing copy.
 
 ## Scripts for dev, test and training
 
@@ -55,9 +57,15 @@ What must be different from the scripts above:
 ## Changing a secret
 
 - Database passwords change by themselves, several times a day.
-- A new data key: `core new-key --institution <code>`. Old data still opens. The
-  key in the Vault that closes the data keys changes every 90 days by itself.
-- Another secret: write the new value in the Vault. Programs read it again at
-  the next use.
+- Everything else changes in the Office portal, Administration > Security >
+  Secrets vault, with a second person: keys of the SMS companies, access to the
+  mail server and the file storage, keys of hooks, and new versions of the
+  encryption keys. Nobody writes these values in the Vault by hand. The value
+  goes to a new place, `<place>/<number>`, and the page says which one counts.
+  See `docs/decisions/0016-secrets.md`.
+- The keys between the programs change by themselves every 90 days, and at once
+  on the same page.
+- When the portal does not work: `core new-key --institution <code>` makes a new
+  data key. Old data still opens.
 - Access of a program: run `institution.sh` again, restart its servers one at a
   time, then destroy the old one (`vault write auth/approle/role/<name>/secret-id/destroy`).

@@ -1762,6 +1762,57 @@ func (e RoleOffices) Valid() bool {
 	}
 }
 
+// Defines values for SecretReason.
+const (
+	Asked   SecretReason = "asked"
+	Known   SecretReason = "known"
+	Planned SecretReason = "planned"
+)
+
+// Valid indicates whether the value is a known member of the SecretReason enum.
+func (e SecretReason) Valid() bool {
+	switch e {
+	case Asked:
+		return true
+	case Known:
+		return true
+	case Planned:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SecretState.
+const (
+	Due       SecretState = "due"
+	Good      SecretState = "good"
+	Missing   SecretState = "missing"
+	NotNeeded SecretState = "not_needed"
+	Soon      SecretState = "soon"
+	Unknown   SecretState = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the SecretState enum.
+func (e SecretState) Valid() bool {
+	switch e {
+	case Due:
+		return true
+	case Good:
+		return true
+	case Missing:
+		return true
+	case NotNeeded:
+		return true
+	case Soon:
+		return true
+	case Unknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SecurityRulesAppNeededFor.
 const (
 	SecurityRulesAppNeededForAdministrators SecurityRulesAppNeededFor = "administrators"
@@ -2104,6 +2155,48 @@ func (e UserUnlinkReason) Valid() bool {
 	case CodesSeen:
 		return true
 	case LostPhone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VaultKeyName.
+const (
+	CoreAudit   VaultKeyName = "core-audit"
+	CoreData    VaultKeyName = "core-data"
+	MessageData VaultKeyName = "message-data"
+)
+
+// Valid indicates whether the value is a known member of the VaultKeyName enum.
+func (e VaultKeyName) Valid() bool {
+	switch e {
+	case CoreAudit:
+		return true
+	case CoreData:
+		return true
+	case MessageData:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VaultState.
+const (
+	VaultStateAway   VaultState = "away"
+	VaultStateClosed VaultState = "closed"
+	VaultStateOpen   VaultState = "open"
+)
+
+// Valid indicates whether the value is a known member of the VaultState enum.
+func (e VaultState) Valid() bool {
+	switch e {
+	case VaultStateAway:
+		return true
+	case VaultStateClosed:
+		return true
+	case VaultStateOpen:
 		return true
 	default:
 		return false
@@ -2703,9 +2796,6 @@ type Connection struct {
 	Port        int                  `json:"port"`
 	Reports     bool                 `json:"reports"`
 
-	// Secret The name in the secrets vault that holds the password or key
-	Secret string `json:"secret"`
-
 	// Sender test sends nothing and shows the text instead; only in a test copy that
 	// allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
 	Sender ConnectionSender `json:"sender"`
@@ -3215,10 +3305,7 @@ type Hook struct {
 	LastGood     *time.Time         `json:"last_good,omitempty"`
 	Name         string             `json:"name"`
 	Problem      *string            `json:"problem,omitempty"`
-
-	// Secret The name in the secrets vault that holds the key for its signature
-	Secret  string `json:"secret"`
-	Version int    `json:"version"`
+	Version      int                `json:"version"`
 }
 
 // HookInput defines model for HookInput.
@@ -4990,6 +5077,70 @@ type Saved struct {
 	Version int `json:"version"`
 }
 
+// Secret defines model for Secret.
+type Secret struct {
+	ChangedAt *time.Time `json:"changed_at,omitempty"`
+	ChangedBy *string    `json:"changed_by,omitempty"`
+	EveryDays int        `json:"every_days"`
+
+	// Fields Empty for a key that the system makes itself
+	Fields []string `json:"fields"`
+
+	// KeptUntil So long the one before can be used again
+	KeptUntil *time.Time `json:"kept_until,omitempty"`
+	Name      string     `json:"name"`
+	NextAt    *time.Time `json:"next_at,omitempty"`
+
+	// Reason A planned change, the value may be known to others, or the provider asked
+	Reason  *SecretReason `json:"reason,omitempty"`
+	State   SecretState   `json:"state"`
+	Text    string        `json:"text"`
+	UsedBy  []string      `json:"used_by"`
+	Version int           `json:"version"`
+}
+
+// SecretBack defines model for SecretBack.
+type SecretBack struct {
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// SecretInput defines model for SecretInput.
+type SecretInput struct {
+	// EveryDays You are asked for the next change then
+	EveryDays int `json:"every_days"`
+
+	// KeepHours The one before can be used again for so long. 0 takes it out as soon as every program has the new one
+	KeepHours int `json:"keep_hours"`
+
+	// Reason A planned change, the value may be known to others, or the provider asked
+	Reason SecretReason `json:"reason"`
+
+	// Value The number under which the value was put into the vault
+	Value *openapi_types.UUID `json:"value,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// SecretList defines model for SecretList.
+type SecretList struct {
+	Items []Secret `json:"items"`
+}
+
+// SecretReason A planned change, the value may be known to others, or the provider asked
+type SecretReason string
+
+// SecretState defines model for SecretState.
+type SecretState string
+
+// SecretValue defines model for SecretValue.
+type SecretValue struct {
+	Values map[string]string `json:"values"`
+}
+
 // SecurityRules defines model for SecurityRules.
 type SecurityRules struct {
 	AppNeededFor SecurityRulesAppNeededFor `json:"app_needed_for"`
@@ -5494,6 +5645,60 @@ type UserUnlink struct {
 // UserUnlinkReason defines model for UserUnlink.Reason.
 type UserUnlinkReason string
 
+// Vault defines model for Vault.
+type Vault struct {
+	AnsweredAt time.Time  `json:"answered_at"`
+	BackupAt   *time.Time `json:"backup_at,omitempty"`
+
+	// GraceMinutes Money still moves so long when it does not answer
+	GraceMinutes int `json:"grace_minutes"`
+
+	// KeyNeeded So many parts open it
+	KeyNeeded *int `json:"key_needed,omitempty"`
+
+	// KeyParts So many parts of its key exist
+	KeyParts     *int           `json:"key_parts,omitempty"`
+	MoneyStopped bool           `json:"money_stopped"`
+	Programs     []VaultProgram `json:"programs"`
+
+	// State Closed means that people with parts of the key must open it, away means no answer
+	State   VaultState `json:"state"`
+	Version *string    `json:"version,omitempty"`
+}
+
+// VaultKey defines model for VaultKey.
+type VaultKey struct {
+	// Busy A new version is being made
+	Busy bool `json:"busy"`
+
+	// EveryDays It changes by itself after so many days
+	EveryDays *int         `json:"every_days,omitempty"`
+	Name      VaultKeyName `json:"name"`
+	Protects  string       `json:"protects"`
+	RotatedAt time.Time    `json:"rotated_at"`
+	Text      string       `json:"text"`
+	Version   int          `json:"version"`
+}
+
+// VaultKeyList defines model for VaultKeyList.
+type VaultKeyList struct {
+	Items []VaultKey `json:"items"`
+}
+
+// VaultKeyName defines model for VaultKeyName.
+type VaultKeyName string
+
+// VaultProgram defines model for VaultProgram.
+type VaultProgram struct {
+	May                []string `json:"may"`
+	Name               string   `json:"name"`
+	OnlyKnownAddresses bool     `json:"only_known_addresses"`
+	SessionMinutes     int      `json:"session_minutes"`
+}
+
+// VaultState Closed means that people with parts of the key must open it, away means no answer
+type VaultState string
+
 // Version 0 for a new record, otherwise the version that was read. When somebody
 // else changed the record since, the change is refused.
 type Version = int
@@ -5652,8 +5857,17 @@ type TrailRecord = string
 // Until A day without a time, always in the Gregorian calendar
 type Until = Day
 
+// ValueNumber defines model for ValueNumber.
+type ValueNumber = openapi_types.UUID
+
 // WhichConnection defines model for WhichConnection.
 type WhichConnection = ConnectionName
+
+// WhichSecret defines model for WhichSecret.
+type WhichSecret = string
+
+// WhichVaultKey defines model for WhichVaultKey.
+type WhichVaultKey = VaultKeyName
 
 // StartAccessReviewParams defines parameters for StartAccessReview.
 type StartAccessReviewParams struct {
@@ -6491,6 +6705,30 @@ type SaveRoleParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveSecretParams defines parameters for SaveSecret.
+type SaveSecretParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// TakeSecretBackParams defines parameters for TakeSecretBack.
+type TakeSecretBackParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveSecuritySettingsParams defines parameters for SaveSecuritySettings.
 type SaveSecuritySettingsParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -6706,6 +6944,18 @@ type UnlockUserParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// RotateVaultKeyParams defines parameters for RotateVaultKey.
+type RotateVaultKeyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // AnswerReviewJSONRequestBody defines body for AnswerReview for application/json ContentType.
 type AnswerReviewJSONRequestBody = ReviewAnswerInput
 
@@ -6876,6 +7126,15 @@ type UseMatrixVersionJSONRequestBody = MatrixAgain
 
 // SaveRoleJSONRequestBody defines body for SaveRole for application/json ContentType.
 type SaveRoleJSONRequestBody = RoleInput
+
+// SaveSecretJSONRequestBody defines body for SaveSecret for application/json ContentType.
+type SaveSecretJSONRequestBody = SecretInput
+
+// TakeSecretBackJSONRequestBody defines body for TakeSecretBack for application/json ContentType.
+type TakeSecretBackJSONRequestBody = SecretBack
+
+// PutSecretValueJSONRequestBody defines body for PutSecretValue for application/json ContentType.
+type PutSecretValueJSONRequestBody = SecretValue
 
 // SaveSecuritySettingsJSONRequestBody defines body for SaveSecuritySettings for application/json ContentType.
 type SaveSecuritySettingsJSONRequestBody = SecuritySettingsInput
@@ -7338,6 +7597,18 @@ type ServerInterface interface {
 	// SaveRole Add or change a role
 	// (PUT /roles/{id})
 	SaveRole(w http.ResponseWriter, r *http.Request, id Id, params SaveRoleParams)
+	// ListSecrets Passwords and keys with their dates
+	// (GET /secrets)
+	ListSecrets(w http.ResponseWriter, r *http.Request)
+	// SaveSecret Use a new password or key
+	// (PUT /secrets/{secret})
+	SaveSecret(w http.ResponseWriter, r *http.Request, secret WhichSecret, params SaveSecretParams)
+	// TakeSecretBack Use the password or key before again
+	// (POST /secrets/{secret}/back)
+	TakeSecretBack(w http.ResponseWriter, r *http.Request, secret WhichSecret, params TakeSecretBackParams)
+	// PutSecretValue Put a new password or key into the vault. Nothing uses it yet
+	// (POST /secrets/{secret}/values/{value})
+	PutSecretValue(w http.ResponseWriter, r *http.Request, secret WhichSecret, value ValueNumber)
 	// GetSecuritySettings Rules for signing in
 	// (GET /security-settings)
 	GetSecuritySettings(w http.ResponseWriter, r *http.Request)
@@ -7425,6 +7696,15 @@ type ServerInterface interface {
 	// UnlockUser Unlock after wrong tries
 	// (POST /users/{id}/unlock)
 	UnlockUser(w http.ResponseWriter, r *http.Request, id Id, params UnlockUserParams)
+	// GetVault How the secrets vault is doing and which program may do what in it
+	// (GET /vault)
+	GetVault(w http.ResponseWriter, r *http.Request)
+	// ListVaultKeys Encryption keys with their versions
+	// (GET /vault-keys)
+	ListVaultKeys(w http.ResponseWriter, r *http.Request)
+	// RotateVaultKey Make a new version of an encryption key
+	// (POST /vault-keys/{vault_key}/rotate)
+	RotateVaultKey(w http.ResponseWriter, r *http.Request, vaultKey WhichVaultKey, params RotateVaultKeyParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -14965,6 +15245,239 @@ func (siw *ServerInterfaceWrapper) SaveRole(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// ListSecrets operation middleware
+func (siw *ServerInterfaceWrapper) ListSecrets(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSecrets(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveSecret operation middleware
+func (siw *ServerInterfaceWrapper) SaveSecret(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "secret" -------------
+	var secret WhichSecret
+
+	err = runtime.BindStyledParameterWithOptions("simple", "secret", r.PathValue("secret"), &secret, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "secret", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveSecretParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveSecret(w, r, secret, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TakeSecretBack operation middleware
+func (siw *ServerInterfaceWrapper) TakeSecretBack(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "secret" -------------
+	var secret WhichSecret
+
+	err = runtime.BindStyledParameterWithOptions("simple", "secret", r.PathValue("secret"), &secret, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "secret", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TakeSecretBackParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TakeSecretBack(w, r, secret, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutSecretValue operation middleware
+func (siw *ServerInterfaceWrapper) PutSecretValue(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "secret" -------------
+	var secret WhichSecret
+
+	err = runtime.BindStyledParameterWithOptions("simple", "secret", r.PathValue("secret"), &secret, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "secret", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "value" -------------
+	var value ValueNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "value", r.PathValue("value"), &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "value", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutSecretValue(w, r, secret, value)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSecuritySettings operation middleware
 func (siw *ServerInterfaceWrapper) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
 
@@ -16751,6 +17264,126 @@ func (siw *ServerInterfaceWrapper) UnlockUser(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// GetVault operation middleware
+func (siw *ServerInterfaceWrapper) GetVault(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetVault(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListVaultKeys operation middleware
+func (siw *ServerInterfaceWrapper) ListVaultKeys(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListVaultKeys(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RotateVaultKey operation middleware
+func (siw *ServerInterfaceWrapper) RotateVaultKey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "vault_key" -------------
+	var vaultKey WhichVaultKey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vault_key", r.PathValue("vault_key"), &vaultKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "vault_key", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RotateVaultKeyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RotateVaultKey(w, r, vaultKey, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -16956,6 +17589,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail/export", wrapper.ExportAuditLines)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/sessions", wrapper.ListSessions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sessions/{id}/end", wrapper.EndSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/vault", wrapper.GetVault)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/secrets", wrapper.ListSecrets)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/secrets/{secret}", wrapper.SaveSecret)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/secrets/{secret}/values/{value}", wrapper.PutSecretValue)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/secrets/{secret}/back", wrapper.TakeSecretBack)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/vault-keys", wrapper.ListVaultKeys)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/vault-keys/{vault_key}/rotate", wrapper.RotateVaultKey)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/systems", wrapper.ListSystems)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/systems/{id}", wrapper.GetOtherSystem)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/systems/{id}", wrapper.SaveOtherSystem)
@@ -23214,6 +23854,195 @@ func (response SaveRoledefaultApplicationProblemPlusJSONResponse) VisitSaveRoleR
 	return err
 }
 
+type ListSecretsRequestObject struct {
+}
+
+type ListSecretsResponseObject interface {
+	VisitListSecretsResponse(w http.ResponseWriter) error
+}
+
+type ListSecrets200JSONResponse SecretList
+
+func (response ListSecrets200JSONResponse) VisitListSecretsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSecretsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSecretsdefaultApplicationProblemPlusJSONResponse) VisitListSecretsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSecretRequestObject struct {
+	Secret WhichSecret `json:"secret"`
+	Params SaveSecretParams
+	Body   *SaveSecretJSONRequestBody
+}
+
+type SaveSecretResponseObject interface {
+	VisitSaveSecretResponse(w http.ResponseWriter) error
+}
+
+type SaveSecret200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveSecret200JSONResponse) VisitSaveSecretResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSecret202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveSecret202JSONResponse) VisitSaveSecretResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSecretdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveSecretdefaultApplicationProblemPlusJSONResponse) VisitSaveSecretResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecretBackRequestObject struct {
+	Secret WhichSecret `json:"secret"`
+	Params TakeSecretBackParams
+	Body   *TakeSecretBackJSONRequestBody
+}
+
+type TakeSecretBackResponseObject interface {
+	VisitTakeSecretBackResponse(w http.ResponseWriter) error
+}
+
+type TakeSecretBack200JSONResponse struct{ SavedJSONResponse }
+
+func (response TakeSecretBack200JSONResponse) VisitTakeSecretBackResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecretBack202JSONResponse struct{ WaitsJSONResponse }
+
+func (response TakeSecretBack202JSONResponse) VisitTakeSecretBackResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecretBackdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TakeSecretBackdefaultApplicationProblemPlusJSONResponse) VisitTakeSecretBackResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSecretValueRequestObject struct {
+	Secret WhichSecret `json:"secret"`
+	Value  ValueNumber `json:"value"`
+	Body   *PutSecretValueJSONRequestBody
+}
+
+type PutSecretValueResponseObject interface {
+	VisitPutSecretValueResponse(w http.ResponseWriter) error
+}
+
+type PutSecretValue200JSONResponse Done
+
+func (response PutSecretValue200JSONResponse) VisitPutSecretValueResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutSecretValuedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PutSecretValuedefaultApplicationProblemPlusJSONResponse) VisitPutSecretValueResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetSecuritySettingsRequestObject struct {
 }
 
@@ -24533,6 +25362,136 @@ func (response UnlockUserdefaultApplicationProblemPlusJSONResponse) VisitUnlockU
 	return err
 }
 
+type GetVaultRequestObject struct {
+}
+
+type GetVaultResponseObject interface {
+	VisitGetVaultResponse(w http.ResponseWriter) error
+}
+
+type GetVault200JSONResponse Vault
+
+func (response GetVault200JSONResponse) VisitGetVaultResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetVaultdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetVaultdefaultApplicationProblemPlusJSONResponse) VisitGetVaultResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVaultKeysRequestObject struct {
+}
+
+type ListVaultKeysResponseObject interface {
+	VisitListVaultKeysResponse(w http.ResponseWriter) error
+}
+
+type ListVaultKeys200JSONResponse VaultKeyList
+
+func (response ListVaultKeys200JSONResponse) VisitListVaultKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListVaultKeysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListVaultKeysdefaultApplicationProblemPlusJSONResponse) VisitListVaultKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RotateVaultKeyRequestObject struct {
+	VaultKey WhichVaultKey `json:"vault_key"`
+	Params   RotateVaultKeyParams
+}
+
+type RotateVaultKeyResponseObject interface {
+	VisitRotateVaultKeyResponse(w http.ResponseWriter) error
+}
+
+type RotateVaultKey200JSONResponse Done
+
+func (response RotateVaultKey200JSONResponse) VisitRotateVaultKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RotateVaultKey202JSONResponse struct{ WaitsJSONResponse }
+
+func (response RotateVaultKey202JSONResponse) VisitRotateVaultKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RotateVaultKeydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RotateVaultKeydefaultApplicationProblemPlusJSONResponse) VisitRotateVaultKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetAccessReview The review of the roles of all users
@@ -24955,6 +25914,18 @@ type StrictServerInterface interface {
 	// SaveRole Add or change a role
 	// (PUT /roles/{id})
 	SaveRole(ctx context.Context, request SaveRoleRequestObject) (SaveRoleResponseObject, error)
+	// ListSecrets Passwords and keys with their dates
+	// (GET /secrets)
+	ListSecrets(ctx context.Context, request ListSecretsRequestObject) (ListSecretsResponseObject, error)
+	// SaveSecret Use a new password or key
+	// (PUT /secrets/{secret})
+	SaveSecret(ctx context.Context, request SaveSecretRequestObject) (SaveSecretResponseObject, error)
+	// TakeSecretBack Use the password or key before again
+	// (POST /secrets/{secret}/back)
+	TakeSecretBack(ctx context.Context, request TakeSecretBackRequestObject) (TakeSecretBackResponseObject, error)
+	// PutSecretValue Put a new password or key into the vault. Nothing uses it yet
+	// (POST /secrets/{secret}/values/{value})
+	PutSecretValue(ctx context.Context, request PutSecretValueRequestObject) (PutSecretValueResponseObject, error)
 	// GetSecuritySettings Rules for signing in
 	// (GET /security-settings)
 	GetSecuritySettings(ctx context.Context, request GetSecuritySettingsRequestObject) (GetSecuritySettingsResponseObject, error)
@@ -25042,6 +26013,15 @@ type StrictServerInterface interface {
 	// UnlockUser Unlock after wrong tries
 	// (POST /users/{id}/unlock)
 	UnlockUser(ctx context.Context, request UnlockUserRequestObject) (UnlockUserResponseObject, error)
+	// GetVault How the secrets vault is doing and which program may do what in it
+	// (GET /vault)
+	GetVault(ctx context.Context, request GetVaultRequestObject) (GetVaultResponseObject, error)
+	// ListVaultKeys Encryption keys with their versions
+	// (GET /vault-keys)
+	ListVaultKeys(ctx context.Context, request ListVaultKeysRequestObject) (ListVaultKeysResponseObject, error)
+	// RotateVaultKey Make a new version of an encryption key
+	// (POST /vault-keys/{vault_key}/rotate)
+	RotateVaultKey(ctx context.Context, request RotateVaultKeyRequestObject) (RotateVaultKeyResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -29112,6 +30092,132 @@ func (sh *strictHandler) SaveRole(w http.ResponseWriter, r *http.Request, id Id,
 	}
 }
 
+// ListSecrets operation middleware
+func (sh *strictHandler) ListSecrets(w http.ResponseWriter, r *http.Request) {
+	var request ListSecretsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSecrets(ctx, request.(ListSecretsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSecrets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSecretsResponseObject); ok {
+		if err := validResponse.VisitListSecretsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveSecret operation middleware
+func (sh *strictHandler) SaveSecret(w http.ResponseWriter, r *http.Request, secret WhichSecret, params SaveSecretParams) {
+	var request SaveSecretRequestObject
+
+	request.Secret = secret
+	request.Params = params
+
+	var body SaveSecretJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveSecret(ctx, request.(SaveSecretRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveSecret")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveSecretResponseObject); ok {
+		if err := validResponse.VisitSaveSecretResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TakeSecretBack operation middleware
+func (sh *strictHandler) TakeSecretBack(w http.ResponseWriter, r *http.Request, secret WhichSecret, params TakeSecretBackParams) {
+	var request TakeSecretBackRequestObject
+
+	request.Secret = secret
+	request.Params = params
+
+	var body TakeSecretBackJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TakeSecretBack(ctx, request.(TakeSecretBackRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TakeSecretBack")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TakeSecretBackResponseObject); ok {
+		if err := validResponse.VisitTakeSecretBackResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutSecretValue operation middleware
+func (sh *strictHandler) PutSecretValue(w http.ResponseWriter, r *http.Request, secret WhichSecret, value ValueNumber) {
+	var request PutSecretValueRequestObject
+
+	request.Secret = secret
+	request.Value = value
+
+	var body PutSecretValueJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PutSecretValue(ctx, request.(PutSecretValueRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutSecretValue")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutSecretValueResponseObject); ok {
+		if err := validResponse.VisitPutSecretValueResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetSecuritySettings operation middleware
 func (sh *strictHandler) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
 	var request GetSecuritySettingsRequestObject
@@ -29949,6 +31055,81 @@ func (sh *strictHandler) UnlockUser(w http.ResponseWriter, r *http.Request, id I
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(UnlockUserResponseObject); ok {
 		if err := validResponse.VisitUnlockUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetVault operation middleware
+func (sh *strictHandler) GetVault(w http.ResponseWriter, r *http.Request) {
+	var request GetVaultRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetVault(ctx, request.(GetVaultRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetVault")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetVaultResponseObject); ok {
+		if err := validResponse.VisitGetVaultResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListVaultKeys operation middleware
+func (sh *strictHandler) ListVaultKeys(w http.ResponseWriter, r *http.Request) {
+	var request ListVaultKeysRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListVaultKeys(ctx, request.(ListVaultKeysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListVaultKeys")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListVaultKeysResponseObject); ok {
+		if err := validResponse.VisitListVaultKeysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RotateVaultKey operation middleware
+func (sh *strictHandler) RotateVaultKey(w http.ResponseWriter, r *http.Request, vaultKey WhichVaultKey, params RotateVaultKeyParams) {
+	var request RotateVaultKeyRequestObject
+
+	request.VaultKey = vaultKey
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RotateVaultKey(ctx, request.(RotateVaultKeyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RotateVaultKey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RotateVaultKeyResponseObject); ok {
+		if err := validResponse.VisitRotateVaultKeyResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

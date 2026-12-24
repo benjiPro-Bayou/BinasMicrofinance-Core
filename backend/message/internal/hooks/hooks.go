@@ -184,7 +184,7 @@ func (s *Service) post(ctx context.Context, h inside.Hook, e events.Event) error
 	if s.cfg.Environment == "live" && !strings.HasPrefix(h.Address, "https://") {
 		return problem("not_encrypted")
 	}
-	secret, err := s.in.Vault.Secret(ctx, "message-"+s.in.Code+"/hook-"+h.ID.String())
+	secret, err := s.in.Vault.Secret(ctx, inside.SecretPlace(h.Secret, s.in.Code, "hook-"+h.ID.String()))
 	if err != nil || len(secret["key"]) < 16 {
 		return problem("no_access")
 	}

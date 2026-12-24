@@ -56,7 +56,8 @@ func TestOtherSystems(t *testing.T) {
 	testSenders(s)
 	third := s.third("sara.alemu")
 	s.put("/roles/"+newID(), with(roleForm, object{"name": "Fund keeper", "offices": "all"}), "")
-	s.cells("", [3]string{"Fund keeper", "organisation.fund.save", "both"}, [3]string{"Fund keeper", "access.user.save", "both"})
+	s.cells("", [3]string{"Fund keeper", "organisation.fund.save", "both"}, [3]string{"Fund keeper", "access.user.save", "both"},
+		[3]string{"Fund keeper", "secrets.secret.save", "both"})
 
 	id, payroll := s.otherSystem("payroll", nil, s.as("Fund keeper"))
 
@@ -64,6 +65,7 @@ func TestOtherSystems(t *testing.T) {
 	payroll.read("/funds")
 	payroll.refused("/offices", "not_allowed")
 	payroll.refused("/users", "not_allowed") // the role has it, but never for a system
+	payroll.refused("/secrets", "not_allowed")
 	payroll.refused("/me", "not_allowed")
 	payroll.refused("/me/notices", "not_allowed")
 	if code, a := payroll.sendOnly("POST", "/me/sign-out", nil, uuid.Nil); code != 403 {

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
@@ -324,10 +325,19 @@ func (m *Module) Settings(ctx context.Context, q database.Querier) (inside.Messa
 	if err != nil {
 		return s, err
 	}
+	installed, err := database.ReadInstallation(ctx, q)
+	if err != nil {
+		return s, err
+	}
+	place, err := secrets.Places(ctx, q)
+	if err != nil {
+		return s, err
+	}
 	for _, c := range connections {
 		if c.Name != coreapi.ConnectionNameFiles && c.Sender != coreapi.ConnectionSenderNone {
 			s.Connections = append(s.Connections, inside.Connection{Name: string(c.Name), Sender: string(c.Sender), Address: c.Address, Port: c.Port,
-				Encryption: string(c.Encryption), FromName: c.FromName, FromAddress: c.FromAddress, Reports: c.Reports})
+				Encryption: string(c.Encryption), FromName: c.FromName, FromAddress: c.FromAddress, Reports: c.Reports,
+				Secret: place(string(c.Name), secretOf(installed.Institution, c.Name))})
 		}
 	}
 	hooks, err := hooks(ctx, q)
@@ -336,7 +346,8 @@ func (m *Module) Settings(ctx context.Context, q database.Querier) (inside.Messa
 	}
 	for _, h := range hooks {
 		if h.Active {
-			s.Hooks = append(s.Hooks, inside.Hook{ID: h.Id, Name: h.Name, Address: h.Address, Events: h.Events})
+			s.Hooks = append(s.Hooks, inside.Hook{ID: h.Id, Name: h.Name, Address: h.Address, Events: h.Events,
+				Secret: place(hookSecret(h.Id), "message-"+installed.Institution+"/"+hookSecret(h.Id))})
 		}
 	}
 	return s, nil

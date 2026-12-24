@@ -2,6 +2,12 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  vault_away: 'The secrets vault does not answer. Try again in a few minutes.',
+  value_gone: 'This value is not in the vault any more. Type it again.',
+  value_there: 'This value was sent already. Type it again.',
+  secret_short: 'The key for a signature needs at least 16 signs.',
+  made_here: 'The system makes this key itself.',
+  already_waits: 'A new version is being made at this moment.',
   import_state: 'Only a file that was tried and is not added yet can be added.',
   import_nothing: 'No row of this file can be added.',
   file_twice: 'This file was added before.',
