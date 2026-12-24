@@ -39,6 +39,7 @@ type Actor struct {
 const (
 	Installation      = "installation"
 	ServerWork        = "server_work"
+	OwnAccount        = "own_account"
 	ApprovalsNotBuilt = "approvals_not_built"
 )
 
@@ -199,11 +200,17 @@ func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 // OnServer records a change that somebody makes with a command on the server
 // itself, as the owner of the database. There is no request to repeat.
 func OnServer(ctx context.Context, tx pgx.Tx, name action.Name, date day.Date, reason string) (Record, error) {
+	return Direct(ctx, tx, name, Actor{Kind: System}, date, reason)
+}
+
+// Direct records a change without a request number: somebody proves something
+// with a code that works once, so the same request cannot do it twice.
+func Direct(ctx context.Context, tx pgx.Tx, name action.Name, actor Actor, date day.Date, reason string) (Record, error) {
 	number, err := uuid.NewV7()
 	if err != nil {
 		return Record{}, err
 	}
-	r := Record{Action: name, Actor: Actor{Kind: System}, BusinessDate: date}
+	r := Record{Action: name, Actor: actor, BusinessDate: date}
 	err = tx.QueryRow(ctx, `
 		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

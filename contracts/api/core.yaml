@@ -12,7 +12,11 @@ info:
       matrix and the approvals use that name.
     * An operation that changes something needs the header `Request-Number`, a
       UUID of version 7 made before the first try. The same number sent again
-      gets the first answer, and nothing happens twice.
+      gets the first answer, and nothing happens twice. The sign in and the own
+      account need none: a code works only once.
+    * `x-action` of `/sign-in` and `/password` stands for a guest, of `/me` for
+      everybody who signed in. They have no place in the role matrix.
+    * `/v1/live` is a WebSocket. It only says what to read again.
     * An amount is text together with its currency, never a JSON number.
     * A list is read with `cursor` and `limit`. There are no page numbers and no
       exact totals.
@@ -621,6 +625,430 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         default: { $ref: "#/components/responses/Problem" }
+  /sign-in:
+    post:
+      operationId: startSignIn
+      summary: Sign in with a password
+      description: The password alone opens nothing. The next step is a code.
+      x-action: access.sign_in.start
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordProof" }
+      responses:
+        "200":
+          description: Sign in with a password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignInStep" }
+        default: { $ref: "#/components/responses/Problem" }
+  /sign-in/code:
+    post:
+      operationId: proveSignIn
+      summary: Sign in with a code
+      description: A code by SMS, from an authenticator app, or one of the recovery codes
+      x-action: access.sign_in.prove
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CodeProof" }
+      responses:
+        "200":
+          description: Sign in with a code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignInStep" }
+        default: { $ref: "#/components/responses/Problem" }
+  /sign-in/again:
+    post:
+      operationId: sendSignInCode
+      summary: Send the code again
+      description: Every code before it stops working
+      x-action: access.sign_in.send
+      responses:
+        "200":
+          description: Send the code again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignInStep" }
+        default: { $ref: "#/components/responses/Problem" }
+  /password/forgotten:
+    post:
+      operationId: forgotPassword
+      summary: Ask for a code for a new password
+      description: The answer is the same for a user name that does not exist
+      x-action: access.password.forgotten
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WhoForgot" }
+      responses:
+        "200":
+          description: Ask for a code for a new password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeAsked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /password/new:
+    post:
+      operationId: choosePassword
+      summary: Choose a new password with a code
+      description: For somebody new, or somebody who forgot the password. It does not sign in.
+      x-action: access.password.choose
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewPassword" }
+      responses:
+        "200":
+          description: Choose a new password with a code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me:
+    get:
+      operationId: getMe
+      summary: Who is signed in
+      x-action: access.own.view
+      responses:
+        "200":
+          description: Who is signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/sign-out:
+    post:
+      operationId: signOut
+      summary: Sign out
+      x-action: access.own.sign_out
+      responses:
+        "200":
+          description: Sign out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/code:
+    post:
+      operationId: sendOwnCode
+      summary: Send me a code
+      description: To prove a change of the own account
+      x-action: access.own.send_code
+      responses:
+        "200":
+          description: Send me a code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeAsked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/password:
+    put:
+      operationId: changeOwnPassword
+      summary: Change my password
+      description: All other sessions end
+      x-action: access.own.change_password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OwnPassword" }
+      responses:
+        "200":
+          description: Change my password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/app:
+    post:
+      operationId: startApp
+      summary: Start to link an authenticator app
+      description: The key is shown once. The app works after one code is proved.
+      x-action: access.own.start_app
+      responses:
+        "200":
+          description: Start to link an authenticator app
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppKey" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: linkApp
+      summary: Prove the authenticator app
+      x-action: access.own.link_app
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppProof" }
+      responses:
+        "200":
+          description: Prove the authenticator app
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: unlinkApp
+      summary: Go back to codes by SMS
+      x-action: access.own.unlink_app
+      parameters:
+        - { $ref: "#/components/parameters/ProofCode" }
+      responses:
+        "200":
+          description: Go back to codes by SMS
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/recovery-codes:
+    post:
+      operationId: makeRecoveryCodes
+      summary: Make ten recovery codes
+      description: They are shown once. The codes before them stop working.
+      x-action: access.own.make_recovery_codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Proof" }
+      responses:
+        "200":
+          description: Make ten recovery codes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecoveryCodes" }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/notices:
+    get:
+      operationId: listNotices
+      summary: My notifications
+      x-action: access.own.list_notices
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: My notifications
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NoticeList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: readNotices
+      summary: Mark all as read
+      x-action: access.own.read_notices
+      responses:
+        "200":
+          description: Mark all as read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users:
+    get:
+      operationId: listUsers
+      summary: Users of the staff portals
+      x-action: access.user.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/UserState" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Users of the staff portals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}:
+    get:
+      operationId: getUser
+      summary: One user
+      x-action: access.user.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveUser
+      summary: Add or change a user
+      description: A new user gets a code by SMS and chooses a password with it
+      x-action: access.user.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserInput" }
+      responses:
+        "200":
+          description: Add or change a user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/phone:
+    put:
+      operationId: changeUserPhone
+      summary: Change the registered phone
+      description: The old number gets a message. The new one cannot reset the password for 24 hours.
+      x-action: access.user.change_phone
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserPhone" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/reset:
+    post:
+      operationId: resetUser
+      summary: Send a code for a new password
+      description: It goes to the registered phone. All sessions end. Nobody sees the password.
+      x-action: access.user.reset_password
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserReset" }
+      responses:
+        "200":
+          description: Send a code for a new password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/unlock:
+    post:
+      operationId: unlockUser
+      summary: Unlock after wrong tries
+      x-action: access.user.unlock
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: Unlock after wrong tries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/unlink-app:
+    post:
+      operationId: unlinkUserApp
+      summary: Unlink the authenticator app of a user
+      description: For a lost phone. Codes come by SMS again and all sessions end.
+      x-action: access.user.unlink_app
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUnlink" }
+      responses:
+        "200":
+          description: Unlink the authenticator app of a user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /users/{id}/sign-out:
+    post:
+      operationId: signOutUser
+      summary: Sign a user out everywhere
+      x-action: access.user.sign_out
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: Sign a user out everywhere
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /sessions:
+    get:
+      operationId: listSessions
+      summary: Who is signed in now
+      x-action: access.session.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Who is signed in now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /sessions/{id}/end:
+    post:
+      operationId: endSession
+      summary: End one session
+      x-action: access.session.end
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      responses:
+        "200":
+          description: End one session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /security-settings:
+    get:
+      operationId: getSecuritySettings
+      summary: Rules for signing in
+      x-action: access.setting.view
+      responses:
+        "200":
+          description: Rules for signing in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecuritySettings" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveSecuritySettings
+      summary: Change the rules for signing in
+      x-action: access.setting.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SecuritySettingsInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     RequestNumber:
@@ -679,6 +1107,16 @@ components:
       in: path
       required: true
       schema: { $ref: "#/components/schemas/Day" }
+    ProofCode:
+      name: Proof-Code
+      in: header
+      required: true
+      description: From the authenticator app, or a recovery code
+      schema: { type: string, maxLength: 20 }
+    UserState:
+      name: state
+      in: query
+      schema: { $ref: "#/components/schemas/UserState" }
     Search:
       name: search
       in: query
@@ -718,7 +1156,7 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: binas_session
+      name: __Host-binas_session
   responses:
     Problem:
       description: What is wrong and how to correct it
@@ -1350,9 +1788,9 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/Connection" } }
     ConnectionTest:
       type: object
-      required: [to, title, text]
+      description: It goes to the registered phone or the email address of who asks
+      required: [title, text]
       properties:
-        to: { type: string, maxLength: 120, description: A phone number with its country code or an email address; empty for files }
         title: { type: string, maxLength: 100 }
         text: { type: string, maxLength: 600 }
     ConnectionTested:
@@ -1399,3 +1837,304 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Hook" } }
         events: { type: array, items: { $ref: "#/components/schemas/EventType" }, description: What a hook can listen to }
+    Done:
+      type: object
+      required: [done]
+      properties:
+        done: { type: boolean }
+    Password:
+      type: string
+      minLength: 1
+      maxLength: 200
+    ShortCode:
+      type: string
+      minLength: 1
+      maxLength: 20
+    PasswordProof:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 60 }
+        password: { $ref: "#/components/schemas/Password" }
+    CodeProof:
+      type: object
+      required: [code]
+      properties:
+        code: { $ref: "#/components/schemas/ShortCode" }
+    SignInStep:
+      type: object
+      required: [step]
+      properties:
+        step: { $ref: "#/components/schemas/SessionStep" }
+        by: { type: string, enum: [sms, app], description: Where the code comes from }
+        phone: { type: string, description: The end of the registered number }
+        ends_at: { type: string, format: date-time, description: Of the code by SMS. Missing when no SMS company took it }
+        test_code: { $ref: "#/components/schemas/TestCode" }
+    SessionStep:
+      type: string
+      enum: [code, setup, open]
+      description: |
+        code: the password was right and a code is missing. setup: something of
+        the own account comes first, see "needs". open: signed in.
+    TestCode:
+      type: string
+      description: The code itself. Only in a test copy whose test sender is switched on.
+    WhoForgot:
+      type: object
+      required: [username]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 60 }
+    CodeAsked:
+      type: object
+      required: [by]
+      properties:
+        by: { type: string, enum: [sms, app] }
+        phone: { type: string }
+        ends_at: { type: string, format: date-time }
+        test_code: { $ref: "#/components/schemas/TestCode" }
+    NewPassword:
+      type: object
+      required: [username, code, password]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 60 }
+        code: { $ref: "#/components/schemas/ShortCode" }
+        password: { $ref: "#/components/schemas/Password" }
+    Proof:
+      type: object
+      properties:
+        code: { type: string, maxLength: 20, description: Not needed while the first codes are made }
+    OwnPassword:
+      type: object
+      required: [old, password]
+      properties:
+        old: { $ref: "#/components/schemas/Password" }
+        password: { $ref: "#/components/schemas/Password" }
+        code: { type: string, maxLength: 20 }
+    AppKey:
+      type: object
+      required: [key, address]
+      properties:
+        key: { type: string, description: To type into the app }
+        address: { type: string, description: The content of the picture that the app scans }
+    AppProof:
+      type: object
+      required: [app_code]
+      properties:
+        app_code: { type: string, minLength: 6, maxLength: 6 }
+        code: { type: string, maxLength: 20, description: From the way before; not needed at the first sign in }
+    RecoveryCodes:
+      type: object
+      required: [codes]
+      properties:
+        codes: { type: array, items: { type: string } }
+    Need:
+      type: string
+      enum: [password, app, recovery_codes]
+    Me:
+      type: object
+      required: [id, username, name, office, email, phone, administrator, step, needs, recovery_left, password_set_at, idle_minutes, unread, password_rules]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        email: { type: string }
+        phone: { type: string }
+        administrator: { type: boolean }
+        step: { $ref: "#/components/schemas/SessionStep" }
+        needs: { type: array, items: { $ref: "#/components/schemas/Need" } }
+        app_linked_at: { type: string, format: date-time }
+        app_needed: { type: boolean }
+        recovery_left: { type: integer }
+        password_set_at: { type: string, format: date-time }
+        password_ends_on: { $ref: "#/components/schemas/Day" }
+        idle_minutes: { type: integer }
+        unread: { type: integer, maximum: 100, description: 100 means 100 or more }
+        password_rules: { $ref: "#/components/schemas/PasswordRules" }
+        before: { $ref: "#/components/schemas/SignInTry" }
+    Notice:
+      type: object
+      required: [id, title, text, created_at, read]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        text: { type: string }
+        created_at: { type: string, format: date-time }
+        read: { type: boolean }
+    NoticeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Notice" } }
+        next: { type: string }
+    UserState:
+      type: string
+      enum: [active, new, locked, disabled]
+      description: |
+        new: no password chosen yet. locked: too many wrong tries, for a while.
+        disabled: switched off, or outside the days of the access.
+    User:
+      type: object
+      required: [id, version, username, name, office, state, administrator, by]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        username: { type: string }
+        name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        state: { $ref: "#/components/schemas/UserState" }
+        administrator: { type: boolean }
+        by: { type: string, enum: [sms, app], description: Where the code at sign in comes from }
+        last_sign_in: { type: string, format: date-time }
+    UserList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/User" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    SignInTry:
+      type: object
+      required: [at, origin, device, result]
+      properties:
+        at: { type: string, format: date-time }
+        origin: { type: string, description: Network address }
+        device: { type: string }
+        result: { type: string, enum: [signed_in, wrong_password, wrong_code, locked, refused, asked_code] }
+    UserFull:
+      type: object
+      required: [id, version, username, first_name, last_name, email, office, language, phone, administrator, needs_app, starts_on, status, state, recovery_left, tries]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        username: { type: string }
+        first_name: { type: string }
+        last_name: { type: string }
+        email: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        employee: { $ref: "#/components/schemas/Named" }
+        language: { type: string }
+        phone: { type: string }
+        administrator: { type: boolean }
+        needs_app: { type: boolean }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [active, disabled] }
+        state: { $ref: "#/components/schemas/UserState" }
+        locked_until: { type: string, format: date-time }
+        app_linked_at: { type: string, format: date-time }
+        recovery_left: { type: integer }
+        tries: { type: array, items: { $ref: "#/components/schemas/SignInTry" }, description: The newest 20 }
+    UserInput:
+      type: object
+      required: [version, username, first_name, last_name, office_id, administrator, needs_app, starts_on, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        username: { type: string, minLength: 3, maxLength: 40, description: Stays as it is once saved }
+        first_name: { type: string, minLength: 1, maxLength: 60 }
+        last_name: { type: string, minLength: 1, maxLength: 60 }
+        email: { type: string, maxLength: 120 }
+        phone: { type: string, maxLength: 30, description: Only for a new user. Later it changes on its own }
+        office_id: { type: string, format: uuid }
+        employee_id: { type: string, format: uuid }
+        language: { type: string, maxLength: 11 }
+        administrator: { type: boolean, description: May do everything, until roles come with piece 1G }
+        needs_app: { type: boolean }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [active, disabled] }
+    CodeSent:
+      type: object
+      required: [version, sent]
+      properties:
+        version: { type: integer }
+        sent: { type: boolean, description: False when no SMS company took it. Then send it again later }
+        test_code: { $ref: "#/components/schemas/TestCode" }
+    UserPhone:
+      type: object
+      required: [version, phone]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        phone: { type: string, minLength: 1, maxLength: 30 }
+    UserReset:
+      type: object
+      required: [checked]
+      properties:
+        checked: { type: string, enum: [face_to_face, call], description: How the person was recognised }
+    UserUnlink:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, enum: [lost_phone, app_deleted, codes_seen] }
+    Session:
+      type: object
+      required: [id, user, username, office, origin, device, since, last_at, own]
+      properties:
+        id: { type: string, format: uuid }
+        user: { $ref: "#/components/schemas/Named" }
+        username: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        origin: { type: string }
+        device: { type: string }
+        since: { type: string, format: date-time }
+        last_at: { type: string, format: date-time }
+        own: { type: boolean, description: The session that asks }
+    SessionList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Session" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    PasswordRules:
+      type: object
+      required: [shortest, number, symbol, not_last, ends_after_days, own_code_minutes, given_code_hours]
+      properties:
+        shortest: { type: integer, minimum: 10, maximum: 64 }
+        number: { type: boolean }
+        symbol: { type: boolean }
+        not_last: { type: integer, minimum: 0, maximum: 20 }
+        ends_after_days: { type: integer, minimum: 0, maximum: 730, description: 0 means never }
+        own_code_minutes: { type: integer, minimum: 5, maximum: 60, description: How long a code works that the person asked for }
+        given_code_hours: { type: integer, minimum: 1, maximum: 72, description: How long a code works that an administrator sent }
+    Network:
+      type: object
+      required: [name, range]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        range: { type: string, minLength: 1, maxLength: 60, example: 10.1.0.0/16 }
+    SecurityRules:
+      type: object
+      required: [password, tries, locked_minutes, app_needed_for, idle_minutes, longest_hours, sessions, networks, requests_a_minute, wrong_a_minute]
+      properties:
+        password: { $ref: "#/components/schemas/PasswordRules" }
+        tries: { type: integer, minimum: 3, maximum: 10, description: Wrong passwords or codes until the user is locked }
+        locked_minutes: { type: integer, minimum: 5, maximum: 1440 }
+        app_needed_for: { type: string, enum: [nobody, administrators, everybody] }
+        idle_minutes: { type: integer, minimum: 5, maximum: 240 }
+        longest_hours: { type: integer, minimum: 1, maximum: 24 }
+        sessions: { type: integer, minimum: 1, maximum: 10, description: For each user at the same time }
+        networks: { type: array, maxItems: 1000, items: { $ref: "#/components/schemas/Network" }, description: Only these addresses may use the portals; empty means all }
+        requests_a_minute: { type: integer, minimum: 60, maximum: 6000, description: For each user }
+        wrong_a_minute: { type: integer, minimum: 3, maximum: 1000, description: Wrong tries from one network address }
+    SecuritySettings:
+      type: object
+      required: [version, rules, numbers, your_address]
+      properties:
+        version: { type: integer }
+        rules: { $ref: "#/components/schemas/SecurityRules" }
+        your_address: { type: string }
+        numbers:
+          type: object
+          required: [users, with_app, locked, signed_in]
+          properties:
+            users: { type: integer }
+            with_app: { type: integer }
+            locked: { type: integer }
+            signed_in: { type: integer }
+    SecuritySettingsInput:
+      type: object
+      required: [version, rules]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        rules: { $ref: "#/components/schemas/SecurityRules" }

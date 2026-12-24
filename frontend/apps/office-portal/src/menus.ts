@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  F: 'Users and sign in (piece 1F)',
   G: 'Role matrix (piece 1G)',
   H: 'Maker and checker (piece 1H)',
   I: 'Ledger (piece 1I)',
@@ -14,6 +13,7 @@ const piece = {
   K: 'Products and rules (piece 1K)',
   L: 'Day end (piece 1L)',
   M: 'Report base (piece 1M)',
+  P: 'Servers and Vault for live (piece 1P)',
   Q: 'Setup wizard (piece 1Q)',
 };
 
@@ -138,15 +138,15 @@ export const menus: Workspace[] = [
       { name: 'Corporate services', path: '/administration/corporate-services', waits: later },
     ] },
     { name: 'Users', icon: UserCog, pages: [
-      { name: 'Users', path: '/administration/users', waits: piece.F },
+      { name: 'Users', path: '/administration/users' },
       { name: 'Roles', path: '/administration/roles', waits: piece.G },
       { name: 'Maker and checker', path: '/administration/maker-and-checker', waits: piece.H },
       { name: 'Access review', path: '/administration/access-review', waits: piece.G },
     ] },
     { name: 'Security', icon: Shield, pages: [
-      { name: 'Security settings', path: '/administration/security-settings', waits: piece.F },
-      { name: 'Secrets vault', path: '/administration/secrets-vault', waits: piece.F },
-      { name: 'Staff sessions', path: '/administration/staff-sessions', waits: piece.F },
+      { name: 'Security settings', path: '/administration/security-settings' },
+      { name: 'Secrets vault', path: '/administration/secrets-vault', waits: piece.P },
+      { name: 'Staff sessions', path: '/administration/staff-sessions' },
       { name: 'Client phones', path: '/administration/client-phones', waits: later },
       { name: 'Audit trail', path: '/administration/audit-trail', waits: piece.G },
     ] },

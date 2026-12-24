@@ -20,6 +20,7 @@ import (
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
+	"binascore.local/backend/platform/live"
 	"binascore.local/backend/platform/program"
 )
 
@@ -30,6 +31,8 @@ type App struct {
 	log          *slog.Logger
 	institutions *program.Institutions
 	messages     *messages.Module
+	access       *access.Module
+	hubs         map[string]*live.Hub
 	handler      http.Handler
 	inside       http.Handler
 	stopping     atomic.Bool
@@ -37,21 +40,23 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), messages.Actions())
+	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
 
 func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement time.Duration) (*App, error) {
 	all, err := Program.Open(ctx, cfg, log, statement)
-	return &App{cfg: cfg, log: log, institutions: all}, err
+	if err != nil {
+		return nil, err
+	}
+	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}}
+	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages())
+	a.access = access.New(a.messages)
+	return a, err
 }
 
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
-	return newApp(ctx, cfg, log, httpapi.NobodyYet)
-}
-
-func newApp(ctx context.Context, cfg config.Config, log *slog.Logger, authorise httpapi.Authorise) (*App, error) {
 	a, err := open(ctx, cfg, log, 15*time.Second)
 	if err != nil {
 		return nil, err
@@ -60,16 +65,11 @@ func newApp(ctx context.Context, cfg config.Config, log *slog.Logger, authorise 
 	if err != nil {
 		return nil, err
 	}
-	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, authorise, log)
+	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, a.authorise, log)
 	if err != nil {
 		return nil, err
 	}
-	keys := inside.CoreMessage()
-	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, keys), eventTypes(), access.Messages())
-	if err != nil {
-		return nil, err
-	}
-	a.inside = a.door(keys)
+	a.inside = a.door(inside.CoreMessage())
 	notReadable := func(w http.ResponseWriter, r *http.Request, err error) {
 		var header *coreapi.RequiredHeaderError
 		if errors.As(err, &header) {
@@ -86,8 +86,13 @@ func newApp(ctx context.Context, cfg config.Config, log *slog.Logger, authorise 
 	router := http.NewServeMux()
 	coreapi.HandlerWithOptions(server, coreapi.StdHTTPServerOptions{
 		BaseURL: "/v1", BaseRouter: router, ErrorHandlerFunc: notReadable,
-		Middlewares: []coreapi.MiddlewareFunc{a.forInstitution(guard), guard.Wrap},
+		// The last one is the outer one: the institution comes before the check.
+		Middlewares: []coreapi.MiddlewareFunc{guard.Wrap, a.forInstitution(guard)},
 	})
+	for _, i := range a.institutions.List {
+		a.hubs[i.Code] = live.NewHub(log.With("institution", i.Code))
+	}
+	router.Handle("GET /v1/live", a.forInstitution(guard)(a.live(guard)))
 	router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		guard.Refuse(w, r, httpapi.Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"})
 	})
@@ -102,9 +107,18 @@ func (a *App) Inside() http.Handler { return a.inside }
 
 // Stop makes the server say "not ready", so that the entry sends new requests
 // to the other server while this one finishes its work.
-func (a *App) Stop() { a.stopping.Store(true) }
+// Open pages connect to that one again.
+func (a *App) Stop() {
+	a.stopping.Store(true)
+	for _, h := range a.hubs {
+		h.End()
+	}
+}
 
-func (a *App) Close() { a.institutions.Close() }
+func (a *App) Close() {
+	a.access.Close()
+	a.institutions.Close()
+}
 
 type institutionKey struct{}
 
@@ -123,7 +137,7 @@ func (a *App) forInstitution(guard *httpapi.Guard) coreapi.MiddlewareFunc {
 					Message: "no institution uses this address"})
 				return
 			}
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), institutionKey{}, in)))
+			visitor(next).ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), institutionKey{}, in)))
 		})
 	}
 }
@@ -132,8 +146,16 @@ func current(ctx context.Context) *program.Institution {
 	return ctx.Value(institutionKey{}).(*program.Institution)
 }
 
-// Watch keeps the session with the Vault and takes over new data keys.
-func (a *App) Watch(ctx context.Context) { a.institutions.Watch(ctx) }
+// Watch keeps the session with the Vault, takes over new data keys and hears
+// what is new for the open pages.
+func (a *App) Watch(ctx context.Context) {
+	for _, i := range a.institutions.List {
+		if h := a.hubs[i.Code]; h != nil {
+			go h.Listen(ctx, i.Pool)
+		}
+	}
+	a.institutions.Watch(ctx)
+}
 
 func (a *App) GetLive(context.Context, coreapi.GetLiveRequestObject) (coreapi.GetLiveResponseObject, error) {
 	return coreapi.GetLive200JSONResponse{Release: a.cfg.Release}, nil

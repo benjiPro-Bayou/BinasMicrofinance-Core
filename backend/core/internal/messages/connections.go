@@ -3,6 +3,7 @@ package messages
 import (
 	"context"
 	"errors"
+	"net/http"
 	"net/mail"
 	"net/url"
 	"regexp"
@@ -13,11 +14,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
@@ -178,36 +179,46 @@ func (m *Module) SaveConnection(ctx context.Context, tx pgx.Tx, c change.Record,
 		})
 }
 
-// testMark stands before every test, so nobody can use the name of the
-// institution to send a false message to a client.
+// InstallTestSenders lets somebody sign in to a new test copy: the codes are
+// in the answers of the server. The database of the live system refuses it.
+func InstallTestSenders(ctx context.Context, tx pgx.Tx, date day.Date) error {
+	c, err := change.OnServer(ctx, tx, "messages.connection.save", date, change.Installation)
+	if err != nil {
+		return err
+	}
+	for _, name := range []string{"sms", "sms_second", "email"} {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO messages.connection (name, sender, address, port, encryption, from_name, from_address, bucket, reports, change_id)
+			VALUES ($1, 'test', '', 0, 'tls', '', '', '', true, $2)`, name, c.ID); err != nil {
+			return err
+		}
+	}
+	return audit.Changed(ctx, tx, c, audit.Line{Record: "messages.connection", New: map[string]any{"sender": "test"}})
+}
+
+// testMark stands before every test.
 const testMark = "TEST "
 
-// Test tries one connection. It is recorded like a change, because it costs
-// money and reaches somebody.
-func (m *Module) Test(ctx context.Context, tx pgx.Tx, i Institution, c change.Record, name coreapi.ConnectionName, in coreapi.ConnectionTest) (coreapi.ConnectionTested, error) {
+// Test tries one connection. The message goes to whoever asks and to nobody
+// else, so it cannot be used to send a false message to a client. It is
+// recorded like a change, because it costs money.
+func (m *Module) Test(ctx context.Context, tx pgx.Tx, i Institution, c change.Record, name coreapi.ConnectionName, own To, in coreapi.ConnectionTest) (coreapi.ConnectionTested, error) {
 	var none coreapi.ConnectionTested
 	set, err := m.connection(ctx, tx, name)
 	if err != nil {
 		return none, err
 	}
 	var answer inside.Sent
-	to := personal.New(strings.TrimSpace(in.To))
+	to := own.Phone
+	if name == coreapi.ConnectionNameEmail {
+		to = own.Email
+	}
 	if name == coreapi.ConnectionNameFiles {
+		to = personal.New("")
 		answer = m.testFiles(ctx, i, set)
 	} else {
-		if name == coreapi.ConnectionNameEmail {
-			if a, err := mail.ParseAddress(to.Reveal()); err != nil || a.Address != to.Reveal() {
-				return none, httpapi.Wrong("to", "email_wrong", "this is not an email address")
-			}
-		} else {
-			number, ok, err := organisation.Phone(ctx, tx, to.Reveal())
-			if err != nil {
-				return none, err
-			}
-			if !ok {
-				return none, httpapi.Wrong("to", "phone_form", "this is not a phone number")
-			}
-			to = personal.New(number)
+		if to.IsEmpty() {
+			return none, httpapi.Problem{Status: http.StatusConflict, Code: "no_own_address", Message: "your own user has no address for this test"}
 		}
 		if err := record.Texts(map[string]*string{"title": &in.Title, "text": &in.Text}); err != nil {
 			return none, err

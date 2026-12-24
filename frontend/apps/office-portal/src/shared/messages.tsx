@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Card, Fields, Note, TextField } from '@binas/ui-web';
+import { Button, Card, Note } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../core';
 import { useSaving } from './data';
@@ -33,13 +33,12 @@ export const reasonText = (code: string) => reasons[code] ?? code;
 
 /** Sends one real message, so it needs a click of its own. The core puts TEST before every text. */
 export function SendTest({ connection, title, text, disabled, heading = 'Send a test' }: { connection: Schemas['ConnectionName']; title: string; text: string; disabled?: string; heading?: string }) {
-  const [to, setTo] = useState('');
   const [answer, setAnswer] = useState<Schemas['ConnectionTested']>();
   const saving = useSaving();
   const files = connection === 'files';
   const send = async () => {
     setAnswer(undefined);
-    const body = { to, title, text };
+    const body = { title, text };
     await saving.save({ connection, ...body }, async (header) => {
       const got = await core.POST('/connections/{connection}/test', { params: { path: { connection }, header }, body });
       setAnswer(got.data);
@@ -50,12 +49,8 @@ export function SendTest({ connection, title, text, disabled, heading = 'Send a 
     <Card title={heading}>
       {disabled ? <p>{disabled}</p> : (
         <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); if (!saving.busy) void send(); }}>
-          {files ? <p>Saves a small file and removes it again.</p> : (
-            <Fields>
-              <TextField label={connection === 'email' ? 'To this email address' : 'To this phone number'} type={connection === 'email' ? 'email' : 'tel'} required value={to} onChange={(e) => setTo(e.target.value)} problem={saving.at('to')} />
-            </Fields>
-          )}
-          {saving.problem && saving.problem.field !== 'to' && <Note tone="bad">{saving.problem.text}</Note>}
+          <p>{files ? 'Saves a small file and removes it again.' : connection === 'email' ? 'Goes to your own email address.' : 'Goes to your own registered phone.'}</p>
+          {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
           <div className="row"><Button type="submit" disabled={saving.busy}>{saving.busy ? 'Sending' : 'Send a test'}</Button></div>
         </form>
       )}

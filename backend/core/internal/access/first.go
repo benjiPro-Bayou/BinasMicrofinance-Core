@@ -1,0 +1,142 @@
+package access
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/program"
+)
+
+// First is one of the first two administrators.
+type First struct {
+	Username, FirstName, LastName, Email, Phone string
+	// App: also give the key of an authenticator app, so that a new live
+	// system can start before an SMS company is connected.
+	App bool
+}
+
+// FirstAccess is shown once, on the server.
+type FirstAccess struct{ Code, AppKey, AppAddress string }
+
+// AddFirst adds an administrator from the server itself. It only helps to
+// start: once two administrators have chosen a password, they do the rest.
+// Until then, the same name gets a new code.
+func (m *Module) AddFirst(ctx context.Context, i *program.Institution, f First) (out FirstAccess, err error) {
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return out, err
+	}
+	name := cleanName(f.Username)
+	institution, err := organisation.Institution(ctx, i.Pool)
+	if err != nil {
+		return out, err
+	}
+	err = pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(7310021)`); err != nil {
+			return err
+		}
+		ready := 0
+		if err := tx.QueryRow(ctx, `SELECT count(*)`+userFrom+`WHERE u.administrator AND u.status = 'active' AND p.password IS NOT NULL`).Scan(&ready); err != nil {
+			return err
+		}
+		if ready >= fewestAdministrators {
+			return errors.New("two administrators can sign in already; they add everybody else in the portal")
+		}
+		a, known, err := one(ctx, tx, `u.username = $1`, name)
+		if err != nil {
+			return err
+		}
+		if known && (a.Password != "" || !a.Administrator) {
+			return fmt.Errorf("%s has a user already", name)
+		}
+		if !known {
+			r, err := readRules(ctx, tx)
+			if err != nil {
+				return err
+			}
+			top, err := organisation.TopOffice(ctx, tx)
+			if err != nil {
+				return err
+			}
+			date, err := organisation.HoldBusinessDate(ctx, tx)
+			if err != nil {
+				return err
+			}
+			c, err := change.OnServer(ctx, tx, "access.user.save", date, change.ServerWork)
+			if err != nil {
+				return err
+			}
+			id, err := uuid.NewV7()
+			if err != nil {
+				return err
+			}
+			if _, err := m.Save(ctx, tx, keys, c, id, coreapi.UserInput{Username: name, FirstName: f.FirstName, LastName: f.LastName, Email: &f.Email,
+				Phone: &f.Phone, OfficeId: top, Administrator: true, StartsOn: r.today(), Status: coreapi.UserInputStatusActive}); err != nil {
+				return err
+			}
+			if a, _, err = one(ctx, tx, `u.id = $1`, id); err != nil {
+				return err
+			}
+		}
+		if f.App {
+			key, sealed, err := sealedAppKey(keys, a.ID)
+			if err != nil {
+				return err
+			}
+			out.AppKey, out.AppAddress = key, appAddress(institution.Name, name, key)
+			if _, err := tx.Exec(ctx, `UPDATE access.proof SET app = $2, app_linked_at = clock_timestamp() WHERE user_id = $1`, a.ID, sealed); err != nil {
+				return err
+			}
+		}
+		who := Person{change.User, a.ID}
+		if err := hold(ctx, tx, who); err != nil {
+			return err
+		}
+		out.Code, _, _, err = add(ctx, tx, keys, who, FirstCode, uuid.Nil)
+		return err
+	})
+	return out, err
+}
+
+// Watch tells the administrators about dangers that no request notices. It
+// runs every few seconds on every worker; the table lets one of them tell.
+func (m *Module) Watch(ctx context.Context, i *program.Institution) error {
+	if contact := i.Vault.Contact(); time.Since(contact) > 45*time.Second {
+		if err := m.once(ctx, i, vaultAway, "vault "+contact.UTC().Format("2006-01-02 15"), contact); err != nil {
+			return err
+		}
+	}
+	var checked *time.Time
+	if err := i.Pool.QueryRow(ctx, `
+		SELECT max(checked_at) FROM platform.audit_check WHERE checked_at > clock_timestamp() - interval '7 days' AND jsonb_array_length(problems) > 0`).
+		Scan(&checked); err != nil || checked == nil {
+		return err
+	}
+	return m.once(ctx, i, auditChanged, "audit "+checked.UTC().Format(time.RFC3339), *checked)
+}
+
+func (m *Module) once(ctx context.Context, i *program.Institution, kind, about string, at time.Time) error {
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return err
+	}
+	return pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		added, err := tx.Exec(ctx, `INSERT INTO access.alert_sent (about) VALUES ($1) ON CONFLICT DO NOTHING`, about)
+		if err != nil || added.RowsAffected() == 0 {
+			return err
+		}
+		r, err := readRules(ctx, tx)
+		if err != nil {
+			return err
+		}
+		return m.alert(ctx, tx, keys, uuid.Nil, kind, map[string]string{"time": r.moment(at)})
+	})
+}
