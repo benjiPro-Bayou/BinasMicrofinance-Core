@@ -365,3 +365,21 @@ func Waiting(ctx context.Context, q database.Querier, recordType string, ids []u
 	})
 	return out, err
 }
+
+// WaitingNamed gives the open request about each record of a kind that has a
+// name and no number.
+func WaitingNamed(ctx context.Context, q database.Querier, recordType string) (map[string]coreapi.Waits, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT ON (name) name, id, number FROM approvals.request
+		WHERE record_type = $1 AND record_id IS NULL AND name IS NOT NULL AND state = 'waiting' ORDER BY name, id`, recordType)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]coreapi.Waits{}
+	var name string
+	var w coreapi.Waits
+	_, err = pgx.ForEachRow(rows, []any{&name, &w.RequestId, &w.Number}, func() error {
+		out[name] = w
+		return nil
+	})
+	return out, err
+}
