@@ -82,7 +82,7 @@ for m in small-c small-d; do part $m monitor up -d > /dev/null 2>&1; done
 for m in app-a database-a database-b database-c small-c; do part $m watch up -d > /dev/null 2>&1 & done
 wait
 ask() { docker exec "$prefix-small-c" curl -s --cacert /machine/monitor/authority.pem --cert /machine/monitor/server.pem --key /machine/monitor/server.key https://monitor-1.binas.internal:9090/api/v1/query --data-urlencode "query=$1"; }
-seen() { ask "$1" | grep -q '"value"'; }
+seen() { grep -q '"value"' <<< "$(ask "$1")"; }
 within 60 seen 'binas_database_in_charge == 1' || fail "the monitoring does not see the database in charge"
 within 30 seen 'binas_database_copies_here == 1' || fail "the monitoring does not see the copy"
 within 30 seen 'binas_part_answers{part="core"} == 1' || fail "the monitoring does not see the core"

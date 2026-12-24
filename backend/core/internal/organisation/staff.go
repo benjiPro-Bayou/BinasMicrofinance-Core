@@ -178,3 +178,9 @@ func SaveEmployee(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Rec
 		return &kept{e.Employee, base64.StdEncoding.EncodeToString(e.Sealed)}, nil
 	}, func() error { return store.SaveEmployee(ctx, tx, c.ID, id, in, sealed, search) })
 }
+
+// CountEmployees counts the staff who work here now.
+func CountEmployees(ctx context.Context, q database.Querier) (n int, err error) {
+	err = q.QueryRow(ctx, `SELECT count(*) FROM organisation.employee WHERE status = 'active'`).Scan(&n)
+	return n, err
+}

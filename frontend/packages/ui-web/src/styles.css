@@ -279,6 +279,12 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 }
 
 /* ---------- reports ---------- */
+.matters { margin: 0; padding: 0; list-style: none; }
+.matters li + li { border-top: 1px solid var(--line); }
+.matters a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.matters a:hover strong { text-decoration: underline; }
+.matters small { display: block; color: var(--soft); font-size: 13.5px; }
+.missing { margin: 4px 0 0; padding-left: 18px; color: var(--bad); }
 .report-facts { max-width: 80ch; color: var(--soft); }
 .report-facts strong { color: var(--ink); }
 .report-list { display: flex; flex-direction: column; list-style: none; }

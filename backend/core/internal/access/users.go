@@ -530,3 +530,31 @@ func SignOutUser(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) 
 	}
 	return done(ctx, tx, c, a, map[string]any{"signed_out": true})
 }
+
+// Staffing says who can work with the system today.
+type Staffing struct {
+	Users          int // who can sign in
+	Administrators int
+	Roles          int // besides the one of the administrators
+}
+
+func CountStaffing(ctx context.Context, q database.Querier) (s Staffing, err error) {
+	r, err := readRules(ctx, q)
+	if err != nil {
+		return s, err
+	}
+	list, err := administrators(ctx, q, r.today())
+	if err != nil {
+		return s, err
+	}
+	s.Administrators = len(list)
+	err = q.QueryRow(ctx, `SELECT (SELECT count(*)`+userFrom+`WHERE u.kind = 'person' AND `+userState+` IN ('active', 'locked')),
+		(SELECT count(*) FROM access.role WHERE status = 'active' AND name <> $2)`, r.today(), administratorRole).Scan(&s.Users, &s.Roles)
+	return s, err
+}
+
+// SignInRules are the rules for passwords and codes that count now.
+func SignInRules(ctx context.Context, q database.Querier) (coreapi.SecurityRules, error) {
+	r, err := readRules(ctx, q)
+	return r.SecurityRules, err
+}

@@ -464,3 +464,14 @@ func fit(ctx context.Context, tx pgx.Tx, users string, id uuid.UUID) error {
 	}
 	return nil
 }
+
+// CountActive counts the records of a kind that are in use today, or have a
+// start day ahead.
+func CountActive(ctx context.Context, q database.Querier, kind string) (n int, err error) {
+	if find("", kind) == nil {
+		return 0, record.NotFound
+	}
+	err = q.QueryRow(ctx, `SELECT count(*) FROM products.item i JOIN products.version v ON v.item_id = i.id AND v.version = i.version
+		WHERE i.kind = $1 AND v.status = 'active'`, kind).Scan(&n)
+	return n, err
+}
