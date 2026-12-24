@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -28,6 +29,10 @@ type Options struct {
 	LockTimeout      time.Duration
 }
 
+// silence is how long a server may not answer at all, not even the network
+// part of it, before its connections end. A long query is no silence.
+const silence = 15 * time.Second
+
 // Open makes a pool. It does not wait for the database, so one institution
 // whose database is down does not keep the others from starting.
 //
@@ -49,6 +54,8 @@ func Open(ctx context.Context, url string, login Login, o Options) (*pgxpool.Poo
 		}
 	}
 	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
+	dialer := &net.Dialer{Control: giveUp, KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 5 * time.Second, Interval: 3 * time.Second, Count: 3}}
+	cfg.ConnConfig.DialFunc = dialer.DialContext
 	p := cfg.ConnConfig.RuntimeParams
 	p["timezone"] = "UTC"
 	p["statement_timeout"] = fmt.Sprint(o.StatementTimeout.Milliseconds())

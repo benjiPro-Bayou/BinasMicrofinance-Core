@@ -58,6 +58,37 @@ func TestUnsafeSettingsAreRefused(t *testing.T) {
 	}
 }
 
+func TestSeveralServersAndCopies(t *testing.T) {
+	d := Database{Host: "db-1, db-2", Name: "a", TLSRootFile: "/a.pem"}
+	for _, c := range []struct {
+		d    Database
+		want string
+	}{
+		{Database{Host: "db", Name: "a", TLS: "disable"}, "postgres://db:5432/a?sslmode=disable"},
+		{d, "postgres://db-1:5432,db-2:5432/a?sslmode=verify-full&sslrootcert=%2Fa.pem&target_session_attrs=read-write"},
+		{Database{Host: d.Host, Name: "a", Copy: true}, "postgres://db-1:5432,db-2:5432/a?sslmode=verify-full&target_session_attrs=prefer-standby"},
+		{Database{Host: d.Host, Name: "a", Copy: true}.InCharge(), "postgres://db-1:5432,db-2:5432/a?sslmode=verify-full&target_session_attrs=read-write"},
+	} {
+		if got := c.d.URL(); got != c.want {
+			t.Errorf("got  %s\nwant %s", got, c.want)
+		}
+	}
+	// The core reads what it has just written, so it never works with a copy.
+	if err := load(t, "test", "["+strings.Replace(one, `"name":"a"`, `"name":"a","copy":true`, 1)+"]"); err == nil {
+		t.Error("the core was given a copy")
+	}
+	file := filepath.Join(t.TempDir(), "x.json")
+	if err := os.WriteFile(file, []byte("["+one+"]"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := loadWith("live", file, "https://vault-1:8200 https://vault-2:8200"); err != nil {
+		t.Errorf("several servers of the Vault: %v", err)
+	}
+	if err := loadWith("live", file, "https://vault-1:8200 http://vault-2:8200"); err == nil {
+		t.Error("one server of the Vault without encryption was accepted")
+	}
+}
+
 func TestTheTestSender(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "x.json")
 	if err := os.WriteFile(file, []byte("["+one+"]"), 0o600); err != nil {
