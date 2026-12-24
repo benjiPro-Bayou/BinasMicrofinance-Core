@@ -44,6 +44,8 @@ func Actions() []action.Definition {
 		{Name: sendAction, Kind: action.Own, Text: "Ask a second person"},
 		{Name: answerAction, Kind: action.Own, Text: "Answer a request"},
 		{Name: takeBackAction, Kind: action.Own, Text: "Take the own request back"},
+		{Name: "approvals.draft.view", Kind: action.Own, Text: "See the own forms that were not sent yet"},
+		{Name: "approvals.draft.save", Kind: action.Own, Text: "Keep an own form to send it later"},
 		{Name: "approvals.rule.view", Kind: action.View, Text: "See who checks what"},
 		{Name: "approvals.rule.save", Kind: action.Change, Text: "Change who checks what", Needs: []action.Name{"organisation.office.view", "access.matrix.view", "access.user.view"}},
 		{Name: "approvals.times.view", Kind: action.View, Text: "See how long a request waits"},

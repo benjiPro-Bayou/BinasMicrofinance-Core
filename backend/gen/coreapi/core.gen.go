@@ -193,6 +193,321 @@ func (e ApprovalWhoKind) Valid() bool {
 	}
 }
 
+// Defines values for ClientAddressType.
+const (
+	AddressBusiness ClientAddressType = "business"
+	AddressHome     ClientAddressType = "home"
+	AddressOther    ClientAddressType = "other"
+)
+
+// Valid indicates whether the value is a known member of the ClientAddressType enum.
+func (e ClientAddressType) Valid() bool {
+	switch e {
+	case AddressBusiness:
+		return true
+	case AddressHome:
+		return true
+	case AddressOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientAlikeSame.
+const (
+	SameBirthAndName ClientAlikeSame = "birth_and_name"
+	SameName         ClientAlikeSame = "name"
+	SamePaper        ClientAlikeSame = "paper"
+	SamePhone        ClientAlikeSame = "phone"
+)
+
+// Valid indicates whether the value is a known member of the ClientAlikeSame enum.
+func (e ClientAlikeSame) Valid() bool {
+	switch e {
+	case SameBirthAndName:
+		return true
+	case SameName:
+		return true
+	case SamePaper:
+		return true
+	case SamePhone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientFormTableKind.
+const (
+	TableForAll       ClientFormTableKind = "all"
+	TableForCompanies ClientFormTableKind = "company"
+	TableForPersons   ClientFormTableKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the ClientFormTableKind enum.
+func (e ClientFormTableKind) Valid() bool {
+	switch e {
+	case TableForAll:
+		return true
+	case TableForCompanies:
+		return true
+	case TableForPersons:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientKind.
+const (
+	ClientCenterKind  ClientKind = "center"
+	ClientCompanyKind ClientKind = "company"
+	ClientGroupKind   ClientKind = "group"
+	ClientPersonKind  ClientKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the ClientKind enum.
+func (e ClientKind) Valid() bool {
+	switch e {
+	case ClientCenterKind:
+		return true
+	case ClientCompanyKind:
+		return true
+	case ClientGroupKind:
+		return true
+	case ClientPersonKind:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientNeed.
+const (
+	NeedAddress        ClientNeed = "address"
+	NeedAddressPaper   ClientNeed = "address_paper"
+	NeedBusinessLine   ClientNeed = "business_line"
+	NeedCitizenship    ClientNeed = "citizenship"
+	NeedClassification ClientNeed = "classification"
+	NeedEducation      ClientNeed = "education"
+	NeedEmail          ClientNeed = "email"
+	NeedFamily         ClientNeed = "family"
+	NeedFoundedOn      ClientNeed = "founded_on"
+	NeedGender         ClientNeed = "gender"
+	NeedIdentity       ClientNeed = "identity"
+	NeedIncomePaper    ClientNeed = "income_paper"
+	NeedIncomeSource   ClientNeed = "income_source"
+	NeedLanguage       ClientNeed = "language"
+	NeedLegalForm      ClientNeed = "legal_form"
+	NeedLocalName      ClientNeed = "local_name"
+	NeedMaritalStatus  ClientNeed = "marital_status"
+	NeedMiddleName     ClientNeed = "middle_name"
+	NeedMonthlyIncome  ClientNeed = "monthly_income"
+	NeedOwners         ClientNeed = "owners"
+	NeedPhone          ClientNeed = "phone"
+	NeedPhoto          ClientNeed = "photo"
+	NeedProfession     ClientNeed = "profession"
+	NeedSignature      ClientNeed = "signature"
+	NeedStaff          ClientNeed = "staff"
+)
+
+// Valid indicates whether the value is a known member of the ClientNeed enum.
+func (e ClientNeed) Valid() bool {
+	switch e {
+	case NeedAddress:
+		return true
+	case NeedAddressPaper:
+		return true
+	case NeedBusinessLine:
+		return true
+	case NeedCitizenship:
+		return true
+	case NeedClassification:
+		return true
+	case NeedEducation:
+		return true
+	case NeedEmail:
+		return true
+	case NeedFamily:
+		return true
+	case NeedFoundedOn:
+		return true
+	case NeedGender:
+		return true
+	case NeedIdentity:
+		return true
+	case NeedIncomePaper:
+		return true
+	case NeedIncomeSource:
+		return true
+	case NeedLanguage:
+		return true
+	case NeedLegalForm:
+		return true
+	case NeedLocalName:
+		return true
+	case NeedMaritalStatus:
+		return true
+	case NeedMiddleName:
+		return true
+	case NeedMonthlyIncome:
+		return true
+	case NeedOwners:
+		return true
+	case NeedPhone:
+		return true
+	case NeedPhoto:
+		return true
+	case NeedProfession:
+		return true
+	case NeedSignature:
+		return true
+	case NeedStaff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientPaperStatus.
+const (
+	PaperActive ClientPaperStatus = "active"
+	PaperOld    ClientPaperStatus = "old"
+)
+
+// Valid indicates whether the value is a known member of the ClientPaperStatus enum.
+func (e ClientPaperStatus) Valid() bool {
+	switch e {
+	case PaperActive:
+		return true
+	case PaperOld:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientPaperInputStatus.
+const (
+	PaperInputActive ClientPaperInputStatus = "active"
+	PaperInputOld    ClientPaperInputStatus = "old"
+)
+
+// Valid indicates whether the value is a known member of the ClientPaperInputStatus enum.
+func (e ClientPaperInputStatus) Valid() bool {
+	switch e {
+	case PaperInputActive:
+		return true
+	case PaperInputOld:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientPaperKind.
+const (
+	PaperAddress   ClientPaperKind = "address"
+	PaperIdentity  ClientPaperKind = "identity"
+	PaperIncome    ClientPaperKind = "income"
+	PaperOther     ClientPaperKind = "other"
+	PaperPhoto     ClientPaperKind = "photo"
+	PaperSignature ClientPaperKind = "signature"
+)
+
+// Valid indicates whether the value is a known member of the ClientPaperKind enum.
+func (e ClientPaperKind) Valid() bool {
+	switch e {
+	case PaperAddress:
+		return true
+	case PaperIdentity:
+		return true
+	case PaperIncome:
+		return true
+	case PaperOther:
+		return true
+	case PaperPhoto:
+		return true
+	case PaperSignature:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientPeriodWhat.
+const (
+	PeriodOffice ClientPeriodWhat = "office"
+	PeriodStaff  ClientPeriodWhat = "staff"
+)
+
+// Valid indicates whether the value is a known member of the ClientPeriodWhat enum.
+func (e ClientPeriodWhat) Valid() bool {
+	switch e {
+	case PeriodOffice:
+		return true
+	case PeriodStaff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientStatus.
+const (
+	ClientActive    ClientStatus = "active"
+	ClientClosed    ClientStatus = "closed"
+	ClientMerged    ClientStatus = "merged"
+	ClientPending   ClientStatus = "pending"
+	ClientRejected  ClientStatus = "rejected"
+	ClientWithdrawn ClientStatus = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the ClientStatus enum.
+func (e ClientStatus) Valid() bool {
+	switch e {
+	case ClientActive:
+		return true
+	case ClientClosed:
+		return true
+	case ClientMerged:
+		return true
+	case ClientPending:
+		return true
+	case ClientRejected:
+		return true
+	case ClientWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientStatusInputStatus.
+const (
+	ToActive    ClientStatusInputStatus = "active"
+	ToClosed    ClientStatusInputStatus = "closed"
+	ToRejected  ClientStatusInputStatus = "rejected"
+	ToWithdrawn ClientStatusInputStatus = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the ClientStatusInputStatus enum.
+func (e ClientStatusInputStatus) Valid() bool {
+	switch e {
+	case ToActive:
+		return true
+	case ToClosed:
+		return true
+	case ToRejected:
+		return true
+	case ToWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CodeAskedBy.
 const (
 	CodeAskedByApp CodeAskedBy = "app"
@@ -664,6 +979,27 @@ func (e EmployeeInputStatus) Valid() bool {
 	case EmployeeInputStatusActive:
 		return true
 	case EmployeeInputStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FileType.
+const (
+	FileJPEG FileType = "image/jpeg"
+	FilePDF  FileType = "application/pdf"
+	FilePNG  FileType = "image/png"
+)
+
+// Valid indicates whether the value is a known member of the FileType enum.
+func (e FileType) Valid() bool {
+	switch e {
+	case FileJPEG:
+		return true
+	case FilePDF:
+		return true
+	case FilePNG:
 		return true
 	default:
 		return false
@@ -1705,6 +2041,27 @@ func (e RightLevel) Valid() bool {
 	}
 }
 
+// Defines values for RiskLevel.
+const (
+	RiskHigh   RiskLevel = "high"
+	RiskLow    RiskLevel = "low"
+	RiskMedium RiskLevel = "medium"
+)
+
+// Valid indicates whether the value is a known member of the RiskLevel enum.
+func (e RiskLevel) Valid() bool {
+	switch e {
+	case RiskHigh:
+		return true
+	case RiskLow:
+		return true
+	case RiskMedium:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RoleStatus.
 const (
 	RoleStatusActive   RoleStatus = "active"
@@ -2227,6 +2584,228 @@ func (e VaultState) Valid() bool {
 	}
 }
 
+// Defines values for WatchAlikeDiffers.
+const (
+	DiffersBirth    WatchAlikeDiffers = "birth"
+	DiffersCountry  WatchAlikeDiffers = "country"
+	DiffersKind     WatchAlikeDiffers = "kind"
+	DiffersSpelling WatchAlikeDiffers = "spelling"
+)
+
+// Valid indicates whether the value is a known member of the WatchAlikeDiffers enum.
+func (e WatchAlikeDiffers) Valid() bool {
+	switch e {
+	case DiffersBirth:
+		return true
+	case DiffersCountry:
+		return true
+	case DiffersKind:
+		return true
+	case DiffersSpelling:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchDecisionDecision.
+const (
+	DecisionCleared   WatchDecisionDecision = "cleared"
+	DecisionConfirmed WatchDecisionDecision = "confirmed"
+)
+
+// Valid indicates whether the value is a known member of the WatchDecisionDecision enum.
+func (e WatchDecisionDecision) Valid() bool {
+	switch e {
+	case DecisionCleared:
+		return true
+	case DecisionConfirmed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchDifferenceWhat.
+const (
+	WatchAdded   WatchDifferenceWhat = "added"
+	WatchChanged WatchDifferenceWhat = "changed"
+	WatchRemoved WatchDifferenceWhat = "removed"
+)
+
+// Valid indicates whether the value is a known member of the WatchDifferenceWhat enum.
+func (e WatchDifferenceWhat) Valid() bool {
+	switch e {
+	case WatchAdded:
+		return true
+	case WatchChanged:
+		return true
+	case WatchRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchHitState.
+const (
+	HitCleared   WatchHitState = "cleared"
+	HitConfirmed WatchHitState = "confirmed"
+	HitOpen      WatchHitState = "open"
+)
+
+// Valid indicates whether the value is a known member of the WatchHitState enum.
+func (e WatchHitState) Valid() bool {
+	switch e {
+	case HitCleared:
+		return true
+	case HitConfirmed:
+		return true
+	case HitOpen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchListStatus.
+const (
+	WatchListActive WatchListStatus = "active"
+	WatchListClosed WatchListStatus = "closed"
+)
+
+// Valid indicates whether the value is a known member of the WatchListStatus enum.
+func (e WatchListStatus) Valid() bool {
+	switch e {
+	case WatchListActive:
+		return true
+	case WatchListClosed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchListInputStatus.
+const (
+	WatchListInputActive WatchListInputStatus = "active"
+	WatchListInputClosed WatchListInputStatus = "closed"
+)
+
+// Valid indicates whether the value is a known member of the WatchListInputStatus enum.
+func (e WatchListInputStatus) Valid() bool {
+	switch e {
+	case WatchListInputActive:
+		return true
+	case WatchListInputClosed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchListKind.
+const (
+	WatchOwn          WatchListKind = "own"
+	WatchPublicOffice WatchListKind = "public_office"
+	WatchSanctions    WatchListKind = "sanctions"
+)
+
+// Valid indicates whether the value is a known member of the WatchListKind enum.
+func (e WatchListKind) Valid() bool {
+	switch e {
+	case WatchOwn:
+		return true
+	case WatchPublicOffice:
+		return true
+	case WatchSanctions:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchLoadState.
+const (
+	WatchLoadInUse    WatchLoadState = "in_use"
+	WatchLoadOld      WatchLoadState = "old"
+	WatchLoadReady    WatchLoadState = "ready"
+	WatchLoadReplaced WatchLoadState = "replaced"
+)
+
+// Valid indicates whether the value is a known member of the WatchLoadState enum.
+func (e WatchLoadState) Valid() bool {
+	switch e {
+	case WatchLoadInUse:
+		return true
+	case WatchLoadOld:
+		return true
+	case WatchLoadReady:
+		return true
+	case WatchLoadReplaced:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WatchNameKind.
+const (
+	WatchedCompany WatchNameKind = "company"
+	WatchedPerson  WatchNameKind = "person"
+	WatchedUnknown WatchNameKind = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the WatchNameKind enum.
+func (e WatchNameKind) Valid() bool {
+	switch e {
+	case WatchedCompany:
+		return true
+	case WatchedPerson:
+		return true
+	case WatchedUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientDue.
+const (
+	ClientDueCheck ClientDue = "check"
+	ClientDuePaper ClientDue = "paper"
+)
+
+// Valid indicates whether the value is a known member of the ClientDue enum.
+func (e ClientDue) Valid() bool {
+	switch e {
+	case ClientDueCheck:
+		return true
+	case ClientDuePaper:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientKindIs.
+const (
+	ClientKindIsCompany ClientKindIs = "company"
+	ClientKindIsPerson  ClientKindIs = "person"
+)
+
+// Valid indicates whether the value is a known member of the ClientKindIs enum.
+func (e ClientKindIs) Valid() bool {
+	switch e {
+	case ClientKindIsCompany:
+		return true
+	case ClientKindIsPerson:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OfficeStatus.
 const (
 	OfficeStatusClosed OfficeStatus = "closed"
@@ -2314,6 +2893,42 @@ func (e ListReviewUsersParamsState) Valid() bool {
 	case ListReviewUsersParamsStateAnswered:
 		return true
 	case ListReviewUsersParamsStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListClientsParamsKind.
+const (
+	ListClientsParamsKindCompany ListClientsParamsKind = "company"
+	ListClientsParamsKindPerson  ListClientsParamsKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the ListClientsParamsKind enum.
+func (e ListClientsParamsKind) Valid() bool {
+	switch e {
+	case ListClientsParamsKindCompany:
+		return true
+	case ListClientsParamsKindPerson:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListClientsParamsDue.
+const (
+	ListClientsParamsDueCheck ListClientsParamsDue = "check"
+	ListClientsParamsDuePaper ListClientsParamsDue = "paper"
+)
+
+// Valid indicates whether the value is a known member of the ListClientsParamsDue enum.
+func (e ListClientsParamsDue) Valid() bool {
+	switch e {
+	case ListClientsParamsDueCheck:
+		return true
+	case ListClientsParamsDuePaper:
 		return true
 	default:
 		return false
@@ -2526,14 +3141,17 @@ type ApprovalFull struct {
 	CorrectedBy *openapi_types.UUID `json:"corrected_by,omitempty"`
 	Corrects    *openapi_types.UUID `json:"corrects,omitempty"`
 	EndsAt      *time.Time          `json:"ends_at,omitempty"`
-	History     []ApprovalEvent     `json:"history"`
-	Lines       []ApprovalLine      `json:"lines"`
-	MayAnswer   bool                `json:"may_answer"`
-	MayCorrect  bool                `json:"may_correct"`
-	MayTakeBack bool                `json:"may_take_back"`
-	Note        string              `json:"note"`
-	Origin      *string             `json:"origin,omitempty"`
-	Request     Approval            `json:"request"`
+
+	// Files Photos and papers that the request brings
+	Files       *[]File         `json:"files,omitempty"`
+	History     []ApprovalEvent `json:"history"`
+	Lines       []ApprovalLine  `json:"lines"`
+	MayAnswer   bool            `json:"may_answer"`
+	MayCorrect  bool            `json:"may_correct"`
+	MayTakeBack bool            `json:"may_take_back"`
+	Note        string          `json:"note"`
+	Origin      *string         `json:"origin,omitempty"`
+	Request     Approval        `json:"request"`
 
 	// Who Who must agree
 	Who []string `json:"who"`
@@ -2732,6 +3350,566 @@ type AuditValue struct {
 	Field string  `json:"field"`
 	New   *string `json:"new,omitempty"`
 	Old   *string `json:"old,omitempty"`
+}
+
+// Client defines model for Client.
+type Client struct {
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn *Day `json:"born_on,omitempty"`
+
+	// CheckOn A day without a time, always in the Gregorian calendar
+	CheckOn *Day               `json:"check_on,omitempty"`
+	Extra   *map[string]string `json:"extra,omitempty"`
+	Id      openapi_types.UUID `json:"id"`
+	Kind    ClientKind         `json:"kind"`
+
+	// Level 1 to 3; 0 for groups and centers
+	Level     int     `json:"level"`
+	LocalName *string `json:"local_name,omitempty"`
+
+	// Mobile Only the last digits
+	Mobile *string `json:"mobile,omitempty"`
+	Name   string  `json:"name"`
+	Number string  `json:"number"`
+	Office Named   `json:"office"`
+
+	// PaperUntil A day without a time, always in the Gregorian calendar
+	PaperUntil *Day `json:"paper_until,omitempty"`
+
+	// RegisteredOn A day without a time, always in the Gregorian calendar
+	RegisteredOn Day        `json:"registered_on"`
+	Risk         *RiskLevel `json:"risk,omitempty"`
+	Staff        *Named     `json:"staff,omitempty"`
+
+	// Status pending: approved by a second person, and the check by the compliance office is not over
+	Status ClientStatus `json:"status"`
+}
+
+// ClientAddress defines model for ClientAddress.
+type ClientAddress struct {
+	// Areas In the order of the address levels of the country, for example Region, Zone, Woreda, Kebele
+	Areas      *[]string         `json:"areas,omitempty"`
+	City       *string           `json:"city,omitempty"`
+	Country    *string           `json:"country,omitempty"`
+	Current    bool              `json:"current"`
+	Latitude   *string           `json:"latitude,omitempty"`
+	Longitude  *string           `json:"longitude,omitempty"`
+	PostalCode *string           `json:"postal_code,omitempty"`
+	Street     *string           `json:"street,omitempty"`
+	Type       ClientAddressType `json:"type"`
+}
+
+// ClientAddressType defines model for ClientAddress.Type.
+type ClientAddressType string
+
+// ClientAlike A client who may be the same. Only this is shown from other offices
+type ClientAlike struct {
+	Id     openapi_types.UUID `json:"id"`
+	Name   string             `json:"name"`
+	Number string             `json:"number"`
+	Office string             `json:"office"`
+	Same   []ClientAlikeSame  `json:"same"`
+
+	// Status pending: approved by a second person, and the check by the compliance office is not over
+	Status ClientStatus `json:"status"`
+}
+
+// ClientAlikeSame defines model for ClientAlike.Same.
+type ClientAlikeSame string
+
+// ClientChecked defines model for ClientChecked.
+type ClientChecked struct {
+	Age   *int          `json:"age,omitempty"`
+	Alike []ClientAlike `json:"alike"`
+
+	// Level The level that the form reaches, 0 for none
+	Level int `json:"level"`
+
+	// Missing Without these nothing can be sent
+	Missing []ClientMissing `json:"missing"`
+
+	// NextLevel What the level above still needs
+	NextLevel []ClientMissing `json:"next_level"`
+	Reasons   []string        `json:"reasons"`
+
+	// Review The compliance office looks at this client before the client becomes active
+	Review bool          `json:"review"`
+	Risk   RiskLevel     `json:"risk"`
+	Wrong  []ClientWrong `json:"wrong"`
+}
+
+// ClientCompany defines model for ClientCompany.
+type ClientCompany struct {
+	BusinessLine *string `json:"business_line,omitempty"`
+
+	// FoundedOn A day without a time, always in the Gregorian calendar
+	FoundedOn *Day    `json:"founded_on,omitempty"`
+	LegalForm *string `json:"legal_form,omitempty"`
+	LocalName *string `json:"local_name,omitempty"`
+	Name      string  `json:"name"`
+}
+
+// ClientEvent defines model for ClientEvent.
+type ClientEvent struct {
+	ActionText string             `json:"action_text"`
+	At         time.Time          `json:"at"`
+	By         string             `json:"by"`
+	Id         openapi_types.UUID `json:"id"`
+	Values     []AuditValue       `json:"values"`
+}
+
+// ClientForm defines model for ClientForm.
+type ClientForm struct {
+	AddressLevels []string `json:"address_levels"`
+	Country       string   `json:"country"`
+	IdTypes       []IdType `json:"id_types"`
+	Languages     []string `json:"languages"`
+
+	// Lists The choices of a field by its name. A field that is not here takes a free text
+	Lists     map[string][]string `json:"lists"`
+	PhoneCode string              `json:"phone_code"`
+	Rules     ClientRules         `json:"rules"`
+	Tables    []ClientFormTable   `json:"tables"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+}
+
+// ClientFormTable defines model for ClientFormTable.
+type ClientFormTable struct {
+	Kind  ClientFormTableKind `json:"kind"`
+	Table ExtraTableValues    `json:"table"`
+}
+
+// ClientFormTableKind defines model for ClientFormTable.Kind.
+type ClientFormTableKind string
+
+// ClientFull defines model for ClientFull.
+type ClientFull struct {
+	// ActiveOn A day without a time, always in the Gregorian calendar
+	ActiveOn *Day   `json:"active_on,omitempty"`
+	Client   Client `json:"client"`
+
+	// ClosedOn A day without a time, always in the Gregorian calendar
+	ClosedOn *Day `json:"closed_on,omitempty"`
+
+	// Details Either person or company
+	Details ClientInput `json:"details"`
+
+	// Email Only the beginning and the end
+	Email *string `json:"email,omitempty"`
+
+	// LookedOn A day without a time, always in the Gregorian calendar
+	LookedOn *Day `json:"looked_on,omitempty"`
+
+	// MayDecide This client can still be changed
+	MayDecide    bool            `json:"may_decide"`
+	MergedFrom   *[]Named        `json:"merged_from,omitempty"`
+	MergedInto   *Named          `json:"merged_into,omitempty"`
+	NextLevel    []ClientMissing `json:"next_level"`
+	OldNumbers   *[]string       `json:"old_numbers,omitempty"`
+	Papers       []ClientPaper   `json:"papers"`
+	PublicOffice *bool           `json:"public_office,omitempty"`
+
+	// Reason Why it was closed
+	Reason       *string        `json:"reason,omitempty"`
+	RiskByHand   *bool          `json:"risk_by_hand,omitempty"`
+	RiskReasons  *[]string      `json:"risk_reasons,omitempty"`
+	StaffHistory []ClientPeriod `json:"staff_history"`
+	Version      int            `json:"version"`
+	Waits        *Waits         `json:"waits,omitempty"`
+}
+
+// ClientHistory defines model for ClientHistory.
+type ClientHistory struct {
+	Items []ClientEvent `json:"items"`
+	Next  *string       `json:"next,omitempty"`
+}
+
+// ClientInput Either person or company
+type ClientInput struct {
+	Addresses      *[]ClientAddress `json:"addresses,omitempty"`
+	Classification *string          `json:"classification,omitempty"`
+	Company        *ClientCompany   `json:"company,omitempty"`
+
+	// Email Without this field the address stays; empty removes it
+	Email *string `json:"email,omitempty"`
+
+	// ExternalId The number in another system
+	ExternalId *string           `json:"external_id,omitempty"`
+	Family     *[]ClientRelative `json:"family,omitempty"`
+
+	// Language For messages
+	Language *string `json:"language,omitempty"`
+
+	// Mobile Without this field the number stays; empty removes it
+	Mobile *string `json:"mobile,omitempty"`
+
+	// OfficeId For a client that is there already, its office of now
+	OfficeId openapi_types.UUID `json:"office_id"`
+	Owners   *[]ClientOwner     `json:"owners,omitempty"`
+	Person   *ClientPerson      `json:"person,omitempty"`
+
+	// StaffId Only for a new client
+	StaffId *openapi_types.UUID `json:"staff_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// Work Where the money comes from
+	Work *ClientWork `json:"work,omitempty"`
+}
+
+// ClientKind defines model for ClientKind.
+type ClientKind string
+
+// ClientLevel defines model for ClientLevel.
+type ClientLevel struct {
+	// Company Without this field a company cannot have this level
+	Company  *[]ClientNeed `json:"company,omitempty"`
+	Most     *Amount       `json:"most,omitempty"`
+	MostADay *Amount       `json:"most_a_day,omitempty"`
+	Name     string        `json:"name"`
+	Person   []ClientNeed  `json:"person"`
+}
+
+// ClientList defines model for ClientList.
+type ClientList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count        Count          `json:"count"`
+	ExtraColumns *[]ExtraColumn `json:"extra_columns,omitempty"`
+	Items        []Client       `json:"items"`
+	Next         *string        `json:"next,omitempty"`
+}
+
+// ClientLook defines model for ClientLook.
+type ClientLook struct {
+	Note string `json:"note"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientMerge defines model for ClientMerge.
+type ClientMerge struct {
+	// Into The record that stays
+	Into   openapi_types.UUID `json:"into"`
+	Reason string             `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientMissing defines model for ClientMissing.
+type ClientMissing struct {
+	Need ClientNeed `json:"need"`
+	Text string     `json:"text"`
+}
+
+// ClientMove defines model for ClientMove.
+type ClientMove struct {
+	OfficeId openapi_types.UUID  `json:"office_id"`
+	Reason   string              `json:"reason"`
+	StaffId  *openapi_types.UUID `json:"staff_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientNeed defines model for ClientNeed.
+type ClientNeed string
+
+// ClientNewExtra defines model for ClientNewExtra.
+type ClientNewExtra struct {
+	// Content The values, by the names of the fields in the description of the kind. Amounts and percentages are texts.
+	Content ItemContent `json:"content"`
+
+	// Row The number of the client, for a table with one row
+	Row   openapi_types.UUID `json:"row"`
+	Table openapi_types.UUID `json:"table"`
+}
+
+// ClientNewPaper defines model for ClientNewPaper.
+type ClientNewPaper struct {
+	Id    openapi_types.UUID `json:"id"`
+	Paper ClientPaperInput   `json:"paper"`
+}
+
+// ClientNote defines model for ClientNote.
+type ClientNote struct {
+	At   time.Time          `json:"at"`
+	By   string             `json:"by"`
+	Id   openapi_types.UUID `json:"id"`
+	Text string             `json:"text"`
+}
+
+// ClientNoteInput defines model for ClientNoteInput.
+type ClientNoteInput struct {
+	Text string `json:"text"`
+}
+
+// ClientNoteList defines model for ClientNoteList.
+type ClientNoteList struct {
+	Items []ClientNote `json:"items"`
+	Next  *string      `json:"next,omitempty"`
+}
+
+// ClientNumbers defines model for ClientNumbers.
+type ClientNumbers struct {
+	Email  *string             `json:"email,omitempty"`
+	Mobile *string             `json:"mobile,omitempty"`
+	Papers []ClientPaperNumber `json:"papers"`
+}
+
+// ClientOwner A person who really owns or controls a company
+type ClientOwner struct {
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn *Day `json:"born_on,omitempty"`
+
+	// ClientId The owner is a client too
+	ClientId *openapi_types.UUID `json:"client_id,omitempty"`
+
+	// Controls Decides without a share
+	Controls bool               `json:"controls"`
+	Country  *string            `json:"country,omitempty"`
+	Id       openapi_types.UUID `json:"id"`
+	Name     string             `json:"name"`
+
+	// Share Percent
+	Share *string `json:"share,omitempty"`
+}
+
+// ClientPaper defines model for ClientPaper.
+type ClientPaper struct {
+	// AddedOn A day without a time, always in the Gregorian calendar
+	AddedOn Day                `json:"added_on"`
+	Country *string            `json:"country,omitempty"`
+	Files   []File             `json:"files"`
+	Id      openapi_types.UUID `json:"id"`
+
+	// IssuedOn A day without a time, always in the Gregorian calendar
+	IssuedOn *Day `json:"issued_on,omitempty"`
+
+	// Kind identity: an ID of a person, or the registration of a company. address, income: papers that prove them
+	Kind ClientPaperKind `json:"kind"`
+	Note *string         `json:"note,omitempty"`
+
+	// Number Only the last signs
+	Number *string           `json:"number,omitempty"`
+	Status ClientPaperStatus `json:"status"`
+	Type   *string           `json:"type,omitempty"`
+
+	// ValidUntil A day without a time, always in the Gregorian calendar
+	ValidUntil *Day `json:"valid_until,omitempty"`
+	Version    int  `json:"version"`
+}
+
+// ClientPaperStatus defines model for ClientPaper.Status.
+type ClientPaperStatus string
+
+// ClientPaperInput defines model for ClientPaperInput.
+type ClientPaperInput struct {
+	// Country The country that gave it
+	Country *string              `json:"country,omitempty"`
+	Files   []openapi_types.UUID `json:"files"`
+
+	// IssuedOn A day without a time, always in the Gregorian calendar
+	IssuedOn *Day `json:"issued_on,omitempty"`
+
+	// Kind identity: an ID of a person, or the registration of a company. address, income: papers that prove them
+	Kind ClientPaperKind `json:"kind"`
+	Note *string         `json:"note,omitempty"`
+
+	// Number Without this field the number stays
+	Number *string                `json:"number,omitempty"`
+	Status ClientPaperInputStatus `json:"status"`
+
+	// Type For an identity, one of the ID types of the country
+	Type *string `json:"type,omitempty"`
+
+	// ValidUntil A day without a time, always in the Gregorian calendar
+	ValidUntil *Day `json:"valid_until,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientPaperInputStatus defines model for ClientPaperInput.Status.
+type ClientPaperInputStatus string
+
+// ClientPaperKind identity: an ID of a person, or the registration of a company. address, income: papers that prove them
+type ClientPaperKind string
+
+// ClientPaperNumber defines model for ClientPaperNumber.
+type ClientPaperNumber struct {
+	Id     openapi_types.UUID `json:"id"`
+	Number string             `json:"number"`
+}
+
+// ClientPeriod defines model for ClientPeriod.
+type ClientPeriod struct {
+	// From A day without a time, always in the Gregorian calendar
+	From Day     `json:"from"`
+	Name *string `json:"name,omitempty"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until *Day             `json:"until,omitempty"`
+	What  ClientPeriodWhat `json:"what"`
+}
+
+// ClientPeriodWhat defines model for ClientPeriod.What.
+type ClientPeriodWhat string
+
+// ClientPerson defines model for ClientPerson.
+type ClientPerson struct {
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn      Day     `json:"born_on"`
+	Citizenship *string `json:"citizenship,omitempty"`
+	Education   *string `json:"education,omitempty"`
+
+	// EmployeeId The same person works here
+	EmployeeId *openapi_types.UUID `json:"employee_id,omitempty"`
+	FirstName  string              `json:"first_name"`
+	Gender     *string             `json:"gender,omitempty"`
+	LastName   string              `json:"last_name"`
+
+	// LocalName The name in its own letters
+	LocalName     *string `json:"local_name,omitempty"`
+	MaritalStatus *string `json:"marital_status,omitempty"`
+	MiddleName    *string `json:"middle_name,omitempty"`
+	Profession    *string `json:"profession,omitempty"`
+
+	// PublicOffice The high public office of this person or of a close relative
+	PublicOffice *string `json:"public_office,omitempty"`
+}
+
+// ClientRegistration defines model for ClientRegistration.
+type ClientRegistration struct {
+	// Client Either person or company
+	Client ClientInput       `json:"client"`
+	Extra  *[]ClientNewExtra `json:"extra,omitempty"`
+	Papers []ClientNewPaper  `json:"papers"`
+
+	// Seen Clients who look alike and whom the maker found to be somebody else
+	Seen *[]openapi_types.UUID `json:"seen,omitempty"`
+}
+
+// ClientRelative defines model for ClientRelative.
+type ClientRelative struct {
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn        *Day    `json:"born_on,omitempty"`
+	Dependent     bool    `json:"dependent"`
+	Education     *string `json:"education,omitempty"`
+	Gender        *string `json:"gender,omitempty"`
+	MaritalStatus *string `json:"marital_status,omitempty"`
+	Name          string  `json:"name"`
+	Profession    *string `json:"profession,omitempty"`
+	Relationship  string  `json:"relationship"`
+}
+
+// ClientRiskInput defines model for ClientRiskInput.
+type ClientRiskInput struct {
+	Reason string     `json:"reason"`
+	Risk   *RiskLevel `json:"risk,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientRules defines model for ClientRules.
+type ClientRules struct {
+	// AdultAge Younger persons cannot become clients
+	AdultAge     int          `json:"adult_age"`
+	Company      []ClientNeed `json:"company"`
+	LeastCompany int          `json:"least_company"`
+
+	// LeastPerson The lowest level with which a person can become a client
+	LeastPerson int           `json:"least_person"`
+	Levels      []ClientLevel `json:"levels"`
+
+	// OwnerShare Percent from which somebody counts as a real owner
+	OwnerShare int `json:"owner_share"`
+
+	// PaperDays So many days before its end a paper is on the list
+	PaperDays int `json:"paper_days"`
+
+	// Person What every person needs
+	Person []ClientNeed `json:"person"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientStaffInput defines model for ClientStaffInput.
+type ClientStaffInput struct {
+	// StaffId Without this field nobody looks after the client
+	StaffId *openapi_types.UUID `json:"staff_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientStatus pending: approved by a second person, and the check by the compliance office is not over
+type ClientStatus string
+
+// ClientStatusInput defines model for ClientStatusInput.
+type ClientStatusInput struct {
+	Reason string `json:"reason"`
+
+	// Status active opens a closed, rejected or withdrawn client again
+	Status ClientStatusInputStatus `json:"status"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientStatusInputStatus active opens a closed, rejected or withdrawn client again
+type ClientStatusInputStatus string
+
+// ClientSummary defines model for ClientSummary.
+type ClientSummary struct {
+	// Active Persons and companies
+	Active  int64 `json:"active"`
+	Centers int64 `json:"centers"`
+
+	// CheckDue How many fit the search; 1001 means more than 1,000
+	CheckDue Count `json:"check_due"`
+	Groups   int64 `json:"groups"`
+
+	// Joined Active since the first day of this month
+	Joined int64 `json:"joined"`
+
+	// PaperDue How many fit the search; 1001 means more than 1,000
+	PaperDue Count `json:"paper_due"`
+	Pending  int64 `json:"pending"`
+}
+
+// ClientWork Where the money comes from
+type ClientWork struct {
+	Business        *string `json:"business,omitempty"`
+	IncomeSource    *string `json:"income_source,omitempty"`
+	MonthlyExpenses *Amount `json:"monthly_expenses,omitempty"`
+	MonthlyIncome   *Amount `json:"monthly_income,omitempty"`
+
+	// MuchCash Takes in much cash
+	MuchCash *bool `json:"much_cash,omitempty"`
+	Years    *int  `json:"years,omitempty"`
+}
+
+// ClientWrong defines model for ClientWrong.
+type ClientWrong struct {
+	Code  string `json:"code"`
+	Field string `json:"field"`
+	Text  string `json:"text"`
 }
 
 // CodeAsked defines model for CodeAsked.
@@ -3081,6 +4259,40 @@ type Done struct {
 	Done bool `json:"done"`
 }
 
+// Draft defines model for Draft.
+type Draft struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Kind Which form, for example client
+	Kind    string    `json:"kind"`
+	SavedAt time.Time `json:"saved_at"`
+	Title   string    `json:"title"`
+	Version int       `json:"version"`
+}
+
+// DraftFull defines model for DraftFull.
+type DraftFull struct {
+	Content map[string]any `json:"content"`
+	Draft   Draft          `json:"draft"`
+}
+
+// DraftInput defines model for DraftInput.
+type DraftInput struct {
+	// Content The form as it is now. It is not checked
+	Content map[string]any `json:"content"`
+	Kind    string         `json:"kind"`
+	Title   string         `json:"title"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// DraftList defines model for DraftList.
+type DraftList struct {
+	Items []Draft `json:"items"`
+}
+
 // Emergency defines model for Emergency.
 type Emergency struct {
 	Action     string    `json:"action"`
@@ -3220,6 +4432,18 @@ type ExtraTableValues struct {
 type ExtraTables struct {
 	Items []ExtraTableValues `json:"items"`
 }
+
+// File defines model for File.
+type File struct {
+	Id         openapi_types.UUID `json:"id"`
+	Name       string             `json:"name"`
+	Size       int                `json:"size"`
+	Type       FileType           `json:"type"`
+	UploadedAt time.Time          `json:"uploaded_at"`
+}
+
+// FileType defines model for File.Type.
+type FileType string
 
 // FileContent defines model for FileContent.
 type FileContent struct {
@@ -5023,6 +6247,40 @@ type RightsSaved struct {
 	Warnings []Together `json:"warnings"`
 }
 
+// RiskLevel defines model for RiskLevel.
+type RiskLevel string
+
+// RiskPoints defines model for RiskPoints.
+type RiskPoints struct {
+	// Abroad Citizenship or an address in another country
+	Abroad int `json:"abroad"`
+
+	// AlikeName A name like one on a list, found to be somebody else
+	AlikeName int `json:"alike_name"`
+	Company   int `json:"company"`
+	MuchCash  int `json:"much_cash"`
+
+	// NewClient In the first twelve months
+	NewClient    int `json:"new_client"`
+	PublicOffice int `json:"public_office"`
+}
+
+// RiskRules defines model for RiskRules.
+type RiskRules struct {
+	HighFrom   int `json:"high_from"`
+	MediumFrom int `json:"medium_from"`
+	MonthsHigh int `json:"months_high"`
+
+	// MonthsLow Months until the next check
+	MonthsLow    int        `json:"months_low"`
+	MonthsMedium int        `json:"months_medium"`
+	Points       RiskPoints `json:"points"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // Role defines model for Role.
 type Role struct {
 	Description  string             `json:"description"`
@@ -5099,6 +6357,26 @@ type RoleOffices string
 // Saved defines model for Saved.
 type Saved struct {
 	Version int `json:"version"`
+}
+
+// SearchFound defines model for SearchFound.
+type SearchFound struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Kind person, company, group, center; later also accounts and receipts
+	Kind   string `json:"kind"`
+	Name   string `json:"name"`
+	Number string `json:"number"`
+	Office string `json:"office"`
+	Status string `json:"status"`
+}
+
+// SearchResult defines model for SearchResult.
+type SearchResult struct {
+	Items []SearchFound `json:"items"`
+
+	// More There are more; write more letters
+	More bool `json:"more"`
 }
 
 // Secret defines model for Secret.
@@ -5790,6 +7068,240 @@ type Waits struct {
 	RequestId openapi_types.UUID `json:"request_id"`
 }
 
+// WatchAlike defines model for WatchAlike.
+type WatchAlike struct {
+	Differs []WatchAlikeDiffers `json:"differs"`
+	List    Named               `json:"list"`
+
+	// ListKind public_office: people with a high public office. They may become clients,
+	// with a closer look. own: names that the institution itself keeps out.
+	ListKind WatchListKind `json:"list_kind"`
+
+	// Name One person or company on a list
+	Name    WatchName `json:"name"`
+	Percent int       `json:"percent"`
+}
+
+// WatchAlikeDiffers defines model for WatchAlike.Differs.
+type WatchAlikeDiffers string
+
+// WatchChecked defines model for WatchChecked.
+type WatchChecked struct {
+	Items []WatchAlike `json:"items"`
+}
+
+// WatchDecision defines model for WatchDecision.
+type WatchDecision struct {
+	Decision WatchDecisionDecision `json:"decision"`
+	Reason   string                `json:"reason"`
+}
+
+// WatchDecisionDecision defines model for WatchDecision.Decision.
+type WatchDecisionDecision string
+
+// WatchDifference defines model for WatchDifference.
+type WatchDifference struct {
+	// Name One person or company on a list
+	Name WatchName           `json:"name"`
+	What WatchDifferenceWhat `json:"what"`
+}
+
+// WatchDifferenceWhat defines model for WatchDifference.What.
+type WatchDifferenceWhat string
+
+// WatchHit defines model for WatchHit.
+type WatchHit struct {
+	Alike WatchAlike `json:"alike"`
+
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn *Day `json:"born_on,omitempty"`
+
+	// Client Name of the client
+	Client       string             `json:"client"`
+	ClientId     openapi_types.UUID `json:"client_id"`
+	ClientNumber *string            `json:"client_number,omitempty"`
+	ClientStatus *string            `json:"client_status,omitempty"`
+	Country      *string            `json:"country,omitempty"`
+	FoundAt      time.Time          `json:"found_at"`
+	Id           openapi_types.UUID `json:"id"`
+
+	// Name The name that was compared
+	Name   string `json:"name"`
+	Office *Named `json:"office,omitempty"`
+
+	// Owner The name is one of an owner of the company
+	Owner bool          `json:"owner"`
+	State WatchHitState `json:"state"`
+	Waits *Waits        `json:"waits,omitempty"`
+}
+
+// WatchHitFull defines model for WatchHitFull.
+type WatchHitFull struct {
+	DecidedAt *time.Time `json:"decided_at,omitempty"`
+	DecidedBy *string    `json:"decided_by,omitempty"`
+	Hit       WatchHit   `json:"hit"`
+
+	// Others Other names alike for the same client
+	Others []WatchHit `json:"others"`
+	Reason *string    `json:"reason,omitempty"`
+}
+
+// WatchHitList defines model for WatchHitList.
+type WatchHitList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count Count      `json:"count"`
+	Items []WatchHit `json:"items"`
+	Next  *string    `json:"next,omitempty"`
+}
+
+// WatchHitState defines model for WatchHitState.
+type WatchHitState string
+
+// WatchList defines model for WatchList.
+type WatchList struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Kind public_office: people with a high public office. They may become clients,
+	// with a closer look. own: names that the institution itself keeps out.
+	Kind     WatchListKind `json:"kind"`
+	LoadedAt *time.Time    `json:"loaded_at,omitempty"`
+	Name     string        `json:"name"`
+
+	// Names People and companies on the list
+	Names int `json:"names"`
+
+	// Needed No client becomes active while this list has no names
+	Needed  bool            `json:"needed"`
+	Status  WatchListStatus `json:"status"`
+	Version int             `json:"version"`
+	Waits   *Waits          `json:"waits,omitempty"`
+}
+
+// WatchListStatus defines model for WatchList.Status.
+type WatchListStatus string
+
+// WatchListInput defines model for WatchListInput.
+type WatchListInput struct {
+	// Kind public_office: people with a high public office. They may become clients,
+	// with a closer look. own: names that the institution itself keeps out.
+	Kind   WatchListKind        `json:"kind"`
+	Name   string               `json:"name"`
+	Needed bool                 `json:"needed"`
+	Status WatchListInputStatus `json:"status"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// WatchListInputStatus defines model for WatchListInput.Status.
+type WatchListInputStatus string
+
+// WatchListKind public_office: people with a high public office. They may become clients,
+// with a closer look. own: names that the institution itself keeps out.
+type WatchListKind string
+
+// WatchLists defines model for WatchLists.
+type WatchLists struct {
+	Items []WatchList `json:"items"`
+
+	// Open How many fit the search; 1001 means more than 1,000
+	Open Count `json:"open"`
+
+	// Round The comparison of all clients after a list has changed
+	Round *WatchRound `json:"round,omitempty"`
+	Rules WatchRules  `json:"rules"`
+}
+
+// WatchLoad defines model for WatchLoad.
+type WatchLoad struct {
+	Added    int                `json:"added"`
+	At       time.Time          `json:"at"`
+	By       string             `json:"by"`
+	Changed  int                `json:"changed"`
+	FileName string             `json:"file_name"`
+	Id       openapi_types.UUID `json:"id"`
+	List     Named              `json:"list"`
+
+	// Names People and companies in the file
+	Names   int `json:"names"`
+	Removed int `json:"removed"`
+
+	// Skipped Rows without a name in Latin letters
+	Skipped int `json:"skipped"`
+
+	// State old: another file was used since this one was read; read it again
+	State  WatchLoadState `json:"state"`
+	UsedAt *time.Time     `json:"used_at,omitempty"`
+	Waits  *Waits         `json:"waits,omitempty"`
+}
+
+// WatchLoadFull defines model for WatchLoadFull.
+type WatchLoadFull struct {
+	Load WatchLoad `json:"load"`
+
+	// Some The first 200 differences
+	Some []WatchDifference `json:"some"`
+}
+
+// WatchLoadList defines model for WatchLoadList.
+type WatchLoadList struct {
+	Items []WatchLoad `json:"items"`
+}
+
+// WatchLoadState old: another file was used since this one was read; read it again
+type WatchLoadState string
+
+// WatchName One person or company on a list
+type WatchName struct {
+	// Born Days or years of birth
+	Born      *[]string     `json:"born,omitempty"`
+	Countries *[]string     `json:"countries,omitempty"`
+	Kind      WatchNameKind `json:"kind"`
+
+	// Names The first one is the main name
+	Names []string `json:"names"`
+	Note  *string  `json:"note,omitempty"`
+
+	// Number The number that the list gives
+	Number *string `json:"number,omitempty"`
+}
+
+// WatchNameKind defines model for WatchName.Kind.
+type WatchNameKind string
+
+// WatchNameInput defines model for WatchNameInput.
+type WatchNameInput struct {
+	// BornOn A day without a time, always in the Gregorian calendar
+	BornOn  *Day    `json:"born_on,omitempty"`
+	Country *string `json:"country,omitempty"`
+	Name    string  `json:"name"`
+}
+
+// WatchRound The comparison of all clients after a list has changed
+type WatchRound struct {
+	// Checked Clients compared so far
+	Checked   int64      `json:"checked"`
+	EndedAt   *time.Time `json:"ended_at,omitempty"`
+	StartedAt time.Time  `json:"started_at"`
+}
+
+// WatchRules defines model for WatchRules.
+type WatchRules struct {
+	// Least Percent from which two names count as alike
+	Least   int `json:"least"`
+	Version int `json:"version"`
+}
+
+// WatchRulesInput defines model for WatchRulesInput.
+type WatchRulesInput struct {
+	Least int `json:"least"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // WhoForgot defines model for WhoForgot.
 type WhoForgot struct {
 	Username string `json:"username"`
@@ -5804,6 +7316,21 @@ type Actor = openapi_types.UUID
 // Below defines model for Below.
 type Below = openapi_types.UUID
 
+// ClientDue defines model for ClientDue.
+type ClientDue string
+
+// ClientKindIs defines model for ClientKindIs.
+type ClientKindIs string
+
+// ClientRisk defines model for ClientRisk.
+type ClientRisk = RiskLevel
+
+// ClientStaff defines model for ClientStaff.
+type ClientStaff = string
+
+// ClientStatusIs pending: approved by a second person, and the check by the compliance office is not over
+type ClientStatusIs = ClientStatus
+
 // CountryCode defines model for CountryCode.
 type CountryCode = string
 
@@ -5815,6 +7342,9 @@ type Cursor = string
 
 // DeliveryConnection sms_second is the second SMS company
 type DeliveryConnection = MessageChannel
+
+// DraftKind defines model for DraftKind.
+type DraftKind = string
 
 // EntryAccount defines model for EntryAccount.
 type EntryAccount = openapi_types.UUID
@@ -5834,11 +7364,17 @@ type ExtraTable = openapi_types.UUID
 // FileName defines model for FileName.
 type FileName = string
 
+// FormOffice defines model for FormOffice.
+type FormOffice = openapi_types.UUID
+
 // From A day without a time, always in the Gregorian calendar
 type From = Day
 
 // FromDay A day without a time, always in the Gregorian calendar
 type FromDay = Day
+
+// HitState defines model for HitState.
+type HitState = WatchHitState
 
 // HolidaysFrom A day without a time, always in the Gregorian calendar
 type HolidaysFrom = Day
@@ -5888,6 +7424,9 @@ type OnlyWrong = bool
 // ProofCode defines model for ProofCode.
 type ProofCode = string
 
+// PublicOffice defines model for PublicOffice.
+type PublicOffice = bool
+
 // RecordId defines model for RecordId.
 type RecordId = openapi_types.UUID
 
@@ -5912,6 +7451,9 @@ type RoleOf = openapi_types.UUID
 // Search defines model for Search.
 type Search = string
 
+// SearchText defines model for SearchText.
+type SearchText = string
+
 // SettingName defines model for SettingName.
 type SettingName = string
 
@@ -5935,6 +7477,12 @@ type ValueNumber = openapi_types.UUID
 
 // WhichConnection defines model for WhichConnection.
 type WhichConnection = ConnectionName
+
+// WhichFile defines model for WhichFile.
+type WhichFile = openapi_types.UUID
+
+// WhichPaper defines model for WhichPaper.
+type WhichPaper = openapi_types.UUID
 
 // WhichSecret defines model for WhichSecret.
 type WhichSecret = string
@@ -6055,6 +7603,216 @@ type ExportAuditLinesParams struct {
 	Kind  *TrailKind `form:"kind,omitempty" json:"kind,omitempty"`
 }
 
+// GetClientFormParams defines parameters for GetClientForm.
+type GetClientFormParams struct {
+	Office FormOffice `form:"office" json:"office"`
+}
+
+// SaveClientRiskRulesParams defines parameters for SaveClientRiskRules.
+type SaveClientRiskRulesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveClientRulesParams defines parameters for SaveClientRules.
+type SaveClientRulesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListClientsParams defines parameters for ListClients.
+type ListClientsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below                 `form:"below,omitempty" json:"below,omitempty"`
+	Kind   *ListClientsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+	Status *ClientStatusIs        `form:"status,omitempty" json:"status,omitempty"`
+
+	// Staff The number of a member of staff, or nobody
+	Staff *ClientStaff `form:"staff,omitempty" json:"staff,omitempty"`
+
+	// Due Only clients whose data must be checked again, or whose papers end soon
+	Due          *ListClientsParamsDue `form:"due,omitempty" json:"due,omitempty"`
+	Risk         *ClientRisk           `form:"risk,omitempty" json:"risk,omitempty"`
+	PublicOffice *PublicOffice         `form:"public_office,omitempty" json:"public_office,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListClientsParamsKind defines parameters for ListClients.
+type ListClientsParamsKind string
+
+// ListClientsParamsDue defines parameters for ListClients.
+type ListClientsParamsDue string
+
+// GetClientSummaryParams defines parameters for GetClientSummary.
+type GetClientSummaryParams struct {
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+}
+
+// SaveClientParams defines parameters for SaveClient.
+type SaveClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveClientExtraParams defines parameters for SaveClientExtra.
+type SaveClientExtraParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListClientHistoryParams defines parameters for ListClientHistory.
+type ListClientHistoryParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// LookAtClientParams defines parameters for LookAtClient.
+type LookAtClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// MergeClientParams defines parameters for MergeClient.
+type MergeClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListClientNotesParams defines parameters for ListClientNotes.
+type ListClientNotesParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AddClientNoteParams defines parameters for AddClientNote.
+type AddClientNoteParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// MoveClientParams defines parameters for MoveClient.
+type MoveClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveClientPaperParams defines parameters for SaveClientPaper.
+type SaveClientPaperParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// RegisterClientParams defines parameters for RegisterClient.
+type RegisterClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SetClientRiskParams defines parameters for SetClientRisk.
+type SetClientRiskParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AssignClientParams defines parameters for AssignClient.
+type AssignClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ChangeClientStatusParams defines parameters for ChangeClientStatus.
+type ChangeClientStatusParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveConflictParams defines parameters for SaveConflict.
 type SaveConflictParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -6135,6 +7893,11 @@ type ListDeliveriesParams struct {
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListDraftsParams defines parameters for ListDrafts.
+type ListDraftsParams struct {
+	Kind *DraftKind `form:"kind,omitempty" json:"kind,omitempty"`
 }
 
 // ListEmergenciesParams defines parameters for ListEmergencies.
@@ -6218,6 +7981,11 @@ type SaveEmployeeExtraFieldsParams struct {
 
 	// RequestCorrects The request that was sent back and is replaced by this one
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// UploadFileParams defines parameters for UploadFile.
+type UploadFileParams struct {
+	Name FileName `form:"name" json:"name"`
 }
 
 // SaveFormItemParams defines parameters for SaveFormItem.
@@ -6781,6 +8549,11 @@ type SaveRoleParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SearchParams defines parameters for Search.
+type SearchParams struct {
+	Search SearchText `form:"search" json:"search"`
+}
+
 // SaveSecretParams defines parameters for SaveSecret.
 type SaveSecretParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -7044,6 +8817,74 @@ type RotateVaultKeyParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListWatchHitsParams defines parameters for ListWatchHits.
+type ListWatchHitsParams struct {
+	State *HitState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DecideWatchHitParams defines parameters for DecideWatchHit.
+type DecideWatchHitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveWatchListParams defines parameters for SaveWatchList.
+type SaveWatchListParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// UploadWatchNamesParams defines parameters for UploadWatchNames.
+type UploadWatchNamesParams struct {
+	Name FileName `form:"name" json:"name"`
+}
+
+// UseWatchLoadParams defines parameters for UseWatchLoad.
+type UseWatchLoadParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveWatchRulesParams defines parameters for SaveWatchRules.
+type SaveWatchRulesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // AnswerReviewJSONRequestBody defines body for AnswerReview for application/json ContentType.
 type AnswerReviewJSONRequestBody = ReviewAnswerInput
 
@@ -7052,6 +8893,48 @@ type SaveApprovalRuleJSONRequestBody = ApprovalRuleInput
 
 // SaveApprovalTimesJSONRequestBody defines body for SaveApprovalTimes for application/json ContentType.
 type SaveApprovalTimesJSONRequestBody = ApprovalTimesInput
+
+// SaveClientRiskRulesJSONRequestBody defines body for SaveClientRiskRules for application/json ContentType.
+type SaveClientRiskRulesJSONRequestBody = RiskRules
+
+// SaveClientRulesJSONRequestBody defines body for SaveClientRules for application/json ContentType.
+type SaveClientRulesJSONRequestBody = ClientRules
+
+// CheckClientJSONRequestBody defines body for CheckClient for application/json ContentType.
+type CheckClientJSONRequestBody = ClientRegistration
+
+// SaveClientJSONRequestBody defines body for SaveClient for application/json ContentType.
+type SaveClientJSONRequestBody = ClientInput
+
+// SaveClientExtraJSONRequestBody defines body for SaveClientExtra for application/json ContentType.
+type SaveClientExtraJSONRequestBody = ExtraInput
+
+// LookAtClientJSONRequestBody defines body for LookAtClient for application/json ContentType.
+type LookAtClientJSONRequestBody = ClientLook
+
+// MergeClientJSONRequestBody defines body for MergeClient for application/json ContentType.
+type MergeClientJSONRequestBody = ClientMerge
+
+// AddClientNoteJSONRequestBody defines body for AddClientNote for application/json ContentType.
+type AddClientNoteJSONRequestBody = ClientNoteInput
+
+// MoveClientJSONRequestBody defines body for MoveClient for application/json ContentType.
+type MoveClientJSONRequestBody = ClientMove
+
+// SaveClientPaperJSONRequestBody defines body for SaveClientPaper for application/json ContentType.
+type SaveClientPaperJSONRequestBody = ClientPaperInput
+
+// RegisterClientJSONRequestBody defines body for RegisterClient for application/json ContentType.
+type RegisterClientJSONRequestBody = ClientRegistration
+
+// SetClientRiskJSONRequestBody defines body for SetClientRisk for application/json ContentType.
+type SetClientRiskJSONRequestBody = ClientRiskInput
+
+// AssignClientJSONRequestBody defines body for AssignClient for application/json ContentType.
+type AssignClientJSONRequestBody = ClientStaffInput
+
+// ChangeClientStatusJSONRequestBody defines body for ChangeClientStatus for application/json ContentType.
+type ChangeClientStatusJSONRequestBody = ClientStatusInput
 
 // SaveConflictJSONRequestBody defines body for SaveConflict for application/json ContentType.
 type SaveConflictJSONRequestBody = ConflictInput
@@ -7070,6 +8953,9 @@ type SaveTaxJSONRequestBody = Tax
 
 // SaveCurrencyJSONRequestBody defines body for SaveCurrency for application/json ContentType.
 type SaveCurrencyJSONRequestBody = CurrencyInput
+
+// SaveDraftJSONRequestBody defines body for SaveDraft for application/json ContentType.
+type SaveDraftJSONRequestBody = DraftInput
 
 // AskEmergencyJSONRequestBody defines body for AskEmergency for application/json ContentType.
 type AskEmergencyJSONRequestBody = EmergencyInput
@@ -7266,6 +9152,18 @@ type GiveRolesJSONRequestBody = UserRolesInput
 // UnlinkUserAppJSONRequestBody defines body for UnlinkUserApp for application/json ContentType.
 type UnlinkUserAppJSONRequestBody = UserUnlink
 
+// DecideWatchHitJSONRequestBody defines body for DecideWatchHit for application/json ContentType.
+type DecideWatchHitJSONRequestBody = WatchDecision
+
+// SaveWatchListJSONRequestBody defines body for SaveWatchList for application/json ContentType.
+type SaveWatchListJSONRequestBody = WatchListInput
+
+// CheckWatchNameJSONRequestBody defines body for CheckWatchName for application/json ContentType.
+type CheckWatchNameJSONRequestBody = WatchNameInput
+
+// SaveWatchRulesJSONRequestBody defines body for SaveWatchRules for application/json ContentType.
+type SaveWatchRulesJSONRequestBody = WatchRulesInput
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetAccessReview The review of the roles of all users
@@ -7304,6 +9202,81 @@ type ServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(w http.ResponseWriter, r *http.Request, id Id)
+	// GetClientForm What a new client needs in an office
+	// (GET /client-form)
+	GetClientForm(w http.ResponseWriter, r *http.Request, params GetClientFormParams)
+	// GetClientRiskRules How the risk level of a client is found
+	// (GET /client-risk-rules)
+	GetClientRiskRules(w http.ResponseWriter, r *http.Request)
+	// SaveClientRiskRules Change how the risk level of a client is found
+	// (PUT /client-risk-rules)
+	SaveClientRiskRules(w http.ResponseWriter, r *http.Request, params SaveClientRiskRulesParams)
+	// GetClientRules What each client level needs and allows
+	// (GET /client-rules)
+	GetClientRules(w http.ResponseWriter, r *http.Request)
+	// SaveClientRules Change what each client level needs and allows
+	// (PUT /client-rules)
+	SaveClientRules(w http.ResponseWriter, r *http.Request, params SaveClientRulesParams)
+	// ListClients Persons and companies
+	// (GET /clients)
+	ListClients(w http.ResponseWriter, r *http.Request, params ListClientsParams)
+	// CheckClient What is missing in a new client, and who looks alike
+	// (POST /clients/check)
+	CheckClient(w http.ResponseWriter, r *http.Request)
+	// GetClientSummary Numbers about the clients of the own offices
+	// (GET /clients/summary)
+	GetClientSummary(w http.ResponseWriter, r *http.Request, params GetClientSummaryParams)
+	// GetClient One person, company, group or center
+	// (GET /clients/{id})
+	GetClient(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveClient Change a person or company
+	// (PUT /clients/{id})
+	SaveClient(w http.ResponseWriter, r *http.Request, id Id, params SaveClientParams)
+	// GetClientExtra Extra fields of a client
+	// (GET /clients/{id}/extra-fields)
+	GetClientExtra(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveClientExtra Change extra fields of a client
+	// (PUT /clients/{id}/extra-fields/{table}/{row})
+	SaveClientExtra(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveClientExtraParams)
+	// GetClientFile A photo or paper of a client
+	// (GET /clients/{id}/files/{file})
+	GetClientFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
+	// GetClientNumbers Phone, email and paper numbers with all digits. The trail keeps who looked
+	// (GET /clients/{id}/full-numbers)
+	GetClientNumbers(w http.ResponseWriter, r *http.Request, id Id)
+	// ListClientHistory What happened to a client, the newest first
+	// (GET /clients/{id}/history)
+	ListClientHistory(w http.ResponseWriter, r *http.Request, id Id, params ListClientHistoryParams)
+	// LookAtClient Record that the data and papers were checked again
+	// (POST /clients/{id}/look)
+	LookAtClient(w http.ResponseWriter, r *http.Request, id Id, params LookAtClientParams)
+	// MergeClient Join a double record with the one that stays
+	// (POST /clients/{id}/merge)
+	MergeClient(w http.ResponseWriter, r *http.Request, id Id, params MergeClientParams)
+	// ListClientNotes Notes, the newest first
+	// (GET /clients/{id}/notes)
+	ListClientNotes(w http.ResponseWriter, r *http.Request, id Id, params ListClientNotesParams)
+	// AddClientNote Write a note
+	// (POST /clients/{id}/notes)
+	AddClientNote(w http.ResponseWriter, r *http.Request, id Id, params AddClientNoteParams)
+	// MoveClient Move to another office. Its manager agrees
+	// (POST /clients/{id}/office)
+	MoveClient(w http.ResponseWriter, r *http.Request, id Id, params MoveClientParams)
+	// SaveClientPaper Add or replace a paper, a photo or a signature
+	// (PUT /clients/{id}/papers/{paper})
+	SaveClientPaper(w http.ResponseWriter, r *http.Request, id Id, paper WhichPaper, params SaveClientPaperParams)
+	// RegisterClient Register a new client with papers
+	// (POST /clients/{id}/registration)
+	RegisterClient(w http.ResponseWriter, r *http.Request, id Id, params RegisterClientParams)
+	// SetClientRisk Set the risk level by hand, or let the rules decide again
+	// (POST /clients/{id}/risk)
+	SetClientRisk(w http.ResponseWriter, r *http.Request, id Id, params SetClientRiskParams)
+	// AssignClient Say who looks after a client
+	// (POST /clients/{id}/staff)
+	AssignClient(w http.ResponseWriter, r *http.Request, id Id, params AssignClientParams)
+	// ChangeClientStatus Close, open again, reject or withdraw
+	// (POST /clients/{id}/status)
+	ChangeClientStatus(w http.ResponseWriter, r *http.Request, id Id, params ChangeClientStatusParams)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(w http.ResponseWriter, r *http.Request)
@@ -7343,6 +9316,18 @@ type ServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(w http.ResponseWriter, r *http.Request)
+	// ListDrafts Own forms that were not sent yet, the last one first
+	// (GET /drafts)
+	ListDrafts(w http.ResponseWriter, r *http.Request, params ListDraftsParams)
+	// RemoveDraft Throw an own form away
+	// (DELETE /drafts/{id})
+	RemoveDraft(w http.ResponseWriter, r *http.Request, id Id)
+	// GetDraft An own form to go on with
+	// (GET /drafts/{id})
+	GetDraft(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveDraft Keep a form to go on later
+	// (PUT /drafts/{id})
+	SaveDraft(w http.ResponseWriter, r *http.Request, id Id)
 	// ListEmergencies Emergency access, the newest first
 	// (GET /emergency-access)
 	ListEmergencies(w http.ResponseWriter, r *http.Request, params ListEmergenciesParams)
@@ -7370,6 +9355,12 @@ type ServerInterface interface {
 	// SaveEmployeeExtraFields Fill in extra fields
 	// (PUT /employees/{id}/extra-fields/{table}/{row})
 	SaveEmployeeExtraFields(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveEmployeeExtraFieldsParams)
+	// UploadFile Keep a photo or a paper until a form that names it is sent
+	// (POST /files)
+	UploadFile(w http.ResponseWriter, r *http.Request, params UploadFileParams)
+	// GetOwnFile An own file that belongs to no record yet
+	// (GET /files/{id})
+	GetOwnFile(w http.ResponseWriter, r *http.Request, id Id)
 	// ListFormItems The code lists, data tables and surveys of one kind
 	// (GET /forms/{kind})
 	ListFormItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
@@ -7658,6 +9649,9 @@ type ServerInterface interface {
 	// AnswerRequest Approve, reject or send back
 	// (POST /requests/{id}/answer)
 	AnswerRequest(w http.ResponseWriter, r *http.Request, id Id, params AnswerRequestParams)
+	// GetRequestFile A photo or paper of a request
+	// (GET /requests/{id}/files/{file})
+	GetRequestFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
 	// TakeBackRequest Take the own request back
 	// (POST /requests/{id}/take-back)
 	TakeBackRequest(w http.ResponseWriter, r *http.Request, id Id, params TakeBackRequestParams)
@@ -7688,6 +9682,9 @@ type ServerInterface interface {
 	// SaveRole Add or change a role
 	// (PUT /roles/{id})
 	SaveRole(w http.ResponseWriter, r *http.Request, id Id, params SaveRoleParams)
+	// Search Find clients, groups and accounts by name, phone, paper or number
+	// (GET /search)
+	Search(w http.ResponseWriter, r *http.Request, params SearchParams)
 	// ListSecrets Passwords and keys with their dates
 	// (GET /secrets)
 	ListSecrets(w http.ResponseWriter, r *http.Request)
@@ -7802,6 +9799,39 @@ type ServerInterface interface {
 	// RotateVaultKey Make a new version of an encryption key
 	// (POST /vault-keys/{vault_key}/rotate)
 	RotateVaultKey(w http.ResponseWriter, r *http.Request, vaultKey WhichVaultKey, params RotateVaultKeyParams)
+	// ListWatchHits People and companies with a name like one on a list
+	// (GET /watch-hits)
+	ListWatchHits(w http.ResponseWriter, r *http.Request, params ListWatchHitsParams)
+	// GetWatchHit Both names next to each other
+	// (GET /watch-hits/{id})
+	GetWatchHit(w http.ResponseWriter, r *http.Request, id Id)
+	// DecideWatchHit Say whether it is the same person
+	// (POST /watch-hits/{id}/decision)
+	DecideWatchHit(w http.ResponseWriter, r *http.Request, id Id, params DecideWatchHitParams)
+	// ListWatchLists The lists of names that clients are compared with
+	// (GET /watch-lists)
+	ListWatchLists(w http.ResponseWriter, r *http.Request)
+	// SaveWatchList Add or change a list
+	// (PUT /watch-lists/{id})
+	SaveWatchList(w http.ResponseWriter, r *http.Request, id Id, params SaveWatchListParams)
+	// UploadWatchNames Read the names of a list from a file. Nothing is used yet
+	// (POST /watch-lists/{id}/files)
+	UploadWatchNames(w http.ResponseWriter, r *http.Request, id Id, params UploadWatchNamesParams)
+	// ListWatchLoads The files of a list, the newest first
+	// (GET /watch-lists/{id}/loads)
+	ListWatchLoads(w http.ResponseWriter, r *http.Request, id Id)
+	// GetWatchLoad What a file changes
+	// (GET /watch-loads/{id})
+	GetWatchLoad(w http.ResponseWriter, r *http.Request, id Id)
+	// UseWatchLoad Use the names of a file from now on
+	// (POST /watch-loads/{id}/use)
+	UseWatchLoad(w http.ResponseWriter, r *http.Request, id Id, params UseWatchLoadParams)
+	// CheckWatchName Compare one name with the lists
+	// (POST /watch-names/check)
+	CheckWatchName(w http.ResponseWriter, r *http.Request)
+	// SaveWatchRules Change from when on names are alike
+	// (PUT /watch-rules)
+	SaveWatchRules(w http.ResponseWriter, r *http.Request, params SaveWatchRulesParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -8675,6 +10705,1692 @@ func (siw *ServerInterfaceWrapper) GetAuditLine(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetClientForm operation middleware
+func (siw *ServerInterfaceWrapper) GetClientForm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetClientFormParams
+
+	// ------------- Required query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientForm(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientRiskRules operation middleware
+func (siw *ServerInterfaceWrapper) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientRiskRules(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientRiskRules operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientRiskRules(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientRiskRulesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientRiskRules(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientRules operation middleware
+func (siw *ServerInterfaceWrapper) GetClientRules(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientRules(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientRules operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientRules(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientRulesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientRules(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClients operation middleware
+func (siw *ServerInterfaceWrapper) ListClients(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "staff" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "staff", r.URL.Query(), &params.Staff, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "staff"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "staff", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "due" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "due", r.URL.Query(), &params.Due, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "due"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "due", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "risk" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "risk", r.URL.Query(), &params.Risk, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "risk"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "risk", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "public_office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "public_office", r.URL.Query(), &params.PublicOffice, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "public_office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "public_office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClients(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckClient operation middleware
+func (siw *ServerInterfaceWrapper) CheckClient(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckClient(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientSummary operation middleware
+func (siw *ServerInterfaceWrapper) GetClientSummary(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetClientSummaryParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientSummary(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClient operation middleware
+func (siw *ServerInterfaceWrapper) GetClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClient(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClient operation middleware
+func (siw *ServerInterfaceWrapper) SaveClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientExtra operation middleware
+func (siw *ServerInterfaceWrapper) GetClientExtra(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientExtra(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientExtra operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientExtra(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "table" -------------
+	var table ExtraTable
+
+	err = runtime.BindStyledParameterWithOptions("simple", "table", r.PathValue("table"), &table, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "table", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "row" -------------
+	var row ExtraRow
+
+	err = runtime.BindStyledParameterWithOptions("simple", "row", r.PathValue("row"), &row, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "row", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientExtraParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientExtra(w, r, id, table, row, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientFile operation middleware
+func (siw *ServerInterfaceWrapper) GetClientFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientNumbers operation middleware
+func (siw *ServerInterfaceWrapper) GetClientNumbers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientNumbers(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientHistory operation middleware
+func (siw *ServerInterfaceWrapper) ListClientHistory(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientHistoryParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientHistory(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LookAtClient operation middleware
+func (siw *ServerInterfaceWrapper) LookAtClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LookAtClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LookAtClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MergeClient operation middleware
+func (siw *ServerInterfaceWrapper) MergeClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MergeClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MergeClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientNotes operation middleware
+func (siw *ServerInterfaceWrapper) ListClientNotes(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientNotesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientNotes(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddClientNote operation middleware
+func (siw *ServerInterfaceWrapper) AddClientNote(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddClientNoteParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddClientNote(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MoveClient operation middleware
+func (siw *ServerInterfaceWrapper) MoveClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MoveClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MoveClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientPaper operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientPaper(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "paper" -------------
+	var paper WhichPaper
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paper", r.PathValue("paper"), &paper, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "paper", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientPaperParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientPaper(w, r, id, paper, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RegisterClient operation middleware
+func (siw *ServerInterfaceWrapper) RegisterClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RegisterClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RegisterClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetClientRisk operation middleware
+func (siw *ServerInterfaceWrapper) SetClientRisk(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SetClientRiskParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetClientRisk(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AssignClient operation middleware
+func (siw *ServerInterfaceWrapper) AssignClient(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AssignClientParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AssignClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeClientStatus operation middleware
+func (siw *ServerInterfaceWrapper) ChangeClientStatus(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChangeClientStatusParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeClientStatus(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListConflicts operation middleware
 func (siw *ServerInterfaceWrapper) ListConflicts(w http.ResponseWriter, r *http.Request) {
 
@@ -9404,6 +13120,117 @@ func (siw *ServerInterfaceWrapper) CountDeliveries(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListDrafts operation middleware
+func (siw *ServerInterfaceWrapper) ListDrafts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDraftsParams
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDrafts(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveDraft operation middleware
+func (siw *ServerInterfaceWrapper) RemoveDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveDraft(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDraft operation middleware
+func (siw *ServerInterfaceWrapper) GetDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDraft(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveDraft operation middleware
+func (siw *ServerInterfaceWrapper) SaveDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveDraft(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListEmergencies operation middleware
 func (siw *ServerInterfaceWrapper) ListEmergencies(w http.ResponseWriter, r *http.Request) {
 
@@ -10043,6 +13870,65 @@ func (siw *ServerInterfaceWrapper) SaveEmployeeExtraFields(w http.ResponseWriter
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveEmployeeExtraFields(w, r, id, table, row, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UploadFile operation middleware
+func (siw *ServerInterfaceWrapper) UploadFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UploadFileParams
+
+	// ------------- Required query parameter "name" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "name", r.URL.Query(), &params.Name, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UploadFile(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOwnFile operation middleware
+func (siw *ServerInterfaceWrapper) GetOwnFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOwnFile(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -14786,6 +18672,41 @@ func (siw *ServerInterfaceWrapper) AnswerRequest(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetRequestFile operation middleware
+func (siw *ServerInterfaceWrapper) GetRequestFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRequestFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // TakeBackRequest operation middleware
 func (siw *ServerInterfaceWrapper) TakeBackRequest(w http.ResponseWriter, r *http.Request) {
 
@@ -15333,6 +19254,39 @@ func (siw *ServerInterfaceWrapper) SaveRole(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveRole(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Search operation middleware
+func (siw *ServerInterfaceWrapper) Search(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchParams
+
+	// ------------- Required query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Search(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -17587,6 +21541,598 @@ func (siw *ServerInterfaceWrapper) RotateVaultKey(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListWatchHits operation middleware
+func (siw *ServerInterfaceWrapper) ListWatchHits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListWatchHitsParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListWatchHits(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetWatchHit operation middleware
+func (siw *ServerInterfaceWrapper) GetWatchHit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWatchHit(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DecideWatchHit operation middleware
+func (siw *ServerInterfaceWrapper) DecideWatchHit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DecideWatchHitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecideWatchHit(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListWatchLists operation middleware
+func (siw *ServerInterfaceWrapper) ListWatchLists(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListWatchLists(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveWatchList operation middleware
+func (siw *ServerInterfaceWrapper) SaveWatchList(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveWatchListParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveWatchList(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UploadWatchNames operation middleware
+func (siw *ServerInterfaceWrapper) UploadWatchNames(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UploadWatchNamesParams
+
+	// ------------- Required query parameter "name" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "name", r.URL.Query(), &params.Name, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UploadWatchNames(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListWatchLoads operation middleware
+func (siw *ServerInterfaceWrapper) ListWatchLoads(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListWatchLoads(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetWatchLoad operation middleware
+func (siw *ServerInterfaceWrapper) GetWatchLoad(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWatchLoad(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UseWatchLoad operation middleware
+func (siw *ServerInterfaceWrapper) UseWatchLoad(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UseWatchLoadParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UseWatchLoad(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckWatchName operation middleware
+func (siw *ServerInterfaceWrapper) CheckWatchName(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckWatchName(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveWatchRules operation middleware
+func (siw *ServerInterfaceWrapper) SaveWatchRules(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveWatchRulesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveWatchRules(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -17885,6 +22431,50 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/offices/{id}/extra-fields/{table}/{row}", wrapper.SaveOfficeExtraFields)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/employees/{id}/extra-fields", wrapper.ListEmployeeExtraFields)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/employees/{id}/extra-fields/{table}/{row}", wrapper.SaveEmployeeExtraFields)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/files", wrapper.UploadFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/files/{id}", wrapper.GetOwnFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/drafts", wrapper.ListDrafts)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/drafts/{id}", wrapper.RemoveDraft)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/drafts/{id}", wrapper.GetDraft)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/drafts/{id}", wrapper.SaveDraft)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/requests/{id}/files/{file}", wrapper.GetRequestFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/watch-lists", wrapper.ListWatchLists)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/watch-lists/{id}", wrapper.SaveWatchList)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/watch-lists/{id}/files", wrapper.UploadWatchNames)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/watch-lists/{id}/loads", wrapper.ListWatchLoads)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/watch-loads/{id}", wrapper.GetWatchLoad)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/watch-loads/{id}/use", wrapper.UseWatchLoad)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/watch-rules", wrapper.SaveWatchRules)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/watch-names/check", wrapper.CheckWatchName)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/watch-hits", wrapper.ListWatchHits)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/watch-hits/{id}", wrapper.GetWatchHit)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/watch-hits/{id}/decision", wrapper.DecideWatchHit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients", wrapper.ListClients)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/summary", wrapper.GetClientSummary)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/check", wrapper.CheckClient)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-form", wrapper.GetClientForm)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}", wrapper.GetClient)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}", wrapper.SaveClient)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/registration", wrapper.RegisterClient)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/full-numbers", wrapper.GetClientNumbers)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/history", wrapper.ListClientHistory)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}/papers/{paper}", wrapper.SaveClientPaper)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/files/{file}", wrapper.GetClientFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/notes", wrapper.ListClientNotes)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/notes", wrapper.AddClientNote)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/status", wrapper.ChangeClientStatus)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/staff", wrapper.AssignClient)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/office", wrapper.MoveClient)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/merge", wrapper.MergeClient)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/look", wrapper.LookAtClient)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/risk", wrapper.SetClientRisk)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/extra-fields", wrapper.GetClientExtra)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}/extra-fields/{table}/{row}", wrapper.SaveClientExtra)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-rules", wrapper.GetClientRules)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-rules", wrapper.SaveClientRules)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-risk-rules", wrapper.GetClientRiskRules)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-risk-rules", wrapper.SaveClientRiskRules)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/search", wrapper.Search)
 
 	return m
 }
@@ -18402,6 +22992,1197 @@ type GetAuditLinedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetAuditLinedefaultApplicationProblemPlusJSONResponse) VisitGetAuditLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientFormRequestObject struct {
+	Params GetClientFormParams
+}
+
+type GetClientFormResponseObject interface {
+	VisitGetClientFormResponse(w http.ResponseWriter) error
+}
+
+type GetClientForm200JSONResponse ClientForm
+
+func (response GetClientForm200JSONResponse) VisitGetClientFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientFormdefaultApplicationProblemPlusJSONResponse) VisitGetClientFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRiskRulesRequestObject struct {
+}
+
+type GetClientRiskRulesResponseObject interface {
+	VisitGetClientRiskRulesResponse(w http.ResponseWriter) error
+}
+
+type GetClientRiskRules200JSONResponse RiskRules
+
+func (response GetClientRiskRules200JSONResponse) VisitGetClientRiskRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRiskRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientRiskRulesdefaultApplicationProblemPlusJSONResponse) VisitGetClientRiskRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRiskRulesRequestObject struct {
+	Params SaveClientRiskRulesParams
+	Body   *SaveClientRiskRulesJSONRequestBody
+}
+
+type SaveClientRiskRulesResponseObject interface {
+	VisitSaveClientRiskRulesResponse(w http.ResponseWriter) error
+}
+
+type SaveClientRiskRules200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientRiskRules200JSONResponse) VisitSaveClientRiskRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRiskRules202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientRiskRules202JSONResponse) VisitSaveClientRiskRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRiskRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientRiskRulesdefaultApplicationProblemPlusJSONResponse) VisitSaveClientRiskRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRulesRequestObject struct {
+}
+
+type GetClientRulesResponseObject interface {
+	VisitGetClientRulesResponse(w http.ResponseWriter) error
+}
+
+type GetClientRules200JSONResponse ClientRules
+
+func (response GetClientRules200JSONResponse) VisitGetClientRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientRulesdefaultApplicationProblemPlusJSONResponse) VisitGetClientRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRulesRequestObject struct {
+	Params SaveClientRulesParams
+	Body   *SaveClientRulesJSONRequestBody
+}
+
+type SaveClientRulesResponseObject interface {
+	VisitSaveClientRulesResponse(w http.ResponseWriter) error
+}
+
+type SaveClientRules200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientRules200JSONResponse) VisitSaveClientRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRules202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientRules202JSONResponse) VisitSaveClientRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientRulesdefaultApplicationProblemPlusJSONResponse) VisitSaveClientRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientsRequestObject struct {
+	Params ListClientsParams
+}
+
+type ListClientsResponseObject interface {
+	VisitListClientsResponse(w http.ResponseWriter) error
+}
+
+type ListClients200JSONResponse ClientList
+
+func (response ListClients200JSONResponse) VisitListClientsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientsdefaultApplicationProblemPlusJSONResponse) VisitListClientsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckClientRequestObject struct {
+	Body *CheckClientJSONRequestBody
+}
+
+type CheckClientResponseObject interface {
+	VisitCheckClientResponse(w http.ResponseWriter) error
+}
+
+type CheckClient200JSONResponse ClientChecked
+
+func (response CheckClient200JSONResponse) VisitCheckClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CheckClientdefaultApplicationProblemPlusJSONResponse) VisitCheckClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientSummaryRequestObject struct {
+	Params GetClientSummaryParams
+}
+
+type GetClientSummaryResponseObject interface {
+	VisitGetClientSummaryResponse(w http.ResponseWriter) error
+}
+
+type GetClientSummary200JSONResponse ClientSummary
+
+func (response GetClientSummary200JSONResponse) VisitGetClientSummaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientSummarydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientSummarydefaultApplicationProblemPlusJSONResponse) VisitGetClientSummaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientResponseObject interface {
+	VisitGetClientResponse(w http.ResponseWriter) error
+}
+
+type GetClient200JSONResponse ClientFull
+
+func (response GetClient200JSONResponse) VisitGetClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientdefaultApplicationProblemPlusJSONResponse) VisitGetClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveClientParams
+	Body   *SaveClientJSONRequestBody
+}
+
+type SaveClientResponseObject interface {
+	VisitSaveClientResponse(w http.ResponseWriter) error
+}
+
+type SaveClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClient200JSONResponse) VisitSaveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClient202JSONResponse) VisitSaveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientdefaultApplicationProblemPlusJSONResponse) VisitSaveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientExtraRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientExtraResponseObject interface {
+	VisitGetClientExtraResponse(w http.ResponseWriter) error
+}
+
+type GetClientExtra200JSONResponse ExtraTables
+
+func (response GetClientExtra200JSONResponse) VisitGetClientExtraResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientExtradefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientExtradefaultApplicationProblemPlusJSONResponse) VisitGetClientExtraResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientExtraRequestObject struct {
+	Id     Id         `json:"id"`
+	Table  ExtraTable `json:"table"`
+	Row    ExtraRow   `json:"row"`
+	Params SaveClientExtraParams
+	Body   *SaveClientExtraJSONRequestBody
+}
+
+type SaveClientExtraResponseObject interface {
+	VisitSaveClientExtraResponse(w http.ResponseWriter) error
+}
+
+type SaveClientExtra200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientExtra200JSONResponse) VisitSaveClientExtraResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientExtra202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientExtra202JSONResponse) VisitSaveClientExtraResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientExtradefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientExtradefaultApplicationProblemPlusJSONResponse) VisitSaveClientExtraResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetClientFileResponseObject interface {
+	VisitGetClientFileResponse(w http.ResponseWriter) error
+}
+
+type GetClientFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetClientFile200ApplicationoctetStreamResponse) VisitGetClientFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetClientFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientFiledefaultApplicationProblemPlusJSONResponse) VisitGetClientFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientNumbersRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientNumbersResponseObject interface {
+	VisitGetClientNumbersResponse(w http.ResponseWriter) error
+}
+
+type GetClientNumbers200JSONResponse ClientNumbers
+
+func (response GetClientNumbers200JSONResponse) VisitGetClientNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientNumbersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientNumbersdefaultApplicationProblemPlusJSONResponse) VisitGetClientNumbersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientHistoryRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListClientHistoryParams
+}
+
+type ListClientHistoryResponseObject interface {
+	VisitListClientHistoryResponse(w http.ResponseWriter) error
+}
+
+type ListClientHistory200JSONResponse ClientHistory
+
+func (response ListClientHistory200JSONResponse) VisitListClientHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientHistorydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientHistorydefaultApplicationProblemPlusJSONResponse) VisitListClientHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params LookAtClientParams
+	Body   *LookAtClientJSONRequestBody
+}
+
+type LookAtClientResponseObject interface {
+	VisitLookAtClientResponse(w http.ResponseWriter) error
+}
+
+type LookAtClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response LookAtClient200JSONResponse) VisitLookAtClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response LookAtClient202JSONResponse) VisitLookAtClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response LookAtClientdefaultApplicationProblemPlusJSONResponse) VisitLookAtClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MergeClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params MergeClientParams
+	Body   *MergeClientJSONRequestBody
+}
+
+type MergeClientResponseObject interface {
+	VisitMergeClientResponse(w http.ResponseWriter) error
+}
+
+type MergeClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response MergeClient200JSONResponse) VisitMergeClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MergeClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MergeClient202JSONResponse) VisitMergeClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MergeClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MergeClientdefaultApplicationProblemPlusJSONResponse) VisitMergeClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientNotesRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListClientNotesParams
+}
+
+type ListClientNotesResponseObject interface {
+	VisitListClientNotesResponse(w http.ResponseWriter) error
+}
+
+type ListClientNotes200JSONResponse ClientNoteList
+
+func (response ListClientNotes200JSONResponse) VisitListClientNotesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientNotesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientNotesdefaultApplicationProblemPlusJSONResponse) VisitListClientNotesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddClientNoteRequestObject struct {
+	Id     Id `json:"id"`
+	Params AddClientNoteParams
+	Body   *AddClientNoteJSONRequestBody
+}
+
+type AddClientNoteResponseObject interface {
+	VisitAddClientNoteResponse(w http.ResponseWriter) error
+}
+
+type AddClientNote200JSONResponse Done
+
+func (response AddClientNote200JSONResponse) VisitAddClientNoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddClientNote202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddClientNote202JSONResponse) VisitAddClientNoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddClientNotedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddClientNotedefaultApplicationProblemPlusJSONResponse) VisitAddClientNoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params MoveClientParams
+	Body   *MoveClientJSONRequestBody
+}
+
+type MoveClientResponseObject interface {
+	VisitMoveClientResponse(w http.ResponseWriter) error
+}
+
+type MoveClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response MoveClient200JSONResponse) VisitMoveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MoveClient202JSONResponse) VisitMoveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MoveClientdefaultApplicationProblemPlusJSONResponse) VisitMoveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientPaperRequestObject struct {
+	Id     Id         `json:"id"`
+	Paper  WhichPaper `json:"paper"`
+	Params SaveClientPaperParams
+	Body   *SaveClientPaperJSONRequestBody
+}
+
+type SaveClientPaperResponseObject interface {
+	VisitSaveClientPaperResponse(w http.ResponseWriter) error
+}
+
+type SaveClientPaper200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientPaper200JSONResponse) VisitSaveClientPaperResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientPaper202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientPaper202JSONResponse) VisitSaveClientPaperResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientPaperdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientPaperdefaultApplicationProblemPlusJSONResponse) VisitSaveClientPaperResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegisterClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params RegisterClientParams
+	Body   *RegisterClientJSONRequestBody
+}
+
+type RegisterClientResponseObject interface {
+	VisitRegisterClientResponse(w http.ResponseWriter) error
+}
+
+type RegisterClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response RegisterClient200JSONResponse) VisitRegisterClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegisterClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response RegisterClient202JSONResponse) VisitRegisterClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RegisterClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RegisterClientdefaultApplicationProblemPlusJSONResponse) VisitRegisterClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetClientRiskRequestObject struct {
+	Id     Id `json:"id"`
+	Params SetClientRiskParams
+	Body   *SetClientRiskJSONRequestBody
+}
+
+type SetClientRiskResponseObject interface {
+	VisitSetClientRiskResponse(w http.ResponseWriter) error
+}
+
+type SetClientRisk200JSONResponse struct{ SavedJSONResponse }
+
+func (response SetClientRisk200JSONResponse) VisitSetClientRiskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetClientRisk202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SetClientRisk202JSONResponse) VisitSetClientRiskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetClientRiskdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SetClientRiskdefaultApplicationProblemPlusJSONResponse) VisitSetClientRiskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AssignClientRequestObject struct {
+	Id     Id `json:"id"`
+	Params AssignClientParams
+	Body   *AssignClientJSONRequestBody
+}
+
+type AssignClientResponseObject interface {
+	VisitAssignClientResponse(w http.ResponseWriter) error
+}
+
+type AssignClient200JSONResponse struct{ SavedJSONResponse }
+
+func (response AssignClient200JSONResponse) VisitAssignClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AssignClient202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AssignClient202JSONResponse) VisitAssignClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AssignClientdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AssignClientdefaultApplicationProblemPlusJSONResponse) VisitAssignClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientStatusRequestObject struct {
+	Id     Id `json:"id"`
+	Params ChangeClientStatusParams
+	Body   *ChangeClientStatusJSONRequestBody
+}
+
+type ChangeClientStatusResponseObject interface {
+	VisitChangeClientStatusResponse(w http.ResponseWriter) error
+}
+
+type ChangeClientStatus200JSONResponse struct{ SavedJSONResponse }
+
+func (response ChangeClientStatus200JSONResponse) VisitChangeClientStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientStatus202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ChangeClientStatus202JSONResponse) VisitChangeClientStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientStatusdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeClientStatusdefaultApplicationProblemPlusJSONResponse) VisitChangeClientStatusResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -18998,6 +24779,163 @@ func (response CountDeliveriesdefaultApplicationProblemPlusJSONResponse) VisitCo
 	return err
 }
 
+type ListDraftsRequestObject struct {
+	Params ListDraftsParams
+}
+
+type ListDraftsResponseObject interface {
+	VisitListDraftsResponse(w http.ResponseWriter) error
+}
+
+type ListDrafts200JSONResponse DraftList
+
+func (response ListDrafts200JSONResponse) VisitListDraftsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDraftsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListDraftsdefaultApplicationProblemPlusJSONResponse) VisitListDraftsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveDraftRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type RemoveDraftResponseObject interface {
+	VisitRemoveDraftResponse(w http.ResponseWriter) error
+}
+
+type RemoveDraft200JSONResponse Done
+
+func (response RemoveDraft200JSONResponse) VisitRemoveDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveDraftdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RemoveDraftdefaultApplicationProblemPlusJSONResponse) VisitRemoveDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDraftRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetDraftResponseObject interface {
+	VisitGetDraftResponse(w http.ResponseWriter) error
+}
+
+type GetDraft200JSONResponse DraftFull
+
+func (response GetDraft200JSONResponse) VisitGetDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDraftdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetDraftdefaultApplicationProblemPlusJSONResponse) VisitGetDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveDraftRequestObject struct {
+	Id   Id `json:"id"`
+	Body *SaveDraftJSONRequestBody
+}
+
+type SaveDraftResponseObject interface {
+	VisitSaveDraftResponse(w http.ResponseWriter) error
+}
+
+type SaveDraft200JSONResponse Saved
+
+func (response SaveDraft200JSONResponse) VisitSaveDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveDraftdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveDraftdefaultApplicationProblemPlusJSONResponse) VisitSaveDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListEmergenciesRequestObject struct {
 	Params ListEmergenciesParams
 }
@@ -19377,6 +25315,91 @@ type SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveEmployeeExtraFieldsdefaultApplicationProblemPlusJSONResponse) VisitSaveEmployeeExtraFieldsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadFileRequestObject struct {
+	Params UploadFileParams
+	Body   io.Reader
+}
+
+type UploadFileResponseObject interface {
+	VisitUploadFileResponse(w http.ResponseWriter) error
+}
+
+type UploadFile200JSONResponse File
+
+func (response UploadFile200JSONResponse) VisitUploadFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UploadFiledefaultApplicationProblemPlusJSONResponse) VisitUploadFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOwnFileRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetOwnFileResponseObject interface {
+	VisitGetOwnFileResponse(w http.ResponseWriter) error
+}
+
+type GetOwnFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetOwnFile200ApplicationoctetStreamResponse) VisitGetOwnFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetOwnFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetOwnFiledefaultApplicationProblemPlusJSONResponse) VisitGetOwnFileResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -23603,6 +29626,52 @@ func (response AnswerRequestdefaultApplicationProblemPlusJSONResponse) VisitAnsw
 	return err
 }
 
+type GetRequestFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetRequestFileResponseObject interface {
+	VisitGetRequestFileResponse(w http.ResponseWriter) error
+}
+
+type GetRequestFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetRequestFile200ApplicationoctetStreamResponse) VisitGetRequestFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetRequestFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRequestFiledefaultApplicationProblemPlusJSONResponse) VisitGetRequestFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type TakeBackRequestRequestObject struct {
 	Id     Id `json:"id"`
 	Params TakeBackRequestParams
@@ -24048,6 +30117,45 @@ type SaveRoledefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveRoledefaultApplicationProblemPlusJSONResponse) VisitSaveRoleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRequestObject struct {
+	Params SearchParams
+}
+
+type SearchResponseObject interface {
+	VisitSearchResponse(w http.ResponseWriter) error
+}
+
+type Search200JSONResponse SearchResult
+
+func (response Search200JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SearchdefaultApplicationProblemPlusJSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -25790,6 +31898,498 @@ func (response RotateVaultKeydefaultApplicationProblemPlusJSONResponse) VisitRot
 	return err
 }
 
+type ListWatchHitsRequestObject struct {
+	Params ListWatchHitsParams
+}
+
+type ListWatchHitsResponseObject interface {
+	VisitListWatchHitsResponse(w http.ResponseWriter) error
+}
+
+type ListWatchHits200JSONResponse WatchHitList
+
+func (response ListWatchHits200JSONResponse) VisitListWatchHitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWatchHitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListWatchHitsdefaultApplicationProblemPlusJSONResponse) VisitListWatchHitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWatchHitRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetWatchHitResponseObject interface {
+	VisitGetWatchHitResponse(w http.ResponseWriter) error
+}
+
+type GetWatchHit200JSONResponse WatchHitFull
+
+func (response GetWatchHit200JSONResponse) VisitGetWatchHitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWatchHitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetWatchHitdefaultApplicationProblemPlusJSONResponse) VisitGetWatchHitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideWatchHitRequestObject struct {
+	Id     Id `json:"id"`
+	Params DecideWatchHitParams
+	Body   *DecideWatchHitJSONRequestBody
+}
+
+type DecideWatchHitResponseObject interface {
+	VisitDecideWatchHitResponse(w http.ResponseWriter) error
+}
+
+type DecideWatchHit200JSONResponse Done
+
+func (response DecideWatchHit200JSONResponse) VisitDecideWatchHitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideWatchHit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DecideWatchHit202JSONResponse) VisitDecideWatchHitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideWatchHitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DecideWatchHitdefaultApplicationProblemPlusJSONResponse) VisitDecideWatchHitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWatchListsRequestObject struct {
+}
+
+type ListWatchListsResponseObject interface {
+	VisitListWatchListsResponse(w http.ResponseWriter) error
+}
+
+type ListWatchLists200JSONResponse WatchLists
+
+func (response ListWatchLists200JSONResponse) VisitListWatchListsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWatchListsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListWatchListsdefaultApplicationProblemPlusJSONResponse) VisitListWatchListsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchListRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveWatchListParams
+	Body   *SaveWatchListJSONRequestBody
+}
+
+type SaveWatchListResponseObject interface {
+	VisitSaveWatchListResponse(w http.ResponseWriter) error
+}
+
+type SaveWatchList200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveWatchList200JSONResponse) VisitSaveWatchListResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchList202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveWatchList202JSONResponse) VisitSaveWatchListResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchListdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveWatchListdefaultApplicationProblemPlusJSONResponse) VisitSaveWatchListResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadWatchNamesRequestObject struct {
+	Id     Id `json:"id"`
+	Params UploadWatchNamesParams
+	Body   io.Reader
+}
+
+type UploadWatchNamesResponseObject interface {
+	VisitUploadWatchNamesResponse(w http.ResponseWriter) error
+}
+
+type UploadWatchNames200JSONResponse WatchLoad
+
+func (response UploadWatchNames200JSONResponse) VisitUploadWatchNamesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UploadWatchNamesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UploadWatchNamesdefaultApplicationProblemPlusJSONResponse) VisitUploadWatchNamesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWatchLoadsRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListWatchLoadsResponseObject interface {
+	VisitListWatchLoadsResponse(w http.ResponseWriter) error
+}
+
+type ListWatchLoads200JSONResponse WatchLoadList
+
+func (response ListWatchLoads200JSONResponse) VisitListWatchLoadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWatchLoadsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListWatchLoadsdefaultApplicationProblemPlusJSONResponse) VisitListWatchLoadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWatchLoadRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetWatchLoadResponseObject interface {
+	VisitGetWatchLoadResponse(w http.ResponseWriter) error
+}
+
+type GetWatchLoad200JSONResponse WatchLoadFull
+
+func (response GetWatchLoad200JSONResponse) VisitGetWatchLoadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWatchLoaddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetWatchLoaddefaultApplicationProblemPlusJSONResponse) VisitGetWatchLoadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseWatchLoadRequestObject struct {
+	Id     Id `json:"id"`
+	Params UseWatchLoadParams
+}
+
+type UseWatchLoadResponseObject interface {
+	VisitUseWatchLoadResponse(w http.ResponseWriter) error
+}
+
+type UseWatchLoad200JSONResponse Done
+
+func (response UseWatchLoad200JSONResponse) VisitUseWatchLoadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseWatchLoad202JSONResponse struct{ WaitsJSONResponse }
+
+func (response UseWatchLoad202JSONResponse) VisitUseWatchLoadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseWatchLoaddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UseWatchLoaddefaultApplicationProblemPlusJSONResponse) VisitUseWatchLoadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckWatchNameRequestObject struct {
+	Body *CheckWatchNameJSONRequestBody
+}
+
+type CheckWatchNameResponseObject interface {
+	VisitCheckWatchNameResponse(w http.ResponseWriter) error
+}
+
+type CheckWatchName200JSONResponse WatchChecked
+
+func (response CheckWatchName200JSONResponse) VisitCheckWatchNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckWatchNamedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CheckWatchNamedefaultApplicationProblemPlusJSONResponse) VisitCheckWatchNameResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchRulesRequestObject struct {
+	Params SaveWatchRulesParams
+	Body   *SaveWatchRulesJSONRequestBody
+}
+
+type SaveWatchRulesResponseObject interface {
+	VisitSaveWatchRulesResponse(w http.ResponseWriter) error
+}
+
+type SaveWatchRules200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveWatchRules200JSONResponse) VisitSaveWatchRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchRules202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveWatchRules202JSONResponse) VisitSaveWatchRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWatchRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveWatchRulesdefaultApplicationProblemPlusJSONResponse) VisitSaveWatchRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetAccessReview The review of the roles of all users
@@ -25828,6 +32428,81 @@ type StrictServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(ctx context.Context, request GetAuditLineRequestObject) (GetAuditLineResponseObject, error)
+	// GetClientForm What a new client needs in an office
+	// (GET /client-form)
+	GetClientForm(ctx context.Context, request GetClientFormRequestObject) (GetClientFormResponseObject, error)
+	// GetClientRiskRules How the risk level of a client is found
+	// (GET /client-risk-rules)
+	GetClientRiskRules(ctx context.Context, request GetClientRiskRulesRequestObject) (GetClientRiskRulesResponseObject, error)
+	// SaveClientRiskRules Change how the risk level of a client is found
+	// (PUT /client-risk-rules)
+	SaveClientRiskRules(ctx context.Context, request SaveClientRiskRulesRequestObject) (SaveClientRiskRulesResponseObject, error)
+	// GetClientRules What each client level needs and allows
+	// (GET /client-rules)
+	GetClientRules(ctx context.Context, request GetClientRulesRequestObject) (GetClientRulesResponseObject, error)
+	// SaveClientRules Change what each client level needs and allows
+	// (PUT /client-rules)
+	SaveClientRules(ctx context.Context, request SaveClientRulesRequestObject) (SaveClientRulesResponseObject, error)
+	// ListClients Persons and companies
+	// (GET /clients)
+	ListClients(ctx context.Context, request ListClientsRequestObject) (ListClientsResponseObject, error)
+	// CheckClient What is missing in a new client, and who looks alike
+	// (POST /clients/check)
+	CheckClient(ctx context.Context, request CheckClientRequestObject) (CheckClientResponseObject, error)
+	// GetClientSummary Numbers about the clients of the own offices
+	// (GET /clients/summary)
+	GetClientSummary(ctx context.Context, request GetClientSummaryRequestObject) (GetClientSummaryResponseObject, error)
+	// GetClient One person, company, group or center
+	// (GET /clients/{id})
+	GetClient(ctx context.Context, request GetClientRequestObject) (GetClientResponseObject, error)
+	// SaveClient Change a person or company
+	// (PUT /clients/{id})
+	SaveClient(ctx context.Context, request SaveClientRequestObject) (SaveClientResponseObject, error)
+	// GetClientExtra Extra fields of a client
+	// (GET /clients/{id}/extra-fields)
+	GetClientExtra(ctx context.Context, request GetClientExtraRequestObject) (GetClientExtraResponseObject, error)
+	// SaveClientExtra Change extra fields of a client
+	// (PUT /clients/{id}/extra-fields/{table}/{row})
+	SaveClientExtra(ctx context.Context, request SaveClientExtraRequestObject) (SaveClientExtraResponseObject, error)
+	// GetClientFile A photo or paper of a client
+	// (GET /clients/{id}/files/{file})
+	GetClientFile(ctx context.Context, request GetClientFileRequestObject) (GetClientFileResponseObject, error)
+	// GetClientNumbers Phone, email and paper numbers with all digits. The trail keeps who looked
+	// (GET /clients/{id}/full-numbers)
+	GetClientNumbers(ctx context.Context, request GetClientNumbersRequestObject) (GetClientNumbersResponseObject, error)
+	// ListClientHistory What happened to a client, the newest first
+	// (GET /clients/{id}/history)
+	ListClientHistory(ctx context.Context, request ListClientHistoryRequestObject) (ListClientHistoryResponseObject, error)
+	// LookAtClient Record that the data and papers were checked again
+	// (POST /clients/{id}/look)
+	LookAtClient(ctx context.Context, request LookAtClientRequestObject) (LookAtClientResponseObject, error)
+	// MergeClient Join a double record with the one that stays
+	// (POST /clients/{id}/merge)
+	MergeClient(ctx context.Context, request MergeClientRequestObject) (MergeClientResponseObject, error)
+	// ListClientNotes Notes, the newest first
+	// (GET /clients/{id}/notes)
+	ListClientNotes(ctx context.Context, request ListClientNotesRequestObject) (ListClientNotesResponseObject, error)
+	// AddClientNote Write a note
+	// (POST /clients/{id}/notes)
+	AddClientNote(ctx context.Context, request AddClientNoteRequestObject) (AddClientNoteResponseObject, error)
+	// MoveClient Move to another office. Its manager agrees
+	// (POST /clients/{id}/office)
+	MoveClient(ctx context.Context, request MoveClientRequestObject) (MoveClientResponseObject, error)
+	// SaveClientPaper Add or replace a paper, a photo or a signature
+	// (PUT /clients/{id}/papers/{paper})
+	SaveClientPaper(ctx context.Context, request SaveClientPaperRequestObject) (SaveClientPaperResponseObject, error)
+	// RegisterClient Register a new client with papers
+	// (POST /clients/{id}/registration)
+	RegisterClient(ctx context.Context, request RegisterClientRequestObject) (RegisterClientResponseObject, error)
+	// SetClientRisk Set the risk level by hand, or let the rules decide again
+	// (POST /clients/{id}/risk)
+	SetClientRisk(ctx context.Context, request SetClientRiskRequestObject) (SetClientRiskResponseObject, error)
+	// AssignClient Say who looks after a client
+	// (POST /clients/{id}/staff)
+	AssignClient(ctx context.Context, request AssignClientRequestObject) (AssignClientResponseObject, error)
+	// ChangeClientStatus Close, open again, reject or withdraw
+	// (POST /clients/{id}/status)
+	ChangeClientStatus(ctx context.Context, request ChangeClientStatusRequestObject) (ChangeClientStatusResponseObject, error)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(ctx context.Context, request ListConflictsRequestObject) (ListConflictsResponseObject, error)
@@ -25867,6 +32542,18 @@ type StrictServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(ctx context.Context, request CountDeliveriesRequestObject) (CountDeliveriesResponseObject, error)
+	// ListDrafts Own forms that were not sent yet, the last one first
+	// (GET /drafts)
+	ListDrafts(ctx context.Context, request ListDraftsRequestObject) (ListDraftsResponseObject, error)
+	// RemoveDraft Throw an own form away
+	// (DELETE /drafts/{id})
+	RemoveDraft(ctx context.Context, request RemoveDraftRequestObject) (RemoveDraftResponseObject, error)
+	// GetDraft An own form to go on with
+	// (GET /drafts/{id})
+	GetDraft(ctx context.Context, request GetDraftRequestObject) (GetDraftResponseObject, error)
+	// SaveDraft Keep a form to go on later
+	// (PUT /drafts/{id})
+	SaveDraft(ctx context.Context, request SaveDraftRequestObject) (SaveDraftResponseObject, error)
 	// ListEmergencies Emergency access, the newest first
 	// (GET /emergency-access)
 	ListEmergencies(ctx context.Context, request ListEmergenciesRequestObject) (ListEmergenciesResponseObject, error)
@@ -25894,6 +32581,12 @@ type StrictServerInterface interface {
 	// SaveEmployeeExtraFields Fill in extra fields
 	// (PUT /employees/{id}/extra-fields/{table}/{row})
 	SaveEmployeeExtraFields(ctx context.Context, request SaveEmployeeExtraFieldsRequestObject) (SaveEmployeeExtraFieldsResponseObject, error)
+	// UploadFile Keep a photo or a paper until a form that names it is sent
+	// (POST /files)
+	UploadFile(ctx context.Context, request UploadFileRequestObject) (UploadFileResponseObject, error)
+	// GetOwnFile An own file that belongs to no record yet
+	// (GET /files/{id})
+	GetOwnFile(ctx context.Context, request GetOwnFileRequestObject) (GetOwnFileResponseObject, error)
 	// ListFormItems The code lists, data tables and surveys of one kind
 	// (GET /forms/{kind})
 	ListFormItems(ctx context.Context, request ListFormItemsRequestObject) (ListFormItemsResponseObject, error)
@@ -26182,6 +32875,9 @@ type StrictServerInterface interface {
 	// AnswerRequest Approve, reject or send back
 	// (POST /requests/{id}/answer)
 	AnswerRequest(ctx context.Context, request AnswerRequestRequestObject) (AnswerRequestResponseObject, error)
+	// GetRequestFile A photo or paper of a request
+	// (GET /requests/{id}/files/{file})
+	GetRequestFile(ctx context.Context, request GetRequestFileRequestObject) (GetRequestFileResponseObject, error)
 	// TakeBackRequest Take the own request back
 	// (POST /requests/{id}/take-back)
 	TakeBackRequest(ctx context.Context, request TakeBackRequestRequestObject) (TakeBackRequestResponseObject, error)
@@ -26212,6 +32908,9 @@ type StrictServerInterface interface {
 	// SaveRole Add or change a role
 	// (PUT /roles/{id})
 	SaveRole(ctx context.Context, request SaveRoleRequestObject) (SaveRoleResponseObject, error)
+	// Search Find clients, groups and accounts by name, phone, paper or number
+	// (GET /search)
+	Search(ctx context.Context, request SearchRequestObject) (SearchResponseObject, error)
 	// ListSecrets Passwords and keys with their dates
 	// (GET /secrets)
 	ListSecrets(ctx context.Context, request ListSecretsRequestObject) (ListSecretsResponseObject, error)
@@ -26326,6 +33025,39 @@ type StrictServerInterface interface {
 	// RotateVaultKey Make a new version of an encryption key
 	// (POST /vault-keys/{vault_key}/rotate)
 	RotateVaultKey(ctx context.Context, request RotateVaultKeyRequestObject) (RotateVaultKeyResponseObject, error)
+	// ListWatchHits People and companies with a name like one on a list
+	// (GET /watch-hits)
+	ListWatchHits(ctx context.Context, request ListWatchHitsRequestObject) (ListWatchHitsResponseObject, error)
+	// GetWatchHit Both names next to each other
+	// (GET /watch-hits/{id})
+	GetWatchHit(ctx context.Context, request GetWatchHitRequestObject) (GetWatchHitResponseObject, error)
+	// DecideWatchHit Say whether it is the same person
+	// (POST /watch-hits/{id}/decision)
+	DecideWatchHit(ctx context.Context, request DecideWatchHitRequestObject) (DecideWatchHitResponseObject, error)
+	// ListWatchLists The lists of names that clients are compared with
+	// (GET /watch-lists)
+	ListWatchLists(ctx context.Context, request ListWatchListsRequestObject) (ListWatchListsResponseObject, error)
+	// SaveWatchList Add or change a list
+	// (PUT /watch-lists/{id})
+	SaveWatchList(ctx context.Context, request SaveWatchListRequestObject) (SaveWatchListResponseObject, error)
+	// UploadWatchNames Read the names of a list from a file. Nothing is used yet
+	// (POST /watch-lists/{id}/files)
+	UploadWatchNames(ctx context.Context, request UploadWatchNamesRequestObject) (UploadWatchNamesResponseObject, error)
+	// ListWatchLoads The files of a list, the newest first
+	// (GET /watch-lists/{id}/loads)
+	ListWatchLoads(ctx context.Context, request ListWatchLoadsRequestObject) (ListWatchLoadsResponseObject, error)
+	// GetWatchLoad What a file changes
+	// (GET /watch-loads/{id})
+	GetWatchLoad(ctx context.Context, request GetWatchLoadRequestObject) (GetWatchLoadResponseObject, error)
+	// UseWatchLoad Use the names of a file from now on
+	// (POST /watch-loads/{id}/use)
+	UseWatchLoad(ctx context.Context, request UseWatchLoadRequestObject) (UseWatchLoadResponseObject, error)
+	// CheckWatchName Compare one name with the lists
+	// (POST /watch-names/check)
+	CheckWatchName(ctx context.Context, request CheckWatchNameRequestObject) (CheckWatchNameResponseObject, error)
+	// SaveWatchRules Change from when on names are alike
+	// (PUT /watch-rules)
+	SaveWatchRules(ctx context.Context, request SaveWatchRulesRequestObject) (SaveWatchRulesResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -26692,6 +33424,765 @@ func (sh *strictHandler) GetAuditLine(w http.ResponseWriter, r *http.Request, id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetAuditLineResponseObject); ok {
 		if err := validResponse.VisitGetAuditLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientForm operation middleware
+func (sh *strictHandler) GetClientForm(w http.ResponseWriter, r *http.Request, params GetClientFormParams) {
+	var request GetClientFormRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientForm(ctx, request.(GetClientFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientFormResponseObject); ok {
+		if err := validResponse.VisitGetClientFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientRiskRules operation middleware
+func (sh *strictHandler) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
+	var request GetClientRiskRulesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientRiskRules(ctx, request.(GetClientRiskRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientRiskRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientRiskRulesResponseObject); ok {
+		if err := validResponse.VisitGetClientRiskRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientRiskRules operation middleware
+func (sh *strictHandler) SaveClientRiskRules(w http.ResponseWriter, r *http.Request, params SaveClientRiskRulesParams) {
+	var request SaveClientRiskRulesRequestObject
+
+	request.Params = params
+
+	var body SaveClientRiskRulesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientRiskRules(ctx, request.(SaveClientRiskRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientRiskRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientRiskRulesResponseObject); ok {
+		if err := validResponse.VisitSaveClientRiskRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientRules operation middleware
+func (sh *strictHandler) GetClientRules(w http.ResponseWriter, r *http.Request) {
+	var request GetClientRulesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientRules(ctx, request.(GetClientRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientRulesResponseObject); ok {
+		if err := validResponse.VisitGetClientRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientRules operation middleware
+func (sh *strictHandler) SaveClientRules(w http.ResponseWriter, r *http.Request, params SaveClientRulesParams) {
+	var request SaveClientRulesRequestObject
+
+	request.Params = params
+
+	var body SaveClientRulesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientRules(ctx, request.(SaveClientRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientRulesResponseObject); ok {
+		if err := validResponse.VisitSaveClientRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClients operation middleware
+func (sh *strictHandler) ListClients(w http.ResponseWriter, r *http.Request, params ListClientsParams) {
+	var request ListClientsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClients(ctx, request.(ListClientsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClients")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientsResponseObject); ok {
+		if err := validResponse.VisitListClientsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckClient operation middleware
+func (sh *strictHandler) CheckClient(w http.ResponseWriter, r *http.Request) {
+	var request CheckClientRequestObject
+
+	var body CheckClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CheckClient(ctx, request.(CheckClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckClientResponseObject); ok {
+		if err := validResponse.VisitCheckClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientSummary operation middleware
+func (sh *strictHandler) GetClientSummary(w http.ResponseWriter, r *http.Request, params GetClientSummaryParams) {
+	var request GetClientSummaryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientSummary(ctx, request.(GetClientSummaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientSummary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientSummaryResponseObject); ok {
+		if err := validResponse.VisitGetClientSummaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClient operation middleware
+func (sh *strictHandler) GetClient(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClient(ctx, request.(GetClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientResponseObject); ok {
+		if err := validResponse.VisitGetClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClient operation middleware
+func (sh *strictHandler) SaveClient(w http.ResponseWriter, r *http.Request, id Id, params SaveClientParams) {
+	var request SaveClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClient(ctx, request.(SaveClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientResponseObject); ok {
+		if err := validResponse.VisitSaveClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientExtra operation middleware
+func (sh *strictHandler) GetClientExtra(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientExtraRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientExtra(ctx, request.(GetClientExtraRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientExtra")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientExtraResponseObject); ok {
+		if err := validResponse.VisitGetClientExtraResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientExtra operation middleware
+func (sh *strictHandler) SaveClientExtra(w http.ResponseWriter, r *http.Request, id Id, table ExtraTable, row ExtraRow, params SaveClientExtraParams) {
+	var request SaveClientExtraRequestObject
+
+	request.Id = id
+	request.Table = table
+	request.Row = row
+	request.Params = params
+
+	var body SaveClientExtraJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientExtra(ctx, request.(SaveClientExtraRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientExtra")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientExtraResponseObject); ok {
+		if err := validResponse.VisitSaveClientExtraResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientFile operation middleware
+func (sh *strictHandler) GetClientFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetClientFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientFile(ctx, request.(GetClientFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientFileResponseObject); ok {
+		if err := validResponse.VisitGetClientFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientNumbers operation middleware
+func (sh *strictHandler) GetClientNumbers(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientNumbersRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientNumbers(ctx, request.(GetClientNumbersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientNumbers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientNumbersResponseObject); ok {
+		if err := validResponse.VisitGetClientNumbersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientHistory operation middleware
+func (sh *strictHandler) ListClientHistory(w http.ResponseWriter, r *http.Request, id Id, params ListClientHistoryParams) {
+	var request ListClientHistoryRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientHistory(ctx, request.(ListClientHistoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientHistory")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientHistoryResponseObject); ok {
+		if err := validResponse.VisitListClientHistoryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LookAtClient operation middleware
+func (sh *strictHandler) LookAtClient(w http.ResponseWriter, r *http.Request, id Id, params LookAtClientParams) {
+	var request LookAtClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body LookAtClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LookAtClient(ctx, request.(LookAtClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LookAtClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LookAtClientResponseObject); ok {
+		if err := validResponse.VisitLookAtClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MergeClient operation middleware
+func (sh *strictHandler) MergeClient(w http.ResponseWriter, r *http.Request, id Id, params MergeClientParams) {
+	var request MergeClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body MergeClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MergeClient(ctx, request.(MergeClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MergeClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MergeClientResponseObject); ok {
+		if err := validResponse.VisitMergeClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientNotes operation middleware
+func (sh *strictHandler) ListClientNotes(w http.ResponseWriter, r *http.Request, id Id, params ListClientNotesParams) {
+	var request ListClientNotesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientNotes(ctx, request.(ListClientNotesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientNotes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientNotesResponseObject); ok {
+		if err := validResponse.VisitListClientNotesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddClientNote operation middleware
+func (sh *strictHandler) AddClientNote(w http.ResponseWriter, r *http.Request, id Id, params AddClientNoteParams) {
+	var request AddClientNoteRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AddClientNoteJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddClientNote(ctx, request.(AddClientNoteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddClientNote")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddClientNoteResponseObject); ok {
+		if err := validResponse.VisitAddClientNoteResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MoveClient operation middleware
+func (sh *strictHandler) MoveClient(w http.ResponseWriter, r *http.Request, id Id, params MoveClientParams) {
+	var request MoveClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body MoveClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MoveClient(ctx, request.(MoveClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MoveClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MoveClientResponseObject); ok {
+		if err := validResponse.VisitMoveClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientPaper operation middleware
+func (sh *strictHandler) SaveClientPaper(w http.ResponseWriter, r *http.Request, id Id, paper WhichPaper, params SaveClientPaperParams) {
+	var request SaveClientPaperRequestObject
+
+	request.Id = id
+	request.Paper = paper
+	request.Params = params
+
+	var body SaveClientPaperJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientPaper(ctx, request.(SaveClientPaperRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientPaper")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientPaperResponseObject); ok {
+		if err := validResponse.VisitSaveClientPaperResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RegisterClient operation middleware
+func (sh *strictHandler) RegisterClient(w http.ResponseWriter, r *http.Request, id Id, params RegisterClientParams) {
+	var request RegisterClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body RegisterClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RegisterClient(ctx, request.(RegisterClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RegisterClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RegisterClientResponseObject); ok {
+		if err := validResponse.VisitRegisterClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetClientRisk operation middleware
+func (sh *strictHandler) SetClientRisk(w http.ResponseWriter, r *http.Request, id Id, params SetClientRiskParams) {
+	var request SetClientRiskRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SetClientRiskJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SetClientRisk(ctx, request.(SetClientRiskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetClientRisk")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetClientRiskResponseObject); ok {
+		if err := validResponse.VisitSetClientRiskResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AssignClient operation middleware
+func (sh *strictHandler) AssignClient(w http.ResponseWriter, r *http.Request, id Id, params AssignClientParams) {
+	var request AssignClientRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AssignClientJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AssignClient(ctx, request.(AssignClientRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AssignClient")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AssignClientResponseObject); ok {
+		if err := validResponse.VisitAssignClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeClientStatus operation middleware
+func (sh *strictHandler) ChangeClientStatus(w http.ResponseWriter, r *http.Request, id Id, params ChangeClientStatusParams) {
+	var request ChangeClientStatusRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ChangeClientStatusJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeClientStatus(ctx, request.(ChangeClientStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeClientStatus")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeClientStatusResponseObject); ok {
+		if err := validResponse.VisitChangeClientStatusResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -27076,6 +34567,117 @@ func (sh *strictHandler) CountDeliveries(w http.ResponseWriter, r *http.Request)
 	}
 }
 
+// ListDrafts operation middleware
+func (sh *strictHandler) ListDrafts(w http.ResponseWriter, r *http.Request, params ListDraftsParams) {
+	var request ListDraftsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDrafts(ctx, request.(ListDraftsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDrafts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDraftsResponseObject); ok {
+		if err := validResponse.VisitListDraftsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveDraft operation middleware
+func (sh *strictHandler) RemoveDraft(w http.ResponseWriter, r *http.Request, id Id) {
+	var request RemoveDraftRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RemoveDraft(ctx, request.(RemoveDraftRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveDraft")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveDraftResponseObject); ok {
+		if err := validResponse.VisitRemoveDraftResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetDraft operation middleware
+func (sh *strictHandler) GetDraft(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetDraftRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetDraft(ctx, request.(GetDraftRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDraft")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetDraftResponseObject); ok {
+		if err := validResponse.VisitGetDraftResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveDraft operation middleware
+func (sh *strictHandler) SaveDraft(w http.ResponseWriter, r *http.Request, id Id) {
+	var request SaveDraftRequestObject
+
+	request.Id = id
+
+	var body SaveDraftJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveDraft(ctx, request.(SaveDraftRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveDraft")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveDraftResponseObject); ok {
+		if err := validResponse.VisitSaveDraftResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListEmergencies operation middleware
 func (sh *strictHandler) ListEmergencies(w http.ResponseWriter, r *http.Request, params ListEmergenciesParams) {
 	var request ListEmergenciesRequestObject
@@ -27338,6 +34940,60 @@ func (sh *strictHandler) SaveEmployeeExtraFields(w http.ResponseWriter, r *http.
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveEmployeeExtraFieldsResponseObject); ok {
 		if err := validResponse.VisitSaveEmployeeExtraFieldsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UploadFile operation middleware
+func (sh *strictHandler) UploadFile(w http.ResponseWriter, r *http.Request, params UploadFileParams) {
+	var request UploadFileRequestObject
+
+	request.Params = params
+
+	request.Body = r.Body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UploadFile(ctx, request.(UploadFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UploadFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UploadFileResponseObject); ok {
+		if err := validResponse.VisitUploadFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetOwnFile operation middleware
+func (sh *strictHandler) GetOwnFile(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetOwnFileRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetOwnFile(ctx, request.(GetOwnFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOwnFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetOwnFileResponseObject); ok {
+		if err := validResponse.VisitGetOwnFileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -30097,6 +37753,33 @@ func (sh *strictHandler) AnswerRequest(w http.ResponseWriter, r *http.Request, i
 	}
 }
 
+// GetRequestFile operation middleware
+func (sh *strictHandler) GetRequestFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetRequestFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRequestFile(ctx, request.(GetRequestFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRequestFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRequestFileResponseObject); ok {
+		if err := validResponse.VisitGetRequestFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // TakeBackRequest operation middleware
 func (sh *strictHandler) TakeBackRequest(w http.ResponseWriter, r *http.Request, id Id, params TakeBackRequestParams) {
 	var request TakeBackRequestRequestObject
@@ -30389,6 +38072,32 @@ func (sh *strictHandler) SaveRole(w http.ResponseWriter, r *http.Request, id Id,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveRoleResponseObject); ok {
 		if err := validResponse.VisitSaveRoleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// Search operation middleware
+func (sh *strictHandler) Search(w http.ResponseWriter, r *http.Request, params SearchParams) {
+	var request SearchRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.Search(ctx, request.(SearchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "Search")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SearchResponseObject); ok {
+		if err := validResponse.VisitSearchResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -31492,6 +39201,322 @@ func (sh *strictHandler) RotateVaultKey(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RotateVaultKeyResponseObject); ok {
 		if err := validResponse.VisitRotateVaultKeyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWatchHits operation middleware
+func (sh *strictHandler) ListWatchHits(w http.ResponseWriter, r *http.Request, params ListWatchHitsParams) {
+	var request ListWatchHitsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListWatchHits(ctx, request.(ListWatchHitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWatchHits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListWatchHitsResponseObject); ok {
+		if err := validResponse.VisitListWatchHitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWatchHit operation middleware
+func (sh *strictHandler) GetWatchHit(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetWatchHitRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetWatchHit(ctx, request.(GetWatchHitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWatchHit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWatchHitResponseObject); ok {
+		if err := validResponse.VisitGetWatchHitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecideWatchHit operation middleware
+func (sh *strictHandler) DecideWatchHit(w http.ResponseWriter, r *http.Request, id Id, params DecideWatchHitParams) {
+	var request DecideWatchHitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body DecideWatchHitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecideWatchHit(ctx, request.(DecideWatchHitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecideWatchHit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecideWatchHitResponseObject); ok {
+		if err := validResponse.VisitDecideWatchHitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWatchLists operation middleware
+func (sh *strictHandler) ListWatchLists(w http.ResponseWriter, r *http.Request) {
+	var request ListWatchListsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListWatchLists(ctx, request.(ListWatchListsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWatchLists")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListWatchListsResponseObject); ok {
+		if err := validResponse.VisitListWatchListsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveWatchList operation middleware
+func (sh *strictHandler) SaveWatchList(w http.ResponseWriter, r *http.Request, id Id, params SaveWatchListParams) {
+	var request SaveWatchListRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveWatchListJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveWatchList(ctx, request.(SaveWatchListRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveWatchList")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveWatchListResponseObject); ok {
+		if err := validResponse.VisitSaveWatchListResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UploadWatchNames operation middleware
+func (sh *strictHandler) UploadWatchNames(w http.ResponseWriter, r *http.Request, id Id, params UploadWatchNamesParams) {
+	var request UploadWatchNamesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	request.Body = r.Body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UploadWatchNames(ctx, request.(UploadWatchNamesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UploadWatchNames")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UploadWatchNamesResponseObject); ok {
+		if err := validResponse.VisitUploadWatchNamesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWatchLoads operation middleware
+func (sh *strictHandler) ListWatchLoads(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListWatchLoadsRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListWatchLoads(ctx, request.(ListWatchLoadsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWatchLoads")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListWatchLoadsResponseObject); ok {
+		if err := validResponse.VisitListWatchLoadsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWatchLoad operation middleware
+func (sh *strictHandler) GetWatchLoad(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetWatchLoadRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetWatchLoad(ctx, request.(GetWatchLoadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWatchLoad")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWatchLoadResponseObject); ok {
+		if err := validResponse.VisitGetWatchLoadResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UseWatchLoad operation middleware
+func (sh *strictHandler) UseWatchLoad(w http.ResponseWriter, r *http.Request, id Id, params UseWatchLoadParams) {
+	var request UseWatchLoadRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UseWatchLoad(ctx, request.(UseWatchLoadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UseWatchLoad")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UseWatchLoadResponseObject); ok {
+		if err := validResponse.VisitUseWatchLoadResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckWatchName operation middleware
+func (sh *strictHandler) CheckWatchName(w http.ResponseWriter, r *http.Request) {
+	var request CheckWatchNameRequestObject
+
+	var body CheckWatchNameJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CheckWatchName(ctx, request.(CheckWatchNameRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckWatchName")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckWatchNameResponseObject); ok {
+		if err := validResponse.VisitCheckWatchNameResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveWatchRules operation middleware
+func (sh *strictHandler) SaveWatchRules(w http.ResponseWriter, r *http.Request, params SaveWatchRulesParams) {
+	var request SaveWatchRulesRequestObject
+
+	request.Params = params
+
+	var body SaveWatchRulesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveWatchRules(ctx, request.(SaveWatchRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveWatchRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveWatchRulesResponseObject); ok {
+		if err := validResponse.VisitSaveWatchRulesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -38,6 +38,9 @@ func TestAlike(t *testing.T) {
 		if got < c.least || got > c.most {
 			t.Errorf("%s and %s: %d, not %d to %d", c.a, c.b, got, c.least, c.most)
 		}
+		if c.least > 80 && Sound(Normal(c.a)) == "" {
+			t.Errorf("%s has no sound", c.a)
+		}
 		if back := Alike(Normal(c.b), Normal(c.a)); back-got > 3 || got-back > 3 {
 			t.Errorf("%s and %s: %d one way, %d the other", c.a, c.b, got, back)
 		}

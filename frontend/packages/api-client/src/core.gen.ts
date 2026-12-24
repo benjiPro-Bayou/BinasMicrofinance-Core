@@ -2759,6 +2759,658 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep a photo or a paper until a form that names it is sent */
+        post: operations["uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An own file that belongs to no record yet */
+        get: operations["getOwnFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own forms that were not sent yet, the last one first */
+        get: operations["listDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An own form to go on with */
+        get: operations["getDraft"];
+        /** Keep a form to go on later */
+        put: operations["saveDraft"];
+        post?: never;
+        /** Throw an own form away */
+        delete: operations["removeDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo or paper of a request */
+        get: operations["getRequestFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lists of names that clients are compared with */
+        get: operations["listWatchLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-lists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a list */
+        put: operations["saveWatchList"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-lists/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the names of a list from a file. Nothing is used yet */
+        post: operations["uploadWatchNames"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-lists/{id}/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The files of a list, the newest first */
+        get: operations["listWatchLoads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-loads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a file changes */
+        get: operations["getWatchLoad"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-loads/{id}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use the names of a file from now on */
+        post: operations["useWatchLoad"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change from when on names are alike */
+        put: operations["saveWatchRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-names/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare one name with the lists */
+        post: operations["checkWatchName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-hits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People and companies with a name like one on a list */
+        get: operations["listWatchHits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-hits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Both names next to each other */
+        get: operations["getWatchHit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch-hits/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say whether it is the same person */
+        post: operations["decideWatchHit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persons and companies */
+        get: operations["listClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Numbers about the clients of the own offices */
+        get: operations["getClientSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What is missing in a new client, and who looks alike */
+        post: operations["checkClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a new client needs in an office */
+        get: operations["getClientForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One person, company, group or center */
+        get: operations["getClient"];
+        /** Change a person or company */
+        put: operations["saveClient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register a new client with papers */
+        post: operations["registerClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/full-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phone, email and paper numbers with all digits. The trail keeps who looked */
+        get: operations["getClientNumbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened to a client, the newest first */
+        get: operations["listClientHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/papers/{paper}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or replace a paper, a photo or a signature */
+        put: operations["saveClientPaper"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo or paper of a client */
+        get: operations["getClientFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notes, the newest first */
+        get: operations["listClientNotes"];
+        put?: never;
+        /** Write a note */
+        post: operations["addClientNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close, open again, reject or withdraw */
+        post: operations["changeClientStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say who looks after a client */
+        post: operations["assignClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/office": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move to another office. Its manager agrees */
+        post: operations["moveClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a double record with the one that stays */
+        post: operations["mergeClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the data and papers were checked again */
+        post: operations["lookAtClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the risk level by hand, or let the rules decide again */
+        post: operations["setClientRisk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/extra-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra fields of a client */
+        get: operations["getClientExtra"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/extra-fields/{table}/{row}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change extra fields of a client */
+        put: operations["saveClientExtra"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each client level needs and allows */
+        get: operations["getClientRules"];
+        /** Change what each client level needs and allows */
+        put: operations["saveClientRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-risk-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the risk level of a client is found */
+        get: operations["getClientRiskRules"];
+        /** Change how the risk level of a client is found */
+        put: operations["saveClientRiskRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find clients, groups and accounts by name, phone, paper or number */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4875,6 +5527,8 @@ export interface components {
             /** Format: date-time */
             ends_at?: string;
             lines: components["schemas"]["ApprovalLine"][];
+            /** @description Photos and papers that the request brings */
+            files?: components["schemas"]["File"][];
             /** @description Who must agree */
             who: string[];
             history: components["schemas"]["ApprovalEvent"][];
@@ -5258,6 +5912,661 @@ export interface components {
             items: components["schemas"]["LedgerEntry"][];
             next?: string;
         };
+        File: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            type: "image/jpeg" | "image/png" | "application/pdf";
+            size: number;
+            /** Format: date-time */
+            uploaded_at: string;
+        };
+        Draft: {
+            /** Format: uuid */
+            id: string;
+            /** @description Which form, for example client */
+            kind: string;
+            title: string;
+            version: number;
+            /** Format: date-time */
+            saved_at: string;
+        };
+        DraftList: {
+            items: components["schemas"]["Draft"][];
+        };
+        DraftFull: {
+            draft: components["schemas"]["Draft"];
+            content: {
+                [key: string]: unknown;
+            };
+        };
+        DraftInput: {
+            version: components["schemas"]["Version"];
+            kind: string;
+            title: string;
+            /** @description The form as it is now. It is not checked */
+            content: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description public_office: people with a high public office. They may become clients,
+         *     with a closer look. own: names that the institution itself keeps out.
+         * @enum {string}
+         */
+        WatchListKind: "sanctions" | "public_office" | "own";
+        WatchList: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            kind: components["schemas"]["WatchListKind"];
+            /** @description No client becomes active while this list has no names */
+            needed: boolean;
+            /** @enum {string} */
+            status: "active" | "closed";
+            /** @description People and companies on the list */
+            names: number;
+            /** Format: date-time */
+            loaded_at?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        WatchListInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            kind: components["schemas"]["WatchListKind"];
+            needed: boolean;
+            /** @enum {string} */
+            status: "active" | "closed";
+        };
+        /** @description The comparison of all clients after a list has changed */
+        WatchRound: {
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /**
+             * Format: int64
+             * @description Clients compared so far
+             */
+            checked: number;
+        };
+        WatchRules: {
+            version: number;
+            /** @description Percent from which two names count as alike */
+            least: number;
+        };
+        WatchRulesInput: {
+            version: components["schemas"]["Version"];
+            least: number;
+        };
+        WatchLists: {
+            items: components["schemas"]["WatchList"][];
+            rules: components["schemas"]["WatchRules"];
+            round?: components["schemas"]["WatchRound"];
+            open: components["schemas"]["Count"];
+        };
+        /**
+         * @description old: another file was used since this one was read; read it again
+         * @enum {string}
+         */
+        WatchLoadState: "ready" | "in_use" | "replaced" | "old";
+        WatchLoad: {
+            /** Format: uuid */
+            id: string;
+            list: components["schemas"]["Named"];
+            file_name: string;
+            state: components["schemas"]["WatchLoadState"];
+            /** @description People and companies in the file */
+            names: number;
+            added: number;
+            changed: number;
+            removed: number;
+            /** @description Rows without a name in Latin letters */
+            skipped: number;
+            by: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: date-time */
+            used_at?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        WatchLoadList: {
+            items: components["schemas"]["WatchLoad"][];
+        };
+        WatchDifference: {
+            /** @enum {string} */
+            what: "added" | "changed" | "removed";
+            name: components["schemas"]["WatchName"];
+        };
+        WatchLoadFull: {
+            load: components["schemas"]["WatchLoad"];
+            /** @description The first 200 differences */
+            some: components["schemas"]["WatchDifference"][];
+        };
+        /** @description One person or company on a list */
+        WatchName: {
+            /** @description The number that the list gives */
+            number?: string;
+            /** @description The first one is the main name */
+            names: string[];
+            /** @enum {string} */
+            kind: "person" | "company" | "unknown";
+            /** @description Days or years of birth */
+            born?: string[];
+            countries?: string[];
+            note?: string;
+        };
+        WatchNameInput: {
+            name: string;
+            born_on?: components["schemas"]["Day"];
+            country?: string;
+        };
+        WatchAlike: {
+            list: components["schemas"]["Named"];
+            list_kind: components["schemas"]["WatchListKind"];
+            name: components["schemas"]["WatchName"];
+            percent: number;
+            differs: ("spelling" | "birth" | "country" | "kind")[];
+        };
+        WatchChecked: {
+            items: components["schemas"]["WatchAlike"][];
+        };
+        /** @enum {string} */
+        WatchHitState: "open" | "cleared" | "confirmed";
+        WatchHit: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["WatchHitState"];
+            /** Format: uuid */
+            client_id: string;
+            /** @description Name of the client */
+            client: string;
+            client_number?: string;
+            client_status?: string;
+            office?: components["schemas"]["Named"];
+            /** @description The name is one of an owner of the company */
+            owner: boolean;
+            /** @description The name that was compared */
+            name: string;
+            born_on?: components["schemas"]["Day"];
+            country?: string;
+            alike: components["schemas"]["WatchAlike"];
+            /** Format: date-time */
+            found_at: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        WatchHitList: {
+            items: components["schemas"]["WatchHit"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        WatchHitFull: {
+            hit: components["schemas"]["WatchHit"];
+            /** @description Other names alike for the same client */
+            others: components["schemas"]["WatchHit"][];
+            decided_by?: string;
+            /** Format: date-time */
+            decided_at?: string;
+            reason?: string;
+        };
+        WatchDecision: {
+            /** @enum {string} */
+            decision: "cleared" | "confirmed";
+            reason: string;
+        };
+        /** @enum {string} */
+        ClientKind: "person" | "company" | "group" | "center";
+        /**
+         * @description pending: approved by a second person, and the check by the compliance office is not over
+         * @enum {string}
+         */
+        ClientStatus: "pending" | "active" | "closed" | "rejected" | "withdrawn" | "merged";
+        /** @enum {string} */
+        RiskLevel: "low" | "medium" | "high";
+        Client: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ClientKind"];
+            number: string;
+            name: string;
+            local_name?: string;
+            office: components["schemas"]["Named"];
+            staff?: components["schemas"]["Named"];
+            status: components["schemas"]["ClientStatus"];
+            /** @description Only the last digits */
+            mobile?: string;
+            born_on?: components["schemas"]["Day"];
+            /** @description 1 to 3; 0 for groups and centers */
+            level: number;
+            risk?: components["schemas"]["RiskLevel"];
+            check_on?: components["schemas"]["Day"];
+            paper_until?: components["schemas"]["Day"];
+            registered_on: components["schemas"]["Day"];
+            extra?: {
+                [key: string]: string;
+            };
+        };
+        ClientList: {
+            items: components["schemas"]["Client"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+            extra_columns?: components["schemas"]["ExtraColumn"][];
+        };
+        ClientSummary: {
+            /**
+             * Format: int64
+             * @description Persons and companies
+             */
+            active: number;
+            /**
+             * Format: int64
+             * @description Active since the first day of this month
+             */
+            joined: number;
+            /** Format: int64 */
+            pending: number;
+            check_due: components["schemas"]["Count"];
+            paper_due: components["schemas"]["Count"];
+            /** Format: int64 */
+            groups: number;
+            /** Format: int64 */
+            centers: number;
+        };
+        ClientPerson: {
+            first_name: string;
+            middle_name?: string;
+            last_name: string;
+            /** @description The name in its own letters */
+            local_name?: string;
+            born_on: components["schemas"]["Day"];
+            gender?: string;
+            citizenship?: string;
+            marital_status?: string;
+            education?: string;
+            profession?: string;
+            /** @description The high public office of this person or of a close relative */
+            public_office?: string;
+            /**
+             * Format: uuid
+             * @description The same person works here
+             */
+            employee_id?: string;
+        };
+        ClientCompany: {
+            name: string;
+            local_name?: string;
+            legal_form?: string;
+            business_line?: string;
+            founded_on?: components["schemas"]["Day"];
+        };
+        /** @description A person who really owns or controls a company */
+        ClientOwner: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            born_on?: components["schemas"]["Day"];
+            country?: string;
+            /** @description Percent */
+            share?: string;
+            /** @description Decides without a share */
+            controls: boolean;
+            /**
+             * Format: uuid
+             * @description The owner is a client too
+             */
+            client_id?: string;
+        };
+        ClientAddress: {
+            /** @enum {string} */
+            type: "home" | "business" | "other";
+            /** @description In the order of the address levels of the country, for example Region, Zone, Woreda, Kebele */
+            areas?: string[];
+            street?: string;
+            city?: string;
+            postal_code?: string;
+            country?: string;
+            latitude?: string;
+            longitude?: string;
+            current: boolean;
+        };
+        ClientRelative: {
+            name: string;
+            relationship: string;
+            gender?: string;
+            born_on?: components["schemas"]["Day"];
+            education?: string;
+            profession?: string;
+            marital_status?: string;
+            dependent: boolean;
+        };
+        /** @description Where the money comes from */
+        ClientWork: {
+            income_source?: string;
+            business?: string;
+            years?: number;
+            monthly_income?: components["schemas"]["Amount"];
+            monthly_expenses?: components["schemas"]["Amount"];
+            /** @description Takes in much cash */
+            much_cash?: boolean;
+        };
+        /** @description Either person or company */
+        ClientInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description For a client that is there already, its office of now
+             */
+            office_id: string;
+            /**
+             * Format: uuid
+             * @description Only for a new client
+             */
+            staff_id?: string;
+            person?: components["schemas"]["ClientPerson"];
+            company?: components["schemas"]["ClientCompany"];
+            /** @description Without this field the number stays; empty removes it */
+            mobile?: string;
+            /** @description Without this field the address stays; empty removes it */
+            email?: string;
+            /** @description For messages */
+            language?: string;
+            classification?: string;
+            /** @description The number in another system */
+            external_id?: string;
+            work?: components["schemas"]["ClientWork"];
+            addresses?: components["schemas"]["ClientAddress"][];
+            family?: components["schemas"]["ClientRelative"][];
+            owners?: components["schemas"]["ClientOwner"][];
+        };
+        /**
+         * @description identity: an ID of a person, or the registration of a company. address, income: papers that prove them
+         * @enum {string}
+         */
+        ClientPaperKind: "identity" | "photo" | "signature" | "address" | "income" | "other";
+        ClientPaperInput: {
+            version: components["schemas"]["Version"];
+            kind: components["schemas"]["ClientPaperKind"];
+            /** @description For an identity, one of the ID types of the country */
+            type?: string;
+            /** @description Without this field the number stays */
+            number?: string;
+            /** @description The country that gave it */
+            country?: string;
+            issued_on?: components["schemas"]["Day"];
+            valid_until?: components["schemas"]["Day"];
+            note?: string;
+            files: string[];
+            /** @enum {string} */
+            status: "active" | "old";
+        };
+        ClientPaper: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            kind: components["schemas"]["ClientPaperKind"];
+            type?: string;
+            /** @description Only the last signs */
+            number?: string;
+            country?: string;
+            issued_on?: components["schemas"]["Day"];
+            valid_until?: components["schemas"]["Day"];
+            note?: string;
+            files: components["schemas"]["File"][];
+            /** @enum {string} */
+            status: "active" | "old";
+            added_on: components["schemas"]["Day"];
+        };
+        ClientNewPaper: {
+            /** Format: uuid */
+            id: string;
+            paper: components["schemas"]["ClientPaperInput"];
+        };
+        ClientNewExtra: {
+            /** Format: uuid */
+            table: string;
+            /**
+             * Format: uuid
+             * @description The number of the client, for a table with one row
+             */
+            row: string;
+            content: components["schemas"]["ItemContent"];
+        };
+        ClientRegistration: {
+            client: components["schemas"]["ClientInput"];
+            papers: components["schemas"]["ClientNewPaper"][];
+            extra?: components["schemas"]["ClientNewExtra"][];
+            /** @description Clients who look alike and whom the maker found to be somebody else */
+            seen?: string[];
+        };
+        /** @enum {string} */
+        ClientNeed: "middle_name" | "local_name" | "gender" | "citizenship" | "marital_status" | "education" | "profession" | "classification" | "language" | "staff" | "phone" | "email" | "address" | "address_paper" | "identity" | "photo" | "signature" | "income_source" | "income_paper" | "monthly_income" | "family" | "owners" | "founded_on" | "legal_form" | "business_line";
+        ClientMissing: {
+            need: components["schemas"]["ClientNeed"];
+            text: string;
+        };
+        /** @description A client who may be the same. Only this is shown from other offices */
+        ClientAlike: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            office: string;
+            status: components["schemas"]["ClientStatus"];
+            same: ("paper" | "phone" | "birth_and_name" | "name")[];
+        };
+        ClientChecked: {
+            alike: components["schemas"]["ClientAlike"][];
+            /** @description Without these nothing can be sent */
+            missing: components["schemas"]["ClientMissing"][];
+            wrong: components["schemas"]["ClientWrong"][];
+            age?: number;
+            /** @description The level that the form reaches, 0 for none */
+            level: number;
+            /** @description What the level above still needs */
+            next_level: components["schemas"]["ClientMissing"][];
+            risk: components["schemas"]["RiskLevel"];
+            reasons: string[];
+            /** @description The compliance office looks at this client before the client becomes active */
+            review: boolean;
+        };
+        ClientWrong: {
+            field: string;
+            code: string;
+            text: string;
+        };
+        ClientForm: {
+            today: components["schemas"]["Day"];
+            country: string;
+            phone_code: string;
+            id_types: components["schemas"]["IdType"][];
+            address_levels: string[];
+            languages: string[];
+            /** @description The choices of a field by its name. A field that is not here takes a free text */
+            lists: {
+                [key: string]: string[];
+            };
+            rules: components["schemas"]["ClientRules"];
+            tables: components["schemas"]["ClientFormTable"][];
+        };
+        ClientFormTable: {
+            table: components["schemas"]["ExtraTableValues"];
+            /** @enum {string} */
+            kind: "all" | "person" | "company";
+        };
+        ClientFull: {
+            client: components["schemas"]["Client"];
+            version: number;
+            details: components["schemas"]["ClientInput"];
+            /** @description Only the beginning and the end */
+            email?: string;
+            papers: components["schemas"]["ClientPaper"][];
+            next_level: components["schemas"]["ClientMissing"][];
+            risk_reasons?: string[];
+            risk_by_hand?: boolean;
+            public_office?: boolean;
+            looked_on?: components["schemas"]["Day"];
+            active_on?: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+            /** @description Why it was closed */
+            reason?: string;
+            merged_into?: components["schemas"]["Named"];
+            merged_from?: components["schemas"]["Named"][];
+            old_numbers?: string[];
+            waits?: components["schemas"]["Waits"];
+            /** @description This client can still be changed */
+            may_decide: boolean;
+            staff_history: components["schemas"]["ClientPeriod"][];
+        };
+        ClientPeriod: {
+            /** @enum {string} */
+            what: "staff" | "office";
+            name?: string;
+            from: components["schemas"]["Day"];
+            until?: components["schemas"]["Day"];
+        };
+        ClientNumbers: {
+            mobile?: string;
+            email?: string;
+            papers: components["schemas"]["ClientPaperNumber"][];
+        };
+        ClientPaperNumber: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+        };
+        ClientEvent: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            by: string;
+            action_text: string;
+            values: components["schemas"]["AuditValue"][];
+        };
+        ClientHistory: {
+            items: components["schemas"]["ClientEvent"][];
+            next?: string;
+        };
+        ClientNoteInput: {
+            text: string;
+        };
+        ClientNote: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            by: string;
+            /** Format: date-time */
+            at: string;
+        };
+        ClientNoteList: {
+            items: components["schemas"]["ClientNote"][];
+            next?: string;
+        };
+        ClientStatusInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * @description active opens a closed, rejected or withdrawn client again
+             * @enum {string}
+             */
+            status: "active" | "closed" | "rejected" | "withdrawn";
+            reason: string;
+        };
+        ClientStaffInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description Without this field nobody looks after the client
+             */
+            staff_id?: string;
+        };
+        ClientMove: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            office_id: string;
+            /** Format: uuid */
+            staff_id?: string;
+            reason: string;
+        };
+        ClientMerge: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The record that stays
+             */
+            into: string;
+            reason: string;
+        };
+        ClientLook: {
+            version: components["schemas"]["Version"];
+            note: string;
+        };
+        ClientRiskInput: {
+            version: components["schemas"]["Version"];
+            risk?: components["schemas"]["RiskLevel"];
+            reason: string;
+        };
+        ClientLevel: {
+            name: string;
+            person: components["schemas"]["ClientNeed"][];
+            /** @description Without this field a company cannot have this level */
+            company?: components["schemas"]["ClientNeed"][];
+            most?: components["schemas"]["Amount"];
+            most_a_day?: components["schemas"]["Amount"];
+        };
+        ClientRules: {
+            version: components["schemas"]["Version"];
+            /** @description Younger persons cannot become clients */
+            adult_age: number;
+            /** @description What every person needs */
+            person: components["schemas"]["ClientNeed"][];
+            company: components["schemas"]["ClientNeed"][];
+            levels: components["schemas"]["ClientLevel"][];
+            /** @description The lowest level with which a person can become a client */
+            least_person: number;
+            least_company: number;
+            /** @description Percent from which somebody counts as a real owner */
+            owner_share: number;
+            /** @description So many days before its end a paper is on the list */
+            paper_days: number;
+        };
+        RiskPoints: {
+            public_office: number;
+            /** @description Citizenship or an address in another country */
+            abroad: number;
+            much_cash: number;
+            company: number;
+            /** @description In the first twelve months */
+            new_client: number;
+            /** @description A name like one on a list, found to be somebody else */
+            alike_name: number;
+        };
+        RiskRules: {
+            version: components["schemas"]["Version"];
+            points: components["schemas"]["RiskPoints"];
+            medium_from: number;
+            high_from: number;
+            /** @description Months until the next check */
+            months_low: number;
+            months_medium: number;
+            months_high: number;
+        };
+        SearchFound: {
+            /** Format: uuid */
+            id: string;
+            /** @description person, company, group, center; later also accounts and receipts */
+            kind: string;
+            number: string;
+            name: string;
+            office: string;
+            status: string;
+        };
+        SearchResult: {
+            items: components["schemas"]["SearchFound"][];
+            /** @description There are more; write more letters */
+            more: boolean;
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -5289,6 +6598,20 @@ export interface components {
         };
     };
     parameters: {
+        WhichFile: string;
+        WhichPaper: string;
+        DraftKind: string;
+        HitState: components["schemas"]["WatchHitState"];
+        ClientKindIs: "person" | "company";
+        ClientStatusIs: components["schemas"]["ClientStatus"];
+        /** @description The number of a member of staff, or nobody */
+        ClientStaff: string;
+        /** @description Only clients whose data must be checked again, or whose papers end soon */
+        ClientDue: "check" | "paper";
+        ClientRisk: components["schemas"]["RiskLevel"];
+        PublicOffice: boolean;
+        FormOffice: string;
+        SearchText: string;
         NumberKind: components["schemas"]["NumberKind"];
         ItemKind: string;
         ExtraTable: string;
@@ -10078,6 +11401,1176 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    uploadFile: {
+        parameters: {
+            query: {
+                name: components["parameters"]["FileName"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Keep a photo or a paper until a form that names it is sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOwnFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An own file that belongs to no record yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDrafts: {
+        parameters: {
+            query?: {
+                kind?: components["parameters"]["DraftKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Own forms that were not sent yet, the last one first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An own form to go on with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftInput"];
+            };
+        };
+        responses: {
+            /** @description The new version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    removeDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Throw an own form away */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRequestFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A photo or paper of a request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWatchLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lists of names that clients are compared with */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchLists"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveWatchList: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchListInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    uploadWatchNames: {
+        parameters: {
+            query: {
+                name: components["parameters"]["FileName"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Read the names of a list from a file. Nothing is used yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchLoad"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWatchLoads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The files of a list, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchLoadList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getWatchLoad: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a file changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchLoadFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    useWatchLoad: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The names are in use */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveWatchRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchRulesInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkWatchName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchNameInput"];
+            };
+        };
+        responses: {
+            /** @description Compare one name with the lists */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWatchHits: {
+        parameters: {
+            query?: {
+                state?: components["parameters"]["HitState"];
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description People and companies with a name like one on a list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchHitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getWatchHit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Both names next to each other */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchHitFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideWatchHit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchDecision"];
+            };
+        };
+        responses: {
+            /** @description Say whether it is the same person */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClients: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                kind?: components["parameters"]["ClientKindIs"];
+                status?: components["parameters"]["ClientStatusIs"];
+                /** @description The number of a member of staff, or nobody */
+                staff?: components["parameters"]["ClientStaff"];
+                /** @description Only clients whose data must be checked again, or whose papers end soon */
+                due?: components["parameters"]["ClientDue"];
+                risk?: components["parameters"]["ClientRisk"];
+                public_office?: components["parameters"]["PublicOffice"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Persons and companies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientSummary: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Numbers about the clients of the own offices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRegistration"];
+            };
+        };
+        responses: {
+            /** @description What is missing in a new client, and who looks alike */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientForm: {
+        parameters: {
+            query: {
+                office: components["parameters"]["FormOffice"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a new client needs in an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One person, company, group or center */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    registerClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRegistration"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientNumbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phone, email and paper numbers with all digits. The trail keeps who looked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientHistory: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What happened to a client, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientHistory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientPaper: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                paper: components["parameters"]["WhichPaper"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientPaperInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A photo or paper of a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientNotes: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notes, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientNoteList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addClientNote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientNoteInput"];
+            };
+        };
+        responses: {
+            /** @description The note is there */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeClientStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientStatusInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientStaffInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientMove"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    mergeClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientMerge"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    lookAtClient: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientLook"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    setClientRisk: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRiskInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientExtra: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Extra fields of a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtraTables"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientExtra: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                table: components["parameters"]["ExtraTable"];
+                row: components["parameters"]["ExtraRow"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What each client level needs and allows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRules"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientRiskRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How the risk level of a client is found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientRiskRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskRules"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                search: components["parameters"]["SearchText"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Find clients, groups and accounts by name, phone, paper or number */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

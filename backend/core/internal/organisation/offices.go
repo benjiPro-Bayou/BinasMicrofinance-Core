@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -489,6 +490,26 @@ func EmployeePlace(ctx context.Context, q database.Querier, id uuid.UUID) (name 
 		return "", office, nil
 	}
 	return name, office, err
+}
+
+// OfficerFor refuses a member of staff who left or who works neither in this
+// office nor in one above it.
+func OfficerFor(ctx context.Context, q database.Querier, field string, id, office uuid.UUID) error {
+	e, err := employee(ctx, q, id)
+	if err != nil {
+		return err
+	}
+	if e == nil || e.Status != coreapi.EmployeeStatusActive {
+		return httpapi.Wrong(field, "not_found", "this person does not work here")
+	}
+	if e.Office.Id == office {
+		return nil
+	}
+	above, err := OfficesAbove(ctx, q, office)
+	if err == nil && !slices.Contains(above, e.Office.Id) {
+		err = httpapi.Wrong(field, "other_office", "this person works in another office")
+	}
+	return err
 }
 
 // TopOffice is the head office.
