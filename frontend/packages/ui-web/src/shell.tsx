@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Bell, Check, ChevronDown, ChevronsUpDown, Menu, Search, X } from 'lucide-react';
 import { fullDay } from '@binas/format';
-import { findPlace, searchMenu, type FindRecords, type FoundRecords, type Workspace } from './menu';
+import { findPlace, searchMenu, startOf, type FindRecords, type FoundRecords, type Workspace } from './menu';
 import { useDismiss, usePick } from './hooks';
 import { Logo } from './parts';
 
@@ -172,9 +172,9 @@ function Switch({ portal, workspaces, current, others }: { portal: string; works
         <div className="menu">
           {others.length > 0 && <p className="menu-title">{portal}</p>}
           {workspaces.map((w) => {
-            const first = w.sections[0]?.pages[0];
+            const first = startOf(w);
             return first && (
-              <Link key={w.id} href={first.path} className="menu-link" aria-current={w === current || undefined} onClick={() => setOpen(false)}>
+              <Link key={w.id} href={first} className="menu-link" aria-current={w === current || undefined} onClick={() => setOpen(false)}>
                 {w.name}
                 {w === current && <Check size={18} aria-hidden />}
               </Link>
@@ -184,8 +184,8 @@ function Switch({ portal, workspaces, current, others }: { portal: string; works
             <div key={o.base} role="group" aria-label={o.name}>
               <p className="menu-title">{o.name}</p>
               {o.menus.map((w) => {
-                const first = w.sections[0]?.pages[0];
-                return first && <a key={w.id} href={o.base + first.path} className="menu-link">{w.name}</a>;
+                const first = startOf(w);
+                return first && <a key={w.id} href={o.base + first} className="menu-link">{w.name}</a>;
               })}
             </div>
           ))}

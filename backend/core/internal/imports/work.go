@@ -441,11 +441,14 @@ func (w work) finish(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
-	if err != nil {
+	var a Added
+	if a.Records, err = pgx.CollectRows(rows, pgx.RowTo[uuid.UUID]); err != nil {
 		return err
 	}
-	count, sums, err := w.kind.Found(ctx, w.i.Pool, ids)
+	if err := w.i.Pool.QueryRow(ctx, `SELECT change_id FROM imports.file WHERE id = $1`, w.file.Id).Scan(&a.Began); err != nil {
+		return err
+	}
+	count, sums, err := w.kind.Found(ctx, w.i.Pool, a)
 	if err != nil {
 		return err
 	}
@@ -454,12 +457,12 @@ func (w work) finish(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if count != len(ids) {
-			return fmt.Errorf("imports: %d records were added and %d are there", len(ids), count)
+		if count != len(a.Records) {
+			return fmt.Errorf("imports: %d records were added and %d are there", len(a.Records), count)
 		}
 		for n, s := range f.Sums {
 			there := decimal.NewFromInt(int64(count))
-			if s.Name != recordsName {
+			if n > 0 {
 				there = sums[s.Name]
 			}
 			text := there.String()

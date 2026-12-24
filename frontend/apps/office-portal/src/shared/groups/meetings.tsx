@@ -58,7 +58,8 @@ export function Meetings({ g, again, day: asked }: Known & { day?: string }) {
 function Plan({ g, close, done }: { g: Known['g']; close: () => void; done: () => void }) {
   const { id, center, kind } = g.group;
   const back = corrected(planRight, '/schedule')?.content.schedule as Schemas['GroupSchedule'] | undefined;
-  const now = back ?? g.later_schedule ?? g.schedule;
+  // The present one goes on in its rhythm, because its first meeting is over.
+  const now = back ?? g.later_schedule ?? (g.schedule && { ...g.schedule, starts_on: g.goes_on ?? '' });
   const [own, setOwn] = useState(now !== undefined || !g.with_center);
   const [schedule, setSchedule] = useState(() => newSchedule(now));
   const saving = useSaving(undefined, '/schedule');

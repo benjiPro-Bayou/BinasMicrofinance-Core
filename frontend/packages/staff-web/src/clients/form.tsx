@@ -34,6 +34,7 @@ export function useClientForm(office?: string) {
 export type Change = (next: Partial<Entry> | ((now: Entry) => Partial<Entry>)) => void;
 export const changed = (now: Entry, next: Parameters<Change>[0]): Entry => ({ ...now, ...(typeof next === 'function' ? next(now) : next) });
 
+export type Reach = 'mobile' | 'email';
 /** What all parts of the form share. */
 export type Work = {
   e: Entry;
@@ -43,8 +44,8 @@ export type Work = {
   needs: Need[];
   /** What is wrong with a field, by its name in the contract. */
   at: (field: string) => string | undefined;
-  /** What is saved already and shown only in part. An empty field keeps it. */
-  saved?: { mobile?: string; email?: string };
+  /** Phone and email that are saved already and shown only in part. An empty field keeps them, so somebody says it when one is gone. */
+  saved?: Partial<Record<Reach, string>> & { gone: Reach[]; onGone: (gone: Reach[]) => void };
 };
 
 /** One field. It is a choice when the institution has a list with this name, and a free text when not. */
@@ -134,7 +135,7 @@ const keeps = (text?: string) => (text ? `Saved: ${text}. Leave it empty to keep
 export function General({ fresh, ...w }: Work & { fresh?: boolean }) {
   const { e, change, form, needs, at, saved } = w;
   const field = (f: One) => (
-    <OneField key={f.path} f={f} row={e.about} form={form} needs={needs} problem={at(f.path)} start={fresh && f.path === 'person.citizenship' ? form.country : ''}
+    <OneField key={f.path} f={f} row={e.about} form={form} needs={saved?.[f.path as Reach] ? [] : needs} problem={at(f.path)} start={fresh && f.path === 'person.citizenship' ? form.country : ''}
       hint={f.path === 'mobile' ? keeps(saved?.mobile) ?? `Without a country it begins with ${form.phone_code}` : f.path === 'email' ? keeps(saved?.email) : undefined}
       onChange={(value) => change({ about: { ...e.about, [f.path]: value } })} />
   );
@@ -148,6 +149,10 @@ export function General({ fresh, ...w }: Work & { fresh?: boolean }) {
       </Fields>
       <h3>Contact</h3>
       <Fields>{contact.map(field)}</Fields>
+      {saved && (['mobile', 'email'] as const).filter((what) => saved[what] && !e.about[what]).map((what) => (
+        <CheckField key={what} label={what === 'mobile' ? 'The client has no mobile number any more' : 'The client has no email address any more'} checked={saved.gone.includes(what)}
+          onChange={(x) => saved.onGone(x.target.checked ? [...saved.gone, what] : saved.gone.filter((o) => o !== what))} />
+      ))}
       <h3>Work and income</h3>
       <Fields>{work.map(field)}</Fields>
       {e.kind === 'person' && (

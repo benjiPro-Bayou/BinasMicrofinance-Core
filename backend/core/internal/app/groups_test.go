@@ -249,7 +249,7 @@ func TestCenters(t *testing.T) {
 	}
 	s.changes("PUT", abay, "/schedule", object{"schedule": every(1, "week", "2026-12-23", "10:00")}, "date_past")
 	s.changes("PUT", abay, "/schedule", object{"schedule": every(1, "month", "2027-01-11", "10:00")}, "")
-	if g := s.readGroup(abay); words(g["schedule"].(object)["time"], g["later_schedule"].(object)["time"], g["next_meetings"]) != "14:00 10:00 [2026-12-29 2027-01-05 2027-01-11 2027-02-11 2027-03-11]" {
+	if g := s.readGroup(abay); words(g["schedule"].(object)["time"], g["goes_on"], g["later_schedule"].(object)["time"], g["next_meetings"]) != "14:00 2026-12-29 10:00 [2026-12-29 2027-01-05 2027-01-11 2027-02-11 2027-03-11]" {
 		t.Errorf("another schedule later: %v", g)
 	}
 	s.changes("PUT", abay, "/schedule", object{}, "")

@@ -28,6 +28,12 @@ export function findPlace(workspaces: Workspace[], path: string): Place | undefi
   return best;
 }
 
+/** Where a kind of work begins: with its first page that is built. */
+export function startOf({ sections }: Workspace): string | undefined {
+  const pages = sections.flatMap((s) => s.pages);
+  return (pages.find((p) => !p.waits) ?? pages[0])?.path;
+}
+
 export type Found = { name: string; where: string; path: string };
 /** Records behind the search on top, such as clients. `base` is the address of another portal that has the page. */
 export type FoundRecords = { items: (Found & { base?: string })[]; more: boolean };

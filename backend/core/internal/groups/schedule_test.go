@@ -1,6 +1,7 @@
 package groups
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -98,6 +99,30 @@ func TestOwnMeetingsBeforeThoseOfTheCenter(t *testing.T) {
 	yearly := plan{{GroupSchedule: coreapi.GroupSchedule{StartsOn: date(t, "2026-12-15"), Repeats: coreapi.RepeatsMonth, Every: 12}, from: date(t, "2026-12-15")}}
 	if next, err := yearly.next(week{}, date(t, "2026-12-24"), 3); err != nil || join(next) != "12-15 12-15 12-15" {
 		t.Errorf("once a year: %s, %v", join(next), err)
+	}
+}
+
+// A changed plan keeps the rhythm when it begins on one of its days. A holiday
+// or a shorter month must not move it.
+func TestARhythmGoesOn(t *testing.T) {
+	yes := true
+	for name, x := range map[string]struct {
+		s          coreapi.GroupSchedule
+		from, want string
+	}{
+		"not begun":              {coreapi.GroupSchedule{StartsOn: date(t, "2027-01-05"), Repeats: coreapi.RepeatsWeek, Every: 1}, "2026-12-24", "2027-01-05"},
+		"today":                  {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-03"), Repeats: coreapi.RepeatsWeek, Every: 1}, "2026-12-24", "2026-12-24"},
+		"every second week":      {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-03"), Repeats: coreapi.RepeatsWeek, Every: 2}, "2026-12-24", "2026-12-31"},
+		"every third day":        {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-01"), Repeats: coreapi.RepeatsDay, Every: 3}, "2026-12-24", "2026-12-25"},
+		"the 31st, not the 28th": {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-31"), Repeats: coreapi.RepeatsMonth, Every: 1}, "2027-02-01", "2027-03-31"},
+		"the last Thursday":      {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-31"), Repeats: coreapi.RepeatsMonth, Every: 1, SameWeekday: &yes}, "2027-01-01", "2027-04-29"},
+		"the second Wednesday":   {coreapi.GroupSchedule{StartsOn: date(t, "2026-12-09"), Repeats: coreapi.RepeatsMonth, Every: 1, SameWeekday: &yes}, "2026-12-24", "2027-01-13"},
+		"no such day for years":  {coreapi.GroupSchedule{StartsOn: date(t, "2028-02-29"), Repeats: coreapi.RepeatsMonth, Every: 12}, "2028-03-01", "<nil>"},
+	} {
+		s := schedule{GroupSchedule: x.s, from: x.s.StartsOn}
+		if got := fmt.Sprint(s.goesOn(date(t, x.from))); got != x.want {
+			t.Errorf("%s: %s, expected %s", name, got, x.want)
+		}
 	}
 }
 

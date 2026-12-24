@@ -7795,7 +7795,7 @@ components:
         reason: { type: string, description: "Why it was closed, rejected or withdrawn" }
         merged_into: { $ref: "#/components/schemas/Named" }
         merged_from: { type: array, items: { $ref: "#/components/schemas/Named" } }
-        old_numbers: { type: array, items: { type: string } }
+        old_numbers: { type: array, items: { type: string }, description: "Numbers in other systems besides the one in the data, such as those of a record that was joined with this one" }
         waits: { $ref: "#/components/schemas/Waits" }
         may_decide: { type: boolean, description: This client can still be changed }
         staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
@@ -8033,6 +8033,7 @@ components:
         members: { type: array, items: { $ref: "#/components/schemas/GroupMember" } }
         few_members: { type: boolean, description: It has fewer members than a group needs }
         schedule: { $ref: "#/components/schemas/GroupSchedule" }
+        goes_on: { $ref: "#/components/schemas/Day", description: "A changed schedule that begins on this day keeps the rhythm of the present one" }
         later_schedule: { $ref: "#/components/schemas/GroupSchedule" }
         with_center: { type: boolean, description: It meets when its center meets }
         next_meetings: { type: array, items: { $ref: "#/components/schemas/Day" } }

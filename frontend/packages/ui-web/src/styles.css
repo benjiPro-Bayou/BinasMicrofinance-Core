@@ -133,6 +133,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .chip.bad { background: #fce5e2; color: var(--bad); }
 .chip.off { background: #e9eef6; color: var(--soft); }
 .note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--tint); color: #143a9e; font-size: 14.5px; }
+.note:has(button) { align-items: center; }
 .note.wait { background: #fdeed3; color: #6e3a00; }
 .note.good { background: #ddf3ea; color: #0b5d44; }
 .note.bad { background: #fce5e2; color: #8c1a14; }

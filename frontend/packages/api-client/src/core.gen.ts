@@ -6980,6 +6980,7 @@ export interface components {
             reason?: string;
             merged_into?: components["schemas"]["Named"];
             merged_from?: components["schemas"]["Named"][];
+            /** @description Numbers in other systems besides the one in the data, such as those of a record that was joined with this one */
             old_numbers?: string[];
             waits?: components["schemas"]["Waits"];
             /** @description This client can still be changed */
@@ -7211,6 +7212,8 @@ export interface components {
             /** @description It has fewer members than a group needs */
             few_members: boolean;
             schedule?: components["schemas"]["GroupSchedule"];
+            /** @description A changed schedule that begins on this day keeps the rhythm of the present one */
+            goes_on?: components["schemas"]["Day"];
             later_schedule?: components["schemas"]["GroupSchedule"];
             /** @description It meets when its center meets */
             with_center?: boolean;
