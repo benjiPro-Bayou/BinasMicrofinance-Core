@@ -1,6 +1,6 @@
 'use client';
 
-import { Palette, Server, SlidersHorizontal, Webhook } from 'lucide-react';
+import { ListChecks, Palette, ClipboardList, Table2, Server, SlidersHorizontal, Webhook } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
 import { useRights } from '../../../shared/me';
 
@@ -13,6 +13,9 @@ export function AllSystem() {
         { icon: SlidersHorizontal, name: 'Configuration', note: 'Switches and the business date', href: '/administration/all-system/configuration', sees: 'organisation.setting.view' },
         { icon: Server, name: 'External services', note: 'SMS, email and file storage', href: '/administration/all-system/external-services', sees: 'messages.connection.view' },
         { icon: Webhook, name: 'Hooks', note: 'Tell other systems about events', href: '/administration/all-system/hooks', sees: 'messages.hook.view' },
+        { icon: Table2, name: 'Data tables', note: 'Your own extra fields', href: '/administration/data-tables', sees: 'products.form.view' },
+        { icon: ListChecks, name: 'Codes', note: 'Values to choose from', href: '/administration/all-system/lists/code_list', sees: 'products.form.view' },
+        { icon: ClipboardList, name: 'Surveys', note: 'Questions with a score', href: '/administration/all-system/lists/survey', sees: 'products.form.view' },
         { icon: Palette, name: 'Theme', note: 'Logo and colors', href: '/administration/theme' },
       ].filter((t) => !t.sees || sees(t.sees))} />
     </>

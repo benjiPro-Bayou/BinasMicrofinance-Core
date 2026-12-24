@@ -13,6 +13,8 @@ test('how long something waits', () => {
 test('a request is corrected where it was made', () => {
   assert.equal(placeOf('organisation.office.save', 'x'), '/administration/offices/x');
   assert.equal(placeOf('organisation.office.save', 'x', true), '/administration/offices');
+  assert.equal(placeOf('products.risk.save', 'x', false, 'provisioning'), '/administration/all-products/provisioning/x');
+  assert.equal(placeOf('products.form.save', 'x', true, 'survey'), '/administration/all-system/lists/survey/new');
   assert.equal(placeOf('organisation.fund.save', 'x'), '/administration/all-organization/funds');
   assert.equal(placeOf('ledger.entry.book', 'x'), '/accounting/new-entry');
   assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');

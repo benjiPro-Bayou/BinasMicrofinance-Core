@@ -65,6 +65,7 @@ function List({ levels }: { levels: Level[] }) {
         { name: 'Code', cell: (o) => o.external_id },
         { name: 'Offices below', right: true, cell: size },
         { name: 'Staff', right: true, cell: (o) => o.staff },
+        ...(list.data?.extra_columns ?? []).map((c) => ({ name: c.name, cell: (o: Office) => o.extra?.[c.key] })),
         { name: 'Status', cell: (o) => o.closed_on ? <Chip tone="off">Closed</Chip> : <Chip tone="good">Open</Chip> },
       ]} />
       {list.data && <Pager from={pages.page * 25 + 1} shown={list.data.items.length} count={list.data.count > 1000 ? undefined : list.data.count} thing="offices"
