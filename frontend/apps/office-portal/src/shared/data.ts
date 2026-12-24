@@ -48,13 +48,13 @@ export function useSaving() {
   const [problem, setProblem] = useState<Problem>();
   const [saved, setSaved] = useState(false);
   const last = useRef({ content: '', number: '' });
-  async function save<T>(content: unknown, send: (header: { 'Request-Number': string }) => Promise<Answer<T>>): Promise<boolean> {
+  async function save(content: unknown, send: (header: { 'Request-Number': string }) => Promise<Answer<unknown>>): Promise<boolean> {
     const text = JSON.stringify(content);
     if (last.current.content !== text) last.current = { content: text, number: newRequestNumber() };
     setBusy(true);
     setProblem(undefined);
     setSaved(false);
-    let answer: Answer<T>;
+    let answer: Answer<unknown>;
     try { answer = await send({ 'Request-Number': last.current.number }); } catch { answer = { error: {} }; }
     setBusy(false);
     if (answer.error !== undefined) { setProblem(problemOf(answer.error)); return false; }

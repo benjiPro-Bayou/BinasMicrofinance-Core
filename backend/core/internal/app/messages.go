@@ -157,8 +157,16 @@ func (a *App) SaveConnection(ctx context.Context, r coreapi.SaveConnectionReques
 
 func (a *App) TestConnection(ctx context.Context, r coreapi.TestConnectionRequestObject) (coreapi.TestConnectionResponseObject, error) {
 	in := current(ctx)
+	me, err := access.Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	own, err := me.To(ctx, in)
+	if err != nil {
+		return nil, err
+	}
 	tested, err := changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.ConnectionTested, error) {
-		return a.messages.Test(ctx, tx, in, c, r.Connection, *r.Body)
+		return a.messages.Test(ctx, tx, in, c, r.Connection, own, *r.Body)
 	})
 	if err != nil {
 		return nil, err

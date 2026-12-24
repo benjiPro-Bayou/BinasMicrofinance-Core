@@ -7,7 +7,8 @@
 | 1C Office portal frame | Ready |
 | 1D Institution and offices | Ready |
 | 1E Messages and codes | Ready |
-| 1F to 1Q | Not started |
+| 1F Users and sign in | Ready |
+| 1G to 1Q | Not started |
 
 ## 1A Project base
 
@@ -19,7 +20,6 @@
 
 Not there yet, on purpose:
 
-- **Nobody can sign in.** Every operation that needs a user is refused until 1F.
 - **No approvals.** Each change must name its approval or a reason. Until 1H the
   reason is "approvals_not_built"; 1H removes it.
 - **Encryption between the servers** and the second site come in 1P. The Docker
@@ -73,8 +73,6 @@ types, working days, holidays for an office and all offices below it, switches.
 
 Limits:
 
-- **The screens need a signed in user**, so a running copy answers "Sign in first"
-  until 1F. The tests sign in a made up user; that code is only in the tests.
 - **A change is saved at once** until 1H sends it to a second person. The audit
   trail has each change with the reason "approvals_not_built".
 - **No tax and pension rates** are filled in for Ethiopia. The adviser of the
@@ -107,3 +105,31 @@ Limits:
 - Bulk notices come in stage 3, texts about payments with their pieces.
 - Passwords of services are written in the Vault, not on a screen.
 - Copies made before 1E must be made again with `new-copy.sh`.
+
+## 1F Users and sign in
+
+Server tests: `core/internal/app/access_test.go`. Screens, in a real browser with
+the real programs: `frontend/apps/office-portal/tests/access.spec.ts` and
+`sign-in.setup.ts`. Whole copy behind the entry: `tests/end-to-end/message_test.sh`.
+
+| Criterion | What is proven | Limits |
+|---|---|---|
+| A10.4 | A password alone opens nothing; five wrong tries lock for 30 minutes; an administrator ends a session, and its open page closes at once | |
+| A10.5 | An address outside the list of networks is refused, and nobody can lock themselves out | Registered phones for the field app come with that app. The rules "tellers only from the branch" come with roles, 1G |
+| A10.9 | Locked user, new administrator, Vault away and audit trail damaged: told in the portal and by email or SMS | "Many records exported" comes with exports (1N). "Sign in from a new country" is not built: it needs a list of addresses from a company. A new browser is told to the user instead |
+| A10.12, A10.13 | Codes by SMS without ever linking an app; the app can be made a duty; a code works once | The app codes were checked with the values of the standard (RFC 6238), **not with a real Google Authenticator** |
+| A10.14 | Recovery codes work once; unlinking ends all sessions and tells the user | The second person comes with 1H |
+| A10.16 | Password changed with the old one and a new code; other sessions end, the user gets a message | |
+| A10.17, A10.18 | A code of 8 digits opens the choice of a new password; the same answer for an unknown name; administrators cannot use it alone | The second person comes with 1H |
+| A10.19 | The old number gets a message, the new one cannot reset for 24 hours | The second person comes with 1H |
+
+Limits:
+
+- **No second person yet** for a new user, a reset or a new phone. That is 1H.
+- **No roles yet.** Only administrators can open the administration (1G).
+- **Real SMS** waits for a company. Test copies show the code on the screen.
+- In a copy on one computer the network address of everybody is that of Docker.
+- The tabs for company users and online clients come with those portals, and
+  emergency access with 1H.
+- The screen "Secrets vault" moved to 1P, where the live Vault is set up.
+- Copies made before 1F must be made again with `new-copy.sh`.

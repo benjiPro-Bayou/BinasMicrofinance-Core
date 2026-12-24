@@ -209,6 +209,13 @@ func (c *Client) look(ctx context.Context) error {
 	return c.signIn(ctx)
 }
 
+// Contact is when the Vault last answered.
+func (c *Client) Contact() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.contact
+}
+
 // MoneyAllowed is asked before every money movement.
 func (c *Client) MoneyAllowed() error {
 	c.mu.Lock()

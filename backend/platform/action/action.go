@@ -24,6 +24,11 @@ const (
 	Change Kind = "change"
 	// Money moves money and always needs a checker.
 	Money Kind = "money"
+	// Own is what everybody who signed in may see and do with the own account,
+	// such as a new password. It has no checker and no place in the role matrix.
+	Own Kind = "own"
+	// Guest comes before the sign in, such as the sign in itself.
+	Guest Kind = "guest"
 )
 
 type Definition struct {
@@ -44,7 +49,7 @@ func NewCatalogue(lists ...[]Definition) (*Catalogue, error) {
 			if !namePattern.MatchString(string(d.Name)) {
 				return nil, fmt.Errorf("action %q: the form is module.record.verb", d.Name)
 			}
-			if d.Kind != View && d.Kind != Change && d.Kind != Money {
+			if !slices.Contains([]Kind{View, Change, Money, Own, Guest}, d.Kind) {
 				return nil, fmt.Errorf("action %s: kind %q is not known", d.Name, d.Kind)
 			}
 			if d.Text == "" {

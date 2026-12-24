@@ -18,6 +18,24 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for CodeAskedBy.
+const (
+	CodeAskedByApp CodeAskedBy = "app"
+	CodeAskedBySms CodeAskedBy = "sms"
+)
+
+// Valid indicates whether the value is a known member of the CodeAskedBy enum.
+func (e CodeAskedBy) Valid() bool {
+	switch e {
+	case CodeAskedByApp:
+		return true
+	case CodeAskedBySms:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ConnectionEncryption.
 const (
 	ConnectionEncryptionNone     ConnectionEncryption = "none"
@@ -530,22 +548,43 @@ func (e MessageChannel) Valid() bool {
 
 // Defines values for MessageKindClass.
 const (
-	Code     MessageKindClass = "code"
-	Payment  MessageKindClass = "payment"
-	Reminder MessageKindClass = "reminder"
-	Security MessageKindClass = "security"
+	MessageKindClassCode     MessageKindClass = "code"
+	MessageKindClassPayment  MessageKindClass = "payment"
+	MessageKindClassReminder MessageKindClass = "reminder"
+	MessageKindClassSecurity MessageKindClass = "security"
 )
 
 // Valid indicates whether the value is a known member of the MessageKindClass enum.
 func (e MessageKindClass) Valid() bool {
 	switch e {
-	case Code:
+	case MessageKindClassCode:
 		return true
-	case Payment:
+	case MessageKindClassPayment:
 		return true
-	case Reminder:
+	case MessageKindClassReminder:
 		return true
-	case Security:
+	case MessageKindClassSecurity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Need.
+const (
+	NeedApp           Need = "app"
+	NeedPassword      Need = "password"
+	NeedRecoveryCodes Need = "recovery_codes"
+)
+
+// Valid indicates whether the value is a known member of the Need enum.
+func (e Need) Valid() bool {
+	switch e {
+	case NeedApp:
+		return true
+	case NeedPassword:
+		return true
+	case NeedRecoveryCodes:
 		return true
 	default:
 		return false
@@ -588,6 +627,96 @@ func (e PaymentTypeInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for SecurityRulesAppNeededFor.
+const (
+	Administrators SecurityRulesAppNeededFor = "administrators"
+	Everybody      SecurityRulesAppNeededFor = "everybody"
+	Nobody         SecurityRulesAppNeededFor = "nobody"
+)
+
+// Valid indicates whether the value is a known member of the SecurityRulesAppNeededFor enum.
+func (e SecurityRulesAppNeededFor) Valid() bool {
+	switch e {
+	case Administrators:
+		return true
+	case Everybody:
+		return true
+	case Nobody:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SessionStep.
+const (
+	SessionStepCode  SessionStep = "code"
+	SessionStepOpen  SessionStep = "open"
+	SessionStepSetup SessionStep = "setup"
+)
+
+// Valid indicates whether the value is a known member of the SessionStep enum.
+func (e SessionStep) Valid() bool {
+	switch e {
+	case SessionStepCode:
+		return true
+	case SessionStepOpen:
+		return true
+	case SessionStepSetup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SignInStepBy.
+const (
+	SignInStepByApp SignInStepBy = "app"
+	SignInStepBySms SignInStepBy = "sms"
+)
+
+// Valid indicates whether the value is a known member of the SignInStepBy enum.
+func (e SignInStepBy) Valid() bool {
+	switch e {
+	case SignInStepByApp:
+		return true
+	case SignInStepBySms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SignInTryResult.
+const (
+	SignInTryResultAskedCode     SignInTryResult = "asked_code"
+	SignInTryResultLocked        SignInTryResult = "locked"
+	SignInTryResultRefused       SignInTryResult = "refused"
+	SignInTryResultSignedIn      SignInTryResult = "signed_in"
+	SignInTryResultWrongCode     SignInTryResult = "wrong_code"
+	SignInTryResultWrongPassword SignInTryResult = "wrong_password"
+)
+
+// Valid indicates whether the value is a known member of the SignInTryResult enum.
+func (e SignInTryResult) Valid() bool {
+	switch e {
+	case SignInTryResultAskedCode:
+		return true
+	case SignInTryResultLocked:
+		return true
+	case SignInTryResultRefused:
+		return true
+	case SignInTryResultSignedIn:
+		return true
+	case SignInTryResultWrongCode:
+		return true
+	case SignInTryResultWrongPassword:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SystemEnvironment.
 const (
 	SystemEnvironmentDev      SystemEnvironment = "dev"
@@ -606,6 +735,123 @@ func (e SystemEnvironment) Valid() bool {
 	case SystemEnvironmentTest:
 		return true
 	case SystemEnvironmentTraining:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserBy.
+const (
+	UserByApp UserBy = "app"
+	UserBySms UserBy = "sms"
+)
+
+// Valid indicates whether the value is a known member of the UserBy enum.
+func (e UserBy) Valid() bool {
+	switch e {
+	case UserByApp:
+		return true
+	case UserBySms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserFullStatus.
+const (
+	UserFullStatusActive   UserFullStatus = "active"
+	UserFullStatusDisabled UserFullStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the UserFullStatus enum.
+func (e UserFullStatus) Valid() bool {
+	switch e {
+	case UserFullStatusActive:
+		return true
+	case UserFullStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserInputStatus.
+const (
+	UserInputStatusActive   UserInputStatus = "active"
+	UserInputStatusDisabled UserInputStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the UserInputStatus enum.
+func (e UserInputStatus) Valid() bool {
+	switch e {
+	case UserInputStatusActive:
+		return true
+	case UserInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserResetChecked.
+const (
+	Call       UserResetChecked = "call"
+	FaceToFace UserResetChecked = "face_to_face"
+)
+
+// Valid indicates whether the value is a known member of the UserResetChecked enum.
+func (e UserResetChecked) Valid() bool {
+	switch e {
+	case Call:
+		return true
+	case FaceToFace:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserState.
+const (
+	UserStateActive   UserState = "active"
+	UserStateDisabled UserState = "disabled"
+	UserStateLocked   UserState = "locked"
+	UserStateNew      UserState = "new"
+)
+
+// Valid indicates whether the value is a known member of the UserState enum.
+func (e UserState) Valid() bool {
+	switch e {
+	case UserStateActive:
+		return true
+	case UserStateDisabled:
+		return true
+	case UserStateLocked:
+		return true
+	case UserStateNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserUnlinkReason.
+const (
+	AppDeleted UserUnlinkReason = "app_deleted"
+	CodesSeen  UserUnlinkReason = "codes_seen"
+	LostPhone  UserUnlinkReason = "lost_phone"
+)
+
+// Valid indicates whether the value is a known member of the UserUnlinkReason enum.
+func (e UserUnlinkReason) Valid() bool {
+	switch e {
+	case AppDeleted:
+		return true
+	case CodesSeen:
+		return true
+	case LostPhone:
 		return true
 	default:
 		return false
@@ -684,6 +930,51 @@ func (e ListOfficesParamsStatus) Valid() bool {
 	}
 }
 
+// AppKey defines model for AppKey.
+type AppKey struct {
+	// Address The content of the picture that the app scans
+	Address string `json:"address"`
+
+	// Key To type into the app
+	Key string `json:"key"`
+}
+
+// AppProof defines model for AppProof.
+type AppProof struct {
+	AppCode string `json:"app_code"`
+
+	// Code From the way before; not needed at the first sign in
+	Code *string `json:"code,omitempty"`
+}
+
+// CodeAsked defines model for CodeAsked.
+type CodeAsked struct {
+	By     CodeAskedBy `json:"by"`
+	EndsAt *time.Time  `json:"ends_at,omitempty"`
+	Phone  *string     `json:"phone,omitempty"`
+
+	// TestCode The code itself. Only in a test copy whose test sender is switched on.
+	TestCode *TestCode `json:"test_code,omitempty"`
+}
+
+// CodeAskedBy defines model for CodeAsked.By.
+type CodeAskedBy string
+
+// CodeProof defines model for CodeProof.
+type CodeProof struct {
+	Code ShortCode `json:"code"`
+}
+
+// CodeSent defines model for CodeSent.
+type CodeSent struct {
+	// Sent False when no SMS company took it. Then send it again later
+	Sent bool `json:"sent"`
+
+	// TestCode The code itself. Only in a test copy whose test sender is switched on.
+	TestCode *TestCode `json:"test_code,omitempty"`
+	Version  int       `json:"version"`
+}
+
 // Connection defines model for Connection.
 type Connection struct {
 	Address     string               `json:"address"`
@@ -745,13 +1036,10 @@ type ConnectionName string
 // allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
 type ConnectionSender string
 
-// ConnectionTest defines model for ConnectionTest.
+// ConnectionTest It goes to the registered phone or the email address of who asks
 type ConnectionTest struct {
 	Text  string `json:"text"`
 	Title string `json:"title"`
-
-	// To A phone number with its country code or an email address; empty for files
-	To string `json:"to"`
 }
 
 // ConnectionTested defines model for ConnectionTested.
@@ -956,6 +1244,11 @@ type DeliveryList struct {
 
 // DeliveryState sent: the company took it. delivered: the company says that it arrived.
 type DeliveryState string
+
+// Done defines model for Done.
+type Done struct {
+	Done bool `json:"done"`
+}
 
 // Employee defines model for Employee.
 type Employee struct {
@@ -1209,6 +1502,35 @@ type Live struct {
 	Release string `json:"release"`
 }
 
+// Me defines model for Me.
+type Me struct {
+	Administrator bool               `json:"administrator"`
+	AppLinkedAt   *time.Time         `json:"app_linked_at,omitempty"`
+	AppNeeded     *bool              `json:"app_needed,omitempty"`
+	Before        *SignInTry         `json:"before,omitempty"`
+	Email         string             `json:"email"`
+	Id            openapi_types.UUID `json:"id"`
+	IdleMinutes   int                `json:"idle_minutes"`
+	Name          string             `json:"name"`
+	Needs         []Need             `json:"needs"`
+	Office        Named              `json:"office"`
+
+	// PasswordEndsOn A day without a time, always in the Gregorian calendar
+	PasswordEndsOn *Day          `json:"password_ends_on,omitempty"`
+	PasswordRules  PasswordRules `json:"password_rules"`
+	PasswordSetAt  time.Time     `json:"password_set_at"`
+	Phone          string        `json:"phone"`
+	RecoveryLeft   int           `json:"recovery_left"`
+
+	// Step code: the password was right and a code is missing. setup: something of
+	// the own account comes first, see "needs". open: signed in.
+	Step SessionStep `json:"step"`
+
+	// Unread 100 means 100 or more
+	Unread   int    `json:"unread"`
+	Username string `json:"username"`
+}
+
 // MessageChannel sms_second is the second SMS company
 type MessageChannel string
 
@@ -1305,6 +1627,39 @@ type MessageText struct {
 type Named struct {
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
+}
+
+// Need defines model for Need.
+type Need string
+
+// Network defines model for Network.
+type Network struct {
+	Name string `json:"name"`
+
+	// Range Example: 10.1.0.0/16
+	Range string `json:"range"`
+}
+
+// NewPassword defines model for NewPassword.
+type NewPassword struct {
+	Code     ShortCode `json:"code"`
+	Password Password  `json:"password"`
+	Username string    `json:"username"`
+}
+
+// Notice defines model for Notice.
+type Notice struct {
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	Read      bool               `json:"read"`
+	Text      string             `json:"text"`
+	Title     string             `json:"title"`
+}
+
+// NoticeList defines model for NoticeList.
+type NoticeList struct {
+	Items []Notice `json:"items"`
+	Next  *string  `json:"next,omitempty"`
 }
 
 // Office defines model for Office.
@@ -1411,6 +1766,38 @@ type OlderTexts struct {
 	Version int           `json:"version"`
 }
 
+// OwnPassword defines model for OwnPassword.
+type OwnPassword struct {
+	Code     *string  `json:"code,omitempty"`
+	Old      Password `json:"old"`
+	Password Password `json:"password"`
+}
+
+// Password defines model for Password.
+type Password = string
+
+// PasswordProof defines model for PasswordProof.
+type PasswordProof struct {
+	Password Password `json:"password"`
+	Username string   `json:"username"`
+}
+
+// PasswordRules defines model for PasswordRules.
+type PasswordRules struct {
+	// EndsAfterDays 0 means never
+	EndsAfterDays int `json:"ends_after_days"`
+
+	// GivenCodeHours How long a code works that an administrator sent
+	GivenCodeHours int  `json:"given_code_hours"`
+	NotLast        int  `json:"not_last"`
+	Number         bool `json:"number"`
+
+	// OwnCodeMinutes How long a code works that the person asked for
+	OwnCodeMinutes int  `json:"own_code_minutes"`
+	Shortest       int  `json:"shortest"`
+	Symbol         bool `json:"symbol"`
+}
+
 // PaymentType defines model for PaymentType.
 type PaymentType struct {
 	Code        string             `json:"code"`
@@ -1466,6 +1853,12 @@ type Problem struct {
 	ServerTime time.Time `json:"server_time"`
 }
 
+// Proof defines model for Proof.
+type Proof struct {
+	// Code Not needed while the first codes are made
+	Code *string `json:"code,omitempty"`
+}
+
 // QuietHours defines model for QuietHours.
 type QuietHours struct {
 	// From Example: 21:00
@@ -1498,9 +1891,63 @@ type Ready struct {
 	Release string `json:"release"`
 }
 
+// RecoveryCodes defines model for RecoveryCodes.
+type RecoveryCodes struct {
+	Codes []string `json:"codes"`
+}
+
 // Saved defines model for Saved.
 type Saved struct {
 	Version int `json:"version"`
+}
+
+// SecurityRules defines model for SecurityRules.
+type SecurityRules struct {
+	AppNeededFor  SecurityRulesAppNeededFor `json:"app_needed_for"`
+	IdleMinutes   int                       `json:"idle_minutes"`
+	LockedMinutes int                       `json:"locked_minutes"`
+	LongestHours  int                       `json:"longest_hours"`
+
+	// Networks Only these addresses may use the portals; empty means all
+	Networks []Network     `json:"networks"`
+	Password PasswordRules `json:"password"`
+
+	// RequestsAMinute For each user
+	RequestsAMinute int `json:"requests_a_minute"`
+
+	// Sessions For each user at the same time
+	Sessions int `json:"sessions"`
+
+	// Tries Wrong passwords or codes until the user is locked
+	Tries int `json:"tries"`
+
+	// WrongAMinute Wrong tries from one network address
+	WrongAMinute int `json:"wrong_a_minute"`
+}
+
+// SecurityRulesAppNeededFor defines model for SecurityRules.AppNeededFor.
+type SecurityRulesAppNeededFor string
+
+// SecuritySettings defines model for SecuritySettings.
+type SecuritySettings struct {
+	Numbers struct {
+		Locked   int `json:"locked"`
+		SignedIn int `json:"signed_in"`
+		Users    int `json:"users"`
+		WithApp  int `json:"with_app"`
+	} `json:"numbers"`
+	Rules       SecurityRules `json:"rules"`
+	Version     int           `json:"version"`
+	YourAddress string        `json:"your_address"`
+}
+
+// SecuritySettingsInput defines model for SecuritySettingsInput.
+type SecuritySettingsInput struct {
+	Rules SecurityRules `json:"rules"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
 }
 
 // Service defines model for Service.
@@ -1515,6 +1962,33 @@ type Service struct {
 	// Opens Example: 08:00
 	Opens string `json:"opens"`
 }
+
+// Session defines model for Session.
+type Session struct {
+	Device string             `json:"device"`
+	Id     openapi_types.UUID `json:"id"`
+	LastAt time.Time          `json:"last_at"`
+	Office Named              `json:"office"`
+	Origin string             `json:"origin"`
+
+	// Own The session that asks
+	Own      bool      `json:"own"`
+	Since    time.Time `json:"since"`
+	User     Named     `json:"user"`
+	Username string    `json:"username"`
+}
+
+// SessionList defines model for SessionList.
+type SessionList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count Count     `json:"count"`
+	Items []Session `json:"items"`
+	Next  *string   `json:"next,omitempty"`
+}
+
+// SessionStep code: the password was right and a code is missing. setup: something of
+// the own account comes first, see "needs". open: signed in.
+type SessionStep string
 
 // Setting defines model for Setting.
 type Setting struct {
@@ -1541,6 +2015,44 @@ type SettingInput struct {
 type SettingList struct {
 	Items []Setting `json:"items"`
 }
+
+// ShortCode defines model for ShortCode.
+type ShortCode = string
+
+// SignInStep defines model for SignInStep.
+type SignInStep struct {
+	// By Where the code comes from
+	By *SignInStepBy `json:"by,omitempty"`
+
+	// EndsAt Of the code by SMS. Missing when no SMS company took it
+	EndsAt *time.Time `json:"ends_at,omitempty"`
+
+	// Phone The end of the registered number
+	Phone *string `json:"phone,omitempty"`
+
+	// Step code: the password was right and a code is missing. setup: something of
+	// the own account comes first, see "needs". open: signed in.
+	Step SessionStep `json:"step"`
+
+	// TestCode The code itself. Only in a test copy whose test sender is switched on.
+	TestCode *TestCode `json:"test_code,omitempty"`
+}
+
+// SignInStepBy Where the code comes from
+type SignInStepBy string
+
+// SignInTry defines model for SignInTry.
+type SignInTry struct {
+	At     time.Time `json:"at"`
+	Device string    `json:"device"`
+
+	// Origin Network address
+	Origin string          `json:"origin"`
+	Result SignInTryResult `json:"result"`
+}
+
+// SignInTryResult defines model for SignInTry.Result.
+type SignInTryResult string
 
 // System defines model for System.
 type System struct {
@@ -1603,9 +2115,145 @@ type TaxRules struct {
 	PensionStaff string `json:"pension_staff"`
 }
 
+// TestCode The code itself. Only in a test copy whose test sender is switched on.
+type TestCode = string
+
+// User defines model for User.
+type User struct {
+	Administrator bool `json:"administrator"`
+
+	// By Where the code at sign in comes from
+	By         UserBy             `json:"by"`
+	Id         openapi_types.UUID `json:"id"`
+	LastSignIn *time.Time         `json:"last_sign_in,omitempty"`
+	Name       string             `json:"name"`
+	Office     Named              `json:"office"`
+
+	// State new: no password chosen yet. locked: too many wrong tries, for a while.
+	// disabled: switched off, or outside the days of the access.
+	State    UserState `json:"state"`
+	Username string    `json:"username"`
+	Version  int       `json:"version"`
+}
+
+// UserBy Where the code at sign in comes from
+type UserBy string
+
+// UserFull defines model for UserFull.
+type UserFull struct {
+	Administrator bool       `json:"administrator"`
+	AppLinkedAt   *time.Time `json:"app_linked_at,omitempty"`
+	Email         string     `json:"email"`
+	Employee      *Named     `json:"employee,omitempty"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn       *Day               `json:"ends_on,omitempty"`
+	FirstName    string             `json:"first_name"`
+	Id           openapi_types.UUID `json:"id"`
+	Language     string             `json:"language"`
+	LastName     string             `json:"last_name"`
+	LockedUntil  *time.Time         `json:"locked_until,omitempty"`
+	NeedsApp     bool               `json:"needs_app"`
+	Office       Named              `json:"office"`
+	Phone        string             `json:"phone"`
+	RecoveryLeft int                `json:"recovery_left"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+
+	// State new: no password chosen yet. locked: too many wrong tries, for a while.
+	// disabled: switched off, or outside the days of the access.
+	State  UserState      `json:"state"`
+	Status UserFullStatus `json:"status"`
+
+	// Tries The newest 20
+	Tries    []SignInTry `json:"tries"`
+	Username string      `json:"username"`
+	Version  int         `json:"version"`
+}
+
+// UserFullStatus defines model for UserFull.Status.
+type UserFullStatus string
+
+// UserInput defines model for UserInput.
+type UserInput struct {
+	// Administrator May do everything
+	Administrator bool                `json:"administrator"`
+	Email         *string             `json:"email,omitempty"`
+	EmployeeId    *openapi_types.UUID `json:"employee_id,omitempty"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn    *Day               `json:"ends_on,omitempty"`
+	FirstName string             `json:"first_name"`
+	Language  *string            `json:"language,omitempty"`
+	LastName  string             `json:"last_name"`
+	NeedsApp  bool               `json:"needs_app"`
+	OfficeId  openapi_types.UUID `json:"office_id"`
+
+	// Phone Only for a new user. Later it changes on its own
+	Phone *string `json:"phone,omitempty"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day             `json:"starts_on"`
+	Status   UserInputStatus `json:"status"`
+
+	// Username Stays as it is once saved
+	Username string `json:"username"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// UserInputStatus defines model for UserInput.Status.
+type UserInputStatus string
+
+// UserList defines model for UserList.
+type UserList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count Count   `json:"count"`
+	Items []User  `json:"items"`
+	Next  *string `json:"next,omitempty"`
+}
+
+// UserPhone defines model for UserPhone.
+type UserPhone struct {
+	Phone string `json:"phone"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// UserReset defines model for UserReset.
+type UserReset struct {
+	// Checked How the person was recognised
+	Checked UserResetChecked `json:"checked"`
+}
+
+// UserResetChecked How the person was recognised
+type UserResetChecked string
+
+// UserState new: no password chosen yet. locked: too many wrong tries, for a while.
+// disabled: switched off, or outside the days of the access.
+type UserState string
+
+// UserUnlink defines model for UserUnlink.
+type UserUnlink struct {
+	Reason UserUnlinkReason `json:"reason"`
+}
+
+// UserUnlinkReason defines model for UserUnlink.Reason.
+type UserUnlinkReason string
+
 // Version 0 for a new record, otherwise the version that was read. When somebody
 // else changed the record since, the change is refused.
 type Version = int
+
+// WhoForgot defines model for WhoForgot.
+type WhoForgot struct {
+	Username string `json:"username"`
+}
 
 // Below defines model for Below.
 type Below = openapi_types.UUID
@@ -1645,6 +2293,9 @@ type Limit = int
 
 // OfficeStatus defines model for OfficeStatus.
 type OfficeStatus string
+
+// ProofCode defines model for ProofCode.
+type ProofCode = string
 
 // RequestNumber defines model for RequestNumber.
 type RequestNumber = openapi_types.UUID
@@ -1766,6 +2417,18 @@ type SaveLevelParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// UnlinkAppParams defines parameters for UnlinkApp.
+type UnlinkAppParams struct {
+	// ProofCode From the authenticator app, or a recovery code
+	ProofCode ProofCode `json:"Proof-Code"`
+}
+
+// ListNoticesParams defines parameters for ListNotices.
+type ListNoticesParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // SaveMessageKindParams defines parameters for SaveMessageKind.
 type SaveMessageKindParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -1820,8 +2483,83 @@ type SaveQuietHoursParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// SaveSecuritySettingsParams defines parameters for SaveSecuritySettings.
+type SaveSecuritySettingsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListSessionsParams defines parameters for ListSessions.
+type ListSessionsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// EndSessionParams defines parameters for EndSession.
+type EndSessionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SaveSettingParams defines parameters for SaveSetting.
 type SaveSettingParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListUsersParams defines parameters for ListUsers.
+type ListUsersParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below     `form:"below,omitempty" json:"below,omitempty"`
+	State *UserState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveUserParams defines parameters for SaveUser.
+type SaveUserParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ChangeUserPhoneParams defines parameters for ChangeUserPhone.
+type ChangeUserPhoneParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ResetUserParams defines parameters for ResetUser.
+type ResetUserParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// SignOutUserParams defines parameters for SignOutUser.
+type SignOutUserParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// UnlinkUserAppParams defines parameters for UnlinkUserApp.
+type UnlinkUserAppParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// UnlockUserParams defines parameters for UnlockUser.
+type UnlockUserParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
@@ -1859,6 +2597,15 @@ type SaveInstitutionJSONRequestBody = Institution
 // SaveLevelJSONRequestBody defines body for SaveLevel for application/json ContentType.
 type SaveLevelJSONRequestBody = LevelInput
 
+// LinkAppJSONRequestBody defines body for LinkApp for application/json ContentType.
+type LinkAppJSONRequestBody = AppProof
+
+// ChangeOwnPasswordJSONRequestBody defines body for ChangeOwnPassword for application/json ContentType.
+type ChangeOwnPasswordJSONRequestBody = OwnPassword
+
+// MakeRecoveryCodesJSONRequestBody defines body for MakeRecoveryCodes for application/json ContentType.
+type MakeRecoveryCodesJSONRequestBody = Proof
+
 // SaveMessageKindJSONRequestBody defines body for SaveMessageKind for application/json ContentType.
 type SaveMessageKindJSONRequestBody = MessageKindInput
 
@@ -1871,14 +2618,41 @@ type CloseOfficeJSONRequestBody = OfficeClosing
 // MoveOfficeJSONRequestBody defines body for MoveOffice for application/json ContentType.
 type MoveOfficeJSONRequestBody = OfficeMove
 
+// ForgotPasswordJSONRequestBody defines body for ForgotPassword for application/json ContentType.
+type ForgotPasswordJSONRequestBody = WhoForgot
+
+// ChoosePasswordJSONRequestBody defines body for ChoosePassword for application/json ContentType.
+type ChoosePasswordJSONRequestBody = NewPassword
+
 // SavePaymentTypeJSONRequestBody defines body for SavePaymentType for application/json ContentType.
 type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 
 // SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
 type SaveQuietHoursJSONRequestBody = QuietHoursInput
 
+// SaveSecuritySettingsJSONRequestBody defines body for SaveSecuritySettings for application/json ContentType.
+type SaveSecuritySettingsJSONRequestBody = SecuritySettingsInput
+
 // SaveSettingJSONRequestBody defines body for SaveSetting for application/json ContentType.
 type SaveSettingJSONRequestBody = SettingInput
+
+// StartSignInJSONRequestBody defines body for StartSignIn for application/json ContentType.
+type StartSignInJSONRequestBody = PasswordProof
+
+// ProveSignInJSONRequestBody defines body for ProveSignIn for application/json ContentType.
+type ProveSignInJSONRequestBody = CodeProof
+
+// SaveUserJSONRequestBody defines body for SaveUser for application/json ContentType.
+type SaveUserJSONRequestBody = UserInput
+
+// ChangeUserPhoneJSONRequestBody defines body for ChangeUserPhone for application/json ContentType.
+type ChangeUserPhoneJSONRequestBody = UserPhone
+
+// ResetUserJSONRequestBody defines body for ResetUser for application/json ContentType.
+type ResetUserJSONRequestBody = UserReset
+
+// UnlinkUserAppJSONRequestBody defines body for UnlinkUserApp for application/json ContentType.
+type UnlinkUserAppJSONRequestBody = UserUnlink
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -1960,6 +2734,36 @@ type ServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(w http.ResponseWriter, r *http.Request, id Id, params SaveLevelParams)
+	// GetMe Who is signed in
+	// (GET /me)
+	GetMe(w http.ResponseWriter, r *http.Request)
+	// UnlinkApp Go back to codes by SMS
+	// (DELETE /me/app)
+	UnlinkApp(w http.ResponseWriter, r *http.Request, params UnlinkAppParams)
+	// StartApp Start to link an authenticator app
+	// (POST /me/app)
+	StartApp(w http.ResponseWriter, r *http.Request)
+	// LinkApp Prove the authenticator app
+	// (PUT /me/app)
+	LinkApp(w http.ResponseWriter, r *http.Request)
+	// SendOwnCode Send me a code
+	// (POST /me/code)
+	SendOwnCode(w http.ResponseWriter, r *http.Request)
+	// ListNotices My notifications
+	// (GET /me/notices)
+	ListNotices(w http.ResponseWriter, r *http.Request, params ListNoticesParams)
+	// ReadNotices Mark all as read
+	// (POST /me/notices)
+	ReadNotices(w http.ResponseWriter, r *http.Request)
+	// ChangeOwnPassword Change my password
+	// (PUT /me/password)
+	ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
+	// MakeRecoveryCodes Make ten recovery codes
+	// (POST /me/recovery-codes)
+	MakeRecoveryCodes(w http.ResponseWriter, r *http.Request)
+	// SignOut Sign out
+	// (POST /me/sign-out)
+	SignOut(w http.ResponseWriter, r *http.Request)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(w http.ResponseWriter, r *http.Request)
@@ -1984,6 +2788,12 @@ type ServerInterface interface {
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(w http.ResponseWriter, r *http.Request, id Id, params MoveOfficeParams)
+	// ForgotPassword Ask for a code for a new password
+	// (POST /password/forgotten)
+	ForgotPassword(w http.ResponseWriter, r *http.Request)
+	// ChoosePassword Choose a new password with a code
+	// (POST /password/new)
+	ChoosePassword(w http.ResponseWriter, r *http.Request)
 	// ListPaymentTypes Payment types
 	// (GET /payment-types)
 	ListPaymentTypes(w http.ResponseWriter, r *http.Request)
@@ -1996,15 +2806,60 @@ type ServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
+	// GetSecuritySettings Rules for signing in
+	// (GET /security-settings)
+	GetSecuritySettings(w http.ResponseWriter, r *http.Request)
+	// SaveSecuritySettings Change the rules for signing in
+	// (PUT /security-settings)
+	SaveSecuritySettings(w http.ResponseWriter, r *http.Request, params SaveSecuritySettingsParams)
+	// ListSessions Who is signed in now
+	// (GET /sessions)
+	ListSessions(w http.ResponseWriter, r *http.Request, params ListSessionsParams)
+	// EndSession End one session
+	// (POST /sessions/{id}/end)
+	EndSession(w http.ResponseWriter, r *http.Request, id Id, params EndSessionParams)
 	// ListSettings Switches and values
 	// (GET /settings)
 	ListSettings(w http.ResponseWriter, r *http.Request)
 	// SaveSetting Change a switch or value
 	// (PUT /settings/{setting})
 	SaveSetting(w http.ResponseWriter, r *http.Request, setting SettingName, params SaveSettingParams)
+	// StartSignIn Sign in with a password
+	// (POST /sign-in)
+	StartSignIn(w http.ResponseWriter, r *http.Request)
+	// SendSignInCode Send the code again
+	// (POST /sign-in/again)
+	SendSignInCode(w http.ResponseWriter, r *http.Request)
+	// ProveSignIn Sign in with a code
+	// (POST /sign-in/code)
+	ProveSignIn(w http.ResponseWriter, r *http.Request)
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(w http.ResponseWriter, r *http.Request)
+	// ListUsers Users of the staff portals
+	// (GET /users)
+	ListUsers(w http.ResponseWriter, r *http.Request, params ListUsersParams)
+	// GetUser One user
+	// (GET /users/{id})
+	GetUser(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveUser Add or change a user
+	// (PUT /users/{id})
+	SaveUser(w http.ResponseWriter, r *http.Request, id Id, params SaveUserParams)
+	// ChangeUserPhone Change the registered phone
+	// (PUT /users/{id}/phone)
+	ChangeUserPhone(w http.ResponseWriter, r *http.Request, id Id, params ChangeUserPhoneParams)
+	// ResetUser Send a code for a new password
+	// (POST /users/{id}/reset)
+	ResetUser(w http.ResponseWriter, r *http.Request, id Id, params ResetUserParams)
+	// SignOutUser Sign a user out everywhere
+	// (POST /users/{id}/sign-out)
+	SignOutUser(w http.ResponseWriter, r *http.Request, id Id, params SignOutUserParams)
+	// UnlinkUserApp Unlink the authenticator app of a user
+	// (POST /users/{id}/unlink-app)
+	UnlinkUserApp(w http.ResponseWriter, r *http.Request, id Id, params UnlinkUserAppParams)
+	// UnlockUser Unlock after wrong tries
+	// (POST /users/{id}/unlock)
+	UnlockUser(w http.ResponseWriter, r *http.Request, id Id, params UnlockUserParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -3018,6 +3873,196 @@ func (siw *ServerInterfaceWrapper) SaveLevel(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// GetMe operation middleware
+func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMe(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnlinkApp operation middleware
+func (siw *ServerInterfaceWrapper) UnlinkApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UnlinkAppParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Proof-Code" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Proof-Code")]; found {
+		var ProofCode ProofCode
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Proof-Code", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Proof-Code", valueList[0], &ProofCode, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Proof-Code", Err: err})
+			return
+		}
+
+		params.ProofCode = ProofCode
+
+	} else {
+		err := fmt.Errorf("Header parameter Proof-Code is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Proof-Code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnlinkApp(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartApp operation middleware
+func (siw *ServerInterfaceWrapper) StartApp(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartApp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LinkApp operation middleware
+func (siw *ServerInterfaceWrapper) LinkApp(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LinkApp(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendOwnCode operation middleware
+func (siw *ServerInterfaceWrapper) SendOwnCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendOwnCode(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListNotices operation middleware
+func (siw *ServerInterfaceWrapper) ListNotices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListNoticesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListNotices(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadNotices operation middleware
+func (siw *ServerInterfaceWrapper) ReadNotices(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadNotices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeOwnPassword operation middleware
+func (siw *ServerInterfaceWrapper) ChangeOwnPassword(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeOwnPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeRecoveryCodes operation middleware
+func (siw *ServerInterfaceWrapper) MakeRecoveryCodes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeRecoveryCodes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignOut operation middleware
+func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListMessageKinds operation middleware
 func (siw *ServerInterfaceWrapper) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
 
@@ -3398,6 +4443,34 @@ func (siw *ServerInterfaceWrapper) MoveOffice(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ForgotPassword operation middleware
+func (siw *ServerInterfaceWrapper) ForgotPassword(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ForgotPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChoosePassword operation middleware
+func (siw *ServerInterfaceWrapper) ChoosePassword(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChoosePassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPaymentTypes operation middleware
 func (siw *ServerInterfaceWrapper) ListPaymentTypes(w http.ResponseWriter, r *http.Request) {
 
@@ -3525,6 +4598,191 @@ func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetSecuritySettings operation middleware
+func (siw *ServerInterfaceWrapper) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSecuritySettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveSecuritySettings operation middleware
+func (siw *ServerInterfaceWrapper) SaveSecuritySettings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveSecuritySettingsParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveSecuritySettings(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListSessions operation middleware
+func (siw *ServerInterfaceWrapper) ListSessions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSessionsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSessions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndSession operation middleware
+func (siw *ServerInterfaceWrapper) EndSession(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndSessionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndSession(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListSettings operation middleware
 func (siw *ServerInterfaceWrapper) ListSettings(w http.ResponseWriter, r *http.Request) {
 
@@ -3593,11 +4851,488 @@ func (siw *ServerInterfaceWrapper) SaveSetting(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// StartSignIn operation middleware
+func (siw *ServerInterfaceWrapper) StartSignIn(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartSignIn(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendSignInCode operation middleware
+func (siw *ServerInterfaceWrapper) SendSignInCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendSignInCode(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ProveSignIn operation middleware
+func (siw *ServerInterfaceWrapper) ProveSignIn(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ProveSignIn(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSystem operation middleware
 func (siw *ServerInterfaceWrapper) GetSystem(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetSystem(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListUsers operation middleware
+func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListUsersParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListUsers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetUser operation middleware
+func (siw *ServerInterfaceWrapper) GetUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUser(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveUser operation middleware
+func (siw *ServerInterfaceWrapper) SaveUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveUserParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveUser(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeUserPhone operation middleware
+func (siw *ServerInterfaceWrapper) ChangeUserPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChangeUserPhoneParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeUserPhone(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResetUser operation middleware
+func (siw *ServerInterfaceWrapper) ResetUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ResetUserParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResetUser(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignOutUser operation middleware
+func (siw *ServerInterfaceWrapper) SignOutUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SignOutUserParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignOutUser(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnlinkUserApp operation middleware
+func (siw *ServerInterfaceWrapper) UnlinkUserApp(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UnlinkUserAppParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnlinkUserApp(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnlockUser operation middleware
+func (siw *ServerInterfaceWrapper) UnlockUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UnlockUserParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnlockUser(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3768,6 +5503,33 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/connections/{connection}/test", wrapper.TestConnection)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/hooks", wrapper.ListHooks)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/hooks/{id}", wrapper.SaveHook)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sign-in", wrapper.StartSignIn)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sign-in/code", wrapper.ProveSignIn)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sign-in/again", wrapper.SendSignInCode)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/password/forgotten", wrapper.ForgotPassword)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/password/new", wrapper.ChoosePassword)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me", wrapper.GetMe)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/sign-out", wrapper.SignOut)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/code", wrapper.SendOwnCode)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/me/password", wrapper.ChangeOwnPassword)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/me/app", wrapper.UnlinkApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/app", wrapper.StartApp)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/me/app", wrapper.LinkApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/recovery-codes", wrapper.MakeRecoveryCodes)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me/notices", wrapper.ListNotices)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/me/notices", wrapper.ReadNotices)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/users", wrapper.ListUsers)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/users/{id}", wrapper.GetUser)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/users/{id}", wrapper.SaveUser)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/users/{id}/phone", wrapper.ChangeUserPhone)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/reset", wrapper.ResetUser)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/unlock", wrapper.UnlockUser)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/unlink-app", wrapper.UnlinkUserApp)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/sign-out", wrapper.SignOutUser)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/sessions", wrapper.ListSessions)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sessions/{id}/end", wrapper.EndSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/security-settings", wrapper.GetSecuritySettings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/security-settings", wrapper.SaveSecuritySettings)
 
 	return m
 }
@@ -4782,6 +6544,391 @@ func (response SaveLeveldefaultApplicationProblemPlusJSONResponse) VisitSaveLeve
 	return err
 }
 
+type GetMeRequestObject struct {
+}
+
+type GetMeResponseObject interface {
+	VisitGetMeResponse(w http.ResponseWriter) error
+}
+
+type GetMe200JSONResponse Me
+
+func (response GetMe200JSONResponse) VisitGetMeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMedefaultApplicationProblemPlusJSONResponse) VisitGetMeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlinkAppRequestObject struct {
+	Params UnlinkAppParams
+}
+
+type UnlinkAppResponseObject interface {
+	VisitUnlinkAppResponse(w http.ResponseWriter) error
+}
+
+type UnlinkApp200JSONResponse Done
+
+func (response UnlinkApp200JSONResponse) VisitUnlinkAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlinkAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UnlinkAppdefaultApplicationProblemPlusJSONResponse) VisitUnlinkAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartAppRequestObject struct {
+}
+
+type StartAppResponseObject interface {
+	VisitStartAppResponse(w http.ResponseWriter) error
+}
+
+type StartApp200JSONResponse AppKey
+
+func (response StartApp200JSONResponse) VisitStartAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartAppdefaultApplicationProblemPlusJSONResponse) VisitStartAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LinkAppRequestObject struct {
+	Body *LinkAppJSONRequestBody
+}
+
+type LinkAppResponseObject interface {
+	VisitLinkAppResponse(w http.ResponseWriter) error
+}
+
+type LinkApp200JSONResponse Done
+
+func (response LinkApp200JSONResponse) VisitLinkAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LinkAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response LinkAppdefaultApplicationProblemPlusJSONResponse) VisitLinkAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendOwnCodeRequestObject struct {
+}
+
+type SendOwnCodeResponseObject interface {
+	VisitSendOwnCodeResponse(w http.ResponseWriter) error
+}
+
+type SendOwnCode200JSONResponse CodeAsked
+
+func (response SendOwnCode200JSONResponse) VisitSendOwnCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendOwnCodedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendOwnCodedefaultApplicationProblemPlusJSONResponse) VisitSendOwnCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListNoticesRequestObject struct {
+	Params ListNoticesParams
+}
+
+type ListNoticesResponseObject interface {
+	VisitListNoticesResponse(w http.ResponseWriter) error
+}
+
+type ListNotices200JSONResponse NoticeList
+
+func (response ListNotices200JSONResponse) VisitListNoticesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListNoticesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListNoticesdefaultApplicationProblemPlusJSONResponse) VisitListNoticesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReadNoticesRequestObject struct {
+}
+
+type ReadNoticesResponseObject interface {
+	VisitReadNoticesResponse(w http.ResponseWriter) error
+}
+
+type ReadNotices200JSONResponse Done
+
+func (response ReadNotices200JSONResponse) VisitReadNoticesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReadNoticesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReadNoticesdefaultApplicationProblemPlusJSONResponse) VisitReadNoticesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeOwnPasswordRequestObject struct {
+	Body *ChangeOwnPasswordJSONRequestBody
+}
+
+type ChangeOwnPasswordResponseObject interface {
+	VisitChangeOwnPasswordResponse(w http.ResponseWriter) error
+}
+
+type ChangeOwnPassword200JSONResponse Done
+
+func (response ChangeOwnPassword200JSONResponse) VisitChangeOwnPasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeOwnPassworddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeOwnPassworddefaultApplicationProblemPlusJSONResponse) VisitChangeOwnPasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeRecoveryCodesRequestObject struct {
+	Body *MakeRecoveryCodesJSONRequestBody
+}
+
+type MakeRecoveryCodesResponseObject interface {
+	VisitMakeRecoveryCodesResponse(w http.ResponseWriter) error
+}
+
+type MakeRecoveryCodes200JSONResponse RecoveryCodes
+
+func (response MakeRecoveryCodes200JSONResponse) VisitMakeRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeRecoveryCodesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeRecoveryCodesdefaultApplicationProblemPlusJSONResponse) VisitMakeRecoveryCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutRequestObject struct {
+}
+
+type SignOutResponseObject interface {
+	VisitSignOutResponse(w http.ResponseWriter) error
+}
+
+type SignOut200JSONResponse Done
+
+func (response SignOut200JSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SignOutdefaultApplicationProblemPlusJSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListMessageKindsRequestObject struct {
 }
 
@@ -5101,6 +7248,84 @@ func (response MoveOfficedefaultApplicationProblemPlusJSONResponse) VisitMoveOff
 	return err
 }
 
+type ForgotPasswordRequestObject struct {
+	Body *ForgotPasswordJSONRequestBody
+}
+
+type ForgotPasswordResponseObject interface {
+	VisitForgotPasswordResponse(w http.ResponseWriter) error
+}
+
+type ForgotPassword200JSONResponse CodeAsked
+
+func (response ForgotPassword200JSONResponse) VisitForgotPasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ForgotPassworddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ForgotPassworddefaultApplicationProblemPlusJSONResponse) VisitForgotPasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChoosePasswordRequestObject struct {
+	Body *ChoosePasswordJSONRequestBody
+}
+
+type ChoosePasswordResponseObject interface {
+	VisitChoosePasswordResponse(w http.ResponseWriter) error
+}
+
+type ChoosePassword200JSONResponse Done
+
+func (response ChoosePassword200JSONResponse) VisitChoosePasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChoosePassworddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChoosePassworddefaultApplicationProblemPlusJSONResponse) VisitChoosePasswordResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPaymentTypesRequestObject struct {
 }
 
@@ -5258,6 +7483,163 @@ func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSav
 	return err
 }
 
+type GetSecuritySettingsRequestObject struct {
+}
+
+type GetSecuritySettingsResponseObject interface {
+	VisitGetSecuritySettingsResponse(w http.ResponseWriter) error
+}
+
+type GetSecuritySettings200JSONResponse SecuritySettings
+
+func (response GetSecuritySettings200JSONResponse) VisitGetSecuritySettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSecuritySettingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetSecuritySettingsdefaultApplicationProblemPlusJSONResponse) VisitGetSecuritySettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSecuritySettingsRequestObject struct {
+	Params SaveSecuritySettingsParams
+	Body   *SaveSecuritySettingsJSONRequestBody
+}
+
+type SaveSecuritySettingsResponseObject interface {
+	VisitSaveSecuritySettingsResponse(w http.ResponseWriter) error
+}
+
+type SaveSecuritySettings200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveSecuritySettings200JSONResponse) VisitSaveSecuritySettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSecuritySettingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveSecuritySettingsdefaultApplicationProblemPlusJSONResponse) VisitSaveSecuritySettingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSessionsRequestObject struct {
+	Params ListSessionsParams
+}
+
+type ListSessionsResponseObject interface {
+	VisitListSessionsResponse(w http.ResponseWriter) error
+}
+
+type ListSessions200JSONResponse SessionList
+
+func (response ListSessions200JSONResponse) VisitListSessionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSessionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSessionsdefaultApplicationProblemPlusJSONResponse) VisitListSessionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndSessionRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndSessionParams
+}
+
+type EndSessionResponseObject interface {
+	VisitEndSessionResponse(w http.ResponseWriter) error
+}
+
+type EndSession200JSONResponse Done
+
+func (response EndSession200JSONResponse) VisitEndSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndSessiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndSessiondefaultApplicationProblemPlusJSONResponse) VisitEndSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListSettingsRequestObject struct {
 }
 
@@ -5337,6 +7719,122 @@ func (response SaveSettingdefaultApplicationProblemPlusJSONResponse) VisitSaveSe
 	return err
 }
 
+type StartSignInRequestObject struct {
+	Body *StartSignInJSONRequestBody
+}
+
+type StartSignInResponseObject interface {
+	VisitStartSignInResponse(w http.ResponseWriter) error
+}
+
+type StartSignIn200JSONResponse SignInStep
+
+func (response StartSignIn200JSONResponse) VisitStartSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSignIndefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartSignIndefaultApplicationProblemPlusJSONResponse) VisitStartSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendSignInCodeRequestObject struct {
+}
+
+type SendSignInCodeResponseObject interface {
+	VisitSendSignInCodeResponse(w http.ResponseWriter) error
+}
+
+type SendSignInCode200JSONResponse SignInStep
+
+func (response SendSignInCode200JSONResponse) VisitSendSignInCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendSignInCodedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendSignInCodedefaultApplicationProblemPlusJSONResponse) VisitSendSignInCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveSignInRequestObject struct {
+	Body *ProveSignInJSONRequestBody
+}
+
+type ProveSignInResponseObject interface {
+	VisitProveSignInResponse(w http.ResponseWriter) error
+}
+
+type ProveSignIn200JSONResponse SignInStep
+
+func (response ProveSignIn200JSONResponse) VisitProveSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveSignIndefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ProveSignIndefaultApplicationProblemPlusJSONResponse) VisitProveSignInResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetSystemRequestObject struct {
 }
 
@@ -5364,6 +7862,328 @@ type GetSystemdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetSystemdefaultApplicationProblemPlusJSONResponse) VisitGetSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListUsersRequestObject struct {
+	Params ListUsersParams
+}
+
+type ListUsersResponseObject interface {
+	VisitListUsersResponse(w http.ResponseWriter) error
+}
+
+type ListUsers200JSONResponse UserList
+
+func (response ListUsers200JSONResponse) VisitListUsersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListUsersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListUsersdefaultApplicationProblemPlusJSONResponse) VisitListUsersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetUserRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetUserResponseObject interface {
+	VisitGetUserResponse(w http.ResponseWriter) error
+}
+
+type GetUser200JSONResponse UserFull
+
+func (response GetUser200JSONResponse) VisitGetUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetUserdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetUserdefaultApplicationProblemPlusJSONResponse) VisitGetUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveUserRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveUserParams
+	Body   *SaveUserJSONRequestBody
+}
+
+type SaveUserResponseObject interface {
+	VisitSaveUserResponse(w http.ResponseWriter) error
+}
+
+type SaveUser200JSONResponse CodeSent
+
+func (response SaveUser200JSONResponse) VisitSaveUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveUserdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveUserdefaultApplicationProblemPlusJSONResponse) VisitSaveUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeUserPhoneRequestObject struct {
+	Id     Id `json:"id"`
+	Params ChangeUserPhoneParams
+	Body   *ChangeUserPhoneJSONRequestBody
+}
+
+type ChangeUserPhoneResponseObject interface {
+	VisitChangeUserPhoneResponse(w http.ResponseWriter) error
+}
+
+type ChangeUserPhone200JSONResponse struct{ SavedJSONResponse }
+
+func (response ChangeUserPhone200JSONResponse) VisitChangeUserPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeUserPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeUserPhonedefaultApplicationProblemPlusJSONResponse) VisitChangeUserPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResetUserRequestObject struct {
+	Id     Id `json:"id"`
+	Params ResetUserParams
+	Body   *ResetUserJSONRequestBody
+}
+
+type ResetUserResponseObject interface {
+	VisitResetUserResponse(w http.ResponseWriter) error
+}
+
+type ResetUser200JSONResponse CodeSent
+
+func (response ResetUser200JSONResponse) VisitResetUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResetUserdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ResetUserdefaultApplicationProblemPlusJSONResponse) VisitResetUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutUserRequestObject struct {
+	Id     Id `json:"id"`
+	Params SignOutUserParams
+}
+
+type SignOutUserResponseObject interface {
+	VisitSignOutUserResponse(w http.ResponseWriter) error
+}
+
+type SignOutUser200JSONResponse Done
+
+func (response SignOutUser200JSONResponse) VisitSignOutUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignOutUserdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SignOutUserdefaultApplicationProblemPlusJSONResponse) VisitSignOutUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlinkUserAppRequestObject struct {
+	Id     Id `json:"id"`
+	Params UnlinkUserAppParams
+	Body   *UnlinkUserAppJSONRequestBody
+}
+
+type UnlinkUserAppResponseObject interface {
+	VisitUnlinkUserAppResponse(w http.ResponseWriter) error
+}
+
+type UnlinkUserApp200JSONResponse Done
+
+func (response UnlinkUserApp200JSONResponse) VisitUnlinkUserAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlinkUserAppdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UnlinkUserAppdefaultApplicationProblemPlusJSONResponse) VisitUnlinkUserAppResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlockUserRequestObject struct {
+	Id     Id `json:"id"`
+	Params UnlockUserParams
+}
+
+type UnlockUserResponseObject interface {
+	VisitUnlockUserResponse(w http.ResponseWriter) error
+}
+
+type UnlockUser200JSONResponse Done
+
+func (response UnlockUser200JSONResponse) VisitUnlockUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UnlockUserdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UnlockUserdefaultApplicationProblemPlusJSONResponse) VisitUnlockUserResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -5455,6 +8275,36 @@ type StrictServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(ctx context.Context, request SaveLevelRequestObject) (SaveLevelResponseObject, error)
+	// GetMe Who is signed in
+	// (GET /me)
+	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
+	// UnlinkApp Go back to codes by SMS
+	// (DELETE /me/app)
+	UnlinkApp(ctx context.Context, request UnlinkAppRequestObject) (UnlinkAppResponseObject, error)
+	// StartApp Start to link an authenticator app
+	// (POST /me/app)
+	StartApp(ctx context.Context, request StartAppRequestObject) (StartAppResponseObject, error)
+	// LinkApp Prove the authenticator app
+	// (PUT /me/app)
+	LinkApp(ctx context.Context, request LinkAppRequestObject) (LinkAppResponseObject, error)
+	// SendOwnCode Send me a code
+	// (POST /me/code)
+	SendOwnCode(ctx context.Context, request SendOwnCodeRequestObject) (SendOwnCodeResponseObject, error)
+	// ListNotices My notifications
+	// (GET /me/notices)
+	ListNotices(ctx context.Context, request ListNoticesRequestObject) (ListNoticesResponseObject, error)
+	// ReadNotices Mark all as read
+	// (POST /me/notices)
+	ReadNotices(ctx context.Context, request ReadNoticesRequestObject) (ReadNoticesResponseObject, error)
+	// ChangeOwnPassword Change my password
+	// (PUT /me/password)
+	ChangeOwnPassword(ctx context.Context, request ChangeOwnPasswordRequestObject) (ChangeOwnPasswordResponseObject, error)
+	// MakeRecoveryCodes Make ten recovery codes
+	// (POST /me/recovery-codes)
+	MakeRecoveryCodes(ctx context.Context, request MakeRecoveryCodesRequestObject) (MakeRecoveryCodesResponseObject, error)
+	// SignOut Sign out
+	// (POST /me/sign-out)
+	SignOut(ctx context.Context, request SignOutRequestObject) (SignOutResponseObject, error)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(ctx context.Context, request ListMessageKindsRequestObject) (ListMessageKindsResponseObject, error)
@@ -5479,6 +8329,12 @@ type StrictServerInterface interface {
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(ctx context.Context, request MoveOfficeRequestObject) (MoveOfficeResponseObject, error)
+	// ForgotPassword Ask for a code for a new password
+	// (POST /password/forgotten)
+	ForgotPassword(ctx context.Context, request ForgotPasswordRequestObject) (ForgotPasswordResponseObject, error)
+	// ChoosePassword Choose a new password with a code
+	// (POST /password/new)
+	ChoosePassword(ctx context.Context, request ChoosePasswordRequestObject) (ChoosePasswordResponseObject, error)
 	// ListPaymentTypes Payment types
 	// (GET /payment-types)
 	ListPaymentTypes(ctx context.Context, request ListPaymentTypesRequestObject) (ListPaymentTypesResponseObject, error)
@@ -5491,15 +8347,60 @@ type StrictServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(ctx context.Context, request SaveQuietHoursRequestObject) (SaveQuietHoursResponseObject, error)
+	// GetSecuritySettings Rules for signing in
+	// (GET /security-settings)
+	GetSecuritySettings(ctx context.Context, request GetSecuritySettingsRequestObject) (GetSecuritySettingsResponseObject, error)
+	// SaveSecuritySettings Change the rules for signing in
+	// (PUT /security-settings)
+	SaveSecuritySettings(ctx context.Context, request SaveSecuritySettingsRequestObject) (SaveSecuritySettingsResponseObject, error)
+	// ListSessions Who is signed in now
+	// (GET /sessions)
+	ListSessions(ctx context.Context, request ListSessionsRequestObject) (ListSessionsResponseObject, error)
+	// EndSession End one session
+	// (POST /sessions/{id}/end)
+	EndSession(ctx context.Context, request EndSessionRequestObject) (EndSessionResponseObject, error)
 	// ListSettings Switches and values
 	// (GET /settings)
 	ListSettings(ctx context.Context, request ListSettingsRequestObject) (ListSettingsResponseObject, error)
 	// SaveSetting Change a switch or value
 	// (PUT /settings/{setting})
 	SaveSetting(ctx context.Context, request SaveSettingRequestObject) (SaveSettingResponseObject, error)
+	// StartSignIn Sign in with a password
+	// (POST /sign-in)
+	StartSignIn(ctx context.Context, request StartSignInRequestObject) (StartSignInResponseObject, error)
+	// SendSignInCode Send the code again
+	// (POST /sign-in/again)
+	SendSignInCode(ctx context.Context, request SendSignInCodeRequestObject) (SendSignInCodeResponseObject, error)
+	// ProveSignIn Sign in with a code
+	// (POST /sign-in/code)
+	ProveSignIn(ctx context.Context, request ProveSignInRequestObject) (ProveSignInResponseObject, error)
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(ctx context.Context, request GetSystemRequestObject) (GetSystemResponseObject, error)
+	// ListUsers Users of the staff portals
+	// (GET /users)
+	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
+	// GetUser One user
+	// (GET /users/{id})
+	GetUser(ctx context.Context, request GetUserRequestObject) (GetUserResponseObject, error)
+	// SaveUser Add or change a user
+	// (PUT /users/{id})
+	SaveUser(ctx context.Context, request SaveUserRequestObject) (SaveUserResponseObject, error)
+	// ChangeUserPhone Change the registered phone
+	// (PUT /users/{id}/phone)
+	ChangeUserPhone(ctx context.Context, request ChangeUserPhoneRequestObject) (ChangeUserPhoneResponseObject, error)
+	// ResetUser Send a code for a new password
+	// (POST /users/{id}/reset)
+	ResetUser(ctx context.Context, request ResetUserRequestObject) (ResetUserResponseObject, error)
+	// SignOutUser Sign a user out everywhere
+	// (POST /users/{id}/sign-out)
+	SignOutUser(ctx context.Context, request SignOutUserRequestObject) (SignOutUserResponseObject, error)
+	// UnlinkUserApp Unlink the authenticator app of a user
+	// (POST /users/{id}/unlink-app)
+	UnlinkUserApp(ctx context.Context, request UnlinkUserAppRequestObject) (UnlinkUserAppResponseObject, error)
+	// UnlockUser Unlock after wrong tries
+	// (POST /users/{id}/unlock)
+	UnlockUser(ctx context.Context, request UnlockUserRequestObject) (UnlockUserResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -6288,6 +9189,271 @@ func (sh *strictHandler) SaveLevel(w http.ResponseWriter, r *http.Request, id Id
 	}
 }
 
+// GetMe operation middleware
+func (sh *strictHandler) GetMe(w http.ResponseWriter, r *http.Request) {
+	var request GetMeRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMe(ctx, request.(GetMeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMe")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMeResponseObject); ok {
+		if err := validResponse.VisitGetMeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UnlinkApp operation middleware
+func (sh *strictHandler) UnlinkApp(w http.ResponseWriter, r *http.Request, params UnlinkAppParams) {
+	var request UnlinkAppRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UnlinkApp(ctx, request.(UnlinkAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UnlinkApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UnlinkAppResponseObject); ok {
+		if err := validResponse.VisitUnlinkAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartApp operation middleware
+func (sh *strictHandler) StartApp(w http.ResponseWriter, r *http.Request) {
+	var request StartAppRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartApp(ctx, request.(StartAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartAppResponseObject); ok {
+		if err := validResponse.VisitStartAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LinkApp operation middleware
+func (sh *strictHandler) LinkApp(w http.ResponseWriter, r *http.Request) {
+	var request LinkAppRequestObject
+
+	var body LinkAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LinkApp(ctx, request.(LinkAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LinkApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LinkAppResponseObject); ok {
+		if err := validResponse.VisitLinkAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendOwnCode operation middleware
+func (sh *strictHandler) SendOwnCode(w http.ResponseWriter, r *http.Request) {
+	var request SendOwnCodeRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendOwnCode(ctx, request.(SendOwnCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendOwnCode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendOwnCodeResponseObject); ok {
+		if err := validResponse.VisitSendOwnCodeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListNotices operation middleware
+func (sh *strictHandler) ListNotices(w http.ResponseWriter, r *http.Request, params ListNoticesParams) {
+	var request ListNoticesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListNotices(ctx, request.(ListNoticesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListNotices")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListNoticesResponseObject); ok {
+		if err := validResponse.VisitListNoticesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReadNotices operation middleware
+func (sh *strictHandler) ReadNotices(w http.ResponseWriter, r *http.Request) {
+	var request ReadNoticesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReadNotices(ctx, request.(ReadNoticesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReadNotices")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReadNoticesResponseObject); ok {
+		if err := validResponse.VisitReadNoticesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeOwnPassword operation middleware
+func (sh *strictHandler) ChangeOwnPassword(w http.ResponseWriter, r *http.Request) {
+	var request ChangeOwnPasswordRequestObject
+
+	var body ChangeOwnPasswordJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeOwnPassword(ctx, request.(ChangeOwnPasswordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeOwnPassword")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeOwnPasswordResponseObject); ok {
+		if err := validResponse.VisitChangeOwnPasswordResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeRecoveryCodes operation middleware
+func (sh *strictHandler) MakeRecoveryCodes(w http.ResponseWriter, r *http.Request) {
+	var request MakeRecoveryCodesRequestObject
+
+	var body MakeRecoveryCodesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeRecoveryCodes(ctx, request.(MakeRecoveryCodesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeRecoveryCodes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeRecoveryCodesResponseObject); ok {
+		if err := validResponse.VisitMakeRecoveryCodesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SignOut operation middleware
+func (sh *strictHandler) SignOut(w http.ResponseWriter, r *http.Request) {
+	var request SignOutRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SignOut(ctx, request.(SignOutRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SignOut")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SignOutResponseObject); ok {
+		if err := validResponse.VisitSignOutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListMessageKinds operation middleware
 func (sh *strictHandler) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
 	var request ListMessageKindsRequestObject
@@ -6526,6 +9692,68 @@ func (sh *strictHandler) MoveOffice(w http.ResponseWriter, r *http.Request, id I
 	}
 }
 
+// ForgotPassword operation middleware
+func (sh *strictHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
+	var request ForgotPasswordRequestObject
+
+	var body ForgotPasswordJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ForgotPassword(ctx, request.(ForgotPasswordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ForgotPassword")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ForgotPasswordResponseObject); ok {
+		if err := validResponse.VisitForgotPasswordResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChoosePassword operation middleware
+func (sh *strictHandler) ChoosePassword(w http.ResponseWriter, r *http.Request) {
+	var request ChoosePasswordRequestObject
+
+	var body ChoosePasswordJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChoosePassword(ctx, request.(ChoosePasswordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChoosePassword")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChoosePasswordResponseObject); ok {
+		if err := validResponse.VisitChoosePasswordResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListPaymentTypes operation middleware
 func (sh *strictHandler) ListPaymentTypes(w http.ResponseWriter, r *http.Request) {
 	var request ListPaymentTypesRequestObject
@@ -6641,6 +9869,116 @@ func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
+// GetSecuritySettings operation middleware
+func (sh *strictHandler) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
+	var request GetSecuritySettingsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetSecuritySettings(ctx, request.(GetSecuritySettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSecuritySettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSecuritySettingsResponseObject); ok {
+		if err := validResponse.VisitGetSecuritySettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveSecuritySettings operation middleware
+func (sh *strictHandler) SaveSecuritySettings(w http.ResponseWriter, r *http.Request, params SaveSecuritySettingsParams) {
+	var request SaveSecuritySettingsRequestObject
+
+	request.Params = params
+
+	var body SaveSecuritySettingsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveSecuritySettings(ctx, request.(SaveSecuritySettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveSecuritySettings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveSecuritySettingsResponseObject); ok {
+		if err := validResponse.VisitSaveSecuritySettingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListSessions operation middleware
+func (sh *strictHandler) ListSessions(w http.ResponseWriter, r *http.Request, params ListSessionsParams) {
+	var request ListSessionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSessions(ctx, request.(ListSessionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSessions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSessionsResponseObject); ok {
+		if err := validResponse.VisitListSessionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndSession operation middleware
+func (sh *strictHandler) EndSession(w http.ResponseWriter, r *http.Request, id Id, params EndSessionParams) {
+	var request EndSessionRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndSession(ctx, request.(EndSessionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndSession")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndSessionResponseObject); ok {
+		if err := validResponse.VisitEndSessionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListSettings operation middleware
 func (sh *strictHandler) ListSettings(w http.ResponseWriter, r *http.Request) {
 	var request ListSettingsRequestObject
@@ -6699,6 +10037,92 @@ func (sh *strictHandler) SaveSetting(w http.ResponseWriter, r *http.Request, set
 	}
 }
 
+// StartSignIn operation middleware
+func (sh *strictHandler) StartSignIn(w http.ResponseWriter, r *http.Request) {
+	var request StartSignInRequestObject
+
+	var body StartSignInJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartSignIn(ctx, request.(StartSignInRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartSignIn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartSignInResponseObject); ok {
+		if err := validResponse.VisitStartSignInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendSignInCode operation middleware
+func (sh *strictHandler) SendSignInCode(w http.ResponseWriter, r *http.Request) {
+	var request SendSignInCodeRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendSignInCode(ctx, request.(SendSignInCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendSignInCode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendSignInCodeResponseObject); ok {
+		if err := validResponse.VisitSendSignInCodeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ProveSignIn operation middleware
+func (sh *strictHandler) ProveSignIn(w http.ResponseWriter, r *http.Request) {
+	var request ProveSignInRequestObject
+
+	var body ProveSignInJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ProveSignIn(ctx, request.(ProveSignInRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ProveSignIn")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ProveSignInResponseObject); ok {
+		if err := validResponse.VisitProveSignInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetSystem operation middleware
 func (sh *strictHandler) GetSystem(w http.ResponseWriter, r *http.Request) {
 	var request GetSystemRequestObject
@@ -6716,6 +10140,248 @@ func (sh *strictHandler) GetSystem(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetSystemResponseObject); ok {
 		if err := validResponse.VisitGetSystemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListUsers operation middleware
+func (sh *strictHandler) ListUsers(w http.ResponseWriter, r *http.Request, params ListUsersParams) {
+	var request ListUsersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListUsers(ctx, request.(ListUsersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListUsers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListUsersResponseObject); ok {
+		if err := validResponse.VisitListUsersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetUser operation middleware
+func (sh *strictHandler) GetUser(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetUserRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetUser(ctx, request.(GetUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetUserResponseObject); ok {
+		if err := validResponse.VisitGetUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveUser operation middleware
+func (sh *strictHandler) SaveUser(w http.ResponseWriter, r *http.Request, id Id, params SaveUserParams) {
+	var request SaveUserRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveUserJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveUser(ctx, request.(SaveUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveUserResponseObject); ok {
+		if err := validResponse.VisitSaveUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeUserPhone operation middleware
+func (sh *strictHandler) ChangeUserPhone(w http.ResponseWriter, r *http.Request, id Id, params ChangeUserPhoneParams) {
+	var request ChangeUserPhoneRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ChangeUserPhoneJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeUserPhone(ctx, request.(ChangeUserPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeUserPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeUserPhoneResponseObject); ok {
+		if err := validResponse.VisitChangeUserPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ResetUser operation middleware
+func (sh *strictHandler) ResetUser(w http.ResponseWriter, r *http.Request, id Id, params ResetUserParams) {
+	var request ResetUserRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ResetUserJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ResetUser(ctx, request.(ResetUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ResetUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ResetUserResponseObject); ok {
+		if err := validResponse.VisitResetUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SignOutUser operation middleware
+func (sh *strictHandler) SignOutUser(w http.ResponseWriter, r *http.Request, id Id, params SignOutUserParams) {
+	var request SignOutUserRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SignOutUser(ctx, request.(SignOutUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SignOutUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SignOutUserResponseObject); ok {
+		if err := validResponse.VisitSignOutUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UnlinkUserApp operation middleware
+func (sh *strictHandler) UnlinkUserApp(w http.ResponseWriter, r *http.Request, id Id, params UnlinkUserAppParams) {
+	var request UnlinkUserAppRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body UnlinkUserAppJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UnlinkUserApp(ctx, request.(UnlinkUserAppRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UnlinkUserApp")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UnlinkUserAppResponseObject); ok {
+		if err := validResponse.VisitUnlinkUserAppResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UnlockUser operation middleware
+func (sh *strictHandler) UnlockUser(w http.ResponseWriter, r *http.Request, id Id, params UnlockUserParams) {
+	var request UnlockUserRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UnlockUser(ctx, request.(UnlockUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UnlockUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UnlockUserResponseObject); ok {
+		if err := validResponse.VisitUnlockUserResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

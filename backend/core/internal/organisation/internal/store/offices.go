@@ -234,3 +234,28 @@ func Manages(ctx context.Context, q database.Querier, employee uuid.UUID) (yes b
 	err = q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM organisation.office WHERE manager_id = $1 AND closed_on IS NULL)`, employee).Scan(&yes)
 	return yes, err
 }
+
+func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID, date day.Date) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT office_id FROM organisation.office_and_below($1, $2)`, top, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	rows, err := q.Query(ctx, `SELECT id, name FROM organisation.office WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	names := map[uuid.UUID]string{}
+	var id uuid.UUID
+	var name string
+	_, err = pgx.ForEachRow(rows, []any{&id, &name}, func() error { names[id] = name; return nil })
+	return names, err
+}
+
+func TopOffice(ctx context.Context, q database.Querier) (id uuid.UUID, err error) {
+	return id, q.QueryRow(ctx, `
+		SELECT o.id FROM organisation.office o JOIN organisation.level l ON l.id = o.level_id WHERE l.position = 1 ORDER BY o.id LIMIT 1`).Scan(&id)
+}
