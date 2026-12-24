@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  K: 'Products and rules (piece 1K)',
   L: 'Day end (piece 1L)',
   M: 'Report base (piece 1M)',
   P: 'Servers and Vault for live (piece 1P)',
@@ -105,15 +104,15 @@ export const menus: Workspace[] = [
       { name: 'Home', path: '/administration', waits: piece.Q },
     ] },
     { name: 'Products', icon: Package, pages: [
-      { name: 'Loans', path: '/administration/loans', waits: piece.K },
-      { name: 'Savings', path: '/administration/savings', waits: piece.K },
-      { name: 'Deposits', path: '/administration/deposits', waits: piece.K },
-      { name: 'Shares', path: '/administration/shares', waits: piece.K },
-      { name: 'Charges', path: '/administration/charges', waits: piece.K },
-      { name: 'Loan types', path: '/administration/loan-types', waits: piece.K },
-      { name: 'Account types', path: '/administration/account-types', waits: piece.K },
-      { name: 'Calculation', path: '/administration/calculation', waits: piece.K },
-      { name: 'All', path: '/administration/all-products', waits: piece.K },
+      { name: 'Loans', path: '/administration/loans', sees: ['products.product.view'] },
+      { name: 'Savings', path: '/administration/savings', sees: ['products.product.view'] },
+      { name: 'Deposits', path: '/administration/deposits', sees: ['products.product.view'] },
+      { name: 'Shares', path: '/administration/shares', sees: ['products.product.view'] },
+      { name: 'Charges', path: '/administration/charges', sees: ['products.price.view'] },
+      { name: 'Loan types', path: '/administration/loan-types', waits: later },
+      { name: 'Account types', path: '/administration/account-types', waits: later },
+      { name: 'Calculation', path: '/administration/calculation', waits: later },
+      { name: 'All', path: '/administration/all-products', sees: ['products.product.view', 'products.price.view', 'products.risk.view'] },
     ] },
     { name: 'Organization', icon: Building2, pages: [
       { name: 'Offices', path: '/administration/offices', sees: ['organisation.office.view'] },
@@ -149,10 +148,10 @@ export const menus: Workspace[] = [
     { name: 'System', icon: Settings, pages: [
       { name: 'Reports', path: '/administration/reports', waits: piece.M },
       { name: 'Jobs', path: '/administration/jobs', waits: piece.L },
-      { name: 'Data tables', path: '/administration/data-tables', waits: piece.K },
+      { name: 'Data tables', path: '/administration/data-tables', sees: ['products.form.view'] },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
       { name: 'Theme', path: '/administration/theme', sees: ['organisation.theme.save'] },
-      { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view'] },
+      { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view', 'products.form.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/administration/to-check' },

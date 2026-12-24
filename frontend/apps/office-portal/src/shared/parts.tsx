@@ -37,7 +37,7 @@ export const Went = ({ saving: { problem, sent } }: { saving: Saving }) =>
   problem ? <Note tone="bad">{problem.text}</Note> : sent ? <Note tone="good"><SentForApproval of={sent} /></Note> : null;
 
 /** A form with its button, which sends the change for approval. A problem that belongs to no field is shown above the button. */
-export function Form({ title, right, action, atOnce, wrong, saving, fields, onSave, onCancel, children }: {
+export function Form({ title, right, action, atOnce, wrong, hideSend, saving, fields, onSave, onCancel, children }: {
   title?: string;
   /** Without this right somebody can only look. */
   right: string;
@@ -46,6 +46,8 @@ export function Form({ title, right, action, atOnce, wrong, saving, fields, onSa
   atOnce?: boolean;
   /** Something is wrong that the core need not say. */
   wrong?: boolean;
+  /** Not the last step yet. */
+  hideSend?: boolean;
   saving: Saving;
   /** The fields that show their own problem. */
   fields: string[];
@@ -64,15 +66,15 @@ export function Form({ title, right, action, atOnce, wrong, saving, fields, onSa
     );
   }
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy) { saving.begin(right); onSave(); } }}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy && !hideSend) { saving.begin(right); onSave(); } }}>
       <Card title={title}>
         {may ? children : <fieldset className="only-look" disabled>{children}</fieldset>}
         {!may && <Note>You can look at this, but not change it.</Note>}
-        {may && !atOnce && <Fields><TextField label="Note for the second person" maxLength={300} value={saving.note} onChange={(e) => saving.setNote(e.target.value)} hint="Why, if it is not clear" /></Fields>}
+        {may && !atOnce && !hideSend && <Fields><TextField label="Note for the second person" maxLength={300} value={saving.note} onChange={(e) => saving.setNote(e.target.value)} hint="Why, if it is not clear" /></Fields>}
         {problem && !fields.includes(problem.field ?? '') && <Note tone="bad">{problem.text}{problem.field && ` (${problem.field})`}</Note>}
         {saved && !problem && <Note tone="good">Saved.</Note>}
         <div className="row">
-          {may && <Button look="main" type="submit" disabled={busy || wrong}>{busy ? 'Sending' : action ?? 'Send for approval'}</Button>}
+          {may && !hideSend && <Button look="main" type="submit" disabled={busy || wrong}>{busy ? 'Sending' : action ?? 'Send for approval'}</Button>}
           {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         </div>
       </Card>

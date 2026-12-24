@@ -258,9 +258,9 @@ const administratorRole = "Administrator"
 
 var startingRoles = []startingRole{
 	{"Auditor", "Sees everything and changes nothing", coreapi.RoleOfficesAll, true, []string{"*"}, nil, nil},
-	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers."}, nil, nil},
-	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers."}, nil, nil},
-	{"Back office", "Keeps offices, staff and settings", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.", "numbers."},
+	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products."}, nil, nil},
+	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products."}, nil, nil},
+	{"Back office", "Keeps offices, staff and settings", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.", "numbers.", "products."},
 		[]string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type"}, nil},
 	{"Accountant", "Keeps the books", coreapi.RoleOfficesAll, true, []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"},
 		[]string{"ledger."}, nil},

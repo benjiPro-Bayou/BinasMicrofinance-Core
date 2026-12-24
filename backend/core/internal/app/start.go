@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/platform/day"
 )
 
@@ -19,8 +20,9 @@ import (
 // for Ethiopia is in deploy/start; another country is another file.
 type Start struct {
 	organisation.Start
-	Ledger  ledger.Start  `json:"ledger"`
-	Numbers numbers.Start `json:"numbers"`
+	Ledger  ledger.Start   `json:"ledger"`
+	Numbers numbers.Start  `json:"numbers"`
+	Rules   products.Start `json:"rules"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -48,5 +50,8 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 	if err != nil {
 		return err
 	}
-	return numbers.Install(ctx, tx, date, s.Numbers, offices)
+	if err := numbers.Install(ctx, tx, date, s.Numbers, offices); err != nil {
+		return err
+	}
+	return products.Install(ctx, tx, date, s.Rules)
 }

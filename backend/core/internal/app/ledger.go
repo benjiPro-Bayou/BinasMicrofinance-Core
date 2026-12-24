@@ -8,6 +8,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
@@ -31,7 +32,11 @@ func (a *App) GetLedgerAccount(ctx context.Context, r coreapi.GetLedgerAccountRe
 
 func (a *App) SaveLedgerAccount(ctx context.Context, r coreapi.SaveLedgerAccountRequestObject) (coreapi.SaveLedgerAccountResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return ledger.SaveAccount(ctx, tx, c, r.Id, *r.Body)
+		version, err := ledger.SaveAccount(ctx, tx, c, r.Id, *r.Body)
+		if err == nil && r.Body.Version > 0 {
+			err = products.AccountFits(ctx, tx, r.Id)
+		}
+		return version, err
 	})
 	if err != nil {
 		return nil, err
