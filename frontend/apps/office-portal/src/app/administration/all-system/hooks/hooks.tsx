@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button, CheckField, Chip, Fields, PageHead, SelectField, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
@@ -58,7 +59,7 @@ function Edit({ hook, events, done, cancel }: { hook?: Hook; events: Schemas['Ev
         <div className="choices">{events.map((e) => <CheckField key={e.type} label={e.text} checked={f.events.includes(e.type)} onChange={(x) => turn(e.type, x.target.checked)} />)}</div>
         {saving.at('events') && <span className="field-problem" role="alert">{saving.at('events')}</span>}
       </fieldset>
-      <p>{hook ? <>The key for its signature is kept in the secrets vault: <code>{hook.secret}</code></> : 'Its messages are signed. The place for the key in the secrets vault is shown after saving; nothing is sent before the key is there.'}</p>
+      <p>{hook ? <>The key for its signature is in the <Link href={`/administration/secrets-vault/hook-${hook.id}`}>secrets vault</Link>.</> : 'Its messages are signed. After saving, put the key for the signature into the secrets vault; nothing is sent before it is there.'}</p>
     </Form>
   );
 }

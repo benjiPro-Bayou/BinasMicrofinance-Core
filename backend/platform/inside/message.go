@@ -58,6 +58,8 @@ type Connection struct {
 	FromAddress string `json:"from_address"`
 	// Reports is true when the company says whether a message arrived.
 	Reports bool `json:"reports"`
+	// Secret is the place in the Vault of its password or key.
+	Secret string `json:"secret"`
 }
 
 type Hook struct {
@@ -65,6 +67,8 @@ type Hook struct {
 	Name    string    `json:"name"`
 	Address string    `json:"address"`
 	Events  []string  `json:"events"`
+	// Secret is the place in the Vault of the key for its signature.
+	Secret string `json:"secret"`
 }
 
 // MessageSettings is everything the message program needs to know. It keeps
@@ -200,4 +204,19 @@ func ReadPlace(text string) (p Place, err error) {
 	}
 	err = json.Unmarshal([]byte(text), &p)
 	return p, err
+}
+
+// SecretPlace is where a password or key lies in the Vault. A core of the release
+// before does not say it; then it is where the script of the server put it.
+func SecretPlace(told, institution, name string) string {
+	if told == "" {
+		return "message-" + institution + "/" + name
+	}
+	return told
+}
+
+// NewDataKey answers "POST /data-keys": the version of the new key with which
+// the message program closes texts from now on.
+type NewDataKey struct {
+	Version int `json:"version"`
 }

@@ -1342,6 +1342,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vault": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the secrets vault is doing and which program may do what in it */
+        get: operations["getVault"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Passwords and keys with their dates
+         * @description No answer ever holds a value.
+         */
+        get: operations["listSecrets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secrets/{secret}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Use a new password or key
+         * @description First `POST /secrets/{secret}/values/{value}` puts it into the vault,
+         *     then this request points to it. So what waits for a second person never
+         *     holds a password. A key between two programs is made by the system and
+         *     comes without a value.
+         */
+        put: operations["saveSecret"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secrets/{secret}/values/{value}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a new password or key into the vault. Nothing uses it yet
+         * @description It needs the right to change secrets. It is never written into the database, into a log or into the audit trail, and nobody can read it again.
+         */
+        post: operations["putSecretValue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secrets/{secret}/back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use the password or key before again
+         * @description It works as long as the one before is kept.
+         */
+        post: operations["takeSecretBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vault-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Encryption keys with their versions */
+        get: operations["listVaultKeys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vault-keys/{vault_key}/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a new version of an encryption key
+         * @description The background work does it within a minute. What was closed or signed before still opens.
+         */
+        post: operations["rotateVaultKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/systems": {
         parameters: {
             query?: never;
@@ -3740,8 +3877,6 @@ export interface components {
             from_address: string;
             bucket: string;
             reports: boolean;
-            /** @description The name in the secrets vault that holds the password or key */
-            secret: string;
             /** @description This copy may use the test sender */
             test_sender: boolean;
         };
@@ -3792,8 +3927,6 @@ export interface components {
             address: string;
             events: string[];
             active: boolean;
-            /** @description The name in the secrets vault that holds the key for its signature */
-            secret: string;
             /** Format: date-time */
             last_good?: string;
             /** Format: date-time */
@@ -4080,6 +4213,102 @@ export interface components {
          * @enum {string}
          */
         SystemState: "active" | "new" | "disabled";
+        /**
+         * @description Closed means that people with parts of the key must open it, away means no answer
+         * @enum {string}
+         */
+        VaultState: "open" | "closed" | "away";
+        Vault: {
+            state: components["schemas"]["VaultState"];
+            version?: string;
+            /** @description So many parts of its key exist */
+            key_parts?: number;
+            /** @description So many parts open it */
+            key_needed?: number;
+            /** Format: date-time */
+            answered_at: string;
+            /** @description Money still moves so long when it does not answer */
+            grace_minutes: number;
+            money_stopped: boolean;
+            /** Format: date-time */
+            backup_at?: string;
+            programs: components["schemas"]["VaultProgram"][];
+        };
+        VaultProgram: {
+            name: string;
+            may: string[];
+            session_minutes: number;
+            only_known_addresses: boolean;
+        };
+        /** @enum {string} */
+        SecretState: "good" | "soon" | "due" | "missing" | "not_needed" | "unknown";
+        /**
+         * @description A planned change, the value may be known to others, or the provider asked
+         * @enum {string}
+         */
+        SecretReason: "planned" | "known" | "asked";
+        SecretList: {
+            items: components["schemas"]["Secret"][];
+        };
+        Secret: {
+            name: string;
+            version: number;
+            text: string;
+            /** @description Empty for a key that the system makes itself */
+            fields: string[];
+            used_by: string[];
+            state: components["schemas"]["SecretState"];
+            /** Format: date-time */
+            changed_at?: string;
+            changed_by?: string;
+            reason?: components["schemas"]["SecretReason"];
+            every_days: number;
+            /** Format: date-time */
+            next_at?: string;
+            /**
+             * Format: date-time
+             * @description So long the one before can be used again
+             */
+            kept_until?: string;
+        };
+        SecretValue: {
+            values: {
+                [key: string]: string;
+            };
+        };
+        SecretInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The number under which the value was put into the vault
+             */
+            value?: string;
+            /** @description The one before can be used again for so long. 0 takes it out as soon as every program has the new one */
+            keep_hours: number;
+            /** @description You are asked for the next change then */
+            every_days: number;
+            reason: components["schemas"]["SecretReason"];
+        };
+        SecretBack: {
+            version: components["schemas"]["Version"];
+        };
+        /** @enum {string} */
+        VaultKeyName: "core-data" | "message-data" | "core-audit";
+        VaultKeyList: {
+            items: components["schemas"]["VaultKey"][];
+        };
+        VaultKey: {
+            name: components["schemas"]["VaultKeyName"];
+            text: string;
+            protects: string;
+            version: number;
+            /** Format: date-time */
+            rotated_at: string;
+            /** @description It changes by itself after so many days */
+            every_days?: number;
+            /** @description A new version is being made */
+            busy: boolean;
+        };
         OtherSystemList: {
             items: components["schemas"]["OtherSystem"][];
         };
@@ -5007,6 +5236,10 @@ export interface components {
         RequestNumber: string;
         /** @description For a new record the sender makes a UUID of version 7 */
         Id: string;
+        WhichSecret: string;
+        /** @description The sender makes a UUID of version 7 */
+        ValueNumber: string;
+        WhichVaultKey: components["schemas"]["VaultKeyName"];
         /** @description The number in the key, a UUID of version 7 */
         KeyNumber: string;
         /** @description ISO 3166 code */
@@ -7318,6 +7551,183 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getVault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How the secrets vault is doing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vault"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSecrets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Passwords and keys with their dates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecretList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSecret: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                secret: components["parameters"]["WhichSecret"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    putSecretValue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                secret: components["parameters"]["WhichSecret"];
+                /** @description The sender makes a UUID of version 7 */
+                value: components["parameters"]["ValueNumber"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretValue"];
+            };
+        };
+        responses: {
+            /** @description It is in the vault */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeSecretBack: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                secret: components["parameters"]["WhichSecret"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretBack"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listVaultKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Encryption keys with their versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultKeyList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rotateVaultKey: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                vault_key: components["parameters"]["WhichVaultKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Make a new version of an encryption key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

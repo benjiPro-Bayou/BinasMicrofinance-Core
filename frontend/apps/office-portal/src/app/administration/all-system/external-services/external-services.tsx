@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Card, CheckField, Details, Fields, Note, PageHead, SelectField, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
@@ -64,7 +65,7 @@ function Edit({ connection: c, title, done }: { connection: Connection; title: s
           {files && <TextField label="Bucket" required maxLength={63} value={f.bucket} onChange={(e) => set('bucket', e.target.value)} problem={saving.at('bucket')} />}
         </Fields>
         {sms && <CheckField label="The company reports whether an SMS arrived" checked={f.reports} onChange={(e) => set('reports', e.target.checked)} />}
-        {(sms || mail || files) && <Details items={[['Password', <>Kept in the secrets vault: <code key="name">{c.secret}</code></>]]} />}
+        {(sms || mail || files) && <Details items={[['Password', <Link key="secret" href={`/administration/secrets-vault/${c.name}`}>In the secrets vault</Link>]]} />}
         {f.sender === 'test' && <Note tone="wait">Nothing is sent. The text, also a sign in code, is shown in the answer of the system. The live system refuses this sender.</Note>}
       </Form>
       <SendTest heading={`Send a test: ${title.toLowerCase().replace('sms', 'SMS')}`} connection={c.name} title="Test" text="This is a test of Binas Core." disabled={c.sender === 'none' ? 'Save a sender first.' : undefined} />
