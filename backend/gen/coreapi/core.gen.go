@@ -3451,6 +3451,9 @@ type ApprovalEventWhat string
 
 // ApprovalFull defines model for ApprovalFull.
 type ApprovalFull struct {
+	// Address Where the maker sent it, for example /v1/clients/…/papers/…. Only for the maker
+	Address *string `json:"address,omitempty"`
+
 	// Content What the maker sent. Only for the maker
 	Content     *map[string]any     `json:"content,omitempty"`
 	CorrectedBy *openapi_types.UUID `json:"corrected_by,omitempty"`

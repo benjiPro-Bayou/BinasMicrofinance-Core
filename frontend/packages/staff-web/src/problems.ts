@@ -2,6 +2,48 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  client_over: 'This client is closed, rejected or withdrawn. Open the client again first.',
+  client_merged: 'This record was joined with another one. Change that one.',
+  client_refused: 'The compliance office did not agree to this client.',
+  clients_left: 'There are clients here. Move them to another office first.',
+  not_member: 'This client is not a member.',
+  too_many_drafts: 'You keep very many forms already. Send some of them or throw them away.',
+  paper_used: 'Another client has a paper with this number. Look for that client.',
+  decided_already: 'Somebody has decided this already.',
+  watch_list_missing: 'A watch list that every client is compared with has no names yet. The compliance office loads them.',
+  load_old: 'Another file was used since this one was read. Read it again.',
+  in_two_groups: 'Both records are members of a group. Take one of them out first.',
+  date_future: 'This day has not come yet.',
+  date_wrong: 'This day cannot be right.',
+  day_off: 'The office does not work on this day of the week.',
+  email_form: 'This is not an email address.',
+  file_lost: 'The storage does not have this file at the moment. Try again later, or upload it again.',
+  file_missing: 'A photo or a file is missing here. Upload it, also when you did it before.',
+  file_too_large: 'This file is too large. It has at most 10 MB.',
+  file_type: 'Only JPG, PNG and PDF files are taken.',
+  kind_stays: 'The kind stays as it is. Add a new one.',
+  name_latin: 'Write this name in Latin letters. The name in its own letters has its own field.',
+  new_is_active: 'A new paper is in use.',
+  no_file_storage: 'This system has no place for photos and papers yet. Tell your administrator.',
+  no_members: 'There were no members on this day.',
+  not_in_list: 'Choose one from the list.',
+  not_readable: 'This did not arrive completely. Try again.',
+  office_stays: 'Use "Move to another office" for this.',
+  office_without_clients: 'This office does not hold clients. Choose a branch.',
+  one_picture: 'This must be one picture, and not a PDF.',
+  only_company: 'Only a company has owners.',
+  only_groups: 'Each group of a center has its own list.',
+  only_identity: 'Only a paper that proves the identity has a type and a number.',
+  only_person: 'Only a person has a family.',
+  person_or_company: 'Choose person or company.',
+  place_wrong: 'This is not a place on the map.',
+  position_stays: 'The order of the levels stays.',
+  same: 'Nothing would change.',
+  share_wrong: 'All shares together are more than 100 percent.',
+  staff_stays: 'Use "Who looks after the client" for this.',
+  too_many_decimals: 'This has too many digits after the point.',
+  too_many_files: 'You uploaded very many files today that no form uses. Try again tomorrow.',
+  used_twice: 'Each one counts once.',
   step_not_ready: 'Something of this step is still missing.',
   step_by_itself: 'This step is completed by itself when nothing is missing.',
   vault_away: 'The secrets vault does not answer. Try again in a few minutes.',
@@ -263,12 +305,15 @@ const texts: Record<string, string> = {
   chosen_date_wrong: 'Choose a day after the holiday.',
 };
 
+const named = new Set(['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
+  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong']);
+
 export type Problem = { code: string; text: string; field?: string };
 
 export function problemOf(error: unknown): Problem {
   const p = error as Partial<Schemas['Problem']> | undefined;
   if (!p?.code) return { code: 'no_answer', text: 'No answer from the system. Check the connection and try again.' };
-  // The core names the two rights and who has them, the record that would not fit any more, or what is wrong in a query or a file.
-  if (['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
+  // The core names what a general text cannot know: the two rights, the client who may be the same, or what is wrong in a query or a file.
+  if (named.has(p.code) && p.message) return { code: p.code, field: p.field, text: `${p.message[0]!.toUpperCase()}${p.message.slice(1)}${/[.?!]$/.test(p.message) ? '' : '.'}` };
   return { code: p.code, field: p.field, text: texts[p.code] ?? `This did not work. Tell your administrator this number: ${p.reference ?? p.code}` };
 }

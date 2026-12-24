@@ -126,6 +126,7 @@ type client struct {
 	riskByHand   *string
 	publicOffice bool
 	alike        bool
+	listed       bool // on a list that keeps people out
 	lookedOn     *day.Date
 	checkOn      *day.Date
 	paperUntil   *day.Date
@@ -139,7 +140,7 @@ type client struct {
 }
 
 const columns = `c.id, c.kind, c.number, c.office_id, c.staff_id, c.status, c.reason, c.name, c.normal, c.local_normal, c.born_on, c.mobile, c.mobile_search, c.email, c.details,
-	c.level, c.level_until, c.incomplete, c.risk, c.risk_reasons, c.risk_by_hand, c.public_office, c.alike, c.looked_on, c.check_on, c.paper_until, c.registered_on, c.active_on, c.closed_on, c.merged_into, c.version`
+	c.level, c.level_until, c.incomplete, c.risk, c.risk_reasons, c.risk_by_hand, c.public_office, c.alike, c.listed, c.looked_on, c.check_on, c.paper_until, c.registered_on, c.active_on, c.closed_on, c.merged_into, c.version`
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]client, error) {
 	rows, err := q.Query(ctx, `SELECT `+columns+` FROM clients.client c `+rest, args...)
@@ -149,7 +150,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (c client, err error) {
 		var text []byte
 		if err = r.Scan(&c.id, &c.kind, &c.number, &c.office, &c.staff, &c.status, &c.reason, &c.name, &c.normal, &c.local, &c.bornOn, &c.mobile, &c.mobileSearch, &c.email, &text,
-			&c.level, &c.levelUntil, &c.incomplete, &c.risk, &c.riskReasons, &c.riskByHand, &c.publicOffice, &c.alike, &c.lookedOn, &c.checkOn, &c.paperUntil, &c.registeredOn, &c.activeOn, &c.closedOn, &c.mergedInto, &c.version); err != nil {
+			&c.level, &c.levelUntil, &c.incomplete, &c.risk, &c.riskReasons, &c.riskByHand, &c.publicOffice, &c.alike, &c.listed, &c.lookedOn, &c.checkOn, &c.paperUntil, &c.registeredOn, &c.activeOn, &c.closedOn, &c.mergedInto, &c.version); err != nil {
 			return c, err
 		}
 		return c, json.Unmarshal(text, &c.details)

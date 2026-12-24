@@ -19,6 +19,7 @@ export const places: Record<string, [path: string, sees: string]> = {
   charges: ['/administration/charges', 'products.price.view'],
   loans: ['/administration/loans', 'products.product.view'],
   savings: ['/administration/savings', 'products.product.view'],
+  clients: ['/compliance/watch-list', 'watch.list.view'],
   maker_checker: ['/administration/maker-and-checker', 'approvals.rule.view'],
   jobs: ['/administration/jobs', 'jobs.job.view'],
   import: ['/administration/all-organization/bulk-import', 'imports.file.view'],

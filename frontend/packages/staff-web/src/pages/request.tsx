@@ -7,6 +7,7 @@ import { Button, Card, Chip, Confirm, Details, Note, PageHead, TextArea } from '
 import type { Schemas } from '@binas/api-client';
 import { core, newNotice } from '../core';
 import { Changes } from '../changes';
+import { FileList } from '../clients/files';
 import { TestCode } from '../codes';
 import { correct } from '../correcting';
 import { useLoad, useSaving } from '../data';
@@ -61,6 +62,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
           <Changes label={n ? `What changes, ${n + 1}` : 'What changes'} values={l.values} empty="No values." />
         </Card>
       ))}
+      {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {logo && r.record === 'organisation.theme' && <Card title="New logo"><img src={logo} alt="The new logo" style={{ maxWidth: 200, maxHeight: 200 }} /></Card>}
       {full.may_answer ? <Check full={full} done={(a) => { setAnswered(a); again(); dispatchEvent(new Event(newNotice)); }} />
         : r.state === 'waiting' && full.why_not && !full.may_take_back && <Note>{problemOf({ code: full.why_not }).text}</Note>}
@@ -114,8 +116,9 @@ function Own({ full, again }: { full: Full; again: () => void }) {
       <Went saving={saving} />
       <div className="row">
         {full.may_correct && <Button look="main" onClick={() => {
-          correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {} });
-          go(placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind));
+          const place = placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind, full.address);
+          correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {}, address: full.address ?? '', place, files: full.files ?? [] });
+          go(place);
         }}>Correct it</Button>}
         {full.may_take_back && <Button look="danger" onClick={() => setAsk(true)}>Take back</Button>}
       </div>

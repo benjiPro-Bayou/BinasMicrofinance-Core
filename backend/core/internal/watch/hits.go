@@ -155,7 +155,7 @@ func Decided(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in c
 	if err != nil {
 		return client, err
 	}
-	if h.State != coreapi.HitOpen {
+	if string(h.State) == string(in.Decision) { // another answer corrects a wrong one
 		return client, problem("decided_already", "somebody has decided this already")
 	}
 	if _, err := tx.Exec(ctx, `UPDATE watch.hit SET state = $2, reason = $3, decided_by = $4, decided_at = clock_timestamp(), change_id = $5 WHERE id = $1`,
@@ -163,7 +163,7 @@ func Decided(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in c
 		return client, err
 	}
 	about := map[string]any{"name": h.Name, "list": h.Alike.List.Name, "listed name": h.Alike.Name.Names[0], "percent": h.Alike.Percent}
-	old, now := map[string]any{"decision": "open"}, map[string]any{"decision": in.Decision, "reason": in.Reason}
+	old, now := map[string]any{"decision": h.State}, map[string]any{"decision": in.Decision, "reason": in.Reason}
 	for k, v := range about {
 		old[k], now[k] = v, v
 	}

@@ -387,7 +387,7 @@ Limits:
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A5.1 the wizard can be stopped and continued, and shows each missing step | `TestSetupWizard` begins with an empty system and the file for Ethiopia, and goes through all 18 steps until 18 are done. Each step names what is missing first. A record that is taken away opens its step again. Browser test `setup.spec.ts` | Exchange rules come with currency exchange; with one currency the step is not needed |
+| A5.1 the wizard can be stopped and continued, and shows each missing step | `TestSetupWizard` begins with an empty system and the file for Ethiopia, and goes through all 19 steps until 19 are done. Each step names what is missing first. A record that is taken away opens its step again. Browser test `setup.spec.ts` | Exchange rules come with currency exchange; with one currency the step is not needed |
 
 What else is there: the home of the administration with what needs attention,
 often used pages and the latest changes, each only for those who may see it.
