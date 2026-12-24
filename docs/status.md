@@ -19,7 +19,7 @@
 | 1O Door for other systems | Ready |
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | In work |
-| 1Q Setup wizard | Not started |
+| 1Q Setup wizard | Ready |
 
 ## 1A Project base
 
@@ -352,3 +352,19 @@ Limits:
   its roles get the new rights in the role matrix.
 - Secrets for documents, mobile money and the credit bureau come with their pieces.
 - "Last backup" stays empty until the backup of 1P Servers and recovery runs.
+
+## 1Q Setup wizard
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.1 the wizard can be stopped and continued, and shows each missing step | `TestSetupWizard` begins with an empty system and the file for Ethiopia, and goes through all 18 steps until 18 are done. Each step names what is missing first. A record that is taken away opens its step again. Browser test `setup.spec.ts` | Exchange rules come with currency exchange; with one currency the step is not needed |
+
+What else is there: the home of the administration with what needs attention,
+often used pages and the latest changes, each only for those who may see it.
+
+Limits:
+
+- Tax and pension rates and holidays are missing in a new system on purpose.
+  They need somebody who knows the law of the country.
+- An installation from before gets the new rights in the role matrix.
+- The PIN of clients belongs to stage 3; the step shows the rules for staff.

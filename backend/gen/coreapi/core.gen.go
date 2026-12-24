@@ -1873,6 +1873,30 @@ func (e SessionStep) Valid() bool {
 	}
 }
 
+// Defines values for SetupStepState.
+const (
+	SetupDone      SetupStepState = "done"
+	SetupLater     SetupStepState = "later"
+	SetupMissing   SetupStepState = "missing"
+	SetupToConfirm SetupStepState = "to_confirm"
+)
+
+// Valid indicates whether the value is a known member of the SetupStepState enum.
+func (e SetupStepState) Valid() bool {
+	switch e {
+	case SetupDone:
+		return true
+	case SetupLater:
+		return true
+	case SetupMissing:
+		return true
+	case SetupToConfirm:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SignInStepBy.
 const (
 	SignInStepByApp SignInStepBy = "app"
@@ -5275,6 +5299,55 @@ type SettingList struct {
 	Items []Setting `json:"items"`
 }
 
+// Setup defines model for Setup.
+type Setup struct {
+	Done int `json:"done"`
+
+	// Next The first step that needs somebody
+	Next  *string     `json:"next,omitempty"`
+	Steps []SetupStep `json:"steps"`
+}
+
+// SetupStep defines model for SetupStep.
+type SetupStep struct {
+	Area        string     `json:"area"`
+	ConfirmedAt *time.Time `json:"confirmed_at,omitempty"`
+	ConfirmedBy *string    `json:"confirmed_by,omitempty"`
+
+	// Found What there is now, in a few words
+	Found string `json:"found"`
+
+	// Later What must be built first
+	Later *string `json:"later,omitempty"`
+
+	// Look People must say that it is right. The other steps are done when nothing is missing
+	Look bool `json:"look"`
+
+	// Missing What still has to be done
+	Missing []string `json:"missing"`
+
+	// Question What they say yes to
+	Question string         `json:"question"`
+	State    SetupStepState `json:"state"`
+	Step     string         `json:"step"`
+	Text     string         `json:"text"`
+	Version  int            `json:"version"`
+	Waits    *Waits         `json:"waits,omitempty"`
+}
+
+// SetupStepState defines model for SetupStep.State.
+type SetupStepState string
+
+// SetupStepInput defines model for SetupStepInput.
+type SetupStepInput struct {
+	// Confirmed False opens the step again
+	Confirmed bool `json:"confirmed"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // ShortCode defines model for ShortCode.
 type ShortCode = string
 
@@ -5865,6 +5938,9 @@ type WhichConnection = ConnectionName
 
 // WhichSecret defines model for WhichSecret.
 type WhichSecret = string
+
+// WhichStep defines model for WhichStep.
+type WhichStep = string
 
 // WhichVaultKey defines model for WhichVaultKey.
 type WhichVaultKey = VaultKeyName
@@ -6778,6 +6854,18 @@ type SaveSettingParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveSetupStepParams defines parameters for SaveSetupStep.
+type SaveSetupStepParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListStandInsParams defines parameters for ListStandIns.
 type ListStandInsParams struct {
 	// Cursor The value "next" of the list before
@@ -7141,6 +7229,9 @@ type SaveSecuritySettingsJSONRequestBody = SecuritySettingsInput
 
 // SaveSettingJSONRequestBody defines body for SaveSetting for application/json ContentType.
 type SaveSettingJSONRequestBody = SettingInput
+
+// SaveSetupStepJSONRequestBody defines body for SaveSetupStep for application/json ContentType.
+type SaveSetupStepJSONRequestBody = SetupStepInput
 
 // StartSignInJSONRequestBody defines body for StartSignIn for application/json ContentType.
 type StartSignInJSONRequestBody = PasswordProof
@@ -7627,6 +7718,12 @@ type ServerInterface interface {
 	// SaveSetting Change a switch or value
 	// (PUT /settings/{setting})
 	SaveSetting(w http.ResponseWriter, r *http.Request, setting SettingName, params SaveSettingParams)
+	// GetSetup The setup wizard, with what each step still misses
+	// (GET /setup)
+	GetSetup(w http.ResponseWriter, r *http.Request)
+	// SaveSetupStep Say that the values of a step are right, or open the step again
+	// (PUT /setup/{step})
+	SaveSetupStep(w http.ResponseWriter, r *http.Request, step WhichStep, params SaveSetupStepParams)
 	// StartSignIn Sign in with a password
 	// (POST /sign-in)
 	StartSignIn(w http.ResponseWriter, r *http.Request)
@@ -15845,6 +15942,112 @@ func (siw *ServerInterfaceWrapper) SaveSetting(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetSetup operation middleware
+func (siw *ServerInterfaceWrapper) GetSetup(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSetup(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveSetupStep operation middleware
+func (siw *ServerInterfaceWrapper) SaveSetupStep(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "step" -------------
+	var step WhichStep
+
+	err = runtime.BindStyledParameterWithOptions("simple", "step", r.PathValue("step"), &step, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "step", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveSetupStepParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveSetupStep(w, r, step, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // StartSignIn operation middleware
 func (siw *ServerInterfaceWrapper) StartSignIn(w http.ResponseWriter, r *http.Request) {
 
@@ -17589,6 +17792,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail/export", wrapper.ExportAuditLines)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/sessions", wrapper.ListSessions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sessions/{id}/end", wrapper.EndSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/setup", wrapper.GetSetup)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/setup/{step}", wrapper.SaveSetupStep)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/vault", wrapper.GetVault)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/secrets", wrapper.ListSecrets)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/secrets/{secret}", wrapper.SaveSecret)
@@ -24307,6 +24512,99 @@ func (response SaveSettingdefaultApplicationProblemPlusJSONResponse) VisitSaveSe
 	return err
 }
 
+type GetSetupRequestObject struct {
+}
+
+type GetSetupResponseObject interface {
+	VisitGetSetupResponse(w http.ResponseWriter) error
+}
+
+type GetSetup200JSONResponse Setup
+
+func (response GetSetup200JSONResponse) VisitGetSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSetupdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetSetupdefaultApplicationProblemPlusJSONResponse) VisitGetSetupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSetupStepRequestObject struct {
+	Step   WhichStep `json:"step"`
+	Params SaveSetupStepParams
+	Body   *SaveSetupStepJSONRequestBody
+}
+
+type SaveSetupStepResponseObject interface {
+	VisitSaveSetupStepResponse(w http.ResponseWriter) error
+}
+
+type SaveSetupStep200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveSetupStep200JSONResponse) VisitSaveSetupStepResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSetupStep202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveSetupStep202JSONResponse) VisitSaveSetupStepResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSetupStepdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveSetupStepdefaultApplicationProblemPlusJSONResponse) VisitSaveSetupStepResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type StartSignInRequestObject struct {
 	Body *StartSignInJSONRequestBody
 }
@@ -25944,6 +26242,12 @@ type StrictServerInterface interface {
 	// SaveSetting Change a switch or value
 	// (PUT /settings/{setting})
 	SaveSetting(ctx context.Context, request SaveSettingRequestObject) (SaveSettingResponseObject, error)
+	// GetSetup The setup wizard, with what each step still misses
+	// (GET /setup)
+	GetSetup(ctx context.Context, request GetSetupRequestObject) (GetSetupResponseObject, error)
+	// SaveSetupStep Say that the values of a step are right, or open the step again
+	// (PUT /setup/{step})
+	SaveSetupStep(ctx context.Context, request SaveSetupStepRequestObject) (SaveSetupStepResponseObject, error)
 	// StartSignIn Sign in with a password
 	// (POST /sign-in)
 	StartSignIn(ctx context.Context, request StartSignInRequestObject) (StartSignInResponseObject, error)
@@ -30379,6 +30683,64 @@ func (sh *strictHandler) SaveSetting(w http.ResponseWriter, r *http.Request, set
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveSettingResponseObject); ok {
 		if err := validResponse.VisitSaveSettingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSetup operation middleware
+func (sh *strictHandler) GetSetup(w http.ResponseWriter, r *http.Request) {
+	var request GetSetupRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetSetup(ctx, request.(GetSetupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSetup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSetupResponseObject); ok {
+		if err := validResponse.VisitGetSetupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveSetupStep operation middleware
+func (sh *strictHandler) SaveSetupStep(w http.ResponseWriter, r *http.Request, step WhichStep, params SaveSetupStepParams) {
+	var request SaveSetupStepRequestObject
+
+	request.Step = step
+	request.Params = params
+
+	var body SaveSetupStepJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveSetupStep(ctx, request.(SaveSetupStepRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveSetupStep")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveSetupStepResponseObject); ok {
+		if err := validResponse.VisitSaveSetupStepResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -4,6 +4,8 @@
 organisation: []
 # Passwords and keys. Which ones there are, the others say.
 secrets: []
+# The steps of the setup wizard. What each one has and misses comes from outside.
+setup: []
 messages: [organisation, secrets]
 access: [organisation, messages]
 ledger: [organisation]

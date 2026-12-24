@@ -1342,6 +1342,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The setup wizard, with what each step still misses
+         * @description What there is and what is missing is read from the records each time,
+         *     so the wizard can be left and opened again whenever somebody likes.
+         */
+        get: operations["getSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/setup/{step}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say that the values of a step are right, or open the step again */
+        put: operations["saveSetupStep"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vault": {
         parameters: {
             query?: never;
@@ -4218,6 +4256,39 @@ export interface components {
          * @enum {string}
          */
         VaultState: "open" | "closed" | "away";
+        SetupStep: {
+            step: string;
+            version: number;
+            text: string;
+            area: string;
+            /** @enum {string} */
+            state: "done" | "missing" | "to_confirm" | "later";
+            /** @description What there is now, in a few words */
+            found: string;
+            /** @description What still has to be done */
+            missing: string[];
+            /** @description People must say that it is right. The other steps are done when nothing is missing */
+            look: boolean;
+            /** @description What they say yes to */
+            question: string;
+            /** @description What must be built first */
+            later?: string;
+            confirmed_by?: string;
+            /** Format: date-time */
+            confirmed_at?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        Setup: {
+            steps: components["schemas"]["SetupStep"][];
+            done: number;
+            /** @description The first step that needs somebody */
+            next?: string;
+        };
+        SetupStepInput: {
+            version: components["schemas"]["Version"];
+            /** @description False opens the step again */
+            confirmed: boolean;
+        };
         Vault: {
             state: components["schemas"]["VaultState"];
             version?: string;
@@ -5236,6 +5307,7 @@ export interface components {
         RequestNumber: string;
         /** @description For a new record the sender makes a UUID of version 7 */
         Id: string;
+        WhichStep: string;
         WhichSecret: string;
         /** @description The sender makes a UUID of version 7 */
         ValueNumber: string;
@@ -7551,6 +7623,54 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The steps in their order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setup"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSetupStep: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                step: components["parameters"]["WhichStep"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupStepInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
