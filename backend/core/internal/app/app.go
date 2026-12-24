@@ -12,6 +12,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/messages"
@@ -29,6 +30,7 @@ import (
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/live"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
 )
 
 var Program = program.Program{Name: "core", Sets: migrations.Sets(), BusinessDate: organisation.HoldBusinessDate}
@@ -42,6 +44,7 @@ type App struct {
 	approvals    *approvals.Module
 	jobs         jobs.Engine
 	reports      reports.Module
+	imports      imports.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -51,7 +54,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), reports.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), reports.Actions(), imports.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -74,6 +77,10 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.approvals = approvals.New(a.access, catalogue)
 	a.jobs = jobs.Engine{Jobs: regularJobs(), Log: log, AnyDay: cfg.Environment != "live"}
 	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport())}
+	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
+		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
+			return a.access.ReachWith(ctx, i, name, nil)
+		}}
 	return a, nil
 }
 

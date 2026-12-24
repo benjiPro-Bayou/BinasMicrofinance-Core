@@ -27,6 +27,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'messages.rule': ['message-texts'], 'messages.quiet_hours': ['message-texts'], 'messages.connection': ['all-system/external-services'], 'messages.hook': ['all-system/hooks'],
   'jobs.job': ['jobs'], 'jobs.part': ['jobs'],
   'reports.definition': ['reports', true],
+  'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 

@@ -26,7 +26,7 @@ import (
 var firstRules = coreapi.SecurityRules{
 	Password: coreapi.PasswordRules{Shortest: 12, Number: true, Symbol: true, NotLast: 5, EndsAfterDays: 90, OwnCodeMinutes: 10, GivenCodeHours: 24},
 	Tries:    5, LockedMinutes: 30, AppNeededFor: coreapi.SecurityRulesAppNeededForNobody,
-	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, NetworksFor: coreapi.SecurityRulesNetworksForEverybody, RequestsAMinute: 120, WrongAMinute: 10,
+	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, NetworksFor: coreapi.SecurityRulesNetworksForEverybody, RequestsAMinute: 120, WrongAMinute: 10, ExportToldRows: 5000,
 	WorkFrom: "07:00", WorkUntil: "19:00", ReviewMonths: 3, ReviewDays: 30,
 }
 

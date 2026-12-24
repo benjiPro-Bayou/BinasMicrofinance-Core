@@ -4,6 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"binascore.local/backend/platform/sheet"
 )
 
 // What the core asks from the report program.
@@ -42,15 +44,10 @@ type ReportChoices struct {
 	Staff    *uuid.UUID `json:"staff,omitempty"`
 }
 
-type ReportFact struct {
-	Name  string `json:"name"`
-	Value string `json:"value"`
-}
-
-type ReportColumn struct {
-	Name string `json:"name"`
-	Type string `json:"type"` // text, whole, number, date, time, yes_no
-}
+type (
+	ReportFact   = sheet.Fact
+	ReportColumn = sheet.Column
+)
 
 type ReportTable struct {
 	Columns []ReportColumn `json:"columns"`
