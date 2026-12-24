@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
-import { appCode, givePassword, password, shownCode, signIn } from './people';
+import { appCode, approve, change, givePassword, password, sent, shownCode, signIn } from './people';
 import { expect, phone, test } from './quiet';
 
 const nobody = { cookies: [], origins: [] };
@@ -16,8 +16,8 @@ async function addUser(page: Page, first: string, role?: string) {
   await page.getByLabel('Last name').fill(test.info().project.name);
   await page.getByRole('combobox', { name: 'Office' }).fill('BLE');
   await page.getByRole('listbox', { name: 'Office' }).getByRole('option').first().click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  const code = await shownCode(page, 8);
+  // The code for the first password goes out at the approval, not before.
+  const code = (await change(page)).test_code!;
   if (role) await giveRole(page, name, role);
   return { name, code };
 }
@@ -27,8 +27,7 @@ async function giveRole(page: Page, name: string, role: string) {
   await page.getByRole('tab', { name: 'Roles' }).click();
   await page.getByRole('button', { name: 'Add a role' }).click();
   await page.getByRole('combobox', { name: /^Role/ }).last().selectOption({ label: role });
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await change(page);
 }
 
 async function openUser(page: Page, name: string) {
@@ -105,7 +104,8 @@ test('a new user chooses a password, links an app, and is reset and signed out b
   await page.getByLabel('How you checked the person').selectOption('Face to face');
   await page.getByRole('button', { name: 'Reset the password' }).click();
   await page.getByRole('button', { name: 'Yes, do it' }).click();
-  await shownCode(page, 8);
+  await expect(theirs.getByRole('link', { name: 'My profile' })).toBeVisible();
+  await approve(await sent(page));
   await expect(theirs).toHaveURL(/sign-in/);
   await givePassword(theirs, user.name, password);
   await expect(theirs.getByText('The username or the password is wrong.')).toBeVisible();
@@ -199,19 +199,17 @@ test('the security settings are changed, but nobody locks everybody out', async 
   await page.getByRole('button', { name: 'Add a network' }).click();
   await page.getByLabel('Name of network 1').fill('Head office');
   await page.getByLabel('Address range 1').fill('10.1.0.0/16');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('You would lock yourself out')).toBeVisible();
   await page.getByRole('button', { name: 'Remove network 1' }).click();
   await page.getByRole('tab', { name: 'Sessions' }).click();
   await page.getByLabel('Longest session, hours').fill('11');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await change(page);
   await page.goto('/office/administration/all-organization/password-rules');
   await page.getByLabel('Ends after, days').fill('900');
   await expect(page.getByText('From 0 to 730')).toBeVisible();
   await page.getByLabel('Ends after, days').fill('120');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await change(page);
 });
 
 test('a role is made, gets rights in the matrix, and opens only its own screens', async ({ page, browser }) => {
@@ -221,11 +219,15 @@ test('a role is made, gets rights in the matrix, and opens only its own screens'
   await page.getByRole('button', { name: 'New role' }).click();
   await page.getByLabel('Role name').fill(role);
   await page.getByRole('combobox', { name: 'Offices' }).selectOption('All offices');
-  await page.getByRole('button', { name: 'Create the role' }).click();
+  await change(page);
+  await page.goto('/office/administration/roles');
+  await page.getByRole('tab', { name: 'Roles', exact: true }).click();
+  await page.getByRole('link', { name: role }).click();
   await expect(page.getByText('This role has no rights yet.')).toBeVisible();
   await page.getByRole('combobox', { name: /: Add or change a user$/ }).selectOption('See');
   await expect(page.getByText('1 change', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Save the changes' }).click();
+  await change(page);
+  await page.reload();
   await expect(page.getByText('This role has no rights yet.')).toHaveCount(0);
   await page.goto('/office/administration/roles');
   await page.getByRole('tab', { name: 'Versions' }).click();
@@ -278,7 +280,9 @@ test('two rights that do not fit together are named', async ({ page }) => {
   await page.getByRole('combobox', { name: /^First right \*?$|^First right$/ }).selectOption({ label: 'Users and security: Give a user roles' });
   await page.getByRole('combobox', { name: /^Second right \*?$|^Second right$/ }).selectOption({ label: 'Users and security: Change the rights of roles' });
   await page.getByLabel(/^Why/).fill('One person could take every right');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Do not fit together' }).click();
   await expect(page.getByLabel('Do not fit together').getByText('computer screen')).toBeVisible();
   await expect(page.getByLabel('Do not fit together').getByText('Warn', { exact: true })).toBeVisible();
 });
@@ -288,6 +292,8 @@ test('an access review is started and answered', async ({ page }) => {
   await page.goto('/office/administration/access-review');
   await page.getByRole('button', { name: 'Start a review now' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await approve(await sent(page));
+  await page.reload();
   await expect(page.getByText('This is you')).toBeVisible();
   await page.getByRole('button', { name: 'Answer for phone screen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Keep all' }).click();

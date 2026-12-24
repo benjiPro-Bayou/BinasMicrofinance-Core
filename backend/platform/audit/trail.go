@@ -95,6 +95,21 @@ func Read(ctx context.Context, q database.Querier, id uuid.UUID) (e Entry, known
 	return e, err == nil, err
 }
 
+// Of gives what a change did, in the transaction of the change itself.
+func Of(ctx context.Context, tx pgx.Tx, changeID uuid.UUID) ([]Entry, error) {
+	rows, err := tx.Query(ctx, entry+`, l.old_values, l.new_values`+lines+`
+		WHERE l.change_id = $1 AND l.id >= platform.first_key_of(clock_timestamp() - interval '1 hour') ORDER BY l.id`, changeID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Entry, error) {
+		var old, new []byte
+		e, err := scan(r, &old, &new)
+		e.Old, e.New = old, new
+		return e, err
+	})
+}
+
 // Difference is one field before and after.
 type Difference struct {
 	Field    string
@@ -123,7 +138,7 @@ func (e Entry) Differences() ([]Difference, error) {
 			fields[f] = true
 		}
 	}
-	list := []Difference{}
+	list, sealed := []Difference{}, []Difference{}
 	for f := range fields {
 		a, hadOld := old[f]
 		b, hasNew := new[f]
@@ -131,7 +146,8 @@ func (e Entry) Differences() ([]Difference, error) {
 			continue
 		}
 		d := Difference{Field: f}
-		if name, sealed := strings.CutSuffix(f, "_sealed"); sealed {
+		name, hidden := strings.CutSuffix(f, "_sealed")
+		if hidden {
 			d.Field = name
 			a, b = "hidden", "hidden, changed"
 			if !hadOld {
@@ -144,10 +160,15 @@ func (e Entry) Differences() ([]Difference, error) {
 		if hasNew {
 			d.New = &b
 		}
-		list = append(list, d)
+		if hidden {
+			sealed = append(sealed, d)
+		} else {
+			list = append(list, d)
+		}
 	}
-	slices.SortFunc(list, func(a, b Difference) int { return strings.Compare(a.Field, b.Field) })
-	// A sealed number stands next to its visible end.
+	// The visible end of a sealed number comes first and is the one that stays.
+	list = append(list, sealed...)
+	slices.SortStableFunc(list, func(a, b Difference) int { return strings.Compare(a.Field, b.Field) })
 	return slices.CompactFunc(list, func(a, b Difference) bool { return a.Field == b.Field }), nil
 }
 

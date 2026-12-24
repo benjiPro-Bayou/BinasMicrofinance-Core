@@ -9,7 +9,8 @@
 | 1E Messages and codes | Ready |
 | 1F Users and sign in | Ready |
 | 1G Roles and access | Ready |
-| 1H to 1Q | Not started |
+| 1H Maker and checker | Ready |
+| 1I to 1Q | Not started |
 
 ## 1A Project base
 
@@ -21,8 +22,6 @@
 
 Not there yet, on purpose:
 
-- **No approvals.** Each change must name its approval or a reason. Until 1H the
-  reason is "approvals_not_built"; 1H removes it.
 - **Encryption between the servers** and the second site come in 1P. The Docker
   setup here is for dev, test and training. A live setup is refused without an
   encrypted database connection.
@@ -74,8 +73,6 @@ types, working days, holidays for an office and all offices below it, switches.
 
 Limits:
 
-- **A change is saved at once** until 1H sends it to a second person. The audit
-  trail has each change with the reason "approvals_not_built".
 - **No tax and pension rates** are filled in for Ethiopia. The adviser of the
   institution must confirm them. ID formats are empty for the same reason.
 - Several institutions on one system (feature 5.22) are made on the server, with
@@ -90,7 +87,7 @@ core tells it to and reports what became of it.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A5.18 the second way is used when the first fails; "delivered" only when the company reports it. Each text in the language of the person (part of A5.17) | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | A changed text needs a second person from 1H on. SMS and email only: push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
+| A5.18 the second way is used when the first fails; "delivered" only when the company reports it. Each text in the language of the person (part of A5.17) | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | A changed text waits for a second person since 1H. SMS and email only: push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
 | A5.15 a test can be sent through each connection | `core/internal/app/messages_test.go` | |
 | Feature 5.24: a hook tells another system about an event, signed and in order | `core/internal/app/messages_test.go`, `message/internal/app` | Web only |
 | Codes: 6 digits, 5 minutes, only the newest, 5 wrong tries, 6 an hour | `core/internal/app/messages_test.go` | The sign in that uses them is 1F |
@@ -119,14 +116,13 @@ the real programs: `frontend/apps/office-portal/tests/access.spec.ts` and
 | A10.5 | An address outside the list of networks is refused, and nobody can lock themselves out | Registered phones for the field app come with that app. The rules "tellers only from the branch" are in 1G |
 | A10.9 | Locked user, new administrator, Vault away and audit trail damaged: told in the portal and by email or SMS | "Many records exported" comes with exports (1N). "Sign in from a new country" is not built: it needs a list of addresses from a company. A new browser is told to the user instead |
 | A10.12, A10.13 | Codes by SMS without ever linking an app; the app can be made a duty; a code works once | The app codes were checked with the values of the standard (RFC 6238), **not with a real Google Authenticator** |
-| A10.14 | Recovery codes work once; unlinking ends all sessions and tells the user | The second person comes with 1H |
+| A10.14 | Recovery codes work once; unlinking ends all sessions and tells the user | With a second person since 1H |
 | A10.16 | Password changed with the old one and a new code; other sessions end, the user gets a message | |
-| A10.17, A10.18 | A code of 8 digits opens the choice of a new password; the same answer for an unknown name; administrators cannot use it alone | The second person comes with 1H |
-| A10.19 | The old number gets a message, the new one cannot reset for 24 hours | The second person comes with 1H |
+| A10.17, A10.18 | A code of 8 digits opens the choice of a new password; the same answer for an unknown name; administrators cannot use it alone | With a second person since 1H |
+| A10.19 | The old number gets a message, the new one cannot reset for 24 hours | With a second person since 1H |
 
 Limits:
 
-- **No second person yet** for a new user, a reset or a new phone. That is 1H.
 - **Real SMS** waits for a company. Test copies show the code on the screen.
 - In a copy on one computer the network address of everybody is that of Docker.
 - The tabs for company users and online clients come with those portals, and
@@ -145,13 +141,12 @@ the real programs: `frontend/apps/office-portal/tests/access.spec.ts`.
 | A10.2 | An action outside the offices, the working hours or the network of the role is refused, and a role stops after its last day | The limit by amount can be set through the API but nothing uses it: no piece moves money yet (1I) |
 | A10.8 | The audit trail has a screen: who, what, when, values before and after, tries that were refused, a CSV file | At most 92 days at once and 100,000 lines in a file |
 | A10.11 | Roles that nobody confirmed by the last day end. Emergency access needs two other people and ends by itself | |
-| A10.20 | After a cell goes from "make" to "see", the next click is refused without a new sign in | **The second administrator comes with 1H** |
-| A10.21 | New roles and new actions start with no rights; two rights that do not fit give a warning or are refused; an older version can be used again | The second check comes with 1H |
+| A10.20 | After a cell goes from "make" to "see", the next click is refused without a new sign in | With a second administrator since 1H |
+| A10.21 | New roles and new actions start with no rights; two rights that do not fit give a warning or are refused; an older version can be used again | With a second person since 1H |
 | A5.16 | The rights of a user reach only the own institution, office or offices below | |
 
 Limits:
 
-- **No second person yet** for a change of rights or roles. That is 1H.
 - No pair of rights "that do not fit together" is set at the start. The
   institution decides which.
 - The starting roles (Teller, Supervisor, Accountant and so on) are a suggestion.
@@ -160,3 +155,32 @@ Limits:
   the clients.
 - The matrix for company users comes with the corporate portal.
 - Copies made before 1G must be made again with `new-copy.sh`.
+
+## 1H Maker and checker
+
+Proven by `core/internal/app/approvals_test.go` on PostgreSQL and the Vault, and
+on the screens by `frontend/apps/office-portal/tests/approvals.spec.ts`, on a
+computer and on a phone.
+
+| Criterion | What is proven | Limits |
+|---|---|---|
+| A10.3, A25.1 | Every action of the list is read from the program itself: a new one without a checker fails the tests. Nothing changes before the yes, through the screen or the API | Only the office portal exists; other portals use the same door |
+| A25.2 | The own request is refused with two roles, as a stand in, and with a second user of the same member of staff | |
+| A25.3, A5.17 | A rule for one office, by amount, with up to three people, counts from its start time, and waits for a checker itself | No action moves money yet, so amounts are proven with a sample action. Rules by product and risk come with the products (1K) |
+| A25.4 | There is no switch for the checker | The cash withdrawal at the counter comes in 2F |
+| A25.6 | The page of the checker hears of a request at once; old and new values; reject and send back need a reason | |
+| A25.7 | When a record changed meanwhile, the approval is refused and says why | Balance, limits and blocks come with the accounts |
+| A25.8 | A corrected request needs a new approval; one taken back can never be approved | Held money comes with the accounts (2C) |
+| A25.9 | Reminder, then a higher office, then the end; all times are settings | |
+| A25.10 | The report has the same numbers as the audit trail | |
+| 5.21 | Color and logo of the institution, seen by everybody after the approval | |
+
+Limits:
+
+- A change of a user who is one of only two administrators finds no checker.
+  Have three.
+- A request cannot carry papers yet. That comes with the clients (2B).
+- Tiles for each role on the home page come with 1N.
+- When somebody who said yes to a request for two people loses the right, that
+  yes no longer counts, and the request may wait until it ends or is taken back.
+- Copies made before 1H must be made again with `new-copy.sh`.

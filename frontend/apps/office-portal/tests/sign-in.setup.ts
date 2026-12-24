@@ -11,3 +11,11 @@ test('an administrator signs in with a password and a code', async ({ page }) =>
   await expect(page.getByLabel('Employees', { exact: true }).locator('tbody tr')).toHaveCount(25);
   await page.context().storageState({ path: `test-results/${size}.json` });
 });
+
+test('the second administrator signs in too', async ({ page }) => {
+  const size = phone() ? 'phone' : 'computer';
+  await page.goto('/office');
+  await signIn(page, `${size}.second`, password);
+  await expect(page).toHaveURL(/back-office$/);
+  await page.context().storageState({ path: `test-results/${size}-second.json` });
+});

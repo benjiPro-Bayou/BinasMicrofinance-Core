@@ -186,7 +186,7 @@ func TestDayEndWaitsForRunningChanges(t *testing.T) {
 	number, _ := uuid.NewV7()
 	free := false
 	_, _, err := runner.Do(ctx, db.App, change.Request{Number: number, Action: "sample.thing.create", Kind: action.Change,
-		Actor: change.Actor{Kind: change.User, ID: uuid.New()}, Approval: change.Approval{NoReason: change.ApprovalsNotBuilt}},
+		Actor: change.Actor{Kind: change.User, ID: uuid.New()}, Approval: change.Approval{NoReason: change.ApprovalStep}},
 		func(_ context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
 			if c.BusinessDate.String() != "2026-12-24" {
 				t.Errorf("business date %s", c.BusinessDate)

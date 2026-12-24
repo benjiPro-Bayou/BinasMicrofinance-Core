@@ -1,0 +1,33 @@
+import type { Tone } from '@binas/ui-web';
+import type { Schemas } from '@binas/api-client';
+
+type Request = Schemas['Approval'];
+
+export const states: Record<Request['state'], [string, Tone]> = {
+  waiting: ['Waiting', 'wait'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'], sent_back: ['Sent back', 'wait'], corrected: ['Corrected', 'off'],
+  taken_back: ['Taken back', 'off'], ended: ['Ended without an answer', 'off'],
+};
+/** What was stopped at once was done before anybody looked. */
+export const stateOf = (r: Request): [string, Tone] => r.afterwards ? r.state === 'approved' ? ['Confirmed', 'good'] : r.state === 'rejected' ? ['Not right', 'bad'] : ['Done, check it', 'wait'] : states[r.state];
+
+export const some = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`;
+
+export function waitingFor(since: string, now = Date.now()) {
+  const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000));
+  return minutes < 60 ? some(minutes, 'minute') : minutes < 48 * 60 ? some(Math.floor(minutes / 60), 'hour') : some(Math.floor(minutes / 1440), 'day');
+}
+
+/** Pages with a list, and whether one record has its own page below it. */
+const pages: Record<string, [path: string, own?: boolean]> = {
+  'organisation.office': ['offices', true], 'organisation.level': ['offices'], 'organisation.employee': ['employees', true], 'organisation.country': ['countries'], 'organisation.country_tax': ['countries'],
+  'organisation.currency': ['currencies'], 'organisation.institution': ['currencies'], 'organisation.holiday': ['all-organization/calendar'], 'organisation.fund': ['all-organization/funds'],
+  'organisation.payment_type': ['all-organization/payment-types'], 'organisation.setting': ['all-system/configuration'], 'organisation.theme': ['theme'],
+  'access.user': ['users', true], 'access.role': ['roles', true], 'access.matrix': ['roles'], 'access.conflict': ['roles'], 'access.review': ['access-review'], 'access.setting': ['security-settings'],
+  'messages.rule': ['message-texts'], 'messages.quiet_hours': ['message-texts'], 'messages.connection': ['all-system/external-services'], 'messages.hook': ['all-system/hooks'],
+};
+
+/** Where the maker made a request, to correct it there. */
+export function placeOf(action: string, record?: string, fresh?: boolean) {
+  const [path, own] = pages[action.split('.').slice(0, 2).join('.')] ?? ['maker-and-checker'];
+  return `/administration/${path}${own && record && !fresh ? `/${record}` : ''}`;
+}

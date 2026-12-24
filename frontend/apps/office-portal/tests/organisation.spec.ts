@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { change } from './people';
 import { expect, phone, test } from './quiet';
 
 // These tests share one institution, with 40 districts, 800 branches and 200
@@ -18,15 +19,14 @@ test('a branch is opened below a district, edited and moved from a date', async 
   await expect(page.getByText(/of 84\d offices/)).toBeVisible();
   await page.getByRole('button', { name: 'New office' }).click();
   const form = page.getByRole('tabpanel');
-  await form.getByRole('button', { name: 'Save' }).click();
+  await form.getByRole('button', { name: 'Send for approval' }).click();
   await expect(form.getByText('Fill in this field.').first()).toBeVisible();
 
   await form.getByLabel('Office name').fill(name);
   await form.getByLabel('Code').fill(code);
   await form.getByLabel('Opened on').fill('2025-01-01');
   await find(page, 'Belongs to', 'district 07');
-  await form.getByRole('button', { name: 'Save' }).click();
-  await expect(form.getByText('Saved.')).toBeVisible();
+  await change(page, form);
 
   await page.getByRole('tab', { name: 'All offices' }).click();
   await page.getByRole('searchbox', { name: 'Office name or code' }).fill(code);
@@ -38,13 +38,13 @@ test('a branch is opened below a district, edited and moved from a date', async 
   await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Street').fill('Main road');
   await page.getByLabel('Latitude').fill('98');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('Write degrees, for example 8.9950.')).toBeVisible();
   await page.getByLabel('Latitude').fill('8.54');
   await page.getByRole('button', { name: 'Add a service' }).click();
   await page.getByLabel('Service', { exact: true }).fill('Teller');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('tab', { name: 'General' }).click();
+  await change(page);
+  await page.reload();
   await expect(page.getByText('Main road')).toBeVisible();
   await expect(page.getByText('08:00 to 17:00')).toBeVisible();
 
@@ -54,11 +54,10 @@ test('a branch is opened below a district, edited and moved from a date', async 
   await expect(page.getByText('Belongs to District 07')).toBeVisible();
   await find(page, /New district/, 'district 08');
   await page.getByLabel('From').fill('2026-12-24');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('Choose a date after the business date.')).toBeVisible();
   await page.getByLabel('From').fill('2027-01-01');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await change(page);
 });
 
 test('800 branches are read page by page, and one district on its own', async ({ page }) => {
@@ -84,15 +83,17 @@ test('a member of staff is added, and the number is hidden', async ({ page }) =>
   await find(page, 'Office', 'bole');
   await page.getByLabel('Joined on').fill('2024-02-01');
   await page.getByLabel('Mobile number').fill('0911');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('This is not a complete phone number.')).toBeVisible();
   await page.getByLabel('Mobile number').fill('0911 234 567');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
   await page.getByRole('searchbox', { name: /Name, code/ }).fill(last);
   await expect(page.getByText('•4567')).toBeVisible();
   await page.getByRole('link', { name: `Selam ${last}` }).click();
   await page.getByLabel('Last name').fill(`${last} B`);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Selam ${last} B`);
   await expect(page.getByText(/Saved: .*4567/)).toBeVisible();
 });
@@ -105,8 +106,8 @@ test('a new currency and country are added without a new version', async ({ page
   await expect(page.getByLabel('Name')).not.toHaveValue('');
   await page.getByLabel('Notes and coins').fill('1000 500 200');
   await page.getByLabel('Status').selectOption('active');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page).toHaveURL(new RegExp(`currencies/${currency}$`));
+  await change(page);
+  await page.goto(`/office/administration/currencies/${currency}`);
   await expect(page.getByLabel('Decimals')).toBeDisabled();
 
   await page.goto('/office/administration/countries/new');
@@ -115,12 +116,11 @@ test('a new currency and country are added without a new version', async ({ page
   await page.getByLabel('Copy the rules of').selectOption('ET');
   await page.getByLabel('Base currency').selectOption(currency);
   await page.getByLabel('Phone code').fill('');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('Write the digits only, for example 251.')).toBeVisible();
   await page.getByLabel('Phone code').fill(phone() ? '256' : '254');
   await page.getByLabel('Status').selectOption('active');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page).toHaveURL(new RegExp(`countries/${country}$`));
+  await change(page);
   await page.goto('/office/administration/countries');
   await expect(page.getByRole('link', { name })).toBeVisible();
 });
@@ -132,10 +132,12 @@ test('a holiday is added and made inactive', async ({ page }) => {
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('From').fill('2027-01-07');
   await find(page, 'Office', 'head');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
   await page.getByRole('button', { name: `Edit ${name}` }).click();
   await page.getByLabel('Status').selectOption('inactive');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
   await expect(page.getByRole('row').filter({ hasText: name }).getByText('Inactive')).toBeVisible();
 });
 
@@ -145,15 +147,15 @@ test('two people at the same form: the second one is told', async ({ page, conte
   await page.goto(address);
   await page.getByRole('button', { name: 'New fund' }).click();
   await page.getByLabel('Fund name').fill(name);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await change(page);
+  await page.reload();
   const other = await context.newPage();
   await other.goto(address);
   for (const p of [page, other]) await p.getByRole('button', { name: `Edit ${name}` }).click();
   await page.getByLabel('Fund name').fill(`${name} one`);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText(`${name} one`)).toBeVisible();
+  await change(page);
   await other.getByLabel('Fund name').fill(`${name} two`);
-  await other.getByRole('button', { name: 'Save' }).click();
+  await other.getByRole('button', { name: 'Send for approval' }).click();
   await expect(other.getByText('Somebody else changed this meanwhile.')).toBeVisible();
 });
 

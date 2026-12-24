@@ -3,10 +3,12 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -22,12 +24,17 @@ func (s tester) browser() tester {
 	return s
 }
 
+var phones atomic.Int64
+
+// nextPhone: two users with one phone count as one person.
+func nextPhone() string { return fmt.Sprintf("0933%06d", phones.Add(1)) }
+
 // newUser adds a user in the portal and gives the code from the test copy.
 func (s tester) newUser(name string, change object) (id, code string) {
 	s.t.Helper()
 	first, last, _ := strings.Cut(name, ".")
 	id = newID()
-	form := with(object{"version": 0, "username": name, "first_name": first, "last_name": last, "email": name + "@binas.test", "phone": "0911 23 45 67",
+	form := with(object{"version": 0, "username": name, "first_name": first, "last_name": last, "email": name + "@binas.test", "phone": nextPhone(),
 		"office_id": s.top(), "needs_app": false, "starts_on": "2020-01-01", "status": "active"}, change)
 	roles, _ := form["roles"].([]any)
 	delete(form, "roles")
@@ -63,11 +70,23 @@ func (s tester) begin(name, code string) tester {
 	return b
 }
 
+// third is one more administrator, whose changes the first one checks.
+func (s tester) third(name string) tester {
+	s.t.Helper()
+	_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
+	b := s.begin(name, code)
+	first := s.alone()
+	b.second = &first
+	return b
+}
+
 func (s tester) notices() string {
 	s.t.Helper()
 	var titles []string
 	for _, n := range s.items("/me/notices") {
-		titles = append(titles, n.(object)["title"].(string))
+		if title := n.(object)["title"].(string); title != "Your request was answered" { // it comes with every change
+			titles = append(titles, title)
+		}
 	}
 	return strings.Join(titles, ", ")
 }
@@ -102,7 +121,7 @@ func TestSignInWithCodesBySMS(t *testing.T) {
 	// The password alone opens nothing, not even with the cookie it gave.
 	step := sara.ask("POST", "/sign-in", object{"username": "SARA.bekele", "password": goodPassword}, "")
 	code, _ := step["test_code"].(string)
-	if step["step"] != "code" || step["by"] != "sms" || len(code) != 6 || step["phone"] != "+••••••••4567" && !strings.HasSuffix(step["phone"].(string), "567") {
+	if step["step"] != "code" || step["by"] != "sms" || len(code) != 6 || !strings.HasPrefix(step["phone"].(string), "+••••••••") {
 		t.Fatalf("after the password: %v", step)
 	}
 	sara.ask("GET", "/me", nil, "not_signed_in")
@@ -125,7 +144,7 @@ func TestSignInWithCodesBySMS(t *testing.T) {
 		t.Errorf("me: %v", me)
 	}
 	codes := sara.ask("POST", "/me/recovery-codes", object{}, "")["codes"].([]any)
-	if me := sara.read("/me"); len(codes) != 10 || me["step"] != "open" || me["recovery_left"] != number(10) || me["phone"] == "+251911234567" {
+	if me := sara.read("/me"); len(codes) != 10 || me["step"] != "open" || me["recovery_left"] != number(10) || !strings.HasPrefix(me["phone"].(string), "+••••") {
 		t.Errorf("me: %v", me)
 	}
 	// She is no administrator, and the try is noted.
@@ -209,8 +228,10 @@ func TestSignInWithCodesBySMS(t *testing.T) {
 
 func TestWrongTriesLockTheUser(t *testing.T) {
 	t.Parallel()
-	s := signedIn(t, "2026-12-24")
-	second := administrator(t, s.app, s.copy, "hana.tesfaye")
+	s := withMessages(t, "2026-12-24", true)
+	testSenders(s)
+	second, third := *s.second, s.third("meron.kassa")
+	s.second = &third // nobody says yes to what is about the own account
 	sign := func(name, password, expected string) {
 		t.Helper()
 		s.browser().ask("POST", "/sign-in", object{"username": name, "password": password}, expected)
@@ -222,7 +243,7 @@ func TestWrongTriesLockTheUser(t *testing.T) {
 		}
 		sign(name, goodPassword, "user_locked")
 	}
-	if n := s.notices(); n != "A user is locked, New administrator" {
+	if n := s.notices(); n != "A user is locked, New administrator, New administrator" {
 		t.Errorf("notices of the other administrator: %q", n)
 	}
 	if u := s.read("/users/" + second.user.String()); u["state"] != "locked" || u["tries"].([]any)[0].(object)["result"] != "locked" {
@@ -461,13 +482,13 @@ func TestUsers(t *testing.T) {
 	if l := s.items("/users?below=" + district); len(l) != 1 || l[0].(object)["state"] != "new" || l[0].(object)["office"].(object)["name"] != "District East" {
 		t.Errorf("users of the district: %v", l)
 	}
-	for query, want := range map[string]string{"?state=new": "Sara Bekele", "?state=active": "abel desta", "?search=bek+sar": "Sara Bekele", "?search=x": "", "?limit=1": "abel desta"} {
+	for query, want := range map[string]string{"?state=new": "Sara Bekele", "?state=active": "abel desta, hana tesfaye", "?search=bek+sar": "Sara Bekele", "?search=x": "", "?limit=1": "abel desta"} {
 		if got := names(s.items("/users" + query)); got != want {
 			t.Errorf("%s: %q", query, got)
 		}
 	}
 	page := s.read("/users?limit=1")
-	if got := names(s.items("/users?limit=1&cursor=" + page["next"].(string))); got != "Sara Bekele" || page["count"] != number(2) {
+	if got := names(s.items("/users?limit=1&cursor=" + page["next"].(string))); got != "hana tesfaye" || page["count"] != number(3) {
 		t.Errorf("second page: %q", got)
 	}
 
@@ -506,9 +527,11 @@ func TestUsers(t *testing.T) {
 	}
 	s.put("/users/"+me+"/phone", object{"version": 1, "phone": "0922334455"}, "own_access")
 	s.put("/users/"+me, with(form, object{"version": 1, "username": "abel.desta"}), "own_access")
-	hana := administrator(t, s.app, s.copy, "hana.tesfaye")
+	hana := *s.second
 	own := object{"username": "abel.desta", "first_name": "Abel", "last_name": "Desta", "office_id": s.top()}
 	hana.put("/users/"+me, with(with(form, own), object{"version": 2, "status": "disabled"}), "last_administrators")
+	third := s.third("meron.kassa")
+	hana.second = &third // nobody says yes to what is about the own account
 	hana.put("/users/"+me, with(with(form, own), object{"version": 2}), "")
 	if _, err := s.app.AddFirstAdministrator(ctx, s.copy.config.Code, access.First{Username: "third.one", FirstName: "a", LastName: "b", Phone: "0911234567"}); err == nil ||
 		!strings.Contains(err.Error(), "two administrators") {
@@ -602,19 +625,23 @@ func TestLiveUpdates(t *testing.T) {
 	}
 	// The first message can also be the one after the listener starts.
 	time.Sleep(300 * time.Millisecond)
-	hana := administrator(t, s.app, s.copy, "hana.tesfaye")
+	hana := *s.second
+	waiting := hana.alone()
+	if code, a := waiting.send("PUT", "/funds/"+newID(), object{"version": 0, "name": "Donor", "status": "active"}, uuid.Must(uuid.NewV7())); code != 202 {
+		t.Fatalf("a change without a second person: %d %v", code, a)
+	}
 	what := next()
 	for what == "all" {
 		what = next()
 	}
-	if what != "notices" {
+	if what != "requests" { // the list to check, at once
 		t.Errorf("got %q", what)
 	}
 	if code, a := hana.send("POST", "/users/"+s.user.String()+"/sign-out", nil, uuid.Must(uuid.NewV7())); code != 200 {
 		t.Fatalf("%d %v", code, a)
 	}
 	what = next()
-	for what == "notices" || what == "all" {
+	for what == "notices" || what == "all" || what == "requests" {
 		what = next()
 	}
 	if what != "session" {
@@ -637,13 +664,13 @@ func TestAlertsAboutTheSystem(t *testing.T) {
 		}
 	}
 	watch()
-	if n := s.notices(); n != "" {
+	if n := s.notices(); n != "New administrator" {
 		t.Errorf("without a reason: %q", n)
 	}
 	s.copy.db.Exec(t, `INSERT INTO platform.audit_check (last_batch, lines, problems, tries) VALUES (1, 1, '[{"batch": 1, "text": "was changed"}]', '[]')`)
 	watch()
 	watch()
-	if n := s.notices(); n != "The audit trail was changed" {
+	if n := s.notices(); n != "The audit trail was changed, New administrator" {
 		t.Errorf("once: %q", n)
 	}
 }

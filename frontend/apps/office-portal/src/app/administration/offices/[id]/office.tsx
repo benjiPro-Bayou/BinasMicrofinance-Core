@@ -5,7 +5,7 @@ import { Button, Card, CheckField, Chip, Confirm, Details, Fields, FindField, No
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
 import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form, fullDay, Loaded } from '../../../../shared/parts';
+import { Went, Form, fullDay, Loaded } from '../../../../shared/parts';
 import { Can } from '../../../../shared/me';
 
 type Office = Schemas['Office'];
@@ -38,7 +38,7 @@ const map = (d?: Schemas['OfficeDetails']) => d?.latitude && d.longitude ? `${d.
 
 function General({ office: o, again }: { office: Office; again: () => void }) {
   const [asking, setAsking] = useState(false);
-  const saving = useSaving();
+  const saving = useSaving('organisation.office.close');
   const d = o.details;
   const some = (v?: string) => v || 'Not given';
   return (
@@ -56,9 +56,9 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
         { name: 'Open', cell: (s) => s.open ? 'Yes' : 'No' },
         { name: 'Hours', cell: (s) => s.open ? `${s.opens} to ${s.closes}` : '' },
       ]} />}
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       {!o.closed_on && o.belongs_to && <Can make="organisation.office.close"><div className="row"><Button look="danger" onClick={() => setAsking(true)}>Close this office</Button></div></Can>}
-      <Confirm open={asking} title={`Close ${o.name}?`} action="Close the office" danger busy={saving.busy} onClose={() => setAsking(false)} onConfirm={async () => {
+      <Confirm open={asking} title={`Close ${o.name}?`} action="Send for approval" danger busy={saving.busy} onClose={() => setAsking(false)} onConfirm={async () => {
         const body = { version: o.version };
         const done = await saving.save({ close: o.id, ...body }, (header) => core.PUT('/offices/{id}/closing', { params: { path: { id: o.id }, header }, body }));
         setAsking(false);
@@ -75,7 +75,7 @@ function Edit({ office: o, again }: { office: Office; again: () => void }) {
   const { f, set } = useForm({
     name: o.name, external_id: o.external_id, opened_on: o.opened_on, street: d.street ?? '', city: d.city ?? '', phone: d.phone ?? '', latitude: d.latitude ?? '', longitude: d.longitude ?? '',
     manager: o.manager as Choice | undefined, services: d.services ?? ([] as Service[]),
-  });
+  }, 'organisation.office.save');
   const shown = useLoad('settings', (signal) => core.GET('/settings', { signal })).data?.items.find((s) => s.name === 'show_address_fields')?.on ?? true;
   const saving = useSaving();
   const { at } = saving;

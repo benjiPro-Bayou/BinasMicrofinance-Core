@@ -1360,6 +1360,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Requests to a second person
+         * @description What the user may check with the oldest first, or what the user made or answered with the newest first.
+         */
+        get: operations["listRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much waits */
+        get: operations["countRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request with the values before and after */
+        get: operations["getRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve, reject or send back
+         * @description The last yes runs the request of the maker at once, with all checks again.
+         */
+        post: operations["answerRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/take-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the own request back */
+        post: operations["takeBackRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who checks what */
+        get: operations["listApprovalRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a rule */
+        put: operations["saveApprovalRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How long a request waits */
+        get: operations["getApprovalTimes"];
+        /** Change how long a request waits */
+        put: operations["saveApprovalTimes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stand-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who checks for whom */
+        get: operations["listStandIns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stand-ins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Let somebody check for a person who is away */
+        put: operations["saveStandIn"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who made and who checked */
+        get: operations["getApprovalReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Name, color and logo of the institution */
+        get: operations["getTheme"];
+        /** Change the color and the logo */
+        put: operations["saveTheme"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2503,6 +2715,12 @@ export interface components {
             origin?: string;
             /** @description Why it needed no second person */
             reason?: string;
+            /**
+             * Format: uuid
+             * @description The request that was approved
+             */
+            request_id?: string;
+            approved_by?: string[];
             values: components["schemas"]["AuditValue"][];
         };
         Session: {
@@ -2587,8 +2805,277 @@ export interface components {
             version: components["schemas"]["Version"];
             rules: components["schemas"]["SecurityRules"];
         };
+        Waits: {
+            /** Format: uuid */
+            request_id: string;
+            /**
+             * Format: int64
+             * @description For people
+             */
+            number: number;
+        };
+        /** @enum {string} */
+        ApprovalState: "waiting" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "ended";
+        Approval: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            number: number;
+            action: string;
+            action_text: string;
+            record: string;
+            /** Format: uuid */
+            record_id?: string;
+            /** @description Of the record */
+            name?: string;
+            office?: components["schemas"]["Named"];
+            amount?: components["schemas"]["Amount"];
+            money: boolean;
+            maker: string;
+            /** Format: date-time */
+            asked_at: string;
+            state: components["schemas"]["ApprovalState"];
+            /** @description It was stopped at once and is only checked now */
+            afterwards: boolean;
+            /** @description How many people must agree */
+            checkers: number;
+            /** @description Who agreed so far */
+            yes: string[];
+            /** @description Nobody answered in time so somebody at a higher office may */
+            raised: boolean;
+            /** Format: date-time */
+            closed_at?: string;
+        };
+        ApprovalList: {
+            items: components["schemas"]["Approval"][];
+            next?: string;
+        };
+        ApprovalNumbers: {
+            /** @description 100 stands for 100 or more */
+            to_check: number;
+            /** Format: date-time */
+            oldest?: string;
+            /** @description Own requests that wait */
+            waiting: number;
+            /** @description Own requests to correct */
+            sent_back: number;
+        };
+        ApprovalLine: {
+            record: string;
+            /** Format: uuid */
+            record_id?: string;
+            name?: string;
+            office?: components["schemas"]["Named"];
+            values: components["schemas"]["AuditValue"][];
+        };
+        ApprovalEvent: {
+            /** @enum {string} */
+            what: "sent" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "reminded" | "raised" | "ended";
+            /** Format: date-time */
+            at: string;
+            by?: string;
+            /** @description The person who is away */
+            for?: string;
+            reason?: string;
+        };
+        ApprovalFull: {
+            request: components["schemas"]["Approval"];
+            note: string;
+            origin?: string;
+            /** Format: date-time */
+            ends_at?: string;
+            lines: components["schemas"]["ApprovalLine"][];
+            /** @description Who must agree */
+            who: string[];
+            history: components["schemas"]["ApprovalEvent"][];
+            may_answer: boolean;
+            /** @description The code of the reason */
+            why_not?: string;
+            may_correct: boolean;
+            may_take_back: boolean;
+            /** @description What the maker sent. Only for the maker */
+            content?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            corrected_by?: string;
+            /** Format: uuid */
+            corrects?: string;
+        };
+        ApprovalAnswerInput: {
+            /** @enum {string} */
+            answer: "approve" | "reject" | "send_back";
+            /** @description Needed for reject and send back */
+            reason?: string;
+        };
+        ApprovalAnswered: {
+            state: components["schemas"]["ApprovalState"];
+            /** @description For a change that sends a code */
+            code_sent?: boolean;
+            /** @description Only in a test copy */
+            test_code?: string;
+        };
+        ApprovalWho: {
+            /**
+             * @description Everybody with the right to check
+             * @enum {string}
+             */
+            kind: "right" | "higher" | "role" | "user";
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+        };
+        ApprovalStep: {
+            from_amount: components["schemas"]["Amount"];
+            /** @description One checker for each */
+            who: components["schemas"]["ApprovalWho"][];
+        };
+        ApprovalRule: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            action: string;
+            office?: components["schemas"]["Named"];
+            /** Format: date-time */
+            starts_at: string;
+            steps: components["schemas"]["ApprovalStep"][];
+            then_higher: boolean;
+            reason: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /** @description It counts now */
+            counts: boolean;
+        };
+        ApprovalCheck: {
+            action: string;
+            text: string;
+            group: string;
+            money: boolean;
+            /** @enum {string} */
+            check: "before" | "afterwards" | "apart";
+            /** @description Users who have the right to check it */
+            checkers: number;
+        };
+        ApprovalRules: {
+            actions: components["schemas"]["ApprovalCheck"][];
+            rules: components["schemas"]["ApprovalRule"][];
+        };
+        ApprovalRuleInput: {
+            version: components["schemas"]["Version"];
+            action: string;
+            /** Format: uuid */
+            office_id?: string;
+            /**
+             * Format: date-time
+             * @description Empty for as soon as it is approved
+             */
+            starts_at?: string;
+            steps: components["schemas"]["ApprovalStep"][];
+            then_higher: boolean;
+            reason: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        ApprovalTimes: {
+            /** @description Then the checkers get a message */
+            remind_minutes: number;
+            /** @description Then somebody at a higher office may answer */
+            higher_minutes: number;
+            /** @description Working days until a request ends */
+            end_days: number;
+            /** @description What was stopped at once must be checked before */
+            stop_minutes: number;
+        };
+        ApprovalTimesSaved: {
+            version: number;
+            times: components["schemas"]["ApprovalTimes"];
+        };
+        ApprovalTimesInput: {
+            version: components["schemas"]["Version"];
+            times: components["schemas"]["ApprovalTimes"];
+        };
+        StandIn: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            away: components["schemas"]["Named"];
+            user: components["schemas"]["Named"];
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            reason: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /** @description Today */
+            counts: boolean;
+        };
+        StandInList: {
+            items: components["schemas"]["StandIn"][];
+            next?: string;
+        };
+        StandInInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            away_id: string;
+            /** Format: uuid */
+            user_id: string;
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            reason: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        ApprovalCounts: {
+            asked: number;
+            approved: number;
+            rejected: number;
+            /** @description Also those that were corrected since */
+            sent_back: number;
+            taken_back: number;
+            ended: number;
+            waiting: number;
+            /** @description Half of the answers came faster */
+            middle_minutes?: number;
+        };
+        ApprovalActionCounts: {
+            text: string;
+            counts: components["schemas"]["ApprovalCounts"];
+        };
+        ApprovalPair: {
+            maker: string;
+            checker: string;
+            answers: number;
+            /** @description Rejected or sent back */
+            refused: number;
+        };
+        ApprovalReport: {
+            all: components["schemas"]["ApprovalCounts"];
+            actions: components["schemas"]["ApprovalActionCounts"][];
+            /** @description The 100 pairs with the most answers */
+            pairs: components["schemas"]["ApprovalPair"][];
+        };
+        Theme: {
+            version: number;
+            name: string;
+            color: string;
+            /** @description A picture as a data address */
+            logo?: string;
+        };
+        ThemeInput: {
+            version: components["schemas"]["Version"];
+            color: string;
+            logo?: string;
+        };
     };
     responses: {
+        /** @description Nothing is changed yet. The request waits for a second person */
+        Waits: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Waits"];
+            };
+        };
         /** @description What is wrong and how to correct it */
         Problem: {
             headers: {
@@ -2609,6 +3096,11 @@ export interface components {
         };
     };
     parameters: {
+        /** @description A note for the second person, URL encoded, at most 300 letters */
+        RequestNote: string;
+        /** @description The request that was sent back and is replaced by this one */
+        RequestCorrects: string;
+        RequestList: "to_check" | "mine" | "done";
         /** @description A UUID of version 7, the same for every try */
         RequestNumber: string;
         /** @description For a new record the sender makes a UUID of version 7 */
@@ -2752,6 +3244,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path?: never;
             cookie?: never;
@@ -2763,6 +3259,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -2793,6 +3290,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -2807,6 +3308,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -2871,6 +3373,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -2885,6 +3391,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -2894,6 +3401,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -2908,6 +3419,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -2917,6 +3429,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -2931,6 +3447,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -2994,6 +3511,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -3008,6 +3529,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3038,6 +3560,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description ISO 3166 code */
@@ -3052,6 +3578,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3085,6 +3612,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description ISO 3166 code */
@@ -3100,6 +3631,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3130,6 +3662,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description ISO 4217 code */
@@ -3144,6 +3680,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3174,6 +3711,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -3188,6 +3729,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3218,6 +3760,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -3232,6 +3778,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3267,6 +3814,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -3281,6 +3832,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3311,6 +3863,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 setting: components["parameters"]["SettingName"];
@@ -3324,6 +3880,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3377,6 +3934,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 kind: components["parameters"]["KindOfMessage"];
@@ -3390,6 +3951,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3420,6 +3982,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path?: never;
             cookie?: never;
@@ -3431,6 +3997,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3509,6 +4076,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 connection: components["parameters"]["WhichConnection"];
@@ -3522,6 +4093,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -3531,6 +4103,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 connection: components["parameters"]["WhichConnection"];
@@ -3582,6 +4158,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -3596,6 +4176,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4009,6 +4590,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4031,6 +4616,7 @@ export interface operations {
                     "application/json": components["schemas"]["CodeSent"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4040,6 +4626,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4054,6 +4644,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4063,6 +4654,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4085,6 +4680,7 @@ export interface operations {
                     "application/json": components["schemas"]["CodeSent"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4094,6 +4690,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4112,6 +4712,7 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4121,6 +4722,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4143,6 +4748,7 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4152,6 +4758,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4179,6 +4789,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4201,6 +4815,7 @@ export interface operations {
                     "application/json": components["schemas"]["RightsSaved"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4231,6 +4846,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path?: never;
             cookie?: never;
@@ -4250,6 +4869,7 @@ export interface operations {
                     "application/json": components["schemas"]["RightsSaved"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4283,6 +4903,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 number: components["parameters"]["MatrixNumber"];
@@ -4304,6 +4928,7 @@ export interface operations {
                     "application/json": components["schemas"]["RightsSaved"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4313,6 +4938,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4335,6 +4964,7 @@ export interface operations {
                     "application/json": components["schemas"]["RightsSaved"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4365,6 +4995,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4379,6 +5013,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4409,6 +5044,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path?: never;
             cookie?: never;
@@ -4424,6 +5063,7 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -4463,6 +5103,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4518,6 +5162,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4549,6 +5197,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4580,6 +5232,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4729,6 +5385,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path: {
                 /** @description For a new record the sender makes a UUID of version 7 */
@@ -4777,6 +5437,10 @@ export interface operations {
             header: {
                 /** @description A UUID of version 7, the same for every try */
                 "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
             };
             path?: never;
             cookie?: never;
@@ -4788,6 +5452,361 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRequests: {
+        parameters: {
+            query: {
+                list: components["parameters"]["RequestList"];
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                action?: components["parameters"]["TrailAction"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Requests to a second person */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How much waits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One request with the values before and after */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description Approve, reject or send back */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalAnswered"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeBackRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Take the own request back */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listApprovalRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who checks what */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveApprovalRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalRuleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getApprovalTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How long a request waits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalTimesSaved"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveApprovalTimes: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalTimesInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStandIns: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who checks for whom */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandInList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveStandIn: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandInInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getApprovalReport: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["From"];
+                until?: components["parameters"]["Until"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who made and who checked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Name, color and logo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Theme"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveTheme: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThemeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

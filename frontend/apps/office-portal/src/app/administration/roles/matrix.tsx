@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { Button, Chip, Note, Pills, SelectField, Table, Tabs } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
-import { useSaving } from '../../../shared/data';
+import { Went } from '../../../shared/parts';
+import { doneNow, useSaving } from '../../../shared/data';
 import { useRights } from '../../../shared/me';
 import { LevelField, LevelKey, Warnings, type Level, type Matrix, type Role } from '../../../shared/rights';
 
@@ -18,7 +19,7 @@ export function MatrixTable({ matrix, roles, again }: { matrix: Matrix; roles: R
   const [changes, setChanges] = useState<Cells>({});
   const [from, setFrom] = useState(0);
   const [warnings, setWarnings] = useState<Schemas['Together'][]>();
-  const saving = useSaving();
+  const saving = useSaving('access.matrix.save');
   const may = useRights().makes('access.matrix.save');
   const saved: Cells = Object.fromEntries(roles.flatMap((r) => r.rights.map((x) => [key(r.id, x.action), x.level])));
   const largest = new Map(roles.flatMap((r) => r.rights.map((x) => [key(r.id, x.action), x.largest])));
@@ -33,7 +34,7 @@ export function MatrixTable({ matrix, roles, again }: { matrix: Matrix; roles: R
       return { role_id, action, level: level === 'none' ? undefined : level, largest: level === 'none' || level === 'see' ? undefined : largest.get(cell) };
     }) };
     let answer: Schemas['RightsSaved'] | undefined;
-    if (await saving.save(body, async (header) => { const got = await core.PUT('/role-matrix', { params: { header }, body }); answer = got.data; return got; })) {
+    if (await saving.save(body, async (header) => { const got = await core.PUT('/role-matrix', { params: { header }, body }); answer = doneNow(got); if (got.response.status === 202) setChanges({}); return got; })) {
       setWarnings(answer?.warnings);
       setChanges({});
       again();
@@ -56,12 +57,12 @@ export function MatrixTable({ matrix, roles, again }: { matrix: Matrix; roles: R
           } })),
         ]} />
       ) }))} />
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Warnings of={warnings} />
       {saving.saved && !count && !warnings?.length && <Note tone="good">Saved. It counts from the next click of every user.</Note>}
       {may ? (
         <div className="row">
-          <Button look="main" disabled={!count || saving.busy} onClick={() => void save()}>{saving.busy ? 'Saving' : 'Save the changes'}</Button>
+          <Button look="main" disabled={!count || saving.busy} onClick={() => void save()}>{saving.busy ? 'Sending' : 'Send for approval'}</Button>
           {count > 0 && <Button onClick={() => setChanges({})}>Take back</Button>}
           <strong aria-live="polite">{count === 0 ? 'No changes yet' : count === 1 ? '1 change' : `${count} changes`}</strong>
         </div>

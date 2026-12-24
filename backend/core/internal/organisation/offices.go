@@ -444,6 +444,15 @@ func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID) ([]uui
 	return store.OfficesBelow(ctx, q, top, date)
 }
 
+// OfficesAbove gives the offices above one, the nearest first.
+func OfficesAbove(ctx context.Context, q database.Querier, id uuid.UUID) ([]uuid.UUID, error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	return store.OfficesAbove(ctx, q, id, date)
+}
+
 func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return store.OfficeNames(ctx, q, ids)
 }
@@ -466,4 +475,14 @@ func EmployeeName(ctx context.Context, q database.Querier, id uuid.UUID) (string
 // TopOffice is the head office.
 func TopOffice(ctx context.Context, q database.Querier) (uuid.UUID, error) {
 	return store.TopOffice(ctx, q)
+}
+
+// RecordNames gives the names of the records of this module among these keys.
+func RecordNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `
+		SELECT id, name FROM organisation.office WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.level WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.fund WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.payment_type WHERE id = ANY($1)
+		UNION ALL SELECT id, first_name || ' ' || last_name FROM organisation.employee WHERE id = ANY($1)`, ids)
 }
