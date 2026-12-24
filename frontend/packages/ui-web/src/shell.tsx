@@ -1,0 +1,212 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Bell, Check, ChevronDown, ChevronsUpDown, Menu, Search, X } from 'lucide-react';
+import { fullDay } from '@binas/format';
+import { findPlace, searchMenu, type Workspace } from './menu';
+import { useDismiss, usePick } from './hooks';
+import { Logo } from './parts';
+
+export type Brand = { name: string; logo?: string };
+export type Person = { name: string; role: string };
+
+type Props = {
+  portal: string;
+  brand: Brand;
+  workspaces: Workspace[];
+  person?: Person;
+  businessDate?: string;
+  /** Shown on top of every page of a copy that is not live. */
+  copy?: string;
+  unread?: number;
+  children: ReactNode;
+};
+
+const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+
+export function Shell({ portal, brand, workspaces, person, businessDate, copy, unread = 0, children }: Props) {
+  const path = usePathname();
+  const place = findPlace(workspaces, path);
+  const workspace = place?.workspace ?? workspaces.find((w) => path.startsWith(`/${w.id}`)) ?? workspaces[0];
+  const [menu, setMenu] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [opened, setOpened] = useState<string>();
+  const tabs = useRef<HTMLElement>(null);
+
+  // A new page closes what lies over it and shows its own tab.
+  useEffect(() => {
+    setMenu(false);
+    setFinding(false);
+    setOpened(place?.section.name);
+    const on = tabs.current?.querySelector<HTMLElement>('[aria-current]');
+    if (on && tabs.current) tabs.current.scrollLeft = on.offsetLeft - 60;
+  }, [path, place?.section.name]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    addEventListener('keydown', close);
+    return () => removeEventListener('keydown', close);
+  }, [menu]);
+
+  if (!workspace) return children;
+  const pages = place?.section.pages ?? [];
+  return (
+    <div className="shell" style={{ '--main': workspace.color } as CSSProperties}>
+      <a className="skip" href="#content">Go to the page</a>
+      <aside className={`side${menu ? ' open' : ''}`} id="menu">
+        <div className="brand">
+          {brand.logo ? <img src={brand.logo} alt="" /> : <Logo />}
+          <div>
+            <strong>{brand.name}</strong>
+            <span>{portal}</span>
+          </div>
+          <button type="button" className="icon-button small-only" aria-label="Close menu" onClick={() => setMenu(false)}>
+            <X size={22} aria-hidden />
+          </button>
+        </div>
+        {workspaces.length > 1 && <Switch workspaces={workspaces} current={workspace} />}
+        <nav aria-label={workspace.name}>
+          {workspace.sections.map((section) => {
+            const { name, icon: Icon, pages: [first, ...more] } = section;
+            if (!first) return null;
+            const current = place?.section === section;
+            const badge = section.pages.reduce((n, p) => n + (p.badge ?? 0), 0);
+            const inside = (
+              <>
+                <Icon size={20} aria-hidden />
+                {name}
+                {badge > 0 && <span className="badge" aria-label={`${badge} waiting`}>{badge}</span>}
+              </>
+            );
+            return (
+              <div key={name} className={`side-group${current ? ' current' : ''}`}>
+                <Link href={first.path} className={`side-link${current ? ' on' : ''}${more.length ? ' wide-only' : ''}`} aria-current={current || undefined}>
+                  {inside}
+                </Link>
+                {more.length > 0 && (
+                  <>
+                    <button type="button" className={`side-link small-only${current ? ' on' : ''}`} aria-expanded={opened === name}
+                      onClick={() => setOpened(opened === name ? undefined : name)}>
+                      {inside}
+                      <span className="chevron"><ChevronDown size={18} aria-hidden /></span>
+                    </button>
+                    <div className={`fly${opened === name ? ' open' : ''}`}>
+                      {section.pages.map((p) => (
+                        <Link key={p.path} href={p.path} className="menu-link" aria-current={p === place?.page ? 'page' : undefined}>
+                          {p.name === 'All' ? `All ${name.toLowerCase()}` : p.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </aside>
+      {menu && <button type="button" className="shade" aria-label="Close menu" onClick={() => setMenu(false)} />}
+      <div className="content">
+        {copy && <div className="copy-mark">{copy}</div>}
+        <header className="top">
+          <button type="button" className="icon-button small-only" aria-label="Menu" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(true)}>
+            <Menu size={23} aria-hidden />
+          </button>
+          <strong className="top-title">{workspace.name}</strong>
+          <FindBox workspaces={workspaces} open={finding} />
+          <button type="button" className="icon-button small-only" aria-label="Search" aria-expanded={finding} onClick={() => setFinding(!finding)}>
+            <Search size={21} aria-hidden />
+          </button>
+          <div className="top-right">
+            {businessDate && <span className="soft wide-only">Business date <strong style={{ color: 'var(--ink)' }}>{fullDay(businessDate)}</strong></span>}
+            {person ? (
+              <>
+                <Link href={`/${workspace.id}/notifications`} className="icon-button" aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
+                  <Bell size={20} aria-hidden />
+                </Link>
+                <Link href={`/${workspace.id}/profile`} className="person" aria-label="My profile">
+                  <span className="avatar">{initials(person.name)}</span>
+                  <span>{person.name}<small>{person.role}</small></span>
+                </Link>
+              </>
+            ) : (
+              <span className="chip off">Not signed in</span>
+            )}
+          </div>
+        </header>
+        {pages.length > 1 && (
+          <nav className="page-tabs" aria-label={place!.section.name} ref={tabs}>
+            {pages.map((p) => (
+              <Link key={p.path} href={p.path} aria-current={p === place!.page ? 'page' : undefined}>
+                {p.name}
+                {p.badge ? <b>{p.badge}</b> : null}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <main className="main" id="content">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function Switch({ workspaces, current }: { workspaces: Workspace[]; current: Workspace }) {
+  const [open, setOpen] = useState(false);
+  const box = useDismiss<HTMLDivElement>(() => setOpen(false));
+  return (
+    <div className="switch" ref={box}>
+      <button type="button" aria-expanded={open} aria-label={`${current.name}, change workspace`} onClick={() => setOpen(!open)}>
+        {current.name}
+        <ChevronsUpDown size={18} aria-hidden />
+      </button>
+      {open && (
+        <div className="menu">
+          {workspaces.map((w) => {
+            const first = w.sections[0]?.pages[0];
+            return first && (
+              <Link key={w.id} href={first.path} className="menu-link" aria-current={w === current || undefined} onClick={() => setOpen(false)}>
+                {w.name}
+                {w === current && <Check size={18} aria-hidden />}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FindBox({ workspaces, open }: { workspaces: Workspace[]; open: boolean }) {
+  const [text, setText] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const results = searchMenu(workspaces, text);
+  const pick = usePick(results.length, (i) => {
+    input.current?.form?.querySelectorAll<HTMLAnchorElement>('a')[i]?.click();
+  });
+  const close = () => { setText(''); pick.reset(); };
+  const box = useDismiss<HTMLFormElement>(close);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  return (
+    <form className={`find${open ? ' open' : ''}`} role="search" ref={box} onSubmit={(e) => e.preventDefault()}>
+      <label className="with-icon">
+        <span className="vh">Search the menu</span>
+        <Search size={18} aria-hidden />
+        <input ref={input} type="search" className="input" autoComplete="off" placeholder="Search the menu" value={text}
+          role="combobox" aria-expanded={text !== ''} aria-controls="found" aria-activedescendant={pick.at >= 0 ? `found-${pick.at}` : undefined}
+          onChange={(e) => { setText(e.target.value); pick.reset(); }} onKeyDown={pick.onKeyDown} />
+      </label>
+      {text.trim() && (
+        <div className="menu" id="found" role="listbox" aria-label="Found">
+          {results.map((r, i) => (
+            <Link key={r.path} id={`found-${i}`} role="option" aria-selected={i === pick.at} href={r.path} className="menu-link" onClick={close}>
+              {r.name}
+              <small>{r.where}</small>
+            </Link>
+          ))}
+          {results.length === 0 && <p className="table-message" role="option" aria-selected={false}>Nothing found. Try another word.</p>}
+        </div>
+      )}
+    </form>
+  );
+}

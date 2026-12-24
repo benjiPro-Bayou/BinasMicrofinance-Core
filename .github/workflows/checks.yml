@@ -47,6 +47,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: frontend
       - run: make test-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: make test-portal
 
   released-files:
     runs-on: ubuntu-24.04

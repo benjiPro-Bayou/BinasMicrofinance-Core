@@ -4,7 +4,8 @@
 |---|---|
 | 1A Project base | Ready |
 | 1B Vault and audit trail | Ready |
-| 1C to 1Q | Not started |
+| 1C Office portal frame | Ready |
+| 1D to 1Q | Not started |
 
 ## 1A Project base
 
@@ -35,3 +36,24 @@ Not there yet, on purpose:
 | A10.10 nobody can change the trail unseen | `platform/audit`: seven kinds of tampering by the database administrator are found, also a cut off end; refused attempts are found in the server log | Found by the daily check, not at once. The message to people comes later; now it is an alert in the log |
 | R33 no money without the Vault | `platform/vault`: money stops after the set time | The first money movement is in 1I |
 | The Vault closed, or lost and back from its backup | `tests/end-to-end/vault_test.sh` | One Vault, in containers. The live setup with three Vaults and five key holders comes in 1P |
+
+## 1C Office portal frame
+
+There are no acceptance criteria for this piece. What was tried, in a real
+browser at computer and phone size (`frontend/apps/office-portal/tests`):
+
+- the menus of the approved design, the switch between the four kinds of work,
+  page tabs and the search of the menu, also with the keyboard only;
+- lists that become cards on a phone, and a field that finds one of 800 offices;
+- the automatic accessibility check (WCAG 2.2 AA) on three pages finds nothing;
+- a script that is slipped into a page does not run;
+- in containers behind the entry, with a new release while pages are opened.
+
+Limits:
+
+- **Theme** (feature 5.21) shows a logo and colors but does not save them. Saving
+  needs a second person and comes with 1H, tiles for each role with 1G.
+- Pages that are not built say which piece brings them. In live they are hidden.
+- The search finds pages only. Clients and accounts come with their pieces.
+- The branch portal is made when it gets its first page, from the same parts.
+- All texts are English.

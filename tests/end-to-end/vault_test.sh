@@ -11,7 +11,7 @@ finish() {
   rm -rf "$work"
 }
 trap finish EXIT
-fail() { echo "FAILED: $*" >&2; compose logs --tail 20 core-a core-worker vault >&2 || true; exit 1; }
+fail() { echo "FAILED: $*" >&2; compose logs --tail 20 core-a core-worker >&2 || true; exit 1; }
 sql() { compose exec -T database psql -v ON_ERROR_STOP=1 -At -U postgres core_sample -c "$1"; }
 answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: localhost' "http://$BINAS_PORT/v1/system")" = 200 ]; }
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "binas-dev-$1-1")" = healthy ]; }
