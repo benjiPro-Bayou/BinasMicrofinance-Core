@@ -1,0 +1,142 @@
+# One site: the database, the Vault, two core servers with the entry in front
+# of them, the worker for the background and the storage for the audit copy.
+# Used for development, test and training. Live gets its own servers and an
+# encrypted database connection in piece 1P. Start it with: make up
+name: ${BINAS_PROJECT:-binas}
+
+x-core: &core
+  image: binas-core:${CORE_RELEASE:-development}
+  environment: &core-environment
+    BINAS_ENVIRONMENT: ${BINAS_ENVIRONMENT:?say which copy this is}
+    BINAS_INSTITUTIONS: /run/settings/institutions.json
+    BINAS_MAX_CONNECTIONS: "20"
+    BINAS_VAULT_ADDRESS: http://vault:8200
+    BINAS_VAULT_ROLE_FILE: /run/settings/vault_role
+    BINAS_VAULT_SECRET_FILE: /run/settings/vault_secret
+  volumes:
+    - ${BINAS_SETTINGS:?folder made by new-copy.sh}/app:/run/settings:ro
+  networks: [inside]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 512m
+  cpus: 1
+  stop_grace_period: 40s
+  restart: unless-stopped
+  depends_on:
+    database: { condition: service_healthy }
+
+x-office: &office
+  environment:
+    BINAS_ENVIRONMENT: ${BINAS_ENVIRONMENT}
+  networks: [inside]
+  read_only: true
+  tmpfs: ["/app/apps/office-portal/.next/cache:uid=65532,mode=700"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 384m
+  cpus: 1
+  stop_grace_period: 40s
+  restart: unless-stopped
+
+services:
+  database:
+    image: postgres:19
+    # The log of refused attempts is part of the audit trail: the daily check
+    # reads it (deploy/database/server-log.sql). It is kept for a week.
+    command: >-
+      postgres -c logging_collector=on -c log_destination=jsonlog -c log_filename=postgresql-%a.log
+      -c log_truncate_on_rotation=on -c log_rotation_age=1d -c log_rotation_size=0
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/settings/postgres_password
+    volumes:
+      - ${BINAS_SETTINGS}/database:/run/settings:ro
+      - database:/var/lib/postgresql
+    networks: [inside]
+    mem_limit: 1g
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Closed after every start. deploy/vault/unseal.sh opens it.
+  vault:
+    image: hashicorp/vault:2.2.3
+    command: server
+    environment:
+      SKIP_SETCAP: "1"
+    volumes:
+      - ../vault/server.hcl:/vault/config/server.hcl:ro
+      - vault:/vault/file
+    networks: [inside]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # Takes the daily copy of the audit trail and locks it. In live this is an
+  # own server at the other site.
+  storage:
+    image: versity/versitygw:v1.12.0
+    entrypoint: [sh, -c, "mkdir -p /data/files /data/versions && exec versitygw --port :9000 posix --fsync --versioning-dir /data/versions /data/files"]
+    env_file: ["${BINAS_SETTINGS}/storage/env"]
+    volumes:
+      - storage:/data
+    networks: [inside]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # Runs as the owner of the database, then ends. The servers cannot get a
+  # login of the owner from the Vault.
+  owner:
+    <<: *core
+    profiles: [owner]
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/owner:/run/settings:ro
+
+  core-a:
+    <<: *core
+    image: binas-core:${CORE_A_RELEASE:-${CORE_RELEASE:-development}}
+  core-b:
+    <<: *core
+    image: binas-core:${CORE_B_RELEASE:-${CORE_RELEASE:-development}}
+  core-worker:
+    <<: *core
+    image: binas-core:${CORE_WORKER_RELEASE:-${CORE_RELEASE:-development}}
+    command: [work]
+
+  # The screens. They hold no data and no secret, and reach nothing: the
+  # browser asks the core through the entry.
+  office-portal-a:
+    <<: *office
+    image: binas-office-portal:${OFFICE_PORTAL_A_RELEASE:-development}
+  office-portal-b:
+    <<: *office
+    image: binas-office-portal:${OFFICE_PORTAL_B_RELEASE:-development}
+
+  entry:
+    image: haproxy:3.4-alpine
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks: [inside, outside]
+    healthcheck:
+      # Also fails when neither core server is ready.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/entry-ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "${BINAS_PORT:-127.0.0.1:8080}:8080"
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  inside:
+    internal: true
+  outside:
+
+volumes:
+  database:
+  vault:
+  storage:

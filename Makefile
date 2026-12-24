@@ -1,0 +1,47 @@
+# Everything a person or the automatic checks run. Needs Go, Node and Docker.
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-portal
+
+TEST_PORT ?= 55433
+RELEASE ?= development
+
+generate: ## makes the Go and TypeScript code from contracts/
+	cp contracts/api/core.yaml backend/gen/coreapi/core.gen.yaml
+	cd backend && go tool oapi-codegen -config gen/coreapi/config.yaml ../contracts/api/core.yaml
+	cd contracts/generate && npm ci --include=dev --no-audit --no-fund --silent
+	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/core.yaml -o frontend/packages/api-client/src/core.gen.ts
+
+check-generated: generate ## fails when somebody forgot "make generate"
+	git status --short -- backend/gen frontend/packages/api-client/src
+	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src)" || \
+		{ echo "run: make generate"; exit 1; }
+
+check: ## format, common mistakes and the rules of the architecture
+	gofmt -l backend
+	@test -z "$$(gofmt -l backend)" || { echo "run: gofmt -w backend"; exit 1; }
+	cd backend && go vet ./... && go run ./tools/checkcode
+
+test: test-backend test-frontend
+
+test-backend: ## on a real PostgreSQL, Vault and storage that live only for the test
+	tests/servers.sh start $(TEST_PORT)
+	cd backend && $$(../tests/servers.sh settings $(TEST_PORT)) go test -race ./...; \
+		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
+
+test-frontend:
+	cd frontend && npm run typecheck && npm test
+
+images: ## binas-core and binas-office-portal, both :$(RELEASE)
+	docker build -f deploy/docker/core.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-core:$(RELEASE) backend
+	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
+
+test-portal: ## the finished build of the office portal in a real browser
+	cd frontend && npm run build -w @binas/office-portal && npm run e2e -w @binas/office-portal
+
+test-release: ## a good and two bad releases on real containers
+	$(MAKE) images RELEASE=one
+	$(MAKE) images RELEASE=two
+	tests/end-to-end/release_test.sh
+
+test-vault: ## the Vault closed, back and lost, on real containers
+	$(MAKE) images RELEASE=one
+	tests/end-to-end/vault_test.sh

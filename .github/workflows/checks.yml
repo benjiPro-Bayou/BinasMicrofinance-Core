@@ -1,0 +1,88 @@
+name: checks
+
+# A release image is only made when every check before it has passed, so no
+# release goes out while a money or permission test fails.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: make check
+      - run: make test-backend
+
+  agreement-and-frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            contracts/generate/package-lock.json
+      - run: make check-generated
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: make test-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: make test-portal
+
+  released-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: No secret in the repository
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+      - name: No released database change was edited
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --diff-filter=MDRT --name-only "origin/$BASE...HEAD" -- \
+            'backend/*/migrations/*.sql' 'backend/platform/database/sql/*.sql' > edited
+          if [ -s edited ]; then cat edited; echo "add a new file instead"; exit 1; fi
+        env:
+          BASE: ${{ github.base_ref }}
+
+  release:
+    needs: [backend, agreement-and-frontend, released-files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: A good and two bad releases on real containers
+        run: make test-release
+
+  vault:
+    needs: [backend, agreement-and-frontend, released-files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The Vault closed, back and lost, on real containers
+        run: make test-vault
