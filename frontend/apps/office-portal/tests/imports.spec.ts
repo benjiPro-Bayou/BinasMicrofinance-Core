@@ -13,6 +13,7 @@ test('staff from an old system: every row is tried, and the good ones are added'
   const own = phone() ? 'P' : 'C';
   await page.goto('/office/administration/all-organization');
   await page.getByRole('link', { name: 'Bulk import' }).click();
+  await expect(page.getByRole('heading', { name: 'Bulk import' })).toBeVisible(); // the page before has a link Employees too
   await page.getByRole('main').getByRole('link', { name: /^Employees/ }).click();
   await expect(page.getByRole('heading', { name: 'Import: employees' })).toBeVisible();
   const download = page.waitForEvent('download');
