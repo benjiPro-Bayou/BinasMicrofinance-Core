@@ -360,6 +360,120 @@
         "",
         "Signature and stamp"
       ]
+    },
+    {
+      "name": "Clients by office",
+      "description": "How many persons, companies and groups each office has, and how many wait to become clients.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Persons",
+        "Companies",
+        "Groups",
+        "Waiting"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\",",
+        "  coalesce(sum(n.clients) FILTER (WHERE n.kind = 'person' AND n.status = 'active'), 0) AS \"Persons\",",
+        "  coalesce(sum(n.clients) FILTER (WHERE n.kind = 'company' AND n.status = 'active'), 0) AS \"Companies\",",
+        "  coalesce(sum(n.clients) FILTER (WHERE n.kind = 'group' AND n.status = 'active'), 0) AS \"Groups\",",
+        "  coalesce(sum(n.clients) FILTER (WHERE n.status = 'pending'), 0) AS \"Waiting\"",
+        "FROM report.organisation_offices o JOIN report.clients_numbers n ON n.office_id = o.office_id",
+        "GROUP BY o.office_id, o.district, o.office ORDER BY o.district NULLS FIRST, o.office"
+      ]
+    },
+    {
+      "name": "Active clients",
+      "description": "How many persons and companies are clients now.",
+      "area": "clients",
+      "kind": "number",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "SELECT coalesce(sum(clients), 0) AS \"Active clients\" FROM report.clients_numbers WHERE status = 'active' AND kind IN ('person', 'company')"
+      ]
+    },
+    {
+      "name": "New clients by district",
+      "description": "Persons and companies that became clients from the first to the last day.",
+      "area": "clients",
+      "kind": "chart",
+      "on_home": true,
+      "dates": "period",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "New clients"
+      ],
+      "query": [
+        "SELECT coalesce(o.district, o.office) AS \"District\", count(*) AS \"New clients\"",
+        "FROM report.clients_clients c JOIN report.organisation_offices o ON o.office_id = c.office_id",
+        "WHERE c.status = 'active' AND c.active_on BETWEEN :from AND :to GROUP BY 1 ORDER BY 2 DESC, 1"
+      ]
+    },
+    {
+      "name": "New clients",
+      "description": "Everybody who became a client from the first to the last day, with the office and who looks after them.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "SELECT c.active_on AS \"Day\", o.office AS \"Office\", c.number AS \"Number\", c.client AS \"Client\", c.level AS \"Level\", s.first_name || ' ' || s.last_name AS \"Officer\"",
+        "FROM report.clients_clients c JOIN report.organisation_offices o ON o.office_id = c.office_id LEFT JOIN report.organisation_staff s ON s.employee_id = c.staff_id",
+        "WHERE c.status = 'active' AND c.active_on BETWEEN :from AND :to ORDER BY 1, 2, 3"
+      ]
+    },
+    {
+      "name": "Clients of each officer",
+      "description": "How many clients each member of staff looks after, and how many of them have data that are not complete.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Persons",
+        "Companies",
+        "Data missing"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", s.first_name || ' ' || s.last_name AS \"Officer\", c.persons AS \"Persons\", c.companies AS \"Companies\", c.missing AS \"Data missing\"",
+        "FROM (SELECT office_id, staff_id, count(*) FILTER (WHERE kind = 'person') AS persons, count(*) FILTER (WHERE kind = 'company') AS companies, count(*) FILTER (WHERE data_missing) AS missing",
+        "  FROM report.clients_clients WHERE status = 'active' GROUP BY 1, 2) c",
+        "JOIN report.organisation_offices o ON o.office_id = c.office_id LEFT JOIN report.organisation_staff s ON s.employee_id = c.staff_id",
+        "ORDER BY 1, 2 NULLS LAST"
+      ]
+    },
+    {
+      "name": "Attendance of groups",
+      "description": "How often each group met from the first to the last day, and how many of the members came.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Meetings"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", m.group_number AS \"Number\", m.group_name AS \"Group\", count(*) AS \"Meetings\",",
+        "  round(100.0 * sum(m.present + m.late) / nullif(sum(m.present + m.late + m.absent + m.on_leave), 0), 1) AS \"Came %\", round(100.0 * sum(m.late) / nullif(sum(m.present + m.late + m.absent + m.on_leave), 0), 1) AS \"Late %\"",
+        "FROM report.groups_meetings m JOIN report.organisation_offices o ON o.office_id = m.office_id",
+        "WHERE m.held_on BETWEEN :from AND :to GROUP BY o.office_id, o.office, m.group_id, m.group_number, m.group_name ORDER BY 1, 3"
+      ]
     }
   ]
 }

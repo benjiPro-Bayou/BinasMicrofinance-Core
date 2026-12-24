@@ -587,12 +587,6 @@ func tryProvisioning(r *reader, c, s content) (out coreapi.ItemResult, err error
 	return out, nil
 }
 
-func tryCollateral(r *reader, c, s content) (out coreapi.ItemResult, err error) {
-	value := r.round(s.decimal("quantity").Mul(c.decimal("price")))
-	out.Facts = []coreapi.ItemFact{fact("Value", r.money(value)), fact("Largest loan", r.money(value.Mul(c.decimal("share")).Div(hundred)))}
-	return out, nil
-}
-
 func tryBreach(r *reader, c, s content) (out coreapi.ItemResult, err error) {
 	rule, share, name := c, hundred, "Breach"
 	if c.text("type") == "warning" {

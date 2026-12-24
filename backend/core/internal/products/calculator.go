@@ -40,12 +40,11 @@ func CalculatorProducts(ctx context.Context, q database.Querier) (out coreapi.Ca
 			out.Currencies = append(out.Currencies, c.Code)
 		}
 	}
-	found, err := collect(ctx, q, `WHERE i.kind = $1 AND v.status = 'active' AND v.version = (SELECT max(o.version) FROM products.version o WHERE o.item_id = i.id AND o.starts_on <= $2 AND o.status <> 'draft')
-		ORDER BY lower(v.name)`, Loan, out.Today)
+	found, err := counting(ctx, q, Loan, out.Today)
 	out.Items = []coreapi.CalculatorProduct{}
 	for _, f := range found {
 		c := content(f.Content)
-		if c.has("close_date") && c.text("close_date") < out.Today.String() {
+		if f.Status != coreapi.ItemActive || c.has("close_date") && c.text("close_date") < out.Today.String() {
 			continue
 		}
 		p := coreapi.CalculatorProduct{Id: f.Id, Version: f.Version, Name: f.Name, Currency: c.text("currency"), Every: c.number("every"), Unit: coreapi.LoanUnit(c.text("unit")),

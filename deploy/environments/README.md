@@ -24,5 +24,8 @@
 - At the end the script prints a code for each of two sample administrators. Open
   `/office` or `/branch`, choose "Forgot password or first sign in?", then "I have a
   code". One sign in opens both portals.
+- Nobody becomes a client before a watch list is in use. For a test copy, load
+  `sample-watch-list.csv` in the office portal under Compliance, Watch lists. Its
+  names are made up. The live copy needs the real list of the United Nations.
 - `BINAS_OPEN_FILES` is the number of connections that the entry may hold. The
   start, 100,000, is enough for 10,000 staff. Lower it when Docker refuses it.

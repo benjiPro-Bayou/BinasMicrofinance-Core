@@ -12,6 +12,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -33,11 +34,14 @@ func keepFiles(t testing.TB, i *config.Institution) {
 	testvault.Call(t, "POST", "secret/data/core-"+i.Code+"/file-storage", map[string]any{"data": map[string]string{"access_key": "test", "secret_key": "testtest"}})
 }
 
-// The names are made up.
-const watched = "Number;Name;Other names;Kind;Born;Country;Note\n" +
-	"S-1;Oskar Example Badman;Oscar Exampel Badman;person;1957-03-10;SY;Sample 1\n" +
-	"S-2;Evil Trading Company;;company;;KP;Sample 2\n" +
-	"S-3;Bekele Danger Sample;;person;1980;ET;Sample 3\n"
+// watched is the sample for test copies. Its names are made up.
+var watched = sync.OnceValue(func() string {
+	list, err := os.ReadFile("../../../../deploy/environments/sample-watch-list.csv")
+	if err != nil {
+		panic(err)
+	}
+	return string(list)
+})
 
 const (
 	sanctionsList = "United Nations Security Council list"
@@ -65,7 +69,7 @@ func (s tester) branchForClients() string {
 	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
 		s.t.Fatal(err)
 	}
-	s.useNames(sanctionsList, watched)
+	s.useNames(sanctionsList, watched())
 	return s.office("Bole", "BL", "Branch", s.office("East district", "DE", "District", s.top()))
 }
 
@@ -394,7 +398,7 @@ func TestBecomeAClient(t *testing.T) {
 	// No list, no client (A15.2).
 	first := newID()
 	officer.does("/clients/"+first+"/registration", marta, "watch_list_missing")
-	s.useNames(sanctionsList, watched)
+	s.useNames(sanctionsList, watched())
 	short := with(marta, object{"client": with(marta["client"].(object), object{"mobile": ""})})
 	if a := officer.does("/clients/"+first+"/registration", short, "client_incomplete"); a["message"] != "something is still missing: Mobile number" {
 		t.Errorf("incomplete: %v", a)
@@ -1115,6 +1119,19 @@ func TestManyClients(t *testing.T) {
 			if d := took(who.name + " " + path); d > 2*time.Second {
 				t.Errorf("%s %s took %v", who.name, path, d)
 			}
+		}
+	}
+	// A report about one branch does not read the clients of all others.
+	run(`INSERT INTO reports.run (key, name, user_id, what, user_office_id, offices, choices) SELECT $1, 'Sample', $1, 'seen', id, ARRAY[id], '{}' FROM organisation.office WHERE external_id = 'B1'`, bole)
+	run(`SELECT set_config('binas.report_key', $1, false)`, bole)
+	for _, query := range []string{`status = 'active' AND active_on BETWEEN '2026-01-01' AND '2026-12-31'`, `data_missing OR risk = 'high'`, `client_id IN (SELECT member_id FROM report.groups_members)`} {
+		var n int
+		at = time.Now()
+		if err := conn.QueryRow(ctx, `SELECT count(*) FROM report.clients_clients WHERE `+query).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if d := took(fmt.Sprint("a report, ", n, " clients: ", query)); d > time.Second {
+			t.Errorf("a report about one branch took %v: %s", d, query)
 		}
 	}
 	officer.ask("POST", "/clients/check", fresh, "")
