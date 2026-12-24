@@ -27,9 +27,56 @@
 - **Money that can be used has one function**, `Money.Usable`. Every channel
   must ask it.
 
+## Loans
+
+- **The payment is found, not taken from a formula.** The textbook formula knows
+  only equal months. Here the exact payment is searched until nothing is left on
+  the last day, so holidays, real days, parts paid out later, a last large
+  payment and steps all work the same way. The last installment takes the
+  difference of the rounding.
+- **An installment changes only for a reason the client knows**: a new rate, a new
+  part paid out, extra money that makes installments smaller, or new terms.
+  Paying a few days early or late changes the interest and the last payment, not
+  the monthly amount.
+- **The state of a loan is worked out from its whole life**: the terms and all
+  events, from the first day. Nothing is carried in a field that could be wrong. A
+  payment with an earlier date is one more event in its place, and the correction
+  is the difference between two states.
+- **Interest on a late or early payment is one of three rules**: never counted
+  again, counted by days, or counted again at each installment. The product
+  chooses.
+- **Extra money** pays the next installments, makes the loan shorter, makes all
+  installments smaller, waits, or goes back. The product sets the usual way and
+  one payment can choose another one.
+- **No penalty on a penalty.** A penalty counts on late principal, or on principal
+  and agreed interest, never on fees, on penalties or on the interest that comes
+  from being late. It has a highest total, and days of our own delay do not count.
+- **New terms do not make a late loan good.** The late days from before stay for
+  the risk group until enough installments were paid on time (rule R13).
+- **The true cost of a loan** contains every fee the client must pay, tax too, and
+  money that is held as security. Optional fees are shown apart. It is found
+  with real dates, as the European Commission does it. Both the yearly
+  rate and the effective rate are given; the rules of a country decide which
+  one is printed.
+- **Income of a bad loan stops** after a set number of late days. What was not
+  paid until then is moved to suspended interest.
+- **Expected loss** is each year's chance to fail times the part that is lost times
+  what is left, in the value of today. The percentages are settings and need an
+  adviser.
+
 ## How it is checked
 
 `testdata/known_*.py` works out results with exact fractions, day by day, and
 shares nothing with the program: no code, no method and no language. The test
 compares every cent. Some results are worked out by hand in the test itself.
-These files are the "known results". **No accountant has looked at them yet.**
+These files are the "known results". The examples that the European Commission
+published for the true cost of a loan, and those of the ISDA for the real length of a year,
+are in `rules_test.go`. **No accountant has looked at them yet.**
+
+Interest that waits without interest on it, together with equal installments, has
+no such second program. There the test checks that all installments are equal and
+that nothing is left.
+
+A loan that is late and has a highest penalty takes about 3 thousandths of a
+second for a year of its life. The day end must not work out more loans than
+have changed or are late.
