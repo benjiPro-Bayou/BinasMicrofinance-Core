@@ -2,9 +2,9 @@
 
 import { Fields, FindField, Note, SelectField, TextArea, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { findOffices, findUsers, useForm, useSaving } from '../../../../shared/data';
-import { Form } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findOffices, findUsers, useForm, useSaving } from '@binas/staff-web/data';
+import { Form } from '@binas/staff-web/parts';
 import { today } from '../../users/user-form';
 
 type System = Schemas['OtherSystemFull'];

@@ -2,7 +2,7 @@
 
 import { KeyRound, ListChecks, Palette, ClipboardList, Table2, Server, SlidersHorizontal, Webhook } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
-import { useRights } from '../../../shared/me';
+import { useRights } from '@binas/staff-web/me';
 
 export function AllSystem() {
   const { sees } = useRights();

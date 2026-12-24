@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Chip, Confirm, Figures, Note, PageHead, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useLoad, useSaving } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
-import { fullTime, Went } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { fullTime, Went } from '@binas/staff-web/parts';
 import { places, stateOf } from './steps';
 
 type Step = Schemas['SetupStep'];

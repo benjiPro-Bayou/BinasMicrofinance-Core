@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { Card, CheckField, Details, Fields, Note, PageHead, SelectField, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { SendTest } from '../../../../shared/messages';
-import { Form, Loaded } from '../../../../shared/parts';
+import { Form, Loaded } from '@binas/staff-web/parts';
 
 type Connection = Schemas['Connection'];
 type Sender = Schemas['ConnectionSender'];

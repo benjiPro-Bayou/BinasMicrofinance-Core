@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { ButtonLink, Card, Fields, Note, PageHead, SelectField } from '@binas/ui-web';
-import { core } from '../../../core';
-import { useLoad } from '../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
 import { EntryForm } from '../../../shared/entry-form';
-import { useChart } from '../../../shared/ledger';
-import { useRights } from '../../../shared/me';
-import { Loaded } from '../../../shared/parts';
+import { useChart } from '@binas/staff-web/ledger';
+import { useRights } from '@binas/staff-web/me';
+import { Loaded } from '@binas/staff-web/parts';
 
 export function FrequentPostings() {
   const { makes } = useRights();

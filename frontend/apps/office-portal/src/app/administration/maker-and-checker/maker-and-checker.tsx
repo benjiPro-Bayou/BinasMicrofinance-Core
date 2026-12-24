@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, Chip, Fields, Figures, FindField, Note, PageHead, Pager, Pills, SelectField, Table, Tabs, TextField, Tools, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { checkersText } from '../../../shared/checkers';
-import { findOffices, findUsers, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { Can, useRights } from '../../../shared/me';
-import { newId } from '../../../shared/new-id';
-import { Form, fullDay, Loaded } from '../../../shared/parts';
-import { some } from '../../../shared/requests';
+import { core } from '@binas/staff-web/core';
+import { checkersText } from '@binas/staff-web/checkers';
+import { findOffices, findUsers, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Can, useRights } from '@binas/staff-web/me';
+import { newId } from '@binas/staff-web/new-id';
+import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
+import { some } from '@binas/staff-web/requests';
 import { NumberField } from '../../../shared/security';
 
 export function MakerAndChecker() {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { BadgePercent, BookOpen, Building2, FileSpreadsheet, HandCoins, ListTree, Lock, PiggyBank, Repeat, Scale, Users, ChartPie, type LucideIcon } from 'lucide-react';
 import { Note, PageHead, Tiles } from '@binas/ui-web';
-import { Loaded } from '../../../../shared/parts';
+import { Loaded } from '@binas/staff-web/parts';
 import { Files, home, useKinds } from './files';
 
 const icons: Record<string, LucideIcon> = {

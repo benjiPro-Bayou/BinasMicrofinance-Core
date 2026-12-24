@@ -20,6 +20,7 @@
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
+| 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 
 ## 1A Project base
 
@@ -62,7 +63,6 @@ Limits:
 
 - Pages that are not built say which piece brings them. In live they are hidden.
 - The search finds pages only. Clients and accounts come with their pieces.
-- The branch portal is made when it gets its first page, from the same parts.
 - All texts are English.
 
 ## 1D Institution and offices
@@ -398,3 +398,32 @@ Limits:
   They need somebody who knows the law of the country.
 - An installation from before gets the new rights in the role matrix.
 - The PIN of clients belongs to stage 3; the step shows the rules for staff.
+
+## 2F Branch portal, the frame
+
+The first part of 2F. It meets no acceptance criterion alone. What was tried, in a
+real browser at computer and phone size (`frontend/apps/branch-portal/tests`):
+
+- one sign in opens both portals, and the switch on top of the menu leads from
+  one to the other;
+- the menus of teller, supervisor and branch manager as in the approved design.
+  Pages that are not built say what brings them. In live they are hidden;
+- a request that was made in the office portal is checked in the branch portal,
+  sent back, and corrected on the page where it was made;
+- lists are cards on a phone; the automatic accessibility check (WCAG 2.2 AA)
+  finds nothing on ten pages;
+- in containers behind the entry, with a new release while pages are opened
+  (`tests/end-to-end/release_test.sh`), and on the live setup of two sites.
+
+Limits:
+
+- **My drawer** shows the counter work and the own requests. The cash, the search
+  of a client and the latest transactions come with the rest of 2F.
+- **Overview** of a branch manager shows what waits and the reports of a first
+  page. Loans, collections and cash come with 2G, and so does the view of a
+  district.
+- **The rights for the counter do not exist yet.** Until then everybody sees
+  "My drawer", and who may open reports also sees Supervisor and Branch manager.
+- `/` still leads to the office portal.
+- Copies made before must be made again with `new-copy.sh`. A live plan needs
+  the line `branch_portal` under `[release]`.

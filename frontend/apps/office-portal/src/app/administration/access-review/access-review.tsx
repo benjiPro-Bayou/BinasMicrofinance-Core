@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, CheckField, Chip, Confirm, Figures, FindField, Note, PageHead, Pager, Pills, SearchBox, Table, TextField, Tools, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { Can, useRights } from '../../../shared/me';
-import { Went, fullDay, fullTime, Loaded } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Can, useRights } from '@binas/staff-web/me';
+import { Went, fullDay, fullTime, Loaded } from '@binas/staff-web/parts';
 
 type User = Schemas['ReviewUser'];
 const findings: Record<Schemas['ReviewFinding'], [string, Tone]> = {

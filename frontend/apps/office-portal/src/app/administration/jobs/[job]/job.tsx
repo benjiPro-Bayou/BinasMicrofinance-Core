@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Card, CheckField, Details, Fields, Note, PageHead, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useCorrecting } from '../../../../shared/correcting';
-import { useForm, useLoad, usePages, useSaving } from '../../../../shared/data';
-import { Form, fullDay, fullTime, Loaded, NewestFirst } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useCorrecting } from '@binas/staff-web/correcting';
+import { useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Form, fullDay, fullTime, Loaded, NewestFirst } from '@binas/staff-web/parts';
 import { StateOf, took } from '../run';
 
 type Job = Schemas['Job'];

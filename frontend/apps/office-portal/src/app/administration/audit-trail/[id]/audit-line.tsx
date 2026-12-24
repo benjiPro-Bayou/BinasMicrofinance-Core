@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Card, Chip, Details, PageHead } from '@binas/ui-web';
-import { core } from '../../../../core';
-import { useLoad } from '../../../../shared/data';
-import { fullTime, Loaded } from '../../../../shared/parts';
-import { Changes } from '../../../../shared/changes';
-import { recordName } from '../../../../shared/records';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { fullTime, Loaded } from '@binas/staff-web/parts';
+import { Changes } from '@binas/staff-web/changes';
+import { recordName } from '@binas/staff-web/records';
 import { kinds } from '../audit-trail';
 
 const reasons: Record<string, string> = {

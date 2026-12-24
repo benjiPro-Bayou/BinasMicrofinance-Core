@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ReportPage } from '../../../shared/reports';
+import { ReportPage } from '@binas/staff-web/reports';
 
 export const metadata: Metadata = { title: 'Trial balance' };
 export default function Page() {

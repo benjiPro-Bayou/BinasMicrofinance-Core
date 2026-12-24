@@ -1,0 +1,64 @@
+{
+  "name": "@binas/staff-web",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./amounts": "./src/amounts.ts",
+    "./changes": "./src/changes.tsx",
+    "./checkers": "./src/checkers.ts",
+    "./codes": "./src/codes.tsx",
+    "./core": "./src/core.ts",
+    "./correcting": "./src/correcting.ts",
+    "./data": "./src/data.ts",
+    "./environment": "./src/environment.ts",
+    "./guard": "./src/guard.ts",
+    "./health": "./src/health.ts",
+    "./layout": "./src/layout.tsx",
+    "./ledger": "./src/ledger.tsx",
+    "./look": "./src/look.ts",
+    "./me": "./src/me.tsx",
+    "./menus": "./src/menus/index.ts",
+    "./new-id": "./src/new-id.ts",
+    "./pages/failed": "./src/pages/failed.tsx",
+    "./pages/forgot": "./src/pages/forgot.tsx",
+    "./pages/not-found": "./src/pages/not-found.tsx",
+    "./pages/notifications": "./src/pages/notifications.tsx",
+    "./pages/profile": "./src/pages/profile.tsx",
+    "./pages/reports": "./src/pages/reports.tsx",
+    "./pages/request": "./src/pages/request.tsx",
+    "./pages/sign-in": "./src/pages/sign-in.tsx",
+    "./pages/start": "./src/pages/start.tsx",
+    "./pages/to-check": "./src/pages/to-check.tsx",
+    "./pages/waiting": "./src/pages/waiting.tsx",
+    "./parts": "./src/parts.tsx",
+    "./portal": "./src/portal.tsx",
+    "./problems": "./src/problems.ts",
+    "./records": "./src/records.ts",
+    "./reports": "./src/reports.tsx",
+    "./requests": "./src/requests.ts",
+    "./same-portal": "./src/same-portal.ts",
+    "./settings/extra": "./src/settings/extra.tsx",
+    "./settings/fields": "./src/settings/fields.tsx",
+    "./settings/kinds": "./src/settings/kinds.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@binas/api-client": "*",
+    "@binas/format": "*",
+    "@binas/ui-web": "*",
+    "lucide-react": "^1.96.0",
+    "uqr": "^0.1.3"
+  },
+  "peerDependencies": {
+    "next": "^16.5.3",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3"
+  }
+}

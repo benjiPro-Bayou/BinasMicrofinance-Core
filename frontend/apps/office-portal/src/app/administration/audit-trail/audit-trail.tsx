@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Fields, FindField, Note, PageHead, Pills, SearchBox, SelectField, Table, TextField, Tools, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
-import { useMe } from '../../../shared/me';
-import { fullTime, NewestFirst } from '../../../shared/parts';
-import { recordName, records } from '../../../shared/records';
-import { problemOf, type Problem } from '../../../shared/problems';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { useMe } from '@binas/staff-web/me';
+import { fullTime, NewestFirst } from '@binas/staff-web/parts';
+import { recordName, records } from '@binas/staff-web/records';
+import { problemOf, type Problem } from '@binas/staff-web/problems';
 
 type Kind = Schemas['TrailKind'];
 export const kinds: Record<Kind, [string, Tone]> = { change: ['Changed', 'good'], look: ['Looked', 'info'], refused: ['Refused', 'bad'] };

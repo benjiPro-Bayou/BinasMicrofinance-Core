@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, Details, Fields, Note, PageHead, SelectField, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { checks, example, hides, inGroups, kinds, mayHold, mayRun, partNames, partsText, room, runnings, sum, usualLength, type Format, type Kind, type Part } from '../../../../shared/numbers';
-import { Form, fullDay, Loaded } from '../../../../shared/parts';
-import { problemOf } from '../../../../shared/problems';
+import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
+import { problemOf } from '@binas/staff-web/problems';
 
 type Full = Schemas['NumberKindFull'];
 const options = <K extends string>(names: Record<K, string>, some = Object.keys(names) as K[]) => some.map((value) => ({ value, name: names[value] }));
