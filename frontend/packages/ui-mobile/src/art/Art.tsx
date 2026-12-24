@@ -78,7 +78,11 @@ export const Mark = memo(function Mark({ size = 26, stroke = color.gold }: { siz
 
 /** Woven fine lines, like on a banknote. Fills its parent. */
 export const Waves = memo(function Waves({ line = color.gold, opacity = 0.34, hero = false }: { line?: string; opacity?: number; hero?: boolean }) {
-  return <Image source={hero ? WAVES_HERO : WAVES_CARD} fadeDuration={0} resizeMode="stretch" tintColor={line} accessible={false} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity }]} />;
+  return (
+    <View style={[StyleSheet.absoluteFill, { opacity, pointerEvents: 'none' }]}>
+      <Image source={hero ? WAVES_HERO : WAVES_CARD} fadeDuration={0} resizeMode="stretch" tintColor={line} accessible={false} style={{ width: '100%', height: '100%' }} />
+    </View>
+  );
 });
 export const Rosette = memo(function Rosette({ size, line = color.gold, opacity = 0.4, seal = false }: { size: number; line?: string; opacity?: number; seal?: boolean }) {
   return <Image source={seal ? SEAL : ROSETTE} fadeDuration={0} tintColor={line} accessible={false} style={{ width: size, height: size, opacity }} />;
