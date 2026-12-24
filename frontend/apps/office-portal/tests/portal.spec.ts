@@ -9,7 +9,7 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: /change workspace/ }).click();
     await page.getByRole('link', { name: 'Administration' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Administration');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Organization' }).click();
     await page.locator('.fly.open').getByRole('link', { name: 'Employees' }).click();
@@ -98,7 +98,7 @@ test('only our own scripts run', async ({ page, request }) => {
   expect(await page.evaluate(() => 'slipped' in window)).toBe(false);
 });
 
-for (const path of ['back-office', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/all-system/other-systems', 'administration/secrets-vault', 'administration/secrets-vault/email', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
+for (const path of ['back-office', 'administration', 'administration/setup-wizard', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/all-system/other-systems', 'administration/secrets-vault', 'administration/secrets-vault/email', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
   'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration',
   'administration/users', 'administration/staff-sessions', 'administration/security-settings', 'administration/all-organization/password-rules', 'administration/profile', 'administration/notifications',
   'administration/roles', 'administration/access-review', 'administration/audit-trail', 'administration/to-check', 'administration/maker-and-checker', 'administration/maker-and-checker/organisation.fund.save',

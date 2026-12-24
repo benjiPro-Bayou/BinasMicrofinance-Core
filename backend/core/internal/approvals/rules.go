@@ -380,3 +380,9 @@ func (m *Module) SaveStandIn(ctx context.Context, tx pgx.Tx, i *program.Institut
 				WHERE id = $1 AND version = $9`, id, in.AwayId, in.UserId, in.StartsOn, in.EndsOn, in.Reason, in.Status, c.ID)
 		})
 }
+
+// CountRules counts the own rules that are in use.
+func CountRules(ctx context.Context, q database.Querier) (n int, err error) {
+	err = q.QueryRow(ctx, `SELECT count(*) FROM approvals.rule WHERE status = 'active'`).Scan(&n)
+	return n, err
+}

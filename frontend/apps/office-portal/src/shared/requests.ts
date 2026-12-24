@@ -29,6 +29,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'reports.definition': ['reports', true],
   'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'secrets.secret': ['secrets-vault'], 'secrets.key': ['secrets-vault'],
+  'setup.step': ['setup-wizard'],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 

@@ -1456,6 +1456,40 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
         default: { $ref: "#/components/responses/Problem" }
+  /setup:
+    get:
+      operationId: getSetup
+      summary: The setup wizard, with what each step still misses
+      description: |
+        What there is and what is missing is read from the records each time,
+        so the wizard can be left and opened again whenever somebody likes.
+      x-action: setup.step.view
+      responses:
+        "200":
+          description: The steps in their order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Setup" }
+        default: { $ref: "#/components/responses/Problem" }
+  /setup/{step}:
+    put:
+      operationId: saveSetupStep
+      summary: Say that the values of a step are right, or open the step again
+      x-action: setup.step.save
+      parameters:
+        - { $ref: "#/components/parameters/WhichStep" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetupStepInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /vault:
     get:
       operationId: getVault
@@ -3059,6 +3093,11 @@ components:
       required: true
       description: For a new record the sender makes a UUID of version 7
       schema: { type: string, format: uuid }
+    WhichStep:
+      name: step
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z][a-z_]{1,40}$" }
     WhichSecret:
       name: secret
       in: path
@@ -4839,6 +4878,39 @@ components:
       type: string
       enum: [open, closed, away]
       description: Closed means that people with parts of the key must open it, away means no answer
+    SetupStep:
+      type: object
+      required: [step, version, text, area, state, found, missing, look, question]
+      properties:
+        step: { type: string, minLength: 1 }
+        version: { type: integer }
+        text: { type: string, minLength: 1 }
+        area: { type: string, minLength: 1 }
+        state:
+          type: string
+          enum: [done, missing, to_confirm, later]
+          x-enum-varnames: [SetupDone, SetupMissing, SetupToConfirm, SetupLater]
+        found: { type: string, description: "What there is now, in a few words" }
+        missing: { type: array, items: { type: string, minLength: 1 }, description: What still has to be done }
+        look: { type: boolean, description: People must say that it is right. The other steps are done when nothing is missing }
+        question: { type: string, description: What they say yes to }
+        later: { type: string, description: What must be built first }
+        confirmed_by: { type: string }
+        confirmed_at: { type: string, format: date-time }
+        waits: { $ref: "#/components/schemas/Waits" }
+    Setup:
+      type: object
+      required: [steps, done]
+      properties:
+        steps: { type: array, items: { $ref: "#/components/schemas/SetupStep" } }
+        done: { type: integer }
+        next: { type: string, description: The first step that needs somebody }
+    SetupStepInput:
+      type: object
+      required: [version, confirmed]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        confirmed: { type: boolean, description: False opens the step again }
     Vault:
       type: object
       required: [state, answered_at, grace_minutes, money_stopped, programs]
