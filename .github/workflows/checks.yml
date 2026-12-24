@@ -95,3 +95,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The message program next to the core, on real containers
         run: make test-message
+
+  live:
+    needs: [backend, agreement-and-frontend, released-files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [recovery, vault, system]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The live servers of two sites, as containers
+        run: make test-live-$PART
+        env:
+          PART: ${{ matrix.part }}

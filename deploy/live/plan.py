@@ -13,6 +13,7 @@ import json
 import pathlib
 import sys
 import tomllib
+import urllib.parse
 
 # Port -> what it is. The firewall is made from the same numbers.
 DATABASE, PATRONI, DECIDER, DECIDER_PEER, VAULT, VAULT_PEER, STORAGE = 5432, 8008, 2379, 2380, 8200, 8201, 9000
@@ -200,7 +201,7 @@ telemetry {{
         if any(p.kind == "programs" for p in parts):
             out.append(f'meta skuid {MESSAGE_USER} tcp dport {{ 443, 465, 587 }} accept comment "only the message program reaches companies outside"')
         if any(p.kind == "monitor" for p in parts):
-            out.append('tcp dport { 443, 465, 587 } accept comment "alerts"')
+            out.append(f'tcp dport {many(self.alert_ports())} accept comment "alerts"')
         lines = "\n".join(f"        {r}" for r in rules)
         away = "\n".join(f"        {r}" for r in out)
         return f'''#!/usr/sbin/nft -f
@@ -246,6 +247,15 @@ table inet binas {{
             "alerts": group("monitor", ALERTS),
             "other_monitoring": [{"targets": [f"{p.name}:{MONITOR}"], "labels": {"machine": p.machine, "site": p.site}} for p in self.of("monitor") if p.site != site],
         }
+
+    def alert_ports(self):
+        given, ports = self.plan["alerts"], []
+        if given.get("mail_server"):
+            ports.append(int(given["mail_server"].rpartition(":")[2]))
+        if given.get("web_address"):
+            web = urllib.parse.urlsplit(given["web_address"])
+            ports.append(web.port or (443 if web.scheme == "https" else 80))
+        return ports or [443]
 
     def alerts(self):
         given = self.plan["alerts"]

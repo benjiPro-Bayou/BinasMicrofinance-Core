@@ -50,11 +50,16 @@ x-entry: &entry
 services:
   core:
     <<: *core
+    environment:
+      <<: *core-environment
+      # It meets only our own servers, such as the storage of the other site.
+      SSL_CERT_FILE: /run/certificate/authority.pem
   worker:
     <<: *core
     command: [work]
     environment:
       <<: *core-environment
+      SSL_CERT_FILE: /run/certificate/authority.pem
       # It answers only the question if it is healthy, on this machine.
       BINAS_LISTEN: 127.0.0.1:8471
       BINAS_CERTIFICATE: ""

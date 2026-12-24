@@ -1,5 +1,5 @@
 # Everything a person or the automatic checks run. Needs Go, Node and Docker.
-.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-message test-portal
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-message test-portal database-image test-live-recovery test-live-vault test-live-system
 
 TEST_PORT ?= 55433
 RELEASE ?= development
@@ -55,3 +55,20 @@ test-message: ## the message program next to the core, on real containers
 	$(MAKE) images RELEASE=one
 	$(MAKE) images RELEASE=two
 	tests/end-to-end/message_test.sh
+
+database-image: ## binas-database:$(RELEASE), for the live servers
+	docker build -f deploy/docker/database.Dockerfile $(BUILD_ARGS) -t binas-database:$(RELEASE) deploy
+
+# The live servers of both sites as containers. One of these at a time.
+test-live-recovery: ## a database, a machine and a whole site lost, backups, the change of site
+	$(MAKE) database-image RELEASE=test
+	tests/end-to-end/live/recovery_test.sh
+
+test-live-vault: ## three Vaults, five people with a part of the key
+	$(MAKE) database-image RELEASE=test
+	tests/end-to-end/live/vault_test.sh
+
+test-live-system: ## everything together, with the monitoring, and a timed change of site
+	$(MAKE) database-image RELEASE=test
+	$(MAKE) images RELEASE=one
+	tests/end-to-end/live/system_test.sh

@@ -4,6 +4,7 @@
 # they are; only the network of the host is replaced (the *.yaml beside this).
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 work=${BINAS_WORK:-$(mktemp -d)} # given only to look at a run that was kept
+export BINAS_OPEN_FILES=${BINAS_OPEN_FILES:-4000} # what a small computer allows
 export BINAS_AUTHORITY_PASSWORD=sample BINAS_OVERRIDE=$root/tests/end-to-end/live
 prefix=${BINAS_PREFIX:-binas-live-$$}
 machines=$work/machines

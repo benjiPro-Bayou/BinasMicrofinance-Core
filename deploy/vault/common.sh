@@ -31,10 +31,11 @@ one_server() { # address, command
       --entrypoint "" hashicorp/vault:2.2.3 "$@"
 }
 in_live_vault() {
-  local server
+  local server state
   if [ -z "${VAULT_SERVER:-}" ]; then
     for server in $servers; do
-      if VAULT_TOKEN='' one_server "$server" vault status < /dev/null 2> /dev/null | grep -Eq '^HA Mode +active'; then
+      state=$(VAULT_TOKEN='' one_server "$server" vault status < /dev/null 2> /dev/null || true)
+      if grep -Eq '^HA Mode +active' <<< "$state"; then
         VAULT_SERVER=$server
         break
       fi
