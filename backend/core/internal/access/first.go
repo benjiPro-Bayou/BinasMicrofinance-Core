@@ -148,6 +148,11 @@ func (m *Module) JobFailed(ctx context.Context, i *program.Institution, about st
 	return m.onceAt(ctx, i, jobFailed, "job "+about, at)
 }
 
+// SecretDue reminds once that a password or key needs a change.
+func (m *Module) SecretDue(ctx context.Context, i *program.Institution, about, name string, on time.Time) error {
+	return m.once(ctx, i, secretDue, about, map[string]string{"secret": name, "time": on.Format("2 Jan 2006")})
+}
+
 // Exported tells who watches over exports about a large file.
 func (m *Module) Exported(ctx context.Context, i *program.Institution, actor change.Actor, rows int) error {
 	r, err := readRules(ctx, i.Pool)

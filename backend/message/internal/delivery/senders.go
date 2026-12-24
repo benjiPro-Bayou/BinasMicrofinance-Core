@@ -94,7 +94,7 @@ func (s *Service) sender(ctx context.Context, name string) (sender, inside.Conne
 	if c.Sender != "gateway" && c.Sender != "smtp" {
 		return nil, c, refused{notSetUp}
 	}
-	access, err := s.in.Vault.Secret(ctx, "message-"+s.in.Code+"/"+name)
+	access, err := s.in.Vault.Secret(ctx, inside.SecretPlace(c.Secret, s.in.Code, name))
 	if err != nil {
 		return nil, c, refused{noAccess}
 	}

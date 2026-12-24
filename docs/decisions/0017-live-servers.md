@@ -1,4 +1,4 @@
-# 16. Live servers, copies and recovery (piece 1P)
+# 17. Live servers, copies and recovery (piece 1P)
 
 How it is set up and used stands in `deploy/live/README.md`.
 
