@@ -64,6 +64,30 @@
   what is left, in the value of today. The percentages are settings and need an
   adviser.
 
+## Products, calculation rules and the calculator
+
+- **One function turns a product into a contract**: `products.LoanContract`, with
+  the product, its version (zero: the one that counts that day), the day whose rules
+  count, and what this loan adds (`LoanAsk`). The calculator, the application (2D)
+  and the loan (2E) call it and nothing else, so they cannot differ.
+- **A loan keeps its whole contract** as a record (`calculation.Contract` as JSON,
+  with `LoanFrom` beside it). A new version of a product, charge, tax or rule
+  never reaches a loan that runs.
+- **A calculation rule is a kind of setting**, like a charge
+  (`products/rule.go`), with versions, a start date and a second person. A
+  product either takes a rule or keeps its own simple settings.
+- **A rule carries its known results.** At least three loans with the first payment,
+  the last one and all interest, and a note where they come from. The server
+  works them out again at every save and refuses to start a rule with a difference
+  of one cent. The maker sees the difference when trying it.
+- **The rounding belongs to the currency**, not to the rule, so two rules cannot
+  round the same money in two ways.
+- **A rate that is known to change counts from its day** in the plan, also in the
+  test of a product.
+- **How much a client can borrow**: a part of what is left after the expenses and
+  the payments for other loans, as on the approved screen. A limit on the income
+  and on the security can be added; the lowest one counts.
+
 ## How it is checked
 
 `testdata/known_*.py` works out results with exact fractions, day by day, and

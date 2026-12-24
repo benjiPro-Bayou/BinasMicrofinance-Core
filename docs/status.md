@@ -20,7 +20,7 @@
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
-| 2A Interest, fees and schedules | Calculation ready; calculator and rules in the office portal in work |
+| 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 
 ## 1A Project base
@@ -244,8 +244,7 @@ Limits:
 - The test of a loan says so when it leaves something out: grace, a down
   payment and charges that come later, such as a late fee.
 - Not in the forms: interest refund, income that is added to the loan, and buy
-  down fees. Loan types (2E), account types (2C) and calculation rules (2A) keep
-  their place in the menu.
+  down fees. Loan types (2E) and account types (2C) keep their place in the menu.
 - The percentages of the standard provisioning criteria are samples. Compliance
   must confirm them.
 - The connection to a credit bureau and its password are not on this page.
@@ -366,7 +365,7 @@ real servers yet.** Setup and what to do when something happens:
 | A11.7 a practice switch to the second site finishes within 4 hours and loses at most 5 minutes of data | `tests/end-to-end/live/system_test.sh`: the whole system, from the stop at site 1 to the first answer to staff at site 2. `recovery_test.sh`: the database there and back while payments go on. Both take a few minutes at most and lose nothing | A small database and fast lines. With real people, who must come together to open the Vault, it takes longer. Practice before the first real payment |
 | 11.8 a server is lost and work goes on | `recovery_test.sh`: the machine of the database in charge is killed while payments come in; the copy takes over in about half a minute and no confirmed payment is missing. `vault_test.sh`: one of three Vaults. `system_test.sh`: a machine with programs | |
 | 11.8 site 1 is lost or cut off | `recovery_test.sh`: a person starts site 2; site 1 stops by itself when it sees that, also after a restart, keeps its old data and follows | Payments of the last seconds that had not arrived are missing at site 2. While the line is cut, only people can make sure that site 1 is off |
-| 11.12 backups, and back to a chosen minute | `recovery_test.sh`: both storages, a copy beside the running database, and the whole system; the key of a database cannot destroy an older backup | |
+| 11.12 backups, and back to a chosen minute | `recovery_test.sh`: both storages, a copy beside the running database, and the whole system; the key of a database cannot destroy an older backup | The first backup of a new server failed now and then, because making the place for the backups and archiving took the same lock and archiving then waited a minute. Each has its own lock now, and the alert "a backup failed" gives the reason of pgBackRest |
 | The Vault with five key holders | `vault_test.sh`: three of five open it, nobody stays administrator, an access works only from its machine, site 2 opens the backup | New parts of the key when a person leaves were not tried |
 | Encrypted connections | `system_test.sh`: programs, database, Vault, storage, entry. A live program refuses to start without them | |
 | Reports read the copy | `backend/report`: a report waits until the copy has the row of its run; `system_test.sh` | |
@@ -402,8 +401,11 @@ Limits:
 
 ## 2A Interest, fees and schedules
 
-Only calculation, in `core/internal/calculation`. No screen and no account uses
-the new part yet.
+The calculation is in `core/internal/calculation`. In the office portal are
+"Loan calculator" (Back office, Loans) and "Calculation" (Administration,
+Products), tried in a real browser at computer and phone size
+(`frontend/apps/office-portal/tests/calculator.spec.ts`). No account uses the
+savings part yet, and no loan is kept yet.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -418,11 +420,19 @@ the new part yet.
 | A14.5 a penalty never passes its highest total and is not added for our own delay | `TestPenaltyStops` | |
 | A14.6 a payment with an earlier date gives the same balance | `TestPaymentWithAnEarlierDate` | |
 | A14.7 the true cost contains every fee that must be paid | `Terms.Offer`; `TestOffer` and 11 examples of the European Commission | Shown before signing when the applications come (2D) |
-| A14.8 calculator, application and schedule give the same result | All will call `Terms.Offer` | Proven when the pages exist |
-| A14.9 a new rule cannot start before its tests pass and a second person agrees | Not yet | Next part of 2A |
+| A14.8 calculator, application and schedule give the same result | `core/internal/app/calculator_test.go`: test of a product, calculator and contract of a loan, also with days off. All call `products.LoanContract` | The application (2D) and the loan (2E) must call it too |
+| A14.9 a new rule cannot start before its tests pass and a second person agrees | `core/internal/app/calculation_test.go`: a rule with one wrong cent is refused, a new version waits for its day, a kept contract stays; the second person is the same as for every setting | |
+| 14.29 the calculator | `TestCompareLoans`: five ways, checked with the figures of the approved screens | For staff. Clients get it with their apps in stage 3. "Start application" comes with 2D |
 
 Limits:
 
+- "Run all tests" on the page of the rules asks for each rule and keeps nothing.
+- The calculator compares ways to pay back only without a product, because a
+  product has one way.
+- A calculation rule has no choice for rent or a share of the profit (5x), nor for
+  the day of a group meeting; the group gives that day when it takes a loan (2E).
+- Terms that change with the loan cycle of a client are not in the calculator,
+  because it knows no client.
 - Periods end with the months of the Gregorian calendar, or count from the first
   day of the account. Months of the Ethiopian calendar are not possible.
 - With an average or a lowest balance, the rate at the end of a period counts
