@@ -14,6 +14,8 @@ const next = (page: Page, name: string) => page.getByRole('button', { name: `Nex
 test('a loan product is built in steps, tried and approved', async ({ page }) => {
   await page.goto('/office/administration/all-products/charge/new');
   await page.getByLabel('Name', { exact: false }).first().fill(mine('Processing fee'));
+  // Another test adds a second currency, so none is chosen by itself.
+  await page.getByRole('combobox', { name: 'Currency' }).selectOption('ETB');
   await page.getByLabel('Type', { exact: false }).selectOption({ label: 'Percent of amount' });
   await page.getByLabel('Percent', { exact: false }).last().fill('1');
   await page.getByRole('button', { name: 'Send for approval' }).click();
@@ -27,6 +29,7 @@ test('a loan product is built in steps, tried and approved', async ({ page }) =>
   await page.getByLabel('Product name').fill(mine('Small business loan'));
   await page.getByLabel('Short name').fill(phone() ? 'SBP' : 'SBC');
   await next(page, 'Currency');
+  await page.getByRole('combobox', { name: 'Currency' }).selectOption('ETB');
   await next(page, 'Terms');
   await page.getByLabel('Smallest amount').fill('5,000');
   await page.getByLabel('Usual amount').fill('40,000');
