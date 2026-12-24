@@ -41,10 +41,16 @@ for door in core-message core-report; do
 done
 
 if [ -e "$home/vault/$database" ]; then
+  if [ -n "$servers" ]; then
+    # All servers of both sites; the one in charge answers.
+    where="host=$(setting BINAS_DATABASE_HOSTS) port=5432 sslmode=verify-full sslrootcert=/run/settings/authority.pem target_session_attrs=read-write connect_timeout=3"
+  else
+    where="host=database port=5432 sslmode=disable"
+  fi
   in_vault sh -ec 'read -r password; vault write "database/config/$1" plugin_name=postgresql-database-plugin \
       allowed_roles="$2-app,$2-owner,$3" username="$1_vault" password="$password" \
-      connection_url="postgresql://{{username}}:{{password}}@database:5432/$1?sslmode=disable"
-    vault write -f "database/rotate-root/$1"' sh "$database" "$name" "report-$institution-app" < "$home/vault/$database" > /dev/null
+      connection_url="user={{username}} password={{password}} dbname=$1 $4"
+    vault write -f "database/rotate-root/$1"' sh "$database" "$name" "report-$institution-app" "$where" < "$home/vault/$database" > /dev/null
   # From here on only the Vault knows this password.
   rm "$home/vault/$database"
 fi
@@ -63,7 +69,12 @@ fi
 for who in $who_list; do
   sed "s/INSTITUTION/$institution/g" "$vault_folder/policies/$program-$who.hcl" |
     in_vault vault policy write "$name-$who" - > /dev/null
-  in_vault vault write "auth/approle/role/$name-$who" token_policies="$name-$who" token_ttl=1h token_max_ttl=24h > /dev/null
+  # In live, an access works only from the machines with programs. Each machine
+  # gets one of its own: access.sh.
+  from=$(setting BINAS_PROGRAM_ADDRESSES)
+  in_vault vault write "auth/approle/role/$name-$who" token_policies="$name-$who" token_ttl=1h token_max_ttl=24h \
+    secret_id_bound_cidrs="$from" token_bound_cidrs="$from" > /dev/null
+  [ -z "$servers" ] || continue
   in_vault vault read -field=role_id "auth/approle/role/$name-$who/role-id" > "$access-$who/vault_role"
   in_vault vault write -f -field=secret_id "auth/approle/role/$name-$who/secret-id" > "$access-$who/vault_secret"
   chmod 644 "$access-$who"/vault_*

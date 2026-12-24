@@ -3,10 +3,14 @@ import datetime
 import http.client
 import json
 import os
+import pathlib
 import ssl
 import subprocess
 
-DATA = "/var/lib/postgresql/data"
+HOME = pathlib.Path("/var/lib/postgresql")
+DATA = str(HOME / "data")
+ALIVE = HOME / "alive"  # written by start.py
+JOINED = HOME / "joined"  # written by switch.py join: this server follows the other site, whatever the plan said
 RUN = "/run/postgresql"
 SETTINGS = "/run/settings"
 NAME = os.environ["DATABASE_NAME"]  # for example database-1.binas.internal
@@ -69,6 +73,11 @@ def leader(servers):
 def number(settings):
     """Counts the changes from one site to the other. The higher number is right."""
     return int(((settings or {}).get("in_charge") or {}).get("number", 0))
+
+
+def left_out(settings):
+    """The sites whose storage gets no backups at the moment, because it is lost."""
+    return ((settings or {}).get("in_charge") or {}).get("without_storage") or []
 
 
 def run(*command, **more):

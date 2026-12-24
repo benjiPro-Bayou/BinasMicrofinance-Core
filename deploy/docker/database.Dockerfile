@@ -36,7 +36,8 @@ RUN ldconfig && ln -s python3.13 /usr/local/bin/python3 && ln -s python3.13 /usr
     && chown postgres:postgres /var/log/pgbackrest /var/spool/pgbackrest /var/lib/pgbackrest /measured
 COPY database/server /opt/binas
 ENV PATH=/opt/binas:/opt/patroni/bin:/usr/lib/postgresql/19/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    PATRONICTL_CONFIG_FILE=/run/postgresql/patroni.yml PYTHONUNBUFFERED=1
+    PATRONICTL_CONFIG_FILE=/run/postgresql/patroni.yml \
+    PGBACKREST_CONFIG=/run/postgresql/pgbackrest.conf PGHOST=/run/postgresql PYTHONUNBUFFERED=1
 RUN patroni --version && pgbackrest version
 USER postgres
 STOPSIGNAL SIGTERM

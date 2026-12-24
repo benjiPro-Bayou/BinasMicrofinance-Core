@@ -25,9 +25,8 @@ import yaml
 
 import backup
 import settings
-from common import DATA, HERE, NAME, RUN, THERE, ask, leader, log, number, run
+from common import ALIVE, DATA, HERE, NAME, RUN, THERE, ask, leader, log, number, run
 
-ALIVE = pathlib.Path("/var/lib/postgresql/alive")  # its time says when this server last worked
 CONFIRMED = pathlib.Path(RUN, "confirmed")  # made by confirm.py
 ALONE = 60 * int(os.environ.get("BINAS_ALONE_MINUTES", 10))
 
@@ -36,6 +35,14 @@ def own_settings():
     """What the deciding servers say about this site. None when they do not answer."""
     answer = run("patronictl", "show-config")
     return yaml.safe_load(answer.stdout) or {} if answer.returncode == 0 else None
+
+
+def last_number():
+    """The number that counted when this server last worked. The time of the same file says when that was."""
+    try:
+        return int(ALIVE.read_text())
+    except (FileNotFoundError, ValueError):
+        return 0
 
 
 def other_site():
@@ -51,7 +58,11 @@ def reason_to_wait():
     if mine is None:
         return "deciders_away", "the deciding servers do not answer"
     if mine.get("standby_cluster"):
-        return None  # it follows the other site and never starts to take payments by itself
+        # It follows the other site and never starts to take payments by itself. But
+        # payments that only this server knows must not be overwritten.
+        if last_number() < number(mine):
+            return "server_missed_switch", "the other site was put in charge while this server was away; run switch.py join here"
+        return None
     if leader([server for server in HERE if server != NAME]):
         return None  # another server of this site leads
     there, theirs = other_site()
@@ -65,7 +76,7 @@ def reason_to_wait():
     return "site_waits", "this server was away and the other site does not answer; if the other site is not in charge, run confirm.py"
 
 
-def overtaken():
+def overtaken(config):
     """True when this server takes payments although the other site was put in charge."""
     if not THERE:
         return False
@@ -73,7 +84,7 @@ def overtaken():
     if not me or me["role"] != "primary":
         return False
     there, theirs = other_site()
-    return bool(there) and there["role"] == "primary" and theirs > number(ask(NAME, "/config"))
+    return bool(there) and there["role"] == "primary" and theirs > number(config)
 
 
 class Stopped(Exception):
@@ -98,8 +109,6 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     os.umask(0o077)
-    os.environ["PGBACKREST_CONFIG"] = f"{RUN}/pgbackrest.conf"
-    os.environ.setdefault("PGHOST", RUN)
     server, said, saver = None, 0, backup.Saver()
     try:
         settings.take()
@@ -112,18 +121,20 @@ def main():
                     time.sleep(5)
                     settings.take()
                     continue
-                ALIVE.touch()
                 server = subprocess.Popen(["patroni", f"{RUN}/patroni.yml"])
             time.sleep(5)
             if server.poll() is not None:
                 log("Patroni ended", alert="database_ended", code=server.returncode)
                 return 1  # the container ends with everything in it and starts again
-            ALIVE.touch()
-            if settings.take():
+            config = ask(NAME, "/config")
+            if not config:
+                continue  # it starts
+            ALIVE.write_text(str(number(config)))
+            if settings.take(config):
                 log("new settings or certificates")
                 server.send_signal(signal.SIGHUP)
                 run("psql", "-U", "postgres", "-c", "SELECT pg_reload_conf()")
-            if overtaken():
+            if overtaken(config):
                 log("the other site was put in charge: this server stops", alert="other_site_in_charge")
                 end(server)
                 server = None

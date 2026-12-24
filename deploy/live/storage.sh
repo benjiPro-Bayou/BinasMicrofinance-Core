@@ -14,6 +14,7 @@ folder=$(cd "${1:?which folder}" && pwd)
 name=$(sed -n 's/^STORAGE_NAME="\(.*\)"/\1/p' "$folder/env")
 number=${name#storage-}
 number=${number%%.*}
+site=$(sed -n 's/^BINAS_SITE="\(.*\)"/\1/p' "$folder/env")
 days=${BINAS_KEEP_VERSIONS_DAYS:-30}
 
 if [ "${2:-}" = clean ]; then
@@ -48,6 +49,6 @@ s3 PUT 'database-backup?policy' <<JSON
   {"Effect": "Allow", "Principal": "database-backup", "Action": ["s3:ListBucket", "s3:ListBucketVersions", "s3:GetBucketLocation", "s3:ListBucketMultipartUploads"], "Resource": "arn:aws:s3:::database-backup"},
   {"Effect": "Allow", "Principal": "database-backup", "Action": ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"], "Resource": "arn:aws:s3:::database-backup/*"}]}
 JSON
-printf '{"number": %s, "endpoint": "%s:9000", "access_key": "database-backup", "secret_key": "%s"}\n' "$number" "$name" "$backup" > "$folder/storage/given/backup.json"
+printf '{"number": %s, "site": "%s", "endpoint": "%s:9000", "access_key": "database-backup", "secret_key": "%s"}\n' "$number" "$site" "$name" "$backup" > "$folder/storage/given/backup.json"
 printf 'access_key=audit-copy\nsecret_key=%s\n' "$audit" > "$folder/storage/given/audit"
 echo "$name is ready; the access is in $folder/storage/given"

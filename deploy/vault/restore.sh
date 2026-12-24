@@ -25,5 +25,9 @@ for _ in $(seq 60); do # it closes itself when the backup is in
   in_vault vault status 2> /dev/null | grep -Eq '^Sealed +true' && break
   sleep 0.5
 done
+if [ -n "$servers" ]; then
+  echo "the backup is in; now three of the five people open the Vault: unseal.sh"
+  exit
+fi
 "$vault_folder/unseal.sh" "$copy"
 echo "the Vault of $copy is back"
