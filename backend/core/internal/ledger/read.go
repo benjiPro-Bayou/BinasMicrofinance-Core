@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
@@ -317,4 +318,24 @@ func writer(ctx context.Context, q database.Querier) func(code string, amounts .
 		}
 		return nil
 	}
+}
+
+// SumsOf adds up entries for each currency.
+func SumsOf(ctx context.Context, q database.Querier, entries []uuid.UUID) (count int, debit, credit map[string]decimal.Decimal, err error) {
+	debit, credit = map[string]decimal.Decimal{}, map[string]decimal.Decimal{}
+	if err = q.QueryRow(ctx, `SELECT count(*) FROM ledger.entry WHERE id = ANY($1)`, entries).Scan(&count); err != nil {
+		return count, nil, nil, err
+	}
+	rows, err := q.Query(ctx, `SELECT currency, sum(debit)::text, sum(credit)::text FROM ledger.line WHERE entry_id = ANY($1) GROUP BY currency`, entries)
+	if err != nil {
+		return count, nil, nil, err
+	}
+	var currency, d, k string
+	_, err = pgx.ForEachRow(rows, []any{&currency, &d, &k}, func() (err error) {
+		if debit[currency], err = decimal.NewFromString(d); err == nil {
+			credit[currency], err = decimal.NewFromString(k)
+		}
+		return err
+	})
+	return count, debit, credit, err
 }

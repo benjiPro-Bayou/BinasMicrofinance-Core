@@ -16,7 +16,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/platform/inside"
-	"binascore.local/backend/report/internal/file"
+	"binascore.local/backend/platform/sheet"
 )
 
 // Line lets only a few reports run at the same moment. The others wait a
@@ -74,7 +74,7 @@ func (l *Line) Run(ctx context.Context, pool *pgxpool.Pool, o inside.ReportOrder
 		if out.More {
 			return out, inside.Refusal{Status: http.StatusUnprocessableEntity, Code: "report_too_large", Message: "a file has at most 20,000 rows; choose fewer offices or days"}
 		}
-		if out.File, err = file.Write(o.File, o.Heading, out); err != nil {
+		if out.File, err = sheet.Write(o.File, o.Heading, sheet.Table{Columns: out.Columns, Rows: out.Rows, Totals: out.Totals}); err != nil {
 			return out, err
 		}
 		out.Rows = [][]*string{}

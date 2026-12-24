@@ -116,7 +116,7 @@ export function Shown({ of }: { of: Result }) {
 }
 
 /** The browser saves the file from memory, so nothing stays on a server. */
-function keep(file: Schemas['ReportFile']) {
+export function keep(file: Pick<Schemas['ReportFile'], 'content' | 'type' | 'name'>) {
   const address = URL.createObjectURL(new Blob([Uint8Array.from(atob(file.content), (c) => c.charCodeAt(0))], { type: file.type }));
   const link = document.createElement('a');
   link.href = address;

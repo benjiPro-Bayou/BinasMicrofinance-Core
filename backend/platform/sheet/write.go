@@ -1,5 +1,4 @@
-// Package file writes a report as a file for Excel or as CSV.
-package file
+package sheet
 
 import (
 	"archive/zip"
@@ -8,13 +7,29 @@ import (
 	"encoding/xml"
 	"fmt"
 	"strings"
-
-	"binascore.local/backend/platform/inside"
 )
+
+// Fact stands above the table, for example the number of the file.
+type Fact struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// Column has the type text, whole, number, date, time or yes_no.
+type Column struct {
+	Name string `json:"name"`
+	Type string `json:"type"`
+}
+
+type Table struct {
+	Columns []Column
+	Rows    [][]*string
+	Totals  []*string
+}
 
 // Write puts the heading, with the number of the file and the name of its
 // maker, above the table.
-func Write(kind string, heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) {
+func Write(kind string, heading []Fact, t Table) ([]byte, error) {
 	switch kind {
 	case "csv":
 		return asCSV(heading, t)
@@ -24,25 +39,27 @@ func Write(kind string, heading []inside.ReportFact, t inside.ReportTable) ([]by
 	return nil, fmt.Errorf("no file of the kind %q", kind)
 }
 
-// safe keeps a text from being read as a formula when the file is opened.
-func safe(text string) string {
+// Safe keeps a text from being read as a formula when the file is opened.
+func Safe(text string) string {
 	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) {
 		return "'" + text
 	}
 	return text
 }
 
-func asCSV(heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) {
+func asCSV(heading []Fact, t Table) ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteString("\ufeff") // without it, Excel does not read Amharic
 	w := csv.NewWriter(&b)
 	for _, f := range heading {
-		_ = w.Write([]string{safe(f.Name), safe(f.Value)})
+		_ = w.Write([]string{Safe(f.Name), Safe(f.Value)})
 	}
-	_ = w.Write([]string{""})
+	if heading != nil {
+		_ = w.Write([]string{""})
+	}
 	line := make([]string, len(t.Columns))
 	for n, c := range t.Columns {
-		line[n] = safe(c.Name)
+		line[n] = Safe(c.Name)
 	}
 	_ = w.Write(line)
 	for _, row := range withTotals(t) {
@@ -51,7 +68,7 @@ func asCSV(heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) {
 			if v != nil {
 				line[n] = *v
 				if t.Columns[n].Type == "text" || !isNumber(*v) {
-					line[n] = safe(*v)
+					line[n] = Safe(*v)
 				}
 			}
 		}
@@ -61,7 +78,7 @@ func asCSV(heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) {
 	return b.Bytes(), w.Error()
 }
 
-func withTotals(t inside.ReportTable) [][]*string {
+func withTotals(t Table) [][]*string {
 	if t.Totals == nil {
 		return t.Rows
 	}
@@ -81,7 +98,7 @@ func isNumber(text string) bool {
 var parts = [][2]string{
 	{"[Content_Types].xml", `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
 	{"_rels/.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-	{"xl/workbook.xml", `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+	{"xl/workbook.xml", `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`},
 	{"xl/_rels/workbook.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
 	// 0 plain, 1 bold, 2 amount, 3 bold amount
 	{"xl/styles.xml", `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00####"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs></styleSheet>`},
@@ -92,7 +109,7 @@ const top = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` + "\n"
 // Excel keeps 15 digits of a number. A longer one stays exact as a text.
 const digitsOfExcel = 15
 
-func asExcel(heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) {
+func asExcel(heading []Fact, t Table) ([]byte, error) {
 	var b bytes.Buffer
 	z := zip.NewWriter(&b)
 	for _, p := range parts {
@@ -131,7 +148,10 @@ func asExcel(heading []inside.ReportFact, t inside.ReportTable) ([]byte, error) 
 		text(0, f.Value)
 		s.WriteString(`</row>`)
 	}
-	s.WriteString(`<row/><row>`)
+	if heading != nil {
+		s.WriteString(`<row/>`)
+	}
+	s.WriteString(`<row>`)
 	for _, c := range t.Columns {
 		text(1, c.Name)
 	}

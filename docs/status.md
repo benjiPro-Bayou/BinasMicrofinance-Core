@@ -15,7 +15,8 @@
 | 1K Products and rules | Ready |
 | 1L Day end | Ready |
 | 1M Reports | Ready |
-| 1N to 1Q | Not started |
+| 1N Import of old data | Ready |
+| 1O to 1Q | Not started |
 
 ## 1A Project base
 
@@ -290,3 +291,23 @@ by district, and an employment letter. Reports on clients, loans and savings com
 - The balance sheet adds up all days since the beginning. Before 2L it needs sums of closed months.
 - Who approves a report reads the query in the request, but does not try it there.
 - Copies made before 1M must be made again with `deploy/environments/new-copy.sh`.
+
+## 1N Import of old data
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.10 an import shows each wrong line with the reason; the good lines can be loaded alone | `core/internal/app/imports_test.go`, `frontend/apps/office-portal/tests/imports.spec.ts` | Offices, employees, chart of accounts, charges, products, opening balances and journal entries. Clients, groups, savings, loans, shares and guarantors come with their pieces in stage 2 |
+| A11.8 after the import, the number of accounts and all balances equal the old system | `core/internal/app/imports_test.go`: old system, file and books beside each other, read again from the books | For the ledger. Balances of clients follow with their accounts in stage 2 |
+| A server stops in the middle | `core/internal/app/imports_test.go`: the import goes on, and no row is there twice | |
+| R88 compliance is told about a large export | `core/internal/app/imports_test.go` | The second person above 20,000 rows comes with larger files in 2J |
+
+Limits:
+
+- A small test machine takes about 100 members of staff a second, first for the
+  trial and then for the import. Clients and accounts of a whole institution
+  need a faster way, which comes with them in stage 2.
+- Users are not imported. Each new user gets a code by SMS, so somebody adds
+  them when they start.
+- Tables inside a product, for example rates by amount, are filled in on its page.
+- Journal entries go back 31 days, like entries by hand. What is older belongs in
+  the opening balances.

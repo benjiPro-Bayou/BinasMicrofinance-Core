@@ -514,3 +514,17 @@ func OpenOffices(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
 	}
 	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 }
+
+// OfficeWithCode finds an office by its code, or gives nothing.
+func OfficeWithCode(ctx context.Context, q database.Querier, code string) (id uuid.UUID, err error) {
+	err = q.QueryRow(ctx, `SELECT id FROM organisation.office WHERE external_id = $1`, strings.ToUpper(strings.TrimSpace(code))).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, nil
+	}
+	return id, err
+}
+
+// CountRecords says how many of these offices and members of staff are there.
+func CountRecords(ctx context.Context, q database.Querier, ids []uuid.UUID) (n int, err error) {
+	return n, q.QueryRow(ctx, `SELECT (SELECT count(*) FROM organisation.office WHERE id = ANY($1)) + (SELECT count(*) FROM organisation.employee WHERE id = ANY($1))`, ids).Scan(&n)
+}

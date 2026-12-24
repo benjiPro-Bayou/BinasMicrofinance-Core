@@ -1942,6 +1942,148 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ReportRunList" }
         default: { $ref: "#/components/responses/Problem" }
+  /import-kinds:
+    get:
+      operationId: listImportKinds
+      summary: The kinds of files that bring old data into the system
+      x-action: imports.file.view
+      responses:
+        "200":
+          description: The kinds of files with their columns
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportKindList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /import-kinds/{kind}/template:
+    get:
+      operationId: getImportTemplate
+      summary: An empty file with the headings
+      x-action: imports.file.view
+      parameters:
+        - { $ref: "#/components/parameters/ImportKindName" }
+        - { $ref: "#/components/parameters/FileForm" }
+      responses:
+        "200":
+          description: An empty file with the headings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FileContent" }
+        default: { $ref: "#/components/responses/Problem" }
+  /import-kinds/{kind}/files:
+    post:
+      operationId: uploadImport
+      summary: Upload a file and try it. Nothing is added
+      x-action: imports.file.view
+      x-reads: true
+      x-file: true
+      parameters:
+        - { $ref: "#/components/parameters/ImportKindName" }
+        - { $ref: "#/components/parameters/FileName" }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: The file is read. The trial goes on in the background
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Import" }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports:
+    get:
+      operationId: listImports
+      summary: Files that were uploaded, the newest first
+      x-action: imports.file.view
+      parameters:
+        - { $ref: "#/components/parameters/ImportOfKind" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Files that were uploaded, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports/{id}:
+    get:
+      operationId: getImport
+      summary: One file with its first wrong rows
+      x-action: imports.file.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One file with its first wrong rows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports/{id}/result:
+    get:
+      operationId: getImportResult
+      summary: The file again, each row with what became of it
+      x-action: imports.file.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/OnlyWrong" }
+      responses:
+        "200":
+          description: The file again, each row with what became of it
+          headers:
+            Content-Disposition: { schema: { type: string } }
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports/{id}/load:
+    post:
+      operationId: loadImport
+      summary: Add the good rows of a file
+      x-action: imports.file.load
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImportLoad" }
+      responses:
+        "200":
+          description: The background work adds the rows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /imports/{id}/booking:
+    post:
+      operationId: bookImport
+      summary: Book the good rows of a file with money
+      x-action: imports.money.book
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImportLoad" }
+      responses:
+        "200":
+          description: The background work books the rows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /ledger/accounts:
     get:
       operationId: listLedgerAccounts
@@ -2832,6 +2974,29 @@ components:
       name: what
       in: query
       schema: { $ref: "#/components/schemas/ReportWhat" }
+    ImportKindName:
+      name: kind
+      in: path
+      required: true
+      schema: { type: string, maxLength: 41 }
+    ImportOfKind:
+      name: kind
+      in: query
+      schema: { type: string, maxLength: 41 }
+    FileForm:
+      name: form
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/FileForm" }
+    FileName:
+      name: name
+      in: query
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 400 }
+    OnlyWrong:
+      name: only_wrong
+      in: query
+      schema: { type: boolean, default: false }
     Cursor:
       name: cursor
       in: query
@@ -2863,6 +3028,103 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Saved" }
   schemas:
+    FileForm: { type: string, enum: [excel, csv], x-enum-varnames: [FileExcel, FileCsv] }
+    FileContent:
+      type: object
+      required: [name, type, content]
+      properties:
+        name: { type: string }
+        type: { type: string }
+        content: { type: string, format: byte }
+    ImportColumnType: { type: string, enum: [text, date, number, yes_no, choice], x-enum-varnames: [ImportText, ImportDate, ImportNumber, ImportYesNo, ImportChoice] }
+    ImportColumn:
+      type: object
+      required: [name, type, required, hint, choices]
+      properties:
+        name: { type: string }
+        type: { $ref: "#/components/schemas/ImportColumnType" }
+        required: { type: boolean }
+        hint: { type: string }
+        choices: { type: array, items: { type: string } }
+    ImportKind:
+      type: object
+      required: [kind, name, money, may, columns, rows_most, key, grouped]
+      properties:
+        kind: { type: string }
+        name: { type: string }
+        money: { type: boolean, description: Goes to /booking and not to /load }
+        may: { type: boolean, description: Who asks may import this kind }
+        columns: { type: array, items: { $ref: "#/components/schemas/ImportColumn" } }
+        rows_most: { type: integer }
+        key: { type: array, items: { type: string }, description: The columns that name one record }
+        grouped: { type: boolean, description: Rows with the same key are one record }
+    ImportKindList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ImportKind" } }
+    ImportState: { type: string, enum: [trying, tried, loading, done, failed], x-enum-varnames: [ImportTrying, ImportTried, ImportLoading, ImportDone, ImportFailed] }
+    ImportSum:
+      type: object
+      required: [name, file]
+      properties:
+        name: { type: string }
+        file: { type: string, description: What the file says }
+        old: { type: string, description: What the old system says }
+        loaded: { type: string, description: What was added, read again from the database }
+    Import:
+      type: object
+      required: [id, number, kind, name, by, uploaded_at, columns, ignored, rows, records, state, good, wrong, added, sums, rows_kept]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        kind: { type: string }
+        name: { type: string }
+        by: { $ref: "#/components/schemas/Named" }
+        uploaded_at: { type: string, format: date-time }
+        columns: { type: array, items: { type: string } }
+        ignored: { type: array, items: { type: string }, description: Columns of the file that no field takes }
+        rows: { type: integer }
+        records: { type: integer }
+        state: { $ref: "#/components/schemas/ImportState" }
+        good: { type: integer, description: Rows that can be added }
+        wrong: { type: integer }
+        added: { type: integer }
+        sums: { type: array, items: { $ref: "#/components/schemas/ImportSum" } }
+        error: { type: string }
+        ended_at: { type: string, format: date-time }
+        rows_kept: { type: boolean }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ImportList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Import" } }
+        next: { type: string }
+    ImportWrong:
+      type: object
+      required: [row, column, reason]
+      properties:
+        row: { type: integer }
+        column: { type: string }
+        reason: { type: string }
+    ImportFull:
+      type: object
+      required: [file, wrong]
+      properties:
+        file: { $ref: "#/components/schemas/Import" }
+        wrong: { type: array, items: { $ref: "#/components/schemas/ImportWrong" } }
+    ImportOld:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string, maxLength: 60 }
+        value: { type: string, maxLength: 40 }
+    ImportLoad:
+      type: object
+      required: [old]
+      properties:
+        old: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/ImportOld" }, description: What the old system says for each sum of the file }
     JobInput:
       type: object
       additionalProperties: false
@@ -4640,7 +4902,7 @@ components:
         range: { type: string, minLength: 1, maxLength: 60, example: 10.1.0.0/16 }
     SecurityRules:
       type: object
-      required: [password, tries, locked_minutes, app_needed_for, idle_minutes, longest_hours, sessions, networks, networks_for, work_from, work_until, requests_a_minute, wrong_a_minute, review_months, review_days]
+      required: [password, tries, locked_minutes, app_needed_for, idle_minutes, longest_hours, sessions, networks, networks_for, work_from, work_until, requests_a_minute, wrong_a_minute, review_months, review_days, export_told_rows]
       properties:
         password: { $ref: "#/components/schemas/PasswordRules" }
         tries: { type: integer, minimum: 3, maximum: 10, description: Wrong passwords or codes until the user is locked }
@@ -4657,6 +4919,7 @@ components:
         review_days: { type: integer, minimum: 7, maximum: 60, description: To answer a review }
         requests_a_minute: { type: integer, minimum: 60, maximum: 6000, description: For each user }
         wrong_a_minute: { type: integer, minimum: 3, maximum: 1000, description: Wrong tries from one network address }
+        export_told_rows: { type: integer, minimum: 10, maximum: 20000, description: "A file with more rows is told to everybody who sees who took reports out" }
     SecuritySettings:
       type: object
       required: [version, rules, numbers, your_address]

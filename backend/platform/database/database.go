@@ -96,6 +96,15 @@ func Code(err error) string {
 	return ""
 }
 
+// Constraint names the rule of the database that refused a change, or "".
+func Constraint(err error) string {
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		return pg.ConstraintName
+	}
+	return ""
+}
+
 // LoginRefused is true when the database does not know the user or password.
 func LoginRefused(err error) bool { return Code(err) == "28P01" || Code(err) == "28000" }
 
