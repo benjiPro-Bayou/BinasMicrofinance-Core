@@ -2856,6 +2856,71 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /loan-calculator:
+    get:
+      operationId: listCalculatorProducts
+      summary: The loan products that count today, with their limits
+      x-action: products.calculator.use
+      responses:
+        "200":
+          description: The loan products that count today, with their limits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CalculatorProductList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: calculateLoans
+      summary: Installments and the true cost of up to ten loans; nothing is saved
+      x-action: products.calculator.use
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanQuestionList" }
+      responses:
+        "200":
+          description: Installments and the true cost of up to ten loans; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanAnswerList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-calculator/capacity:
+    post:
+      operationId: calculateLoanCapacity
+      summary: How much a client can borrow; nothing is saved
+      x-action: products.calculator.use
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanCapacityQuestion" }
+      responses:
+        "200":
+          description: How much a client can borrow; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanCapacityAnswer" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-calculator/early:
+    post:
+      operationId: calculateEarlyPayment
+      summary: What an extra payment changes; nothing is saved
+      x-action: products.calculator.use
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EarlyPaymentQuestion" }
+      responses:
+        "200":
+          description: What an extra payment changes; nothing is saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EarlyPaymentAnswer" }
+        default: { $ref: "#/components/responses/Problem" }
   /risk-rules/{kind}:
     get:
       operationId: listRiskItems
@@ -4628,6 +4693,174 @@ components:
         versions: { type: array, items: { $ref: "#/components/schemas/Item" } }
         in_use: { type: integer, description: The version that counts today }
         names: { type: object, additionalProperties: { type: string }, description: The names of the records and accounts in the content }
+    CalculatorProduct:
+      type: object
+      required: [id, version, name, currency, every, unit, count_usual, amount_usual, rate_kind, down_payment, balloon]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        currency: { type: string }
+        every: { type: integer }
+        unit: { $ref: "#/components/schemas/LoanUnit" }
+        amount_least: { type: string }
+        amount_usual: { type: string }
+        amount_most: { type: string }
+        count_least: { type: integer }
+        count_usual: { type: integer }
+        count_most: { type: integer }
+        rate_kind: { type: string, enum: [fixed, floating, none], x-enum-varnames: [RateFixed, RateFloating, RateNone] }
+        rate_least: { type: string }
+        rate_usual: { type: string }
+        rate_most: { type: string }
+        rate_per: { type: string, enum: [year, month], x-enum-varnames: [RatePerYear, RatePerMonth] }
+        down_payment: { type: boolean }
+        balloon: { type: boolean, description: "Not equal installments, so the largest loan cannot be worked out" }
+    CalculatorProductList:
+      type: object
+      required: [today, currencies, items]
+      properties:
+        currencies: { type: array, items: { type: string }, description: "For a loan without a product, the base currency first" }
+        today: { $ref: "#/components/schemas/Day" }
+        items: { type: array, items: { $ref: "#/components/schemas/CalculatorProduct" } }
+    LoanUnit: { type: string, enum: [days, weeks, months], x-enum-varnames: [LoanDays, LoanWeeks, LoanMonths] }
+    LoanOwnTerms:
+      type: object
+      description: The terms of a loan without a product
+      required: [currency, every, unit, method, amortization]
+      properties:
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        every: { type: integer, minimum: 1, maximum: 366 }
+        unit: { $ref: "#/components/schemas/LoanUnit" }
+        method: { type: string, enum: [declining, flat], x-enum-varnames: [LoanDeclining, LoanFlat] }
+        amortization: { type: string, enum: [installments, principal, balloon, interest, end], x-enum-varnames: [LoanInstallments, LoanPrincipal, LoanBalloon, LoanInterest, LoanEnd] }
+        balloon_percent: { $ref: "#/components/schemas/Amount" }
+        days_year: { type: string, enum: ["360", "365", actual], x-enum-varnames: [LoanYear360, LoanYear365, LoanYearActual], default: "360" }
+        days_month: { type: string, enum: ["30", actual], x-enum-varnames: [LoanMonth30, LoanMonthActual], default: "30" }
+        grace_principal: { type: integer, minimum: 0, maximum: 100 }
+        grace_interest: { type: integer, minimum: 0, maximum: 100 }
+        fee: { $ref: "#/components/schemas/Amount" }
+        fee_from: { type: string, enum: [apart, deducted, added], x-enum-varnames: [FeeFromApart, FeeFromDeducted, FeeFromAdded], default: apart }
+    LoanQuestion:
+      type: object
+      description: Either a product or own terms
+      required: [date]
+      properties:
+        product_id: { type: string, format: uuid }
+        own: { $ref: "#/components/schemas/LoanOwnTerms" }
+        office_id: { type: string, format: uuid, description: "Payments move for the days off and holidays of this office" }
+        amount: { $ref: "#/components/schemas/Amount", description: "Empty takes the usual one of the product" }
+        count: { type: integer, minimum: 1, maximum: 600, description: "Installments. Empty takes the usual number of the product" }
+        rate: { $ref: "#/components/schemas/Amount", description: "For a year, or for a month when the product says so. Empty takes the usual one" }
+        date: { $ref: "#/components/schemas/Day" }
+        first: { $ref: "#/components/schemas/Day" }
+    LoanQuestionList:
+      type: object
+      required: [loans]
+      properties:
+        loans: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/LoanQuestion" } }
+    LoanInstallment:
+      type: object
+      required: [number, due, principal, interest, fees, tax, payment, left]
+      properties:
+        number: { type: integer, description: Zero is the down payment }
+        due: { $ref: "#/components/schemas/Day" }
+        principal: { type: string }
+        interest: { type: string }
+        fees: { type: string }
+        tax: { type: string }
+        payment: { type: string }
+        left: { type: string }
+    LoanStartFee:
+      type: object
+      required: [name, amount, tax, how, optional]
+      properties:
+        name: { type: string }
+        amount: { type: string }
+        tax: { type: string }
+        how: { type: string, enum: [apart, deducted, added], x-enum-varnames: [FeePaidApart, FeeDeducted, FeeAdded] }
+        optional: { type: boolean }
+    LoanAnswer:
+      type: object
+      required: [currency, rate, every, unit, principal, payout, apart, interest, fees, tax, optional, cost, repaid, true_rate, effective_rate, installments, start_fees, later]
+      properties:
+        currency: { type: string }
+        product: { type: string }
+        version: { type: integer, description: The version of the product }
+        rule_version: { type: integer, description: The version of its calculation rule }
+        rate: { type: string, description: "Interest, percent for a year" }
+        every: { type: integer }
+        unit: { $ref: "#/components/schemas/LoanUnit" }
+        principal: { type: string, description: The loan with fees that are added to it }
+        payout: { type: string, description: What the client gets }
+        apart: { type: string, description: What the client pays at the start }
+        interest: { type: string }
+        fees: { type: string, description: Fees that must be paid }
+        tax: { type: string }
+        optional: { type: string, description: Fees that the client can refuse }
+        cost: { type: string, description: "Interest, required fees and taxes" }
+        repaid: { type: string, description: All installments }
+        true_rate: { type: string, description: The yearly rate of the whole cost without interest on interest }
+        effective_rate: { type: string, description: The same with interest on interest }
+        installments: { type: array, items: { $ref: "#/components/schemas/LoanInstallment" } }
+        start_fees: { type: array, items: { $ref: "#/components/schemas/LoanStartFee" } }
+        later: { type: array, items: { type: string }, description: Charges that come on their own day and are not in here }
+    LoanAnswerList:
+      type: object
+      required: [loans]
+      properties:
+        loans: { type: array, items: { $ref: "#/components/schemas/LoanAnswer" } }
+    LoanCapacityQuestion:
+      type: object
+      required: [loan, income, expenses, other_loans, share_of_free]
+      properties:
+        loan: { $ref: "#/components/schemas/LoanQuestion" }
+        income: { $ref: "#/components/schemas/Amount" }
+        expenses: { $ref: "#/components/schemas/Amount" }
+        other_loans: { $ref: "#/components/schemas/Amount" }
+        share_of_free: { $ref: "#/components/schemas/Amount", description: "So many percent of what is left can go into this loan" }
+        share_of_income: { $ref: "#/components/schemas/Amount", description: "All loans together take at most so many percent of the income" }
+        security: { $ref: "#/components/schemas/Amount", description: Value of the security }
+        security_share: { $ref: "#/components/schemas/Amount", description: So many percent of it can be lent }
+    LoanCapacityAnswer:
+      type: object
+      required: [currency, free, room, by_income, amount]
+      properties:
+        currency: { type: string }
+        free: { type: string, description: What is left each month after expenses and other loans }
+        room: { type: string, description: The most for this loan each month }
+        by_income: { type: string, description: The largest loan that the client can pay back }
+        by_security: { type: string }
+        amount: { type: string, description: The lowest of all limits }
+        loan: { $ref: "#/components/schemas/LoanAnswer" }
+    EarlyPaymentQuestion:
+      type: object
+      required: [loan, date, amount, then]
+      properties:
+        loan: { $ref: "#/components/schemas/LoanQuestion" }
+        date: { $ref: "#/components/schemas/Day" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        then: { type: string, enum: [last, all], x-enum-varnames: [ShorterTime, SmallerInstallments] }
+    LoanOutlook:
+      type: object
+      required: [count, interest, left]
+      properties:
+        count: { type: integer, description: Installments still to pay }
+        payment: { type: string, description: The next one }
+        next: { $ref: "#/components/schemas/Day" }
+        last: { $ref: "#/components/schemas/Day" }
+        interest: { type: string, description: Of the whole loan }
+        left: { type: string, description: Principal still to pay }
+    EarlyPaymentAnswer:
+      type: object
+      required: [currency, before, after, saved, back, close]
+      properties:
+        currency: { type: string }
+        before: { $ref: "#/components/schemas/LoanOutlook" }
+        after: { $ref: "#/components/schemas/LoanOutlook" }
+        saved: { type: string, description: Interest that the client saves }
+        back: { type: string, description: What goes back because it is more than the loan }
+        close: { type: string, description: What pays the whole loan on that day }
     ExtraRowValues:
       type: object
       required: [id, version, content]

@@ -66,44 +66,6 @@ func column[T any](rows []content, get func(content) T) []T {
 
 func textIn(name string) func(content) string { return func(c content) string { return c.text(name) } }
 
-func checkLoan(_ *reader, c content) error {
-	for _, names := range [][]string{{"amount_least", "amount_usual", "amount_most"}, {"count_least", "count_usual", "count_most"}, {"rate_least", "rate_usual", "rate_most"}} {
-		if err := order(c, names...); err != nil {
-			return err
-		}
-	}
-	if err := twice("content.cycles.%d.from", column(c.rows("cycles"), func(r content) int { return r.number("from") }), "row_twice", "this loan is there twice"); err != nil {
-		return err
-	}
-	for _, grace := range []string{"grace_principal", "grace_interest", "interest_free"} {
-		if c.number(grace) >= c.number("count_usual") && c.has(grace) {
-			return wrong("content."+grace, "grace_long", "at least one installment must be left after the grace")
-		}
-	}
-	if c.number("days_before_default") > 0 && c.number("days_before_default") < c.number("days_before_arrears") {
-		return wrong("content.days_before_default", "order_wrong", "default comes after arrears")
-	}
-	if c.text("method") == "flat" && c.yes("recalculates") {
-		return wrong("content.recalculates", "flat_recalculates", "flat interest stays the same after an early payment")
-	}
-	if err := twice("content.order_rows.%d.part", column(c.rows("order_rows"), textIn("part")), "row_twice", "this is there twice"); err != nil {
-		return err
-	}
-	if c.text("schedule") == "progressive" && len(c.rows("order_rows")) != len(parts) {
-		return wrong("content.order_rows", "order_parts", "put every part in its place: late, due and future amounts")
-	}
-	if err := twice("content.payment_funds.%d.payment_type_id", column(c.rows("payment_funds"), textIn("payment_type_id")), "row_twice", "this payment type is there twice"); err != nil {
-		return err
-	}
-	charges := c.ids("charges")
-	for n, row := range c.rows("charge_incomes") {
-		if !slices.Contains(charges, row.id("charge")) {
-			return wrong(fmt.Sprintf("content.charge_incomes.%d.charge", n), "charge_not_here", "add this charge to the product first")
-		}
-	}
-	return twice("content.charge_incomes.%d.charge", column(c.rows("charge_incomes"), textIn("charge")), "row_twice", "this charge is there twice")
-}
-
 func yearDaysOf(c content) int { n, _ := strconv.Atoi(c.text("days_year")); return n }
 
 func within(c content, path, least, most string, v decimal.Decimal) error {
@@ -111,92 +73,6 @@ func within(c content, path, least, most string, v decimal.Decimal) error {
 		return wrong(path, "sample_outside", "this is outside the limits of the product")
 	}
 	return nil
-}
-
-func tryLoan(r *reader, c, s content) (out coreapi.ItemResult, err error) {
-	amount, count, rate := c.decimal("amount_usual"), c.number("count_usual"), c.decimal("rate_usual")
-	if s.has("amount") {
-		amount = s.decimal("amount")
-	}
-	if s.has("count") {
-		count = s.number("count")
-	}
-	if err := within(c, "sample.amount", "amount_least", "amount_most", amount); err != nil {
-		return out, err
-	}
-	if err := within(c, "sample.count", "count_least", "count_most", decimal.NewFromInt(int64(count))); err != nil {
-		return out, err
-	}
-	switch c.text("rate_kind") {
-	case "floating":
-		_, last, err := latest(r.ctx, r.q, c.id("floating_rate"))
-		if err != nil {
-			return out, err
-		}
-		if rate, err = r.rateOn(content(last.Content), s.date("date")); err != nil {
-			return out, err
-		}
-		rate = rate.Add(c.decimal("margin"))
-	case "fixed":
-		if s.has("rate") {
-			rate = s.decimal("rate")
-		}
-		if err := within(c, "sample.rate", "rate_least", "rate_most", rate); err != nil {
-			return out, err
-		}
-		if c.text("rate_per") == "month" {
-			rate = rate.Mul(decimal.NewFromInt(12))
-		}
-	}
-	plan, err := calculation.Schedule(calculation.Loan{Principal: amount, Rate: rate, Count: count, Every: c.number("every"), Unit: calculation.Unit(c.text("unit")), Paid: s.date("date"),
-		EqualPrincipal: c.text("amortization") == "principal", Flat: c.text("method") == "flat", YearDays: yearDaysOf(c), EvenMonths: c.text("days_month") == "30",
-		Decimals: int32(r.places), Multiple: c.decimal("installment_multiple")})
-	if err != nil {
-		return out, wrong("sample.amount", "sample_impossible", "no loan can be made with these values")
-	}
-	interest, atOnce, each, later := decimal.Zero, decimal.Zero, decimal.Zero, []string(nil)
-	for _, i := range plan {
-		interest = interest.Add(i.Interest)
-	}
-	for _, id := range c.ids("charges") {
-		_, ch, err := latest(r.ctx, r.q, id)
-		if err != nil {
-			return out, err
-		}
-		cost := r.cost(content(ch.Content), amount, interest, plan[0].Total())
-		tax, _, err := r.taxes(content(ch.Content).id("tax_group"), cost)
-		if err != nil {
-			return out, err
-		}
-		switch content(ch.Content).text("loan_when") {
-		case "disbursal":
-			atOnce = atOnce.Add(cost).Add(tax)
-		case "installment":
-			each = each.Add(cost).Add(tax)
-		default:
-			later = append(later, ch.Name)
-		}
-	}
-	out.Columns = []string{"Number", "Date", "Principal", "Interest", "Charges", "Payment", "Left"}
-	for _, i := range plan {
-		out.Rows = append(out.Rows, []string{fmt.Sprint(i.Number), i.Due.String(), r.money(i.Principal), r.money(i.Interest), r.money(each), r.money(i.Total().Add(each)), r.money(i.Left)})
-	}
-	charges := atOnce.Add(each.Mul(decimal.NewFromInt(int64(count))))
-	out.Facts = []coreapi.ItemFact{fact("Amount", r.money(amount)), fact("Interest % a year", rate.String()), fact("Installment", r.money(plan[0].Total().Add(each))), fact("Interest", r.money(interest)),
-		fact("Charges", r.money(charges)), fact("Total cost", r.money(interest.Add(charges)))}
-	if atOnce.IsPositive() {
-		out.Facts = append(out.Facts, fact("Paid at disbursal", r.money(atOnce)))
-	}
-	for name, label := range map[string]string{"grace_principal": "grace", "grace_interest": "grace", "interest_free": "grace", "down_payment": "down payment"} {
-		if c.number(name) > 0 || c.yes(name) {
-			later = append(later, label)
-		}
-	}
-	if later != nil {
-		slices.Sort(later)
-		out.Facts = append(out.Facts, fact("Not in this test", strings.Join(slices.Compact(later), ", ")))
-	}
-	return out, nil
 }
 
 // cost works out a charge.
@@ -541,6 +417,9 @@ func (r *reader) baseRate() (*coreapi.Item, error) {
 	list, err := active(r.ctx, r.q, floatingRate)
 	for n := range list {
 		if list[n].Id != r.self && content(list[n].Content).yes("base") {
+			if !r.on.IsZero() {
+				return r.record(list[n].Id)
+			}
 			return &list[n], nil
 		}
 	}

@@ -227,15 +227,26 @@ func TestOffer(t *testing.T) {
 
 	terms.Fees = []Fee{{Name: "Insurance", When: AtPayout, Of: Amount, Percent: d("4"), How: AddedToLoan, Taxes: []decimal.Decimal{d("25")}}}
 	terms.SecurityPercent = decimal.Zero
-	o, _ = terms.Offer()
+	if o, err = terms.Offer(); err != nil {
+		t.Fatal(err)
+	}
 	same(t, "added to the loan", o.Principal, "10500")
 	same(t, "all of it comes", o.Payout, "10000")
 	same(t, "cost", o.Cost, "1106.40") // interest 577.50, tax on each part of it 28.90, and 500.00
 
 	terms.Loan.Down = d("2500") // 10,500.00 less 2,500.00
-	o, _ = terms.Offer()
+	if o, err = terms.Offer(); err != nil {
+		t.Fatal(err)
+	}
 	same(t, "down payment", o.Plan[0].Total(), "2500")
 	same(t, "then", o.Plan[1].Principal, "800")
+	// A down payment without interest costs nothing: the client has 7,500.00 at
+	// 12% in the end, as without it.
+	plain := Terms{Loan: terms.Loan}
+	if o, err = plain.Offer(); err != nil {
+		t.Fatal(err)
+	}
+	same(t, "the rate does not change", o.Rate.Round(2), "12")
 	terms.Fees[0].Optional = true
 	if _, err := terms.Offer(); err == nil {
 		t.Error("an optional fee in the loan")
@@ -244,15 +255,15 @@ func TestOffer(t *testing.T) {
 
 func TestCapacity(t *testing.T) {
 	terms := Terms{Loan: Loan{Rate: d("18"), Count: 12, Every: 1, Unit: Months, Paid: date("2026-01-31"), EvenMonths: true, YearDays: 360, Decimals: 2}}
-	// Half of 10,000 - 6,000 is 2,000, less 500: 1,500.00 a month. Twelve
+	// Half of 10,000 - 6,000 - 1,000 is 1,500.00 a month. Twelve
 	// payments at 1.5% are worth 10.907505 times that: 16,361.26.
-	means := Means{Income: d("10000"), Expenses: d("6000"), OtherLoans: d("500"), ShareOfFree: d("50"), Step: d("100")}
+	means := Means{Income: d("10000"), Expenses: d("6000"), OtherLoans: d("1000"), ShareOfFree: d("50"), Step: d("100")}
 	for name, x := range map[string]struct {
 		change       func(m *Means, t *Terms)
 		room, amount string
 	}{
 		"by income":                  {func(*Means, *Terms) {}, "1500", "16300"},
-		"a third of the income":      {func(m *Means, _ *Terms) { m.ShareOfIncome = d("15") }, "1000", "10900"},
+		"a fifth of the income":      {func(m *Means, _ *Terms) { m.ShareOfIncome = d("20") }, "1000", "10900"},
 		"by security":                {func(m *Means, _ *Terms) { m.Security, m.SecurityShare = d("20000"), d("70.6") }, "1500", "14100"},
 		"by the product":             {func(m *Means, _ *Terms) { m.Most = d("9999") }, "1500", "9900"},
 		"nothing left":               {func(m *Means, _ *Terms) { m.Expenses = d("9500") }, "0", "0"},

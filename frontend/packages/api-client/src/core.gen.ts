@@ -2626,6 +2626,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loan-calculator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The loan products that count today, with their limits */
+        get: operations["listCalculatorProducts"];
+        put?: never;
+        /** Installments and the true cost of up to ten loans; nothing is saved */
+        post: operations["calculateLoans"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-calculator/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How much a client can borrow; nothing is saved */
+        post: operations["calculateLoanCapacity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-calculator/early": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What an extra payment changes; nothing is saved */
+        post: operations["calculateEarlyPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/risk-rules/{kind}": {
         parameters: {
             query?: never;
@@ -3911,6 +3963,205 @@ export interface components {
             names: {
                 [key: string]: string;
             };
+        };
+        CalculatorProduct: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            currency: string;
+            every: number;
+            unit: components["schemas"]["LoanUnit"];
+            amount_least?: string;
+            amount_usual: string;
+            amount_most?: string;
+            count_least?: number;
+            count_usual: number;
+            count_most?: number;
+            /** @enum {string} */
+            rate_kind: "fixed" | "floating" | "none";
+            rate_least?: string;
+            rate_usual?: string;
+            rate_most?: string;
+            /** @enum {string} */
+            rate_per?: "year" | "month";
+            down_payment: boolean;
+            /** @description Not equal installments, so the largest loan cannot be worked out */
+            balloon: boolean;
+        };
+        CalculatorProductList: {
+            /** @description For a loan without a product, the base currency first */
+            currencies: string[];
+            today: components["schemas"]["Day"];
+            items: components["schemas"]["CalculatorProduct"][];
+        };
+        /** @enum {string} */
+        LoanUnit: "days" | "weeks" | "months";
+        /** @description The terms of a loan without a product */
+        LoanOwnTerms: {
+            currency: string;
+            every: number;
+            unit: components["schemas"]["LoanUnit"];
+            /** @enum {string} */
+            method: "declining" | "flat";
+            /** @enum {string} */
+            amortization: "installments" | "principal" | "balloon" | "interest" | "end";
+            balloon_percent?: components["schemas"]["Amount"];
+            /**
+             * @default 360
+             * @enum {string}
+             */
+            days_year: "360" | "365" | "actual";
+            /**
+             * @default 30
+             * @enum {string}
+             */
+            days_month: "30" | "actual";
+            grace_principal?: number;
+            grace_interest?: number;
+            fee?: components["schemas"]["Amount"];
+            /**
+             * @default apart
+             * @enum {string}
+             */
+            fee_from: "apart" | "deducted" | "added";
+        };
+        /** @description Either a product or own terms */
+        LoanQuestion: {
+            /** Format: uuid */
+            product_id?: string;
+            own?: components["schemas"]["LoanOwnTerms"];
+            /**
+             * Format: uuid
+             * @description Payments move for the days off and holidays of this office
+             */
+            office_id?: string;
+            /** @description Empty takes the usual one of the product */
+            amount?: components["schemas"]["Amount"];
+            /** @description Installments. Empty takes the usual number of the product */
+            count?: number;
+            /** @description For a year, or for a month when the product says so. Empty takes the usual one */
+            rate?: components["schemas"]["Amount"];
+            date: components["schemas"]["Day"];
+            first?: components["schemas"]["Day"];
+        };
+        LoanQuestionList: {
+            loans: components["schemas"]["LoanQuestion"][];
+        };
+        LoanInstallment: {
+            /** @description Zero is the down payment */
+            number: number;
+            due: components["schemas"]["Day"];
+            principal: string;
+            interest: string;
+            fees: string;
+            tax: string;
+            payment: string;
+            left: string;
+        };
+        LoanStartFee: {
+            name: string;
+            amount: string;
+            tax: string;
+            /** @enum {string} */
+            how: "apart" | "deducted" | "added";
+            optional: boolean;
+        };
+        LoanAnswer: {
+            currency: string;
+            product?: string;
+            /** @description The version of the product */
+            version?: number;
+            /** @description The version of its calculation rule */
+            rule_version?: number;
+            /** @description Interest, percent for a year */
+            rate: string;
+            every: number;
+            unit: components["schemas"]["LoanUnit"];
+            /** @description The loan with fees that are added to it */
+            principal: string;
+            /** @description What the client gets */
+            payout: string;
+            /** @description What the client pays at the start */
+            apart: string;
+            interest: string;
+            /** @description Fees that must be paid */
+            fees: string;
+            tax: string;
+            /** @description Fees that the client can refuse */
+            optional: string;
+            /** @description Interest, required fees and taxes */
+            cost: string;
+            /** @description All installments */
+            repaid: string;
+            /** @description The yearly rate of the whole cost without interest on interest */
+            true_rate: string;
+            /** @description The same with interest on interest */
+            effective_rate: string;
+            installments: components["schemas"]["LoanInstallment"][];
+            start_fees: components["schemas"]["LoanStartFee"][];
+            /** @description Charges that come on their own day and are not in here */
+            later: string[];
+        };
+        LoanAnswerList: {
+            loans: components["schemas"]["LoanAnswer"][];
+        };
+        LoanCapacityQuestion: {
+            loan: components["schemas"]["LoanQuestion"];
+            income: components["schemas"]["Amount"];
+            expenses: components["schemas"]["Amount"];
+            other_loans: components["schemas"]["Amount"];
+            /** @description So many percent of what is left can go into this loan */
+            share_of_free: components["schemas"]["Amount"];
+            /** @description All loans together take at most so many percent of the income */
+            share_of_income?: components["schemas"]["Amount"];
+            /** @description Value of the security */
+            security?: components["schemas"]["Amount"];
+            /** @description So many percent of it can be lent */
+            security_share?: components["schemas"]["Amount"];
+        };
+        LoanCapacityAnswer: {
+            currency: string;
+            /** @description What is left each month after expenses and other loans */
+            free: string;
+            /** @description The most for this loan each month */
+            room: string;
+            /** @description The largest loan that the client can pay back */
+            by_income: string;
+            by_security?: string;
+            /** @description The lowest of all limits */
+            amount: string;
+            loan?: components["schemas"]["LoanAnswer"];
+        };
+        EarlyPaymentQuestion: {
+            loan: components["schemas"]["LoanQuestion"];
+            date: components["schemas"]["Day"];
+            amount: components["schemas"]["Amount"];
+            /** @enum {string} */
+            then: "last" | "all";
+        };
+        LoanOutlook: {
+            /** @description Installments still to pay */
+            count: number;
+            /** @description The next one */
+            payment?: string;
+            next?: components["schemas"]["Day"];
+            last?: components["schemas"]["Day"];
+            /** @description Of the whole loan */
+            interest: string;
+            /** @description Principal still to pay */
+            left: string;
+        };
+        EarlyPaymentAnswer: {
+            currency: string;
+            before: components["schemas"]["LoanOutlook"];
+            after: components["schemas"]["LoanOutlook"];
+            /** @description Interest that the client saves */
+            saved: string;
+            /** @description What goes back because it is more than the loan */
+            back: string;
+            /** @description What pays the whole loan on that day */
+            close: string;
         };
         ExtraRowValues: {
             /** Format: uuid */
@@ -11173,6 +11424,102 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCalculatorProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The loan products that count today, with their limits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalculatorProductList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    calculateLoans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanQuestionList"];
+            };
+        };
+        responses: {
+            /** @description Installments and the true cost of up to ten loans; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanAnswerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    calculateLoanCapacity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanCapacityQuestion"];
+            };
+        };
+        responses: {
+            /** @description How much a client can borrow; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanCapacityAnswer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    calculateEarlyPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EarlyPaymentQuestion"];
+            };
+        };
+        responses: {
+            /** @description What an extra payment changes; nothing is saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyPaymentAnswer"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

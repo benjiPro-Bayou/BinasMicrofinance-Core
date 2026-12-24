@@ -219,8 +219,17 @@ func TrueCost(flows []Movement, every int, unit Unit) (rate, effective decimal.D
 	if len(flows) < 2 || every < 1 {
 		return rate, effective, errTerms
 	}
-	flows = slices.Clone(flows)
-	slices.SortStableFunc(flows, func(a, b Movement) int { return DaysBetween(b.Date, a.Date) })
+	all := slices.Clone(flows)
+	slices.SortStableFunc(all, func(a, b Movement) int { return DaysBetween(b.Date, a.Date) })
+	// What moves on one day is one flow, such as a payout and a down payment.
+	flows = nil
+	for _, f := range all {
+		if n := len(flows) - 1; n >= 0 && flows[n].Date == f.Date {
+			flows[n].Amount = flows[n].Amount.Add(f.Amount)
+			continue
+		}
+		flows = append(flows, f)
+	}
 	type time struct{ months, days int }
 	times, sum, monthsMost, daysMost := make([]time, len(flows)), decimal.Zero, 0, 0
 	for n, f := range flows {
@@ -305,9 +314,9 @@ func TrueCost(flows []Movement, every int, unit Unit) (rate, effective decimal.D
 type Means struct {
 	Income, Expenses decimal.Decimal
 	OtherLoans       decimal.Decimal // installments that the client pays already
-	// ShareOfFree: so many percent of what is left after the expenses can go
-	// into all loans. ShareOfIncome: all loans together at most take so many
-	// percent of the income. Zero does not count.
+	// ShareOfFree: so many percent of what is left after the expenses and the
+	// other loans can go into this one. ShareOfIncome: all loans together at
+	// most take so many percent of the income. Zero does not count.
 	ShareOfFree, ShareOfIncome decimal.Decimal
 	Security                   decimal.Decimal // its value
 	SecurityShare              decimal.Decimal // percent of it that can be lent; zero: no security needed
@@ -329,14 +338,14 @@ func (t Terms) Capacity(m Means) (c Capacity, err error) {
 		m.ShareOfFree.IsNegative() || m.ShareOfIncome.IsNegative() || len(t.Loan.Later) > 0 || t.Loan.Fixed.IsPositive() || len(t.Loan.Own) > 0 || t.Loan.Balloon.IsPositive() || t.Loan.Down.IsPositive() {
 		return c, errTerms
 	}
-	free := m.Income.Sub(m.Expenses)
+	free := m.Income.Sub(m.Expenses).Sub(m.OtherLoans)
 	if m.ShareOfFree.IsPositive() {
 		free = free.Mul(m.ShareOfFree).Shift(-2)
 	}
 	if m.ShareOfIncome.IsPositive() {
-		free = decimal.Min(free, m.Income.Mul(m.ShareOfIncome).Shift(-2))
+		free = decimal.Min(free, m.Income.Mul(m.ShareOfIncome).Shift(-2).Sub(m.OtherLoans))
 	}
-	c.Room = decimal.Max(free.Sub(m.OtherLoans), decimal.Zero).RoundFloor(t.Loan.Decimals)
+	c.Room = decimal.Max(free, decimal.Zero).RoundFloor(t.Loan.Decimals)
 	fits := func(steps int64) (bool, error) {
 		x := t
 		x.Loan.Principal = m.Step.Mul(decimal.NewFromInt(steps))

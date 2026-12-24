@@ -238,7 +238,8 @@ func TestPricesAndRisks(t *testing.T) {
 	s.try("/prices/floating_rate", above, object{"balance": "100", "date": "2025-01-01"}, "no_rate")
 
 	loan := with(s.loanTerms(), object{"rate_kind": "floating", "floating_rate": base, "margin": "6", "rate_usual": nil, "rate_least": nil, "rate_most": nil, "rate_per": nil})
-	if _, facts := s.try("/products/loan", loan, object{"date": "2026-12-23"}, ""); facts["Interest % a year"] != "18" || facts["Installment"] != "3667.20" {
+	// 18% until the new year and then 19%, which is known already.
+	if _, facts := s.try("/products/loan", loan, object{"date": "2026-12-23"}, ""); facts["Interest % a year"] != "18" || facts["Installment"] != "3685.46" {
 		t.Errorf("a loan on a floating rate: %v", facts)
 	}
 

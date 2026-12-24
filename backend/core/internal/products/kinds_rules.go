@@ -19,7 +19,8 @@ func priceKinds() []kind {
 				number("every_months", "Repeat every, months", 1, 60, when("savings_when=monthly")),
 				item("tax_group", "Tax group", taxGroup),
 				account("income_account", "Income account", income, hint("Empty takes the account of the product")),
-				yesNo("penalty", "Is a penalty"))},
+				yesNo("penalty", "Is a penalty"),
+				yesNo("optional", "The client can refuse it", when("applies_to=loan"), hint("Then it is not in the true cost of a loan")))},
 			Sample: []field{amount("amount", "Amount of the loan, payment or shares", must, start("10000")), amount("interest", "Interest", start("150")), amount("installment", "Installment", start("916.80"))}},
 			check: checkCharge, try: tryCharge},
 

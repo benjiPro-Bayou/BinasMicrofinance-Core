@@ -278,11 +278,11 @@ var startingRoles = []startingRole{
 	{name: "District manager", description: "Looks after the branches of a district", offices: coreapi.RoleOfficesBelow,
 		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "clients.number", "reports.report"}, check: atBranch},
 	{name: "Branch manager", description: "Looks after one branch", offices: coreapi.RoleOfficesBelow,
-		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "clients.number", "reports.report"}, check: atBranch},
+		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session", "clients.number", "products.calculator", "reports.report"}, check: atBranch},
 	{name: "Supervisor", description: "Checks the work of the counter", offices: coreapi.RoleOfficesOwn,
 		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "clients.client"}},
 	{name: "Loan officer", description: "Looks after clients and their loans", offices: coreapi.RoleOfficesOwn,
-		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "clients.number"}, make: atBranch},
+		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "clients.number", "products.calculator"}, make: atBranch},
 	{name: "Teller", description: "Works at the counter", offices: coreapi.RoleOfficesOwn,
 		see: []string{"organisation.office", "organisation.holiday", "clients.client"}},
 }

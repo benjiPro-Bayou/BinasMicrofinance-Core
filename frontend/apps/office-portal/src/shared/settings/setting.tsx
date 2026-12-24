@@ -147,7 +147,7 @@ function Outcome({ result: { facts, columns, rows } }: { result: Result }) {
   return (
     <div className="stack">
       <Details items={facts.map((f) => [f.name, /^\d{4}-\d\d-\d\d$/.test(f.value) ? fullDay(f.value) : money(f.value)])} />
-      {rows.length > 0 && <Table label="Sample account" rows={rows} rowKey={(r) => r[0]!} columns={columns.map((name, n) => ({ name, right: n > 0 && name !== 'Date', cell: (r: string[]) => (name === 'Date' ? fullDay(r[n]!) : money(r[n]!)) }))} />}
+      {rows.length > 0 && <Table label={columns[0] === 'Test' ? 'Known results' : 'Sample account'} rows={rows} rowKey={(r) => r.join()} columns={columns.map((name, n) => ({ name, right: n > 0 && !['Date', 'Result', 'Matches'].includes(name), cell: (r: string[]) => (name === 'Date' ? fullDay(r[n]!) : money(r[n]!)) }))} />}
     </div>
   );
 }
@@ -171,8 +171,8 @@ function EditForm({ kind, d, today, item, done, choices }: { kind: string; d: De
   const saving = useSaving();
   const [tried, setTried] = useState<ReturnType<typeof problemOf>>();
   const problem = tried ?? saving.problem;
-  // A product has too many fields for one page, so it has steps.
-  const steps = d.group === 'product' ? [...d.sections.map((s) => s.name), 'Test and send'] : undefined;
+  // A product or a calculation rule has too many fields for one page, so it has steps.
+  const steps = d.group === 'product' || d.sections.length > 4 ? [...d.sections.map((s) => s.name), 'Test and send'] : undefined;
   const last = !steps || step === steps.length - 1;
   const at = (field: string) => (problem?.field === field ? problem.text : undefined);
   const goTo = (p?: { field?: string }) => {
