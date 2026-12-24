@@ -16,6 +16,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/platform/inside"
+	"binascore.local/backend/platform/program"
 	"binascore.local/backend/platform/sheet"
 )
 
@@ -31,7 +32,7 @@ func NewLine(places int, wait time.Duration) *Line { return &Line{make(chan stru
 // most is how large a report may become in memory.
 const most = 24 << 20
 
-func (l *Line) Run(ctx context.Context, pool *pgxpool.Pool, o inside.ReportOrder) (out inside.ReportTable, err error) {
+func (l *Line) Run(ctx context.Context, i *program.Institution, o inside.ReportOrder) (out inside.ReportTable, err error) {
 	sql, names, err := Read(o.Query)
 	if err != nil {
 		return out, err
@@ -56,7 +57,7 @@ func (l *Line) Run(ctx context.Context, pool *pgxpool.Pool, o inside.ReportOrder
 	case <-ctx.Done():
 		return out, ctx.Err()
 	}
-	err = pgx.BeginTxFunc(ctx, pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+	err = inCopy(ctx, i, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `SELECT set_config('binas.report_key', $1, true)`, o.Key.String()); err != nil {
 			return err
 		}
@@ -223,6 +224,9 @@ func explained(err error) error {
 	switch {
 	case pg.Code == "57014":
 		return inside.Refusal{Status: http.StatusUnprocessableEntity, Code: "too_slow", Message: "this report took more than 2 minutes and was stopped; choose fewer offices or days"}
+	case pg.Code == "40001":
+		// The copy had to take over a change of the tables that this report read.
+		return inside.Refusal{Status: http.StatusTooManyRequests, Code: "copy_changed", Message: "the database changed while this report ran; try again"}
 	case pg.Code == "42501":
 		return wrong("the query reads something that is not open for reports")
 	case strings.HasPrefix(pg.Code, "42"), strings.HasPrefix(pg.Code, "22"), strings.HasPrefix(pg.Code, "0A"), strings.HasPrefix(pg.Code, "21"), pg.Code == "25006":
@@ -233,7 +237,12 @@ func explained(err error) error {
 
 // Sources lists the views with their columns.
 func Sources(ctx context.Context, pool *pgxpool.Pool) ([]inside.ReportSource, error) {
-	rows, err := pool.Query(ctx, `
+	conn, err := connect(ctx, pool)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Release()
+	rows, err := conn.Query(ctx, `
 		SELECT c.relname, a.attname, a.atttypid FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
 		WHERE c.relnamespace = 'report'::regnamespace AND c.relkind = 'v' AND a.attnum > 0 AND NOT a.attisdropped AND has_table_privilege(c.oid, 'SELECT')
 		ORDER BY c.relname, a.attnum`)

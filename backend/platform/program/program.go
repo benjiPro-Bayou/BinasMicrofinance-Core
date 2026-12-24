@@ -6,6 +6,7 @@ package program
 import (
 	"cmp"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -47,6 +48,11 @@ type Institution struct {
 	Pool   *pgxpool.Pool
 	Config config.Institution
 	Vault  *vault.Client
+	// Main is a small pool to the database in charge, when Pool reads a copy
+	// of it. Else it is empty.
+	Main *pgxpool.Pool
+	// Programs is how this program checks the certificates of the others.
+	Programs *tls.Config
 
 	program     Program
 	environment string
@@ -76,17 +82,27 @@ func (p Program) Open(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	if err != nil {
 		return nil, fmt.Errorf("vault: %w", err)
 	}
+	programs, err := cfg.Certificate.Client()
+	if err != nil {
+		return nil, err
+	}
 	all := &Institutions{log: log, Vault: client, byHost: map[string]*Institution{}}
 	for _, i := range cfg.Institutions {
-		pool, err := database.Open(ctx, i.Database.URL(), login(client, i), database.Options{
+		in := &Institution{Code: i.Code, Config: i, Vault: client, Programs: programs, program: p, environment: cfg.Environment}
+		all.List = append(all.List, in)
+		enter := login(client, i)
+		in.Pool, err = database.Open(ctx, i.Database.URL(), enter, database.Options{
 			MaxConnections: cfg.MaxConnections, StatementTimeout: statement, LockTimeout: 5 * time.Second,
 		})
+		if err == nil && i.Database.Copy {
+			in.Main, err = database.Open(ctx, i.Database.InCharge().URL(), enter, database.Options{
+				MaxConnections: 2, StatementTimeout: 5 * time.Second, LockTimeout: 5 * time.Second,
+			})
+		}
 		if err != nil {
 			all.Close()
 			return nil, fmt.Errorf("institution %s: %w", i.Code, err)
 		}
-		in := &Institution{Code: i.Code, Pool: pool, Config: i, Vault: client, program: p, environment: cfg.Environment}
-		all.List = append(all.List, in)
 		for _, h := range i.Hosts {
 			all.byHost[h] = in
 		}
@@ -111,7 +127,11 @@ func login(client *vault.Client, i config.Institution) database.Login {
 
 func (all *Institutions) Close() {
 	for _, i := range all.List {
-		i.Pool.Close()
+		for _, pool := range []*pgxpool.Pool{i.Pool, i.Main} {
+			if pool != nil {
+				pool.Close()
+			}
+		}
 	}
 }
 

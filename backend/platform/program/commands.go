@@ -3,6 +3,7 @@ package program
 import (
 	"cmp"
 	"context"
+	"crypto/tls"
 	"errors"
 	"flag"
 	"fmt"
@@ -17,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/platform/audit"
+	"binascore.local/backend/platform/certificate"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/database"
@@ -207,14 +209,28 @@ type Server struct {
 // and then finishes what is still running. A payment in the middle is never
 // cut off by a release.
 func Serve(ctx context.Context, cfg config.Config, log *slog.Logger, stop func(), servers ...Server) error {
+	var encrypted *tls.Config
+	if cfg.Certificate.Certificate != "" {
+		var err error
+		if encrypted, err = cfg.Certificate.Server(); err != nil {
+			return err
+		}
+	} else if cfg.Environment == "live" {
+		return errors.New("live answers only with a certificate (BINAS_CERTIFICATE)")
+	}
 	failed := make(chan error, len(servers))
 	var running []*http.Server
 	for _, s := range servers {
 		server := &http.Server{Addr: s.Listen, Handler: s.Handler, ReadHeaderTimeout: 5 * time.Second,
 			ReadTimeout: 30 * time.Second, WriteTimeout: cmp.Or(s.Longest, time.Minute), IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
 		running = append(running, server)
-		go func() { failed <- server.ListenAndServe() }()
-		log.Info("started", "listen", s.Listen, "environment", cfg.Environment, "institutions", len(cfg.Institutions))
+		if encrypted != nil {
+			server.TLSConfig = encrypted.Clone()
+			go func() { failed <- server.ListenAndServeTLS("", "") }()
+		} else {
+			go func() { failed <- server.ListenAndServe() }()
+		}
+		log.Info("started", "listen", s.Listen, "encrypted", encrypted != nil, "environment", cfg.Environment, "institutions", len(cfg.Institutions))
 	}
 	select {
 	case err := <-failed:
@@ -244,11 +260,24 @@ func health(ctx context.Context) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:"+port+"/v1/health/ready", nil)
+	scheme, client := "http", http.DefaultClient
+	// The worker has no certificate: it answers only this question, on its own machine.
+	files := certificate.Files{Certificate: os.Getenv("BINAS_CERTIFICATE"), Key: os.Getenv("BINAS_CERTIFICATE_KEY"), Authority: os.Getenv("BINAS_AUTHORITY")}
+	if files.Certificate != "" {
+		check, err := files.Client()
+		if err != nil {
+			return err
+		}
+		if check.ServerName, err = files.Name(); err != nil {
+			return err
+		}
+		scheme, client = "https", &http.Client{Transport: &http.Transport{TLSClientConfig: check}}
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://127.0.0.1:"+port+"/v1/health/ready", nil)
 	if err != nil {
 		return err
 	}
-	answer, err := http.DefaultClient.Do(request)
+	answer, err := client.Do(request)
 	if err != nil {
 		return err
 	}

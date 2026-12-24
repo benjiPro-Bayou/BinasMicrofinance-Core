@@ -1,0 +1,70 @@
+# The monitoring of a site: collects the figures and the logs of all its
+# machines and tells people when something is wrong. It also watches the
+# monitoring of the other site.
+name: ${BINAS_PROJECT:-binas-monitor}
+
+x-monitor: &monitor
+  network_mode: host
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  prometheus:
+    <<: *monitor
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.config.file=/etc/prometheus/web.yml
+      - --web.listen-address=:9090
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${BINAS_KEEP_FIGURES:-400d}
+      - --storage.tsdb.retention.size=${BINAS_KEEP_FIGURES_SIZE:-50GB}
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules.yml:/etc/prometheus/rules.yml:ro
+      - ./monitoring/web.yml:/etc/prometheus/web.yml:ro
+      - ${BINAS_SETTINGS:?folder of this machine}/monitor:/run/settings:ro
+      - figures:/prometheus
+    mem_limit: 1g
+
+  alertmanager:
+    <<: *monitor
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/run/settings/alerts.yml
+      - --web.config.file=/etc/alertmanager/web.yml
+      - --web.listen-address=:9093
+      - --cluster.listen-address=
+      - --storage.path=/alertmanager
+    volumes:
+      - ./monitoring/web.yml:/etc/alertmanager/web.yml:ro
+      - ${BINAS_SETTINGS}/monitor:/run/settings:ro
+      - alerts:/alertmanager
+    mem_limit: 128m
+
+  all-logs:
+    <<: *monitor
+    image: timberio/vector:0.64.0-alpine
+    command: [--config, /etc/vector/all-logs.yaml]
+    volumes:
+      - ./monitoring/all-logs.yaml:/etc/vector/all-logs.yaml:ro
+      - ${BINAS_SETTINGS}/monitor:/run/settings:ro
+      - all-logs:/logs
+      - state:/var/lib/vector
+    mem_limit: 256m
+  old-logs:
+    <<: *monitor
+    network_mode: none
+    image: alpine:3.23
+    command: [sh, -c, "while :; do find /logs -type f -mtime +${BINAS_KEEP_LOGS_DAYS:-90} -delete; sleep 3600; done"]
+    volumes:
+      - all-logs:/logs
+    mem_limit: 32m
+
+volumes:
+  figures:
+  alerts:
+  all-logs:
+  state:

@@ -1,0 +1,21 @@
+# The storage of one site: the backups of the databases, and the copies of the
+# audit trail that nobody can change. The copies of the audit trail go to the
+# storage of the other site.
+name: ${BINAS_PROJECT:-binas-storage}
+
+services:
+  storage:
+    image: versity/versitygw:v1.12.0
+    container_name: ${STORAGE_NAME:?for example storage-1.binas.internal}
+    network_mode: host
+    entrypoint: [sh, -c, "mkdir -p /data/files /data/versions /data/iam && exec versitygw --port :9000 --cert /run/settings/server.pem --key /run/settings/server.key --iam-dir /data/iam posix --fsync --versioning-dir /data/versions /data/files"]
+    env_file: ["${BINAS_SETTINGS:?folder of this machine}/storage/env"]
+    volumes:
+      - ${BINAS_SETTINGS}/storage:/run/settings:ro
+      - storage:/data
+    mem_limit: 512m
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  storage:

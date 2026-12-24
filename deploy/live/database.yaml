@@ -1,0 +1,55 @@
+# A machine with a server of the database and, where it is one of the three
+# deciding ones, a decider. The settings come from the folder of the machine,
+# see README.md. Start it with: machine.sh <folder> up -d
+name: ${BINAS_PROJECT:-binas-database}
+
+services:
+  database:
+    image: binas-database:${DATABASE_RELEASE:?which release}
+    container_name: ${DATABASE_NAME:?for example database-1.binas.internal}
+    # Host network: the firewall of the machine sees who is asking.
+    network_mode: host
+    init: true # clears up after ended processes; without it, Patroni waits for them for ever
+    environment:
+      DATABASE_NAME:
+      BINAS_SITE:
+      BINAS_DATABASES:
+      BINAS_OTHER_DATABASES:
+      BINAS_DECIDERS:
+      BINAS_MONITORS:
+      BINAS_FOLLOWS_OTHER_SITE:
+      BINAS_RESTORE_TO:
+      BINAS_SWITCH_NUMBER:
+      BINAS_WITHOUT_STORAGE:
+      BINAS_BACKUPS:
+      BINAS_DATABASE_MEMORY:
+      BINAS_DATABASE_CONNECTIONS:
+      BINAS_KEEP_FOR_OTHER_SITE:
+      BINAS_BACKUP_HOURS:
+      BINAS_ALONE_MINUTES:
+    volumes:
+      - ${BINAS_SETTINGS:?folder of this machine}/database:/run/settings:ro
+      - database:/var/lib/postgresql
+      - measured:/measured
+    read_only: true
+    tmpfs:
+      - /run/postgresql:uid=999,gid=999,mode=750
+      - /tmp:uid=999,gid=999,mode=700
+      - /var/spool/pgbackrest:uid=999,gid=999,mode=700
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: ${BINAS_DATABASE_SHARED:-256m}
+    mem_limit: ${BINAS_DATABASE_LIMIT:-2g}
+    stop_grace_period: 90s
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "/run/postgresql"]
+      interval: 5s
+      timeout: 3s
+      start_period: 60s
+
+volumes:
+  database:
+  # Read by the monitoring of this machine (watch.yaml).
+  measured:
+    name: ${BINAS_MEASURED:-binas-measured}

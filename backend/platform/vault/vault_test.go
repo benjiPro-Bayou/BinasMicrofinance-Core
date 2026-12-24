@@ -172,3 +172,22 @@ func TestAnEndedSessionStartsAgain(t *testing.T) {
 		t.Errorf("the login of the ended session is still used: %v", err)
 	}
 }
+
+// Three servers of one Vault: work goes on when one is gone or closed.
+func TestAnotherServerAnswers(t *testing.T) {
+	v := testvault.New(t, "")
+	closed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusServiceUnavailable) }))
+	defer closed.Close()
+	gone := httptest.NewServer(http.NotFoundHandler())
+	gone.Close()
+	real := v.Config.Address
+	v.Config.Address = gone.URL + " " + closed.URL + " " + real
+	c := v.Open(t)
+	if _, _, err := c.NewKey(ctx, v.DataKey); err != nil {
+		t.Errorf("with one of three: %v", err)
+	}
+	v.Config.Address = gone.URL + " " + closed.URL
+	if _, err := vault.Open(ctx, v.Config, quiet); !errors.Is(err, vault.ErrUnreachable) {
+		t.Errorf("with none: %v", err)
+	}
+}

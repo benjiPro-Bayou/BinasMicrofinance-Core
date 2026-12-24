@@ -1,0 +1,6 @@
+x-here: &here
+  network_mode: !override container:${BINAS_TEST_MACHINE}
+services:
+  prometheus: *here
+  alertmanager: *here
+  all-logs: *here

@@ -1,0 +1,112 @@
+# What wakes somebody. "urgent" means: money work stands still or will soon.
+# A site that is not in charge has no programs and a closed Vault, and that is
+# right, so those rules ask only for the site in charge.
+groups:
+  - name: machines
+    rules:
+      - alert: MachineDoesNotAnswer
+        expr: up{job="machines"} == 0
+        for: 1m
+        labels: { level: urgent }
+        annotations: { text: "{{ $labels.machine }} does not answer." }
+      - alert: LogsDoNotArrive
+        expr: up{job="logs"} == 0
+        for: 5m
+        annotations: { text: "{{ $labels.machine }} does not tell what its programs report." }
+      - alert: DiskFull
+        expr: node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs"} / node_filesystem_size_bytes < 0.15
+        for: 5m
+        annotations: { text: "{{ $labels.machine }}: less than 15 percent is free on {{ $labels.mountpoint }}." }
+      - alert: DiskFullSoon
+        expr: predict_linear(node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs"}[6h], 3 * 86400) < 0 and node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.5
+        for: 1h
+        annotations: { text: "{{ $labels.machine }}: {{ $labels.mountpoint }} is full within three days when it goes on like this." }
+      - alert: MemoryFull
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.08
+        for: 5m
+        annotations: { text: "{{ $labels.machine }} has almost no memory left." }
+      - alert: ClockWrong
+        # Codes for the sign in, certificates and the audit trail need the right time.
+        expr: abs(node_timex_offset_seconds) > 0.5 or node_timex_sync_status == 0
+        for: 10m
+        annotations: { text: "The clock of {{ $labels.machine }} is not set by the time server." }
+      - alert: CertificateEnds
+        expr: binas_certificate_ends_seconds - time() < 30 * 86400
+        annotations: { text: "{{ $labels.machine }}: the certificate of {{ $labels.part }} ends in {{ $value | humanizeDuration }}." }
+      - alert: OtherMonitoringDown
+        expr: up{job="other_monitoring"} == 0
+        for: 2m
+        labels: { level: urgent }
+        annotations: { text: "The monitoring on {{ $labels.machine }} does not answer, or the connection between the sites is cut." }
+
+  - name: database
+    rules:
+      - alert: NoDatabaseInCharge
+        expr: (max(binas_database_in_charge) or vector(0)) < 1
+        for: 1m
+        labels: { level: urgent }
+        annotations: { text: "No database of this site takes payments. If the other site is not in charge, see the README: switch.py." }
+      - alert: CopyLost
+        # Payments go on, but a second failure would now lose some.
+        expr: binas_database_copies_here < on (site) group_left () (count by (site) (up{job="databases"}) - 1) and binas_database_in_charge == 1
+        for: 2m
+        labels: { level: urgent }
+        annotations: { text: "The database in charge has lost its copy on the same site." }
+      - alert: SecondSiteBehind
+        expr: (binas_database_other_site_lag_seconds > 60 or binas_database_other_site_connected == 0) and on (machine) binas_database_in_charge == 1
+        for: 2m
+        labels: { level: urgent }
+        annotations: { text: "The second site is more than a minute behind or not connected. If this site is lost now, payments are lost." }
+      - alert: BackupTooOld
+        expr: time() - binas_backup_last_seconds > 26 * 3600
+        for: 10m
+        annotations: { text: "The last backup on storage {{ $labels.storage }} is older than 26 hours." }
+      - alert: ChangesNotSaved
+        expr: binas_database_archive_waiting > 20
+        for: 5m
+        annotations: { text: "{{ $labels.machine }}: {{ $value }} files of changes wait for the storages of the backups. Is one of them lost?" }
+      - alert: ConnectionsFull
+        expr: binas_database_connections / binas_database_connections_allowed > 0.8
+        for: 2m
+        annotations: { text: "{{ $labels.machine }}: more than 80 percent of the connections are in use." }
+      - alert: LongTransaction
+        expr: binas_database_longest_transaction_seconds > 1800
+        annotations: { text: "{{ $labels.machine }}: something is open in the database since {{ $value | humanizeDuration }}." }
+      - alert: OldRowsNotCleaned
+        expr: binas_database_oldest_transaction > 1000000000
+        annotations: { text: "{{ $labels.machine }}: the database cannot clean up. It stops by itself at 2 billion." }
+      - alert: DeciderDown
+        expr: binas_part_answers{part="decider"} == 0
+        for: 2m
+        annotations: { text: "The decider on {{ $labels.machine }} does not answer. With two lost, no copy can take over." }
+
+  - name: programs
+    rules:
+      - alert: ProgramDown
+        expr: binas_part_answers{part!="decider"} == 0 and on (site) (max by (site) (binas_database_in_charge) == 1)
+        for: 1m
+        labels: { level: urgent }
+        annotations: { text: "{{ $labels.part }} on {{ $labels.machine }} does not work." }
+      - alert: NothingAnswers
+        expr: min by (site) (haproxy_backend_active_servers{proxy="core"}) < 1 and on (site) (max by (site) (binas_database_in_charge) == 1)
+        labels: { level: urgent }
+        annotations: { text: "The entry of {{ $labels.site }} finds no core server." }
+      - alert: ManyErrors
+        expr: sum by (site) (rate(haproxy_backend_http_responses_total{proxy="core", code="5xx"}[5m])) > 0.02 * sum by (site) (rate(haproxy_backend_http_responses_total{proxy="core"}[5m])) > 0.05
+        for: 3m
+        labels: { level: urgent }
+        annotations: { text: "More than 2 percent of the answers of the core are errors." }
+      - alert: SlowAnswers
+        expr: max by (site) (haproxy_backend_response_time_average_seconds{proxy="core"}) > 1
+        for: 5m
+        annotations: { text: "The core needs more than a second for an answer." }
+      - alert: VaultClosed
+        expr: (up{job="vaults"} == 0 or max by (site, machine) (vault_core_unsealed) == 0) and on (site) (max by (site) (binas_database_in_charge) == 1)
+        for: 1m
+        labels: { level: urgent }
+        annotations: { text: "The Vault on {{ $labels.machine }} is closed or does not answer. Three of the five people open it." }
+      - alert: ReportedByProgram
+        # Each line of a log with an "alert": a changed audit trail, a failed job or backup, two sites in charge…
+        expr: time() - max by (alert, program, machine, site) (binas_alert_last_seconds) < 900
+        labels: { level: urgent }
+        annotations: { text: "{{ $labels.program }} on {{ $labels.machine }} reports: {{ $labels.alert }}. The line is in the log." }
