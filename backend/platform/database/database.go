@@ -19,6 +19,9 @@ type Querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
+// Login gives the user and password for a new connection.
+type Login func(ctx context.Context) (user, password string, err error)
+
 type Options struct {
 	MaxConnections   int32
 	StatementTimeout time.Duration
@@ -27,14 +30,24 @@ type Options struct {
 
 // Open makes a pool. It does not wait for the database, so one institution
 // whose database is down does not keep the others from starting.
-func Open(ctx context.Context, url string, o Options) (*pgxpool.Pool, error) {
+//
+// Every new connection asks for the login again, and no connection lives longer
+// than ten minutes. So a password can change while the program runs.
+func Open(ctx context.Context, url string, login Login, o Options) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, errors.New("database address is not valid") // the error of pgx can hold the password
 	}
 	cfg.MaxConns = o.MaxConnections
 	cfg.MaxConnIdleTime = 5 * time.Minute
-	cfg.MaxConnLifetime = 30 * time.Minute
+	cfg.MaxConnLifetime = 10 * time.Minute
+	cfg.MaxConnLifetimeJitter = time.Minute
+	if login != nil {
+		cfg.BeforeConnect = func(ctx context.Context, c *pgx.ConnConfig) (err error) {
+			c.User, c.Password, err = login(ctx)
+			return err
+		}
+	}
 	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
 	p := cfg.ConnConfig.RuntimeParams
 	p["timezone"] = "UTC"
@@ -82,6 +95,9 @@ func Code(err error) string {
 	}
 	return ""
 }
+
+// LoginRefused is true when the database does not know the user or password.
+func LoginRefused(err error) bool { return Code(err) == "28P01" || Code(err) == "28000" }
 
 // CodeLockTimeout is the answer when something else held a lock too long.
 const CodeLockTimeout = "55P03"

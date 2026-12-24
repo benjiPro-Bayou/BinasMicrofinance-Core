@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/events"
@@ -22,6 +23,10 @@ func add(t *testing.T, tx pgx.Tx, name string) {
 	c := change.Record{BusinessDate: date}
 	if err := tx.QueryRow(ctx, `INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
 		VALUES (uuidv7(), 'a.b.c', 'system', $1, $2, 'installation') RETURNING id`, uuid.New(), date).Scan(&c.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := audit.Changed(ctx, tx, change.Record{ID: c.ID, Action: "a.b.c", Actor: change.Actor{Kind: change.System}},
+		audit.Line{Record: "a.b", New: map[string]string{}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := events.Append(ctx, tx, c, "sample.thing.happened", 1, map[string]string{"name": name}); err != nil {
