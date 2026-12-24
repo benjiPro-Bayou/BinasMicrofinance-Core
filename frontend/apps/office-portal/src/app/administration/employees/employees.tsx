@@ -8,13 +8,14 @@ import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
 import { fullDay } from '../../../shared/parts';
 import { newId } from '../../../shared/new-id';
 import { StaffForm } from './staff-form';
+import { Can } from '../../../shared/me';
 
 export function Employees() {
   const [open, setOpen] = useState(0);
   const [id, setId] = useState(newId);
   return (
     <>
-      <PageHead title="Employees" crumb="Organization"><Button look="main" onClick={() => setOpen(1)}>New employee</Button></PageHead>
+      <PageHead title="Employees" crumb="Organization"><Can make="organisation.employee.save"><Button look="main" onClick={() => setOpen(1)}>New employee</Button></Can></PageHead>
       <Tabs label="Employees" open={open} onOpen={setOpen} items={[
         { name: 'All employees', content: <List /> },
         { name: 'New employee', content: <StaffForm key={id} id={id} done={() => { setId(newId()); setOpen(0); }} /> },

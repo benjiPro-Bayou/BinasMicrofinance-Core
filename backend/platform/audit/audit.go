@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/reach"
 )
 
 // Line tells what happened to one record. Old is empty for a new record, New
@@ -41,8 +42,12 @@ func number(id uuid.UUID) *uuid.UUID {
 }
 
 // Changed saves what a change did to one record. A change that touches
-// several records calls it for each.
+// several records calls it for each. A change outside the offices for which
+// the right counts is refused here, whatever the operation looked at before.
 func Changed(ctx context.Context, tx pgx.Tx, c change.Record, l Line) error {
+	if err := reach.Check(ctx, l.Office); err != nil {
+		return err
+	}
 	before, err := values(l.Old)
 	if err != nil {
 		return err

@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/personal"
+	"binascore.local/backend/platform/reach"
 )
 
 const mobilePlace = "organisation.employee.mobile"
@@ -42,7 +43,7 @@ func Employees(ctx context.Context, q database.Querier, k *personal.Keys, p core
 	if err != nil {
 		return coreapi.EmployeeList{}, err
 	}
-	f := store.EmployeeFilter{Words: listing.Words(p.Search), Mobiles: [][]byte{}, Below: p.Below, AfterName: name, AfterID: id, Date: date}
+	f := store.EmployeeFilter{Words: listing.Words(p.Search), Mobiles: [][]byte{}, Below: p.Below, AfterName: name, AfterID: id, Date: date, Within: reach.List(ctx)}
 	if p.Status != nil {
 		s := string(*p.Status)
 		f.Status = &s
@@ -120,6 +121,11 @@ func SaveEmployee(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Rec
 	old, err := employee(ctx, tx, id)
 	if err != nil {
 		return 0, err
+	}
+	if old != nil {
+		if err := reach.Check(ctx, old.Office.Id); err != nil {
+			return 0, err
+		}
 	}
 	if in.Status == coreapi.EmployeeInputStatusActive || old == nil || old.Office.Id != in.OfficeId {
 		if _, err := openOffice(ctx, tx, "office_id", in.OfficeId); err != nil {

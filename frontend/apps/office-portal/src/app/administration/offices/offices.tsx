@@ -10,6 +10,7 @@ import { core } from '../../../core';
 import { findOffices, useCalm, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
 import { Form, Loaded } from '../../../shared/parts';
 import { newId } from '../../../shared/new-id';
+import { Can } from '../../../shared/me';
 
 type Office = Schemas['Office'];
 type Level = Schemas['Level'];
@@ -23,7 +24,7 @@ export function Offices() {
   return (
     <>
       <PageHead title="Offices" crumb="Organization">
-        <Button look="main" onClick={() => setOpen(1)}>New office</Button>
+        <Can make="organisation.office.save"><Button look="main" onClick={() => setOpen(1)}>New office</Button></Can>
       </PageHead>
       <Loaded from={levels}>
         {({ items }) => (
@@ -91,7 +92,7 @@ function NewOffice({ levels }: { levels: Level[] }) {
   const saving = useSaving();
   const { at } = saving;
   return (
-    <Form title="New office" saving={saving} fields={['name', 'external_id', 'level_id', 'parent_id', 'opened_on', 'country_code']} onSave={async () => {
+    <Form right="organisation.office.save" title="New office" saving={saving} fields={['name', 'external_id', 'level_id', 'parent_id', 'opened_on', 'country_code']} onSave={async () => {
       const body = { version: 0, name: f.name, external_id: f.external_id, level_id: f.level_id, parent_id: f.parent?.id, country_code: country, opened_on: f.opened_on, details: {} };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/offices/{id}', { params: { path: { id }, header }, body }))) {
         setId(newId());
@@ -137,7 +138,7 @@ function LevelForm({ level, levels, done, cancel }: { level?: Level; levels: Lev
   const { f, set } = useForm({ name: level?.name ?? '', position: level?.position ?? levels.length + 1, holds_clients: level?.holds_clients ?? false });
   const saving = useSaving();
   return (
-    <Form title={level ? `Edit ${level.name}` : 'New level'} saving={saving} fields={['name', 'position']} onCancel={cancel} onSave={async () => {
+    <Form right="organisation.level.save" title={level ? `Edit ${level.name}` : 'New level'} saving={saving} fields={['name', 'position']} onCancel={cancel} onSave={async () => {
       const body = { version: level?.version ?? 0, ...f };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/levels/{id}', { params: { path: { id }, header }, body }))) done();
     }}>
@@ -159,7 +160,7 @@ function Move() {
   const now = useLoad(`office ${office?.id}`, async (signal): Promise<{ data?: Office; error?: unknown }> => office ? core.GET('/offices/{id}', { params: { path: { id: office.id } }, signal }) : {});
   return (
     <>
-      <Form title="Move an office" saving={saving} fields={['id', 'parent_id', 'from']} onSave={async () => {
+      <Form right="organisation.office.move" title="Move an office" saving={saving} fields={['id', 'parent_id', 'from']} onSave={async () => {
         if (!office || !now.data) return;
         const body = { version: now.data.version, parent_id: parent?.id ?? '', from };
         if (await saving.save({ id: office.id, ...body }, (header) => core.PUT('/offices/{id}/move', { params: { path: { id: office.id }, header }, body }))) now.again();

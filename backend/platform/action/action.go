@@ -8,6 +8,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strings"
 )
 
 // Name has the form module.record.verb, for example "ledger.journal_entry.create".
@@ -36,7 +37,17 @@ type Definition struct {
 	Kind Kind
 	// Text describes the action in plain English for the role matrix.
 	Text string
+	// Needs are views without which the action cannot be used, such as the
+	// list of offices for the form of a user. Who has the action has them. The
+	// view of the same record always comes with it.
+	Needs []Name
 }
+
+// Record is the first two parts, for example "ledger.journal_entry".
+func (n Name) Record() string { return string(n[:strings.LastIndexByte(string(n), '.')]) }
+
+// Module is the first part.
+func (n Name) Module() string { return string(n[:strings.IndexByte(string(n), '.')]) }
 
 // Catalogue holds the actions of all modules of one program.
 type Catalogue struct{ byName map[Name]Definition }
@@ -61,7 +72,35 @@ func NewCatalogue(lists ...[]Definition) (*Catalogue, error) {
 			c.byName[d.Name] = d
 		}
 	}
+	for _, d := range c.byName {
+		for _, n := range d.Needs {
+			if c.byName[n].Kind != View {
+				return nil, fmt.Errorf("action %s: it needs %s, which is no view", d.Name, n)
+			}
+		}
+	}
 	return c, nil
+}
+
+// Views gives the views that come with an action.
+func (c *Catalogue) Views(d Definition) []Name {
+	list := slices.Clone(d.Needs)
+	if own := Name(d.Name.Record() + ".view"); own != d.Name && c.byName[own].Kind == View {
+		list = append(list, own)
+	}
+	return list
+}
+
+// Rows are the actions of the role matrix. The view of a record that can be
+// changed has no row: who can change it sees it, and "see" is a level there.
+func (c *Catalogue) Rows() []Definition {
+	inRow := map[Name]bool{}
+	for _, d := range c.byName {
+		if d.Kind == Change || d.Kind == Money {
+			inRow[Name(d.Name.Record()+".view")] = true
+		}
+	}
+	return slices.DeleteFunc(c.All(), func(d Definition) bool { return d.Kind == Own || d.Kind == Guest || inRow[d.Name] })
 }
 
 func (c *Catalogue) Find(name Name) (Definition, bool) {

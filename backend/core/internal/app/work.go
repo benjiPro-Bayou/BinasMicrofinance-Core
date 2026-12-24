@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -25,7 +26,9 @@ func (a *App) Work(ctx context.Context) {
 	for _, i := range a.institutions.List {
 		go a.watchDangers(ctx, i)
 	}
-	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error { return a.keeper(i).Work(ctx) })
+	a.institutions.Each(ctx, time.Minute, func(ctx context.Context, i *program.Institution) error {
+		return errors.Join(a.keeper(i).Work(ctx), a.access.KeepReviews(ctx, i))
+	})
 }
 
 // watchDangers tells the administrators what no request notices. It is apart

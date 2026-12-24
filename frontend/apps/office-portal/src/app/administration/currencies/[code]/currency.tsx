@@ -51,7 +51,7 @@ function Edit({ currency: c, known, again }: { currency?: Currency; known: Curre
   return (
     <>
       <PageHead title={c?.name ?? 'New currency'} crumb="Currencies" />
-      <Form title={c?.code} saving={saving} fields={['code', 'name', 'decimals', 'cash_step', 'notes', 'status']} onSave={async () => {
+      <Form right="organisation.currency.save" title={c?.code} saving={saving} fields={['code', 'name', 'decimals', 'cash_step', 'notes', 'status']} onSave={async () => {
         const body = { ...f, version: c?.version ?? 0, cash_step: f.cash_step || undefined, notes: f.notes.split(/[\s,]+/).filter(Boolean) };
         if (await saving.save({ code, ...body }, (header) => core.PUT('/currencies/{currency}', { params: { path: { currency: code }, header }, body }))) {
           if (c) again(); else router.push(`/administration/currencies/${code}`);

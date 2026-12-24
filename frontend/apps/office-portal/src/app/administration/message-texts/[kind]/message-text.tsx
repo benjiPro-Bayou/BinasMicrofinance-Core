@@ -54,7 +54,7 @@ function Edit({ full, done }: { full: Full; done: () => void }) {
       <Tabs label={kind.name} open={open} onOpen={setOpen} items={[
         { name: 'Text', content: (
           <>
-            <Form title="Text and ways" saving={saving} fields={['first', 'second', 'second_after', ...(other ? [saving.problem!.field!] : [])]} onSave={() => void save()}>
+            <Form right="messages.rule.save" title="Text and ways" saving={saving} fields={['first', 'second', 'second_after', ...(other ? [saving.problem!.field!] : [])]} onSave={() => void save()}>
               <Pills label="Language" value={language} onChange={setLanguage} options={languages.map((l) => ({ value: l.code, name: has(l.code) ? l.name : `${l.name} (no text)` }))} />
               {!has(language) && <Note tone="wait">No {nameOf(language)} text yet. {nameOf(main)} is used until it is ready.</Note>}
               {other && other.code !== language && <Note tone="bad">Look at the {other.name} text. {saving.problem!.text}</Note>}

@@ -28,12 +28,17 @@ func (s tester) newUser(name string, change object) (id, code string) {
 	first, last, _ := strings.Cut(name, ".")
 	id = newID()
 	form := with(object{"version": 0, "username": name, "first_name": first, "last_name": last, "email": name + "@binas.test", "phone": "0911 23 45 67",
-		"office_id": s.top(), "administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}, change)
+		"office_id": s.top(), "needs_app": false, "starts_on": "2020-01-01", "status": "active"}, change)
+	roles, _ := form["roles"].([]any)
+	delete(form, "roles")
 	status, a := s.send("PUT", "/users/"+id, form, uuid.Must(uuid.NewV7()))
 	if status != 200 {
 		s.t.Fatalf("new user: %d %v", status, a)
 	}
 	code, _ = a["test_code"].(string)
+	if roles != nil {
+		s.put("/users/"+id+"/roles", object{"version": 1, "roles": roles}, "")
+	}
 	return id, code
 }
 
@@ -280,7 +285,8 @@ func TestAuthenticatorApp(t *testing.T) {
 	}
 	link("000000", "app_code_wrong")
 	sara.ask("PUT", "/me/app", object{"app_code": appCode(t, app, 0)}, "code_wrong") // no proof from the way before
-	link(appCode(t, app, -1), "")
+	linked := appCode(t, app, -1)
+	link(linked, "")
 	other.ask("GET", "/me", nil, "not_signed_in")
 	sara.ask("POST", "/me/app", nil, "app_linked")
 
@@ -289,7 +295,7 @@ func TestAuthenticatorApp(t *testing.T) {
 	if step["by"] != "app" || step["test_code"] != nil {
 		t.Errorf("a code by SMS although the app is linked: %v", step)
 	}
-	b.ask("POST", "/sign-in/code", object{"code": appCode(t, app, -1)}, "code_wrong") // it linked the app
+	b.ask("POST", "/sign-in/code", object{"code": linked}, "code_wrong") // the clock may have gone on since
 	b.ask("POST", "/sign-in/code", object{"code": appCode(t, app, -4)}, "code_wrong")
 	now := appCode(t, app, 0)
 	b.ask("POST", "/sign-in/code", object{"code": now[:3] + " " + now[3:]}, "")
@@ -400,7 +406,7 @@ func TestSessions(t *testing.T) {
 	// Switched off, and a last day that is over: at once.
 	user := s.read("/users/" + id)
 	form := object{"version": user["version"], "username": "sara.bekele", "first_name": "Sara", "last_name": "Bekele", "office_id": s.top(),
-		"administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "disabled"}
+		"needs_app": false, "starts_on": "2020-01-01", "status": "disabled"}
 	s.put("/users/"+id, form, "")
 	b.ask("GET", "/me", nil, "not_signed_in")
 	s.browser().ask("POST", "/sign-in", object{"username": "sara.bekele", "password": goodPassword}, "access_ended")
@@ -428,7 +434,7 @@ func TestUsers(t *testing.T) {
 	testSenders(s)
 	district := s.office("District East", "DE", "District", s.top())
 	form := object{"version": 0, "username": "sara.bekele", "first_name": "Sara", "last_name": "Bekele", "phone": "0911234567", "email": "sara@binas.test",
-		"office_id": district, "administrator": false, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}
+		"office_id": district, "needs_app": false, "starts_on": "2020-01-01", "status": "active"}
 	id := newID()
 	for name, c := range map[string]struct {
 		change object
@@ -502,8 +508,8 @@ func TestUsers(t *testing.T) {
 	s.put("/users/"+me, with(form, object{"version": 1, "username": "abel.desta"}), "own_access")
 	hana := administrator(t, s.app, s.copy, "hana.tesfaye")
 	own := object{"username": "abel.desta", "first_name": "Abel", "last_name": "Desta", "office_id": s.top()}
-	hana.put("/users/"+me, with(with(form, own), object{"version": 1, "administrator": false}), "last_administrators")
-	hana.put("/users/"+me, with(with(form, own), object{"version": 1, "administrator": true}), "")
+	hana.put("/users/"+me, with(with(form, own), object{"version": 2, "status": "disabled"}), "last_administrators")
+	hana.put("/users/"+me, with(with(form, own), object{"version": 2}), "")
 	if _, err := s.app.AddFirstAdministrator(ctx, s.copy.config.Code, access.First{Username: "third.one", FirstName: "a", LastName: "b", Phone: "0911234567"}); err == nil ||
 		!strings.Contains(err.Error(), "two administrators") {
 		t.Errorf("a third one from the server: %v", err)

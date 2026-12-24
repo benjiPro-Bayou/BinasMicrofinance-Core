@@ -24,7 +24,7 @@ function Known({ settings: s, security, open, setOpen }: { settings: Schemas['Se
   const network = (i: number, change: Partial<Schemas['Network']>) => set('networks', f.networks.map((n, at) => at === i ? { ...n, ...change } : n));
   // One form for all tabs, so nothing typed on another tab is lost.
   const form = (content: React.ReactNode) => (
-    <Form saving={security.saving} fields={[]} onSave={() => void security.save(s.version, f)}>{content}</Form>
+    <Form right="access.setting.save" saving={security.saving} fields={[]} onSave={() => void security.save(s.version, f)}>{content}</Form>
   );
   return (
     <>
@@ -56,7 +56,7 @@ function Known({ settings: s, security, open, setOpen }: { settings: Schemas['Se
         ) },
         { name: 'Network', content: form(
           <>
-            <p>{f.networks.length === 0 ? 'The portal opens from every network. Add a range, and only the networks in the list may use it.' : 'Only these networks may use the portal.'} You come from <strong className="num">{s.your_address}</strong>.</p>
+            <p>{f.networks.length === 0 ? 'The portal opens from every network. Add the networks of the institution to limit it.' : f.networks_for === 'everybody' ? 'Only these networks may use the portal.' : 'The portal opens from every network. Roles that are set so count only in these.'} You come from <strong className="num">{s.your_address}</strong>.</p>
             {f.networks.map((n, i) => (
               <Fields key={i}>
                 <TextField label={`Name of network ${i + 1}`} required maxLength={60} value={n.name} onChange={(e) => network(i, { name: e.target.value })} />
@@ -66,9 +66,22 @@ function Known({ settings: s, security, open, setOpen }: { settings: Schemas['Se
             ))}
             <div className="row"><Button onClick={() => set('networks', [...f.networks, { name: '', range: '' }])}>Add a network</Button></div>
             <Fields>
+              <SelectField label="Only from these networks" value={f.networks_for} onChange={(e) => set('networks_for', e.target.value as SecurityRules['networks_for'])}
+                options={[{ value: 'everybody', name: 'Everybody' }, { value: 'roles', name: 'Only roles that are set so' }]} />
               <NumberField label="Requests a minute for each user" least={60} most={6000} value={f.requests_a_minute} onChange={(n) => set('requests_a_minute', n)} />
               <NumberField label="Wrong tries a minute from one address" least={3} most={1000} value={f.wrong_a_minute} onChange={(n) => set('wrong_a_minute', n)} hint="A whole branch may share one address" />
             </Fields>
+          </>,
+        ) },
+        { name: 'Roles and access', content: form(
+          <>
+            <Fields>
+              <TextField label="Working hours from" type="time" required value={f.work_from} onChange={(e) => set('work_from', e.target.value)} hint="For roles that count only in working hours" />
+              <TextField label="Working hours until" type="time" required value={f.work_until} onChange={(e) => set('work_until', e.target.value)} />
+              <NumberField label="Review the access every, months" least={1} most={12} value={f.review_months} onChange={(n) => set('review_months', n)} />
+              <NumberField label="Time to answer, days" least={7} most={60} value={f.review_days} onChange={(n) => set('review_days', n)} hint="Then roles without an answer end" />
+            </Fields>
+            <p><Link href="/administration/roles">Roles and role matrix</Link></p>
           </>,
         ) },
       ]} />

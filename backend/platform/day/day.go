@@ -53,3 +53,6 @@ func (d Date) Value() (driver.Value, error) {
 	}
 	return d.t, nil
 }
+
+// Bind reads a day from the address of a request.
+func (d *Date) Bind(text string) error { return d.UnmarshalText([]byte(text)) }

@@ -23,6 +23,7 @@ import (
 	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
 )
 
@@ -32,7 +33,9 @@ const (
 	userState = `CASE WHEN u.status = 'disabled' OR $1::date NOT BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity') THEN 'disabled'
 		WHEN p.locked_until > clock_timestamp() THEN 'locked' WHEN p.password IS NULL THEN 'new' ELSE 'active' END`
 	userWhere = ` WHERE NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(u.first_name || ' ' || u.last_name || ' ' || u.username)) = 0)
-		AND ($3::uuid[] IS NULL OR u.office_id = ANY($3)) AND ($4::text IS NULL OR ` + userState + ` = $4)`
+		AND ($3::uuid[] IS NULL OR u.office_id = ANY($3)) AND ($4::text IS NULL OR ` + userState + ` = $4)
+		AND ($5::uuid[] IS NULL OR u.office_id = ANY($5))
+		AND ($6::uuid IS NULL OR EXISTS (SELECT FROM access.user_role a WHERE a.user_id = u.id AND a.role_id = $6 AND coalesce(a.ends_on, 'infinity') >= $1::date))`
 )
 
 func Users(ctx context.Context, q database.Querier, p coreapi.ListUsersParams) (coreapi.UserList, error) {
@@ -49,18 +52,18 @@ func Users(ctx context.Context, q database.Querier, p coreapi.ListUsersParams) (
 	if err != nil {
 		return none, err
 	}
-	args := []any{r.today(), listing.Words(p.Search), below, p.State}
+	args := []any{r.today(), listing.Words(p.Search), below, p.State, reach.List(ctx), p.Role}
 	limit := listing.Limit(p.Limit)
 	rows, err := q.Query(ctx, `
-		SELECT u.id, u.version, u.username, u.first_name || ' ' || u.last_name, u.office_id, `+userState+`, u.administrator,
+		SELECT u.id, u.version, u.username, u.first_name || ' ' || u.last_name, u.office_id, `+userState+`,
 			CASE WHEN p.app IS NULL THEN 'sms' ELSE 'app' END, p.signed_in_at`+userFrom+userWhere+`
-			AND ($5::uuid IS NULL OR (lower(u.first_name || ' ' || u.last_name), u.id) > ($6, $5))
-		ORDER BY lower(u.first_name || ' ' || u.last_name), u.id LIMIT $7`, append(args, after, name, limit+1)...)
+			AND ($7::uuid IS NULL OR (lower(u.first_name || ' ' || u.last_name), u.id) > ($8, $7))
+		ORDER BY lower(u.first_name || ' ' || u.last_name), u.id LIMIT $9`, append(args, after, name, limit+1)...)
 	if err != nil {
 		return none, err
 	}
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (u coreapi.User, err error) {
-		return u, r.Scan(&u.Id, &u.Version, &u.Username, &u.Name, &u.Office.Id, &u.State, &u.Administrator, &u.By, &u.LastSignIn)
+		return u, r.Scan(&u.Id, &u.Version, &u.Username, &u.Name, &u.Office.Id, &u.State, &u.By, &u.LastSignIn)
 	})
 	if err != nil {
 		return none, err
@@ -71,10 +74,21 @@ func Users(ctx context.Context, q database.Querier, p coreapi.ListUsersParams) (
 		last := list[limit-1]
 		answer.Next = listing.Cursor{Sort: strings.ToLower(last.Name), ID: last.Id}.Text()
 	}
+	ids := make([]uuid.UUID, len(answer.Items))
+	for n, u := range answer.Items {
+		ids[n] = u.Id
+	}
+	names, err := roleNames(ctx, q, r.today(), ids)
+	if err != nil {
+		return none, err
+	}
+	for n := range answer.Items {
+		answer.Items[n].Roles = append([]string{}, names[answer.Items[n].Id]...)
+	}
 	if err := nameOffices(ctx, q, answer.Items, func(u *coreapi.User) *coreapi.Named { return &u.Office }); err != nil {
 		return none, err
 	}
-	return answer, q.QueryRow(ctx, `SELECT count(*) FROM (SELECT`+userFrom+userWhere+` LIMIT $5) x`, append(args, listing.MostCounted)...).Scan(&answer.Count)
+	return answer, q.QueryRow(ctx, `SELECT count(*) FROM (SELECT`+userFrom+userWhere+` LIMIT $7) x`, append(args, listing.MostCounted)...).Scan(&answer.Count)
 }
 
 func tries(ctx context.Context, q database.Querier, user uuid.UUID, limit int, and string, args ...any) ([]coreapi.SignInTry, error) {
@@ -90,29 +104,28 @@ func tries(ctx context.Context, q database.Querier, user uuid.UUID, limit int, a
 
 // saved is a user as the form and the audit trail know it.
 type saved struct {
-	Version       int     `json:"version"`
-	Username      string  `json:"username"`
-	FirstName     string  `json:"first_name"`
-	LastName      string  `json:"last_name"`
-	Email         string  `json:"email"`
-	Office        string  `json:"office_id"`
-	Employee      *string `json:"employee_id,omitempty"`
-	Language      string  `json:"language"`
-	PhoneSealed   string  `json:"phone_sealed"`
-	Administrator bool    `json:"administrator"`
-	NeedsApp      bool    `json:"needs_app"`
-	StartsOn      string  `json:"starts_on"`
-	EndsOn        *string `json:"ends_on,omitempty"`
-	Status        string  `json:"status"`
+	Version     int     `json:"version"`
+	Username    string  `json:"username"`
+	FirstName   string  `json:"first_name"`
+	LastName    string  `json:"last_name"`
+	Email       string  `json:"email"`
+	Office      string  `json:"office_id"`
+	Employee    *string `json:"employee_id,omitempty"`
+	Language    string  `json:"language"`
+	PhoneSealed string  `json:"phone_sealed"`
+	NeedsApp    bool    `json:"needs_app"`
+	StartsOn    string  `json:"starts_on"`
+	EndsOn      *string `json:"ends_on,omitempty"`
+	Status      string  `json:"status"`
 }
 
 func readUser(ctx context.Context, q database.Querier, id uuid.UUID) (*saved, error) {
 	var s saved
 	var phone []byte
 	err := q.QueryRow(ctx, `
-		SELECT version, username, first_name, last_name, email, office_id::text, employee_id::text, language, phone, administrator, needs_app,
+		SELECT version, username, first_name, last_name, email, office_id::text, employee_id::text, language, phone, needs_app,
 			starts_on::text, ends_on::text, status FROM access.user_account WHERE id = $1`, id).
-		Scan(&s.Version, &s.Username, &s.FirstName, &s.LastName, &s.Email, &s.Office, &s.Employee, &s.Language, &phone, &s.Administrator, &s.NeedsApp,
+		Scan(&s.Version, &s.Username, &s.FirstName, &s.LastName, &s.Email, &s.Office, &s.Employee, &s.Language, &phone, &s.NeedsApp,
 			&s.StartsOn, &s.EndsOn, &s.Status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -134,16 +147,19 @@ func User(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.Us
 	var phone []byte
 	var employee *uuid.UUID
 	err = i.Pool.QueryRow(ctx, `
-		SELECT u.id, u.version, u.username, u.first_name, u.last_name, u.email, u.office_id, u.employee_id, u.language, u.phone, u.administrator,
+		SELECT u.id, u.version, u.username, u.first_name, u.last_name, u.email, u.office_id, u.employee_id, u.language, u.phone,
 			u.needs_app, u.starts_on, u.ends_on, u.status, `+userState+`, p.locked_until, p.app_linked_at,
 			(SELECT count(*) FROM access.recovery_code c WHERE c.user_id = u.id AND c.used_at IS NULL)`+userFrom+`WHERE u.id = $2`, r.today(), id).
-		Scan(&u.Id, &u.Version, &u.Username, &u.FirstName, &u.LastName, &u.Email, &u.Office.Id, &employee, &u.Language, &phone, &u.Administrator,
+		Scan(&u.Id, &u.Version, &u.Username, &u.FirstName, &u.LastName, &u.Email, &u.Office.Id, &employee, &u.Language, &phone,
 			&u.NeedsApp, &u.StartsOn, &u.EndsOn, &u.Status, &u.State, &u.LockedUntil, &u.AppLinkedAt, &u.RecoveryLeft)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, record.NotFound
 	}
 	if err != nil {
 		return u, err
+	}
+	if err := reach.Check(ctx, u.Office.Id); err != nil {
+		return coreapi.UserFull{}, err
 	}
 	if u.State != coreapi.UserStateLocked {
 		u.LockedUntil = nil
@@ -165,15 +181,16 @@ func User(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.Us
 		return u, err
 	}
 	u.Office.Name = names[u.Office.Id]
+	roles, err := userRoles(ctx, i.Pool, r.today(), []uuid.UUID{id})
+	if err != nil {
+		return u, err
+	}
+	u.Roles = append([]coreapi.UserRole{}, roles[id]...)
 	u.Tries, err = tries(ctx, i.Pool, id, 20, "")
 	return u, err
 }
 
 var userName = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{1,38}[a-z0-9]$`)
-
-// fewest: with one administrator alone, a forgotten password would lock the
-// institution out.
-const fewestAdministrators = 2
 
 // Save adds or changes a user. The registered phone changes on its own.
 func (m *Module) Save(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, id uuid.UUID, in coreapi.UserInput) (int, error) {
@@ -211,6 +228,24 @@ func (m *Module) Save(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 	if err != nil {
 		return 0, err
 	}
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return 0, err
+	}
+	if before != nil {
+		a, _, err := one(ctx, tx, r.today(), `u.id = $2`, id)
+		if err != nil {
+			return 0, err
+		}
+		if err := reach.Check(ctx, a.Office); err != nil {
+			return 0, err
+		}
+		if c.Actor.ID != id {
+			if err := mayTouch(ctx, tx, r.today(), c.Actor, a); err != nil {
+				return 0, err
+			}
+		}
+	}
 	if before != nil && c.Actor.ID == id {
 		return 0, errSelf
 	}
@@ -239,64 +274,43 @@ func (m *Module) Save(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 	} else if in.Phone != nil {
 		return 0, httpapi.Wrong("phone", "phone_apart", "the registered phone changes on its own")
 	}
-	version, err := record.Save(ctx, tx, c, audit.Line{Record: "access.user_account", ID: id, Office: in.OfficeId}, in.Version, map[string]error{
-		"user_account_pkey":            record.Changed,
-		"user_account_username_key":    httpapi.Wrong("username", "username_taken", "somebody has this user name"),
-		"user_account_employee_id_key": httpapi.Wrong("employee_id", "employee_taken", "this member of staff has a user"),
-	}, func() (*saved, error) { return readUser(ctx, tx, id) }, func() error {
-		args := []any{id, in.FirstName, in.LastName, email, in.OfficeId, in.EmployeeId, language, in.Administrator, in.NeedsApp, in.StartsOn, in.EndsOn, in.Status, c.ID}
-		if in.Version > 0 {
-			return record.Write(ctx, tx, in.Version, "", `
+	version := 0
+	save := func() (err error) {
+		version, err = record.Save(ctx, tx, c, audit.Line{Record: "access.user_account", ID: id, Office: in.OfficeId}, in.Version, map[string]error{
+			"user_account_pkey":            record.Changed,
+			"user_account_username_key":    httpapi.Wrong("username", "username_taken", "somebody has this user name"),
+			"user_account_employee_id_key": httpapi.Wrong("employee_id", "employee_taken", "this member of staff has a user"),
+		}, func() (*saved, error) { return readUser(ctx, tx, id) }, func() error {
+			args := []any{id, in.FirstName, in.LastName, email, in.OfficeId, in.EmployeeId, language, in.NeedsApp, in.StartsOn, in.EndsOn, in.Status, c.ID}
+			if in.Version > 0 {
+				return record.Write(ctx, tx, in.Version, "", `
 				UPDATE access.user_account SET first_name = $2, last_name = $3, email = $4, office_id = $5, employee_id = $6, language = $7,
-					administrator = $8, needs_app = $9, starts_on = $10, ends_on = $11, status = $12, change_id = $13, version = version + 1
-				WHERE id = $1 AND version = $14`, args...)
-		}
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO access.user_account (id, first_name, last_name, email, office_id, employee_id, language, administrator, needs_app,
+					needs_app = $8, starts_on = $9, ends_on = $10, status = $11, change_id = $12, version = version + 1
+				WHERE id = $1 AND version = $13`, args...)
+			}
+			if _, err := tx.Exec(ctx, `
+			INSERT INTO access.user_account (id, first_name, last_name, email, office_id, employee_id, language, needs_app,
 				starts_on, ends_on, status, change_id, username, phone)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`, append(args, in.Username, phone)...); err != nil {
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`, append(args, in.Username, phone)...); err != nil {
+				return err
+			}
+			_, err := tx.Exec(ctx, `INSERT INTO access.proof (user_id) VALUES ($1)`, id)
 			return err
-		}
-		_, err := tx.Exec(ctx, `INSERT INTO access.proof (user_id) VALUES ($1)`, id)
+		})
 		return err
-	})
+	}
+	if before == nil {
+		err = save()
+	} else {
+		err = keepAdministrators(ctx, tx, r.today(), save)
+	}
 	if err != nil {
 		return 0, err
-	}
-	r, err := readRules(ctx, tx)
-	if err != nil {
-		return 0, err
-	}
-	if before != nil && before.Administrator && (!in.Administrator || in.Status != coreapi.UserInputStatusActive || in.EndsOn != nil) {
-		if err := enoughAdministrators(ctx, tx, r); err != nil {
-			return 0, err
-		}
-	}
-	if in.Administrator && (before == nil || !before.Administrator) {
-		if err := m.alert(ctx, tx, keys, id, administratorAdded, map[string]string{"user": in.Username, "time": r.moment(time.Now())}); err != nil {
-			return 0, err
-		}
 	}
 	if in.Status == coreapi.UserInputStatusDisabled {
 		return version, endSessions(ctx, tx, id, uuid.Nil, "disabled")
 	}
 	return version, nil
-}
-
-func enoughAdministrators(ctx context.Context, tx pgx.Tx, r rules) error {
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(7310021)`); err != nil {
-		return err
-	}
-	left := 0
-	if err := tx.QueryRow(ctx, `
-		SELECT count(*)`+userFrom+`WHERE u.administrator AND u.status = 'active' AND p.password IS NOT NULL
-			AND $1::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity')`, r.today()).Scan(&left); err != nil {
-		return err
-	}
-	if left < fewestAdministrators {
-		return problem(http.StatusConflict, "last_administrators", "two administrators must stay; add another one first")
-	}
-	return nil
 }
 
 func sealPhone(ctx context.Context, tx pgx.Tx, keys *personal.Keys, id uuid.UUID, text *string) ([]byte, error) {
@@ -318,14 +332,24 @@ func other(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) (accou
 	if c.Actor.ID == id {
 		return account{}, errSelf
 	}
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return account{}, err
+	}
 	if _, err := tx.Exec(ctx, `SELECT FROM access.proof WHERE user_id = $1 FOR UPDATE`, id); err != nil {
 		return account{}, err
 	}
-	a, known, err := one(ctx, tx, `u.id = $1`, id)
-	if err == nil && !known {
-		err = record.NotFound
+	a, known, err := one(ctx, tx, r.today(), `u.id = $2`, id)
+	if err != nil {
+		return a, err
 	}
-	return a, err
+	if !known {
+		return a, record.NotFound
+	}
+	if err := reach.Check(ctx, a.Office); err != nil {
+		return a, err
+	}
+	return a, mayTouch(ctx, tx, r.today(), c.Actor, a)
 }
 
 func done(ctx context.Context, tx pgx.Tx, c change.Record, a account, what map[string]any) error {
@@ -372,11 +396,7 @@ func (m *Module) Reset(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 	if err != nil {
 		return 0, err
 	}
-	r, err := readRules(ctx, tx)
-	if err != nil {
-		return 0, err
-	}
-	if !a.Works(r) {
+	if !a.Works {
 		return 0, errEnded
 	}
 	if err := keepOld(ctx, tx, id); err != nil {
@@ -404,7 +424,11 @@ func (m *Module) SendFirst(ctx context.Context, i *program.Institution, id uuid.
 	if err != nil {
 		return answer, err
 	}
-	a, known, err := one(ctx, i.Pool, `u.id = $1`, id)
+	r, err := readRules(ctx, i.Pool)
+	if err != nil {
+		return answer, err
+	}
+	a, known, err := one(ctx, i.Pool, r.today(), `u.id = $2`, id)
 	if err != nil || !known || a.Password != "" {
 		return answer, err
 	}
@@ -461,7 +485,11 @@ func (m *Module) UnlinkUserApp(ctx context.Context, tx pgx.Tx, keys *personal.Ke
 }
 
 func SignOutUser(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) error {
-	a, known, err := one(ctx, tx, `u.id = $1`, id)
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	a, known, err := one(ctx, tx, r.today(), `u.id = $2`, id)
 	if err != nil {
 		return err
 	}
