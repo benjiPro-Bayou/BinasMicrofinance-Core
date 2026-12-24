@@ -1015,6 +1015,198 @@ func (e Need) Valid() bool {
 	}
 }
 
+// Defines values for NumberFormatInputCharacters.
+const (
+	NumberDigits  NumberFormatInputCharacters = "digits"
+	NumberLetters NumberFormatInputCharacters = "letters"
+)
+
+// Valid indicates whether the value is a known member of the NumberFormatInputCharacters enum.
+func (e NumberFormatInputCharacters) Valid() bool {
+	switch e {
+	case NumberDigits:
+		return true
+	case NumberLetters:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberFormatInputCheck.
+const (
+	CheckLuhn  NumberFormatInputCheck = "luhn"
+	CheckMod97 NumberFormatInputCheck = "mod97"
+	CheckNone  NumberFormatInputCheck = "none"
+)
+
+// Valid indicates whether the value is a known member of the NumberFormatInputCheck enum.
+func (e NumberFormatInputCheck) Valid() bool {
+	switch e {
+	case CheckLuhn:
+		return true
+	case CheckMod97:
+		return true
+	case CheckNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberFormatInputHide.
+const (
+	HideAllButLast NumberFormatInputHide = "all_but_last"
+	HideMiddle     NumberFormatInputHide = "middle"
+	HideNothing    NumberFormatInputHide = "nothing"
+)
+
+// Valid indicates whether the value is a known member of the NumberFormatInputHide enum.
+func (e NumberFormatInputHide) Valid() bool {
+	switch e {
+	case HideAllButLast:
+		return true
+	case HideMiddle:
+		return true
+	case HideNothing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberFormatInputRunning.
+const (
+	RunningCompany       NumberFormatInputRunning = "company"
+	RunningNever         NumberFormatInputRunning = "never"
+	RunningOffice        NumberFormatInputRunning = "office"
+	RunningOfficeDay     NumberFormatInputRunning = "office_day"
+	RunningOfficeProduct NumberFormatInputRunning = "office_product"
+)
+
+// Valid indicates whether the value is a known member of the NumberFormatInputRunning enum.
+func (e NumberFormatInputRunning) Valid() bool {
+	switch e {
+	case RunningCompany:
+		return true
+	case RunningNever:
+		return true
+	case RunningOffice:
+		return true
+	case RunningOfficeDay:
+		return true
+	case RunningOfficeProduct:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberKind.
+const (
+	NumberClient  NumberKind = "client"
+	NumberCompany NumberKind = "company"
+	NumberLoan    NumberKind = "loan"
+	NumberReceipt NumberKind = "receipt"
+	NumberSavings NumberKind = "savings"
+	NumberShare   NumberKind = "share"
+	NumberVirtual NumberKind = "virtual"
+)
+
+// Valid indicates whether the value is a known member of the NumberKind enum.
+func (e NumberKind) Valid() bool {
+	switch e {
+	case NumberClient:
+		return true
+	case NumberCompany:
+		return true
+	case NumberLoan:
+		return true
+	case NumberReceipt:
+		return true
+	case NumberSavings:
+		return true
+	case NumberShare:
+		return true
+	case NumberVirtual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberPartKind.
+const (
+	PartCheck    NumberPartKind = "check"
+	PartCompany  NumberPartKind = "company"
+	PartCountry  NumberPartKind = "country"
+	PartCurrency NumberPartKind = "currency"
+	PartDate     NumberPartKind = "date"
+	PartFixed    NumberPartKind = "fixed"
+	PartOffice   NumberPartKind = "office"
+	PartProduct  NumberPartKind = "product"
+	PartRunning  NumberPartKind = "running"
+	PartYear     NumberPartKind = "year"
+)
+
+// Valid indicates whether the value is a known member of the NumberPartKind enum.
+func (e NumberPartKind) Valid() bool {
+	switch e {
+	case PartCheck:
+		return true
+	case PartCompany:
+		return true
+	case PartCountry:
+		return true
+	case PartCurrency:
+		return true
+	case PartDate:
+		return true
+	case PartFixed:
+		return true
+	case PartOffice:
+		return true
+	case PartProduct:
+		return true
+	case PartRunning:
+		return true
+	case PartYear:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NumberTriedResult.
+const (
+	TriedCharacters NumberTriedResult = "characters"
+	TriedCheck      NumberTriedResult = "check"
+	TriedLength     NumberTriedResult = "length"
+	TriedOld        NumberTriedResult = "old"
+	TriedPart       NumberTriedResult = "part"
+	TriedRight      NumberTriedResult = "right"
+)
+
+// Valid indicates whether the value is a known member of the NumberTriedResult enum.
+func (e NumberTriedResult) Valid() bool {
+	switch e {
+	case TriedCharacters:
+		return true
+	case TriedCheck:
+		return true
+	case TriedLength:
+		return true
+	case TriedOld:
+		return true
+	case TriedPart:
+		return true
+	case TriedRight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentTypeStatus.
 const (
 	PaymentTypeStatusActive   PaymentTypeStatus = "active"
@@ -3110,6 +3302,116 @@ type NoticeList struct {
 	Next  *string  `json:"next,omitempty"`
 }
 
+// NumberFormat defines model for NumberFormat.
+type NumberFormat struct {
+	Example string            `json:"example"`
+	Format  NumberFormatInput `json:"format"`
+	Hidden  string            `json:"hidden"`
+	Shown   string            `json:"shown"`
+}
+
+// NumberFormatInput defines model for NumberFormatInput.
+type NumberFormatInput struct {
+	Characters NumberFormatInputCharacters `json:"characters"`
+	Check      NumberFormatInputCheck      `json:"check"`
+	First      int64                       `json:"first"`
+
+	// Groups How the number is shown
+	Groups []int                 `json:"groups"`
+	Hide   NumberFormatInputHide `json:"hide"`
+	Length int                   `json:"length"`
+	Parts  []NumberPart          `json:"parts"`
+
+	// Planned So many numbers are planned before the running number starts again
+	Planned int64 `json:"planned"`
+
+	// Running When the running number starts again
+	Running NumberFormatInputRunning `json:"running"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// Warn Warn when so many are left
+	Warn int64 `json:"warn"`
+}
+
+// NumberFormatInputCharacters defines model for NumberFormatInput.Characters.
+type NumberFormatInputCharacters string
+
+// NumberFormatInputCheck defines model for NumberFormatInput.Check.
+type NumberFormatInputCheck string
+
+// NumberFormatInputHide defines model for NumberFormatInput.Hide.
+type NumberFormatInputHide string
+
+// NumberFormatInputRunning When the running number starts again
+type NumberFormatInputRunning string
+
+// NumberKind defines model for NumberKind.
+type NumberKind string
+
+// NumberKindFull defines model for NumberKindFull.
+type NumberKindFull struct {
+	Formats           []NumberFormat `json:"formats"`
+	HighestOfficeCode int            `json:"highest_office_code"`
+	Row               NumberKindRow  `json:"row"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+}
+
+// NumberKindList defines model for NumberKindList.
+type NumberKindList struct {
+	Items []NumberKindRow `json:"items"`
+}
+
+// NumberKindRow defines model for NumberKindRow.
+type NumberKindRow struct {
+	Kind    NumberKind    `json:"kind"`
+	Now     *NumberFormat `json:"now,omitempty"`
+	Planned *NumberFormat `json:"planned,omitempty"`
+
+	// Room Where the fewest numbers are left
+	Room    *NumberRoom `json:"room,omitempty"`
+	Version int         `json:"version"`
+}
+
+// NumberPart defines model for NumberPart.
+type NumberPart struct {
+	Kind   NumberPartKind `json:"kind"`
+	Length int            `json:"length"`
+
+	// Text Only for fixed text
+	Text *string `json:"text,omitempty"`
+}
+
+// NumberPartKind defines model for NumberPart.Kind.
+type NumberPartKind string
+
+// NumberRoom Where the fewest numbers are left
+type NumberRoom struct {
+	Few    bool   `json:"few"`
+	Left   int64  `json:"left"`
+	Office *Named `json:"office,omitempty"`
+}
+
+// NumberTried defines model for NumberTried.
+type NumberTried struct {
+	Hidden *string `json:"hidden,omitempty"`
+
+	// Known The number was given already
+	Known  bool              `json:"known"`
+	Result NumberTriedResult `json:"result"`
+	Shown  *string           `json:"shown,omitempty"`
+}
+
+// NumberTriedResult defines model for NumberTried.Result.
+type NumberTriedResult string
+
 // Office defines model for Office.
 type Office struct {
 	BelongsTo *Named `json:"belongs_to,omitempty"`
@@ -3198,6 +3500,17 @@ type OfficeMove struct {
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
+}
+
+// OfficeNumberCodeInput defines model for OfficeNumberCodeInput.
+type OfficeNumberCodeInput struct {
+	// Code Empty takes the next free one
+	Code *int `json:"code,omitempty"`
+}
+
+// OfficeNumberCodes defines model for OfficeNumberCodes.
+type OfficeNumberCodes struct {
+	Codes []int `json:"codes"`
 }
 
 // OfficePlace defines model for OfficePlace.
@@ -4555,6 +4868,23 @@ type SaveMessageKindParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveNumberFormatParams defines parameters for SaveNumberFormat.
+type SaveNumberFormatParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// TryNumberParams defines parameters for TryNumber.
+type TryNumberParams struct {
+	Number string `form:"number" json:"number"`
+}
+
 // ListOfficesParams defines parameters for ListOffices.
 type ListOfficesParams struct {
 	// Search Each word must be in the name or the code
@@ -4599,6 +4929,18 @@ type CloseOfficeParams struct {
 
 // MoveOfficeParams defines parameters for MoveOffice.
 type MoveOfficeParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AddOfficeNumberCodeParams defines parameters for AddOfficeNumberCode.
+type AddOfficeNumberCodeParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -4969,6 +5311,9 @@ type MakeRecoveryCodesJSONRequestBody = Proof
 // SaveMessageKindJSONRequestBody defines body for SaveMessageKind for application/json ContentType.
 type SaveMessageKindJSONRequestBody = MessageKindInput
 
+// SaveNumberFormatJSONRequestBody defines body for SaveNumberFormat for application/json ContentType.
+type SaveNumberFormatJSONRequestBody = NumberFormatInput
+
 // SaveOfficeJSONRequestBody defines body for SaveOffice for application/json ContentType.
 type SaveOfficeJSONRequestBody = OfficeInput
 
@@ -4977,6 +5322,9 @@ type CloseOfficeJSONRequestBody = OfficeClosing
 
 // MoveOfficeJSONRequestBody defines body for MoveOffice for application/json ContentType.
 type MoveOfficeJSONRequestBody = OfficeMove
+
+// AddOfficeNumberCodeJSONRequestBody defines body for AddOfficeNumberCode for application/json ContentType.
+type AddOfficeNumberCodeJSONRequestBody = OfficeNumberCodeInput
 
 // ForgotPasswordJSONRequestBody defines body for ForgotPassword for application/json ContentType.
 type ForgotPasswordJSONRequestBody = WhoForgot
@@ -5250,6 +5598,18 @@ type ServerInterface interface {
 	// SaveMessageKind Change the texts and the ways of a kind of message
 	// (PUT /message-kinds/{kind})
 	SaveMessageKind(w http.ResponseWriter, r *http.Request, kind KindOfMessage, params SaveMessageKindParams)
+	// ListNumberFormats How each kind of number is built
+	// (GET /number-formats)
+	ListNumberFormats(w http.ResponseWriter, r *http.Request)
+	// GetNumberFormat The formats of one kind of number
+	// (GET /number-formats/{kind})
+	GetNumberFormat(w http.ResponseWriter, r *http.Request, kind NumberKind)
+	// SaveNumberFormat Give a kind of number a new format, for new numbers only
+	// (PUT /number-formats/{kind})
+	SaveNumberFormat(w http.ResponseWriter, r *http.Request, kind NumberKind, params SaveNumberFormatParams)
+	// TryNumber Is this number right
+	// (GET /number-formats/{kind}/try)
+	TryNumber(w http.ResponseWriter, r *http.Request, kind NumberKind, params TryNumberParams)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(w http.ResponseWriter, r *http.Request, params ListOfficesParams)
@@ -5265,6 +5625,12 @@ type ServerInterface interface {
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(w http.ResponseWriter, r *http.Request, id Id, params MoveOfficeParams)
+	// ListOfficeNumberCodes The codes of an office inside account numbers
+	// (GET /offices/{id}/number-codes)
+	ListOfficeNumberCodes(w http.ResponseWriter, r *http.Request, id Id)
+	// AddOfficeNumberCode Give an office one more code
+	// (POST /offices/{id}/number-codes)
+	AddOfficeNumberCode(w http.ResponseWriter, r *http.Request, id Id, params AddOfficeNumberCodeParams)
 	// ForgotPassword Ask for a code for a new password
 	// (POST /password/forgotten)
 	ForgotPassword(w http.ResponseWriter, r *http.Request)
@@ -9363,6 +9729,180 @@ func (siw *ServerInterfaceWrapper) SaveMessageKind(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListNumberFormats operation middleware
+func (siw *ServerInterfaceWrapper) ListNumberFormats(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListNumberFormats(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetNumberFormat operation middleware
+func (siw *ServerInterfaceWrapper) GetNumberFormat(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind NumberKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetNumberFormat(w, r, kind)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveNumberFormat operation middleware
+func (siw *ServerInterfaceWrapper) SaveNumberFormat(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind NumberKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveNumberFormatParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveNumberFormat(w, r, kind, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryNumber operation middleware
+func (siw *ServerInterfaceWrapper) TryNumber(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kind" -------------
+	var kind NumberKind
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TryNumberParams
+
+	// ------------- Required query parameter "number" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "number", r.URL.Query(), &params.Number, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "number"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryNumber(w, r, kind, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListOffices operation middleware
 func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Request) {
 
@@ -9754,6 +10294,124 @@ func (siw *ServerInterfaceWrapper) MoveOffice(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.MoveOffice(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListOfficeNumberCodes operation middleware
+func (siw *ServerInterfaceWrapper) ListOfficeNumberCodes(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOfficeNumberCodes(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddOfficeNumberCode operation middleware
+func (siw *ServerInterfaceWrapper) AddOfficeNumberCode(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddOfficeNumberCodeParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddOfficeNumberCode(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -12215,6 +12873,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/entries/{id}", wrapper.GetLedgerEntry)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/entries/{id}/reverse", wrapper.ReverseLedgerEntry)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/opening-balances", wrapper.BookOpeningBalances)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats", wrapper.ListNumberFormats)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats/{kind}", wrapper.GetNumberFormat)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/number-formats/{kind}", wrapper.SaveNumberFormat)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats/{kind}/try", wrapper.TryNumber)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices/{id}/number-codes", wrapper.ListOfficeNumberCodes)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/offices/{id}/number-codes", wrapper.AddOfficeNumberCode)
 
 	return m
 }
@@ -15314,6 +15978,178 @@ func (response SaveMessageKinddefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type ListNumberFormatsRequestObject struct {
+}
+
+type ListNumberFormatsResponseObject interface {
+	VisitListNumberFormatsResponse(w http.ResponseWriter) error
+}
+
+type ListNumberFormats200JSONResponse NumberKindList
+
+func (response ListNumberFormats200JSONResponse) VisitListNumberFormatsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListNumberFormatsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListNumberFormatsdefaultApplicationProblemPlusJSONResponse) VisitListNumberFormatsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNumberFormatRequestObject struct {
+	Kind NumberKind `json:"kind"`
+}
+
+type GetNumberFormatResponseObject interface {
+	VisitGetNumberFormatResponse(w http.ResponseWriter) error
+}
+
+type GetNumberFormat200JSONResponse NumberKindFull
+
+func (response GetNumberFormat200JSONResponse) VisitGetNumberFormatResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNumberFormatdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetNumberFormatdefaultApplicationProblemPlusJSONResponse) VisitGetNumberFormatResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNumberFormatRequestObject struct {
+	Kind   NumberKind `json:"kind"`
+	Params SaveNumberFormatParams
+	Body   *SaveNumberFormatJSONRequestBody
+}
+
+type SaveNumberFormatResponseObject interface {
+	VisitSaveNumberFormatResponse(w http.ResponseWriter) error
+}
+
+type SaveNumberFormat200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveNumberFormat200JSONResponse) VisitSaveNumberFormatResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNumberFormat202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveNumberFormat202JSONResponse) VisitSaveNumberFormatResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNumberFormatdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveNumberFormatdefaultApplicationProblemPlusJSONResponse) VisitSaveNumberFormatResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryNumberRequestObject struct {
+	Kind   NumberKind `json:"kind"`
+	Params TryNumberParams
+}
+
+type TryNumberResponseObject interface {
+	VisitTryNumberResponse(w http.ResponseWriter) error
+}
+
+type TryNumber200JSONResponse NumberTried
+
+func (response TryNumber200JSONResponse) VisitTryNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryNumberdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryNumberdefaultApplicationProblemPlusJSONResponse) VisitTryNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListOfficesRequestObject struct {
 	Params ListOfficesParams
 }
@@ -15546,6 +16382,100 @@ type MoveOfficedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response MoveOfficedefaultApplicationProblemPlusJSONResponse) VisitMoveOfficeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficeNumberCodesRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListOfficeNumberCodesResponseObject interface {
+	VisitListOfficeNumberCodesResponse(w http.ResponseWriter) error
+}
+
+type ListOfficeNumberCodes200JSONResponse OfficeNumberCodes
+
+func (response ListOfficeNumberCodes200JSONResponse) VisitListOfficeNumberCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficeNumberCodesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListOfficeNumberCodesdefaultApplicationProblemPlusJSONResponse) VisitListOfficeNumberCodesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddOfficeNumberCodeRequestObject struct {
+	Id     Id `json:"id"`
+	Params AddOfficeNumberCodeParams
+	Body   *AddOfficeNumberCodeJSONRequestBody
+}
+
+type AddOfficeNumberCodeResponseObject interface {
+	VisitAddOfficeNumberCodeResponse(w http.ResponseWriter) error
+}
+
+type AddOfficeNumberCode200JSONResponse OfficeNumberCodes
+
+func (response AddOfficeNumberCode200JSONResponse) VisitAddOfficeNumberCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddOfficeNumberCode202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddOfficeNumberCode202JSONResponse) VisitAddOfficeNumberCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddOfficeNumberCodedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddOfficeNumberCodedefaultApplicationProblemPlusJSONResponse) VisitAddOfficeNumberCodeResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -17524,6 +18454,18 @@ type StrictServerInterface interface {
 	// SaveMessageKind Change the texts and the ways of a kind of message
 	// (PUT /message-kinds/{kind})
 	SaveMessageKind(ctx context.Context, request SaveMessageKindRequestObject) (SaveMessageKindResponseObject, error)
+	// ListNumberFormats How each kind of number is built
+	// (GET /number-formats)
+	ListNumberFormats(ctx context.Context, request ListNumberFormatsRequestObject) (ListNumberFormatsResponseObject, error)
+	// GetNumberFormat The formats of one kind of number
+	// (GET /number-formats/{kind})
+	GetNumberFormat(ctx context.Context, request GetNumberFormatRequestObject) (GetNumberFormatResponseObject, error)
+	// SaveNumberFormat Give a kind of number a new format, for new numbers only
+	// (PUT /number-formats/{kind})
+	SaveNumberFormat(ctx context.Context, request SaveNumberFormatRequestObject) (SaveNumberFormatResponseObject, error)
+	// TryNumber Is this number right
+	// (GET /number-formats/{kind}/try)
+	TryNumber(ctx context.Context, request TryNumberRequestObject) (TryNumberResponseObject, error)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(ctx context.Context, request ListOfficesRequestObject) (ListOfficesResponseObject, error)
@@ -17539,6 +18481,12 @@ type StrictServerInterface interface {
 	// MoveOffice Move an office to another office from a date
 	// (PUT /offices/{id}/move)
 	MoveOffice(ctx context.Context, request MoveOfficeRequestObject) (MoveOfficeResponseObject, error)
+	// ListOfficeNumberCodes The codes of an office inside account numbers
+	// (GET /offices/{id}/number-codes)
+	ListOfficeNumberCodes(ctx context.Context, request ListOfficeNumberCodesRequestObject) (ListOfficeNumberCodesResponseObject, error)
+	// AddOfficeNumberCode Give an office one more code
+	// (POST /offices/{id}/number-codes)
+	AddOfficeNumberCode(ctx context.Context, request AddOfficeNumberCodeRequestObject) (AddOfficeNumberCodeResponseObject, error)
 	// ForgotPassword Ask for a code for a new password
 	// (POST /password/forgotten)
 	ForgotPassword(ctx context.Context, request ForgotPasswordRequestObject) (ForgotPasswordResponseObject, error)
@@ -19714,6 +20662,117 @@ func (sh *strictHandler) SaveMessageKind(w http.ResponseWriter, r *http.Request,
 	}
 }
 
+// ListNumberFormats operation middleware
+func (sh *strictHandler) ListNumberFormats(w http.ResponseWriter, r *http.Request) {
+	var request ListNumberFormatsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListNumberFormats(ctx, request.(ListNumberFormatsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListNumberFormats")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListNumberFormatsResponseObject); ok {
+		if err := validResponse.VisitListNumberFormatsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetNumberFormat operation middleware
+func (sh *strictHandler) GetNumberFormat(w http.ResponseWriter, r *http.Request, kind NumberKind) {
+	var request GetNumberFormatRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetNumberFormat(ctx, request.(GetNumberFormatRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetNumberFormat")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetNumberFormatResponseObject); ok {
+		if err := validResponse.VisitGetNumberFormatResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveNumberFormat operation middleware
+func (sh *strictHandler) SaveNumberFormat(w http.ResponseWriter, r *http.Request, kind NumberKind, params SaveNumberFormatParams) {
+	var request SaveNumberFormatRequestObject
+
+	request.Kind = kind
+	request.Params = params
+
+	var body SaveNumberFormatJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveNumberFormat(ctx, request.(SaveNumberFormatRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveNumberFormat")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveNumberFormatResponseObject); ok {
+		if err := validResponse.VisitSaveNumberFormatResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryNumber operation middleware
+func (sh *strictHandler) TryNumber(w http.ResponseWriter, r *http.Request, kind NumberKind, params TryNumberParams) {
+	var request TryNumberRequestObject
+
+	request.Kind = kind
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryNumber(ctx, request.(TryNumberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryNumber")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryNumberResponseObject); ok {
+		if err := validResponse.VisitTryNumberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListOffices operation middleware
 func (sh *strictHandler) ListOffices(w http.ResponseWriter, r *http.Request, params ListOfficesParams) {
 	var request ListOfficesRequestObject
@@ -19861,6 +20920,66 @@ func (sh *strictHandler) MoveOffice(w http.ResponseWriter, r *http.Request, id I
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(MoveOfficeResponseObject); ok {
 		if err := validResponse.VisitMoveOfficeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListOfficeNumberCodes operation middleware
+func (sh *strictHandler) ListOfficeNumberCodes(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListOfficeNumberCodesRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListOfficeNumberCodes(ctx, request.(ListOfficeNumberCodesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOfficeNumberCodes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOfficeNumberCodesResponseObject); ok {
+		if err := validResponse.VisitListOfficeNumberCodesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddOfficeNumberCode operation middleware
+func (sh *strictHandler) AddOfficeNumberCode(w http.ResponseWriter, r *http.Request, id Id, params AddOfficeNumberCodeParams) {
+	var request AddOfficeNumberCodeRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AddOfficeNumberCodeJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddOfficeNumberCode(ctx, request.(AddOfficeNumberCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddOfficeNumberCode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddOfficeNumberCodeResponseObject); ok {
+		if err := validResponse.VisitAddOfficeNumberCodeResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -11,7 +11,8 @@
 | 1G Roles and access | Ready |
 | 1H Maker and checker | Ready |
 | 1I Ledger | Ready |
-| 1J to 1Q | Not started |
+| 1J Account numbers | Ready |
+| 1K to 1Q | Not started |
 
 ## 1A Project base
 
@@ -204,3 +205,19 @@ Limits:
   checker for the largest amounts.
 - The trial balance and the reports for the authority come in 1M.
 - Copies made before 1I must be made again with `deploy/environments/new-copy.sh`.
+
+## 1J Account numbers
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A21.1 a format is saved only when its parts add up to its length and it has room for the planned accounts | `core/internal/numbers/shape_test.go`, `core/internal/app/numbers_test.go`, `frontend/apps/office-portal/tests/numbers.spec.ts` | |
+| A21.2 one wrong digit is found by the check digit; 001, 01, 0000812 gives 0010100008126 | `core/internal/numbers/shape_test.go` tries every wrong sign at every place, with Luhn and with mod 97 | |
+| A21.3 a new format counts for new accounts only; the old number still finds the account; no number is used twice | `core/internal/app/numbers_test.go`, also with many accounts at the same moment, and directly against the database | With sample records. The first real clients and accounts come in stage 2 |
+
+Limits:
+
+- The warning "few numbers left" is on the page Account numbers. It is not sent
+  as a message.
+- Digits are hidden by the setting where accounts are shown. No page shows
+  accounts yet.
+- Copies made before 1J must be made again with `deploy/environments/new-copy.sh`.
