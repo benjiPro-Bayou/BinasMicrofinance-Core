@@ -85,7 +85,12 @@ func (m *Module) answer(ctx context.Context, i *program.Institution, id uuid.UUI
 			return out, record.NotFound
 		}
 		again, err := m.answeredSame(ctx, i, r, me.ID, in.Answer)
-		if err != nil || again {
+		if err != nil {
+			return out, err
+		}
+		if again {
+			// It may have been saved after the request was read.
+			r, _, err = m.one(ctx, i.Pool, id)
 			out.State = r.State
 			return out, err
 		}
