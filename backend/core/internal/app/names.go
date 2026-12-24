@@ -8,11 +8,14 @@ import (
 	"github.com/google/uuid"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/reports"
+	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/database"
 )
@@ -47,26 +50,14 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 	if err != nil {
 		return err
 	}
-	books, err := ledger.Names(ctx, q, ids)
-	if err != nil {
-		return err
+	for _, more := range []func(context.Context, database.Querier, []uuid.UUID) (map[uuid.UUID]string, error){
+		ledger.Names, products.Names, reports.Names, imports.FileNames, clients.Names, files.Names, watch.Names} {
+		found, err := more(ctx, q, ids)
+		if err != nil {
+			return err
+		}
+		maps.Copy(names, found)
 	}
-	maps.Copy(names, books)
-	offered, err := products.Names(ctx, q, ids)
-	if err != nil {
-		return err
-	}
-	maps.Copy(names, offered)
-	made, err := reports.Names(ctx, q, ids)
-	if err != nil {
-		return err
-	}
-	maps.Copy(names, made)
-	files, err := imports.FileNames(ctx, q, ids)
-	if err != nil {
-		return err
-	}
-	maps.Copy(names, files)
 	people, err := access.RecordNames(ctx, q, ids)
 	if err != nil {
 		return err

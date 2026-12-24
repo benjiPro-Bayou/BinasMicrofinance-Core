@@ -75,7 +75,7 @@ func SaveRules(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.Clien
 	}
 	for n, l := range in.Levels {
 		for name, list := range map[string][]coreapi.ClientNeed{"person": l.Person, "company": value(l.Company)} {
-			if slices.Contains(forCompanies, need(list, name == "company")) {
+			if need(list, name == "company") != "" {
 				return 0, httpapi.Wrong(wrongText("levels", n, name), "need_wrong", "one of these belongs to the other kind of client")
 			}
 		}
@@ -379,7 +379,9 @@ func (f facts) risky(r coreapi.RiskRules) (coreapi.RiskLevel, []string) {
 		}
 	}
 	d := f.details
-	abroad := slices.ContainsFunc(d.Addresses, func(a coreapi.ClientAddress) bool { return a.Current && a.Country != nil && *a.Country != f.country.Code }) ||
+	abroad := slices.ContainsFunc(d.Addresses, func(a coreapi.ClientAddress) bool {
+		return a.Current && a.Country != nil && *a.Country != f.country.Code
+	}) ||
 		slices.ContainsFunc(d.Owners, func(o coreapi.ClientOwner) bool { return o.Country != nil && *o.Country != f.country.Code })
 	declared := false
 	if p := d.Person; p != nil {

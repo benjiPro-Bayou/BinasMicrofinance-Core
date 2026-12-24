@@ -158,7 +158,7 @@ func held(ctx context.Context, tx pgx.Tx, id uuid.UUID, version int) (client, er
 		return client{}, record.NotFound
 	case list[0].status == coreapi.ClientMerged:
 		return client{}, errMerged
-	case list[0].version != version:
+	case version != anyVersion && list[0].version != version:
 		return client{}, record.Changed
 	}
 	return list[0], nil
@@ -376,4 +376,6 @@ func InOffice(ctx context.Context, q database.Querier, offices ...uuid.UUID) (ye
 	return yes, q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM clients.total WHERE office_id = ANY($1) AND status IN ('pending', 'active') AND clients > 0)`, offices).Scan(&yes)
 }
 
-func wrongText(field string, n int, name string) string { return fmt.Sprintf("%s.%d.%s", field, n, name) }
+func wrongText(field string, n int, name string) string {
+	return fmt.Sprintf("%s.%d.%s", field, n, name)
+}

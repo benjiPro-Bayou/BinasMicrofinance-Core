@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
@@ -25,7 +26,7 @@ func eventTypes() []messages.EventType {
 	for record, text := range organisation.Records() {
 		list = append(list, messages.EventType{Type: "organisation." + record + ".saved", Text: text})
 	}
-	return list
+	return append(list, messages.EventType{Type: clients.Record + ".saved", Text: "Client"})
 }
 
 // door is what the message program may ask.

@@ -190,3 +190,8 @@ func Install(ctx context.Context, tx pgx.Tx, c change.Record, s Start) error {
 	}
 	return nil
 }
+
+// Names gives the names of the lists among these keys.
+func Names(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `SELECT id, name FROM watch.list WHERE id = ANY($1)`, ids)
+}

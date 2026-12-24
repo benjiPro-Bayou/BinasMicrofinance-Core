@@ -28,7 +28,7 @@ import (
 )
 
 // groups are the headings of the matrix, by module.
-var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard"}
+var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "clients": "Clients", "watch": "Watch list", "files": "Photos and papers", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard"}
 
 // cell is one right of a role.
 type cell struct {
@@ -411,8 +411,11 @@ func (m *Module) textOf(name action.Name) string {
 	if d, known := m.catalogue.Find(name); known {
 		return d.Text
 	}
-	if name == "organisation.institution.install" {
+	switch name {
+	case "organisation.institution.install":
 		return "Set up the institution"
+	case "clients.rule.apply":
+		return "Use new rules for all clients"
 	}
 	return string(name)
 }

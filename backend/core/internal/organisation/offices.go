@@ -467,6 +467,15 @@ func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[
 	return store.OfficeNames(ctx, q, ids)
 }
 
+// OfficesOn gives the open offices of a level.
+func OfficesOn(ctx context.Context, q database.Querier, level uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM organisation.office WHERE level_id = $1 AND closed_on IS NULL`, level)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 // CountryCodes gives the country of each office.
 func CountryCodes(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return database.Names(ctx, q, `SELECT id, country_code FROM organisation.office WHERE id = ANY($1)`, ids)
