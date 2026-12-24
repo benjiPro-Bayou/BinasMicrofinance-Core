@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { newRequestNumber } from '@binas/api-client';
+import { newRequestNumber, type Schemas } from '@binas/api-client';
 import type { Choice } from '@binas/ui-web';
-import { core } from '../core';
+import { core, newNotice } from '../core';
+import { correct, correcting, withSent } from './correcting';
 import { problemOf, type Problem } from './problems';
 
-type Answer<T> = { data?: T; error?: unknown };
+type Answer<T> = { data?: T; error?: unknown; response?: Response };
 
 /** Reads something and reads it again when `key` changes or after `again()`. */
 export function useLoad<T>(key: string, read: (signal: AbortSignal) => Promise<Answer<T>>) {
@@ -42,33 +43,62 @@ export function usePages(key: string) {
   };
 }
 
-/** Saves a form. The same content keeps its request number, so a second try after a lost answer changes nothing twice. */
-export function useSaving() {
+export type Header = { 'Request-Number': string; 'Request-Note'?: string; 'Request-Corrects'?: string };
+
+/**
+ * Saves a form. The same content keeps its request number, so a second try after a lost answer changes nothing twice.
+ * Most changes wait for a second person: then `save` gives false, because nothing is changed yet, and `sent` holds the request.
+ */
+export function useSaving(right?: string) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [saved, setSaved] = useState(false);
+  const [sent, setSent] = useState<Schemas['Waits']>();
+  const [note, setNote] = useState('');
   const last = useRef({ content: '', number: '' });
-  async function save(content: unknown, send: (header: { 'Request-Number': string }) => Promise<Answer<unknown>>): Promise<boolean> {
-    const text = JSON.stringify(content);
+  const action = useRef(right);
+  async function save(content: unknown, send: (header: Header) => Promise<Answer<unknown>>): Promise<boolean> {
+    const corrects = action.current && correcting()?.action === action.current ? correcting()?.id : undefined;
+    const text = JSON.stringify([content, note, corrects]);
     if (last.current.content !== text) last.current = { content: text, number: newRequestNumber() };
     setBusy(true);
     setProblem(undefined);
     setSaved(false);
+    setSent(undefined);
+    const header: Header = { 'Request-Number': last.current.number };
+    if (note.trim()) header['Request-Note'] = encodeURIComponent(note.trim());
+    if (corrects) header['Request-Corrects'] = corrects;
     let answer: Answer<unknown>;
-    try { answer = await send({ 'Request-Number': last.current.number }); } catch { answer = { error: {} }; }
+    try { answer = await send(header); } catch { answer = { error: {} }; }
     setBusy(false);
     if (answer.error !== undefined) { setProblem(problemOf(answer.error)); return false; }
     last.current = { content: '', number: '' };
+    setNote('');
+    if (answer.response?.status === 202) {
+      setSent(answer.data as Schemas['Waits']);
+      if (corrects) correct(undefined);
+      dispatchEvent(new Event(newNotice)); // the number at "My requests"
+      return false;
+    }
     setSaved(true);
     return true;
   }
-  return { busy, problem, saved, save, at: (field: string) => (problem?.field === field ? problem.text : undefined) };
+  return {
+    busy, problem, saved, save, sent, note, setNote,
+    /** Says which action this is, so that a corrected request replaces the old one. */
+    begin: (name: string) => { action.current = name; },
+    back: () => setSent(undefined),
+    at: (field: string) => (problem?.field === field ? problem.text : undefined),
+  };
 }
 export type Saving = ReturnType<typeof useSaving>;
 
-/** A form as one object. */
-export function useForm<T extends object>(first: T) {
-  const [f, setForm] = useState(first);
+/** What an action gave, when it was done at once. While it waits there is no answer yet. */
+export const doneNow = <T extends object>(got: { data?: T | Schemas['Waits']; response: Response }) => (got.response.status === 200 ? got.data as Exclude<T, Schemas['Waits']> : undefined);
+
+/** A form as one object. With its right, it opens with what was sent when somebody corrects such a request. */
+export function useForm<T extends object>(first: T, right?: string) {
+  const [f, setForm] = useState(() => withSent(first, right));
   const set = <K extends keyof T>(key: K, value: T[K]) => setForm((now) => ({ ...now, [key]: value }));
   return { f, set, setForm };
 }
@@ -84,4 +114,10 @@ export const findStaff = async (text: string, signal: AbortSignal): Promise<Choi
   const { data } = await core.GET('/employees', { params: { query: { search: text, status: 'active', limit: 8 } }, signal });
   if (!data) throw new Error('no answer');
   return data.items.map((e) => ({ id: e.id, name: `${e.first_name} ${e.last_name}`, note: e.office.name }));
+};
+
+export const findUsers = async (text: string, signal: AbortSignal): Promise<Choice[]> => {
+  const { data } = await core.GET('/users', { params: { query: { search: text, state: 'active', limit: 8 } }, signal });
+  if (!data) throw new Error('no answer');
+  return data.items.map((u) => ({ id: u.id, name: u.name, note: `${u.username}, ${u.office.name}` }));
 };

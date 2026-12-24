@@ -13,9 +13,12 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"runtime/debug"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/google/uuid"
@@ -169,6 +172,8 @@ type asked struct {
 	action    action.Definition
 	number    uuid.UUID
 	content   []byte
+	note      string
+	corrects  uuid.UUID
 }
 
 type key struct{}
@@ -180,7 +185,7 @@ func Request(ctx context.Context) (change.Request, error) {
 	if !ok || a.number == uuid.Nil {
 		return change.Request{}, errors.New("httpapi: this operation does not change anything")
 	}
-	return change.Request{Number: a.number, Action: a.action.Name, Kind: a.action.Kind, Actor: a.actor, Content: a.content}, nil
+	return change.Request{Number: a.number, Action: a.action.Name, Kind: a.action.Kind, Actor: a.actor, Content: a.content, Note: a.note, Corrects: a.corrects}, nil
 }
 
 // Wrap goes around each operation, inside the router, so the pattern of the
@@ -224,6 +229,18 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 			} else if err != nil {
 				if a.number, err = uuid.NewV7(); err != nil {
 					g.Refuse(w, r, err)
+					return
+				}
+			}
+			// A header holds only simple letters, so the note comes encoded.
+			note, err := url.QueryUnescape(r.Header.Get("Request-Note"))
+			if a.note = strings.TrimSpace(note); err != nil || utf8.RuneCountInString(a.note) > 300 || strings.ContainsFunc(a.note, unicode.IsControl) {
+				g.Refuse(w, r, Wrong("note", "field_wrong", "this note cannot be read or is too long"))
+				return
+			}
+			if text := r.Header.Get("Request-Corrects"); text != "" {
+				if a.corrects, err = uuid.Parse(text); err != nil {
+					g.Refuse(w, r, Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: "Request-Corrects needs the number of a request"})
 					return
 				}
 			}

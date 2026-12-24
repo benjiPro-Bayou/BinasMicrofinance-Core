@@ -24,16 +24,21 @@ docker build -q -t binas-core:bad-never --build-arg READY=503 "$root/tests/end-t
 BINAS_PORT=$BINAS_PORT "$root/deploy/environments/new-copy.sh" test one > "$work/log" 2>&1 || { cat "$work/log"; fail "new copy"; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/v1/health/ready")" = 404 ] || fail "health is open to everybody"
 
+# For every request, Docker's port forwarder opens one more connection, and the
+# port of that one stays blocked for a minute. The short pause keeps the test
+# below the 28,000 ports of the machine; without it, the forwarder itself
+# refuses requests, whatever the release does.
 traffic() { # [address]: four senders until the file "stop" exists
   local address=${1:-$address}
   rm -f "$work/stop" "$work"/answers.*
   for n in 1 2 3 4; do
     while [ ! -e "$work/stop" ]; do
-      curl -s -o /dev/null --max-time 10 -H 'Host: localhost' -w '%{http_code}\n' "$address" || true
+      curl -s -o /dev/null --max-time 10 -H 'Host: localhost' -w '%{http_code} %{errormsg}\n' "$address" || true
+      sleep 0.02
     done > "$work/answers.$n" &
   done
 }
-settle() { touch "$work/stop"; wait; sort "$work"/answers.* | uniq -c | tr -s ' \n' ' '; }
+settle() { touch "$work/stop"; wait; sed 's/ $//' "$work"/answers.* | sort | uniq -c | tr -s ' \n' ' '; }
 
 echo "1. a good release while requests keep coming"
 traffic

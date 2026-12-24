@@ -34,7 +34,7 @@ function Edit({ type: p, last, done, cancel }: { type?: PaymentType; last: numbe
   const [id] = useState(() => p?.id ?? newId());
   const { f, set } = useForm({
     name: p?.name ?? '', code: p?.code ?? '', description: p?.description ?? '', is_cash: p?.is_cash ?? false, position: p?.position ?? last + 1, status: p?.status ?? ('active' as const),
-  });
+  }, 'organisation.payment_type.save');
   const saving = useSaving();
   const { at } = saving;
   return (

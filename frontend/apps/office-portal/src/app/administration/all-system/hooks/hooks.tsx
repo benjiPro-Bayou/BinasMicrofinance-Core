@@ -40,7 +40,7 @@ export function Hooks() {
 
 function Edit({ hook, events, done, cancel }: { hook?: Hook; events: Schemas['EventType'][]; done: () => void; cancel: () => void }) {
   const [id] = useState(() => hook?.id ?? newId());
-  const { f, set } = useForm({ name: hook?.name ?? '', address: hook?.address ?? '', active: hook?.active ?? true, events: hook?.events ?? [] });
+  const { f, set } = useForm({ name: hook?.name ?? '', address: hook?.address ?? '', active: hook?.active ?? true, events: hook?.events ?? [] }, 'messages.hook.save');
   const saving = useSaving();
   const turn = (type: string, on: boolean) => set('events', on ? [...f.events, type] : f.events.filter((e) => e !== type));
   return (

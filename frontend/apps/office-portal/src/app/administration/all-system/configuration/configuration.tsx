@@ -4,12 +4,12 @@ import { Button, Card, Chip, Details, Note, PageHead, Table, Tabs } from '@binas
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
 import { useLoad, useSaving } from '../../../../shared/data';
-import { fullDay, Loaded } from '../../../../shared/parts';
+import { Went, fullDay, Loaded } from '../../../../shared/parts';
 
 export function Configuration() {
   const list = useLoad('settings', (signal) => core.GET('/settings', { signal }));
   const system = useLoad('system', (signal) => core.GET('/system', { signal }));
-  const saving = useSaving();
+  const saving = useSaving('organisation.setting.save');
   const turn = async (s: Schemas['Setting']) => {
     const body = { version: s.version, on: !s.on };
     await saving.save({ name: s.name, ...body }, (header) => core.PUT('/settings/{setting}', { params: { path: { setting: s.name }, header }, body }));
@@ -20,7 +20,7 @@ export function Configuration() {
       <PageHead title="Configuration" crumb="All system" />
       <Tabs label="Configuration" items={[
         { name: 'Switches', content: <>
-          {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+          <Went saving={saving} />
           <Table label="Switches" rows={list.data?.items} rowKey={(s) => s.name} problem={list.problem?.text} columns={[
             { name: 'Setting', cell: (s) => s.text },
             { name: 'Value', cell: (s) => s.on ? <Chip tone="good">On</Chip> : <Chip tone="off">Off</Chip> },

@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/database"
@@ -37,10 +38,14 @@ type Actor struct {
 
 // Reasons for a change without an approval. The database holds the same list.
 const (
-	Installation      = "installation"
-	ServerWork        = "server_work"
-	OwnAccount        = "own_account"
-	ApprovalsNotBuilt = "approvals_not_built"
+	Installation = "installation"
+	ServerWork   = "server_work"
+	OwnAccount   = "own_account"
+	// ApprovalStep: to ask, to answer and to take back, and work that is
+	// itself the look of a second person.
+	ApprovalStep = "approval_step"
+	// StopFirst: something dangerous was stopped at once and is checked now.
+	StopFirst = "stop_first"
 )
 
 // Approval names the approval, or the reason why there is none. Exactly one of
@@ -61,6 +66,10 @@ type Request struct {
 	// Content is everything that was asked, byte for byte. The same number with
 	// other content is an error of the sender and is refused.
 	Content []byte
+	// Note is what the maker tells the checker. Corrects names the request
+	// that was sent back and is replaced by this one.
+	Note     string
+	Corrects uuid.UUID
 }
 
 // Record is the saved change. Rows that the change writes refer to its ID.
@@ -69,6 +78,23 @@ type Record struct {
 	Action       action.Name
 	Actor        Actor
 	BusinessDate day.Date
+	amount       *decimal.Decimal
+}
+
+// Moves says how much money the change moves, in the base currency. The rules
+// for checkers count from amounts.
+func (c Record) Moves(amount decimal.Decimal) {
+	if c.amount != nil {
+		*c.amount = amount
+	}
+}
+
+// Amount is what Moves was told, or zero.
+func (c Record) Amount() decimal.Decimal {
+	if c.amount == nil {
+		return decimal.Zero
+	}
+	return *c.amount
 }
 
 // Answer is kept to be given again. It must not hold personal data.
@@ -162,7 +188,7 @@ func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 		if err != nil {
 			return fmt.Errorf("business date: %w", err)
 		}
-		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date}
+		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal)}
 		var approval *uuid.UUID
 		if q.Approval.ID != uuid.Nil {
 			approval = &q.Approval.ID
@@ -216,6 +242,16 @@ func Direct(ctx context.Context, tx pgx.Tx, name action.Name, actor Actor, date 
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
 		number, name, r.Actor.Kind, r.Actor.ID, date, reason).Scan(&r.ID)
 	return r, err
+}
+
+// Try records a change only to see what it would do. It runs in a part of a
+// transaction that is always undone; the database would not save it either.
+func Try(ctx context.Context, tx pgx.Tx, q Request, date day.Date, approval uuid.UUID) (Record, error) {
+	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal)}
+	return r, tx.QueryRow(ctx, `
+		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, approval_id)
+		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		q.Number, q.Action, q.Actor.Kind, q.Actor.ID, date, approval).Scan(&r.ID)
 }
 
 func earlier(ctx context.Context, tx pgx.Tx, q Request, fingerprint []byte) (Answer, error) {

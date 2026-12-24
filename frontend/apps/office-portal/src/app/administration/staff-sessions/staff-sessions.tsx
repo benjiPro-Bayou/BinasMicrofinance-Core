@@ -7,7 +7,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
 import { findOffices, useCalm, useLoad, usePages, useSaving } from '../../../shared/data';
 import { useRights } from '../../../shared/me';
-import { fullTime } from '../../../shared/parts';
+import { Went, fullTime } from '../../../shared/parts';
 import { EmergencyAccess } from './emergency';
 
 export function StaffSessions() {
@@ -41,7 +41,7 @@ function Sessions() {
         <SearchBox label="Name or username" value={text} onChange={setText} />
         <FindField hideLabel label="Office" placeholder="All offices" value={below} onChange={setBelow} find={findOffices} />
       </Tools>
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Table label="Sessions" rows={list.data?.items} rowKey={(s) => s.id} problem={list.problem?.text} empty="Nobody fits this search." columns={[
         { name: 'User', cell: (s) => <Link href={`/administration/users/${s.user.id}`}>{s.user.name}</Link> },
         { name: 'Office', cell: (s) => s.office.name },

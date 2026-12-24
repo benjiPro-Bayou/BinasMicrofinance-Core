@@ -89,6 +89,18 @@ func (s *Service) Refresh(ctx context.Context) error {
 	return s.away(err)
 }
 
+// ready makes sure that the settings are there before any work. Without them
+// every message would look like one without a text or a way, and would be
+// given up for good. While nothing is known yet, the messages wait.
+func (s *Service) ready(ctx context.Context) (bool, error) {
+	if s.settings.Load() == nil {
+		if err := s.Refresh(ctx); err != nil {
+			return false, err
+		}
+	}
+	return s.settings.Load() != nil, nil
+}
+
 // away: the core can be down for a while. That is no fault of this program,
 // so it is noted once and the work goes on.
 func (s *Service) away(err error) error {
@@ -225,6 +237,9 @@ func addSending(ctx context.Context, q database.Querier, message uuid.UUID, kind
 // Take brings new messages over from the core. The messages and the place in
 // the list are saved together, so none is lost and none is taken twice.
 func (s *Service) Take(ctx context.Context) error {
+	if ready, err := s.ready(ctx); !ready {
+		return err
+	}
 	for {
 		var from inside.Place
 		if err := s.in.Pool.QueryRow(ctx, `SELECT transaction_number::text::bigint, position FROM delivery.place`).
@@ -349,6 +364,9 @@ type job struct {
 // SendLine sends what waits in one line, several at the same time. What it
 // takes is set aside for a minute; if this server stops, another one goes on.
 func (s *Service) SendLine(ctx context.Context, line, workers int) error {
+	if ready, err := s.ready(ctx); !ready {
+		return err
+	}
 	for {
 		rows, err := s.in.Pool.Query(ctx, `
 			UPDATE delivery.sending t SET next_at = clock_timestamp() + interval '1 minute', tries = tries + 1
@@ -445,6 +463,9 @@ func (s *Service) hand(ctx context.Context, sending uuid.UUID, connection string
 
 // AskArrived asks the companies what became of the messages they took.
 func (s *Service) AskArrived(ctx context.Context) error {
+	if ready, err := s.ready(ctx); !ready {
+		return err
+	}
 	for {
 		rows, err := s.in.Pool.Query(ctx, `
 			UPDATE delivery.sending t SET next_at = clock_timestamp() + interval '1 minute', tries = tries + 1
@@ -514,6 +535,9 @@ type open struct {
 
 // UseSecond looks at the messages whose time for the first way is over.
 func (s *Service) UseSecond(ctx context.Context) error {
+	if ready, err := s.ready(ctx); !ready {
+		return err
+	}
 	rows, err := s.in.Pool.Query(ctx, `
 		UPDATE delivery.message m SET second_at = clock_timestamp() + interval '10 seconds'
 		FROM (SELECT id FROM delivery.message WHERE second_state = 'open' AND second_at <= clock_timestamp()

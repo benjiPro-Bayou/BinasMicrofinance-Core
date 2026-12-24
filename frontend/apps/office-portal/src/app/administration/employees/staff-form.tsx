@@ -12,7 +12,7 @@ export function StaffForm({ id, employee: e, done }: { id: string; employee?: Em
   const { f, set } = useForm({
     first_name: e?.first_name ?? '', last_name: e?.last_name ?? '', loan_officer: e?.loan_officer ?? false, joined_on: e?.joined_on ?? '', external_id: e?.external_id ?? '',
     status: e?.status ?? ('active' as const), office: e?.office as Choice | undefined, mobile: undefined as string | undefined,
-  });
+  }, 'organisation.employee.save');
   const saving = useSaving();
   const { at } = saving;
   return (

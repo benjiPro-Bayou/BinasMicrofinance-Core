@@ -7,7 +7,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '../../../core';
 import { findOffices, useCalm, useLoad, usePages, useSaving } from '../../../shared/data';
 import { Can, useRights } from '../../../shared/me';
-import { fullDay, fullTime, Loaded } from '../../../shared/parts';
+import { Went, fullDay, fullTime, Loaded } from '../../../shared/parts';
 
 type User = Schemas['ReviewUser'];
 const findings: Record<Schemas['ReviewFinding'], [string, Tone]> = {
@@ -23,7 +23,7 @@ export function AccessReview() {
       <PageHead title="Access review" crumb="Users">
         {review.data && !review.data.open && <Can make="access.review.start"><Button onClick={() => setAsk(true)}>Start a review now</Button></Can>}
       </PageHead>
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Loaded from={review}>{(r) => (
         <>
           <Figures items={[
@@ -93,7 +93,7 @@ function Answer({ user: u, close }: { user: User; close: (done: boolean) => void
       <p>Which roles does this person still need for the work?</p>
       {roles.map(([id, name]) => <CheckField key={id} label={name} checked={keep.includes(id)} onChange={(e) => setKeep(e.target.checked ? [...keep, id] : keep.filter((x) => x !== id))} />)}
       <TextField label="Note for the report" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
     </Confirm>
   );
 }
