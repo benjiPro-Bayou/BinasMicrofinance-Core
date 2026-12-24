@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Fields, Figures, Note, PageHead, SearchBox, SelectField, Table, Tabs, TextField, Tools, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useForm, useLoad, usePages, useSaving } from '../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
 import { channelNames, reasonText, waitText, type Channel } from '../../../shared/messages';
-import { Form, fullTime, Loaded } from '../../../shared/parts';
+import { Form, fullTime, Loaded } from '@binas/staff-web/parts';
 
 type State = Schemas['DeliveryState'];
 

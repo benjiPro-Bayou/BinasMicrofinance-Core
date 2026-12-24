@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { PageHead, SearchBox, Tools } from '@binas/ui-web';
-import { Loaded } from '../../../shared/parts';
-import { ReportList, useReports } from '../../../shared/reports';
+import { Loaded } from '@binas/staff-web/parts';
+import { ReportList, useReports } from '@binas/staff-web/reports';
 
 export function Reports() {
   const reports = useReports();

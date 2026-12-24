@@ -6,6 +6,7 @@ services:
   message: *here
   report: *here
   office-portal: *here
+  branch-portal: *here
   portal-door: *here
   entry: *here
   owner: *here

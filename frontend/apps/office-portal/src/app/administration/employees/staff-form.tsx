@@ -2,9 +2,9 @@
 
 import { CheckField, Fields, FindField, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useForm, useSaving } from '../../../shared/data';
-import { Form } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useForm, useSaving } from '@binas/staff-web/data';
+import { Form } from '@binas/staff-web/parts';
 
 type Employee = Schemas['Employee'];
 

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { ButtonLink, Chip, Note, PageHead, SelectField, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useForm, useLoad, useSaving } from '../../../shared/data';
-import { Form } from '../../../shared/parts';
-import { Can } from '../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form } from '@binas/staff-web/parts';
+import { Can } from '@binas/staff-web/me';
 
 export const uses: Record<Schemas['CurrencyUse'], string> = {
   exchange: 'Buy and sell at the counter', savings: 'Savings accounts', deposits: 'Deposits', loans: 'Loans', payments: 'Transfers and payments',

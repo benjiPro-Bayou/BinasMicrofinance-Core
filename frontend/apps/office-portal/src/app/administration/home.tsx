@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ButtonLink, Card, Chip, Figures, Note, PageHead, Table, type Figure, type Tone } from '@binas/ui-web';
-import { core } from '../../core';
-import { useLoad } from '../../shared/data';
-import { useRights } from '../../shared/me';
-import { fullDay, fullTime } from '../../shared/parts';
-import { some, waitingFor } from '../../shared/requests';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { fullDay, fullTime } from '@binas/staff-web/parts';
+import { some, waitingFor } from '@binas/staff-web/requests';
 
 const at = '/administration';
 type Matter = { name: string; note?: string; state: string; tone: Tone; href: string };

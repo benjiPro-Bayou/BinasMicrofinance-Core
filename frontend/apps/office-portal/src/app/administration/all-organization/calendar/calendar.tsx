@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Button, CheckField, Chip, Fields, FindField, PageHead, Pager, SelectField, Table, Tabs, TextArea, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { findOffices, useForm, useLoad, usePages, useSaving } from '../../../../shared/data';
-import { Form, fullDay, Loaded } from '../../../../shared/parts';
-import { newId } from '../../../../shared/new-id';
-import { Can } from '../../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
+import { Can } from '@binas/staff-web/me';
 
 type Holiday = Schemas['Holiday'];
 const moves: Record<Schemas['HolidayMove'], string> = { next_working_day: 'Next working day', next_installment: 'Next installment date', chosen_date: 'A chosen date' };
