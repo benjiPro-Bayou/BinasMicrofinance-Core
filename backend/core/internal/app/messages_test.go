@@ -67,20 +67,28 @@ var buildMessages = sync.OnceValues(func() (string, error) {
 	return file, nil
 })
 
+// free gives an address that nobody uses.
+func free(t testing.TB) string {
+	t.Helper()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	return l.Addr().String()
+}
+
 // withMessages starts the real message program next to the core, the way a
 // server does it: its own database, migrate, install, serve.
-func withMessages(t testing.TB, date string, testSender bool) tester {
+func withMessages(t testing.TB, date string, testSender bool, also ...func(*config.Config)) tester {
 	t.Helper()
-	free := func() string {
-		l, err := net.Listen("tcp", "127.0.0.1:0")
-		if err != nil {
-			t.Fatal(err)
+	health, door := free(t), free(t)
+	s := signedInWith(t, date, func(c *config.Config) {
+		c.TestSender, c.Message = testSender, "http://"+door
+		for _, a := range also {
+			a(c)
 		}
-		defer l.Close()
-		return l.Addr().String()
-	}
-	health, door := free(), free()
-	s := signedInWith(t, date, func(c *config.Config) { c.TestSender, c.Message = testSender, "http://"+door })
+	})
 	core := httptest.NewServer(s.app.Inside())
 	t.Cleanup(core.Close)
 

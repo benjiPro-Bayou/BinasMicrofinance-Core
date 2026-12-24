@@ -26,6 +26,7 @@ import (
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
+	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/program"
 )
 
@@ -144,6 +145,6 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, _ []string)
 	}
 	defer a.Close()
 	go a.Watch(ctx)
-	return program.Serve(ctx, cfg, log, a.Stop, program.Server{Listen: cfg.Listen, Handler: a.Handler()},
+	return program.Serve(ctx, cfg, log, a.Stop, program.Server{Listen: cfg.Listen, Handler: a.Handler(), Longest: inside.ReportLimit + 30*time.Second},
 		program.Server{Listen: cfg.InsideListen, Handler: a.Inside()})
 }

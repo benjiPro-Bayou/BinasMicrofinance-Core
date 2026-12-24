@@ -131,5 +131,220 @@
       {"category": "Doubtful", "from": 61, "to": 90, "rate": "50", "provision_account": "#12900", "expense_account": "#53100"},
       {"category": "Loss", "from": 91, "rate": "100", "provision_account": "#12900", "expense_account": "#53100"}
     ]}}
+  ],
+  "reports": [
+    {
+      "name": "Trial balance",
+      "description": "Every ledger account at the start, the debit and credit of the days, and at the end. Debit and credit are equal.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "At the start",
+        "Debit",
+        "Credit",
+        "End debit",
+        "End credit"
+      ],
+      "query": [
+        "WITH sums AS (",
+        "  SELECT code, account,",
+        "    coalesce(sum(debit - credit) FILTER (WHERE business_date < :from), 0) AS start,",
+        "    coalesce(sum(debit) FILTER (WHERE business_date >= :from), 0) AS debit,",
+        "    coalesce(sum(credit) FILTER (WHERE business_date >= :from), 0) AS credit",
+        "  FROM report.ledger_days WHERE currency = :currency AND business_date <= :to GROUP BY code, account)",
+        "SELECT code AS \"Code\", account AS \"Account\", start AS \"At the start\", debit AS \"Debit\", credit AS \"Credit\",",
+        "  greatest(start + debit - credit, 0) AS \"End debit\", greatest(credit - start - debit, 0) AS \"End credit\"",
+        "FROM sums WHERE start <> 0 OR debit <> 0 OR credit <> 0 ORDER BY code"
+      ]
+    },
+    {
+      "name": "Balance sheet",
+      "description": "What the institution has, what it owes and its own capital at the end of a day. Both sides are equal.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Assets",
+        "Liabilities and equity"
+      ],
+      "query": [
+        "WITH sums AS (",
+        "  SELECT kind, code, account, sum(debit - credit) AS amount FROM report.ledger_days",
+        "  WHERE currency = :currency AND business_date <= :day GROUP BY kind, code, account),",
+        "sides AS (",
+        "  SELECT 1 AS place, code, account, amount AS assets, NULL::numeric AS others FROM sums WHERE kind = 'asset'",
+        "  UNION ALL SELECT 2, code, account, NULL, -amount FROM sums WHERE kind = 'liability'",
+        "  UNION ALL SELECT 3, code, account, NULL, -amount FROM sums WHERE kind = 'equity'",
+        "  UNION ALL SELECT 4, NULL, 'Result that is not closed yet', NULL, -sum(amount) FROM sums WHERE kind IN ('income', 'expense'))",
+        "SELECT CASE place WHEN 1 THEN 'Assets' WHEN 2 THEN 'Liabilities' ELSE 'Equity' END AS \"Part\", code AS \"Code\", account AS \"Account\",",
+        "  assets AS \"Assets\", others AS \"Liabilities and equity\"",
+        "FROM sides WHERE coalesce(assets, others, 0) <> 0 ORDER BY place, code"
+      ]
+    },
+    {
+      "name": "Income statement",
+      "description": "Income and expense of the days, and what is left. The total of the last column is the result.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Income",
+        "Expense",
+        "Result"
+      ],
+      "query": [
+        "WITH sums AS (",
+        "  SELECT kind, code, account, sum(credit - debit) AS amount FROM report.ledger_days",
+        "  WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense') GROUP BY kind, code, account)",
+        "SELECT code AS \"Code\", account AS \"Account\", CASE WHEN kind = 'income' THEN amount END AS \"Income\",",
+        "  CASE WHEN kind = 'expense' THEN -amount END AS \"Expense\", amount AS \"Result\"",
+        "FROM sums WHERE amount <> 0 ORDER BY kind DESC, code"
+      ]
+    },
+    {
+      "name": "General ledger",
+      "description": "Every line of one ledger account, with the balance after it.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": true,
+      "totals": [
+        "Debit",
+        "Credit"
+      ],
+      "query": [
+        "WITH start AS (",
+        "  SELECT coalesce(sum(debit - credit), 0) AS amount FROM report.ledger_days",
+        "  WHERE account_id = :account AND currency = :currency AND business_date < :from),",
+        "lines AS (",
+        "  SELECT business_date, entry, line, office_id, source, coalesce(comment, reference) AS about, debit, credit,",
+        "    sum(debit - credit) OVER (ORDER BY business_date, entry, line) AS moved",
+        "  FROM report.ledger_lines WHERE account_id = :account AND currency = :currency AND business_date BETWEEN :from AND :to),",
+        "both_parts AS (",
+        "  SELECT :from AS day, 0::bigint AS entry, 0 AS line, NULL AS office, 'At the start' AS about, NULL::numeric AS debit, NULL::numeric AS credit, amount AS balance FROM start",
+        "  UNION ALL SELECT l.business_date, l.entry, l.line, o.office, coalesce(l.about, l.source), nullif(l.debit, 0), nullif(l.credit, 0), start.amount + l.moved",
+        "  FROM lines l JOIN report.organisation_offices o ON o.office_id = l.office_id CROSS JOIN start)",
+        "SELECT day AS \"Day\", nullif(entry, 0)::text AS \"Entry\", office AS \"Office\", about AS \"What\", debit AS \"Debit\", credit AS \"Credit\", balance AS \"Balance\"",
+        "FROM both_parts ORDER BY day, entry, line"
+      ]
+    },
+    {
+      "name": "Journal",
+      "description": "Every entry of the days with its lines, those by hand and those of the system. Debit and credit are equal.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Debit",
+        "Credit"
+      ],
+      "query": [
+        "SELECT l.business_date AS \"Day\", l.entry::text AS \"Entry\",",
+        "  CASE l.made WHEN 'manual' THEN 'By hand' WHEN 'opening' THEN 'Opening balance' WHEN 'reversal' THEN 'Reversal' ELSE 'System' END AS \"Made\",",
+        "  o.office AS \"Office\", l.code AS \"Code\", l.account AS \"Account\", coalesce(l.comment, l.reference, l.source) AS \"What\",",
+        "  nullif(l.debit, 0) AS \"Debit\", nullif(l.credit, 0) AS \"Credit\"",
+        "FROM report.ledger_lines l JOIN report.organisation_offices o ON o.office_id = l.office_id",
+        "WHERE l.currency = :currency AND l.business_date BETWEEN :from AND :to ORDER BY l.business_date, l.entry, l.line"
+      ]
+    },
+    {"name": "Result of the days", "description": "Income less expense from the first to the last day.", "area": "accounting", "kind": "number", "on_home": true, "dates": "period", "by_currency": true, "by_account": false, "totals": [],
+      "query": ["SELECT coalesce(sum(credit - debit), 0) AS \"Result\" FROM report.ledger_days",
+        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense')"]},
+    {"name": "Largest expenses", "description": "The ten accounts with the largest expense from the first to the last day.", "area": "accounting", "kind": "chart", "on_home": true, "dates": "period", "by_currency": true, "by_account": false, "totals": ["Expense"],
+      "query": ["SELECT account AS \"Account\", sum(debit - credit) AS \"Expense\" FROM report.ledger_days",
+        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind = 'expense'", "GROUP BY account HAVING sum(debit - credit) > 0 ORDER BY 2 DESC, 1 LIMIT 10"]},
+    {
+      "name": "Offices and staff",
+      "description": "Every open office with its district and how many people work there.",
+      "area": "offices",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Staff",
+        "Loan officers"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\", o.level AS \"Level\", o.opened_on AS \"Opened\",",
+        "  count(s.employee_id) AS \"Staff\", count(s.employee_id) FILTER (WHERE s.loan_officer) AS \"Loan officers\"",
+        "FROM report.organisation_offices o LEFT JOIN report.organisation_staff s ON s.office_id = o.office_id AND s.status = 'active'",
+        "WHERE o.closed_on IS NULL GROUP BY o.office_id, o.district, o.office, o.level, o.opened_on ORDER BY o.district NULLS FIRST, o.office"
+      ]
+    },
+    {
+      "name": "Open offices",
+      "description": "How many offices are open now.",
+      "area": "offices",
+      "kind": "number",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "SELECT count(*) AS \"Open offices\" FROM report.organisation_offices WHERE closed_on IS NULL"
+      ]
+    },
+    {
+      "name": "Staff by district",
+      "description": "How many people work in each district.",
+      "area": "offices",
+      "kind": "chart",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Staff"
+      ],
+      "query": [
+        "SELECT coalesce(o.district, o.office) AS \"District\", count(*) AS \"Staff\"",
+        "FROM report.organisation_offices o JOIN report.organisation_staff s ON s.office_id = o.office_id AND s.status = 'active'",
+        "GROUP BY 1 ORDER BY 2 DESC, 1"
+      ]
+    },
+    {
+      "name": "Employment letter",
+      "description": "Says that somebody works here, for a bank, a landlord or an embassy.",
+      "area": "offices",
+      "kind": "letter",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": false,
+      "by_account": false,
+      "by_staff": true,
+      "totals": [],
+      "query": [
+        "SELECT s.first_name AS \"First name\", s.last_name AS \"Last name\", o.office AS \"Office\", s.joined_on AS \"First day\"",
+        "FROM report.organisation_staff s JOIN report.organisation_offices o ON o.office_id = s.office_id WHERE s.employee_id = :staff AND s.status = 'active'"
+      ],
+      "letter": [
+        "To whom it may concern",
+        "",
+        "We confirm that {First name} {Last name} works with us in the office {Office} since {First day}.",
+        "",
+        "This letter is given at the wish of the member of staff.",
+        "",
+        "",
+        "Signature and stamp"
+      ]
+    }
   ]
 }

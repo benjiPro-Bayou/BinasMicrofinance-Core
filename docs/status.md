@@ -14,7 +14,8 @@
 | 1J Account numbers | Ready |
 | 1K Products and rules | Ready |
 | 1L Day end | Ready |
-| 1M to 1Q | Not started |
+| 1M Reports | Ready |
+| 1N to 1Q | Not started |
 
 ## 1A Project base
 
@@ -266,3 +267,26 @@ Limits:
   it needs sums of closed months.
 - "Run again" was tested through the core, not in a browser.
 - Copies made before 1L must be made again with `deploy/environments/new-copy.sh`.
+
+## 1M Reports
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.14 a report, letter or dashboard is made and given to chosen roles | `core/internal/app/reports_test.go`; from the screen in `frontend/apps/office-portal/tests/reports.spec.ts` | The query is written by hand, in SQL |
+| A5.19 a new report cannot change data, stops after 2 minutes, shows only the offices of the role, and waits for a second person | `report/internal/query/read_test.go`: refused queries; `core/internal/app/reports_test.go`: on the database, with a branch manager who sees only the own branch | |
+| R84 every report that is opened, printed or exported is written down; a file carries its number and maker | the same tests, and the tab "Made and exported" | |
+| R85, R86 a report says its days and when it was made, and when a day can still change; its totals fit the ledger | `core/internal/app/reports_test.go` | |
+| Reports fail alone | `tests/end-to-end/message_test.sh`: without the report program the core works on | |
+
+There are eleven reports: trial balance, balance sheet, income statement, general
+ledger, journal, result, largest expenses, offices and staff, open offices, staff
+by district, and an employment letter. Reports on clients, loans and savings come with them.
+
+- Excel and CSV files have at most 20,000 rows. More, with a second person, and
+  the list of kept files come with 2J. So does sending by time.
+- PDF is made by the print window of the browser.
+- The message to compliance about files with more than 5,000 rows comes in 1N.
+- Reports read the main database, at most four at once. The copy for them comes in 1P.
+- The balance sheet adds up all days since the beginning. Before 2L it needs sums of closed months.
+- Who approves a report reads the query in the request, but does not try it there.
+- Copies made before 1M must be made again with `deploy/environments/new-copy.sh`.

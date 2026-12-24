@@ -1674,6 +1674,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reports that the user may open */
+        get: operations["listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Work out a report; it is written down who asked */
+        post: operations["runReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A report as a file, at most 20,000 rows */
+        post: operations["makeReportFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All reports with their queries */
+        get: operations["listReportDefinitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-definitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One report with all its versions */
+        get: operations["getReportDefinition"];
+        /** Add a report or change one */
+        put: operations["saveReportDefinition"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-tries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The first 100 rows of a query that is not saved */
+        post: operations["tryReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a query can read */
+        get: operations["listReportSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who opened, printed or took out a report, the newest first */
+        get: operations["listReportRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ledger/accounts": {
         parameters: {
             query?: never;
@@ -2259,6 +2396,183 @@ export interface components {
             may_run: boolean;
             steps: components["schemas"]["JobStep"][];
             last_run?: components["schemas"]["JobRun"];
+        };
+        /** @enum {string} */
+        ReportArea: "accounting" | "offices" | "loans" | "clients" | "savings" | "payments" | "cash" | "compliance";
+        /**
+         * @description A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+         * @enum {string}
+         */
+        ReportKind: "table" | "chart" | "number" | "letter";
+        /** @enum {string} */
+        ReportDates: "none" | "day" | "period";
+        /** @enum {string} */
+        ReportStatus: "active" | "off";
+        /** @enum {string} */
+        ReportWhat: "tried" | "seen" | "printed" | "excel" | "csv";
+        Report: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            area: components["schemas"]["ReportArea"];
+            kind: components["schemas"]["ReportKind"];
+            /** @description Stands on the first page of those who may open it */
+            on_home: boolean;
+            dates: components["schemas"]["ReportDates"];
+            by_currency: boolean;
+            by_account: boolean;
+            by_staff: boolean;
+        };
+        ReportList: {
+            items: components["schemas"]["Report"][];
+            business_date: components["schemas"]["Day"];
+            base_currency: string;
+        };
+        ReportChoices: {
+            /**
+             * Format: uuid
+             * @description This office and all below it; empty for all offices of the user
+             */
+            office_id?: string;
+            day?: components["schemas"]["Day"];
+            from?: components["schemas"]["Day"];
+            to?: components["schemas"]["Day"];
+            currency?: string;
+            /** Format: uuid */
+            account_id?: string;
+            /** Format: uuid */
+            staff_id?: string;
+        };
+        ReportRunInput: {
+            choices: components["schemas"]["ReportChoices"];
+            /** @description All rows of a report that is printed */
+            print?: boolean;
+        };
+        ReportFileInput: {
+            choices: components["schemas"]["ReportChoices"];
+            /** @enum {string} */
+            form: "excel" | "csv";
+        };
+        ReportFile: {
+            name: string;
+            type: string;
+            /** Format: byte */
+            content: string;
+            number: number;
+            rows: number;
+        };
+        ReportColumn: {
+            name: string;
+            /** @enum {string} */
+            type: "text" | "whole" | "number" | "date" | "time" | "yes_no";
+        };
+        ReportFact: {
+            name: string;
+            value: string;
+        };
+        ReportResult: {
+            number: number;
+            name: string;
+            kind: components["schemas"]["ReportKind"];
+            letter?: string;
+            facts: components["schemas"]["ReportFact"][];
+            /** Format: date-time */
+            made_at: string;
+            made_by: string;
+            /** @description The figures can still change */
+            open_day: boolean;
+            may_export: boolean;
+            columns: components["schemas"]["ReportColumn"][];
+            rows: (string | null)[][];
+            totals?: (string | null)[];
+            /** @description How many rows there are, at most 20,000 */
+            count: number;
+            /** @description There are more than 20,000 rows, so there are no totals */
+            more: boolean;
+        };
+        ReportDefinitionInput: {
+            version: number;
+            name: string;
+            description: string;
+            area: components["schemas"]["ReportArea"];
+            kind: components["schemas"]["ReportKind"];
+            on_home: boolean;
+            dates: components["schemas"]["ReportDates"];
+            by_currency: boolean;
+            by_account: boolean;
+            by_staff: boolean;
+            /** @description The columns that have a total */
+            totals: string[];
+            query: string;
+            /** @description The text of a letter, with {Column} for each value */
+            letter?: string;
+            /** @description Empty for every role that may open reports */
+            roles: string[];
+            status: components["schemas"]["ReportStatus"];
+        };
+        ReportDefinition: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            description: string;
+            area: components["schemas"]["ReportArea"];
+            kind: components["schemas"]["ReportKind"];
+            on_home: boolean;
+            dates: components["schemas"]["ReportDates"];
+            by_currency: boolean;
+            by_account: boolean;
+            by_staff: boolean;
+            /** @description The columns that have a total */
+            totals: string[];
+            query: string;
+            letter?: string;
+            roles: components["schemas"]["Named"][];
+            status: components["schemas"]["ReportStatus"];
+        };
+        ReportDefinitionList: {
+            items: components["schemas"]["ReportDefinition"][];
+            /** @description The roles that may open reports */
+            roles: components["schemas"]["Named"][];
+        };
+        ReportDefinitionFull: {
+            versions: components["schemas"]["ReportDefinition"][];
+            roles: components["schemas"]["Named"][];
+        };
+        ReportTryInput: {
+            name: string;
+            kind: components["schemas"]["ReportKind"];
+            /** @description The columns that have a total */
+            totals: string[];
+            query: string;
+            /** @description The text of a letter, with {Column} for each value */
+            letter?: string;
+            choices: components["schemas"]["ReportChoices"];
+        };
+        ReportSource: {
+            name: string;
+            columns: components["schemas"]["ReportColumn"][];
+        };
+        ReportSourceList: {
+            items: components["schemas"]["ReportSource"][];
+        };
+        ReportRun: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            report: string;
+            who: string;
+            what: components["schemas"]["ReportWhat"];
+            choices: components["schemas"]["ReportFact"][];
+            /** Format: date-time */
+            started_at: string;
+            rows?: number;
+            problem?: string;
+        };
+        ReportRunList: {
+            items: components["schemas"]["ReportRun"][];
+            next?: string;
         };
         JobList: {
             items: components["schemas"]["Job"][];
@@ -4324,6 +4638,7 @@ export interface components {
         OfficeStatus: "open" | "closed";
         StaffStatus: "active" | "inactive";
         HolidaysFrom: components["schemas"]["Day"];
+        ReportWhat: components["schemas"]["ReportWhat"];
         /** @description The value "next" of the list before */
         Cursor: string;
         Limit: number;
@@ -7156,6 +7471,230 @@ export interface operations {
                 };
             };
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports that the user may open */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    runReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRunInput"];
+            };
+        };
+        responses: {
+            /** @description Work out a report; it is written down who asked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeReportFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportFileInput"];
+            };
+        };
+        responses: {
+            /** @description A report as a file, at most 20,000 rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReportDefinitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All reports with their queries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDefinitionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getReportDefinition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One report with all its versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDefinitionFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveReportDefinition: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDefinitionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTryInput"];
+            };
+        };
+        responses: {
+            /** @description The first 100 rows of a query that is not saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReportSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a query can read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSourceList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReportRuns: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                what?: components["parameters"]["ReportWhat"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who opened, printed or took out a report, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRunList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

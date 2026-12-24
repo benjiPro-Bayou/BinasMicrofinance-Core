@@ -13,7 +13,9 @@ to the Vault, in two files (`vault_role`, `vault_secret`).
 | `secret/inside-<institution>/core-message` | The key with which the two programs know each other |
 
 The message program has the same keys and logins as the core, with `message` in
-place of `core`. Neither program can open what belongs to the other.
+place of `core`. Neither program can open what belongs to the other. The report
+program has no keys, only a login that reads the views for reports, and
+`secret/inside-<institution>/core-report`.
 
 `policies/` says what a program may do. One institution never sees another.
 
@@ -22,7 +24,7 @@ place of `core`. Neither program can open what belongs to the other.
 | Script | Does |
 |---|---|
 | `first-setup.sh <copy>` | Prepares a new Vault (called by `new-copy.sh`) |
-| `institution.sh <copy> <institution> [core\|message]` | Keys, logins and access of one institution, for one program |
+| `institution.sh <copy> <institution> [core\|message\|report]` | Keys, logins and access of one institution, for one program |
 | `unseal.sh <copy>` | Opens the Vault after a restart |
 | `backup.sh <copy> <file>`, `restore.sh <copy> <file>` | Backup of everything in it |
 

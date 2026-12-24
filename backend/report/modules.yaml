@@ -1,0 +1,4 @@
+# Which module of the report program may call which. The automatic check
+# (tools/checkcode) refuses anything else.
+file: []
+query: [file]

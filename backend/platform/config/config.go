@@ -28,8 +28,8 @@ type Config struct {
 	// InsideListen is where the other programs of Binas Core ask this one. The
 	// entry does not lead there.
 	InsideListen string
-	// Core and Message are where the other programs answer.
-	Core, Message string
+	// Core, Message and Report are where the other programs answer.
+	Core, Message, Report string
 	// TestSender lets a copy without an SMS company show the code of a sign in
 	// in its answer, so a tester can sign in by hand. Live never starts with it.
 	TestSender bool
@@ -108,8 +108,8 @@ func Load(env func(string) string, program string) (Config, error) {
 	}
 
 	c.InsideListen = or(env("BINAS_INSIDE_LISTEN"), ":8081")
-	c.Core, c.Message = env("BINAS_CORE_ADDRESS"), env("BINAS_MESSAGE_ADDRESS")
-	for _, address := range []string{c.Core, c.Message} {
+	c.Core, c.Message, c.Report = env("BINAS_CORE_ADDRESS"), env("BINAS_MESSAGE_ADDRESS"), env("BINAS_REPORT_ADDRESS")
+	for _, address := range []string{c.Core, c.Message, c.Report} {
 		if c.Environment == "live" && address != "" && !strings.HasPrefix(address, "https://") {
 			return c, errors.New("live needs encrypted connections between the programs (https)")
 		}
