@@ -30,9 +30,9 @@ const (
 	Months Unit = "months"
 )
 
-// Loan holds the terms of a loan that is paid out on one day.
+// Loan holds the terms of a loan. What is empty does not count.
 type Loan struct {
-	Principal decimal.Decimal
+	Principal decimal.Decimal // all that is paid out, also later
 	Rate      decimal.Decimal // percent for one year
 	Count     int
 	Every     int
@@ -47,102 +47,88 @@ type Loan struct {
 	// EvenMonths counts each month with 30 days, so twelve months are a year.
 	EvenMonths bool
 	Decimals   int32
+	HalfEven   bool
 	// Multiple rounds an installment, for example to 10.00. Zero: not.
 	Multiple decimal.Decimal
+
+	// Later parts of the loan. Interest runs only on what is paid out, and the
+	// installments grow with each part.
+	Later []Movement
+	// Dates in place of Count and Every; Dating makes them.
+	Dates []DueDate
+	// NominalInterest: a payment that moves for a day off costs the same.
+	// Otherwise interest runs to the day on which it is really due.
+	NominalInterest bool
+	// Rates that begin later: a base rate that moves, or a lower rate at the
+	// start. Each one changes the installments from its day on.
+	Rates []RateChange
+
+	// Step lets installments grow by a percentage, or fall when it is below
+	// zero, after every StepEvery installments.
+	Step      decimal.Decimal
+	StepEvery int
+	// Balloon is paid with the last installment, on top of it.
+	Balloon decimal.Decimal
+	// Fixed is an agreed installment, or, with EqualPrincipal, an agreed part.
+	// The loan ends when it is paid, and Count is the largest number.
+	Fixed decimal.Decimal
+	// Own is an agreed payment for each installment except the last.
+	Own []decimal.Decimal
+	// AtTheEnd: nothing is paid before the last date. Interest is added up for
+	// each period.
+	AtTheEnd bool
+	// Compound: interest that waits for its payment earns interest too.
+	Compound bool
+
+	// For so many of the first installments:
+	GracePrincipal int // only interest is paid
+	GraceInterest  int // interest waits for the next installment after them
+	InterestFree   int // there is no interest at all
+	// Down is paid back on the day of the payout.
+	Down decimal.Decimal
+}
+
+type RateChange struct {
+	From day.Date
+	Rate decimal.Decimal // percent for one year
+}
+
+func (l Loan) rounding() Rounding { return Rounding{l.Decimals, l.HalfEven} }
+
+func (l Loan) count() count {
+	return count{l.YearDays, l.EvenMonths && l.Unit == Months}
 }
 
 type Installment struct {
-	Number    int
+	Number    int // zero is the down payment
 	Due       day.Date
 	Principal decimal.Decimal
 	Interest  decimal.Decimal
+	Fees      decimal.Decimal
+	Tax       decimal.Decimal
 	Left      decimal.Decimal // principal after this payment
 }
 
-func (i Installment) Total() decimal.Decimal { return i.Principal.Add(i.Interest) }
-
-var errTerms = errors.New("calculation: these terms make no loan")
-
-// Schedule gives the installments. The last one takes what rounding left.
-func Schedule(l Loan) ([]Installment, error) {
-	if !l.Principal.IsPositive() || l.Rate.IsNegative() || l.Count < 1 || l.Every < 1 || l.Decimals < 0 {
-		return nil, errTerms
-	}
-	dues, shares := make([]day.Date, l.Count), make([]decimal.Decimal, l.Count)
-	from := l.Paid
-	for n := range l.Count {
-		dues[n] = After(l.Paid, (n+1)*l.Every, l.Unit)
-		shares[n] = l.Rate.Div(hundred).Mul(l.yearPart(from, dues[n])).Round(places)
-		from = dues[n]
-	}
-	round := func(d decimal.Decimal) decimal.Decimal {
-		if l.Multiple.IsPositive() {
-			return d.DivRound(l.Multiple, 0).Mul(l.Multiple)
-		}
-		return d.Round(l.Decimals)
-	}
-	count := decimal.NewFromInt(int64(l.Count))
-	out := make([]Installment, l.Count)
-
-	if l.Flat {
-		whole := decimal.Zero
-		for _, s := range shares {
-			whole = whole.Add(l.Principal.Mul(s))
-		}
-		whole = whole.Round(l.Decimals)
-		left, interest := l.Principal, whole
-		part := whole.DivRound(count, l.Decimals)
-		payment := round(l.Principal.Add(whole).DivRound(count, places))
-		if l.EqualPrincipal {
-			payment = round(l.Principal.DivRound(count, places)).Add(part)
-		}
-		for n := range out {
-			i := Installment{Number: n + 1, Due: dues[n], Interest: part, Principal: payment.Sub(part)}
-			if n == l.Count-1 {
-				i.Interest, i.Principal = interest, left
-			}
-			i.Principal = decimal.Max(decimal.Min(i.Principal, left), decimal.Zero)
-			interest, left = interest.Sub(i.Interest), left.Sub(i.Principal)
-			i.Left = left
-			out[n] = i
-		}
-		return out, nil
-	}
-
-	payment := decimal.Zero
-	if !l.EqualPrincipal {
-		// The payment whose value today, over all due dates, is the loan.
-		factor, sum := one, decimal.Zero
-		for _, s := range shares {
-			factor = factor.DivRound(one.Add(s), places)
-			sum = sum.Add(factor)
-		}
-		payment = round(l.Principal.DivRound(sum, places))
-	}
-	part := round(l.Principal.DivRound(count, places))
-	left := l.Principal
-	for n := range out {
-		i := Installment{Number: n + 1, Due: dues[n], Interest: left.Mul(shares[n]).Round(l.Decimals), Principal: part}
-		if !l.EqualPrincipal {
-			i.Principal = payment.Sub(i.Interest)
-		}
-		if n == l.Count-1 {
-			i.Principal = left
-		}
-		i.Principal = decimal.Max(decimal.Min(i.Principal, left), decimal.Zero)
-		left = left.Sub(i.Principal)
-		i.Left = left
-		out[n] = i
-	}
-	return out, nil
+func (i Installment) Total() decimal.Decimal {
+	return i.Principal.Add(i.Interest).Add(i.Fees).Add(i.Tax)
 }
 
-// yearPart says which part of a year lies between two days.
-func (l Loan) yearPart(from, to day.Date) decimal.Decimal {
-	if l.EvenMonths && l.Unit == Months {
-		return decimal.NewFromInt(int64(l.Every)).DivRound(decimal.NewFromInt(12), places)
+var (
+	errTerms = errors.New("calculation: these terms are not possible")
+	// errTooLittle: a payment that must pay everything does not, or a waiver is
+	// larger than what is open.
+	errTooLittle = errors.New("calculation: the amount does not fit")
+)
+
+// Schedule gives the installments. The last one takes what rounding left. A
+// loan that is paid back sooner, because of rounding or of an agreed
+// installment, has fewer.
+func Schedule(l Loan) ([]Installment, error) {
+	p, err := plan(l, decimal.Zero)
+	if err != nil {
+		return nil, err
 	}
-	return YearPart(from, to, l.YearDays)
+	return p.rest()
 }
 
 // YearPart counts the real days between two dates over a year of 360 or 365

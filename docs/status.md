@@ -20,7 +20,7 @@
 | 1P Secrets vault (page) | Ready |
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
-| 2A Interest, fees and schedules | Savings ready; loans in work |
+| 2A Interest, fees and schedules | Calculation ready; calculator and rules in the office portal in work |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 
 ## 1A Project base
@@ -411,6 +411,15 @@ the new part yet.
 | A17.2 interest of each day adds up to the interest posted; tax is a line of its own | the same test takes every account one day after the other as well | |
 | A17.3 the amount for early closing is known before the client says yes | `Deposit.Close` and `Deposit.Take` | The page comes with the accounts (2C) |
 | A17.4 every channel shows the same money that can be used | One function, `Money.Usable` | The channels come later and must use it |
+| A14.1 each rule has at least three known results from outside the system, equal to the last cent | `loan_test.go` with `testdata/known_loans.json`: 100 schedules, 143 loan lives and 6 true costs; `rules_test.go`: published examples and results by hand | No accountant has checked them yet. Waiting interest with equal installments: see decision 18 |
+| A14.2 40,000.00 at 18% for 12 months gives 3,667.20 and at last 3,667.18 | `calculation_test.go` | |
+| A14.3 due dates move for holidays, and interest follows the chosen days | `rules_test.go`: `TestDueDates`, `TestInterestOfAMovedDate` | The holidays come from the organisation when the loans do (2E) |
+| A14.4 a part, early or extra payment shows its effect before the client says yes | `State.Outlook`, before and after; `TestOutlook` | The page comes with the loans |
+| A14.5 a penalty never passes its highest total and is not added for our own delay | `TestPenaltyStops` | |
+| A14.6 a payment with an earlier date gives the same balance | `TestPaymentWithAnEarlierDate` | |
+| A14.7 the true cost contains every fee that must be paid | `Terms.Offer`; `TestOffer` and 11 examples of the European Commission | Shown before signing when the applications come (2D) |
+| A14.8 calculator, application and schedule give the same result | All will call `Terms.Offer` | Proven when the pages exist |
+| A14.9 a new rule cannot start before its tests pass and a second person agrees | Not yet | Next part of 2A |
 
 Limits:
 
