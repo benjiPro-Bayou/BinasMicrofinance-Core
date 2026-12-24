@@ -1,5 +1,5 @@
 # Everything a person or the automatic checks run. Needs Go, Node and Docker.
-.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-portal
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-message test-portal
 
 TEST_PORT ?= 55433
 RELEASE ?= development
@@ -30,8 +30,10 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core and binas-office-portal, both :$(RELEASE)
-	docker build -f deploy/docker/core.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-core:$(RELEASE) backend
+images: ## binas-core, binas-message and binas-office-portal, all :$(RELEASE)
+	for program in core message; do \
+		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
+			-t binas-$$program:$(RELEASE) backend || exit 1; done
 	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
 
 test-portal: ## the finished build of the office portal in a real browser, with the real core
@@ -48,3 +50,8 @@ test-release: ## a good and two bad releases on real containers
 test-vault: ## the Vault closed, back and lost, on real containers
 	$(MAKE) images RELEASE=one
 	tests/end-to-end/vault_test.sh
+
+test-message: ## the message program next to the core, on real containers
+	$(MAKE) images RELEASE=one
+	$(MAKE) images RELEASE=two
+	tests/end-to-end/message_test.sh

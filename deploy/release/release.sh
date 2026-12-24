@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Brings a new release of one program to one server at a time. If the new
 # server does not get ready, or answers with errors, the old release comes back.
-#   release.sh <copy> <release> [core|office-portal]
+#   release.sh <copy> <release> [core|message|office-portal]
 # The database changes run first. They always work with the old release too, so
 # going back never needs a change of the database.
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 copy=${1:?which copy}
 new=${2:?which release}
 program=${3:-core}
-case $program in core | office-portal) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
+case $program in core | message | office-portal) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
 watch=${BINAS_WATCH_SECONDS:-15}
 allowed=${BINAS_ALLOWED_ERRORS:-0}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -27,8 +27,15 @@ set_release() {
   mv "$home/env.new" "$home/env"
 }
 start() { "${compose[@]}" up -d --no-deps --wait --wait-timeout 45 "$1"; }
+# The message program is not behind the entry: nobody outside asks it. Its own
+# health check says whether it works.
+healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$("${compose[@]}" ps -q "$1")" 2> /dev/null)" = healthy ]; }
 # What the entry sees: "UP" or "DOWN", and the answers with status 5xx so far.
 entry() {
+  if [ "$program" = message ]; then
+    if [ "$2" = status ]; then healthy "$1" && echo UP || echo DOWN; else healthy "$1" && echo 0 || echo 1000; fi
+    return
+  fi
   "${compose[@]}" exec -T entry sh -c "echo 'show stat' | socat stdio /tmp/haproxy.sock" |
     awk -F, -v p="$program" -v s="$1" -v f="$2" 'NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i }
       $1 == p && $2 == s { print $c[f] }'
@@ -62,10 +69,10 @@ go_back() {
   exit 1
 }
 
-if [ "$program" = core ]; then
-  echo "changing the database"
-  CORE_RELEASE=$new "${compose[@]}" run --rm -T owner migrate
-fi
+case $program in
+  core) echo "changing the database"; CORE_RELEASE=$new "${compose[@]}" run --rm -T owner migrate ;;
+  message) echo "changing the database"; MESSAGE_RELEASE=$new "${compose[@]}" run --rm -T message-owner migrate ;;
+esac
 
 for server in "$program-a" "$program-b"; do
   echo "$server: $new"

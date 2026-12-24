@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves on real containers that a release does not lose a request, and that a
-# bad release goes back by itself. Needs Docker and the images binas-core:one
-# and binas-core:two (make images).
+# bad release goes back by itself. Needs Docker and the images :one and :two
+# (make images).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d)

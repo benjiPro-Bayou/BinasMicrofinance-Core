@@ -458,6 +458,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/message-kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every kind of message and how it is sent */
+        get: operations["listMessageKinds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/message-kinds/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One kind of message with its texts */
+        get: operations["getMessageKind"];
+        /** Change the texts and the ways of a kind of message */
+        put: operations["saveMessageKind"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiet-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When no reminder is sent */
+        get: operations["getQuietHours"];
+        /** Change the quiet hours */
+        put: operations["saveQuietHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest messages and what became of them */
+        get: operations["listDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deliveries/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages since midnight */
+        get: operations["countDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connections to other services */
+        get: operations["listConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a connection */
+        put: operations["saveConnection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test
+         * @description Sends one real message, or saves and removes a small file. The text always starts with TEST.
+         */
+        post: operations["testConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hooks and how they are doing */
+        get: operations["listHooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hooks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a hook */
+        put: operations["saveHook"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -893,6 +1068,215 @@ export interface components {
         SettingList: {
             items: components["schemas"]["Setting"][];
         };
+        /**
+         * @description sms_second is the second SMS company
+         * @enum {string}
+         */
+        MessageChannel: "sms" | "sms_second" | "email";
+        MessageText: {
+            language: string;
+            /** @description The subject of an email */
+            title: string;
+            /** @description Fields stand in brackets, for example [code] */
+            body: string;
+        };
+        MessageKind: {
+            /** @example access.sign_in_code */
+            kind: string;
+            name: string;
+            /** @description The part of the system it belongs to */
+            group: string;
+            /**
+             * @description Decides the line it waits in and whether it keeps the quiet hours
+             * @enum {string}
+             */
+            class: "code" | "security" | "payment" | "reminder";
+            /** @description 0 until somebody changed the text of the program */
+            version: number;
+            text_version: number;
+            first: components["schemas"]["MessageChannel"][];
+            second?: components["schemas"]["MessageChannel"];
+            /** @description Seconds until the second way is used */
+            second_after: number;
+            /** @description Languages that have a text */
+            ready: string[];
+        };
+        MessageKindList: {
+            items: components["schemas"]["MessageKind"][];
+        };
+        MessageField: {
+            /** @example code */
+            name: string;
+            /** @description What it is */
+            text: string;
+            sample: string;
+        };
+        MessageKindFull: {
+            kind: components["schemas"]["MessageKind"];
+            fields: components["schemas"]["MessageField"][];
+            languages: components["schemas"]["MessageLanguage"][];
+            /** @description Used when a language has no text */
+            main_language: string;
+            texts: components["schemas"]["MessageText"][];
+            /** @description The last 20 versions before this one */
+            older: components["schemas"]["OlderTexts"][];
+        };
+        MessageLanguage: {
+            code: string;
+            name: string;
+        };
+        OlderTexts: {
+            version: number;
+            /** Format: date-time */
+            saved_at: string;
+            texts: components["schemas"]["MessageText"][];
+        };
+        MessageKindInput: {
+            version: components["schemas"]["Version"];
+            first: components["schemas"]["MessageChannel"][];
+            second?: components["schemas"]["MessageChannel"];
+            second_after: number;
+            texts: components["schemas"]["MessageText"][];
+        };
+        QuietHours: {
+            version: number;
+            /** @example 21:00 */
+            from: string;
+            /** @example 07:00 */
+            until: string;
+            time_zone: string;
+        };
+        QuietHoursInput: {
+            version: components["schemas"]["Version"];
+            from: string;
+            until: string;
+        };
+        /**
+         * @description sent: the company took it. delivered: the company says that it arrived.
+         * @enum {string}
+         */
+        DeliveryState: "waiting" | "sent" | "delivered" | "failed";
+        Delivery: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            /** @description With hidden digits */
+            to: string;
+            channel?: components["schemas"]["MessageChannel"];
+            /** @description The first way did not work */
+            second: boolean;
+            state: components["schemas"]["DeliveryState"];
+            /** @example refused_by_company */
+            problem?: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            delivered_at?: string;
+            /** @description Only from the test sender and never for a code */
+            test_text?: string;
+        };
+        DeliveryList: {
+            items: components["schemas"]["Delivery"][];
+            next?: string;
+        };
+        DeliveryCount: {
+            sent: number;
+            delivered: number;
+            second: number;
+            failed: number;
+        };
+        /** @enum {string} */
+        ConnectionName: "sms" | "sms_second" | "email" | "files";
+        Connection: {
+            name: components["schemas"]["ConnectionName"];
+            version: number;
+            sender: components["schemas"]["ConnectionSender"];
+            address: string;
+            port: number;
+            encryption: components["schemas"]["ConnectionEncryption"];
+            from_name: string;
+            from_address: string;
+            bucket: string;
+            reports: boolean;
+            /** @description The name in the secrets vault that holds the password or key */
+            secret: string;
+            /** @description This copy may use the test sender */
+            test_sender: boolean;
+        };
+        /**
+         * @description test sends nothing and shows the text instead; only in a test copy that
+         *     allows it. gateway is an SMS company, smtp a mail server, s3 a file storage.
+         * @enum {string}
+         */
+        ConnectionSender: "none" | "test" | "gateway" | "smtp" | "s3";
+        /** @enum {string} */
+        ConnectionEncryption: "tls" | "starttls" | "none";
+        ConnectionInput: {
+            version: components["schemas"]["Version"];
+            sender: components["schemas"]["ConnectionSender"];
+            address?: string;
+            port?: number;
+            encryption?: components["schemas"]["ConnectionEncryption"];
+            /** @description What the phone or the mailbox shows as the sender */
+            from_name?: string;
+            from_address?: string;
+            bucket?: string;
+            /** @description The company says whether an SMS arrived */
+            reports?: boolean;
+        };
+        ConnectionList: {
+            items: components["schemas"]["Connection"][];
+        };
+        ConnectionTest: {
+            /** @description A phone number with its country code or an email address; empty for files */
+            to: string;
+            title: string;
+            text: string;
+        };
+        ConnectionTested: {
+            ok: boolean;
+            /** @example no_access */
+            problem?: string;
+            /** @description The test sender took it; nothing was sent */
+            test: boolean;
+            text: string;
+            /** @description SMS parts */
+            parts: number;
+        };
+        Hook: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            address: string;
+            events: string[];
+            active: boolean;
+            /** @description The name in the secrets vault that holds the key for its signature */
+            secret: string;
+            /** Format: date-time */
+            last_good?: string;
+            /** Format: date-time */
+            failing_since?: string;
+            problem?: string;
+        };
+        HookInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            address: string;
+            events: string[];
+            active: boolean;
+        };
+        EventType: {
+            /** @example organisation.office.saved */
+            type: string;
+            text: string;
+        };
+        HookList: {
+            items: components["schemas"]["Hook"][];
+            /** @description What a hook can listen to */
+            events: components["schemas"]["EventType"][];
+        };
     };
     responses: {
         /** @description What is wrong and how to correct it */
@@ -924,6 +1308,11 @@ export interface components {
         /** @description ISO 4217 code */
         CurrencyCode: string;
         SettingName: string;
+        KindOfMessage: string;
+        WhichConnection: components["schemas"]["ConnectionName"];
+        KindDelivered: string;
+        DeliveryConnection: components["schemas"]["MessageChannel"];
+        StateOfDelivery: components["schemas"]["DeliveryState"];
         FromDay: components["schemas"]["Day"];
         /** @description Each word must be in the name or the code */
         Search: string;
@@ -1608,6 +1997,278 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SettingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMessageKinds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every kind of message and how it is sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageKindList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMessageKind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["KindOfMessage"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One kind of message with its texts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageKindFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMessageKind: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                kind: components["parameters"]["KindOfMessage"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageKindInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getQuietHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description When no reminder is sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuietHours"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveQuietHours: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuietHoursInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDeliveries: {
+        parameters: {
+            query?: {
+                kind?: components["parameters"]["KindDelivered"];
+                connection?: components["parameters"]["DeliveryConnection"];
+                state?: components["parameters"]["StateOfDelivery"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The newest messages and what became of them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countDeliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Messages since midnight */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryCount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connections to other services */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveConnection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                connection: components["parameters"]["WhichConnection"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    testConnection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                connection: components["parameters"]["WhichConnection"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionTest"];
+            };
+        };
+        responses: {
+            /** @description Send a test */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionTested"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listHooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hooks and how they are doing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HookList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveHook: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HookInput"];
             };
         };
         responses: {

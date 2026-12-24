@@ -45,7 +45,7 @@ func installed(t testing.TB, environment, date string) copyOf {
 	t.Helper()
 	db := testdb.New(t, migrations.Sets()[1:]...)
 	v := testvault.New(t, db.Name)
-	db.Install(t, Program, v.Institution, environment)
+	db.Install(t, Program.Name, v.Institution, environment)
 	first, err := day.Parse(date)
 	if err != nil {
 		t.Fatal(err)
@@ -251,7 +251,7 @@ func TestTheWorker(t *testing.T) {
 		t.Errorf("%d good checks", n)
 	}
 	day := time.Now().Add(48 * time.Hour)
-	in := a.institutions[0]
+	in := a.institutions.List[0]
 	for one.db.Count(t, `SELECT count(*) FROM platform.audit_batch`) == 0 && short.Err() == nil {
 		if err := a.keeper(in).Work(ctx); err != nil {
 			t.Fatal(err)

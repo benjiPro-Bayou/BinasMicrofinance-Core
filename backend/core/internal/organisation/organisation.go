@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -26,6 +27,19 @@ import (
 	"binascore.local/backend/platform/money"
 )
 
+var records = []struct{ record, one, many string }{
+	{"institution", "the institution", "the institution"},
+	{"level", "an office level", "office levels"},
+	{"office", "an office", "offices"},
+	{"employee", "a member of staff", "staff"},
+	{"country", "a country", "countries"},
+	{"currency", "a currency", "currencies"},
+	{"holiday", "a holiday", "holidays"},
+	{"fund", "a money source", "money sources"},
+	{"payment_type", "a payment type", "payment types"},
+	{"setting", "a setting", "settings"},
+}
+
 // Actions of this module for the role matrix.
 func Actions() []action.Definition {
 	list := []action.Definition{
@@ -33,24 +47,24 @@ func Actions() []action.Definition {
 		{Name: "organisation.office.close", Kind: action.Change, Text: "Close an office"},
 		{Name: "organisation.country_tax.save", Kind: action.Change, Text: "Set tax and pension of a country"},
 	}
-	for _, r := range []struct{ record, one, many string }{
-		{"institution", "the institution", "the institution"},
-		{"level", "an office level", "office levels"},
-		{"office", "an office", "offices"},
-		{"employee", "a member of staff", "staff"},
-		{"country", "a country", "countries"},
-		{"currency", "a currency", "currencies"},
-		{"holiday", "a holiday", "holidays"},
-		{"fund", "a money source", "money sources"},
-		{"payment_type", "a payment type", "payment types"},
-		{"setting", "a setting", "settings"},
-	} {
+	for _, r := range records {
 		name := "organisation." + r.record
 		list = append(list,
 			action.Definition{Name: action.Name(name + ".view"), Kind: action.View, Text: "See " + r.many},
 			action.Definition{Name: action.Name(name + ".save"), Kind: action.Change, Text: "Add or change " + r.one})
 	}
 	return list
+}
+
+// Records gives the records of this module and what an event about each says.
+func Records() iter.Seq2[string, string] {
+	return func(yield func(string, string) bool) {
+		for _, r := range records {
+			if !yield(r.record, "Saved: "+r.one) {
+				return
+			}
+		}
+	}
 }
 
 // BusinessDate reads the business date for display.

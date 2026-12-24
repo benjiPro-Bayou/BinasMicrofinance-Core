@@ -19,3 +19,6 @@ Rules:
   meaning does; the old version is then sent too until every reader has moved.
 - Every type gets a JSON schema here, `type.v1.json`, before it is first sent.
 - A type is never used again for something else.
+- `<module>.<record>.saved` is sent for every record that somebody saves. All of
+  them have the same content, `record.saved.v1.json`: which record and which
+  version, never what is in it.

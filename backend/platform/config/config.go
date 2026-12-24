@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"strconv"
@@ -23,6 +24,18 @@ type Config struct {
 	MaxConnections int32
 	Institutions   []Institution
 	Vault          vault.Config
+
+	// InsideListen is where the other programs of Binas Core ask this one. The
+	// entry does not lead there.
+	InsideListen string
+	// Core and Message are where the other programs answer.
+	Core, Message string
+	// TestSender lets a copy without an SMS company show the code of a sign in
+	// in its answer, so a tester can sign in by hand. Live never starts with it.
+	TestSender bool
+	// Reachable are networks of our own that messages and hooks may be sent
+	// to, for example the mail server. Others inside are refused.
+	Reachable []netip.Prefix
 }
 
 // Institution has its own database, its own keys and its own storage. The
@@ -56,8 +69,9 @@ type Storage struct {
 	KeepDays int `json:"keep_days"`
 }
 
-// Load reads the settings and refuses unsafe ones instead of correcting them.
-func Load(env func(string) string) (Config, error) {
+// Load reads the settings of a program and refuses unsafe ones instead of
+// correcting them.
+func Load(env func(string) string, program string) (Config, error) {
 	c := Config{
 		Environment: env("BINAS_ENVIRONMENT"),
 		Listen:      or(env("BINAS_LISTEN"), ":8080"),
@@ -93,6 +107,31 @@ func Load(env func(string) string) (Config, error) {
 		return c, errors.New("live needs an encrypted connection to the Vault (https)")
 	}
 
+	c.InsideListen = or(env("BINAS_INSIDE_LISTEN"), ":8081")
+	c.Core, c.Message = env("BINAS_CORE_ADDRESS"), env("BINAS_MESSAGE_ADDRESS")
+	for _, address := range []string{c.Core, c.Message} {
+		if c.Environment == "live" && address != "" && !strings.HasPrefix(address, "https://") {
+			return c, errors.New("live needs encrypted connections between the programs (https)")
+		}
+	}
+	switch env("BINAS_TEST_SENDER") {
+	case "", "off":
+	case "on":
+		c.TestSender = true
+	default:
+		return c, errors.New("BINAS_TEST_SENDER must be on or off")
+	}
+	if c.TestSender && c.Environment == "live" {
+		return c, errors.New("live does not start with BINAS_TEST_SENDER: it shows the code of every sign in")
+	}
+	for _, text := range strings.Fields(env("BINAS_REACHABLE")) {
+		network, err := netip.ParsePrefix(text)
+		if err != nil {
+			return c, errors.New("BINAS_REACHABLE is a list of networks, such as 10.2.0.0/16")
+		}
+		c.Reachable = append(c.Reachable, network)
+	}
+
 	content, err := os.ReadFile(env("BINAS_INSTITUTIONS"))
 	if err != nil {
 		return c, fmt.Errorf("BINAS_INSTITUTIONS: %w", err)
@@ -102,18 +141,21 @@ func Load(env func(string) string) (Config, error) {
 	if err := decoder.Decode(&c.Institutions); err != nil {
 		return c, fmt.Errorf("BINAS_INSTITUTIONS: %w", err)
 	}
-	return c, c.check()
+	return c, c.check(program)
 }
 
-func (c Config) check() error {
+func (c Config) check(program string) error {
 	if len(c.Institutions) == 0 {
 		return errors.New("BINAS_INSTITUTIONS: there is no institution")
 	}
 	codes, hosts, databases := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, i := range c.Institutions {
 		d := i.Database
-		if i.Code == "" || d.Host == "" || d.Name == "" || d.VaultRole == "" || len(i.Hosts) == 0 {
-			return fmt.Errorf("institution %q: code, hosts and database are needed", i.Code)
+		if i.Code == "" || d.Host == "" || d.Name == "" || d.VaultRole == "" {
+			return fmt.Errorf("institution %q: code and database are needed", i.Code)
+		}
+		if program == "core" && len(i.Hosts) == 0 {
+			return fmt.Errorf("institution %q: hosts are needed", i.Code)
 		}
 		if codes[i.Code] {
 			return fmt.Errorf("institution %q is there twice", i.Code)
@@ -135,7 +177,7 @@ func (c Config) check() error {
 		}
 		if st := i.AuditStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays < 1) {
 			return fmt.Errorf("institution %q: audit_storage needs endpoint, bucket, secret and keep_days", i.Code)
-		} else if c.Environment == "live" && (st == nil || st.Plain || st.KeepDays < 1827) {
+		} else if program == "core" && c.Environment == "live" && (st == nil || st.Plain || st.KeepDays < 1827) {
 			return fmt.Errorf("institution %q: live needs audit_storage, encrypted, for at least 1827 days", i.Code)
 		}
 	}

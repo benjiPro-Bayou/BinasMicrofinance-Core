@@ -4,33 +4,27 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
-	"unicode"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 
 	"binascore.local/backend/core/internal/organisation/internal/store"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/record"
 )
 
 func problem(status int, code, message string) error {
 	return httpapi.Problem{Status: status, Code: code, Message: message}
 }
 
-var (
-	errNotFound = httpapi.Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this record does not exist"}
-	errChanged  = httpapi.Problem{Status: http.StatusConflict, Code: "changed_meanwhile",
-		Message: "somebody else changed this record; read it again and repeat your change"}
-)
+var errNotFound, errChanged = record.NotFound, record.Changed
 
 // The rules that the database itself holds, in words for the form.
 var byConstraint = map[string]error{
@@ -59,37 +53,9 @@ var byConstraint = map[string]error{
 	"office_manager_id_fkey": httpapi.Wrong("manager_id", "not_found", "this member of staff does not exist"),
 }
 
-// saved writes one record and its audit line with the values before and after.
-// read gives nothing for a record that does not exist yet.
 func saved[T any](ctx context.Context, tx pgx.Tx, c change.Record, l audit.Line, version int,
 	read func() (*T, error), write func() error) (int, error) {
-
-	before, err := read()
-	if err != nil {
-		return 0, err
-	}
-	if before == nil && version > 0 {
-		return 0, errNotFound
-	}
-	if err := write(); err != nil {
-		var pg *pgconn.PgError
-		if errors.As(err, &pg) && byConstraint[pg.ConstraintName] != nil {
-			return 0, byConstraint[pg.ConstraintName]
-		}
-		if errors.Is(err, store.ErrChanged) {
-			return 0, errChanged
-		}
-		return 0, err
-	}
-	after, err := read()
-	if err != nil {
-		return 0, err
-	}
-	if before != nil {
-		l.Old = before
-	}
-	l.New = after
-	return version + 1, audit.Changed(ctx, tx, c, l)
+	return record.Save(ctx, tx, c, l, version, byConstraint, read, write)
 }
 
 // one finds a record in a short list.
@@ -104,29 +70,13 @@ func one[T any](list []T, err error, is func(T) bool) (*T, error) {
 }
 
 func start(ctx context.Context, tx pgx.Tx, id uuid.UUID, version int) error {
-	if version == 0 && (id.Version() != 7 || id.Variant() != uuid.RFC4122) {
-		return httpapi.Wrong("id", "id_form", "a new record needs a UUID of version 7")
+	if err := record.NewID(id, version); err != nil {
+		return err
 	}
 	return store.LockStructure(ctx, tx)
 }
 
-// texts takes spaces off both ends and refuses an empty or unreadable text.
-// The agreement holds the lengths.
-func texts(fields map[string]*string) error {
-	for field, t := range fields {
-		if t == nil {
-			continue
-		}
-		*t = strings.TrimSpace(*t)
-		if *t == "" {
-			return httpapi.Wrong(field, "field_missing", "this field is empty")
-		}
-		if strings.ContainsFunc(*t, func(r rune) bool { return unicode.IsControl(r) || r == unicode.ReplacementChar }) {
-			return httpapi.Wrong(field, "field_wrong", "this text has signs that cannot be read")
-		}
-	}
-	return nil
-}
+func texts(fields map[string]*string) error { return record.Texts(fields) }
 
 // noEmpty turns an empty text of an optional field into nothing.
 func noEmpty(t *string) *string {

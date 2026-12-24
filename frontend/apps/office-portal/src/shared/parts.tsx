@@ -2,10 +2,18 @@
 
 import type { ReactNode } from 'react';
 import { Button, Card, Note } from '@binas/ui-web';
+import { fullDay } from '@binas/format';
 import type { Saving } from './data';
 import type { Problem } from './problems';
 
-export { fullDay } from '@binas/format';
+export { fullDay };
+
+/** Day and time as the clock of this computer shows them. */
+export function fullTime(moment: string) {
+  const at = new Date(moment);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${fullDay(`${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`)}, ${two(at.getHours())}:${two(at.getMinutes())}`;
+}
 
 /** Shows what comes, what is wrong, or the content once it is there. */
 export function Loaded<T>({ from, children }: { from: { data?: T; problem?: Problem }; children: (data: T) => ReactNode }) {
