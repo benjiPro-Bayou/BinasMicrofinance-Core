@@ -6,7 +6,7 @@ import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
 import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
 import { Went, Form, fullDay, Loaded } from '../../../../shared/parts';
-import { Can } from '../../../../shared/me';
+import { Can, useRights } from '../../../../shared/me';
 
 type Office = Schemas['Office'];
 type Service = Schemas['Service'];
@@ -51,6 +51,7 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
           ['Street', some(d?.street)], ['City', some(d?.city)], ['Phone', some(d?.phone)], ['Place on the map', some(map(d))],
         ]} />
       </Card>
+      <NumberCodes office={o} />
       {!!d?.services?.length && <Table label="Services and hours" rows={d.services} rowKey={(s) => s.name} columns={[
         { name: 'Service', cell: (s) => s.name },
         { name: 'Open', cell: (s) => s.open ? 'Yes' : 'No' },
@@ -67,6 +68,33 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
         A closed office cannot be opened again, and its code is not used for another office.
       </Confirm>
     </>
+  );
+}
+
+/** The codes that stand for this office inside account numbers. */
+function NumberCodes({ office: o }: { office: Office }) {
+  const { sees, makes } = useRights();
+  return sees('numbers.office_code.view') ? <Codes office={o} may={!o.closed_on && makes('numbers.office_code.add')} /> : null;
+}
+
+function Codes({ office: { id }, may }: { office: Office; may: boolean }) {
+  const [code, setCode] = useState('');
+  const saving = useSaving('numbers.office_code.add');
+  const list = useLoad(`codes ${id}`, (signal) => core.GET('/offices/{id}/number-codes', { params: { path: { id } }, signal }));
+  return (
+    <Card title="Code in account numbers">
+      <Loaded from={list}>{({ codes }) => <p className="num">{codes.map((c) => String(c).padStart(4, '0')).join(', ') || 'It gets one with its first account.'}</p>}</Loaded>
+      {may && (
+        <>
+          <Fields><TextField label="One more code" type="number" min={1} value={code} onChange={(e) => setCode(e.target.value)} hint="Empty takes the next free one. Needed only when an old system has its own codes" problem={saving.at('code')} /></Fields>
+          {!saving.at('code') && <Went saving={saving} />}
+          <div className="row"><Button disabled={saving.busy} onClick={async () => {
+            const body = code ? { code: Number(code) } : {};
+            if (await saving.save({ codes: id, ...body }, (header) => core.POST('/offices/{id}/number-codes', { params: { path: { id }, header }, body }))) { setCode(''); list.again(); }
+          }}>Ask for one more code</Button></div>
+        </>
+      )}
+    </Card>
   );
 }
 

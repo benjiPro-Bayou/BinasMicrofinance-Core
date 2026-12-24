@@ -39,3 +39,18 @@
 On the test machine: 4 processors shared by the program, the test and the
 database, 4 payments at a time, each with its request, audit line, entry, two
 lines and two balances.
+
+One million payments were sent, while the totals were counted beside them:
+
+| | |
+|---|---|
+| Done | 902,377 |
+| Refused, because the account had not enough money | 97,623 |
+| Time | 29 minutes, 517 a second |
+| Afterwards | debit equals credit for each office and currency; the balances of all clients together are what they were, to the cent |
+
+The target for the busiest moment is 1,700 a second. **This is not proven yet**:
+the test machine did other work at the same time. In the database one payment
+takes about 1.2 ms, no payment waited for another, and the speed did not fall
+as the tables grew. It is measured again with the day end (1L) and on the real
+servers (2L).
