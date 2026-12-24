@@ -92,6 +92,8 @@ export function useSaving(right?: string, address?: string) {
     /** Says that a field is empty, before anything is sent. */
     miss: (field: string) => setProblem({ ...problemOf({ code: 'field_missing' }), field }),
     at: (field: string) => (problem?.field === field ? problem.text : undefined),
+    /** What is wrong with a list or with one of its lines. */
+    within: (list: string) => (problem?.field === list || problem?.field?.startsWith(`${list}.`) ? problem!.text : undefined),
   };
 }
 export type Saving = ReturnType<typeof useSaving>;

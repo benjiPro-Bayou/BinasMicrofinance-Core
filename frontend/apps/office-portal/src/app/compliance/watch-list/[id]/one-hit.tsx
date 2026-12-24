@@ -62,7 +62,7 @@ function Known({ full: { hit: h, others, decided_by, decided_at, reason }, again
 
 /** What each answer does with the client. */
 function result(h: Hit, decision: Decision) {
-  if (decision === 'cleared') return h.client_status === 'pending' ? 'The client becomes active when no other name is open. The answer counts until the name or the entry on the list changes.' : 'The client goes on. The answer counts until the name or the entry on the list changes.';
+  if (decision === 'cleared') return h.client_status === 'pending' || h.client_status === 'rejected' ? 'The client becomes active when no other name is open. The answer counts until the name or the entry on the list changes.' : 'The client goes on. The answer counts until the name or the entry on the list changes.';
   if (h.alike.list_kind === 'public_office') return 'The person can be a client. The risk counts the public office, and the data are checked more often.';
   return h.client_status === 'pending' ? 'The client is rejected. The branch sees "Compliance office" as the reason, and nothing about the list.' : 'The risk becomes high. A client who has accounts already keeps them: decide with the branch manager what happens with the money.';
 }

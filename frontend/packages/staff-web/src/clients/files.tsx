@@ -5,6 +5,7 @@ import { Button, Dialog } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../core';
 import { problemOf, type Problem } from '../problems';
+import { uploading } from '../uploading';
 
 export type FileFacts = Pick<Schemas['File'], 'id' | 'name' | 'type' | 'size'>;
 /** Who has the file: a client, a request, or only the person who uploaded it. */
@@ -117,31 +118,31 @@ export function FilesField({ label, hint, problem, required, picture, place = ()
   picture?: boolean;
   /** Where a file is read. Those of a client who is there already lie with the client. */
   place?: (file: FileFacts) => From;
-  value: FileFacts[]; onChange: (files: FileFacts[]) => void;
+  value: FileFacts[];
+  /** Gets a change and not a list, because the form can be another one when a file arrives. */
+  onChange: (change: (now: FileFacts[]) => FileFacts[]) => void;
 }) {
   const id = useId();
   const [busy, setBusy] = useState('');
   const [wrong, setWrong] = useState<string>();
   const add = async (chosen: File[]) => {
     setWrong(undefined);
-    let list = picture ? [] : value;
     const some = chosen.slice(0, picture ? 1 : most - value.length);
     for (const [n, file] of some.entries()) {
       setBusy(some.length > 1 ? `Uploading ${n + 1} of ${some.length}` : 'Uploading');
-      const got = await upload(file);
-      if (!got.data) { setWrong(`${file.name}: ${got.problem!.text}`); break; }
-      list = [...list, got.data];
-      onChange(list);
+      const { data, problem: refused } = await uploading(() => upload(file));
+      if (!data) { setWrong(`${file.name}: ${refused!.text}`); break; }
+      onChange((now) => (picture ? [data] : [...now, data]));
     }
     setBusy('');
   };
   const text = wrong ?? problem;
   return (
-    <div className="field">
+    <div className={picture ? 'field' : 'field wide'}>
       <label htmlFor={id}>{label}{required && <span className="must" aria-hidden> *</span>}</label>
       {picture ? value[0] && <Picture from={place(value[0])} file={value[0]} alt={label} />
-        : value.length > 0 && <FileList from={place} files={value} onRemove={(gone) => onChange(value.filter((f) => f.id !== gone))} />}
-      <input id={id} type="file" className="input" accept={picture ? 'image/*' : 'image/*,application/pdf'} multiple={!picture} disabled={busy !== '' || (!picture && value.length >= most)}
+        : value.length > 0 && <FileList from={place} files={value} onRemove={(gone) => onChange((now) => now.filter((f) => f.id !== gone))} />}
+      <input id={id} type="file" className="input files" accept={picture ? 'image/*' : 'image/*,application/pdf'} multiple={!picture} disabled={busy !== '' || (!picture && value.length >= most)}
         aria-invalid={text ? true : undefined} aria-describedby={text ? `${id}-hint ${id}-problem` : `${id}-hint`}
         onChange={(e) => { const chosen = [...(e.target.files ?? [])]; e.target.value = ''; if (chosen.length) void add(chosen); }} />
       <span id={`${id}-hint`} aria-live="polite">{busy || (hint ?? (picture ? 'One picture. A phone opens its camera.' : 'Pictures or PDF, up to 10 MB each'))}</span>

@@ -117,6 +117,9 @@ func TestGroups(t *testing.T) {
 	s.changes("POST", id, "/members", object{"add": []any{dawit}, "remove": []any{marta}}, "field_missing")
 	s.changes("POST", id, "/members", object{"add": []any{}, "remove": []any{ruth}, "reason": "Left"}, "not_member")
 	s.changes("POST", id, "/members", object{"add": []any{yonas}, "remove": []any{}}, "member_already")
+	gone := s.people(bole, "Gone")[0].(string)
+	s.does("/clients/"+gone+"/status", object{"version": s.version(gone), "status": "closed", "reason": "Moved away"}, "")
+	s.changes("POST", id, "/members", object{"add": []any{gone}, "remove": []any{}}, "client_not_active")
 	s.app.groups.Bound = append(s.app.groups.Bound, func(_ context.Context, _ database.Querier, group uuid.UUID, members []uuid.UUID) error {
 		if group.String() == id && members[0].String() == hanna {
 			return httpapi.Problem{Status: 409, Code: "group_loan_open", Message: "the group has an open loan"}
@@ -350,13 +353,13 @@ func TestMeetings(t *testing.T) {
 	s.moveBusinessDate("2027-01-08")
 	holiday := object{"version": 0, "name": "Genna", "description": "", "first_day": "2027-01-07", "last_day": "2027-01-07", "moves_to": "next_working_day", "office_id": s.top(), "status": "active"}
 	s.put("/holidays/"+newID(), holiday, "")
-	if g := s.readGroup(selam); words(g["missing_lists"], g["next_meetings"].([]any)[0]) != "[2026-12-31] 2027-01-08" {
+	if g := s.readGroup(selam); words(g["missing_lists"], g["next_meetings"].([]any)[0]) != "[2026-12-31 2027-01-08] 2027-01-08" {
 		t.Errorf("lists that are missing: %v", g)
 	}
 	s.put("/groups/"+selam+"/meetings/2026-12-31", object{"version": 0, "members": came("present", "present", "leave")}, "")
 	s.put("/groups/"+selam+"/meetings/2027-01-05", object{"version": 0, "members": came("present", "present", "late"), "note": "One more"}, "")
-	if g := s.readGroup(selam); words(g["missing_lists"]) != "[]" {
-		t.Errorf("no list is missing: %v", g)
+	if g := s.readGroup(selam); words(g["missing_lists"]) != "[2027-01-08]" {
+		t.Errorf("only the meeting of today has no list: %v", g)
 	}
 	if m := s.read("/groups/" + selam + "/meetings/2027-01-05"); m["planned"] != false {
 		t.Errorf("a meeting that was not planned: %v", m)

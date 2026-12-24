@@ -8036,7 +8036,7 @@ components:
         later_schedule: { $ref: "#/components/schemas/GroupSchedule" }
         with_center: { type: boolean, description: It meets when its center meets }
         next_meetings: { type: array, items: { $ref: "#/components/schemas/Day" } }
-        missing_lists: { type: array, items: { $ref: "#/components/schemas/Day" }, description: Planned meetings of the last weeks without a list of who came }
+        missing_lists: { type: array, items: { $ref: "#/components/schemas/Day" }, description: Planned meetings of the last weeks and of today without a list of who came }
         staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
         waits: { $ref: "#/components/schemas/Waits" }
     Attendance:

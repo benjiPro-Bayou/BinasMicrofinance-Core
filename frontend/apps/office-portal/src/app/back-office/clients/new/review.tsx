@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CheckField, Chip, Details, Note, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { gaps, nameOf, partOf, sentLines, sentPapers, type Entry, type Part } from '@binas/staff-web/clients/entry';
-import type { ClientForm } from '@binas/staff-web/clients/form';
+import type { Change, ClientForm } from '@binas/staff-web/clients/form';
 import { kindNames, needs, paperKinds, risks, same, statuses } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { useLoad } from '@binas/staff-web/data';
@@ -18,7 +18,7 @@ type Registration = Schemas['ClientRegistration'];
 
 /** The last step: what the core says about the form before it is sent. */
 export function Review({ e, change, form, body, onChecked, open, nameOfPart }: {
-  e: Entry; change: (next: Partial<Entry>) => void; form: ClientForm; body: Registration;
+  e: Entry; change: Change; form: ClientForm; body: Registration;
   onChecked: (result: Checked) => void; open: (part: Part) => void; nameOfPart: (part: Part) => string;
 }) {
   const missing = gaps(e);
@@ -85,7 +85,7 @@ function Summary({ e }: { e: Entry }) {
 }
 
 /** Clients who may be the same person. Each needs a look before a second record is made. */
-const Alike = ({ e, change, items }: { e: Entry; change: (next: Partial<Entry>) => void; items: Checked['alike'] }) => (
+const Alike = ({ e, change, items }: { e: Entry; change: Change; items: Checked['alike'] }) => (
   <>
     <Note tone="wait">Look at {items.length === 1 ? 'this client' : 'these clients'} first. A person is a client only once.</Note>
     <Table label="Clients who may be the same" rows={items} rowKey={(a) => a.id} columns={[

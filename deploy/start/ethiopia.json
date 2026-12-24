@@ -391,7 +391,7 @@
       "description": "How many persons and companies are clients now.",
       "area": "clients",
       "kind": "number",
-      "on_home": true,
+      "on_home": false,
       "dates": "none",
       "by_currency": false,
       "by_account": false,

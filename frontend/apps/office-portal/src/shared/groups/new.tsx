@@ -5,47 +5,62 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, CheckField, Fields, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { findClients, findGroups, placeOfClient } from '@binas/staff-web/clients/find';
+import { clientsOf, findClients, findGroups, officeOf, placeOfClient, staffOf } from '@binas/staff-web/clients/find';
 import { useClientForm } from '@binas/staff-web/clients/form';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
-import { findOffices, findStaff, useForm, useSaving } from '@binas/staff-web/data';
+import { findOffices, findStaff, useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { useMe } from '@binas/staff-web/me';
 import { newId } from '@binas/staff-web/new-id';
-import { Form } from '@binas/staff-web/parts';
+import { Form, Loaded } from '@binas/staff-web/parts';
 import { plural } from './list';
 import { newSchedule, ScheduleFields, toSchedule } from './schedule';
 
 const right = 'groups.group.save';
 type Kind = Schemas['GroupKind'];
+type Start = { office?: Choice; staff?: Choice; center?: Choice; members: Choice[]; roles: Record<string, string>; schedule?: Schemas['GroupSchedule'] };
 
-export const NewGroup = ({ kind }: { kind: Kind }) => (
-  <>
-    <PageHead title={`New ${kind}`} crumb={<Link href={`/back-office/${plural[kind].toLowerCase()}`}>{plural[kind]}</Link>} />
-    <Fill kind={kind} />
-  </>
-);
+/** An empty form for the own branch, or what was sent back. */
+async function begin(kind: Kind, own?: Choice): Promise<Start> {
+  const sent = corrected(right)?.content as Schemas['GroupInput'] | undefined;
+  if (!sent) {
+    // Head office and districts have no groups.
+    const { data } = own ? await core.GET('/client-form', { params: { query: { office: own.id } } }) : { data: undefined };
+    return { office: data && own, members: [], roles: {} };
+  }
+  const [office, staff, center, members] = await Promise.all([officeOf(sent.office_id), staffOf(sent.staff_id), clientsOf(sent.center_id ? [sent.center_id] : [], true), clientsOf(sent.members, kind === 'center')]);
+  return { office, staff, center: center[0], members, roles: Object.fromEntries((sent.roles ?? []).map((r) => [r.member_id, r.role])), schedule: sent.schedule };
+}
 
-function Fill({ kind }: { kind: Kind }) {
-  const router = useRouter();
+export function NewGroup({ kind }: { kind: Kind }) {
   const own = useMe().me?.office;
+  const start = useLoad('start', async () => ({ data: await begin(kind, own) }));
+  return (
+    <>
+      <PageHead title={`New ${kind}`} crumb={<Link href={`/back-office/${plural[kind].toLowerCase()}`}>{plural[kind]}</Link>} />
+      <Loaded from={start}>{(first) => <Fill kind={kind} first={first} />}</Loaded>
+    </>
+  );
+}
+
+function Fill({ kind, first }: { kind: Kind; first: Start }) {
+  const router = useRouter();
   const group = kind === 'group';
   const { f, set } = useForm({ name: '', external_id: '' }, right);
   const [id] = useState(newId);
-  const [office, setOffice] = useState<Choice | undefined>(own);
-  const [staff, setStaff] = useState<Choice>();
-  const [center, setCenter] = useState<Choice>();
-  const [members, setMembers] = useState<Choice[]>([]);
-  const [roles, setRoles] = useState<Record<string, string>>({});
-  const back = corrected(right)?.content.schedule as Schemas['GroupSchedule'] | undefined;
-  const [meets, setMeets] = useState(back !== undefined);
-  const [schedule, setSchedule] = useState(() => newSchedule(back));
+  const [office, setOffice] = useState(first.office);
+  const [staff, setStaff] = useState(first.staff);
+  const [center, setCenter] = useState(first.center);
+  const [members, setMembers] = useState(first.members);
+  const [roles, setRoles] = useState(first.roles);
+  const [meets, setMeets] = useState(first.schedule !== undefined);
+  const [schedule, setSchedule] = useState(() => newSchedule(first.schedule));
   const { data: form } = useClientForm(office?.id);
   const saving = useSaving();
-  const { at } = saving;
+  const { at, within } = saving;
   const list = form?.lists.group_role;
   return (
-    <Form right={right} title={`New ${kind}`} saving={saving} fields={['name', 'office_id', 'staff_id', 'center_id', 'external_id', 'members', ...['starts_on', 'time', 'every', 'place'].map((n) => `schedule.${n}`)]}
+    <Form right={right} saving={saving} fields={['name', 'office_id', 'staff_id', 'center_id', 'external_id', 'members', 'members.', ...['starts_on', 'time', 'every', 'place'].map((n) => `schedule.${n}`)]}
       onCancel={() => router.push(`/back-office/${plural[kind].toLowerCase()}`)} onSave={async () => {
         const body = {
           version: 0, kind, name: f.name, external_id: f.external_id.trim() || undefined, office_id: office?.id ?? '', staff_id: staff?.id, center_id: center?.id, members: members.map((m) => m.id),
@@ -62,7 +77,7 @@ function Fill({ kind }: { kind: Kind }) {
       </Fields>
       <h3>{group ? 'Members' : 'Groups'}</h3>
       <Fields>
-        <FindField label={group ? 'Add a client' : 'Add a group'} value={undefined} onChange={(c) => c && !members.some((m) => m.id === c.id) && setMembers([...members, c])} find={group ? findClients('person') : findGroups('group', { center: 'none' })} problem={at('members')}
+        <FindField label={group ? 'Add a client' : 'Add a group'} value={undefined} onChange={(c) => c && !members.some((m) => m.id === c.id) && setMembers([...members, c])} find={group ? findClients('person') : findGroups('group', { center: 'none' })} problem={within('members')}
           hint={group && form ? `A group has ${form.rules.group_least} to ${form.rules.group_most} members of the same branch` : 'Of the same branch'} />
       </Fields>
       {members.length > 0 && <Table label={group ? 'Members' : 'Groups'} rows={members} rowKey={(m) => m.id} columns={[
