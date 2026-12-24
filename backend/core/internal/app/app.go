@@ -192,7 +192,7 @@ func (a *App) GetReady(ctx context.Context, _ coreapi.GetReadyRequestObject) (co
 		Institution string `json:"institution"`
 		Reason      string `json:"reason"`
 	}
-	var list []down
+	list := []down{}
 	for _, code := range a.institutions.NotReady(ctx) {
 		list = append(list, down{code, "database not ready"})
 	}

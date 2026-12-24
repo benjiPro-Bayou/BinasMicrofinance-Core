@@ -14,6 +14,9 @@ info:
       UUID of version 7 made before the first try. The same number sent again
       gets the first answer, and nothing happens twice. The sign in and the own
       account need none: a code works only once.
+    * Another system sends its key in the header `Authorization` instead. What it
+      asks to change waits for a person, and `/requests/{id}` says what became
+      of it.
     * `x-action` of `/sign-in` and `/password` stands for a guest, of `/me` for
       everybody who signed in. They have no place in the role matrix.
     * `/v1/live` is a WebSocket. It only says what to read again.
@@ -24,6 +27,7 @@ servers:
   - url: /v1
 security:
   - session: []
+  - key: []
 paths:
   /health/live:
     get:
@@ -1452,6 +1456,115 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Done" }
         default: { $ref: "#/components/responses/Problem" }
+  /systems:
+    get:
+      operationId: listSystems
+      summary: Other systems that use this address
+      x-action: access.system.view
+      responses:
+        "200":
+          description: Other systems that use this address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtherSystemList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /systems/{id}:
+    get:
+      operationId: getOtherSystem
+      summary: One other system with its roles and keys
+      x-action: access.system.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One other system
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OtherSystemFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveOtherSystem
+      summary: Add or change another system
+      description: It gets its roles like a user, with `/users/{id}/roles`. Rights to check, and rights over users and rules for checkers, never count for it.
+      x-action: access.system.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtherSystemInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /systems/{id}/keys/{key}:
+    put:
+      operationId: addSystemKey
+      summary: Give another system a key
+      description: |
+        The sender makes the key, `binas_<number>_<secret>`. The number is a UUID
+        of version 7 without lines and stands in this address. The secret is 32
+        random bytes in base64url without `=`. Only the SHA-256 fingerprint of
+        the secret as it is written comes here, so nobody can read the key
+        again. It works when a second person has agreed.
+      x-action: access.system.add_key
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/KeyNumber" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SystemKeyInput" }
+      responses:
+        "200":
+          description: Give another system a key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /systems/{id}/keys/{key}/stop:
+    post:
+      operationId: stopSystemKey
+      summary: Stop a key at once
+      description: A second person looks at it afterwards. A stopped key never works again.
+      x-action: access.system.stop_key
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/KeyNumber" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: Stop a key at once
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /systems/{id}/agreement:
+    get:
+      operationId: getSystemAgreement
+      summary: The services that another system may use
+      description: This agreement (OpenAPI 3), with only the operations that the roles of the system allow today.
+      x-action: access.system.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: An OpenAPI document
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        default: { $ref: "#/components/responses/Problem" }
   /security-settings:
     get:
       operationId: getSecuritySettings
@@ -2650,26 +2763,6 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ItemList" }
         default: { $ref: "#/components/responses/Problem" }
-  /forms/{kind}/try:
-    post:
-      operationId: tryFormItem
-      summary: What code lists, data tables and surveys would do with a sample account; nothing is saved
-      x-action: products.form.view
-      x-reads: true
-      parameters:
-        - { $ref: "#/components/parameters/ItemKind" }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/ItemTry" }
-      responses:
-        "200":
-          description: What code lists, data tables and surveys would do with a sample account; nothing is saved
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/ItemResult" }
-        default: { $ref: "#/components/responses/Problem" }
   /forms/{kind}/{id}:
     get:
       operationId: getFormItem
@@ -2844,6 +2937,12 @@ components:
       required: true
       description: For a new record the sender makes a UUID of version 7
       schema: { type: string, format: uuid }
+    KeyNumber:
+      name: key
+      in: path
+      required: true
+      description: The number in the key, a UUID of version 7
+      schema: { type: string, format: uuid }
     CountryCode:
       name: country
       in: path
@@ -3011,6 +3110,10 @@ components:
       type: apiKey
       in: cookie
       name: __Host-binas_session
+    key:
+      type: http
+      scheme: bearer
+      description: The key of another system. It has only the actions of its roles
   responses:
     Waits:
       description: Nothing is changed yet. The request waits for a second person
@@ -3071,7 +3174,7 @@ components:
         name: { type: string }
         file: { type: string, description: What the file says }
         old: { type: string, description: What the old system says }
-        loaded: { type: string, description: What was added, read again from the database }
+        loaded: { type: string, description: "What was added, read again from the database" }
     Import:
       type: object
       required: [id, number, kind, name, by, uploaded_at, columns, ignored, rows, records, state, good, wrong, added, sums, rows_kept]
@@ -4095,7 +4198,7 @@ components:
       properties:
         name: { type: string }
         version: { type: integer }
-        text: { type: string, description: What it does, in English }
+        text: { type: string, description: "What it does, in English" }
         "on": { type: boolean }
         fixed: { type: boolean, description: Always on; nobody can change it }
     SettingInput:
@@ -4288,7 +4391,7 @@ components:
         problem: { type: string, example: no_access }
         test: { type: boolean, description: The test sender took it; nothing was sent }
         text: { type: string }
-        parts: { type: integer, description: SMS parts, 0 for others }
+        parts: { type: integer, description: "SMS parts, 0 for others" }
     Hook:
       type: object
       required: [id, version, name, address, events, active, secret]
@@ -4595,6 +4698,80 @@ components:
       properties:
         version: { type: integer }
         warnings: { type: array, items: { $ref: "#/components/schemas/Together" }, description: Rights that do not fit together after this change }
+    SystemState: { type: string, enum: [active, new, disabled], description: new - no key works }
+    OtherSystemList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/OtherSystem" } }
+    OtherSystem:
+      type: object
+      required: [id, name, username, purpose, office, responsible, roles, state]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        username: { type: string }
+        purpose: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        responsible: { $ref: "#/components/schemas/Named" }
+        roles: { type: array, items: { type: string } }
+        state: { $ref: "#/components/schemas/SystemState" }
+        last_used: { type: string, format: date-time }
+        key_ends_on: { $ref: "#/components/schemas/Day" }
+    OtherSystemFull:
+      type: object
+      required: [id, version, name, username, purpose, office, responsible, networks, requests_a_minute, starts_on, status, state, roles, keys]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        username: { type: string }
+        purpose: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        responsible: { $ref: "#/components/schemas/Named" }
+        networks: { type: array, items: { type: string } }
+        requests_a_minute: { type: integer }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [active, disabled] }
+        state: { $ref: "#/components/schemas/SystemState" }
+        last_used: { type: string, format: date-time }
+        roles: { type: array, items: { $ref: "#/components/schemas/UserRole" } }
+        keys: { type: array, items: { $ref: "#/components/schemas/SystemKey" }, description: The newest 50 }
+    OtherSystemInput:
+      type: object
+      required: [version, username, name, purpose, office_id, responsible_id, networks, requests_a_minute, starts_on, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        username: { type: string, minLength: 3, maxLength: 40, description: Stays as it is once saved }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        purpose: { type: string, minLength: 1, maxLength: 300 }
+        office_id: { type: string, format: uuid }
+        responsible_id: { type: string, format: uuid, description: The user who answers for this system. This person never checks what it asks }
+        networks: { type: array, maxItems: 100, items: { type: string, maxLength: 50 }, description: Addresses it may come from. None means every address }
+        requests_a_minute: { type: integer, minimum: 1, maximum: 6000 }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [active, disabled] }
+    SystemKey:
+      type: object
+      required: [id, fingerprint, made_at, made_by, ends_on, state]
+      properties:
+        id: { type: string, format: uuid }
+        fingerprint: { type: string, description: The first eight signs }
+        made_at: { type: string, format: date-time }
+        made_by: { $ref: "#/components/schemas/Named" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        last_at: { type: string, format: date-time }
+        state: { type: string, enum: [works, stopped, over] }
+        stopped_at: { type: string, format: date-time }
+        stopped_by: { type: string }
+    SystemKeyInput:
+      type: object
+      required: [fingerprint, ends_on]
+      properties:
+        fingerprint: { type: string, pattern: "^[0-9a-f]{64}$" }
+        ends_on: { $ref: "#/components/schemas/Day" }
     Together:
       type: object
       required: [first, second, who, why]
@@ -4838,7 +5015,7 @@ components:
         by_id: { type: string, format: uuid }
         record: { type: string }
         record_id: { type: string, format: uuid }
-        name: { type: string, description: Of the record, when it has one }
+        name: { type: string, description: "Of the record, when it has one" }
         office: { $ref: "#/components/schemas/Named" }
     AuditLineList:
       type: object
@@ -5039,7 +5216,7 @@ components:
       type: object
       required: [kind]
       properties:
-        kind: { type: string, enum: [right, higher, role, user], description: Everybody with the right to check, somebody at a higher office, a role, or one person }
+        kind: { type: string, enum: [right, higher, role, user], description: "Everybody with the right to check, somebody at a higher office, a role, or one person" }
         id: { type: string, format: uuid }
         name: { type: string }
     ApprovalStep:

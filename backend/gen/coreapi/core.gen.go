@@ -1390,6 +1390,42 @@ func (e NumberTriedResult) Valid() bool {
 	}
 }
 
+// Defines values for OtherSystemFullStatus.
+const (
+	OtherSystemFullStatusActive   OtherSystemFullStatus = "active"
+	OtherSystemFullStatusDisabled OtherSystemFullStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the OtherSystemFullStatus enum.
+func (e OtherSystemFullStatus) Valid() bool {
+	switch e {
+	case OtherSystemFullStatusActive:
+		return true
+	case OtherSystemFullStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OtherSystemInputStatus.
+const (
+	OtherSystemInputStatusActive   OtherSystemInputStatus = "active"
+	OtherSystemInputStatusDisabled OtherSystemInputStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the OtherSystemInputStatus enum.
+func (e OtherSystemInputStatus) Valid() bool {
+	switch e {
+	case OtherSystemInputStatusActive:
+		return true
+	case OtherSystemInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentTypeStatus.
 const (
 	PaymentTypeStatusActive   PaymentTypeStatus = "active"
@@ -1888,6 +1924,48 @@ func (e SystemEnvironment) Valid() bool {
 	case SystemEnvironmentTest:
 		return true
 	case SystemEnvironmentTraining:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SystemKeyState.
+const (
+	SystemKeyStateOver    SystemKeyState = "over"
+	SystemKeyStateStopped SystemKeyState = "stopped"
+	SystemKeyStateWorks   SystemKeyState = "works"
+)
+
+// Valid indicates whether the value is a known member of the SystemKeyState enum.
+func (e SystemKeyState) Valid() bool {
+	switch e {
+	case SystemKeyStateOver:
+		return true
+	case SystemKeyStateStopped:
+		return true
+	case SystemKeyStateWorks:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SystemState.
+const (
+	SystemStateActive   SystemState = "active"
+	SystemStateDisabled SystemState = "disabled"
+	SystemStateNew      SystemState = "new"
+)
+
+// Valid indicates whether the value is a known member of the SystemState enum.
+func (e SystemState) Valid() bool {
+	switch e {
+	case SystemStateActive:
+		return true
+	case SystemStateDisabled:
+		return true
+	case SystemStateNew:
 		return true
 	default:
 		return false
@@ -2485,12 +2563,12 @@ type ApprovalTimesSaved struct {
 type ApprovalWho struct {
 	Id *openapi_types.UUID `json:"id,omitempty"`
 
-	// Kind Everybody with the right to check
+	// Kind Everybody with the right to check, somebody at a higher office, a role, or one person
 	Kind ApprovalWhoKind `json:"kind"`
 	Name *string         `json:"name,omitempty"`
 }
 
-// ApprovalWhoKind Everybody with the right to check
+// ApprovalWhoKind Everybody with the right to check, somebody at a higher office, a role, or one person
 type ApprovalWhoKind string
 
 // AuditLine defines model for AuditLine.
@@ -2505,7 +2583,7 @@ type AuditLine struct {
 	// Kind look: somebody opened hidden data or a report. refused: somebody tried what they may not do
 	Kind TrailKind `json:"kind"`
 
-	// Name Of the record
+	// Name Of the record, when it has one
 	Name     *string             `json:"name,omitempty"`
 	Office   *Named              `json:"office,omitempty"`
 	Record   string              `json:"record"`
@@ -2685,7 +2763,7 @@ type ConnectionTest struct {
 type ConnectionTested struct {
 	Ok bool `json:"ok"`
 
-	// Parts SMS parts
+	// Parts SMS parts, 0 for others
 	Parts int `json:"parts"`
 
 	// Problem Example: no_access
@@ -3269,7 +3347,7 @@ type ImportSum struct {
 	// File What the file says
 	File string `json:"file"`
 
-	// Loaded What was added
+	// Loaded What was added, read again from the database
 	Loaded *string `json:"loaded,omitempty"`
 	Name   string  `json:"name"`
 
@@ -4325,6 +4403,89 @@ type OlderTexts struct {
 	Version int           `json:"version"`
 }
 
+// OtherSystem defines model for OtherSystem.
+type OtherSystem struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// KeyEndsOn A day without a time, always in the Gregorian calendar
+	KeyEndsOn   *Day       `json:"key_ends_on,omitempty"`
+	LastUsed    *time.Time `json:"last_used,omitempty"`
+	Name        string     `json:"name"`
+	Office      Named      `json:"office"`
+	Purpose     string     `json:"purpose"`
+	Responsible Named      `json:"responsible"`
+	Roles       []string   `json:"roles"`
+
+	// State new - no key works
+	State    SystemState `json:"state"`
+	Username string      `json:"username"`
+}
+
+// OtherSystemFull defines model for OtherSystemFull.
+type OtherSystemFull struct {
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn *Day               `json:"ends_on,omitempty"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Keys The newest 50
+	Keys            []SystemKey `json:"keys"`
+	LastUsed        *time.Time  `json:"last_used,omitempty"`
+	Name            string      `json:"name"`
+	Networks        []string    `json:"networks"`
+	Office          Named       `json:"office"`
+	Purpose         string      `json:"purpose"`
+	RequestsAMinute int         `json:"requests_a_minute"`
+	Responsible     Named       `json:"responsible"`
+	Roles           []UserRole  `json:"roles"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+
+	// State new - no key works
+	State    SystemState           `json:"state"`
+	Status   OtherSystemFullStatus `json:"status"`
+	Username string                `json:"username"`
+	Version  int                   `json:"version"`
+}
+
+// OtherSystemFullStatus defines model for OtherSystemFull.Status.
+type OtherSystemFullStatus string
+
+// OtherSystemInput defines model for OtherSystemInput.
+type OtherSystemInput struct {
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn *Day   `json:"ends_on,omitempty"`
+	Name   string `json:"name"`
+
+	// Networks Addresses it may come from. None means every address
+	Networks        []string           `json:"networks"`
+	OfficeId        openapi_types.UUID `json:"office_id"`
+	Purpose         string             `json:"purpose"`
+	RequestsAMinute int                `json:"requests_a_minute"`
+
+	// ResponsibleId The user who answers for this system. This person never checks what it asks
+	ResponsibleId openapi_types.UUID `json:"responsible_id"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day                    `json:"starts_on"`
+	Status   OtherSystemInputStatus `json:"status"`
+
+	// Username Stays as it is once saved
+	Username string `json:"username"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// OtherSystemInputStatus defines model for OtherSystemInput.Status.
+type OtherSystemInputStatus string
+
+// OtherSystemList defines model for OtherSystemList.
+type OtherSystemList struct {
+	Items []OtherSystem `json:"items"`
+}
+
 // OwnPassword defines model for OwnPassword.
 type OwnPassword struct {
 	Code     *string  `json:"code,omitempty"`
@@ -4944,7 +5105,7 @@ type Setting struct {
 	Name  string `json:"name"`
 	On    bool   `json:"on"`
 
-	// Text What it does
+	// Text What it does, in English
 	Text    string `json:"text"`
 	Version int    `json:"version"`
 }
@@ -5065,6 +5226,35 @@ type System struct {
 
 // SystemEnvironment defines model for System.Environment.
 type SystemEnvironment string
+
+// SystemKey defines model for SystemKey.
+type SystemKey struct {
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn Day `json:"ends_on"`
+
+	// Fingerprint The first eight signs
+	Fingerprint string             `json:"fingerprint"`
+	Id          openapi_types.UUID `json:"id"`
+	LastAt      *time.Time         `json:"last_at,omitempty"`
+	MadeAt      time.Time          `json:"made_at"`
+	MadeBy      Named              `json:"made_by"`
+	State       SystemKeyState     `json:"state"`
+	StoppedAt   *time.Time         `json:"stopped_at,omitempty"`
+	StoppedBy   *string            `json:"stopped_by,omitempty"`
+}
+
+// SystemKeyState defines model for SystemKey.State.
+type SystemKeyState string
+
+// SystemKeyInput defines model for SystemKeyInput.
+type SystemKeyInput struct {
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn      Day    `json:"ends_on"`
+	Fingerprint string `json:"fingerprint"`
+}
+
+// SystemState new - no key works
+type SystemState string
 
 // Tax defines model for Tax.
 type Tax struct {
@@ -5392,6 +5582,9 @@ type ItemKind = string
 
 // JobName defines model for JobName.
 type JobName = string
+
+// KeyNumber defines model for KeyNumber.
+type KeyNumber = openapi_types.UUID
 
 // KindDelivered defines model for KindDelivered.
 type KindDelivered = string
@@ -6366,6 +6559,42 @@ type SaveStandInParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveOtherSystemParams defines parameters for SaveOtherSystem.
+type SaveOtherSystemParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AddSystemKeyParams defines parameters for AddSystemKey.
+type AddSystemKeyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopSystemKeyParams defines parameters for StopSystemKey.
+type StopSystemKeyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveThemeParams defines parameters for SaveTheme.
 type SaveThemeParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -6516,9 +6745,6 @@ type SaveEmployeeJSONRequestBody = EmployeeInput
 // SaveEmployeeExtraFieldsJSONRequestBody defines body for SaveEmployeeExtraFields for application/json ContentType.
 type SaveEmployeeExtraFieldsJSONRequestBody = ExtraInput
 
-// TryFormItemJSONRequestBody defines body for TryFormItem for application/json ContentType.
-type TryFormItemJSONRequestBody = ItemTry
-
 // SaveFormItemJSONRequestBody defines body for SaveFormItem for application/json ContentType.
 type SaveFormItemJSONRequestBody = ItemInput
 
@@ -6666,6 +6892,12 @@ type ProveSignInJSONRequestBody = CodeProof
 // SaveStandInJSONRequestBody defines body for SaveStandIn for application/json ContentType.
 type SaveStandInJSONRequestBody = StandInInput
 
+// SaveOtherSystemJSONRequestBody defines body for SaveOtherSystem for application/json ContentType.
+type SaveOtherSystemJSONRequestBody = OtherSystemInput
+
+// AddSystemKeyJSONRequestBody defines body for AddSystemKey for application/json ContentType.
+type AddSystemKeyJSONRequestBody = SystemKeyInput
+
 // SaveThemeJSONRequestBody defines body for SaveTheme for application/json ContentType.
 type SaveThemeJSONRequestBody = ThemeInput
 
@@ -6791,9 +7023,6 @@ type ServerInterface interface {
 	// ListFormItems The code lists, data tables and surveys of one kind
 	// (GET /forms/{kind})
 	ListFormItems(w http.ResponseWriter, r *http.Request, kind ItemKind)
-	// TryFormItem What code lists, data tables and surveys would do with a sample account; nothing is saved
-	// (POST /forms/{kind}/try)
-	TryFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind)
 	// GetFormItem One record of the code lists, data tables and surveys with all its versions
 	// (GET /forms/{kind}/{id})
 	GetFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind, id Id)
@@ -7145,6 +7374,24 @@ type ServerInterface interface {
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(w http.ResponseWriter, r *http.Request)
+	// ListSystems Other systems that use this address
+	// (GET /systems)
+	ListSystems(w http.ResponseWriter, r *http.Request)
+	// GetOtherSystem One other system with its roles and keys
+	// (GET /systems/{id})
+	GetOtherSystem(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveOtherSystem Add or change another system
+	// (PUT /systems/{id})
+	SaveOtherSystem(w http.ResponseWriter, r *http.Request, id Id, params SaveOtherSystemParams)
+	// GetSystemAgreement The services that another system may use
+	// (GET /systems/{id}/agreement)
+	GetSystemAgreement(w http.ResponseWriter, r *http.Request, id Id)
+	// AddSystemKey Give another system a key
+	// (PUT /systems/{id}/keys/{key})
+	AddSystemKey(w http.ResponseWriter, r *http.Request, id Id, key KeyNumber, params AddSystemKeyParams)
+	// StopSystemKey Stop a key at once
+	// (POST /systems/{id}/keys/{key}/stop)
+	StopSystemKey(w http.ResponseWriter, r *http.Request, id Id, key KeyNumber, params StopSystemKeyParams)
 	// GetTheme Name, color and logo of the institution
 	// (GET /theme)
 	GetTheme(w http.ResponseWriter, r *http.Request)
@@ -9445,32 +9692,6 @@ func (siw *ServerInterfaceWrapper) ListFormItems(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListFormItems(w, r, kind)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// TryFormItem operation middleware
-func (siw *ServerInterfaceWrapper) TryFormItem(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "kind" -------------
-	var kind ItemKind
-
-	err = runtime.BindStyledParameterWithOptions("simple", "kind", r.PathValue("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.TryFormItem(w, r, kind)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15305,6 +15526,366 @@ func (siw *ServerInterfaceWrapper) GetSystem(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// ListSystems operation middleware
+func (siw *ServerInterfaceWrapper) ListSystems(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSystems(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOtherSystem operation middleware
+func (siw *ServerInterfaceWrapper) GetOtherSystem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOtherSystem(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveOtherSystem operation middleware
+func (siw *ServerInterfaceWrapper) SaveOtherSystem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveOtherSystemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveOtherSystem(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetSystemAgreement operation middleware
+func (siw *ServerInterfaceWrapper) GetSystemAgreement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSystemAgreement(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddSystemKey operation middleware
+func (siw *ServerInterfaceWrapper) AddSystemKey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "key" -------------
+	var key KeyNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "key", r.PathValue("key"), &key, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "key", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddSystemKeyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddSystemKey(w, r, id, key, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopSystemKey operation middleware
+func (siw *ServerInterfaceWrapper) StopSystemKey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "key" -------------
+	var key KeyNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "key", r.PathValue("key"), &key, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "key", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopSystemKeyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopSystemKey(w, r, id, key, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetTheme operation middleware
 func (siw *ServerInterfaceWrapper) GetTheme(w http.ResponseWriter, r *http.Request) {
 
@@ -16375,6 +16956,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail/export", wrapper.ExportAuditLines)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/sessions", wrapper.ListSessions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sessions/{id}/end", wrapper.EndSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/systems", wrapper.ListSystems)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/systems/{id}", wrapper.GetOtherSystem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/systems/{id}", wrapper.SaveOtherSystem)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/systems/{id}/keys/{key}", wrapper.AddSystemKey)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/systems/{id}/keys/{key}/stop", wrapper.StopSystemKey)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/systems/{id}/agreement", wrapper.GetSystemAgreement)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/security-settings", wrapper.GetSecuritySettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/security-settings", wrapper.SaveSecuritySettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/requests", wrapper.ListRequests)
@@ -16447,7 +17034,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/risk-rules/{kind}/{id}", wrapper.GetRiskItem)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/risk-rules/{kind}/{id}", wrapper.SaveRiskItem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/forms/{kind}", wrapper.ListFormItems)
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/forms/{kind}/try", wrapper.TryFormItem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/forms/{kind}/{id}", wrapper.GetFormItem)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/forms/{kind}/{id}", wrapper.SaveFormItem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/offices/{id}/extra-fields", wrapper.ListOfficeExtraFields)
@@ -17985,46 +18571,6 @@ type ListFormItemsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListFormItemsdefaultApplicationProblemPlusJSONResponse) VisitListFormItemsResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/problem+json")
-	w.WriteHeader(response.StatusCode)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type TryFormItemRequestObject struct {
-	Kind ItemKind `json:"kind"`
-	Body *TryFormItemJSONRequestBody
-}
-
-type TryFormItemResponseObject interface {
-	VisitTryFormItemResponse(w http.ResponseWriter) error
-}
-
-type TryFormItem200JSONResponse ItemResult
-
-func (response TryFormItem200JSONResponse) VisitTryFormItemResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(200)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type TryFormItemdefaultApplicationProblemPlusJSONResponse struct {
-	Body       Problem
-	StatusCode int
-}
-
-func (response TryFormItemdefaultApplicationProblemPlusJSONResponse) VisitTryFormItemResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -23180,6 +23726,274 @@ func (response GetSystemdefaultApplicationProblemPlusJSONResponse) VisitGetSyste
 	return err
 }
 
+type ListSystemsRequestObject struct {
+}
+
+type ListSystemsResponseObject interface {
+	VisitListSystemsResponse(w http.ResponseWriter) error
+}
+
+type ListSystems200JSONResponse OtherSystemList
+
+func (response ListSystems200JSONResponse) VisitListSystemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSystemsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSystemsdefaultApplicationProblemPlusJSONResponse) VisitListSystemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOtherSystemRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetOtherSystemResponseObject interface {
+	VisitGetOtherSystemResponse(w http.ResponseWriter) error
+}
+
+type GetOtherSystem200JSONResponse OtherSystemFull
+
+func (response GetOtherSystem200JSONResponse) VisitGetOtherSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOtherSystemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetOtherSystemdefaultApplicationProblemPlusJSONResponse) VisitGetOtherSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOtherSystemRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveOtherSystemParams
+	Body   *SaveOtherSystemJSONRequestBody
+}
+
+type SaveOtherSystemResponseObject interface {
+	VisitSaveOtherSystemResponse(w http.ResponseWriter) error
+}
+
+type SaveOtherSystem200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveOtherSystem200JSONResponse) VisitSaveOtherSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOtherSystem202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveOtherSystem202JSONResponse) VisitSaveOtherSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOtherSystemdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveOtherSystemdefaultApplicationProblemPlusJSONResponse) VisitSaveOtherSystemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSystemAgreementRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetSystemAgreementResponseObject interface {
+	VisitGetSystemAgreementResponse(w http.ResponseWriter) error
+}
+
+type GetSystemAgreement200JSONResponse map[string]any
+
+func (response GetSystemAgreement200JSONResponse) VisitGetSystemAgreementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSystemAgreementdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetSystemAgreementdefaultApplicationProblemPlusJSONResponse) VisitGetSystemAgreementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSystemKeyRequestObject struct {
+	Id     Id        `json:"id"`
+	Key    KeyNumber `json:"key"`
+	Params AddSystemKeyParams
+	Body   *AddSystemKeyJSONRequestBody
+}
+
+type AddSystemKeyResponseObject interface {
+	VisitAddSystemKeyResponse(w http.ResponseWriter) error
+}
+
+type AddSystemKey200JSONResponse Done
+
+func (response AddSystemKey200JSONResponse) VisitAddSystemKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSystemKey202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddSystemKey202JSONResponse) VisitAddSystemKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSystemKeydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddSystemKeydefaultApplicationProblemPlusJSONResponse) VisitAddSystemKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopSystemKeyRequestObject struct {
+	Id     Id        `json:"id"`
+	Key    KeyNumber `json:"key"`
+	Params StopSystemKeyParams
+}
+
+type StopSystemKeyResponseObject interface {
+	VisitStopSystemKeyResponse(w http.ResponseWriter) error
+}
+
+type StopSystemKey200JSONResponse Done
+
+func (response StopSystemKey200JSONResponse) VisitStopSystemKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopSystemKeydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopSystemKeydefaultApplicationProblemPlusJSONResponse) VisitStopSystemKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetThemeRequestObject struct {
 }
 
@@ -23826,9 +24640,6 @@ type StrictServerInterface interface {
 	// ListFormItems The code lists, data tables and surveys of one kind
 	// (GET /forms/{kind})
 	ListFormItems(ctx context.Context, request ListFormItemsRequestObject) (ListFormItemsResponseObject, error)
-	// TryFormItem What code lists, data tables and surveys would do with a sample account; nothing is saved
-	// (POST /forms/{kind}/try)
-	TryFormItem(ctx context.Context, request TryFormItemRequestObject) (TryFormItemResponseObject, error)
 	// GetFormItem One record of the code lists, data tables and surveys with all its versions
 	// (GET /forms/{kind}/{id})
 	GetFormItem(ctx context.Context, request GetFormItemRequestObject) (GetFormItemResponseObject, error)
@@ -24180,6 +24991,24 @@ type StrictServerInterface interface {
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(ctx context.Context, request GetSystemRequestObject) (GetSystemResponseObject, error)
+	// ListSystems Other systems that use this address
+	// (GET /systems)
+	ListSystems(ctx context.Context, request ListSystemsRequestObject) (ListSystemsResponseObject, error)
+	// GetOtherSystem One other system with its roles and keys
+	// (GET /systems/{id})
+	GetOtherSystem(ctx context.Context, request GetOtherSystemRequestObject) (GetOtherSystemResponseObject, error)
+	// SaveOtherSystem Add or change another system
+	// (PUT /systems/{id})
+	SaveOtherSystem(ctx context.Context, request SaveOtherSystemRequestObject) (SaveOtherSystemResponseObject, error)
+	// GetSystemAgreement The services that another system may use
+	// (GET /systems/{id}/agreement)
+	GetSystemAgreement(ctx context.Context, request GetSystemAgreementRequestObject) (GetSystemAgreementResponseObject, error)
+	// AddSystemKey Give another system a key
+	// (PUT /systems/{id}/keys/{key})
+	AddSystemKey(ctx context.Context, request AddSystemKeyRequestObject) (AddSystemKeyResponseObject, error)
+	// StopSystemKey Stop a key at once
+	// (POST /systems/{id}/keys/{key}/stop)
+	StopSystemKey(ctx context.Context, request StopSystemKeyRequestObject) (StopSystemKeyResponseObject, error)
 	// GetTheme Name, color and logo of the institution
 	// (GET /theme)
 	GetTheme(ctx context.Context, request GetThemeRequestObject) (GetThemeResponseObject, error)
@@ -25251,39 +26080,6 @@ func (sh *strictHandler) ListFormItems(w http.ResponseWriter, r *http.Request, k
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListFormItemsResponseObject); ok {
 		if err := validResponse.VisitListFormItemsResponse(w); err != nil {
-			sh.options.ResponseErrorHandlerFunc(w, r, err)
-		}
-	} else if response != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
-	}
-}
-
-// TryFormItem operation middleware
-func (sh *strictHandler) TryFormItem(w http.ResponseWriter, r *http.Request, kind ItemKind) {
-	var request TryFormItemRequestObject
-
-	request.Kind = kind
-
-	var body TryFormItemJSONRequestBody
-	if err := runtime.BindJSONBody(r, &body); err != nil {
-		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
-		return
-	}
-	request.Body = &body
-
-	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		return sh.ssi.TryFormItem(ctx, request.(TryFormItemRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "TryFormItem")
-	}
-
-	response, err := handler(r.Context(), w, r, request)
-
-	if err != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, err)
-	} else if validResponse, ok := response.(TryFormItemResponseObject); ok {
-		if err := validResponse.VisitTryFormItemResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -28647,6 +29443,179 @@ func (sh *strictHandler) GetSystem(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetSystemResponseObject); ok {
 		if err := validResponse.VisitGetSystemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListSystems operation middleware
+func (sh *strictHandler) ListSystems(w http.ResponseWriter, r *http.Request) {
+	var request ListSystemsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSystems(ctx, request.(ListSystemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSystems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSystemsResponseObject); ok {
+		if err := validResponse.VisitListSystemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetOtherSystem operation middleware
+func (sh *strictHandler) GetOtherSystem(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetOtherSystemRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetOtherSystem(ctx, request.(GetOtherSystemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOtherSystem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetOtherSystemResponseObject); ok {
+		if err := validResponse.VisitGetOtherSystemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveOtherSystem operation middleware
+func (sh *strictHandler) SaveOtherSystem(w http.ResponseWriter, r *http.Request, id Id, params SaveOtherSystemParams) {
+	var request SaveOtherSystemRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveOtherSystemJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveOtherSystem(ctx, request.(SaveOtherSystemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveOtherSystem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveOtherSystemResponseObject); ok {
+		if err := validResponse.VisitSaveOtherSystemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSystemAgreement operation middleware
+func (sh *strictHandler) GetSystemAgreement(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetSystemAgreementRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetSystemAgreement(ctx, request.(GetSystemAgreementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSystemAgreement")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSystemAgreementResponseObject); ok {
+		if err := validResponse.VisitGetSystemAgreementResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddSystemKey operation middleware
+func (sh *strictHandler) AddSystemKey(w http.ResponseWriter, r *http.Request, id Id, key KeyNumber, params AddSystemKeyParams) {
+	var request AddSystemKeyRequestObject
+
+	request.Id = id
+	request.Key = key
+	request.Params = params
+
+	var body AddSystemKeyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddSystemKey(ctx, request.(AddSystemKeyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddSystemKey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddSystemKeyResponseObject); ok {
+		if err := validResponse.VisitAddSystemKeyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopSystemKey operation middleware
+func (sh *strictHandler) StopSystemKey(w http.ResponseWriter, r *http.Request, id Id, key KeyNumber, params StopSystemKeyParams) {
+	var request StopSystemKeyRequestObject
+
+	request.Id = id
+	request.Key = key
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopSystemKey(ctx, request.(StopSystemKeyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopSystemKey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopSystemKeyResponseObject); ok {
+		if err := validResponse.VisitStopSystemKeyResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

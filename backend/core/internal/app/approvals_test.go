@@ -79,7 +79,7 @@ func TestWhatNeedsNoApprovalBefore(t *testing.T) {
 		}
 	}
 	slices.Sort(list)
-	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards",
+	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards", "access.system.stop_key afterwards",
 		"access.user.sign_out afterwards", "messages.connection.test apart"}; !slices.Equal(list, want) {
 		t.Errorf("without a check before: %v", list)
 	}
@@ -126,14 +126,14 @@ func TestMakerAndChecker(t *testing.T) {
 
 	// Nothing happens before the yes (A10.3, A25.1).
 	path, form := s.fund("Donor A")
-	s.header = [2]string{"Request-Note", "Please+look%21"}
+	s.header = map[string]string{"Request-Note": "Please+look%21"}
 	number := uuid.Must(uuid.NewV7())
 	code, first := s.sendOnly("PUT", path, form, number)
 	again, same := s.sendOnly("PUT", path, form, number)
 	if code != 202 || again != 202 || first["request_id"] != same["request_id"] || first["number"] == nil {
 		t.Fatalf("asked twice: %d %v, %d %v", code, first, again, same)
 	}
-	s.header = [2]string{}
+	s.header = nil
 	id := first["request_id"].(string)
 	if len(s.items("/funds")) != 0 {
 		t.Error("the fund is there before the yes")
@@ -202,12 +202,12 @@ func TestMakerAndChecker(t *testing.T) {
 	if r := hana.read("/requests/" + id); r["content"] != nil {
 		t.Error("the checker gets the whole form")
 	}
-	s.header = [2]string{"Request-Corrects", id}
+	s.header = map[string]string{"Request-Corrects": id}
 	next := s.waits("PUT", path, with(form, object{"name": "Donor C"}))
 	if code, a := s.sendOnly("PUT", path, form, uuid.Must(uuid.NewV7())); code != 409 || a["code"] != "request_over" {
 		t.Errorf("corrected twice: %d %v", code, a)
 	}
-	s.header = [2]string{}
+	s.header = nil
 	if r := s.read("/requests/" + id); r["request"].(object)["state"] != "corrected" || r["corrected_by"] != next {
 		t.Errorf("the old request: %v", r)
 	}
@@ -291,6 +291,9 @@ func TestNobodyChecksTheOwnWork(t *testing.T) {
 	s.put("/stand-ins/"+newID(), with(period, object{"ends_on": "2027-06-01"}), "stand_in_long")
 	s.put("/stand-ins/"+newID(), with(period, object{"user_id": hana.user}), "same_person")
 	hana.put("/stand-ins/"+stand, period, "")
+	if list := s.items("/stand-ins"); len(list) != 1 || list[0].(object)["counts"] != true {
+		t.Errorf("stand-ins: %v", list)
+	}
 	own, form2 := s.fund("Donor B")
 	ofHana := hana.waits("PUT", own, form2)
 	sara.says(ofHana, "approve", "", 403, "not_allowed")

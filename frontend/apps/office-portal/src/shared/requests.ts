@@ -23,7 +23,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'organisation.office': ['offices', true], 'organisation.level': ['offices'], 'organisation.employee': ['employees', true], 'organisation.country': ['countries'], 'organisation.country_tax': ['countries'],
   'organisation.currency': ['currencies'], 'organisation.institution': ['currencies'], 'organisation.holiday': ['all-organization/calendar'], 'organisation.fund': ['all-organization/funds'],
   'organisation.payment_type': ['all-organization/payment-types'], 'organisation.setting': ['all-system/configuration'], 'organisation.theme': ['theme'],
-  'access.user': ['users', true], 'access.role': ['roles', true], 'access.matrix': ['roles'], 'access.conflict': ['roles'], 'access.review': ['access-review'], 'access.setting': ['security-settings'],
+  'access.user': ['users', true], 'access.system': ['all-system/other-systems', true], 'access.role': ['roles', true], 'access.matrix': ['roles'], 'access.conflict': ['roles'], 'access.review': ['access-review'], 'access.setting': ['security-settings'],
   'messages.rule': ['message-texts'], 'messages.quiet_hours': ['message-texts'], 'messages.connection': ['all-system/external-services'], 'messages.hook': ['all-system/hooks'],
   'jobs.job': ['jobs'], 'jobs.part': ['jobs'],
   'reports.definition': ['reports', true],

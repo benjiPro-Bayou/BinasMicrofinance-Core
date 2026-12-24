@@ -25,6 +25,9 @@ func (s tester) file(method, path, content string) (int, string) {
 	}
 	w := httptest.NewRecorder()
 	s.app.Handler().ServeHTTP(w, r)
+	if err := fitsAgreement(method, path, w.Code, w.Header(), w.Body.Bytes()); err != nil {
+		s.t.Errorf("%s %s: %d does not fit the agreement: %v", method, path, w.Code, err)
+	}
 	return w.Code, w.Body.String()
 }
 
