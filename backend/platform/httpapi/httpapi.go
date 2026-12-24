@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -61,6 +62,7 @@ type operation struct {
 	// in the role matrix does; for the rest the agreement decides.
 	numbered bool
 	file     bool
+	values   []*openapi3.Parameter
 }
 
 // Authorise finds out who asks and whether they may do the action. What it
@@ -136,7 +138,13 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			}
 			numbered := d.Kind == action.Change || d.Kind == action.Money ||
 				agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters.GetByInAndName("header", "Request-Number") != nil
-			g.operations[name] = operation{action: d, body: body, numbered: numbered, file: o.File}
+			this := operation{action: d, body: body, numbered: numbered, file: o.File}
+			for _, p := range agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters {
+				if p.Value.In == "path" || p.Value.In == "query" {
+					this.values = append(this.values, p.Value)
+				}
+			}
+			g.operations[name] = this
 		}
 	}
 	return g, nil
@@ -183,6 +191,42 @@ func (o operation) fits(content []byte) error {
 		return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_wrong", wrong.Reason)
 	}
 	return err
+}
+
+// addressFits compares the values in the address with the agreement: known
+// choices, forms, smallest and largest numbers.
+func (o operation) addressFits(r *http.Request) error {
+	query := r.URL.Query()
+	for _, p := range o.values {
+		texts := query[p.Name]
+		if p.In == "path" {
+			texts = []string{r.PathValue(p.Name)}
+		}
+		for _, text := range texts {
+			var value any = text
+			if s := p.Schema.Value; s.Type.Is("integer") {
+				n, err := strconv.ParseInt(text, 10, 64)
+				if err != nil {
+					return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: p.Name + " needs a number"}
+				}
+				value = n
+			} else if !s.Type.Is("string") {
+				continue
+			}
+			if err := p.Schema.Value.VisitJSON(value, openapi3.WithStringFormatValidator("uuid", isUUID)); err != nil {
+				if p.In == "path" {
+					return Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"}
+				}
+				reason := "is not allowed here"
+				var wrong *openapi3.SchemaError
+				if errors.As(err, &wrong) {
+					reason = wrong.Reason
+				}
+				return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: p.Name + ": " + reason}
+			}
+		}
+	}
+	return nil
 }
 
 type asked struct {
@@ -239,6 +283,10 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 				return
 			}
 			r, a.actor = r.WithContext(ctx), actor
+		}
+		if err := o.addressFits(r); err != nil {
+			g.Refuse(w, r, err)
+			return
 		}
 		if r.Method != http.MethodGet {
 			var err error

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button, Card, Confirm, Details, Fields, Note, PageHead, SelectField, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '../../../../core';
@@ -9,6 +10,7 @@ import { doneNow, useLoad, useSaving } from '../../../../shared/data';
 import { Can, useMe, useRights } from '../../../../shared/me';
 import { fullDay, fullTime, Loaded, Went } from '../../../../shared/parts';
 import { Warnings } from '../../../../shared/rights';
+import { home as systems } from '../../all-system/other-systems/other-systems';
 import { CodeWent } from '../code-went';
 import { UserForm } from '../user-form';
 import { StateChip } from '../users';
@@ -24,6 +26,10 @@ const results: Record<Schemas['SignInTry']['result'], string> = {
 
 export function User({ id }: { id: string }) {
   const user = useLoad(id, (signal) => core.GET('/users/{id}', { params: { path: { id } }, signal }));
+  const router = useRouter();
+  const system = user.problem?.code === 'another_system';
+  useEffect(() => { if (system) router.replace(`${systems}/${id}`); }, [system, id, router]);
+  if (system) return <Loaded from={{}}>{() => null}</Loaded>;
   return <Loaded from={user}>{(u) => <Known key={u.id} user={u} again={user.again} />}</Loaded>;
 }
 

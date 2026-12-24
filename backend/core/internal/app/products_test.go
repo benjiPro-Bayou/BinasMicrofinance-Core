@@ -224,6 +224,9 @@ func TestPricesAndRisks(t *testing.T) {
 	s.try("/prices/transfer_fee", with(fee, object{"channel": "mobile", "amount_from": "10000", "amount_to": nil}), object{"amount": "20000"}, "rows_overlap")
 	s.add("/prices/transfer_fee", "Large transfers", with(fee, object{"channel": "mobile", "amount_from": "10000.01", "amount_to": nil}), object{"amount": "20000"})
 
+	if got := names(s.items("/prices/transfer_fee")); !strings.Contains(got, "Small transfers") {
+		t.Errorf("transfer fees: %s", got)
+	}
 	base := s.add("/prices/floating_rate", "Base rate", object{"base": true, "periods": []object{{"from": "2026-01-01", "rate": "12"}, {"from": "2027-01-01", "rate": "13"}}}, object{"balance": "100", "date": "2026-12-23"})
 	s.try("/prices/floating_rate", object{"base": true, "periods": []object{{"from": "2026-01-01", "rate": "12"}}}, object{"balance": "100", "date": "2026-12-23"}, "one_base_rate")
 	above := object{"periods": []object{{"from": "2026-01-01", "rate": "2.5", "on_base": true}}}
@@ -308,6 +311,16 @@ func TestExtraFields(t *testing.T) {
 	s.put(path(bole), object{"content": object{"c1": "16000", "c4": 2}, "version": 1}, "")
 	if kept := s.items("/offices/" + bole + "/extra-fields")[0].(object)["rows"].([]any)[0].(object)["content"].(object); kept["c3"] != "M-1" || kept["c1"] != "16000" {
 		t.Errorf("the values of a column that was taken away: %v", kept)
+	}
+	staff := s.add("/forms/data_table", "Uniform", object{"belongs_to": "employee", "columns": []object{{"name": "Shoes", "type": "number"}}}, nil)
+	selam := newID()
+	s.put("/employees/"+selam, object{"version": 0, "first_name": "Selam", "last_name": "Bekele", "office_id": bole, "loan_officer": false, "joined_on": "2023-02-01", "status": "active"}, "")
+	s.put("/employees/"+selam+"/extra-fields/"+staff+"/"+selam, object{"content": object{"c1": 41}, "version": 0}, "")
+	if list := s.items("/employees/" + selam + "/extra-fields"); len(list) != 1 || len(list[0].(object)["rows"].([]any)) != 1 {
+		t.Errorf("extra fields of staff: %v", list)
+	}
+	if n := len(s.items("/forms/data_table")); n != 2 {
+		t.Errorf("%d data tables", n)
 	}
 	// The audit trail speaks of the names of the columns.
 	trail := string(jsonOf(t, s.read("/audit-trail?record=products.extra")))

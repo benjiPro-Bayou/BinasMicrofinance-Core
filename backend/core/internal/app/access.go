@@ -31,7 +31,8 @@ const (
 // the browser a cookie.
 type visit struct {
 	access.Visitor
-	w http.ResponseWriter
+	w    http.ResponseWriter
+	host string
 }
 
 type visitKey struct{}
@@ -40,8 +41,11 @@ func visitOf(ctx context.Context) visit { return ctx.Value(visitKey{}).(visit) }
 
 func visitor(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		v := visit{w: w}
+		v := visit{w: w, host: r.Host}
 		v.Origin, v.Device = origin(r), device(r.UserAgent())
+		if way, key, _ := strings.Cut(r.Header.Get("Authorization"), " "); strings.EqualFold(way, "Bearer") {
+			v.Key = strings.TrimSpace(key)
+		}
 		for name, to := range map[string]*string{sessionCookie: &v.Token, knownCookie: &v.Known} {
 			if c, err := r.Cookie(name); err == nil && len(c.Value) <= 100 {
 				*to = c.Value

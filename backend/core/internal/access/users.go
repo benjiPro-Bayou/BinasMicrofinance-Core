@@ -32,7 +32,7 @@ const (
 	// userState needs today as the first argument.
 	userState = `CASE WHEN u.status = 'disabled' OR $1::date NOT BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity') THEN 'disabled'
 		WHEN p.locked_until > clock_timestamp() THEN 'locked' WHEN p.password IS NULL THEN 'new' ELSE 'active' END`
-	userWhere = ` WHERE NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(u.first_name || ' ' || u.last_name || ' ' || u.username)) = 0)
+	userWhere = ` WHERE u.kind = 'person' AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(u.first_name || ' ' || u.last_name || ' ' || u.username)) = 0)
 		AND ($3::uuid[] IS NULL OR u.office_id = ANY($3)) AND ($4::text IS NULL OR ` + userState + ` = $4)
 		AND ($5::uuid[] IS NULL OR u.office_id = ANY($5))
 		AND ($6::uuid IS NULL OR EXISTS (SELECT FROM access.user_role a WHERE a.user_id = u.id AND a.role_id = $6 AND coalesce(a.ends_on, 'infinity') >= $1::date))`
@@ -162,11 +162,12 @@ func User(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.Us
 	}
 	var phone []byte
 	var employee *uuid.UUID
+	var kind string
 	err = i.Pool.QueryRow(ctx, `
-		SELECT u.id, u.version, u.username, u.first_name, u.last_name, u.email, u.office_id, u.employee_id, u.language, u.phone,
+		SELECT u.kind, u.id, u.version, u.username, u.first_name, u.last_name, u.email, u.office_id, u.employee_id, u.language, u.phone,
 			u.needs_app, u.starts_on, u.ends_on, u.status, `+userState+`, p.locked_until, p.app_linked_at,
 			(SELECT count(*) FROM access.recovery_code c WHERE c.user_id = u.id AND c.used_at IS NULL)`+userFrom+`WHERE u.id = $2`, r.today(), id).
-		Scan(&u.Id, &u.Version, &u.Username, &u.FirstName, &u.LastName, &u.Email, &u.Office.Id, &employee, &u.Language, &phone,
+		Scan(&kind, &u.Id, &u.Version, &u.Username, &u.FirstName, &u.LastName, &u.Email, &u.Office.Id, &employee, &u.Language, &phone,
 			&u.NeedsApp, &u.StartsOn, &u.EndsOn, &u.Status, &u.State, &u.LockedUntil, &u.AppLinkedAt, &u.RecoveryLeft)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, record.NotFound
@@ -176,6 +177,9 @@ func User(ctx context.Context, i *program.Institution, id uuid.UUID) (coreapi.Us
 	}
 	if err := reach.Check(ctx, u.Office.Id); err != nil {
 		return coreapi.UserFull{}, err
+	}
+	if kind == "system" {
+		return coreapi.UserFull{}, errSystem
 	}
 	if u.State != coreapi.UserStateLocked {
 		u.LockedUntil = nil
@@ -252,6 +256,9 @@ func (m *Module) Save(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		a, _, err := one(ctx, tx, r.today(), `u.id = $2`, id)
 		if err != nil {
 			return 0, err
+		}
+		if a.system() {
+			return 0, errSystem
 		}
 		if err := reach.Check(ctx, a.Office); err != nil {
 			return 0, err
@@ -361,6 +368,9 @@ func other(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) (accou
 	}
 	if !known {
 		return a, record.NotFound
+	}
+	if a.system() {
+		return a, errSystem
 	}
 	if err := reach.Check(ctx, a.Office); err != nil {
 		return a, err
@@ -511,6 +521,9 @@ func SignOutUser(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) 
 	}
 	if !known {
 		return record.NotFound
+	}
+	if a.system() {
+		return errSystem
 	}
 	if err := endSessions(ctx, tx, id, uuid.Nil, "administrator"); err != nil {
 		return err

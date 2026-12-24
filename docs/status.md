@@ -16,7 +16,8 @@
 | 1L Day end | Ready |
 | 1M Reports | Ready |
 | 1N Import of old data | Ready |
-| 1O to 1Q | Not started |
+| 1O Door for other systems | Ready |
+| 1P, 1Q | Not started |
 
 ## 1A Project base
 
@@ -311,3 +312,24 @@ Limits:
 - Tables inside a product, for example rates by amount, are filled in on its page.
 - Journal entries go back 31 days, like entries by hand. What is older belongs in
   the opening balances.
+
+## 1O Door for other systems
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A11.6 a system with its own key can use only its allowed services | `TestAgreementOfASystem` asks every operation of the core with a key: those in the documentation of the system answer, all others are refused. `TestOtherSystems`, `TestKeysOfOtherSystems`, browser test `systems.spec.ts` | Stage 1 has offices, staff, products, books and reports. Clients, accounts and payments join the same door when they are built |
+| A11.6 the documentation agrees with the real answers | Every answer in all tests of the core is compared with the agreement (`agreement_test.go`), also the values in an address. The test run fails when an operation never gave a good answer | |
+
+What else is there: a key is shown once and only its fingerprint is saved; two
+keys at a time for a change without a stop; a stop works at once; own network
+addresses and own number of requests a minute; a warning 14 days before a key
+ends; the page Services and a file for developers; `docs/guides/other-systems.md`.
+
+Limits:
+
+- No real other system was connected yet.
+- The number of requests a minute is counted on each server, so with two servers
+  a system can get up to twice as many.
+- Roles that exist already do not get the new rights by themselves. In a system
+  that was installed before 1O an administrator gives them in the role matrix.
+- Copies made before 1O must be made again with `deploy/environments/new-copy.sh`.

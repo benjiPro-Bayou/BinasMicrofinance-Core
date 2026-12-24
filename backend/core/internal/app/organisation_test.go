@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"crypto/hmac"
 	"crypto/sha1"
 	"encoding/base32"
@@ -36,7 +37,8 @@ type tester struct {
 	cookies map[string]string
 	appKey  string
 	codes   []string // recovery codes
-	header  [2]string
+	header  map[string]string
+	origin  string // network address, 10.0.0.7 when empty
 	// second says yes to what this one asks. Without it, a change waits.
 	second *tester
 }
@@ -176,10 +178,10 @@ func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, 
 	if number != uuid.Nil {
 		r.Header.Set("Request-Number", number.String())
 	}
-	r.Header.Set("X-Forwarded-For", "10.0.0.7")
+	r.Header.Set("X-Forwarded-For", cmp.Or(s.origin, "10.0.0.7"))
 	r.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/150.0 Safari/537.36")
-	if s.header[0] != "" {
-		r.Header.Set(s.header[0], s.header[1])
+	for name, value := range s.header {
+		r.Header.Set(name, value)
 	}
 	for name, value := range s.cookies {
 		r.AddCookie(&http.Cookie{Name: name, Value: value})
@@ -193,6 +195,9 @@ func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, 
 		if s.cookies[c.Name] = c.Value; c.MaxAge < 0 {
 			delete(s.cookies, c.Name)
 		}
+	}
+	if err := fitsAgreement(method, path, w.Code, w.Header(), w.Body.Bytes()); err != nil {
+		s.t.Errorf("%s %s: %d does not fit the agreement: %v", method, path, w.Code, err)
 	}
 	var answer object
 	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
@@ -258,8 +263,8 @@ func (s tester) office(name, code, level, parent string) string {
 	return id
 }
 
-func with(o object, change object) object {
-	n := object{}
+func with[V any](o, change map[string]V) map[string]V {
+	n := map[string]V{}
 	for k, v := range o {
 		n[k] = v
 	}
@@ -577,7 +582,8 @@ func TestOtherLists(t *testing.T) {
 	s.put("/funds/"+id, with(fund, object{"version": 1, "status": "inactive"}), "")
 	s.put("/funds/"+id, with(fund, object{"version": 1}), "changed_meanwhile")
 	s.put("/payment-types/"+newID(), object{"version": 0, "code": "csh", "name": "Cash 2", "description": "", "is_cash": true, "position": 9, "status": "active"}, "code_used")
-	if got := names(s.items("/payment-types")); got != "Cash, Bank transfer, Mobile money, Cheque" {
+	s.put("/payment-types/"+newID(), object{"version": 0, "code": "CARD", "name": "Card", "description": "", "is_cash": false, "position": 9, "status": "active"}, "")
+	if got := names(s.items("/payment-types")); got != "Cash, Bank transfer, Mobile money, Cheque, Card" {
 		t.Errorf("payment types: %s", got)
 	}
 	s.put("/settings/transactions_on_holidays", object{"version": 0, "on": true}, "")
