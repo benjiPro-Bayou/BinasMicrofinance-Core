@@ -3,20 +3,20 @@ package app
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/collateral"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/surveys"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/personal"
 )
 
 // aboutGroup are the changes that a group can wait for.
-var aboutGroup = []string{clients.Record, groups.Record, "clients.note", "products.extra"}
+var aboutGroup = []string{clients.Record, groups.Record, "clients.note", "products.extra", collateral.Record, surveys.Record}
 
 func (a *App) ListGroups(ctx context.Context, r coreapi.ListGroupsRequestObject) (coreapi.ListGroupsResponseObject, error) {
 	i := current(ctx)
@@ -41,15 +41,8 @@ func (a *App) GetGroup(ctx context.Context, r coreapi.GetGroupRequestObject) (co
 	if err != nil {
 		return nil, err
 	}
-	for _, record := range aboutGroup {
-		waits, err := approvals.Waiting(ctx, i.Pool, record, []uuid.UUID{r.Id})
-		if err != nil {
-			return nil, err
-		}
-		if w, there := waits[r.Id]; there {
-			out.Waits = &w
-			break
-		}
+	if out.Waits, err = waitsFor(ctx, i.Pool, r.Id, aboutGroup...); err != nil {
+		return nil, err
 	}
 	return coreapi.GetGroup200JSONResponse(out), nil
 }

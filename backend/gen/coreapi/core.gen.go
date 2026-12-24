@@ -589,6 +589,48 @@ func (e CodeAskedBy) Valid() bool {
 	}
 }
 
+// Defines values for CollateralStatus.
+const (
+	CollateralGone CollateralStatus = "gone"
+	CollateralHere CollateralStatus = "here"
+)
+
+// Valid indicates whether the value is a known member of the CollateralStatus enum.
+func (e CollateralStatus) Valid() bool {
+	switch e {
+	case CollateralGone:
+		return true
+	case CollateralHere:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CollateralUnit.
+const (
+	Gram        CollateralUnit = "gram"
+	Kilogram    CollateralUnit = "kilogram"
+	Piece       CollateralUnit = "piece"
+	SquareMetre CollateralUnit = "square_metre"
+)
+
+// Valid indicates whether the value is a known member of the CollateralUnit enum.
+func (e CollateralUnit) Valid() bool {
+	switch e {
+	case Gram:
+		return true
+	case Kilogram:
+		return true
+	case Piece:
+		return true
+	case SquareMetre:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ConflictStatus.
 const (
 	ConflictStatusActive   ConflictStatus = "active"
@@ -3755,6 +3797,15 @@ type ClientChecked struct {
 	Wrong  []ClientWrong `json:"wrong"`
 }
 
+// ClientCollateral defines model for ClientCollateral.
+type ClientCollateral struct {
+	Items []Collateral `json:"items"`
+
+	// Totals Of what is still there
+	Totals []CollateralTotal `json:"totals"`
+	Waits  *Waits            `json:"waits,omitempty"`
+}
+
 // ClientCompany defines model for ClientCompany.
 type ClientCompany struct {
 	BusinessLine *string `json:"business_line,omitempty"`
@@ -4243,6 +4294,59 @@ type ClientSummary struct {
 	Pending  int64 `json:"pending"`
 }
 
+// ClientSurvey defines model for ClientSurvey.
+type ClientSurvey struct {
+	By string `json:"by"`
+
+	// CrossedOut Why these answers do not count
+	CrossedOut *string            `json:"crossed_out,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+	Name       string             `json:"name"`
+
+	// Reading What the score means
+	Reading *string `json:"reading,omitempty"`
+	Score   int     `json:"score"`
+
+	// TakenOn A day without a time, always in the Gregorian calendar
+	TakenOn Day `json:"taken_on"`
+	Version int `json:"version"`
+}
+
+// ClientSurveyCrossOut defines model for ClientSurveyCrossOut.
+type ClientSurveyCrossOut struct {
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ClientSurveyFull defines model for ClientSurveyFull.
+type ClientSurveyFull struct {
+	Answers []SurveyAnswer `json:"answers"`
+	Survey  ClientSurvey   `json:"survey"`
+}
+
+// ClientSurveyInput defines model for ClientSurveyInput.
+type ClientSurveyInput struct {
+	// Answers For each question the place of the answer, from 0 on
+	Answers  []int              `json:"answers"`
+	SurveyId openapi_types.UUID `json:"survey_id"`
+
+	// SurveyVersion The one whose questions were asked
+	SurveyVersion int `json:"survey_version"`
+
+	// TakenOn A day without a time, always in the Gregorian calendar
+	TakenOn Day `json:"taken_on"`
+}
+
+// ClientSurveyList defines model for ClientSurveyList.
+type ClientSurveyList struct {
+	Items []ClientSurvey `json:"items"`
+	Next  *string        `json:"next,omitempty"`
+	Waits *Waits         `json:"waits,omitempty"`
+}
+
 // ClientWork Where the money comes from
 type ClientWork struct {
 	Business        *string `json:"business,omitempty"`
@@ -4289,6 +4393,106 @@ type CodeSent struct {
 	TestCode *TestCode `json:"test_code,omitempty"`
 	Version  int       `json:"version"`
 }
+
+// Collateral defines model for Collateral.
+type Collateral struct {
+	// AddedOn A day without a time, always in the Gregorian calendar
+	AddedOn   Day                `json:"added_on"`
+	Files     []File             `json:"files"`
+	Id        openapi_types.UUID `json:"id"`
+	Insurance *string            `json:"insurance,omitempty"`
+
+	// InsuredUntil A day without a time, always in the Gregorian calendar
+	InsuredUntil *Day `json:"insured_until,omitempty"`
+
+	// Lending So much of the value can be lent
+	Lending  string           `json:"lending"`
+	Name     string           `json:"name"`
+	Note     *string          `json:"note,omitempty"`
+	Quantity string           `json:"quantity"`
+	Reason   *string          `json:"reason,omitempty"`
+	Status   CollateralStatus `json:"status"`
+	Type     CollateralType   `json:"type"`
+
+	// Value What somebody valued it at, or quantity times price
+	Value string `json:"value"`
+
+	// ValueOver It must be valued again
+	ValueOver bool `json:"value_over"`
+
+	// ValueUntil A day without a time, always in the Gregorian calendar
+	ValueUntil *Day `json:"value_until,omitempty"`
+
+	// ValuedAt What somebody valued it at
+	ValuedAt *string `json:"valued_at,omitempty"`
+
+	// ValuedOn A day without a time, always in the Gregorian calendar
+	ValuedOn *Day `json:"valued_on,omitempty"`
+	Version  int  `json:"version"`
+}
+
+// CollateralInput defines model for CollateralInput.
+type CollateralInput struct {
+	Files []openapi_types.UUID `json:"files"`
+
+	// Insurance Company and number
+	Insurance *string `json:"insurance,omitempty"`
+
+	// InsuredUntil A day without a time, always in the Gregorian calendar
+	InsuredUntil *Day    `json:"insured_until,omitempty"`
+	Name         string  `json:"name"`
+	Note         *string `json:"note,omitempty"`
+	Quantity     Amount  `json:"quantity"`
+
+	// Reason Why it is gone
+	Reason *string            `json:"reason,omitempty"`
+	Status CollateralStatus   `json:"status"`
+	TypeId openapi_types.UUID `json:"type_id"`
+
+	// ValueUntil A day without a time, always in the Gregorian calendar
+	ValueUntil *Day    `json:"value_until,omitempty"`
+	ValuedAt   *Amount `json:"valued_at,omitempty"`
+
+	// ValuedOn A day without a time, always in the Gregorian calendar
+	ValuedOn *Day `json:"valued_on,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CollateralStatus defines model for CollateralStatus.
+type CollateralStatus string
+
+// CollateralTotal defines model for CollateralTotal.
+type CollateralTotal struct {
+	Currency string `json:"currency"`
+	Lending  string `json:"lending"`
+	Value    string `json:"value"`
+}
+
+// CollateralType defines model for CollateralType.
+type CollateralType struct {
+	Currency string             `json:"currency"`
+	Id       openapi_types.UUID `json:"id"`
+	Name     string             `json:"name"`
+
+	// Price What one unit is worth today
+	Price   string `json:"price"`
+	Quality string `json:"quality"`
+
+	// Share So many percent of the value can be lent
+	Share string         `json:"share"`
+	Unit  CollateralUnit `json:"unit"`
+}
+
+// CollateralTypeList defines model for CollateralTypeList.
+type CollateralTypeList struct {
+	Items []CollateralType `json:"items"`
+}
+
+// CollateralUnit defines model for CollateralUnit.
+type CollateralUnit string
 
 // Conflict defines model for Conflict.
 type Conflict struct {
@@ -7558,6 +7762,34 @@ type StandInList struct {
 	Next  *string   `json:"next,omitempty"`
 }
 
+// Survey defines model for Survey.
+type Survey struct {
+	Country     *string            `json:"country,omitempty"`
+	Description *string            `json:"description,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+	Questions   []SurveyQuestion   `json:"questions"`
+	Version     int                `json:"version"`
+}
+
+// SurveyAnswer defines model for SurveyAnswer.
+type SurveyAnswer struct {
+	Answer   string `json:"answer"`
+	Question string `json:"question"`
+	Score    int    `json:"score"`
+}
+
+// SurveyList defines model for SurveyList.
+type SurveyList struct {
+	Items []Survey `json:"items"`
+}
+
+// SurveyQuestion defines model for SurveyQuestion.
+type SurveyQuestion struct {
+	Answers  []string `json:"answers"`
+	Question string   `json:"question"`
+}
+
 // System defines model for System.
 type System struct {
 	// BusinessDate A day without a time, always in the Gregorian calendar
@@ -8176,6 +8408,9 @@ type ClientStaff = string
 // ClientStatusIs pending: approved by a second person, and the check by the compliance office is not over
 type ClientStatusIs = ClientStatus
 
+// CollateralItem defines model for CollateralItem.
+type CollateralItem = openapi_types.UUID
+
 // CountryCode defines model for CountryCode.
 type CountryCode = string
 
@@ -8319,6 +8554,9 @@ type StaffStatus string
 
 // StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
 type StateOfDelivery = DeliveryState
+
+// TakenSurvey defines model for TakenSurvey.
+type TakenSurvey = openapi_types.UUID
 
 // TrailAction defines model for TrailAction.
 type TrailAction = string
@@ -8536,6 +8774,18 @@ type SaveClientParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveClientCollateralParams defines parameters for SaveClientCollateral.
+type SaveClientCollateralParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveClientExtraParams defines parameters for SaveClientExtra.
 type SaveClientExtraParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -8660,6 +8910,37 @@ type AssignClientParams struct {
 
 // ChangeClientStatusParams defines parameters for ChangeClientStatus.
 type ChangeClientStatusParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListClientSurveysParams defines parameters for ListClientSurveys.
+type ListClientSurveysParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// TakeClientSurveyParams defines parameters for TakeClientSurvey.
+type TakeClientSurveyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// CrossOutClientSurveyParams defines parameters for CrossOutClientSurvey.
+type CrossOutClientSurveyParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -9885,6 +10166,9 @@ type CheckClientJSONRequestBody = ClientRegistration
 // SaveClientJSONRequestBody defines body for SaveClient for application/json ContentType.
 type SaveClientJSONRequestBody = ClientInput
 
+// SaveClientCollateralJSONRequestBody defines body for SaveClientCollateral for application/json ContentType.
+type SaveClientCollateralJSONRequestBody = CollateralInput
+
 // SaveClientExtraJSONRequestBody defines body for SaveClientExtra for application/json ContentType.
 type SaveClientExtraJSONRequestBody = ExtraInput
 
@@ -9914,6 +10198,12 @@ type AssignClientJSONRequestBody = ClientStaffInput
 
 // ChangeClientStatusJSONRequestBody defines body for ChangeClientStatus for application/json ContentType.
 type ChangeClientStatusJSONRequestBody = ClientStatusInput
+
+// TakeClientSurveyJSONRequestBody defines body for TakeClientSurvey for application/json ContentType.
+type TakeClientSurveyJSONRequestBody = ClientSurveyInput
+
+// CrossOutClientSurveyJSONRequestBody defines body for CrossOutClientSurvey for application/json ContentType.
+type CrossOutClientSurveyJSONRequestBody = ClientSurveyCrossOut
 
 // SaveConflictJSONRequestBody defines body for SaveConflict for application/json ContentType.
 type SaveConflictJSONRequestBody = ConflictInput
@@ -10238,6 +10528,12 @@ type ServerInterface interface {
 	// SaveClient Change a person or company
 	// (PUT /clients/{id})
 	SaveClient(w http.ResponseWriter, r *http.Request, id Id, params SaveClientParams)
+	// ListClientCollateral What a client can give as security, and what it is worth
+	// (GET /clients/{id}/collateral)
+	ListClientCollateral(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveClientCollateral Add or change something that a client can give as security
+	// (PUT /clients/{id}/collateral/{item})
+	SaveClientCollateral(w http.ResponseWriter, r *http.Request, id Id, item CollateralItem, params SaveClientCollateralParams)
 	// GetClientExtra Extra fields of a client
 	// (GET /clients/{id}/extra-fields)
 	GetClientExtra(w http.ResponseWriter, r *http.Request, id Id)
@@ -10283,6 +10579,21 @@ type ServerInterface interface {
 	// ChangeClientStatus Close, open again, reject or withdraw
 	// (POST /clients/{id}/status)
 	ChangeClientStatus(w http.ResponseWriter, r *http.Request, id Id, params ChangeClientStatusParams)
+	// ListClientSurveys The surveys that a client answered, the newest first
+	// (GET /clients/{id}/surveys)
+	ListClientSurveys(w http.ResponseWriter, r *http.Request, id Id, params ListClientSurveysParams)
+	// GetClientSurvey One survey with the answers of a client
+	// (GET /clients/{id}/surveys/{survey})
+	GetClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey)
+	// TakeClientSurvey Keep the answers of a client
+	// (PUT /clients/{id}/surveys/{survey})
+	TakeClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey, params TakeClientSurveyParams)
+	// CrossOutClientSurvey Cross out answers that are wrong
+	// (POST /clients/{id}/surveys/{survey}/cross-out)
+	CrossOutClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey, params CrossOutClientSurveyParams)
+	// ListCollateralTypes What a client can give as security, with the prices of today
+	// (GET /collateral-types)
+	ListCollateralTypes(w http.ResponseWriter, r *http.Request)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(w http.ResponseWriter, r *http.Request)
@@ -10790,6 +11101,9 @@ type ServerInterface interface {
 	// SaveStandIn Let somebody check for a person who is away
 	// (PUT /stand-ins/{id})
 	SaveStandIn(w http.ResponseWriter, r *http.Request, id Id, params SaveStandInParams)
+	// ListSurveys The surveys of today with their questions
+	// (GET /surveys)
+	ListSurveys(w http.ResponseWriter, r *http.Request)
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(w http.ResponseWriter, r *http.Request)
@@ -12301,6 +12615,133 @@ func (siw *ServerInterfaceWrapper) SaveClient(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ListClientCollateral operation middleware
+func (siw *ServerInterfaceWrapper) ListClientCollateral(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientCollateral(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientCollateral operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientCollateral(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item CollateralItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientCollateralParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientCollateral(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetClientExtra operation middleware
 func (siw *ServerInterfaceWrapper) GetClientExtra(w http.ResponseWriter, r *http.Request) {
 
@@ -13436,6 +13877,312 @@ func (siw *ServerInterfaceWrapper) ChangeClientStatus(w http.ResponseWriter, r *
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ChangeClientStatus(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientSurveys operation middleware
+func (siw *ServerInterfaceWrapper) ListClientSurveys(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientSurveysParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientSurveys(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientSurvey operation middleware
+func (siw *ServerInterfaceWrapper) GetClientSurvey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "survey" -------------
+	var survey TakenSurvey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "survey", r.PathValue("survey"), &survey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "survey", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientSurvey(w, r, id, survey)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TakeClientSurvey operation middleware
+func (siw *ServerInterfaceWrapper) TakeClientSurvey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "survey" -------------
+	var survey TakenSurvey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "survey", r.PathValue("survey"), &survey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "survey", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TakeClientSurveyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TakeClientSurvey(w, r, id, survey, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CrossOutClientSurvey operation middleware
+func (siw *ServerInterfaceWrapper) CrossOutClientSurvey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "survey" -------------
+	var survey TakenSurvey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "survey", r.PathValue("survey"), &survey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "survey", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CrossOutClientSurveyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CrossOutClientSurvey(w, r, id, survey, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCollateralTypes operation middleware
+func (siw *ServerInterfaceWrapper) ListCollateralTypes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCollateralTypes(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -22198,6 +22945,20 @@ func (siw *ServerInterfaceWrapper) SaveStandIn(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListSurveys operation middleware
+func (siw *ServerInterfaceWrapper) ListSurveys(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSurveys(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSystem operation middleware
 func (siw *ServerInterfaceWrapper) GetSystem(w http.ResponseWriter, r *http.Request) {
 
@@ -24506,6 +25267,14 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/groups/{id}/meetings/{day}", wrapper.GetGroupMeeting)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/groups/{id}/meetings/{day}", wrapper.SaveGroupMeeting)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/meetings", wrapper.ListMeetings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/collateral-types", wrapper.ListCollateralTypes)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/collateral", wrapper.ListClientCollateral)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}/collateral/{item}", wrapper.SaveClientCollateral)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/surveys", wrapper.ListSurveys)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/surveys", wrapper.ListClientSurveys)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/surveys/{survey}", wrapper.GetClientSurvey)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}/surveys/{survey}", wrapper.TakeClientSurvey)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/surveys/{survey}/cross-out", wrapper.CrossOutClientSurvey)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/search", wrapper.Search)
 
 	return m
@@ -25469,6 +26238,101 @@ func (response SaveClientdefaultApplicationProblemPlusJSONResponse) VisitSaveCli
 	return err
 }
 
+type ListClientCollateralRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListClientCollateralResponseObject interface {
+	VisitListClientCollateralResponse(w http.ResponseWriter) error
+}
+
+type ListClientCollateral200JSONResponse ClientCollateral
+
+func (response ListClientCollateral200JSONResponse) VisitListClientCollateralResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientCollateraldefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientCollateraldefaultApplicationProblemPlusJSONResponse) VisitListClientCollateralResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientCollateralRequestObject struct {
+	Id     Id             `json:"id"`
+	Item   CollateralItem `json:"item"`
+	Params SaveClientCollateralParams
+	Body   *SaveClientCollateralJSONRequestBody
+}
+
+type SaveClientCollateralResponseObject interface {
+	VisitSaveClientCollateralResponse(w http.ResponseWriter) error
+}
+
+type SaveClientCollateral200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientCollateral200JSONResponse) VisitSaveClientCollateralResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientCollateral202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientCollateral202JSONResponse) VisitSaveClientCollateralResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientCollateraldefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientCollateraldefaultApplicationProblemPlusJSONResponse) VisitSaveClientCollateralResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetClientExtraRequestObject struct {
 	Id Id `json:"id"`
 }
@@ -26215,6 +27079,236 @@ type ChangeClientStatusdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ChangeClientStatusdefaultApplicationProblemPlusJSONResponse) VisitChangeClientStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientSurveysRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListClientSurveysParams
+}
+
+type ListClientSurveysResponseObject interface {
+	VisitListClientSurveysResponse(w http.ResponseWriter) error
+}
+
+type ListClientSurveys200JSONResponse ClientSurveyList
+
+func (response ListClientSurveys200JSONResponse) VisitListClientSurveysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientSurveysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientSurveysdefaultApplicationProblemPlusJSONResponse) VisitListClientSurveysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientSurveyRequestObject struct {
+	Id     Id          `json:"id"`
+	Survey TakenSurvey `json:"survey"`
+}
+
+type GetClientSurveyResponseObject interface {
+	VisitGetClientSurveyResponse(w http.ResponseWriter) error
+}
+
+type GetClientSurvey200JSONResponse ClientSurveyFull
+
+func (response GetClientSurvey200JSONResponse) VisitGetClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientSurveydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientSurveydefaultApplicationProblemPlusJSONResponse) VisitGetClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeClientSurveyRequestObject struct {
+	Id     Id          `json:"id"`
+	Survey TakenSurvey `json:"survey"`
+	Params TakeClientSurveyParams
+	Body   *TakeClientSurveyJSONRequestBody
+}
+
+type TakeClientSurveyResponseObject interface {
+	VisitTakeClientSurveyResponse(w http.ResponseWriter) error
+}
+
+type TakeClientSurvey200JSONResponse struct{ SavedJSONResponse }
+
+func (response TakeClientSurvey200JSONResponse) VisitTakeClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeClientSurvey202JSONResponse struct{ WaitsJSONResponse }
+
+func (response TakeClientSurvey202JSONResponse) VisitTakeClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeClientSurveydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TakeClientSurveydefaultApplicationProblemPlusJSONResponse) VisitTakeClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CrossOutClientSurveyRequestObject struct {
+	Id     Id          `json:"id"`
+	Survey TakenSurvey `json:"survey"`
+	Params CrossOutClientSurveyParams
+	Body   *CrossOutClientSurveyJSONRequestBody
+}
+
+type CrossOutClientSurveyResponseObject interface {
+	VisitCrossOutClientSurveyResponse(w http.ResponseWriter) error
+}
+
+type CrossOutClientSurvey200JSONResponse struct{ SavedJSONResponse }
+
+func (response CrossOutClientSurvey200JSONResponse) VisitCrossOutClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CrossOutClientSurvey202JSONResponse struct{ WaitsJSONResponse }
+
+func (response CrossOutClientSurvey202JSONResponse) VisitCrossOutClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CrossOutClientSurveydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CrossOutClientSurveydefaultApplicationProblemPlusJSONResponse) VisitCrossOutClientSurveyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCollateralTypesRequestObject struct {
+}
+
+type ListCollateralTypesResponseObject interface {
+	VisitListCollateralTypesResponse(w http.ResponseWriter) error
+}
+
+type ListCollateralTypes200JSONResponse CollateralTypeList
+
+func (response ListCollateralTypes200JSONResponse) VisitListCollateralTypesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCollateralTypesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListCollateralTypesdefaultApplicationProblemPlusJSONResponse) VisitListCollateralTypesResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -33677,6 +34771,44 @@ func (response SaveStandIndefaultApplicationProblemPlusJSONResponse) VisitSaveSt
 	return err
 }
 
+type ListSurveysRequestObject struct {
+}
+
+type ListSurveysResponseObject interface {
+	VisitListSurveysResponse(w http.ResponseWriter) error
+}
+
+type ListSurveys200JSONResponse SurveyList
+
+func (response ListSurveys200JSONResponse) VisitListSurveysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSurveysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSurveysdefaultApplicationProblemPlusJSONResponse) VisitListSurveysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetSystemRequestObject struct {
 }
 
@@ -35212,6 +36344,12 @@ type StrictServerInterface interface {
 	// SaveClient Change a person or company
 	// (PUT /clients/{id})
 	SaveClient(ctx context.Context, request SaveClientRequestObject) (SaveClientResponseObject, error)
+	// ListClientCollateral What a client can give as security, and what it is worth
+	// (GET /clients/{id}/collateral)
+	ListClientCollateral(ctx context.Context, request ListClientCollateralRequestObject) (ListClientCollateralResponseObject, error)
+	// SaveClientCollateral Add or change something that a client can give as security
+	// (PUT /clients/{id}/collateral/{item})
+	SaveClientCollateral(ctx context.Context, request SaveClientCollateralRequestObject) (SaveClientCollateralResponseObject, error)
 	// GetClientExtra Extra fields of a client
 	// (GET /clients/{id}/extra-fields)
 	GetClientExtra(ctx context.Context, request GetClientExtraRequestObject) (GetClientExtraResponseObject, error)
@@ -35257,6 +36395,21 @@ type StrictServerInterface interface {
 	// ChangeClientStatus Close, open again, reject or withdraw
 	// (POST /clients/{id}/status)
 	ChangeClientStatus(ctx context.Context, request ChangeClientStatusRequestObject) (ChangeClientStatusResponseObject, error)
+	// ListClientSurveys The surveys that a client answered, the newest first
+	// (GET /clients/{id}/surveys)
+	ListClientSurveys(ctx context.Context, request ListClientSurveysRequestObject) (ListClientSurveysResponseObject, error)
+	// GetClientSurvey One survey with the answers of a client
+	// (GET /clients/{id}/surveys/{survey})
+	GetClientSurvey(ctx context.Context, request GetClientSurveyRequestObject) (GetClientSurveyResponseObject, error)
+	// TakeClientSurvey Keep the answers of a client
+	// (PUT /clients/{id}/surveys/{survey})
+	TakeClientSurvey(ctx context.Context, request TakeClientSurveyRequestObject) (TakeClientSurveyResponseObject, error)
+	// CrossOutClientSurvey Cross out answers that are wrong
+	// (POST /clients/{id}/surveys/{survey}/cross-out)
+	CrossOutClientSurvey(ctx context.Context, request CrossOutClientSurveyRequestObject) (CrossOutClientSurveyResponseObject, error)
+	// ListCollateralTypes What a client can give as security, with the prices of today
+	// (GET /collateral-types)
+	ListCollateralTypes(ctx context.Context, request ListCollateralTypesRequestObject) (ListCollateralTypesResponseObject, error)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(ctx context.Context, request ListConflictsRequestObject) (ListConflictsResponseObject, error)
@@ -35764,6 +36917,9 @@ type StrictServerInterface interface {
 	// SaveStandIn Let somebody check for a person who is away
 	// (PUT /stand-ins/{id})
 	SaveStandIn(ctx context.Context, request SaveStandInRequestObject) (SaveStandInResponseObject, error)
+	// ListSurveys The surveys of today with their questions
+	// (GET /surveys)
+	ListSurveys(ctx context.Context, request ListSurveysRequestObject) (ListSurveysResponseObject, error)
 	// GetSystem Which institution and which copy of the system this address is
 	// (GET /system)
 	GetSystem(ctx context.Context, request GetSystemRequestObject) (GetSystemResponseObject, error)
@@ -36516,6 +37672,67 @@ func (sh *strictHandler) SaveClient(w http.ResponseWriter, r *http.Request, id I
 	}
 }
 
+// ListClientCollateral operation middleware
+func (sh *strictHandler) ListClientCollateral(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListClientCollateralRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientCollateral(ctx, request.(ListClientCollateralRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientCollateral")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientCollateralResponseObject); ok {
+		if err := validResponse.VisitListClientCollateralResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientCollateral operation middleware
+func (sh *strictHandler) SaveClientCollateral(w http.ResponseWriter, r *http.Request, id Id, item CollateralItem, params SaveClientCollateralParams) {
+	var request SaveClientCollateralRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body SaveClientCollateralJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientCollateral(ctx, request.(SaveClientCollateralRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientCollateral")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientCollateralResponseObject); ok {
+		if err := validResponse.VisitSaveClientCollateralResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetClientExtra operation middleware
 func (sh *strictHandler) GetClientExtra(w http.ResponseWriter, r *http.Request, id Id) {
 	var request GetClientExtraRequestObject
@@ -36985,6 +38202,154 @@ func (sh *strictHandler) ChangeClientStatus(w http.ResponseWriter, r *http.Reque
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ChangeClientStatusResponseObject); ok {
 		if err := validResponse.VisitChangeClientStatusResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientSurveys operation middleware
+func (sh *strictHandler) ListClientSurveys(w http.ResponseWriter, r *http.Request, id Id, params ListClientSurveysParams) {
+	var request ListClientSurveysRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientSurveys(ctx, request.(ListClientSurveysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientSurveys")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientSurveysResponseObject); ok {
+		if err := validResponse.VisitListClientSurveysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientSurvey operation middleware
+func (sh *strictHandler) GetClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey) {
+	var request GetClientSurveyRequestObject
+
+	request.Id = id
+	request.Survey = survey
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientSurvey(ctx, request.(GetClientSurveyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientSurvey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientSurveyResponseObject); ok {
+		if err := validResponse.VisitGetClientSurveyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TakeClientSurvey operation middleware
+func (sh *strictHandler) TakeClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey, params TakeClientSurveyParams) {
+	var request TakeClientSurveyRequestObject
+
+	request.Id = id
+	request.Survey = survey
+	request.Params = params
+
+	var body TakeClientSurveyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TakeClientSurvey(ctx, request.(TakeClientSurveyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TakeClientSurvey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TakeClientSurveyResponseObject); ok {
+		if err := validResponse.VisitTakeClientSurveyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CrossOutClientSurvey operation middleware
+func (sh *strictHandler) CrossOutClientSurvey(w http.ResponseWriter, r *http.Request, id Id, survey TakenSurvey, params CrossOutClientSurveyParams) {
+	var request CrossOutClientSurveyRequestObject
+
+	request.Id = id
+	request.Survey = survey
+	request.Params = params
+
+	var body CrossOutClientSurveyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CrossOutClientSurvey(ctx, request.(CrossOutClientSurveyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CrossOutClientSurvey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CrossOutClientSurveyResponseObject); ok {
+		if err := validResponse.VisitCrossOutClientSurveyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCollateralTypes operation middleware
+func (sh *strictHandler) ListCollateralTypes(w http.ResponseWriter, r *http.Request) {
+	var request ListCollateralTypesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCollateralTypes(ctx, request.(ListCollateralTypesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCollateralTypes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCollateralTypesResponseObject); ok {
+		if err := validResponse.VisitListCollateralTypesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -41878,6 +43243,30 @@ func (sh *strictHandler) SaveStandIn(w http.ResponseWriter, r *http.Request, id 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveStandInResponseObject); ok {
 		if err := validResponse.VisitSaveStandInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListSurveys operation middleware
+func (sh *strictHandler) ListSurveys(w http.ResponseWriter, r *http.Request) {
+	var request ListSurveysRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSurveys(ctx, request.(ListSurveysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSurveys")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSurveysResponseObject); ok {
+		if err := validResponse.VisitListSurveysResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

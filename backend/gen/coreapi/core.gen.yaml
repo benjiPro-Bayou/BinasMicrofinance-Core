@@ -4031,6 +4031,134 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MeetingList" }
         default: { $ref: "#/components/responses/Problem" }
+  /collateral-types:
+    get:
+      operationId: listCollateralTypes
+      summary: What a client can give as security, with the prices of today
+      x-action: collateral.item.view
+      responses:
+        "200":
+          description: What a client can give as security, with the prices of today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollateralTypeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/collateral:
+    get:
+      operationId: listClientCollateral
+      summary: What a client can give as security, and what it is worth
+      x-action: collateral.item.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: What a client can give as security, and what it is worth
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientCollateral" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/collateral/{item}:
+    put:
+      operationId: saveClientCollateral
+      summary: Add or change something that a client can give as security
+      x-action: collateral.item.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CollateralItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CollateralInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /surveys:
+    get:
+      operationId: listSurveys
+      summary: The surveys of today with their questions
+      x-action: surveys.survey.view
+      responses:
+        "200":
+          description: The surveys of today with their questions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SurveyList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/surveys:
+    get:
+      operationId: listClientSurveys
+      summary: The surveys that a client answered, the newest first
+      x-action: surveys.survey.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The surveys that a client answered, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientSurveyList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/surveys/{survey}:
+    get:
+      operationId: getClientSurvey
+      summary: One survey with the answers of a client
+      x-action: surveys.survey.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/TakenSurvey" }
+      responses:
+        "200":
+          description: One survey with the answers of a client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientSurveyFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: takeClientSurvey
+      summary: Keep the answers of a client
+      x-action: surveys.survey.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/TakenSurvey" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientSurveyInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/surveys/{survey}/cross-out:
+    post:
+      operationId: crossOutClientSurvey
+      summary: Cross out answers that are wrong
+      x-action: surveys.survey.cross_out
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/TakenSurvey" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientSurveyCrossOut" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /search:
     get:
       operationId: search
@@ -4079,6 +4207,16 @@ components:
       in: query
       description: The number of a center, or none for groups without one
       schema: { type: string, maxLength: 36 }
+    CollateralItem:
+      name: item
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    TakenSurvey:
+      name: survey
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     MeetingDay:
       name: day
       in: path
@@ -7983,6 +8121,144 @@ components:
         roles: { type: array, items: { type: string } }
         since: { $ref: "#/components/schemas/Day" }
         until: { $ref: "#/components/schemas/Day" }
+    CollateralUnit: { type: string, enum: [piece, gram, square_metre, kilogram] }
+    CollateralType:
+      type: object
+      required: [id, name, quality, unit, currency, price, share]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        quality: { type: string }
+        unit: { $ref: "#/components/schemas/CollateralUnit" }
+        currency: { type: string }
+        price: { type: string, description: What one unit is worth today }
+        share: { type: string, description: So many percent of the value can be lent }
+    CollateralTypeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CollateralType" } }
+    CollateralStatus: { type: string, enum: [here, gone], x-enum-varnames: [CollateralHere, CollateralGone] }
+    CollateralInput:
+      type: object
+      required: [version, type_id, name, quantity, files, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        type_id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        quantity: { $ref: "#/components/schemas/Amount" }
+        valued_at: { $ref: "#/components/schemas/Amount" }
+        valued_on: { $ref: "#/components/schemas/Day" }
+        value_until: { $ref: "#/components/schemas/Day" }
+        insurance: { type: string, maxLength: 200, description: Company and number }
+        insured_until: { $ref: "#/components/schemas/Day" }
+        note: { type: string, maxLength: 500 }
+        files: { type: array, maxItems: 10, items: { type: string, format: uuid } }
+        status: { $ref: "#/components/schemas/CollateralStatus" }
+        reason: { type: string, minLength: 1, maxLength: 200, description: Why it is gone }
+    Collateral:
+      type: object
+      required: [id, version, type, name, quantity, value, lending, value_over, files, status, added_on]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        type: { $ref: "#/components/schemas/CollateralType" }
+        name: { type: string }
+        quantity: { type: string }
+        value: { type: string, description: "What somebody valued it at, or quantity times price" }
+        lending: { type: string, description: So much of the value can be lent }
+        valued_at: { type: string, description: What somebody valued it at }
+        valued_on: { $ref: "#/components/schemas/Day" }
+        value_until: { $ref: "#/components/schemas/Day" }
+        value_over: { type: boolean, description: It must be valued again }
+        insurance: { type: string }
+        insured_until: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        status: { $ref: "#/components/schemas/CollateralStatus" }
+        reason: { type: string }
+        added_on: { $ref: "#/components/schemas/Day" }
+    ClientCollateral:
+      type: object
+      required: [items, totals]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Collateral" } }
+        totals: { type: array, items: { $ref: "#/components/schemas/CollateralTotal" }, description: Of what is still there }
+        waits: { $ref: "#/components/schemas/Waits" }
+    CollateralTotal:
+      type: object
+      required: [currency, value, lending]
+      properties:
+        currency: { type: string }
+        value: { type: string }
+        lending: { type: string }
+    Survey:
+      type: object
+      required: [id, version, name, questions]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        country: { type: string }
+        questions: { type: array, items: { $ref: "#/components/schemas/SurveyQuestion" } }
+    SurveyQuestion:
+      type: object
+      required: [question, answers]
+      properties:
+        question: { type: string }
+        answers: { type: array, items: { type: string } }
+    SurveyList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Survey" } }
+    ClientSurveyInput:
+      type: object
+      required: [survey_id, survey_version, taken_on, answers]
+      properties:
+        survey_id: { type: string, format: uuid }
+        survey_version: { type: integer, minimum: 1, description: The one whose questions were asked }
+        taken_on: { $ref: "#/components/schemas/Day" }
+        answers: { type: array, minItems: 1, maxItems: 100, items: { type: integer, minimum: 0, maximum: 19 }, description: "For each question the place of the answer, from 0 on" }
+    ClientSurveyCrossOut:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    ClientSurvey:
+      type: object
+      required: [id, version, name, taken_on, by, score]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        taken_on: { $ref: "#/components/schemas/Day" }
+        by: { type: string }
+        score: { type: integer }
+        reading: { type: string, description: What the score means }
+        crossed_out: { type: string, description: Why these answers do not count }
+    ClientSurveyList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientSurvey" } }
+        next: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ClientSurveyFull:
+      type: object
+      required: [survey, answers]
+      properties:
+        survey: { $ref: "#/components/schemas/ClientSurvey" }
+        answers: { type: array, items: { $ref: "#/components/schemas/SurveyAnswer" } }
+    SurveyAnswer:
+      type: object
+      required: [question, answer, score]
+      properties:
+        question: { type: string }
+        answer: { type: string }
+        score: { type: integer }
     RiskPoints:
       type: object
       required: [public_office, abroad, much_cash, company, new_client, alike_name]

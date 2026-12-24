@@ -5,13 +5,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/collateral"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/surveys"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -91,7 +91,7 @@ func (a *App) GetClientForm(ctx context.Context, r coreapi.GetClientFormRequestO
 }
 
 // aboutClient are the changes that a client can wait for.
-var aboutClient = []string{clients.Record, "clients.paper", "clients.note", "products.extra"}
+var aboutClient = []string{clients.Record, "clients.paper", "clients.note", "products.extra", collateral.Record, surveys.Record}
 
 func (a *App) GetClient(ctx context.Context, r coreapi.GetClientRequestObject) (coreapi.GetClientResponseObject, error) {
 	i, keys, date, err := today(ctx)
@@ -109,15 +109,8 @@ func (a *App) GetClient(ctx context.Context, r coreapi.GetClientRequestObject) (
 	if len(in) > 0 {
 		out.Groups = &in
 	}
-	for _, record := range aboutClient {
-		waits, err := approvals.Waiting(ctx, i.Pool, record, []uuid.UUID{r.Id})
-		if err != nil {
-			return nil, err
-		}
-		if w, there := waits[r.Id]; there {
-			out.Waits = &w
-			break
-		}
+	if out.Waits, err = waitsFor(ctx, i.Pool, r.Id, aboutClient...); err != nil {
+		return nil, err
 	}
 	return coreapi.GetClient200JSONResponse(out), nil
 }
