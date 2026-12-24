@@ -24,9 +24,9 @@ test('the lines of every account end at its balance and never go below zero', ()
     s.rows.forEach((r) => assert.ok(r.after >= 0, `${a.id} ${r.day}`));
   }
 });
-test('mini statement of December, as in the design', () => {
-  const s = statement(LINES, 'day', 932000, '2026-12-01', '2026-12-23');
-  assert.deepEqual([s.open, s.in, s.out, s.close, s.rows.length], [1640500, 450000, 1158500, 932000, 18]);
+test('mini statement of December', () => {
+  const s = statement(LINES, 'day', 245932000, '2026-12-01', '2026-12-23');
+  assert.deepEqual([s.open, s.in, s.out, s.close, s.rows.length], [246640500, 450000, 1158500, 245932000, 18]);
 });
 test('budgets of December, as in the design', () => {
   const spent = (c: string) => LINES.filter((l) => l.category === c && l.day >= '2026-12-01').reduce((t, l) => t - l.amount, 0);

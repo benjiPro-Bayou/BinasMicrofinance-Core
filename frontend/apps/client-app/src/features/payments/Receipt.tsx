@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { fullDay, inCurrency, money } from '@binas/format';
 import { Button, Buttons, Card, Chip, Facts, P, Screen, Seal, Txt, Big, color } from '@binas/ui-mobile';
-import { accountOf, getState, nameOf, nextPayment, useStore, type Receipt as R } from '../../data/store';
+import { accountOf, getState, nameOf, nextPayment, useSeen, useStore, type Receipt as R } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { CategoryRow } from './PaySheets';
 import { share } from '../share';
@@ -17,6 +17,7 @@ export function Receipt() {
   const { receipt: r } = useParams('Receipt');
   const s = useStore((x) => x);
   const total = r.amount + r.fee;
+  const { seen } = useSeen();
   const big = r.big ?? inCurrency(total, r.from === 'usd' ? 'USD' : 'ETB');
   const from = `${nameOf(s, r.from)} ${accountOf(r.from).tail}`;
   const text = [r.done, big, `${r.title}`, `From: ${from}`, `Reference: ${r.reference}`, r.time, '(Sample from the Binas Core preview)'].join('\n');
@@ -53,7 +54,7 @@ export function Receipt() {
         <Button kind="plain" icon="share-2" label="Share receipt" onPress={() => share(text)} />
         {r.kind === 'shop' ? <Button kind="plain" label="Back to the shop" onPress={() => go.fresh('Shop')} /> : null}
       </Buttons>
-      <P center size={13}>{`Sample: no real money moved. ${nameOf(s, r.from)} now has ${money(s.balances[r.from])}.`}</P>
+      <P center size={13}>{`Sample: no real money moved.${seen(r.from) ? ` ${nameOf(s, r.from)} now has ${money(s.balances[r.from])}.` : ''}`}</P>
     </Screen>
   );
 }

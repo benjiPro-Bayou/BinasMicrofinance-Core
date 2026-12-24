@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { fullDay, inCurrency, money, parseMoney, typedMoney, type Minor } from '@binas/format';
-import { Big, Button, Buttons, Card, Check, Chip, Facts, Field, FormCard, Group, H, Note, P, Pairs, Panel, Row, SampleFile, SampleQr, Screen, Search, Select, StepPills, Tabs, Tap, TextLink, Txt, Bead, color, font, tick, IconGrid, Ring } from '@binas/ui-mobile';
+import { Big, Button, Buttons, Card, Check, Chip, DOTS, Facts, Field, FormCard, Group, H, Note, P, Pairs, Panel, Row, SampleFile, SampleQr, Screen, Search, Select, StepPills, Tabs, Tap, TextLink, Txt, Bead, color, displayScale, font, tick, IconGrid, Ring } from '@binas/ui-mobile';
 import { BANK_FEE, BILLERS, RATES, SEND_FEE, TODAY, type AccountId } from '../../data/sample';
 import { divide } from '../../data/rules';
-import { accountOf, canPay, getState, leftToday, nameOf, pay, payers, set, usable, useStore, type Intent } from '../../data/store';
+import { accountOf, canPay, getState, leftToday, nameOf, pay, payers, set, usable, useSeen, useStore, type Intent } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { CategoryRow, PayFrom, PinSheet, usePayFrom, CategorySheet } from './PaySheets';
 import { share } from '../share';
@@ -19,12 +19,12 @@ function Amount({ value, onChange, hint, error, chips }: { value: string; onChan
       <Card style={{ alignItems: 'center', gap: 4 }}>
         <Txt size={14} c={color.sub}>Amount, ETB</Txt>
         <TextInput value={value} onChangeText={(t) => onChange(typedMoney(t))} placeholder="0.00" placeholderTextColor="#A9B3CB" keyboardType="decimal-pad" accessibilityLabel="Amount in ETB" selectionColor={color.deep} maxLength={13}
-          style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: font.display, fontSize: 44, color: error ? color.red : color.ink, paddingVertical: 4, includeFontPadding: false, outlineStyle: 'none' } as object} />
+          style={{ alignSelf: 'stretch', textAlign: 'center', fontFamily: font.display, fontSize: 44 * displayScale(), color: error ? color.red : color.ink, paddingVertical: 4, includeFontPadding: false, outlineStyle: 'none' } as object} />
         <Txt size={13.5} center c={error ? color.red : color.sub} w={error ? 'medium' : 'regular'}>{error || hint}</Txt>
       </Card>
       {chips ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {chips.map((c) => { const on = parseMoney(value) === c * 100; return <Tap key={c} onPress={() => { tick(); onChange(typedMoney(String(c))); }} label={String(c)} state={{ selected: on }} style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : '#D5DDEE', backgroundColor: on ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" nums c={on ? color.white : color.ink}>{typedMoney(String(c))}</Txt></Tap>; })}
+          {chips.map((c) => { const on = parseMoney(value) === c * 100; return <Tap key={c} onPress={() => { tick(); onChange(typedMoney(String(c))); }} label={String(c)} state={{ selected: on }} style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: on ? color.night : color.pill, backgroundColor: on ? color.night : color.white, alignItems: 'center', justifyContent: 'center' }}><Txt size={14.5} w="semi" nums c={on ? color.white : color.ink}>{typedMoney(String(c))}</Txt></Tap>; })}
         </View>
       ) : null}
     </View>
@@ -74,12 +74,14 @@ function Own({ start }: { start?: AccountId }) {
   const amount = parseMoney(text);
   const low = amount > usable(s, from);
   const full = (id: AccountId) => `${nameOf(s, id)} ${accountOf(id).tail}`;
+  const { seen } = useSeen();
+  const has = (id: AccountId) => (seen(id) ? money(s.balances[id]) : DOTS);
   return (
     <>
-      <Amount value={text} onChange={setText} chips={[500, 1000, 2500, 5000]} hint="No fee between your own cards" error={low ? `${full(from)} has ${money(usable(s, from))} to use. Choose another card.` : undefined} />
+      <Amount value={text} onChange={setText} chips={[500, 1000, 2500, 5000]} hint="No fee between your own cards" error={low ? `${full(from)} has ${seen(from) ? `${money(usable(s, from))} to use` : 'too little money'}. Choose another card.` : undefined} />
       <FormCard>
-        <Select label="From" value={from} onChange={setFrom} options={payers(s).filter((id) => canPay(s, id)).map((id) => ({ id, label: full(id), sub: money(s.balances[id]) }))} />
-        <Select label="To" value={into} onChange={setTo} options={targets.map((id) => ({ id, label: full(id), sub: money(s.balances[id]) }))} />
+        <Select label="From" value={from} onChange={setFrom} options={payers(s).filter((id) => canPay(s, id)).map((id) => ({ id, label: full(id), sub: has(id) }))} />
+        <Select label="To" value={into} onChange={setTo} options={targets.map((id) => ({ id, label: full(id), sub: has(id) }))} />
       </FormCard>
       <P>Moves between your own cards do not count in a budget.</P>
       <Button label="Continue" disabled={!amount || low} onPress={() => go.to('Confirm', { intent: { kind: 'move', amount, fee: 0, from, into, title: `To ${nameOf(s, into)}`, icon: 'repeat', to: full(into), sub: 'ETB', rows: [['To', full(into)], ['Fee', '0.00'], ['Budget', 'Not counted'], ['Date', fullDay(TODAY)]], button: 'Move money', done: 'Moved', doneText: 'on your other card' } })} />
@@ -223,12 +225,13 @@ export function Stopped() {
   const s = useStore((x) => x);
   const [tab, setTab] = useState<'limit' | 'out' | 'closed'>(p.view ?? 'limit');
   const left = leftToday(s);
+  const { seen } = useSeen();
   return (
     <Screen title="Not possible now" onBack={go.back}>
       {p.asked ? null : <><P>Samples of the possible messages.</P><Tabs value={tab} onChange={setTab} items={[['limit', 'Above limit'], ['out', 'No money out'], ['closed', 'No access']]} /></>}
       <Panel id={tab}>
         {tab === 'limit' ? <><Card><Big value={money(left)}><Txt size={14.5} c={color.sub}>most you can send now, ETB</Txt></Big><P center>{`You asked for ${money(p.asked ?? 9000_00)}. The limit for today is 50,000.00 and you already used ${money(s.sentToday)}.`}</P></Card><Buttons>{left > 0 ? <Button label={`Send ${money(left)}`} onPress={() => go.swap('Send', { amount: left })} /> : null}<Button kind="plain" icon="map-pin" label="Ask at my branch" onPress={() => go.to('Branches')} /><Button kind="plain" label="Back" onPress={go.back} /></Buttons></> : null}
-        {tab === 'out' ? <><Note kind="warn">You cannot take out money until 26 Dec, 08:00. Your money is safe.</Note><Facts rows={[['Savings balance', money(s.balances.sav)], ['Loan left', money(s.balances.loan)], ['Next payment', '5,500.80']]} /><Group><Row icon="hand-coins" title="Pay my loan" sub="Still open" onPress={() => go.to('Repay')} /><Row icon="qr-code" title="Receive money" sub="Still open" onPress={() => go.to('Qr')} /><Row icon="phone" title="Help or complaint" sub="[Phone number]" onPress={() => go.to('Help')} /></Group></> : null}
+        {tab === 'out' ? <><Note kind="warn">You cannot take out money until 26 Dec, 08:00. Your money is safe.</Note><Facts rows={[['Savings balance', seen('sav') ? money(s.balances.sav) : DOTS], ['Loan left', seen('loan') ? money(s.balances.loan) : DOTS], ['Next payment', '5,500.80']]} /><Group><Row icon="hand-coins" title="Pay my loan" sub="Still open" onPress={() => go.to('Repay')} /><Row icon="qr-code" title="Receive money" sub="Still open" onPress={() => go.to('Qr')} /><Row icon="phone" title="Help or complaint" sub="[Phone number]" onPress={() => go.to('Help')} /></Group></> : null}
         {tab === 'closed' ? <><Card><Big value="Closed"><Txt size={14.5} c={color.sub}>until 26 Dec, 08:00</Txt></Big><P center>The app is closed for now. Your money is safe. You can repay your loan at any branch or through a partner.</P></Card><Buttons><Button icon="phone" label="Call us" onPress={() => go.to('Help')} /><Button kind="plain" icon="map-pin" label="Find a branch" onPress={() => go.to('Branches')} /></Buttons></> : null}
       </Panel>
     </Screen>
@@ -286,8 +289,9 @@ export function Exchange() {
   const selling = divide(amount * r.buy, 100);
   const p = usePayFrom(buying);
   const euro = code !== 'USD';
+  const { seen } = useSeen();
   const low = tab === 'sell' && amount > usable(s, 'usd');
-  const head = (label: string) => <><Select label={label} value={code} onChange={setCode} options={[{ id: 'USD', label: 'USD' }, { id: 'EUR', label: 'EUR' }]} /><Field need label="Amount" value={text} onChange={(t) => setText(typedMoney(t))} keys="decimal-pad" error={low ? `You have ${money(usable(s, 'usd'))} USD to use.` : undefined} /></>;
+  const head = (label: string) => <><Select label={label} value={code} onChange={setCode} options={[{ id: 'USD', label: 'USD' }, { id: 'EUR', label: 'EUR' }]} /><Field need label="Amount" value={text} onChange={(t) => setText(typedMoney(t))} keys="decimal-pad" error={low ? (seen('usd') ? `You have ${money(usable(s, 'usd'))} USD to use.` : 'You have too little USD.') : undefined} /></>;
   const none = euro ? <Note action="Open a euro account" onAction={() => go.to('SavingsNew')}>You have no euro account yet.</Note> : null;
   return (
     <Screen title="Exchange" onBack={go.back}>

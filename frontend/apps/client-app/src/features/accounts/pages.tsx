@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { addMonths, dayNumber, daysInMonth, fullDay, inCurrency, money, monthName, shortDay, signed, weekday, type Day } from '@binas/format';
-import { Bead, Button, Buttons, Card, CardThumb, Field, Figure, FormCard, Group, H, Icon, IconGrid, LOOKS, MoneyTxt, NightBox, Note, P, Pairs, Panel, Radio, Row, Screen, Select, Sheet, Switch, Tabs, Tap, TextLink, Txt, color, tick, type LookName } from '@binas/ui-mobile';
+import { Bead, Button, Buttons, Card, CardThumb, DOTS, Eye, Field, Figure, FormCard, Group, H, Icon, IconGrid, LOOKS, MoneyTxt, NightBox, Note, P, Pairs, Panel, Radio, Row, Screen, Select, Sheet, Switch, Tabs, Tap, TextLink, Txt, color, isLight, tick, type LookName } from '@binas/ui-mobile';
 import { ACCOUNTS, CATEGORIES, FIRST_DAY, TODAY, type AccountId, type CategoryId } from '../../data/sample';
 import { statement } from '../../data/rules';
-import { accountOf, lineSub, nameOf, payers, set, setLineCategory, showBanner, usable, useStore, type State } from '../../data/store';
+import { accountOf, lineSub, nameOf, payers, set, setLineCategory, showBanner, usable, useSeen, useStore, type State } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { CategoryRow, CategorySheet } from '../payments/PaySheets';
 import { LineTop } from '../payments/Receipt';
@@ -18,18 +18,21 @@ export function Account() {
   const s = useStore((x) => x);
   const a = accountOf(id);
   const usd = a.currency === 'USD';
+  const { seen, flip } = useSeen();
+  const linesKey = `lines-${id}` as const;
   const [tab, setTab] = useState<'lines' | 'facts' | 'change'>('lines');
   const [why, setWhy] = useState('');
   const [sent, setSent] = useState(false);
   const lines = s.lines.filter((l) => l.account === id);
   return (
-    <Screen title={nameOf(s, id)} onBack={go.back} hero={<Figure label="Balance" value={<MoneyTxt w="display" size={42} c={color.white} value={s.balances[id]} prefix={usd ? 'USD ' : ''} />} facts={[['Can use', money(usable(s, id))], ['Interest', usd ? '1%' : '7%']]} />}>
+    <Screen title={nameOf(s, id)} onBack={go.back} hero={<Figure label="Balance" eye={<Eye on={seen(id)} of="the balance" tone="onDark" onPress={() => flip(id)} />} value={<MoneyTxt w="display" size={usd ? (isLight() ? 29 : 36) : 42} hidden={!seen(id)} c={color.white} value={s.balances[id]} prefix={usd ? 'USD ' : ''} />} facts={[['Can use', seen(id) ? money(usable(s, id)) : DOTS], ['Interest', usd ? '1%' : '7%']]} />}>
       <IconGrid cells={usd
         ? [{ icon: 'banknote', label: 'Exchange', onPress: () => go.to('Exchange') }, { icon: 'file-down', label: 'Statement', onPress: () => go.to('Statement', { id }) }, { icon: 'wallet-cards', label: 'Card', onPress: () => go.to('Card', { id }) }]
         : [{ icon: 'arrow-left-right', label: 'Transfer', onPress: () => go.to('Send', { from: id }) }, { icon: 'plus', label: 'Add money', onPress: () => go.to('Send', { tab: 'own' }) }, { icon: 'qr-code', label: 'QR code', onPress: () => go.to('Qr') }, { icon: 'file-down', label: 'Statement', onPress: () => go.to('Statement', { id }) }]} />
       <Tabs value={tab} onChange={setTab} items={[['lines', 'Transactions'], ['facts', 'Details'], ['change', 'Change']]} />
       <Panel id={tab}>
-        {tab === 'lines' ? <Group>{lines.slice(0, 12).map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={l.day === TODAY ? `Today, ${l.time ?? ''}` : fullDay(l.day)} value={signed(l.amount)} valueColor={l.amount > 0 ? color.good : undefined} chip={l.hold ? ['wait', 'On hold'] : undefined} onPress={() => go.to('Line', { id: l.id })} />)}</Group> : null}
+        {tab === 'lines' ? <H eye={<Eye on={seen(linesKey)} of="the amounts of the transactions" onPress={() => flip(linesKey)} />}>Latest</H> : null}
+        {tab === 'lines' ? <Group>{lines.slice(0, 12).map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={l.day === TODAY ? `Today, ${l.time ?? ''}` : fullDay(l.day)} value={seen(linesKey) ? signed(l.amount) : DOTS} valueColor={l.amount > 0 && seen(linesKey) ? color.good : undefined} chip={l.hold ? ['wait', 'On hold'] : undefined} onPress={() => go.to('Line', { id: l.id })} />)}</Group> : null}
         {tab === 'lines' && lines.length > 12 ? <Button kind="plain" icon="file-text" label="See older lines" onPress={() => go.to('Statement', { id })} /> : null}
         {tab === 'facts' ? <Pairs rows={[['Number', a.number], ['Opened', fullDay(FIRST_DAY)], ['Interest', usd ? '1%, monthly' : '7%, monthly'], ['Minimum balance', usd ? '5.00' : '50.00'], ['Product', a.product], ['Status', 'Active']]} /> : null}
         {tab === 'change' ? <><FormCard><Select label="Ask to move to" value="c" options={[{ id: 'c', label: 'Compulsory savings' }]} onChange={() => {}} /><Field label="Reason" value={why} onChange={setWhy} lines={3} /></FormCard>{sent ? <Note>Your request is with the branch. You get a message with the answer.</Note> : null}<Buttons><Button label={sent ? 'Withdraw request' : 'Send request'} kind={sent ? 'plain' : 'main'} disabled={!sent && !why.trim()} onPress={() => setSent(!sent)} /></Buttons></> : null}
@@ -120,8 +123,9 @@ export function Deposit() {
   const { id } = useParams('Deposit');
   const s = useStore((x) => x);
   const dep = id === 'dep';
+  const { seen, flip } = useSeen();
   return (
-    <Screen title={nameOf(s, id)} onBack={go.back} hero={<Figure label={dep ? 'Deposit' : 'Saved so far'} value={<MoneyTxt w="display" size={42} c={color.white} value={s.balances[id]} />} facts={dep ? [['At the end', '44,000.00'], ['Ends', '1 Sep 2027']] : [['Each month', '2,500.00'], ['Ends', '1 Sep 2027']]} />}>
+    <Screen title={nameOf(s, id)} onBack={go.back} hero={<Figure label={dep ? 'Deposit' : 'Saved so far'} eye={<Eye on={seen(id)} of="the amount" tone="onDark" onPress={() => flip(id)} />} value={<MoneyTxt hidden={!seen(id)} w="display" size={42} c={color.white} value={s.balances[id]} />} facts={dep ? [['At the end', seen(id) ? '4,400,000.00' : DOTS], ['Ends', '1 Sep 2027']] : [['Each month', '500,000.00'], ['Ends', '1 Sep 2027']]} />}>
       <Card style={{ gap: 14 }}><Txt w="display" size={20}>Details</Txt><Pairs bare rows={[['Number', accountOf(id).number], ['Interest', dep ? '10% a year' : '8% a year'], ['Started', dep ? '1 Sep 2026' : '1 Oct 2026'], ['At the end', 'Moves to savings'], ['Closing early', '2% penalty']]} /></Card>
       <Buttons>{dep ? null : <Button label="Add money" onPress={() => go.to('Send', { tab: 'own' })} />}<Button kind="plain" icon="file-text" label="Mini statement" onPress={() => go.to('Statement', { id })} /></Buttons>
     </Screen>
@@ -130,9 +134,12 @@ export function Deposit() {
 export function Shares() {
   const go = useGo();
   const n = useStore((s) => s.balances.sha);
+  const { seen, flip } = useSeen();
+  const on = seen('sha');
+  const show = (text: string) => (on ? text : DOTS);
   return (
-    <Screen title="Member shares" onBack={go.back} hero={<Figure label="Value" value={money(n)} facts={[['Shares', String(n / 100_00)], ['Price', '100.00']]} />}>
-      <Group><Row icon="pie-chart" title="Bought 5 shares" sub="10 Jan 2025" value="500.00" /><Row icon="pie-chart" title="Bought 20 shares" sub="4 Feb 2023" value="2,000.00" /><Row icon="percent" title="Dividend" sub="Jul 2025 to Jun 2026" value="+187.50" valueColor={color.good} /></Group>
+    <Screen title="Member shares" onBack={go.back} hero={<Figure label="Value" eye={<Eye on={on} of="the value" tone="onDark" onPress={() => flip('sha')} />} value={show(money(n))} facts={[['Shares', show(money(n / 100).slice(0, -3))], ['Price', '100.00']]} />}>
+      <Group><Row icon="pie-chart" title="Bought shares" sub="10 Jan 2025" value={show('500,000.00')} /><Row icon="pie-chart" title="Bought shares" sub="4 Feb 2023" value={show('2,000,000.00')} /><Row icon="percent" title="Dividend" sub="Jul 2025 to Jun 2026" value={show('+187,500.00')} valueColor={on ? color.good : undefined} /></Group>
       <Button label="Buy more shares" onPress={() => go.to('SharesNew')} />
     </Screen>
   );
@@ -143,12 +150,13 @@ export function Pocket() {
   const rest = ACCOUNTS.filter((a) => a.currency === 'ETB' && a.id !== 'loan' && !s.pocket.includes(a.id));
   const [pick, setPick] = useState<AccountId | ''>('');
   const now = rest.some((a) => a.id === pick) ? (pick as AccountId) : rest[0]?.id;
+  const { seen, flip } = useSeen();
   const [taking, setTaking] = useState(false);
   return (
     <Screen title="Pocket" onBack={go.back}>
       <P>Keep the accounts you use most in one place.</P>
-      <NightBox><Figure label="Total in pocket" value={<MoneyTxt w="display" size={40} c={color.white} value={s.pocket.reduce((t, id) => t + s.balances[id], 0)} />} facts={[['Accounts', String(s.pocket.length)]]} /></NightBox>
-      <Group>{s.pocket.map((id) => <Row key={id} lead={<CardThumb look={s.look[id]} />} title={nameOf(s, id)} sub={accountOf(id).number} value={taking ? undefined : money(s.balances[id])} right={taking ? <Icon name="delete" tone="red" size={28} /> : undefined} onPress={() => (taking ? set({ pocket: s.pocket.filter((x) => x !== id) }) : go.to('Card', { id }))} />)}</Group>
+      <NightBox><Figure label="Total in pocket" eye={<Eye on={seen('pocket')} of="the total in pocket" tone="onDark" onPress={() => flip('pocket')} />} value={<MoneyTxt hidden={!seen('pocket')} w="display" size={40} c={color.white} value={s.pocket.reduce((t, id) => t + s.balances[id], 0)} />} facts={[['Accounts', String(s.pocket.length)]]} /></NightBox>
+      <Group>{s.pocket.map((id) => <Row key={id} lead={<CardThumb look={s.look[id]} />} title={nameOf(s, id)} sub={accountOf(id).number} amount={taking ? undefined : seen(id) ? money(s.balances[id]) : DOTS} right={taking ? <Icon name="delete" tone="red" size={28} /> : <Eye on={seen(id)} of={`the amount of ${nameOf(s, id)}`} onPress={() => flip(id)} />} onPress={() => (taking ? set({ pocket: s.pocket.filter((x) => x !== id) }) : go.to('Card', { id }))} />)}</Group>
       {now ? <FormCard><Select label="Add account" value={now} options={rest.map((a) => ({ id: a.id, label: nameOf(s, a.id), sub: a.tail }))} onChange={setPick} /></FormCard> : null}
       <Buttons>{now ? <Button label="Add to pocket" onPress={() => set({ pocket: [...s.pocket, now] })} /> : null}{s.pocket.length ? <Button kind={taking ? 'plain' : 'danger'} label={taking ? 'Done' : 'Remove an account'} onPress={() => setTaking(!taking)} /> : null}</Buttons>
     </Screen>
@@ -160,6 +168,9 @@ export function Statement() {
   const go = useGo();
   const s = useStore((x) => x);
   const start = useParams('Statement').id;
+  const { seen, flip } = useSeen();
+  const open = seen('statement');
+  const show = (text: string) => (open ? text : DOTS);
   const [id, setId] = useState<AccountId>(start ?? s.main);
   const loan = id === 'loan';
   const [from, setFrom] = useState<Day>(loan ? '2026-07-15' : '2026-12-01');
@@ -180,7 +191,7 @@ export function Statement() {
     <Tap onPress={() => { tick(); setSide(side === which ? null : which); }} state={{ expanded: side === which }} label={`${label}, ${fullDay(day)}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 68, paddingHorizontal: 12, borderRadius: 18, borderWidth: side === which ? 2 : 1.5, borderColor: side === which ? color.deep : '#DDE3F0', backgroundColor: side === which ? '#F5F8FF' : color.white }}><Icon name="calendar" size={27} /><View><Txt size={13} c={color.sub}>{label}</Txt><Txt size={15} w="semi" nums>{fullDay(day)}</Txt></View></Tap>
   );
   return (
-    <Screen title="Mini statement" onBack={go.back} hero={<Figure label={bad ? 'Choose the dates' : `${loan ? 'You owe on' : 'Balance on'} ${fullDay(to)}`} value={bad ? '•••' : inCurrency(st.close, cur)} facts={[['At the start', bad ? '•••' : money(st.open)], [loan ? 'Paid out' : 'Money in', bad ? '•••' : money(st.in)], [loan ? 'Paid back' : 'Money out', bad ? '•••' : money(st.out)]]} />}>
+    <Screen title="Mini statement" onBack={go.back} hero={<Figure label={bad ? 'Choose the dates' : `${loan ? 'You owe on' : 'Balance on'} ${fullDay(to)}`} eye={bad ? undefined : <Eye on={open} of="the amounts of the statement" tone="onDark" onPress={() => flip('statement')} />} value={bad ? '•••' : show(inCurrency(st.close, cur))} facts={[['At the start', bad ? '•••' : show(money(st.open))], [loan ? 'Paid out' : 'Money in', bad ? '•••' : show(money(st.in))], [loan ? 'Paid back' : 'Money out', bad ? '•••' : show(money(st.out))]]} />}>
       <Group><Row lead={<CardThumb look={s.look[id]} />} title={nameOf(s, id)} sub={accountOf(id).tail} right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Txt size={14} w="semi" c={color.deep}>Change</Txt><Icon name="chevron-right" size={16} /></View>} onPress={() => setSheet('account')} /></Group>
       <View style={{ flexDirection: 'row', gap: 10 }}><DayBox which="from" label="From" day={from} /><DayBox which="to" label="To" day={to} /></View>
       {side ? <Calendar key={side} title={side === 'from' ? 'First day' : 'Last day'} from={from} to={to} at={side === 'from' ? from : to} onPick={(d) => { if (side === 'from') { setFrom(d); setSide(d > to ? 'to' : null); } else { setTo(d); setSide(null); } }} /> : null}
@@ -191,9 +202,9 @@ export function Statement() {
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}><Txt w="display" size={20}>Lines</Txt><Txt size={13} c={color.sub}>{st.rows.length ? `${st.rows.length} ${st.rows.length === 1 ? 'line' : 'lines'}, balance below` : ''}</Txt></View>
           {st.rows.length ? (
             <Group>
-              <Edge label={`At the end, ${fullDay(to)}`} value={money(st.close)} />
-              {st.rows.map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={`${shortDay(l.day)}, ${l.note}`} value={signed(l.amount)} valueColor={l.amount > 0 && !loan ? color.good : undefined} under={money(l.after)} onPress={() => go.to('Line', { id: l.id })} />)}
-              <Edge label={`At the start, ${fullDay(from)}`} value={money(st.open)} />
+              <Edge label={`At the end, ${fullDay(to)}`} value={show(money(st.close))} />
+              {st.rows.map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={`${shortDay(l.day)}, ${l.note}`} value={show(signed(l.amount))} valueColor={open && l.amount > 0 && !loan ? color.good : undefined} under={show(money(l.after))} onPress={() => go.to('Line', { id: l.id })} />)}
+              <Edge label={`At the start, ${fullDay(from)}`} value={show(money(st.open))} />
             </Group>
           ) : <Card style={{ alignItems: 'center', gap: 8 }}><Bead icon="calendar" size={54} /><Txt w="display" size={20}>No lines in these days</Txt><P center>{`Nothing moved from ${fullDay(from)} to ${fullDay(to)}. Your balance did not change. You can still save the statement.`}</P></Card>}
         </Panel>
@@ -249,9 +260,11 @@ export function Activity() {
   const [card, setCard] = useState<AccountId | 'all'>('all');
   const [cat, setCat] = useState<CategoryId | 'all'>('all');
   const [n, setN] = useState(15);
+  const { seen, flip } = useSeen();
+  const open = seen('activity');
   const rows = s.lines.filter((l) => l.account !== 'loan' && l.account !== 'dep' && (card === 'all' || l.account === card) && (cat === 'all' || l.category === cat) && (tab === 'all' || (tab === 'in' ? l.amount > 0 : l.amount < 0)));
   return (
-    <Screen title="Activity" onBack={go.back}>
+    <Screen title="Activity" onBack={go.back} actions={[{ icon: open ? 'eye' : 'eye-off', label: open ? 'Hide amounts' : 'Show amounts', onPress: () => { tick(); flip('activity'); } }]}>
       <Group><Row icon="file-text" title="Mini statement" sub="One account, from a date to a date" onPress={() => go.to('Statement')} /></Group>
       <Tabs value={tab} onChange={(t) => { setTab(t); setN(15); }} items={[['all', 'All'], ['in', 'Money in'], ['out', 'Money out']]} />
       <FormCard>
@@ -259,7 +272,7 @@ export function Activity() {
         <Select label="Category" value={cat} onChange={setCat} options={[{ id: 'all', label: 'All' }, ...CATEGORIES.map((c) => ({ id: c.id, label: c.name }))]} />
       </FormCard>
       <Panel id={`${tab}${card}${cat}`}>
-        {rows.length ? <Group>{rows.slice(0, n).map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={lineSub(l)} value={signed(l.amount)} valueColor={l.amount > 0 ? color.good : undefined} chip={l.hold ? ['wait', 'On hold'] : undefined} onPress={() => go.to('Line', { id: l.id })} />)}</Group> : <P center>Nothing here yet.</P>}
+        {rows.length ? <Group>{rows.slice(0, n).map((l) => <Row key={l.id} icon={l.icon} title={l.title} sub={lineSub(l)} value={open ? signed(l.amount) : DOTS} valueColor={open && l.amount > 0 ? color.good : undefined} chip={l.hold ? ['wait', 'On hold'] : undefined} onPress={() => go.to('Line', { id: l.id })} />)}</Group> : <P center>Nothing here yet.</P>}
         {rows.length > n ? <Button kind="plain" label="Show more" onPress={() => setN(n + 15)} /> : null}
       </Panel>
     </Screen>

@@ -2,9 +2,9 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import React, { useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import { money, type Minor } from '@binas/format';
-import { Bar, Button, Card, CardThumb, Chip, Group, Icon, Note, PinPad, Radio, Row, Sheet, Switch, Tap, Txt, Bead, color, tick } from '@binas/ui-mobile';
+import { Bar, Button, Card, CardThumb, Chip, DOTS, Group, Icon, Note, PinPad, Radio, Row, Sheet, Switch, Tap, Txt, Bead, color, isLight, tick } from '@binas/ui-mobile';
 import { CATEGORIES, category, type AccountId, type CategoryId } from '../../data/sample';
-import { accountOf, budget, canPay, getState, nameOf, payers, pin, set, usable, useStore } from '../../data/store';
+import { accountOf, budget, canPay, getState, nameOf, payers, pin, set, usable, useSeen, useStore } from '../../data/store';
 import { isEasyPin } from '../../data/rules';
 import { useGo } from '../../navigation/go';
 
@@ -37,20 +37,21 @@ export function PinSheet({ open, onClose, onDone, why = 'Your PIN is the approva
   const go = useGo();
   const { height } = useWindowDimensions();
   const [busy, setBusy] = useState(false);
+  const light = isLight();
   const fingerPay = useStore((s) => s.settings.fingerPay);
   const finish = () => { setBusy(true); setTimeout(() => { setBusy(false); onClose(); onDone(); }, 750); };
   return (
-    <Sheet open={open} onClose={busy ? () => {} : onClose} dark>
-      <View style={{ alignItems: 'center', gap: 6, paddingTop: 6 }}><Txt w="display" size={26} c={color.white}>{busy ? 'One moment' : 'Enter your PIN'}</Txt><Txt size={14.5} c={color.onDark} center>{busy ? 'We are sending it.' : why}</Txt></View>
+    <Sheet open={open} onClose={busy ? () => {} : onClose} dark={!light}>
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 6 }}><Txt w="display" size={26} c={light ? color.ink : color.white}>{busy ? 'One moment' : 'Enter your PIN'}</Txt><Txt size={14.5} c={light ? color.sub : color.onDark} center>{busy ? 'We are sending it.' : why}</Txt></View>
       <View style={{ paddingTop: 14 }}>
         <PinPad busy={busy} size={height < 720 ? 60 : 68} onFinger={fingerPay ? async () => { if (await askFinger('Confirm with your fingerprint')) finish(); } : undefined}
           onFull={(p) => { const e = checkPin(p, () => { onClose(); go.to('PinLocked'); }); if (e) return e; finish(); }} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 34 }}>
-        <Tap onPress={() => { onClose(); go.to('PinForgot'); }} style={{ minHeight: 44, justifyContent: 'center' }}><Txt w="semi" size={14.5} c={color.gold}>Forgot PIN?</Txt></Tap>
-        <Tap onPress={onClose} style={{ minHeight: 44, justifyContent: 'center' }}><Txt w="semi" size={14.5} c={color.gold}>Cancel</Txt></Tap>
+        <Tap onPress={() => { onClose(); go.to('PinForgot'); }} style={{ minHeight: 44, justifyContent: 'center' }}><Txt w="semi" size={14.5} c={light ? color.deep : color.gold}>Forgot PIN?</Txt></Tap>
+        <Tap onPress={onClose} style={{ minHeight: 44, justifyContent: 'center' }}><Txt w="semi" size={14.5} c={light ? color.deep : color.gold}>Cancel</Txt></Tap>
       </View>
-      <Txt size={12.5} c={color.onDark} center>{pinHint()}</Txt>
+      <Txt size={12.5} c={light ? color.sub : color.onDark} center>{pinHint()}</Txt>
     </Sheet>
   );
 }
@@ -71,14 +72,15 @@ export function PayFrom({ pay, title = true }: { pay: PayFromState; title?: bool
   const go = useGo();
   const [sheet, setSheet] = useState<'card' | 'cat' | null>(null);
   const { from, total } = pay;
+  const { seen } = useSeen();
   return (
     <View style={{ gap: 12 }}>
       {title ? <Txt w="display" size={20}>Pay from</Txt> : null}
       <Card pad={0} style={{ paddingHorizontal: 16, paddingVertical: 2 }}>
-        <Row lead={<CardThumb look={from ? s.look[from] : 'Pearl'} plus={!from} />} title={from ? nameOf(s, from) : 'Choose a card'} tag={!!from && !s.ask && from === s.main} sub={from ? `${accountOf(from).tail}, ${money(usable(s, from))}` : 'You asked us to ask each time'} right={<Change />} onPress={() => setSheet('card')} />
+        <Row lead={<CardThumb look={from ? s.look[from] : 'Pearl'} plus={!from} />} title={from ? nameOf(s, from) : 'Choose a card'} tag={!!from && !s.ask && from === s.main} sub={from ? `${accountOf(from).tail}, ${seen(from) ? money(usable(s, from)) : DOTS}` : 'You asked us to ask each time'} right={<Change />} onPress={() => setSheet('card')} />
         {pay.category ? <View style={{ borderTopWidth: 1, borderTopColor: color.line }}><CategoryRow id={pay.category} more={total} onPress={() => setSheet('cat')} /></View> : null}
       </Card>
-      {from && !pay.ok ? <Note kind="bad">{canPay(s, from) ? `${nameOf(s, from)} has ${money(usable(s, from))} to use. This needs ${money(total)}. Choose another card.` : `Payments are off for ${nameOf(s, from)}. Choose another card.`}</Note> : null}
+      {from && !pay.ok ? <Note kind="bad">{canPay(s, from) ? `${seen(from) ? `${nameOf(s, from)} has ${money(usable(s, from))} to use` : `${nameOf(s, from)} has too little money`}. This needs ${money(total)}. Choose another card.` : `Payments are off for ${nameOf(s, from)}. Choose another card.`}</Note> : null}
       <CardSheet open={sheet === 'card'} onClose={() => setSheet(null)} total={total} from={from} onPick={pay.setFrom} onCards={() => { setSheet(null); go.to('Cards'); }} />
       <CategorySheet open={sheet === 'cat'} onClose={() => setSheet(null)} value={pay.category} onPick={pay.setCategory} onBudgets={() => { setSheet(null); go.to('Budget'); }} />
     </View>
@@ -114,6 +116,7 @@ export function CategoryRow({ id, more = 0, onPress, sub }: { id: CategoryId; mo
 export function CardSheet({ open, onClose, total, from, onPick, onCards }: { open: boolean; onClose: () => void; total: Minor; from: AccountId | null; onPick: (id: AccountId) => void; onCards: () => void }) {
   const s = useStore((x) => x);
   const [always, setAlways] = useState(false);
+  const { seen } = useSeen();
   return (
     <Sheet open={open} onClose={onClose} title="Which card pays?" sub={`${money(total)} ETB`}>
       <Group>
@@ -122,7 +125,7 @@ export function CardSheet({ open, onClose, total, from, onPick, onCards }: { ope
           const low = usable(s, id) < total;
           return (
             <View key={id} style={{ opacity: off || low ? 0.5 : 1 }}>
-              <Row lead={<CardThumb look={s.look[id]} />} title={nameOf(s, id)} tag={!s.ask && s.main === id} sub={off ? 'Payments are off' : `${accountOf(id).tail}, ${low ? 'not enough, ' : ''}${money(usable(s, id))} to use`} right={<Radio on={from === id} />}
+              <Row lead={<CardThumb look={s.look[id]} />} title={nameOf(s, id)} tag={!s.ask && s.main === id} sub={off ? 'Payments are off' : `${accountOf(id).tail}, ${low ? 'not enough, ' : ''}${seen(id) ? money(usable(s, id)) : DOTS} to use`} right={<Radio on={from === id} />}
                 onPress={off || low ? undefined : () => { tick(); onPick(id); if (always) set({ main: id, ask: false }); setAlways(false); onClose(); }} />
             </View>
           );
