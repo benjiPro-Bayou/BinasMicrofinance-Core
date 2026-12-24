@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/.expo
+**/dist
+**/android
+**/ios
+**/test-results
+apps/client-app/assets

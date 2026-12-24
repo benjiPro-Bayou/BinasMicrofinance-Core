@@ -16,3 +16,8 @@ frontend/apps/*/ios/
 *.p12
 *.apk
 *.aab
+
+# settings and passwords of a copy never go into the repository
+*.pem
+*.key
+/backend/core/core
