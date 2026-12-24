@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# The whole live system, with the files of deploy/live, on two sites made of containers:
+#   - staff reach it only through the entry, and every connection is encrypted
+#   - the reports read the copy of the database
+#   - only the message program reaches companies outside
+#   - one machine with programs is lost and work goes on
+#   - the monitoring notices a lost copy and a line with an alert, and tells people
+#   - the practice switch of the whole system to the second site, timed (A11.7)
+# It needs the images binas-database:test and :one of all programs (make test-live).
+set -euo pipefail
+. "$(dirname "$0")/common.sh"
+show() { docker ps -a --format '{{.Names}} {{.Status}}' | grep -v "$prefix-[a-z-]*$" | grep -v "Up .*healthy" || true
+  for m in app-a app-c; do for p in core worker entry; do docker logs --tail 4 "$prefix-$m-programs-$p-1" 2>&1 | cut -c1-300 || true; done; done; }
+
+step "two sites, storages, deciders, databases"
+prepare "$root/tests/end-to-end/live/plan.toml"
+storages storage-a storage-b
+backup_settings database-a database-b database-c
+for m in database-a database-b small-a database-c; do part $m decider up -d > /dev/null 2>&1 & done
+wait
+part database-a database up -d > /dev/null 2>&1
+within 60 is_role 1 primary || fail "no database"
+part database-b database up -d > /dev/null 2>&1
+part database-c database up -d > /dev/null 2>&1
+
+step "Vault, institution, programs"
+vaults > /dev/null 2>&1
+institution
+# The copies of the audit trail go to the storage of the other site.
+{ read -r a; read -r s; } < <(sed 's/^[a-z_]*=//' "$machines/storage-b/storage/given/audit")
+printf '{"access_key": "%s", "secret_key": "%s"}' "$a" "$s" | live look.sh kv put -mount=secret core-sample/audit-storage - > /dev/null
+second() { BINAS_NETWORK=container:$prefix-small-d BINAS_TEST_MACHINE=$prefix-small-d BINAS_MACHINE=$prefix-small-d "$root/deploy/vault/second-site.sh" "$machines/small-d" "$@"; }
+cp -r "$machines/live/backup" "$machines/small-d/vault-backup/access"
+programs() { local m=$1; shift; BINAS_ACCESS=$machines/$m/run part "$m" programs "$@"; }
+access app-a
+access app-b
+programs app-a run --rm -T owner migrate > "$work/log" 2>&1 || { cat "$work/log"; fail "migrate"; }
+programs app-a run --rm -T owner install --institution sample --name "Sample Microfinance" --business-date "$(TZ=Africa/Addis_Ababa date +%F)" \
+  < "$root/deploy/start/ethiopia.json" > "$work/log" 2>&1 || { cat "$work/log"; fail "install"; }
+programs app-a run --rm -T worker make-storage --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "storage of the audit trail"; }
+programs app-a run --rm -T message-owner migrate > "$work/log" 2>&1 || { cat "$work/log"; fail "migrate"; }
+programs app-a run --rm -T message-owner install --institution sample > "$work/log" 2>&1 || { cat "$work/log"; fail "install"; }
+for m in app-a app-b; do programs $m up -d > /dev/null 2>&1 & done
+wait
+
+step "staff reach the entry, and everything is encrypted"
+docker run -d --name "$prefix-staff" --network "$prefix" --ip 10.77.8.5 -v "$machines/live/authority.pem:/authority.pem:ro" "$tools" sleep infinity > /dev/null
+staff() { docker exec -i "$prefix-staff" curl -s --max-time 5 --cacert /authority.pem --resolve "core.example.et:443:$(address "$1")" "https://core.example.et$2" "${@:3}"; }
+answers() { [ "$(staff "$1" "$2" -o /dev/null -w '%{http_code}')" = 200 ]; }
+within 90 answers app-a /v1/system || fail "the entry does not answer"
+within 30 answers app-a /office/health || fail "the screens do not answer"
+within 30 answers app-b /v1/system || fail "the second entry does not answer"
+docker exec "$prefix-staff" nc -z -w 2 "$(address app-a)" 8443 && fail "staff reach the core without the entry"
+docker exec "$prefix-staff" nc -z -w 2 "$(address database-a)" 5432 && fail "staff reach the database"
+healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$prefix-$1-programs-$2-1")" = healthy ]; }
+for p in core worker message report office-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
+[ "$(sql 1 -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a USING (pid) WHERE client_addr IS NOT NULL AND NOT ssl")" = 0 ] || fail "a connection to the database is not encrypted"
+[ "$(sql 1 -c "SELECT count(*) FROM pg_stat_activity WHERE usename LIKE 'v-approle-core%' AND client_addr IS NOT NULL")" -gt 0 ] || fail "the core does not use logins of the Vault"
+
+step "reports read the copy"
+readers() { sql "$1" -c "SELECT count(*) FROM pg_stat_activity WHERE datname = 'core_sample' AND usename LIKE 'v-approle-report%'"; }
+from_copy() { [ "$(readers 2)" -gt 0 ]; }
+within 30 from_copy || fail "the report program does not use the copy"
+
+step "only the message program reaches the outside"
+outside() { docker run --rm --user "$1" --network "container:$prefix-app-a" "$tools" nc -z -w 2 10.77.9.2 443; }
+docker exec -d "$prefix-admin" nc -lk -p 443
+sleep 1
+outside 65533 || fail "the message program does not reach a company outside"
+outside 65532 2> /dev/null && fail "the core reaches the outside"
+
+step "a machine with programs is lost"
+programs app-a kill > /dev/null 2>&1
+for _ in $(seq 10); do answers app-b /v1/system || fail "the lost machine stopped the other one"; done
+programs app-a up -d > /dev/null 2>&1
+
+step "the monitoring tells people"
+docker exec -d "$prefix-admin" sh -c 'while :; do printf "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" | nc -l -p 9000 -q 1 >> /tmp/told; done'
+told() { docker exec "$prefix-admin" grep -q "$1" /tmp/told 2> /dev/null; }
+for m in small-c small-d; do part $m monitor up -d > /dev/null 2>&1; done
+for m in app-a database-a database-b database-c small-c; do part $m watch up -d > /dev/null 2>&1 & done
+wait
+ask() { docker exec "$prefix-small-c" curl -s --cacert /machine/monitor/authority.pem --cert /machine/monitor/server.pem --key /machine/monitor/server.key https://monitor-1.binas.internal:9090/api/v1/query --data-urlencode "query=$1"; }
+seen() { ask "$1" | grep -q '"value"'; }
+within 60 seen 'binas_database_in_charge == 1' || fail "the monitoring does not see the database in charge"
+within 30 seen 'binas_database_copies_here == 1' || fail "the monitoring does not see the copy"
+within 30 seen 'binas_part_answers{part="core"} == 1' || fail "the monitoring does not see the core"
+within 30 seen 'up{job="vaults"} == 1' || fail "the monitoring does not see the Vault"
+within 30 seen 'up{job="other_monitoring"} == 1' || fail "the two monitorings do not see each other"
+within 60 seen 'binas_backup_last_seconds > 0' || fail "the monitoring does not see the backups"
+seen 'ALERTS{alertname="CopyLost"}' && fail "an alert without a reason"
+docker kill database-2.binas.internal > /dev/null
+within 200 told CopyLost || fail "nobody was told that the copy is lost"
+docker start database-2.binas.internal > /dev/null
+within 20 docker exec "$prefix-small-c-monitor-all-logs-1" sh -c 'ls /logs/*/small-c-vault.log.gz' > /dev/null || fail "the records of the Vault are not kept"
+
+step "practice switch of the whole system"
+second backup
+sql 1 core_sample -c "CREATE TABLE last_one AS SELECT clock_timestamp() AS at"
+start=$SECONDS
+for m in app-a app-b; do programs $m stop > /dev/null 2>&1 & done
+wait
+db 3 switch.py planned <<< site-2
+second restore > "$work/log" 2>&1 || { cat "$work/log"; fail "the Vault of the second site"; }
+sleep 2
+for who in samuel tigist hana; do
+  base64 -d "$machines/live/parts/$who.part" | gpg --homedir "$work/people/$who" --batch --quiet --decrypt 2> /dev/null |
+    BINAS_VAULT_SERVERS=https://vault-4.binas.internal:8200 live unseal.sh
+done
+export BINAS_VAULT_SERVERS=https://vault-4.binas.internal:8200
+within 30 access app-c || fail "no access for the second site"
+programs app-c up -d > /dev/null 2>&1
+within 120 answers app-c /v1/system || fail "the second site does not answer"
+within 60 answers app-c /office/health || fail "the screens of the second site do not answer"
+took=$((SECONDS - start))
+echo "         the second site answers staff after $took seconds; allowed are 14400"
+[ $took -lt 14400 ] || fail "too slow"
+[ "$(sql 3 core_sample -c "SELECT count(*) FROM last_one")" = 1 ] || fail "the last change is missing"
+for p in worker message report; do within 60 healthy app-c $p || fail "$p on the second site is not healthy"; done
+step "all good"

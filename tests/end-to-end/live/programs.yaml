@@ -1,0 +1,12 @@
+x-here: &here
+  network_mode: !override container:${BINAS_TEST_MACHINE}
+services:
+  core: *here
+  worker: *here
+  message: *here
+  report: *here
+  office-portal: *here
+  portal-door: *here
+  entry: *here
+  owner: *here
+  message-owner: *here

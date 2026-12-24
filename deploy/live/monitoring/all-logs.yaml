@@ -1,0 +1,20 @@
+# Vector on the machine of the monitoring: one file for each day, machine and
+# program. The records of the Vault are in here too, away from the Vault.
+data_dir: /var/lib/vector
+sources:
+  machines:
+    type: vector
+    address: 0.0.0.0:6000
+    tls:
+      enabled: true
+      crt_file: /run/settings/server.pem
+      key_file: /run/settings/server.key
+      ca_file: /run/settings/authority.pem
+      verify_certificate: true
+sinks:
+  files:
+    type: file
+    inputs: [machines]
+    path: /logs/%Y-%m-%d/{{ machine }}-{{ program }}.log.gz
+    compression: gzip
+    encoding: { codec: json }

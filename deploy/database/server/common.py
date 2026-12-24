@@ -19,6 +19,11 @@ HERE = os.environ["BINAS_DATABASES"].split()  # the servers of this site
 THERE = os.environ.get("BINAS_OTHER_DATABASES", "").split()  # those of the other one
 
 
+def short(server):
+    """database-1.binas.internal is database-1 for Patroni."""
+    return server.split(".")[0]
+
+
 def log(text, alert=None, **more):
     """One line in the same form as the programs write."""
     line = {"time": datetime.datetime.now(datetime.timezone.utc).isoformat(), "level": "ERROR" if alert else "INFO",

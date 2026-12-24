@@ -1,0 +1,63 @@
+# On every machine: its figures, whether its parts answer, and everything that
+# its containers report. It sends this to the monitoring of its site.
+name: ${BINAS_PROJECT:-binas-watch}
+
+services:
+  figures:
+    image: prom/node-exporter:v1.13.1
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=:9100
+      - --web.config.file=/etc/web.yml
+      - --collector.textfile.directory=/measured
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|var/lib/docker/.+)($$|/)
+    volumes:
+      - /:/host:ro,rslave
+      - ./monitoring/web.yml:/etc/web.yml:ro
+      - ${BINAS_SETTINGS:?folder of this machine}/watch:/run/settings:ro
+      - measured:/measured:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  measure:
+    image: python:3.13-alpine
+    network_mode: host
+    command: [python, /measure.py]
+    environment:
+      BINAS_PARTS:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./monitoring/measure.py:/measure.py:ro
+      - ${BINAS_SETTINGS}:/settings:ro
+      - measured:/measured
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    restart: unless-stopped
+
+  logs:
+    image: timberio/vector:0.64.0-alpine
+    network_mode: host
+    command: [--config, /etc/vector/machine-logs.yaml, --config, /run/settings/monitor.yaml]
+    env_file: ["${BINAS_SETTINGS}/watch/env"]
+    volumes:
+      - ./monitoring/machine-logs.yaml:/etc/vector/machine-logs.yaml:ro
+      - ${BINAS_SETTINGS}/watch:/run/settings:ro
+      - ${BINAS_CONTAINERS:-/var/lib/docker/containers}:/containers:ro
+      - logs:/var/lib/vector
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  measured:
+    name: ${BINAS_MEASURED:-binas-measured}
+  logs:

@@ -135,7 +135,7 @@ class Plan:
         for code in self.plan["institutions"]:
             source = "core" if program == "report" else program
             one = {"code": code, "database": {"host": hosts, "name": f"{source}_{code}", "vault_role": f"{program}-{code}-{who}",
-                                              "tls": "verify-full", "tls_root_file": "/run/settings/authority.pem"}}
+                                              "tls": "verify-full", "tls_root_file": "/run/certificate/authority.pem"}}
             if program == "report":
                 one["database"]["copy"] = True
             if program == "core":
@@ -243,6 +243,7 @@ table inet binas {{
         return {
             "machines": with_port(MACHINE_MEASURED), "logs": with_port(LOG_MEASURED),
             "databases": group("database", PATRONI), "vaults": group("vault", VAULT), "entries": group("programs", ENTRY_MEASURED),
+            "alerts": group("monitor", ALERTS),
             "other_monitoring": [{"targets": [f"{p.name}:{MONITOR}"], "labels": {"machine": p.machine, "site": p.site}} for p in self.of("monitor") if p.site != site],
         }
 
@@ -287,7 +288,13 @@ table inet binas {{
                     put(folder / "monitor" / "alerts.yml", self.alerts())
             monitor = (self.of("monitor", site["name"]) or self.of("monitor") or [None])[0]
             if monitor:
-                put(folder / "watch" / "env", f"BINAS_MACHINE={machine['name']}\nBINAS_SITE={site['name']}\nBINAS_LOGS_TO={monitor.name}:{LOGS}\n")
+                put(folder / "watch" / "env", f"BINAS_MACHINE={machine['name']}\nBINAS_SITE={site['name']}\n")
+                files = {f"{what}_file": f"/run/settings/{file}" for what, file in (("crt", "server.pem"), ("key", "server.key"), ("ca", "authority.pem"))}
+                put(folder / "watch" / "monitor.yaml", json.dumps({"sinks": {"monitor": {
+                    "type": "vector", "inputs": ["read"], "address": f"https://{monitor.name}:{LOGS}",
+                    "tls": {"enabled": True, "verify_certificate": True, **files},
+                    # The monitoring may be away for hours.
+                    "buffer": {"type": "disk", "max_size": 1 << 30, "when_full": "drop_newest"}}}}, indent=2) + "\n")
             put(folder / "certificates", "".join(f"{part} {' '.join(names)}\n" for part, names in certificates))
         databases = ",".join(d.name for d in self.of("database"))
         put(out / "live" / "env", "".join(f'{name}="{value}"\n' for name, value in {

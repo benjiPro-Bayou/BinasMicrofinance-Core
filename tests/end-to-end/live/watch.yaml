@@ -1,3 +1,12 @@
+x-here: &here
+  network_mode: !override container:${BINAS_TEST_MACHINE}
 services:
-  watch:
-    network_mode: !override container:${BINAS_TEST_MACHINE}
+  figures:
+    <<: *here
+    # The machine is a container, so its files are not those of the host.
+    volumes: !override
+      - ../../../deploy/live/monitoring/web.yml:/etc/web.yml:ro
+      - ${BINAS_SETTINGS}/watch:/run/settings:ro
+      - measured:/measured:ro
+  measure: *here
+  logs: *here

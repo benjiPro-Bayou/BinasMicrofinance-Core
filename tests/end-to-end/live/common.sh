@@ -50,7 +50,7 @@ prepare() { # plan
   docker network create --subnet 10.77.0.0/16 "$prefix" > /dev/null
   hosts=()
   while read -r address name; do hosts+=(--add-host "$name:$address"); done < "$machines/live/names"
-  cp "$work/authority/authority.pem" "$machines/live/authority.pem"
+  install -m 644 "$work/authority/authority.pem" "$machines/live/authority.pem"
   for folder in "$machines"/*/; do
     name=$(basename "$folder")
     [ "$name" = live ] && continue
@@ -60,8 +60,8 @@ prepare() { # plan
     touch "$folder/parts"
     address=$(sed -n 's/^BINAS_ADDRESS="\(.*\)"/\1/p' "$folder/env")
     docker run -d --name "$prefix-$name" --label "binas.test=$prefix" --network "$prefix" --ip "$address" "${hosts[@]}" \
-      --cap-add NET_ADMIN --cap-add NET_RAW -v "$folder/firewall.nft:/firewall.nft:ro" "$tools" \
-      sh -c 'nft -f /firewall.nft && exec sleep infinity' > /dev/null
+      --cap-add NET_ADMIN --cap-add NET_RAW -v "$folder:/machine:ro" "$tools" \
+      sh -c 'nft -f /machine/firewall.nft && exec sleep infinity' > /dev/null
   done
 }
 address() { sed -n 's/^BINAS_ADDRESS="\(.*\)"/\1/p' "$machines/$1/env"; }
@@ -123,5 +123,5 @@ institution() { # databases, logins and keys of the institution "sample"
 }
 access() { # machine
   mkdir -p "$machines/$1/run"
-  live access.sh "$1" worku <<< "$password" | tar -xC "$machines/$1/run"
+  BINAS_OPERATOR_PASSWORD=$password live access.sh "$1" worku | tar -xC "$machines/$1/run"
 }

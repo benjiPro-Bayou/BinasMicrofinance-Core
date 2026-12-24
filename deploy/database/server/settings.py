@@ -4,7 +4,7 @@ import os
 
 import yaml
 
-from common import DATA, HERE, JOINED, NAME, RUN, SETTINGS, SITE, THERE, left_out
+from common import DATA, HERE, JOINED, NAME, RUN, SETTINGS, SITE, THERE, left_out, short
 
 SLOT = "other_site"  # keeps what the other site has not read yet
 HOLDER = {"cacert": f"{SETTINGS}/authority.pem", "cert": f"{RUN}/tls/server.pem", "key": f"{RUN}/tls/server.key"}
@@ -55,8 +55,7 @@ def patroni():
             "command": f"pgbackrest --stanza=binas --type=time --target='{moment}' --target-action=promote restore",
             "keep_existing_recovery_conf": True, "no_params": True}
     return {
-        "scope": f"binas-{SITE}", "name": NAME.split(".")[0],
-        "log": {"type": "json", "static_fields": {"program": "patroni", "server": NAME}},
+        "scope": f"binas-{SITE}", "name": short(NAME),
         "restapi": {
             "listen": "0.0.0.0:8008", "connect_address": f"{NAME}:8008",
             "cafile": HOLDER["cacert"], "certfile": HOLDER["cert"], "keyfile": HOLDER["key"],

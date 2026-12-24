@@ -18,8 +18,7 @@ in_vault() {
     "${compose[@]}" exec -T -e VAULT_TOKEN -e VAULT_ADDR=http://127.0.0.1:8200 vault "$@"
 }
 # Live: the program runs here and asks a server over the network. VAULT_SERVER
-# chooses one, else the first open one is asked; each of them passes a question
-# on to the one in charge.
+# chooses one, else the one in charge is asked: only that one gives a backup.
 one_server() { # address, command
   local address=$1 names=()
   shift
@@ -35,7 +34,10 @@ in_live_vault() {
   local server
   if [ -z "${VAULT_SERVER:-}" ]; then
     for server in $servers; do
-      if VAULT_TOKEN='' one_server "$server" vault status > /dev/null 2>&1; then VAULT_SERVER=$server; break; fi
+      if VAULT_TOKEN='' one_server "$server" vault status < /dev/null 2> /dev/null | grep -Eq '^HA Mode +active'; then
+        VAULT_SERVER=$server
+        break
+      fi
     done
   fi
   one_server "${VAULT_SERVER:-${servers%% *}}" "$@"
@@ -58,4 +60,10 @@ prepare_vault() {
     vault secrets enable database
     vault secrets enable -path=secret -version=2 kv
   ' > /dev/null
+}
+as_operator() { # name: from here on, the Vault is asked with the access of this person
+  local password=${BINAS_OPERATOR_PASSWORD:-}
+  [ -n "$password" ] || { read -rsp "password of $1: " password < /dev/tty; echo > /dev/tty; }
+  VAULT_TOKEN=$(printf %s "$password" | in_vault vault write -field=token "auth/operators/login/$1" password=-)
+  export VAULT_TOKEN
 }

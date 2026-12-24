@@ -22,7 +22,7 @@ for _ in $(seq 60); do
 done
 VAULT_TOKEN=$token in_vault sh -ec 'f=$(mktemp); trap "rm -f $f" EXIT; cat > "$f"; vault operator raft snapshot restore -force "$f"' < "$file" > /dev/null
 for _ in $(seq 60); do # it closes itself when the backup is in
-  in_vault vault status 2> /dev/null | grep -Eq '^Sealed +true' && break
+  { in_vault vault status 2> /dev/null || true; } | grep -Eq '^Sealed +true' && break
   sleep 0.5
 done
 if [ -n "$servers" ]; then

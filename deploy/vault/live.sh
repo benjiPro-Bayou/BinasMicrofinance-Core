@@ -5,11 +5,13 @@
 #   live.sh <copy> init <folder>          a new Vault. The folder holds the public PGP keys of the five
 #                                         people (five files *.asc); their parts of the key go to live/parts
 #   live.sh <copy> prepare                after it was opened: what it needs before institution.sh
-#   live.sh <copy> operator <name>        somebody who may give a machine a new access (access.sh)
+#   live.sh <copy> operator <name>        somebody who may give a machine a new access (access.sh).
+#                                         Each of the five people needs this too
 #   live.sh <copy> end                    takes the access of the administrator back
 #   live.sh <copy> administrator start    three people make a new access of an administrator:
 #   live.sh <copy> administrator part     … each of them, with the own part on the input
-#   live.sh <copy> administrator take     … and the third one takes it into use
+#   live.sh <copy> administrator take     … and the first one takes it into use
+# The last three ask who you are: administrator start <name>, part <name> <number>, take <name> <code>.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 what=${2:?init, prepare, operator, end or administrator}
@@ -65,7 +67,7 @@ for name, part in zip(sys.argv[2:], answer["keys_base64"]):
     name=${3:?which name}
     [[ $name =~ ^[a-z][a-z0-9.-]*$ ]] || { echo "a name has small letters, digits, dots and dashes" >&2; exit 1; }
     password=$(openssl rand -base64 18)
-    in_vault vault write "auth/operators/users/$name" password=- token_policies=operator token_ttl=30m token_max_ttl=30m <<< "$password" > /dev/null
+    printf %s "$password" | in_vault vault write "auth/operators/users/$name" password=- token_policies=operator token_ttl=30m token_max_ttl=30m > /dev/null
     echo "$name: $password"
     ;;
   end)
@@ -74,21 +76,23 @@ for name, part in zip(sys.argv[2:], answer["keys_base64"]):
     echo "nobody is administrator of the Vault any more"
     ;;
   administrator)
-    case ${3:?start, part or take} in
+    step=${3:?start, part or take}
+    as_operator "${4:?who are you}"
+    case $step in
       start)
         mkdir -p "$home/vault"
         in_vault vault operator generate-root -init -format=json > "$home/vault/attempt"
         echo "send this number to the three people: $(field nonce < "$home/vault/attempt")"
         ;;
       part) # number of the attempt; the part comes on the input
-        nonce=${4:?the number of the attempt}
+        nonce=${5:?the number of the attempt}
         in_vault vault operator generate-root -format=json -nonce="$nonce" - | python3 -c '
 import json, sys
 answer = json.load(sys.stdin)
 print(answer["encoded_token"] or answer.get("encoded_root_token") or "%s of %s parts" % (answer["progress"], answer["required"]))'
         ;;
       take)
-        token=$(in_vault vault operator generate-root -decode="${4:?what the third part gave}" -otp="$(field otp < "$home/vault/attempt")")
+        token=$(in_vault vault operator generate-root -decode="${5:?what the third part gave}" -otp="$(field otp < "$home/vault/attempt")")
         rm "$home/vault/attempt"
         printf '%s\n' "$token" > "$home/vault/administrator"
         echo "this computer is administrator of the Vault now; take it back with: live.sh $copy end"

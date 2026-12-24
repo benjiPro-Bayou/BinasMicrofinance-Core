@@ -1,0 +1,7 @@
+# For node_exporter, Prometheus and Alertmanager: only who has a certificate of our own authority gets an answer.
+tls_server_config:
+  cert_file: /run/settings/server.pem
+  key_file: /run/settings/server.key
+  client_auth_type: RequireAndVerifyClientCert
+  client_ca_file: /run/settings/authority.pem
+  min_version: TLS12

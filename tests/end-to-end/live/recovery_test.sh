@@ -22,14 +22,17 @@ writer() { # on which machine
     bash -c 'while :; do n=$(psql -AtqXc "INSERT INTO payment DEFAULT VALUES RETURNING number" 2> /dev/null) && echo "$(date +%s) $n"; sleep 0.02; done' > /dev/null
 }
 paid() { docker logs --tail 1 "$prefix-writer" 2> /dev/null | cut -d' ' -f2; }
-goes_on() { local before; before=$(paid); sleep 1; [ "$(paid)" != "$before" ]; }
+goes_on() { # a try takes up to five seconds when it asks lost servers first
+  local before n; before=$(paid)
+  for n in $(seq 12); do sleep 0.5; [ "$(paid)" = "$before" ] || return 0; done; return 1
+}
 lost() { # confirmed payments that a server does not have
   docker logs "$prefix-writer" 2> /dev/null | sort -k2 > "$work/confirmed"
   sql "$1" -c "SELECT number FROM payment" | sort > "$work/there"
   join -v 1 -1 2 -2 1 "$work/confirmed" "$work/there"
 }
 longest_pause() { docker logs "$prefix-writer" 2> /dev/null | awk '{ if (last && $1 - last > most) most = $1 - last; last = $1 } END { print most + 0 }'; }
-new_writer() { docker rm -f "$prefix-writer" > /dev/null; writer app-c; within 20 goes_on || fail "no payments"; }
+new_writer() { docker rm -f "$prefix-writer" > /dev/null; writer app-c; within 30 goes_on || fail "no payments"; }
 
 step "two sites start"
 prepare "$root/tests/end-to-end/live/plan.toml"
@@ -86,7 +89,7 @@ step "the machine of the database in charge is lost"
 second=$((3 - first))
 letter=$([ "$first" = 1 ] && echo a || echo b)
 writer app-a
-within 20 goes_on || fail "no payments"
+within 30 goes_on || fail "no payments"
 docker kill "database-$first.binas.internal" "decider-$first.binas.internal" > /dev/null
 within 90 is_role $second primary || fail "the copy did not take over"
 within 30 goes_on || fail "no payments after the copy took over"
@@ -133,7 +136,7 @@ db 3 switch.py emergency <<< site-2 || fail "emergency"
 new_writer
 echo "         the second site took payments after $((SECONDS - start)) seconds"
 is_role "$first" primary || fail "the first site should still believe that it is in charge"
-for m in app-c database-c small-d storage-b; do from $m nft -f /firewall.nft; done
+for m in app-c database-c small-d storage-b; do from $m nft -f /machine/firewall.nft; done
 stopped() { ! is_role "$1" primary && ! is_role "$1" replica; }
 within 60 stopped "$first" || fail "two sites take payments"
 docker logs "database-$first.binas.internal" 2>&1 | grep -q '"alert": "other_site_in_charge"' || fail "no alert that the first site stopped"
