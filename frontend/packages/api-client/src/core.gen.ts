@@ -3623,6 +3623,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collateral-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a client can give as security, with the prices of today */
+        get: operations["listCollateralTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/collateral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a client can give as security, and what it is worth */
+        get: operations["listClientCollateral"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/collateral/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change something that a client can give as security */
+        put: operations["saveClientCollateral"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The surveys of today with their questions */
+        get: operations["listSurveys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The surveys that a client answered, the newest first */
+        get: operations["listClientSurveys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/surveys/{survey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One survey with the answers of a client */
+        get: operations["getClientSurvey"];
+        /** Keep the answers of a client */
+        put: operations["takeClientSurvey"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/surveys/{survey}/cross-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cross out answers that are wrong */
+        post: operations["crossOutClientSurvey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search": {
         parameters: {
             query?: never;
@@ -7165,6 +7285,135 @@ export interface components {
             since: components["schemas"]["Day"];
             until?: components["schemas"]["Day"];
         };
+        /** @enum {string} */
+        CollateralUnit: "piece" | "gram" | "square_metre" | "kilogram";
+        CollateralType: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            quality: string;
+            unit: components["schemas"]["CollateralUnit"];
+            currency: string;
+            /** @description What one unit is worth today */
+            price: string;
+            /** @description So many percent of the value can be lent */
+            share: string;
+        };
+        CollateralTypeList: {
+            items: components["schemas"]["CollateralType"][];
+        };
+        /** @enum {string} */
+        CollateralStatus: "here" | "gone";
+        CollateralInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            type_id: string;
+            name: string;
+            quantity: components["schemas"]["Amount"];
+            valued_at?: components["schemas"]["Amount"];
+            valued_on?: components["schemas"]["Day"];
+            value_until?: components["schemas"]["Day"];
+            /** @description Company and number */
+            insurance?: string;
+            insured_until?: components["schemas"]["Day"];
+            note?: string;
+            files: string[];
+            status: components["schemas"]["CollateralStatus"];
+            /** @description Why it is gone */
+            reason?: string;
+        };
+        Collateral: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            type: components["schemas"]["CollateralType"];
+            name: string;
+            quantity: string;
+            /** @description What somebody valued it at, or quantity times price */
+            value: string;
+            /** @description So much of the value can be lent */
+            lending: string;
+            /** @description What somebody valued it at */
+            valued_at?: string;
+            valued_on?: components["schemas"]["Day"];
+            value_until?: components["schemas"]["Day"];
+            /** @description It must be valued again */
+            value_over: boolean;
+            insurance?: string;
+            insured_until?: components["schemas"]["Day"];
+            note?: string;
+            files: components["schemas"]["File"][];
+            status: components["schemas"]["CollateralStatus"];
+            reason?: string;
+            added_on: components["schemas"]["Day"];
+        };
+        ClientCollateral: {
+            items: components["schemas"]["Collateral"][];
+            /** @description Of what is still there */
+            totals: components["schemas"]["CollateralTotal"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        CollateralTotal: {
+            currency: string;
+            value: string;
+            lending: string;
+        };
+        Survey: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            description?: string;
+            country?: string;
+            questions: components["schemas"]["SurveyQuestion"][];
+        };
+        SurveyQuestion: {
+            question: string;
+            answers: string[];
+        };
+        SurveyList: {
+            items: components["schemas"]["Survey"][];
+        };
+        ClientSurveyInput: {
+            /** Format: uuid */
+            survey_id: string;
+            /** @description The one whose questions were asked */
+            survey_version: number;
+            taken_on: components["schemas"]["Day"];
+            /** @description For each question the place of the answer, from 0 on */
+            answers: number[];
+        };
+        ClientSurveyCrossOut: {
+            version: components["schemas"]["Version"];
+            reason: string;
+        };
+        ClientSurvey: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            taken_on: components["schemas"]["Day"];
+            by: string;
+            score: number;
+            /** @description What the score means */
+            reading?: string;
+            /** @description Why these answers do not count */
+            crossed_out?: string;
+        };
+        ClientSurveyList: {
+            items: components["schemas"]["ClientSurvey"][];
+            next?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        ClientSurveyFull: {
+            survey: components["schemas"]["ClientSurvey"];
+            answers: components["schemas"]["SurveyAnswer"][];
+        };
+        SurveyAnswer: {
+            question: string;
+            answer: string;
+            score: number;
+        };
         RiskPoints: {
             public_office: number;
             /** @description Citizenship or an address in another country */
@@ -7240,6 +7489,8 @@ export interface components {
         GroupKindIs: components["schemas"]["GroupKind"];
         /** @description The number of a center, or none for groups without one */
         GroupCenter: string;
+        CollateralItem: string;
+        TakenSurvey: string;
         MeetingDay: components["schemas"]["Day"];
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
@@ -13619,6 +13870,212 @@ export interface operations {
                     "application/json": components["schemas"]["MeetingList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCollateralTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a client can give as security, with the prices of today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollateralTypeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientCollateral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a client can give as security, and what it is worth */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientCollateral"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientCollateral: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["CollateralItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollateralInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSurveys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The surveys of today with their questions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientSurveys: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The surveys that a client answered, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientSurveyList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientSurvey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                survey: components["parameters"]["TakenSurvey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One survey with the answers of a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientSurveyFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeClientSurvey: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                survey: components["parameters"]["TakenSurvey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientSurveyInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    crossOutClientSurvey: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                survey: components["parameters"]["TakenSurvey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientSurveyCrossOut"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

@@ -258,17 +258,17 @@ type startingRole struct {
 const administratorRole = "Administrator"
 
 // atBranch is what a loan officer does with clients and a manager checks.
-var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "groups."}
+var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "groups.", "collateral.", "surveys."}
 
 var startingRoles = []startingRole{
 	{name: "Auditor", description: "Sees everything and changes nothing", offices: coreapi.RoleOfficesAll, exports: true, see: []string{"*"}},
 	{name: "Chief executive", description: "Sees the whole institution", offices: coreapi.RoleOfficesAll,
-		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "jobs.", "reports.", "imports."}},
+		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "collateral.", "surveys.", "jobs.", "reports.", "imports."}},
 	{name: "Compliance officer", description: "Watches over rules, rights, clients at risk and the audit trail", offices: coreapi.RoleOfficesAll, exports: true,
-		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "jobs.", "reports.", "imports."},
+		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "collateral.", "surveys.", "jobs.", "reports.", "imports."},
 		both: []string{"watch.", "clients.risk", "clients.rule"}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
-		see:  []string{"organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "jobs.", "reports.report"},
+		see:  []string{"organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "collateral.", "surveys.", "jobs.", "reports.report"},
 		make: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file"}},
 	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
 		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "reports.report"},

@@ -246,7 +246,9 @@ func TestNewReports(t *testing.T) {
 	for _, v := range s.items("/report-sources") {
 		names += v.(object)["name"].(string) + " "
 	}
-	if names != "report.ledger_accounts report.ledger_days report.ledger_lines report.organisation_business_date report.organisation_offices report.organisation_staff report.products_extra_fields " {
+	if names != "report.clients_clients report.clients_extra_fields report.clients_groups report.clients_numbers report.groups_meetings report.groups_members "+
+		"report.ledger_accounts report.ledger_days report.ledger_lines report.organisation_business_date report.organisation_offices report.organisation_staff "+
+		"report.products_extra_fields report.products_items report.surveys_taken " {
 		t.Errorf("the sources: %s", names)
 	}
 

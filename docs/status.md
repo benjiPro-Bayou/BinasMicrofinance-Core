@@ -487,6 +487,19 @@ Limits:
   stays outside with the reason.
 - Moving a group with more than 1,000 members and groups in one step is refused.
 
+Then came what else belongs to a client, also in the backend only. Decisions:
+`docs/decisions/0021-collateral-surveys-reports.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.3 collateral and surveys follow their approval rule | `TestCollateral`, `TestSurveys` | Which loans a thing covers, and its release: 2E |
+| Reports show a branch only its own clients | `TestReportsOnClients`, `TestManyClients` | Six reports to begin with; the others come with 2J |
+
+- Charges on clients come with 2C, because they need an account to be paid from.
+  Online access for clients comes with their apps (stage 3).
+- What a client can give as security is not in the reports yet, because its value
+  is worked out in the program (2E).
+
 ## 2F Branch portal, the frame
 
 The first part of 2F. It meets no acceptance criterion alone. What was tried, in a
