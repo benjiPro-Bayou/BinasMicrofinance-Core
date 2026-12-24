@@ -1,5 +1,5 @@
 # Everything a person or the automatic checks run. Needs Go, Node and Docker.
-.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-portal
 
 TEST_PORT ?= 55433
 RELEASE ?= development
@@ -30,8 +30,12 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core:$(RELEASE)
+images: ## binas-core and binas-office-portal, both :$(RELEASE)
 	docker build -f deploy/docker/core.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-core:$(RELEASE) backend
+	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
+
+test-portal: ## the finished build of the office portal in a real browser
+	cd frontend && npm run build -w @binas/office-portal && npm run e2e -w @binas/office-portal
 
 test-release: ## a good and two bad releases on real containers
 	$(MAKE) images RELEASE=one
