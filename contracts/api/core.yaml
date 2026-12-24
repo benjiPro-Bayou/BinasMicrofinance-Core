@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Binas Core
+  version: 1.0.0
+  description: |
+    The agreement between the screens and the core program. It is changed first;
+    the Go and TypeScript code is made from it with `make generate`.
+
+    Rules for every operation:
+    * An operation needs a signed in user unless it says `security: []`.
+    * An operation that needs a user names its action in `x-action`. The role
+      matrix and the approvals use that name.
+    * An operation that changes something needs the header `Request-Number`, a
+      UUID of version 7 made before the first try. The same number sent again
+      gets the first answer, and nothing happens twice.
+    * An amount is text together with its currency, never a JSON number.
+    * A list is read with `cursor` and `limit`. There are no page numbers and no
+      exact totals.
+servers:
+  - url: /v1
+security:
+  - session: []
+paths:
+  /health/live:
+    get:
+      operationId: getLive
+      summary: The program is running
+      description: Only for the servers; not reachable from outside.
+      security: []
+      responses:
+        "200":
+          description: Running
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Live" }
+  /health/ready:
+    get:
+      operationId: getReady
+      summary: The program can take requests
+      description: Only for the servers; not reachable from outside.
+      security: []
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ready" }
+        "503":
+          description: Not ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ready" }
+  /system:
+    get:
+      operationId: getSystem
+      summary: Which institution and which copy of the system this address is
+      description: |
+        The screens show a clear mark when the copy is not the live one.
+      security: []
+      responses:
+        "200":
+          description: The institution of this address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/System" }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: binas_session
+  responses:
+    Problem:
+      description: What is wrong and how to correct it
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Live:
+      type: object
+      required: [release]
+      properties:
+        release: { type: string }
+    Ready:
+      type: object
+      required: [ready, release]
+      properties:
+        ready: { type: boolean }
+        release: { type: string }
+        institutions:
+          type: array
+          description: Institutions that can not be served at this moment
+          items:
+            type: object
+            required: [institution, reason]
+            properties:
+              institution: { type: string }
+              reason: { type: string }
+    System:
+      type: object
+      required: [institution, environment, business_date, server_time]
+      properties:
+        institution: { type: string, example: sample }
+        environment:
+          type: string
+          enum: [dev, test, training, live]
+        business_date:
+          type: string
+          format: date
+          description: The working day of the books; it can differ from the date of today
+        server_time:
+          type: string
+          format: date-time
+          description: A phone corrects its clock with this before it makes a request number
+    Problem:
+      type: object
+      required: [code, message, server_time]
+      properties:
+        code:
+          type: string
+          description: Never changes, so that a screen can show its own text
+          example: request_number_time
+        message:
+          type: string
+          description: For developers, in English
+        server_time:
+          type: string
+          format: date-time
+        reference:
+          type: string
+          description: Finds the request in the logs
