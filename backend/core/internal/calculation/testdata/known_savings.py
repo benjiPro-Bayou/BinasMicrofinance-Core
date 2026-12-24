@@ -283,4 +283,5 @@ def dividends():
     return out
 
 
-print(json.dumps({"Statements": statements(), "Deposits": deposits(), "Recurring": recurring(), "Dividends": dividends()}, indent=None, separators=(",", ":")).replace('{"Name"', '\n{"Name"'))
+if __name__ == "__main__":
+    print(json.dumps({"Statements": statements(), "Deposits": deposits(), "Recurring": recurring(), "Dividends": dividends()}, indent=None, separators=(",", ":")).replace('{"Name"', '\n{"Name"'))
