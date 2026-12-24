@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Fields, Note, PageHead, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { Loaded } from '../../../../shared/parts';
-import { problemOf, type Problem } from '../../../../shared/problems';
-import { keep } from '../../../../shared/reports';
+import { core } from '@binas/staff-web/core';
+import { Loaded } from '@binas/staff-web/parts';
+import { problemOf, type Problem } from '@binas/staff-web/problems';
+import { keep } from '@binas/staff-web/reports';
 import { count, Files, home, useKinds } from './files';
 
 type Kind = Schemas['ImportKind'];

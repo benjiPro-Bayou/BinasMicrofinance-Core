@@ -2,7 +2,7 @@
 
 import { Building2, CalendarDays, Coins, CreditCard, FileUp, Globe, KeyRound, Landmark, Users } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
-import { useRights } from '../../../shared/me';
+import { useRights } from '@binas/staff-web/me';
 
 export function AllOrganization() {
   const { sees } = useRights();

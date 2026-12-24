@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Fields, Note, PageHead, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useForm, useLoad, useSaving } from '../../../shared/data';
-import { AccountField, accountName, kinds, useChart, type Account } from '../../../shared/ledger';
-import { Form, Loaded } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { AccountField, accountName, kinds, useChart, type Account } from '@binas/staff-web/ledger';
+import { Form, Loaded } from '@binas/staff-web/parts';
 
 type Activity = Schemas['LedgerActivity'];
 

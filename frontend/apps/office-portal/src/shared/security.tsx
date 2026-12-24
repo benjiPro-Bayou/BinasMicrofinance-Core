@@ -2,8 +2,8 @@
 
 import { TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../core';
-import { useLoad, useSaving } from './data';
+import { core } from '@binas/staff-web/core';
+import { useLoad, useSaving } from '@binas/staff-web/data';
 
 export type SecurityRules = Schemas['SecurityRules'];
 

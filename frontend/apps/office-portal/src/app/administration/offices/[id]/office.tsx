@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Button, Card, CheckField, Chip, Confirm, Details, Fields, FindField, Note, PageHead, Table, Tabs, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Went, Form, fullDay, Loaded } from '../../../../shared/parts';
-import { Can, useRights } from '../../../../shared/me';
-import { ExtraFields } from '../../../../shared/settings/extra';
+import { core } from '@binas/staff-web/core';
+import { findStaff, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Went, Form, fullDay, Loaded } from '@binas/staff-web/parts';
+import { Can, useRights } from '@binas/staff-web/me';
+import { ExtraFields } from '@binas/staff-web/settings/extra';
 
 type Office = Schemas['Office'];
 type Service = Schemas['Service'];

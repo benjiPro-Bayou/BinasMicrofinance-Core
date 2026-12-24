@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { Chip, Table, type Column, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useLoad, usePages } from '../../../../shared/data';
-import { useMe } from '../../../../shared/me';
-import { fullTime, NewestFirst } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad, usePages } from '@binas/staff-web/data';
+import { useMe } from '@binas/staff-web/me';
+import { fullTime, NewestFirst } from '@binas/staff-web/parts';
 import { useWatch } from '../../jobs/run';
 
 export type File = Schemas['Import'];

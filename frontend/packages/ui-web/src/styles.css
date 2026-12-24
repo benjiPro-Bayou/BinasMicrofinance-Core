@@ -63,6 +63,7 @@ svg { flex: none; }
 .menu-link:hover, .menu-link[aria-selected="true"] { background: var(--tint); }
 .menu-link[aria-current] { color: var(--main); font-weight: 600; }
 .menu-link small { color: var(--soft); font-size: 13.5px; font-weight: 400; text-align: right; }
+.menu-title { padding: 8px 12px 2px; color: var(--soft); font-size: 13px; font-weight: 600; }
 .side nav { display: flex; flex-direction: column; gap: 4px; }
 .side-group { position: relative; }
 .side-link {
@@ -292,6 +293,8 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .report-list li:first-child { border-top: 0; }
 .report-list a { flex: 0 0 220px; font-weight: 600; }
 .report-list span { flex: 1 1 260px; }
+.home { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.home .tiles { grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); }
 .bars { display: grid; gap: 2px; list-style: none; }
 .bars li { display: grid; grid-template-columns: minmax(80px, 180px) minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 32px; padding: 0 6px; border-radius: 6px; }
 .bars li:hover { background: var(--ground); }
@@ -326,6 +329,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .icon-button { position: relative; }
 .icon-button .dot { position: absolute; top: 3px; right: 1px; min-width: 19px; padding: 1px 5px; border-radius: 999px; background: #ffd9a0; color: #5a3200; font-size: 11.5px; font-weight: 700; }
 @media (max-width: 860px) {
+  .home { grid-template-columns: minmax(0, 1fr); }
   .gate { display: block; }
   .gate > header { padding: 16px; }
   .gate > main { padding: 28px 16px; }

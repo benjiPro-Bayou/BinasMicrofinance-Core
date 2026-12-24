@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Button, Card, Chip, Confirm, Details, Fields, Note, PageHead, SelectField, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { useRights } from '../../../../shared/me';
-import { newId } from '../../../../shared/new-id';
-import { Form, fullDay, fullTime, Loaded, Went } from '../../../../shared/parts';
-import { some } from '../../../../shared/requests';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { newId } from '@binas/staff-web/new-id';
+import { Form, fullDay, fullTime, Loaded, Went } from '@binas/staff-web/parts';
+import { some } from '@binas/staff-web/requests';
 import { home, states, usedBy } from '../secrets-vault';
 
 type Secret = Schemas['Secret'];

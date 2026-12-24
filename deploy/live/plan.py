@@ -117,7 +117,7 @@ class Plan:
                 tls = "ssl verify required ca-file /run/settings/authority.pem sni str({0}) check-sni {0}"
                 values |= {
                     "CORE_RELEASE": release["core"], "MESSAGE_RELEASE": release["message"], "REPORT_RELEASE": release["report"],
-                    "OFFICE_PORTAL_RELEASE": release["office_portal"],
+                    "OFFICE_PORTAL_RELEASE": release["office_portal"], "BRANCH_PORTAL_RELEASE": release["branch_portal"],
                     "BINAS_VAULT_ADDRESS": " ".join(f"https://{v.name}:{VAULT}" for v in self.of("vault", site)),
                     "BINAS_CORE_ADDRESS": f"https://{core}:{CORE_INSIDE}",
                     "BINAS_MESSAGE_ADDRESS": f"https://message.{site}.{p.domain}:{MESSAGE_INSIDE}",

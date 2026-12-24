@@ -3,11 +3,11 @@
 import { useEffect } from 'react';
 import { Button, Card, Details, Fields, FindField, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../core';
-import { sides, typed } from './amounts';
-import { findOffices, useForm, useLoad, useSaving } from './data';
-import { AccountField, CurrencyField, paymentFields, takes, useCurrencies, type Account } from './ledger';
-import { Form } from './parts';
+import { core } from '@binas/staff-web/core';
+import { sides, typed } from '@binas/staff-web/amounts';
+import { findOffices, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { AccountField, CurrencyField, paymentFields, takes, useCurrencies, type Account } from '@binas/staff-web/ledger';
+import { Form } from '@binas/staff-web/parts';
 
 type Part = Schemas['LedgerPart'];
 type Rule = Schemas['LedgerRule'];

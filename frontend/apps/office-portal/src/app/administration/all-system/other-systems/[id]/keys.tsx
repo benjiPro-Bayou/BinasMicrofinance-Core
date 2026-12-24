@@ -3,10 +3,10 @@
 import { useRef, useState } from 'react';
 import { Button, Card, Chip, Confirm, Fields, Note, Table, TextField, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../../core';
-import { useSaving } from '../../../../../shared/data';
-import { Can, useRights } from '../../../../../shared/me';
-import { Form, fullDay, fullTime, Went } from '../../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useSaving } from '@binas/staff-web/data';
+import { Can, useRights } from '@binas/staff-web/me';
+import { Form, fullDay, fullTime, Went } from '@binas/staff-web/parts';
 import { makeKey, type MadeKey } from '../../../../../shared/system-key';
 
 type System = Schemas['OtherSystemFull'];

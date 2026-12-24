@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, FindField, PageHead, Pager, Pills, SearchBox, Table, Tabs, Tools, type Choice } from '@binas/ui-web';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
-import { fullDay } from '../../../shared/parts';
-import { newId } from '../../../shared/new-id';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { fullDay } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
 import { StaffForm } from './staff-form';
-import { Can } from '../../../shared/me';
+import { Can } from '@binas/staff-web/me';
 
 export function Employees() {
   const [open, setOpen] = useState(0);

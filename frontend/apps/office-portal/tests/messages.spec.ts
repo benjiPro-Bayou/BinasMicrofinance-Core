@@ -1,5 +1,5 @@
-import { change } from './people';
-import { expect, phone, test } from './quiet';
+import { change } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 // The real message program runs beside the core here, with the test sender.
 const texts = '/office/administration/message-texts';

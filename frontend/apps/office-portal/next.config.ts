@@ -8,7 +8,7 @@ const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: join(import.meta.dirname, '../..'),
   poweredByHeader: false,
-  transpilePackages: ['@binas/api-client', '@binas/format', '@binas/ui-web'],
+  transpilePackages: ['@binas/api-client', '@binas/format', '@binas/staff-web', '@binas/ui-web'],
   // For "npm run dev" and the browser tests; in Docker the entry does this.
   rewrites: async () => process.env.BINAS_CORE ? [{ source: '/v1/:path*', destination: `${process.env.BINAS_CORE}/v1/:path*`, basePath: false }] : [],
 };

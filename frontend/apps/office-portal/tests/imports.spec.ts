@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
-import { change } from './people';
-import { expect, phone, test } from './quiet';
+import { change } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 const home = '/office/administration/all-organization/bulk-import';
 const upload = async (page: import('@playwright/test').Page, name: string, text: string) => {
