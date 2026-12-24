@@ -86,7 +86,9 @@ people sit together, each with an own computer or security key.
 | Site 2 takes over | three of the five | `second-site.sh /etc/binas restore`, then step 4 with `BINAS_VAULT_SERVERS=https://vault-4.<domain>:8200` |
 | One of the five leaves | three of the five | `look.sh live operator rekey …` with five new PGP keys. The old parts are worth nothing after that. Not tried yet |
 
-The backup is taken every hour at site 2 and kept for 30 days. It is closed with
+The backup is taken every five minutes at site 2 and kept for 30 days. More
+seldom would not do: a key that changed after the last backup is missing at site
+2, and with it everything that was closed with the new key. It is closed with
 the key of the Vault. It is not on the storage of the database backups. Try it
 twice a year, in the practice of the change of site.
 

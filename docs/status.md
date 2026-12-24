@@ -352,7 +352,7 @@ Limits:
   its roles get the new rights in the role matrix.
 - Secrets for documents, mobile money and the credit bureau come with their pieces.
 - "Last backup" stays empty until `deploy/vault/backup.sh` ran once. In live it
-  runs every hour.
+  runs every five minutes.
 
 ## 1P Servers and recovery
 
