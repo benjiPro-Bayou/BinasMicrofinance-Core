@@ -5,9 +5,6 @@ import type { Workspace } from '@binas/ui-web';
 
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
-const piece = {
-  Q: 'Setup wizard (piece 1Q)',
-};
 
 export const menus: Workspace[] = [
   { id: 'back-office', name: 'Back office', color: '#1D4ED8', sections: [
@@ -98,7 +95,7 @@ export const menus: Workspace[] = [
   ] },
   { id: 'administration', name: 'Administration', color: '#27507F', sections: [
     { name: 'Home', icon: House, pages: [
-      { name: 'Home', path: '/administration', waits: piece.Q },
+      { name: 'Home', path: '/administration', sees: ['access.user.view', 'organisation.office.view', 'jobs.job.view', 'secrets.secret.view', 'setup.step.view'] },
     ] },
     { name: 'Products', icon: Package, pages: [
       { name: 'Loans', path: '/administration/loans', sees: ['products.product.view'] },
@@ -146,7 +143,7 @@ export const menus: Workspace[] = [
       { name: 'Reports', path: '/administration/reports', sees: ['reports.definition.view', 'reports.run.view'] },
       { name: 'Jobs', path: '/administration/jobs', sees: ['jobs.job.view'] },
       { name: 'Data tables', path: '/administration/data-tables', sees: ['products.form.view'] },
-      { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
+      { name: 'Setup wizard', path: '/administration/setup-wizard', sees: ['setup.step.view'] },
       { name: 'Theme', path: '/administration/theme', sees: ['organisation.theme.save'] },
       { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view', 'products.form.view', 'access.system.view'] },
     ] },

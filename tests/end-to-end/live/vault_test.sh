@@ -82,7 +82,7 @@ gives hana live.sh administrator part worku "$nonce"
 gives meron live.sh administrator part worku "$nonce"
 made=$(gives tigist live.sh administrator part worku "$nonce")
 live live.sh administrator take worku "$made"
-live look.sh policy list | grep -qx operator || fail "the new administrator may do nothing"
+grep -qx operator <<< "$(live look.sh policy list)" || fail "the new administrator may do nothing"
 
 step "the second site opens the backup"
 mkdir -p "$machines/small-d/vault-backup"
