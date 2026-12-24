@@ -1778,10 +1778,164 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/number-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How each kind of number is built */
+        get: operations["listNumberFormats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/number-formats/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The formats of one kind of number */
+        get: operations["getNumberFormat"];
+        /** Give a kind of number a new format, for new numbers only */
+        put: operations["saveNumberFormat"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/number-formats/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is this number right */
+        get: operations["tryNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/number-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The codes of an office inside account numbers */
+        get: operations["listOfficeNumberCodes"];
+        put?: never;
+        /** Give an office one more code */
+        post: operations["addOfficeNumberCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        NumberKind: "savings" | "loan" | "share" | "client" | "company" | "virtual" | "receipt";
+        NumberPart: {
+            /** @enum {string} */
+            kind: "office" | "product" | "company" | "running" | "check" | "fixed" | "currency" | "country" | "year" | "date";
+            length: number;
+            /** @description Only for fixed text */
+            text?: string;
+        };
+        NumberFormatInput: {
+            version: components["schemas"]["Version"];
+            length: number;
+            /** @enum {string} */
+            characters: "digits" | "letters";
+            parts: components["schemas"]["NumberPart"][];
+            /**
+             * @description When the running number starts again
+             * @enum {string}
+             */
+            running: "never" | "office" | "office_product" | "office_day" | "company";
+            /** Format: int64 */
+            first: number;
+            /** @enum {string} */
+            check: "none" | "luhn" | "mod97";
+            /** @description How the number is shown */
+            groups: number[];
+            /** @enum {string} */
+            hide: "nothing" | "middle" | "all_but_last";
+            /**
+             * Format: int64
+             * @description So many numbers are planned before the running number starts again
+             */
+            planned: number;
+            /**
+             * Format: int64
+             * @description Warn when so many are left
+             */
+            warn: number;
+            starts_on: components["schemas"]["Day"];
+        };
+        NumberFormat: {
+            format: components["schemas"]["NumberFormatInput"];
+            example: string;
+            shown: string;
+            hidden: string;
+        };
+        /** @description Where the fewest numbers are left */
+        NumberRoom: {
+            office?: components["schemas"]["Named"];
+            /** Format: int64 */
+            left: number;
+            few: boolean;
+        };
+        NumberKindRow: {
+            kind: components["schemas"]["NumberKind"];
+            version: number;
+            now?: components["schemas"]["NumberFormat"];
+            planned?: components["schemas"]["NumberFormat"];
+            room?: components["schemas"]["NumberRoom"];
+        };
+        NumberKindList: {
+            items: components["schemas"]["NumberKindRow"][];
+        };
+        NumberKindFull: {
+            today: components["schemas"]["Day"];
+            row: components["schemas"]["NumberKindRow"];
+            formats: components["schemas"]["NumberFormat"][];
+            highest_office_code: number;
+        };
+        NumberTried: {
+            /** @enum {string} */
+            result: "right" | "length" | "characters" | "check" | "part" | "old";
+            /** @description The number was given already */
+            known: boolean;
+            shown?: string;
+            hidden?: string;
+        };
+        OfficeNumberCodes: {
+            codes: number[];
+        };
+        OfficeNumberCodeInput: {
+            /** @description Empty takes the next free one */
+            code?: number;
+        };
         Live: {
             release: string;
         };
@@ -3505,6 +3659,7 @@ export interface components {
         };
     };
     parameters: {
+        NumberKind: components["schemas"]["NumberKind"];
         ActivityName: string;
         EntryNumber: number;
         EntryAccount: string;
@@ -6615,6 +6770,162 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listNumberFormats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How each kind of number is built */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberKindList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getNumberFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["NumberKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The formats of one kind of number */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberKindFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveNumberFormat: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                kind: components["parameters"]["NumberKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumberFormatInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryNumber: {
+        parameters: {
+            query: {
+                number: string;
+            };
+            header?: never;
+            path: {
+                kind: components["parameters"]["NumberKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Is this number right */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberTried"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOfficeNumberCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The codes of an office inside account numbers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeNumberCodes"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addOfficeNumberCode: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeNumberCodeInput"];
+            };
+        };
+        responses: {
+            /** @description Give an office one more code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeNumberCodes"];
                 };
             };
             202: components["responses"]["Waits"];

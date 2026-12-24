@@ -90,5 +90,14 @@
       "opening_balances": "32900",
       "dividend_payable": "22800"
     }
+  },
+  "numbers": {
+    "savings": {"version": 0, "length": 13, "characters": "digits", "parts": [{"kind": "office", "length": 4}, {"kind": "product", "length": 2}, {"kind": "running", "length": 6}, {"kind": "check", "length": 1}], "running": "office_product", "first": 1, "check": "luhn", "groups": [4, 2, 6, 1], "hide": "middle", "planned": 200000, "warn": 100000},
+    "loan": {"version": 0, "length": 13, "characters": "digits", "parts": [{"kind": "office", "length": 4}, {"kind": "product", "length": 2}, {"kind": "running", "length": 6}, {"kind": "check", "length": 1}], "running": "office_product", "first": 1, "check": "luhn", "groups": [4, 2, 6, 1], "hide": "middle", "planned": 200000, "warn": 100000},
+    "share": {"version": 0, "length": 13, "characters": "digits", "parts": [{"kind": "office", "length": 4}, {"kind": "product", "length": 2}, {"kind": "running", "length": 6}, {"kind": "check", "length": 1}], "running": "office_product", "first": 1, "check": "luhn", "groups": [4, 2, 6, 1], "hide": "middle", "planned": 200000, "warn": 100000},
+    "client": {"version": 0, "length": 9, "characters": "digits", "parts": [{"kind": "running", "length": 9}], "running": "never", "first": 1, "check": "none", "groups": [3, 3, 3], "hide": "nothing", "planned": 20000000, "warn": 1000000},
+    "company": {"version": 0, "length": 10, "characters": "letters", "parts": [{"kind": "fixed", "length": 2, "text": "CO"}, {"kind": "running", "length": 8}], "running": "never", "first": 1, "check": "none", "groups": [2, 8], "hide": "nothing", "planned": 1000000, "warn": 1000000},
+    "virtual": {"version": 0, "length": 16, "characters": "digits", "parts": [{"kind": "fixed", "length": 3, "text": "900"}, {"kind": "company", "length": 6}, {"kind": "running", "length": 5}, {"kind": "check", "length": 2}], "running": "company", "first": 1, "check": "mod97", "groups": [4, 4, 4, 4], "hide": "nothing", "planned": 50000, "warn": 10000},
+    "receipt": {"version": 0, "length": 15, "characters": "digits", "parts": [{"kind": "office", "length": 4}, {"kind": "date", "length": 6}, {"kind": "running", "length": 5}], "running": "office_day", "first": 1, "check": "none", "groups": [4, 6, 5], "hide": "nothing", "planned": 20000, "warn": 10000}
   }
 }

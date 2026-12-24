@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
@@ -45,7 +46,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
