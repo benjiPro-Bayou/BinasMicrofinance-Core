@@ -151,6 +151,25 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/OfficeList" }
         default: { $ref: "#/components/responses/Problem" }
+  /office-names:
+    get:
+      operationId: chooseOffice
+      summary: Open offices of the whole institution, to choose where something goes
+      description: |
+        A list of offices shows only those that the user may see. This one has all
+        of them, but only with their names, for example to move a client to
+        another branch.
+      x-action: organisation.office.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { name: with_clients, in: query, schema: { type: boolean }, description: Only offices that hold clients }
+      responses:
+        "200":
+          description: The first ones by name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeChoices" }
+        default: { $ref: "#/components/responses/Problem" }
   /offices/{id}:
     get:
       operationId: getOffice
@@ -4886,6 +4905,20 @@ components:
           type: array
           description: Only for one office. Where it belonged and will belong, the newest first
           items: { $ref: "#/components/schemas/OfficePlace" }
+    OfficeChoices:
+      type: object
+      required: [items, more]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/OfficeChoice" } }
+        more: { type: boolean, description: There are more; write more of the name }
+    OfficeChoice:
+      type: object
+      required: [id, name, external_id]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        external_id: { type: string }
+        above: { type: string, description: The name of the office above it }
     OfficeInput:
       type: object
       required: [version, name, external_id, level_id, country_code, opened_on, details]
@@ -6976,7 +7009,7 @@ components:
         born_on: { $ref: "#/components/schemas/Day" }
         country: { type: string, pattern: "^[A-Z]{2}$" }
         share: { type: string, pattern: "^[0-9]{1,3}([.][0-9]{1,2})?$", description: Percent }
-        controls: { type: boolean, description: Decides without a share, for example the manager }
+        controls: { type: boolean, description: "Decides without a share, for example the manager" }
         client_id: { type: string, format: uuid, description: The owner is a client too }
     ClientAddress:
       type: object
@@ -7169,7 +7202,7 @@ components:
         looked_on: { $ref: "#/components/schemas/Day" }
         active_on: { $ref: "#/components/schemas/Day" }
         closed_on: { $ref: "#/components/schemas/Day" }
-        reason: { type: string, description: Why it was closed, rejected or withdrawn }
+        reason: { type: string, description: "Why it was closed, rejected or withdrawn" }
         merged_into: { $ref: "#/components/schemas/Named" }
         merged_from: { type: array, items: { $ref: "#/components/schemas/Named" } }
         old_numbers: { type: array, items: { type: string } }

@@ -38,43 +38,48 @@ type found struct {
 const otherYear = 20 // so much less when no year of birth fits
 
 // alike finds the names on the lists for each of the subjects, the best one
-// first. With fresh it only looks at names that not everybody was compared
-// with yet.
-func alike(ctx context.Context, q database.Querier, subjects []Subject, fresh bool, least int) ([][]found, error) {
+// first. With m it only looks at those.
+func alike(ctx context.Context, q database.Querier, subjects []Subject, m *near, least int) ([][]found, error) {
 	numbers, normals, sounds := make([]int, len(subjects)), make([]string, len(subjects)), make([]string, len(subjects))
 	for n, s := range subjects {
 		numbers[n], normals[n] = n, names.Normal(s.Name)
 		sounds[n] = names.Sound(normals[n])
 	}
-	only := ""
-	if fresh {
-		only = ` AND p.fresh`
-	}
-	rows, err := q.Query(ctx, `
-		SELECT s.n, p.name_id, p.normal FROM unnest($1::integer[], $2::text[]) s(n, sound) JOIN watch.spelling p ON p.sound OPERATOR(platform.%) s.sound`+only+`
-		JOIN watch.name w ON w.id = p.name_id JOIN watch.list l ON l.id = w.list_id AND l.status = 'active'`, numbers, sounds)
-	if err != nil {
-		return nil, err
-	}
 	best := make([]map[uuid.UUID]int, len(subjects))
-	var n int
-	var id uuid.UUID
-	var normal string
 	var ids []uuid.UUID
-	_, err = pgx.ForEachRow(rows, []any{&n, &id, &normal}, func() error {
+	compare := func(n int, id uuid.UUID, normal string) {
 		score := names.Alike(normals[n], normal)
 		if score < least {
-			return nil
+			return
 		}
 		if best[n] == nil {
 			best[n] = map[uuid.UUID]int{}
 		}
 		best[n][id] = max(best[n][id], score)
 		ids = append(ids, id)
-		return nil
-	})
-	if err != nil || ids == nil {
-		return make([][]found, len(subjects)), err
+	}
+	if m != nil {
+		for n, sound := range sounds {
+			for _, s := range m.find(sound) {
+				compare(n, s.name, s.normal)
+			}
+		}
+	} else {
+		rows, err := q.Query(ctx, `
+			SELECT s.n, p.name_id, p.normal FROM unnest($1::integer[], $2::text[]) s(n, sound) JOIN watch.spelling p ON p.sound OPERATOR(platform.%) s.sound
+			JOIN watch.name w ON w.id = p.name_id JOIN watch.list l ON l.id = w.list_id AND l.status = 'active'`, numbers, sounds)
+		if err != nil {
+			return nil, err
+		}
+		var n int
+		var id uuid.UUID
+		var normal string
+		if _, err := pgx.ForEachRow(rows, []any{&n, &id, &normal}, func() error { compare(n, id, normal); return nil }); err != nil {
+			return nil, err
+		}
+	}
+	if ids == nil {
+		return make([][]found, len(subjects)), nil
 	}
 	known, err := listedNames(ctx, q, ids)
 	if err != nil {
@@ -153,7 +158,7 @@ func CheckName(ctx context.Context, q database.Querier, in coreapi.WatchNameInpu
 	}
 	s := Subject{Name: in.Name, BornOn: in.BornOn, Country: in.Country}
 	// The person asks about a name that can also be the one of a company.
-	list, err := alike(ctx, q, []Subject{s, {Name: in.Name, Country: in.Country, Company: true}}, false, r.Least)
+	list, err := alike(ctx, q, []Subject{s, {Name: in.Name, Country: in.Country, Company: true}}, nil, r.Least)
 	if err != nil {
 		return out, err
 	}
@@ -190,7 +195,7 @@ func Preview(ctx context.Context, q database.Querier, subjects []Subject) (bool,
 	if err != nil {
 		return false, err
 	}
-	list, err := alike(ctx, q, subjects, false, r.Least)
+	list, err := alike(ctx, q, subjects, nil, r.Least)
 	return slices.ContainsFunc(list, func(f []found) bool { return len(f) > 0 }), err
 }
 
@@ -221,16 +226,17 @@ func Check(ctx context.Context, tx pgx.Tx, client uuid.UUID, subjects []Subject)
 	if err != nil {
 		return State{}, err
 	}
-	if _, err := keep(ctx, tx, subjects, false, r.Least); err != nil {
+	if _, err := keep(ctx, tx, subjects, nil, r.Least); err != nil {
 		return State{}, err
 	}
 	return StateOf(ctx, tx, client)
 }
 
 // keep saves new hits. What somebody decided about the same name of the same
-// person counts on, and one open question about a name is enough.
-func keep(ctx context.Context, tx pgx.Tx, subjects []Subject, fresh bool, least int) (int, error) {
-	list, err := alike(ctx, tx, subjects, fresh, least)
+// person counts on, also when the list only got another note, and one open
+// question about a name is enough.
+func keep(ctx context.Context, tx pgx.Tx, subjects []Subject, m *near, least int) (int, error) {
+	list, err := alike(ctx, tx, subjects, m, least)
 	if err != nil {
 		return 0, err
 	}
@@ -242,7 +248,7 @@ func keep(ctx context.Context, tx pgx.Tx, subjects []Subject, fresh bool, least 
 				SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9 WHERE NOT EXISTS (
 					SELECT FROM watch.hit h JOIN watch.name o ON o.id = h.name_id JOIN watch.name w ON w.id = $7
 					WHERE h.record_id = $1 AND h.part_id IS NOT DISTINCT FROM $2 AND o.list_id = w.list_id AND o.key = w.key
-						AND (h.state = 'open' OR h.name_id = $7 AND h.name = $4 AND h.born_on IS NOT DISTINCT FROM $5::date))
+						AND (h.state = 'open' OR o.content - 'note' = w.content - 'note' AND h.name = $4 AND h.born_on IS NOT DISTINCT FROM $5::date))
 				ON CONFLICT DO NOTHING`,
 				s.Record, s.Part, s.Office, s.Name, s.BornOn, s.Country, f.id, f.Percent, f.Differs)
 			if err != nil {

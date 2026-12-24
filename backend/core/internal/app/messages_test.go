@@ -26,6 +26,7 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/httpapi"
@@ -409,7 +410,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages()) {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }

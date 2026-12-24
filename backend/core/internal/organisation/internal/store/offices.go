@@ -116,6 +116,20 @@ func CountOffices(ctx context.Context, q database.Querier, f OfficeFilter, limit
 	return n, err
 }
 
+// Choices gives open offices with only their names.
+func Choices(ctx context.Context, q database.Querier, date day.Date, words []string, clients bool, limit int) ([]coreapi.OfficeChoice, error) {
+	return rows(ctx, q, func(r pgx.CollectableRow) (o coreapi.OfficeChoice, err error) {
+		return o, r.Scan(&o.Id, &o.Name, &o.ExternalId, &o.Above)
+	}, `
+		SELECT o.id, o.name, o.external_id, p.name FROM organisation.office o
+		JOIN organisation.level l ON l.id = o.level_id
+		LEFT JOIN organisation.places($1) place ON place.office_id = o.id
+		LEFT JOIN organisation.office p ON p.id = place.parent_id
+		WHERE o.closed_on IS NULL AND (l.holds_clients OR NOT $3)
+		AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(o.name || ' ' || o.external_id)) = 0)
+		ORDER BY lower(o.name), o.id LIMIT $4`, date, words, clients, limit)
+}
+
 func named(id *uuid.UUID, name *string) *coreapi.Named {
 	if id == nil || name == nil {
 		return nil
