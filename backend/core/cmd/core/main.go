@@ -19,8 +19,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
-	"strings"
 	"syscall"
 	"time"
 
@@ -35,7 +33,6 @@ import (
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/logging"
-	"binascore.local/backend/platform/money"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/vault"
 )
@@ -155,7 +152,8 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 	flags := flag.NewFlagSet("install", flag.ContinueOnError)
 	code := flags.String("institution", "", "code of the institution")
 	date := flags.String("business-date", "", "first business date, YYYY-MM-DD")
-	currency := flags.String("currency", "", "base currency as CODE:decimals:rounding:name, for example ETB:2:half_up:Ethiopian birr")
+	name := flags.String("name", "", "name of the institution")
+	file := flags.String("start", "-", "file with the country, currency and office levels, like deploy/start/ethiopia.json; - reads the input")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -163,18 +161,18 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 	if err != nil {
 		return err
 	}
-	parts := strings.SplitN(*currency, ":", 4)
-	if len(parts) != 4 {
-		return errors.New("currency: the form is CODE:decimals:rounding:name")
+	input := os.Stdin
+	if *file != "-" {
+		if input, err = os.Open(*file); err != nil {
+			return err
+		}
+		defer input.Close()
 	}
-	decimals, err := strconv.Atoi(parts[1])
-	if err != nil {
-		return errors.New("currency: the number of decimals is not a number")
-	}
-	base, err := money.NewCurrency(parts[0], decimals, money.Rounding(parts[2]))
+	start, err := organisation.ReadStart(input)
 	if err != nil {
 		return err
 	}
+	start.Name = *name
 	err = asOwner(ctx, cfg, log, *code, func(tx pgx.Tx, client *vault.Client, i config.Institution) error {
 		// The table takes one row only, so a second installation fails.
 		if _, err := tx.Exec(ctx,
@@ -182,8 +180,7 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 			app.Program, i.Code, cfg.Environment); err != nil {
 			return fmt.Errorf("is it installed already? %w", err)
 		}
-		if err := organisation.Install(ctx, tx, organisation.InstallationData{
-			BusinessDate: first, BaseCurrency: base, CurrencyName: parts[3]}); err != nil {
+		if err := organisation.Install(ctx, tx, first, start); err != nil {
 			return err
 		}
 		_, err := personal.AddKey(ctx, tx, client, app.DataKey(i.Code))

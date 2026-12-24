@@ -14,12 +14,12 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
@@ -105,6 +105,10 @@ func Login(client *vault.Client, i config.Institution) database.Login {
 }
 
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
+	return newApp(ctx, cfg, log, httpapi.NobodyYet)
+}
+
+func newApp(ctx context.Context, cfg config.Config, log *slog.Logger, authorise httpapi.Authorise) (*App, error) {
 	a, err := open(ctx, cfg, log, 15*time.Second)
 	if err != nil {
 		return nil, err
@@ -113,19 +117,26 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	if err != nil {
 		return nil, err
 	}
-	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, httpapi.NobodyYet, log)
+	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, authorise, log)
 	if err != nil {
 		return nil, err
 	}
+	notReadable := func(w http.ResponseWriter, r *http.Request, err error) {
+		var header *coreapi.RequiredHeaderError
+		if errors.As(err, &header) {
+			err = change.ErrNumberMissing
+		} else {
+			err = httpapi.Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: err.Error()}
+		}
+		guard.Refuse(w, r, err)
+	}
 	server := coreapi.NewStrictHandlerWithOptions(a, nil, coreapi.StrictHTTPServerOptions{
-		RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
-			guard.Refuse(w, r, httpapi.Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: err.Error()})
-		},
+		RequestErrorHandlerFunc:  notReadable,
 		ResponseErrorHandlerFunc: guard.Refuse,
 	})
 	router := http.NewServeMux()
 	coreapi.HandlerWithOptions(server, coreapi.StdHTTPServerOptions{
-		BaseURL: "/v1", BaseRouter: router,
+		BaseURL: "/v1", BaseRouter: router, ErrorHandlerFunc: notReadable,
 		Middlewares: []coreapi.MiddlewareFunc{a.forInstitution(guard), guard.Wrap},
 	})
 	router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -276,10 +287,6 @@ func (a *App) GetSystem(ctx context.Context, _ coreapi.GetSystemRequestObject) (
 	if err != nil {
 		return nil, err
 	}
-	var shown openapi_types.Date
-	if err := shown.UnmarshalText([]byte(date.String())); err != nil {
-		return nil, err
-	}
-	return coreapi.GetSystem200JSONResponse{Institution: in.code, BusinessDate: shown,
+	return coreapi.GetSystem200JSONResponse{Institution: in.code, BusinessDate: date,
 		Environment: coreapi.SystemEnvironment(a.cfg.Environment), ServerTime: time.Now().UTC()}, nil
 }
