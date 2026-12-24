@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
@@ -17,8 +18,10 @@ import (
 
 	"github.com/google/uuid"
 
+	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/program"
 	"binascore.local/backend/platform/storage"
 	"binascore.local/backend/platform/testvault"
 )
@@ -59,7 +62,7 @@ func withStaff(t testing.TB, date string) (s tester, bole string) {
 
 func (s tester) branchForClients() string {
 	s.t.Helper()
-	if err := s.app.makeFilePlace(ctx, s.in()); err != nil {
+	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
 		s.t.Fatal(err)
 	}
 	s.useNames(sanctionsList, watched)
@@ -179,7 +182,7 @@ func (s tester) staffOf(office, code string) (officer, manager tester, employee 
 func TestFilesAndSavedForms(t *testing.T) {
 	t.Parallel()
 	s := signedInWith(t, "2026-12-24", func(c *config.Config) { keepFiles(t, &c.Institutions[0]) })
-	if err := s.app.makeFilePlace(ctx, s.in()); err != nil {
+	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
 		t.Fatal(err)
 	}
 	photo := picture()
@@ -246,6 +249,101 @@ func TestFilesAndSavedForms(t *testing.T) {
 	s.ask("GET", "/drafts/"+draft, nil, "not_found")
 }
 
+// A photo or a paper must outlive a lost storage, as the money does.
+func TestPapersLieAtTwoPlaces(t *testing.T) {
+	t.Parallel()
+	s := signedIn(t, "2026-12-24")
+	open := func(endpoint, name string) *storage.Bucket {
+		b, err := storage.Open(storage.Config{Endpoint: endpoint, Bucket: name, AccessKey: "test", SecretKey: "testtest", Plain: true, Tries: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	made := func(name string) *storage.Bucket {
+		b := open(os.Getenv("TEST_STORAGE"), "t"+uuid.NewString()+name)
+		// Again, because a repeated setup must not stop here.
+		if err := errors.Join(b.Make(ctx), b.Make(ctx)); err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	near, far, dead := made("-near"), made("-far"), open("127.0.0.1:1", "nobody")
+	var at files.Places
+	s.app.files = files.Module{Storage: func(context.Context, *program.Institution) (files.Places, error) { return at, nil }}
+	where := func(id string) string {
+		key := uuid.MustParse(id)
+		name := fmt.Sprintf("%x/%x/%s", key[14], key[15], id)
+		_, one := near.Load(ctx, name)
+		_, two := far.Load(ctx, name)
+		return words(one == nil, two == nil)
+	}
+	copies := func(wrong string) {
+		t.Helper()
+		s.copy.db.Exec(t, `UPDATE files.file SET uploaded_at = uploaded_at - interval '2 minutes' WHERE copied_at IS NULL`)
+		if err := s.app.files.Copy(ctx, s.in(), time.Now().Add(time.Minute)); (err == nil) != (wrong == "") || err != nil && !strings.Contains(err.Error(), wrong) {
+			t.Errorf("the copies: %v, expected %q", err, wrong)
+		}
+	}
+	sees := func(id, content string) {
+		t.Helper()
+		if code, got := s.file("GET", "/files/"+id, ""); code != 200 || got != content {
+			t.Errorf("the photo: %d with %d of %d bytes", code, len(got), len(content))
+		}
+	}
+
+	at = files.Places{Near: near}
+	first := picture()
+	one := s.upload("one.png", first, "")
+	copies("")
+	if got := where(one); got != "true false" {
+		t.Errorf("with one place: %s", got)
+	}
+	at.Far = far
+	copies("")
+	if got := where(one); got != "true true" {
+		t.Errorf("after the copy: %s", got)
+	}
+	// The near storage is lost. Work goes on with the other one.
+	at.Near = dead
+	sees(one, first)
+	second := picture()
+	two := s.upload("two.png", second, "")
+	sees(two, second)
+	copies("no second copy")
+	// An empty storage stands in its place.
+	near = made("-new")
+	at.Near = near
+	sees(one, first)
+	if n, err := s.app.CopyFiles(ctx, s.in().Code); err != nil || n != 2 {
+		t.Errorf("%d files to look at again: %v", n, err)
+	}
+	copies("")
+	if got := where(one) + ", " + where(two); got != "true true, true true" {
+		t.Errorf("with the new storage: %s", got)
+	}
+	if _, err := s.app.CopyFiles(ctx, s.in().Code); err != nil {
+		t.Fatal(err)
+	}
+	copies("") // all are there already
+	if n := s.copy.db.Count(t, `SELECT count(*) FROM files.file WHERE copied_at IS NULL`); n != 0 {
+		t.Errorf("%d files have no second copy", n)
+	}
+	at = files.Places{Near: made("-empty"), Far: made("-empty-too")}
+	if code, body := s.file("GET", "/files/"+one, ""); code != 404 || !strings.Contains(body, "file_lost") {
+		t.Errorf("a file that both have lost: %d %s", code, body)
+	}
+	at = files.Places{Near: near, Far: far}
+	// Nobody used them, so they go away at both places.
+	s.copy.db.Exec(t, `UPDATE files.file SET uploaded_at = uploaded_at - interval '101 days'`)
+	if err := s.app.files.Forget(ctx, s.in()); err != nil {
+		t.Fatal(err)
+	}
+	if got := where(one) + ", " + where(two); got != "false false, false false" {
+		t.Errorf("forgotten files: %s", got)
+	}
+}
+
 func TestNoPlaceForFiles(t *testing.T) {
 	t.Parallel()
 	s := signedIn(t, "2026-12-24")
@@ -256,7 +354,7 @@ func TestBecomeAClient(t *testing.T) {
 	t.Parallel()
 	s := withMessages(t, "2026-12-24", true, func(c *config.Config) { keepFiles(t, &c.Institutions[0]) })
 	testSenders(s)
-	if err := s.app.makeFilePlace(ctx, s.in()); err != nil {
+	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
 		t.Fatal(err)
 	}
 	east := s.office("East district", "DE", "District", s.top())
@@ -875,7 +973,7 @@ func TestFindClients(t *testing.T) {
 	if got := names(s.items("/clients?limit=2&below=" + bole + "&cursor=" + page["next"].(string))); got != "Tesfaye Alemu" {
 		t.Errorf("the second page: %s", got)
 	}
-	for choice, want := range map[string]string{"search=tes": "Tesfaye Alemu", "staff=nobody&search=marta": "Marta Ayele, Tsegaye Marta", "kind=company": "", "status=pending": "", "public_office=true": ""} {
+	for choice, want := range map[string]string{"search=tes": "Tesfaye Alemu", "search=al": "Tesfaye Alemu", "search=al+te": "Tesfaye Alemu", "search=le": "", "staff=nobody&search=marta": "Marta Ayele, Tsegaye Marta", "kind=company": "", "status=pending": "", "public_office=true": ""} {
 		if got := names(s.items("/clients?" + choice)); got != want {
 			t.Errorf("%s: %q, not %q", choice, got, want)
 		}
@@ -1006,13 +1104,13 @@ func TestManyClients(t *testing.T) {
 	run(`VACUUM ANALYZE clients.client`)
 	took("indexes")
 
-	fresh := person(bole, "Tesfaye", "Abebe", "0911999999", nil)
+	fresh := person(bole, "Quxbert", "Zypherson", "0911999999", nil)
 	for _, who := range []struct {
 		name string
 		tester
 	}{{"head office", s}, {"branch", officer}} {
 		for _, path := range []string{"/search?search=marta+ayele", "/search?search=abebe", "/search?search=abe", "/search?search=tesfaye+bekele+alm", "/search?search=nobody", "/search?search=0911223344",
-			"/search?search=000000001", "/search?search=AA0012345", "/clients", "/clients?search=tigist", "/clients?search=abebe+tesf&limit=100", "/clients?due=check", "/clients?due=paper", "/clients?risk=high",
+			"/search?search=000000001", "/search?search=AA0012345", "/clients", "/clients?search=tigist", "/clients?search=abebe+tesf&limit=100", "/clients?search=ab", "/clients?search=zq", "/clients?due=check", "/clients?due=paper", "/clients?risk=high",
 			"/clients?staff=nobody", "/clients?status=pending", "/clients?status=closed", "/clients?public_office=true", "/clients/summary"} {
 			at = time.Now()
 			who.read(path)
@@ -1040,13 +1138,14 @@ func TestManyClients(t *testing.T) {
 	if err := s.app.workOnClients(ctx, s.in(), time.Now().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	seconds := time.Since(at).Seconds()
-	checked, err := strconv.Atoi(words(s.read("/watch-lists")["round"].(object)["checked"]))
-	if err != nil {
-		t.Fatal(err)
+	spent := time.Since(at)
+	checked := s.copy.db.Count(t, `SELECT max(checked) FROM watch.round WHERE complete`)
+	if checked < count {
+		t.Fatalf("only %d clients were compared", checked)
 	}
-	t.Logf("%d clients compared with a new list in %.1f seconds: %.1f hours for 10 million", checked, seconds, 10_000_000/(float64(checked)/seconds)/3600)
-	if perDay := float64(checked) / seconds * 86400; perDay < 10_000_000 {
-		t.Errorf("only %.0f clients a day", perDay)
+	all10 := spent * time.Duration(10_000_000/checked)
+	t.Logf("%d clients compared with a new list in %v: %v for 10 million", checked, spent.Round(time.Millisecond), all10.Round(time.Second))
+	if all10 > 24*time.Hour {
+		t.Error("that is too slow for 10 million clients in one day")
 	}
 }

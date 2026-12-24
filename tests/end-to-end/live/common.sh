@@ -70,6 +70,10 @@ address() { sed -n 's/^BINAS_ADDRESS="\(.*\)"/\1/p' "$machines/$1/env"; }
 storages() { # prepares both storages and gives their access to the databases
   local m
   for m in "$@"; do
+    if [ "$m" != "$1" ]; then # the second one takes the same access
+      mkdir -m 700 "$machines/$m/storage/given"
+      cp "$machines/$1/storage/given/"{audit,files} "$machines/$m/storage/given/"
+    fi
     printf 'ROOT_ACCESS_KEY=%s\nROOT_SECRET_KEY=%s\n' "$(openssl rand -hex 10)" "$(openssl rand -hex 20)" > "$machines/$m/storage/env"
     part "$m" storage up -d > /dev/null 2>&1 || fail "storage of $m"
     BINAS_NETWORK=container:$prefix-$m "$root/deploy/live/storage.sh" "$machines/$m" > "$work/log" 2>&1 || { cat "$work/log"; fail "storage of $m"; }

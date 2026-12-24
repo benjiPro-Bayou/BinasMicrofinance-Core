@@ -9,6 +9,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
@@ -24,33 +25,48 @@ const (
 )
 
 type opened struct {
-	bucket *storage.Bucket
+	places files.Places
 	until  time.Time
 }
 
-// filePlace opens the storage for photos and papers, or gives nothing when
+// filePlaces opens the storages for photos and papers, or gives nothing when
 // the settings have none.
-func (a *App) filePlace(ctx context.Context, i *program.Institution) (*storage.Bucket, error) {
-	if i.Config.FileStorage == nil {
-		return nil, nil
+func (a *App) filePlaces(ctx context.Context, i *program.Institution) (p files.Places, err error) {
+	s := i.Config.FileStorage
+	if s == nil {
+		return p, nil
 	}
-	if o, there := a.fileBuckets.Load(i.Code); there && time.Now().Before(o.(opened).until) {
-		return o.(opened).bucket, nil
+	if o, there := a.filesAt.Load(i.Code); there && time.Now().Before(o.(opened).until) {
+		return o.(opened).places, nil
 	}
-	b, err := a.openStorage(ctx, i, fileStorage, i.Config.FileStorage)
+	if p.Near, err = a.openStorage(ctx, i, fileStorage, s, s.Endpoint); err == nil && s.Copy != "" {
+		p.Far, err = a.openStorage(ctx, i, fileStorage, s, s.Copy)
+	}
 	if err == nil {
-		a.fileBuckets.Store(i.Code, opened{b, time.Now().Add(openFor)})
+		a.filesAt.Store(i.Code, opened{p, time.Now().Add(openFor)})
 	}
-	return b, err
+	return p, err
 }
 
-// makeFilePlace makes the bucket for photos and papers of a new institution.
-func (a *App) makeFilePlace(ctx context.Context, i *program.Institution) error {
-	b, err := a.filePlace(ctx, i)
-	if err != nil || b == nil {
-		return err
+// makeFilePlaces makes the buckets for photos and papers of a new institution.
+func (a *App) makeFilePlaces(ctx context.Context, i *program.Institution) error {
+	p, err := a.filePlaces(ctx, i)
+	for _, b := range []*storage.Bucket{p.Near, p.Far} {
+		if err == nil && b != nil {
+			err = b.Make(ctx)
+		}
 	}
-	return b.Make(ctx)
+	return err
+}
+
+// CopyFiles looks at all photos and papers again, after one of the two
+// storages was lost. The work in the background does the copies.
+func (a *App) CopyFiles(ctx context.Context, code string) (int64, error) {
+	i, known := a.institutions.ByCode(code)
+	if !known {
+		return 0, errUnknown(code)
+	}
+	return files.CopyAgain(ctx, i)
 }
 
 func (a *App) UploadFile(ctx context.Context, r coreapi.UploadFileRequestObject) (coreapi.UploadFileResponseObject, error) {

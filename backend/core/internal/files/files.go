@@ -17,6 +17,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/google/uuid"
@@ -39,28 +40,88 @@ const (
 	mostADay   = 300 // loose files of one user
 	keepLoose  = 100 // days; every request is answered or over by then
 	place      = "files.file"
+	// patience is how long the near place may take when there is another one.
+	patience = 5 * time.Second
 )
 
 func Actions() []action.Definition {
 	return []action.Definition{{Name: "files.file.add", Kind: action.Own, Text: "Upload photos and papers for the own forms"}}
 }
 
+// Places are where the files of an institution lie. Every file goes to both,
+// so that a lost site or a lost storage loses none.
+type Places struct {
+	Near *storage.Bucket // nothing: the settings have no place for files
+	Far  *storage.Bucket // nothing: there is only one
+}
+
 type Module struct {
-	// Storage opens the place for the files of an institution, or gives
-	// nothing when its settings have none.
-	Storage func(ctx context.Context, i *program.Institution) (*storage.Bucket, error)
+	Storage func(ctx context.Context, i *program.Institution) (Places, error)
 }
 
 func wrong(code, message string) error {
 	return httpapi.Problem{Status: http.StatusUnprocessableEntity, Code: code, Message: message, Field: "file"}
 }
 
-func (m Module) open(ctx context.Context, i *program.Institution) (*storage.Bucket, error) {
-	b, err := m.Storage(ctx, i)
-	if err == nil && b == nil {
+func (m Module) open(ctx context.Context, i *program.Institution) (Places, error) {
+	p, err := m.Storage(ctx, i)
+	if err == nil && p.Near == nil {
 		err = httpapi.Problem{Status: http.StatusServiceUnavailable, Code: "no_file_storage", Message: "this system has no place for photos and papers yet"}
 	}
-	return b, err
+	return p, err
+}
+
+// save puts a file into the near place, or into the far one when the near one
+// does not work. The other one gets it later.
+func (p Places) save(ctx context.Context, name string, content []byte) error {
+	return p.first(ctx, func(ctx context.Context, b *storage.Bucket) error { return b.Save(ctx, name, content) })
+}
+
+func (p Places) load(ctx context.Context, name string) (content []byte, err error) {
+	return content, p.first(ctx, func(ctx context.Context, b *storage.Bucket) (err error) {
+		content, err = b.Load(ctx, name)
+		return err
+	})
+}
+
+func (p Places) first(ctx context.Context, do func(context.Context, *storage.Bucket) error) error {
+	if p.Far == nil {
+		return do(ctx, p.Near)
+	}
+	soon, stop := context.WithTimeout(ctx, patience)
+	err := do(soon, p.Near)
+	stop()
+	if err != nil {
+		if second := do(ctx, p.Far); second != nil {
+			return errors.Join(err, second)
+		}
+	}
+	return nil
+}
+
+func (p Places) remove(ctx context.Context, name string) error {
+	err := p.Near.Remove(ctx, name)
+	if err == nil && p.Far != nil {
+		err = p.Far.Remove(ctx, name)
+	}
+	return err
+}
+
+// even makes sure that a file lies at both places.
+func (p Places) even(ctx context.Context, name string) error {
+	from, to := p.Near, p.Far
+	content, err := from.Load(ctx, name)
+	if errors.Is(err, storage.ErrMissing) {
+		from, to = to, from
+		content, err = from.Load(ctx, name)
+	}
+	if err == nil {
+		err = to.Save(ctx, name, content)
+	}
+	if errors.Is(err, storage.ErrThere) {
+		return nil
+	}
+	return err
 }
 
 // lies says where a file lies in the storage. The folders keep each folder
@@ -92,7 +153,7 @@ func typeOf(content []byte) (coreapi.FileType, error) {
 
 // Upload keeps a file of a user until a form names it.
 func (m Module) Upload(ctx context.Context, i *program.Institution, user uuid.UUID, name string, in io.Reader) (out coreapi.File, err error) {
-	bucket, err := m.open(ctx, i)
+	places, err := m.open(ctx, i)
 	if err != nil {
 		return out, err
 	}
@@ -132,7 +193,7 @@ func (m Module) Upload(ctx context.Context, i *program.Institution, user uuid.UU
 		out.Id, out.Name, out.Type, out.Size, hash[:], user).Scan(&out.UploadedAt); err != nil {
 		return out, err
 	}
-	if err := bucket.Save(ctx, lies(out.Id), sealed); err != nil {
+	if err := places.save(ctx, lies(out.Id), sealed); err != nil {
 		_, undone := i.Pool.Exec(context.WithoutCancel(ctx), `DELETE FROM files.file WHERE id = $1`, out.Id)
 		return out, errors.Join(err, undone)
 	}
@@ -172,7 +233,7 @@ func (m Module) Own(ctx context.Context, i *program.Institution, user, id uuid.U
 // Read gives the content of a file. The caller has checked that the user may
 // see it.
 func (m Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID) (io.Reader, int64, error) {
-	bucket, err := m.open(ctx, i)
+	places, err := m.open(ctx, i)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -180,7 +241,10 @@ func (m Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID) 
 	if err != nil {
 		return nil, 0, err
 	}
-	sealed, err := bucket.Load(ctx, lies(id))
+	sealed, err := places.load(ctx, lies(id))
+	if errors.Is(err, storage.ErrMissing) {
+		err = httpapi.Problem{Status: http.StatusNotFound, Code: "file_lost", Message: "the storage does not have this file now; try again later, or upload it again when it stays away"}
+	}
 	if err != nil {
 		return nil, 0, err
 	}
@@ -261,12 +325,12 @@ func (m Module) Forget(ctx context.Context, i *program.Institution) error {
 			if found = len(ids); err != nil || found == 0 {
 				return err
 			}
-			bucket, err := m.open(ctx, i)
+			places, err := m.open(ctx, i)
 			if err != nil {
 				return err
 			}
 			for _, id := range ids {
-				if err := bucket.Remove(ctx, lies(id)); err != nil {
+				if err := places.remove(ctx, lies(id)); err != nil {
 					return err
 				}
 			}
@@ -276,5 +340,65 @@ func (m Module) Forget(ctx context.Context, i *program.Institution) error {
 		if err != nil || found == 0 {
 			return err
 		}
+	}
+}
+
+// Copy brings new files to the place that does not have them yet, until none is
+// left or the time is over. A file that fails does not hold up the others.
+func (m Module) Copy(ctx context.Context, i *program.Institution, until time.Time) error {
+	places, err := m.Storage(ctx, i)
+	if err != nil || places.Far == nil {
+		return err
+	}
+	var last uuid.UUID
+	var failed error
+	for found := 1; found > 0 && time.Now().Before(until); {
+		err := pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+			// The line of a file comes a moment before its content.
+			rows, err := tx.Query(ctx, `
+				SELECT id FROM files.file WHERE copied_at IS NULL AND id > $1 AND uploaded_at < now() - interval '1 minute'
+				ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED`, last)
+			if err != nil {
+				return err
+			}
+			ids, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+			if found = len(ids); err != nil || found == 0 {
+				return err
+			}
+			last = ids[found-1]
+			var done []uuid.UUID
+			for _, id := range ids {
+				if err := places.even(ctx, lies(id)); err != nil {
+					failed = fmt.Errorf("the photo or paper %s has no second copy: %w", id, err)
+					continue
+				}
+				done = append(done, id)
+			}
+			_, err = tx.Exec(ctx, `UPDATE files.file SET copied_at = clock_timestamp() WHERE id = ANY($1)`, done)
+			return err
+		})
+		if err != nil {
+			return errors.Join(failed, err)
+		}
+	}
+	return failed
+}
+
+// CopyAgain lets the work look at every file again. It is needed when one of
+// the two storages was lost and there is an empty one in its place.
+func CopyAgain(ctx context.Context, i *program.Institution) (files int64, err error) {
+	for last := (uuid.UUID{}); ; {
+		var next *uuid.UUID
+		var some int64
+		if err := i.Pool.QueryRow(ctx, `
+			WITH next AS (SELECT id FROM files.file WHERE id > $1 ORDER BY id LIMIT 10000),
+			again AS (UPDATE files.file f SET copied_at = NULL FROM next WHERE f.id = next.id)
+			SELECT (SELECT id FROM next ORDER BY id DESC LIMIT 1), (SELECT count(*) FROM next)`, last).Scan(&next, &some); err != nil {
+			return files, err
+		}
+		if next == nil {
+			return files, nil
+		}
+		files, last = files+some, *next
 	}
 }

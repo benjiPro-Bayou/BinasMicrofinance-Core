@@ -42,6 +42,8 @@ func TestUnsafeSettingsAreRefused(t *testing.T) {
 		"live without files": {"live", "[" + one[:strings.Index(one, `,"file_storage"`)] + "}]"},
 		"files not hidden":   {"live", "[" + strings.Replace(one, `"secret":"f"`, `"secret":"f","plain":true`, 1) + "]"},
 		"one bucket for all": {"test", "[" + strings.Replace(one, `"files"`, `"b"`, 1) + "]"},
+		"copy not elsewhere": {"live", "[" + strings.Replace(one, `"secret":"f"`, `"secret":"f","copy":"s:9000"`, 1) + "]"},
+		"two audit copies":   {"live", "[" + strings.Replace(one, `"secret":"s"`, `"secret":"s","copy":"t:9000"`, 1) + "]"},
 	}
 	for name, c := range bad {
 		if err := load(t, c[0], c[1]); err == nil {

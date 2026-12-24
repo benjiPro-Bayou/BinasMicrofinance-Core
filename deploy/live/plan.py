@@ -109,7 +109,7 @@ class Plan:
             elif p.kind == "vault":
                 values["VAULT_NAME"] = p.name
             elif p.kind == "storage":
-                values["STORAGE_NAME"] = p.name
+                values |= {"STORAGE_NAME": p.name, "BINAS_INSTITUTIONS": " ".join(self.plan["institutions"])}
             elif p.kind == "programs":
                 programs = self.of("programs", site)
                 core = f"core.{site}.{p.domain}"
@@ -131,6 +131,7 @@ class Plan:
     def institutions(self, program, who, site):
         """institutions.json of one program."""
         hosts = ",".join(d.name for d in self.of("database", site))
+        near = self.of("storage", site)[0].name
         copies = self.of("storage", self.other(site) or site)[0].name
         out = []
         for code in self.plan["institutions"]:
@@ -143,6 +144,10 @@ class Plan:
                 one["hosts"] = self.plan["hosts"]
                 one["audit_storage"] = {"endpoint": f"{copies}:{STORAGE}", "bucket": f"core-{code}-audit",
                                         "secret": f"core-{code}/audit-storage", "keep_days": 3653}
+                # Photos and papers lie at both sites.
+                one["file_storage"] = {"endpoint": f"{near}:{STORAGE}", "bucket": f"core-{code}-files", "secret": f"core-{code}/file-storage"}
+                if copies != near:
+                    one["file_storage"]["copy"] = f"{copies}:{STORAGE}"
             out.append(one)
         return json.dumps(out, indent=2) + "\n"
 
