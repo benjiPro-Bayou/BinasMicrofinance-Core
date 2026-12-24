@@ -11,7 +11,7 @@ real servers.
 | Deciders: which database is in charge | 3, two beside the databases | 1 |
 | Vault | 3 | 1, filled from the backup |
 | Monitoring | 1 | 1, each watches the other |
-| Storage: backups and copies of the audit trail | 1 | 1 |
+| Storage: backups, copies of the audit trail, photos and papers | 1 | 1 |
 
 What happens when something is lost:
 
@@ -61,7 +61,10 @@ certificate into `/etc/binas/entry/both.pem` (certificate, then key).
 
 **4. Storages**, on both storage machines: write `ROOT_ACCESS_KEY` and
 `ROOT_SECRET_KEY` (long random texts) into `/etc/binas/storage/env`, then
-`machine.sh /etc/binas up -d` and `storage.sh /etc/binas`. Join the two files
+`machine.sh /etc/binas up -d`. Run `storage.sh /etc/binas` on the first one, copy
+its files `storage/given/audit` and `storage/given/files` to the same place on the
+second one, and run it there too: one access opens both, also after a change of
+the site. After a new institution, run it again on both. Join the two files
 `storage/given/backup.json` into one for all machines with a database:
 
     {"storages": [<file of storage 1>, <file of storage 2>], "password": "<openssl rand -hex 32>"}
@@ -192,7 +195,9 @@ loses nothing, but real people, real data and real lines need more time.
    when site 2 is behind. If something goes wrong, site 1 gets its place back.
 3. On the Vault machine of site 2: `second-site.sh /etc/binas restore`. Three of
    the five people open it.
-4. Give the machines with programs their access (`access.sh`) and start them.
+4. Give the machines with programs their access (`access.sh`) and start them. The
+   first time also `run --rm worker make-storage --institution <code>`: the copies
+   of the audit trail now go to site 1.
 5. Change the address for the staff. Sign in, make a small payment, look at it.
 6. Back again: the same steps with the sites changed. The Vault of site 1 was
    never away, so step 3 falls away. **Change no secret while site 2 works**, or
@@ -233,6 +238,17 @@ sure that the other site is not in charge: `docker exec -it … confirm.py`.
 Its changes wait on the disk of the database, and the disk fills. When it does
 not come back within hours: `switch.py storage without <site>`. When it is back:
 `switch.py storage all`.
+
+**Photos and papers** lie at both sites. While one storage is away, new ones go to
+the other and everybody can still see all of them; an alert says that the second
+copy is missing. When an empty storage stands in the place of a lost one: steps 4
+and 7 of the setup (`storage.sh`, `make-storage`), then
+
+    machine.sh /etc/binas run --rm worker copy-files --institution <code>
+
+The work in the background then copies everything back. When a whole site is lost,
+photos and papers of its last minutes can be missing at the other one. The page of
+the client then says that the file is not there; take it again.
 
 ## Something was deleted by mistake
 

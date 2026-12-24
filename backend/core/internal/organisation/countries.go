@@ -3,6 +3,7 @@ package organisation
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	_ "time/tzdata" // the servers have no time zones of their own
@@ -223,6 +224,33 @@ func phone(r coreapi.CountryRules, text string) (string, bool) {
 		return "+" + digits, len(own) == r.PhoneLength
 	}
 	return "+" + digits, abroad && len(digits) >= 8 && len(digits) <= 15
+}
+
+// PhoneIn does the same for everybody who has the rules of a country.
+func PhoneIn(r coreapi.CountryRules, text string) (string, bool) { return phone(r, text) }
+
+// PhonesLike gives the numbers that a text can mean, in the form of each
+// country, for a search.
+func PhonesLike(ctx context.Context, q database.Querier, text string) (list []string, err error) {
+	countries, err := store.Countries(ctx, q)
+	for _, c := range countries {
+		if number, ok := phone(c.Rules, text); ok && !slices.Contains(list, number) {
+			list = append(list, number)
+		}
+	}
+	return list, err
+}
+
+// CountryOf gives the country of an office with its rules.
+func CountryOf(ctx context.Context, q database.Querier, code string) (coreapi.Country, error) {
+	c, err := country(ctx, q, code)
+	if err != nil {
+		return coreapi.Country{}, err
+	}
+	if c == nil {
+		return coreapi.Country{}, errNotFound
+	}
+	return *c, nil
 }
 
 // Languages gives the languages of all active countries by code, and the main

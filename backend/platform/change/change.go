@@ -79,6 +79,30 @@ type Record struct {
 	Actor        Actor
 	BusinessDate day.Date
 	amount       *decimal.Decimal
+	asked        *uuid.UUID
+	trial        bool
+}
+
+// Trial says that this change is only tried and then undone, so that a second
+// person can look at it. What depends on the moment, such as the next free
+// number, is not used up and not shown.
+func (c Record) Trial() bool { return c.trial }
+
+// AskedOf names the office that looks at this change, when it is another one
+// than the office of the record: a client who moves is taken over by the
+// manager of the new branch.
+func (c Record) AskedOf(office uuid.UUID) {
+	if c.asked != nil {
+		*c.asked = office
+	}
+}
+
+// Asked is what AskedOf was told, or nothing.
+func (c Record) Asked() uuid.UUID {
+	if c.asked == nil {
+		return uuid.Nil
+	}
+	return *c.asked
 }
 
 // Unvalued is told to Moves when nobody can say the amount in the base
@@ -192,7 +216,7 @@ func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 		if err != nil {
 			return fmt.Errorf("business date: %w", err)
 		}
-		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal)}
+		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID)}
 		var approval *uuid.UUID
 		if q.Approval.ID != uuid.Nil {
 			approval = &q.Approval.ID
@@ -251,7 +275,7 @@ func Direct(ctx context.Context, tx pgx.Tx, name action.Name, actor Actor, date 
 // Try records a change only to see what it would do. It runs in a part of a
 // transaction that is always undone; the database would not save it either.
 func Try(ctx context.Context, tx pgx.Tx, q Request, date day.Date, approval uuid.UUID) (Record, error) {
-	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal)}
+	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID), trial: true}
 	return r, tx.QueryRow(ctx, `
 		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, approval_id)
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

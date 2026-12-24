@@ -151,6 +151,25 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/OfficeList" }
         default: { $ref: "#/components/responses/Problem" }
+  /office-names:
+    get:
+      operationId: chooseOffice
+      summary: Open offices of the whole institution, to choose where something goes
+      description: |
+        A list of offices shows only those that the user may see. This one has all
+        of them, but only with their names, for example to move a client to
+        another branch.
+      x-action: organisation.office.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { name: with_clients, in: query, schema: { type: boolean }, description: Only offices that hold clients }
+      responses:
+        "200":
+          description: The first ones by name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeChoices" }
+        default: { $ref: "#/components/responses/Problem" }
   /offices/{id}:
     get:
       operationId: getOffice
@@ -3088,8 +3107,805 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /files:
+    post:
+      operationId: uploadFile
+      summary: Keep a photo or a paper until a form that names it is sent
+      x-action: files.file.add
+      x-reads: true
+      x-file: true
+      parameters:
+        - { $ref: "#/components/parameters/FileName" }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: Keep a photo or a paper until a form that names it is sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        default: { $ref: "#/components/responses/Problem" }
+  /files/{id}:
+    get:
+      operationId: getOwnFile
+      summary: An own file that belongs to no record yet
+      x-action: files.file.add
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: An own file that belongs to no record yet
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /drafts:
+    get:
+      operationId: listDrafts
+      summary: Own forms that were not sent yet, the last one first
+      x-action: approvals.draft.view
+      parameters:
+        - { $ref: "#/components/parameters/DraftKind" }
+      responses:
+        "200":
+          description: Own forms that were not sent yet, the last one first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DraftList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /drafts/{id}:
+    get:
+      operationId: getDraft
+      summary: An own form to go on with
+      x-action: approvals.draft.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: An own form to go on with
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DraftFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveDraft
+      summary: Keep a form to go on later
+      x-action: approvals.draft.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftInput" }
+      responses:
+        "200":
+          description: The new version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: removeDraft
+      summary: Throw an own form away
+      x-action: approvals.draft.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Throw an own form away
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /requests/{id}/files/{file}:
+    get:
+      operationId: getRequestFile
+      summary: A photo or paper of a request
+      x-action: approvals.request.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A photo or paper of a request
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-lists:
+    get:
+      operationId: listWatchLists
+      summary: The lists of names that clients are compared with
+      x-action: watch.list.view
+      responses:
+        "200":
+          description: The lists of names that clients are compared with
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchLists" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-lists/{id}:
+    put:
+      operationId: saveWatchList
+      summary: Add or change a list
+      x-action: watch.list.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WatchListInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-lists/{id}/files:
+    post:
+      operationId: uploadWatchNames
+      summary: Read the names of a list from a file. Nothing is used yet
+      x-action: watch.list.view
+      x-reads: true
+      x-file: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/FileName" }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: Read the names of a list from a file. Nothing is used yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchLoad" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-lists/{id}/loads:
+    get:
+      operationId: listWatchLoads
+      summary: The files of a list, the newest first
+      x-action: watch.list.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The files of a list, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchLoadList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-loads/{id}:
+    get:
+      operationId: getWatchLoad
+      summary: What a file changes
+      x-action: watch.list.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: What a file changes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchLoadFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-loads/{id}/use:
+    post:
+      operationId: useWatchLoad
+      summary: Use the names of a file from now on
+      x-action: watch.names.use
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: The names are in use
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-rules:
+    put:
+      operationId: saveWatchRules
+      summary: Change from when on names are alike
+      x-action: watch.list.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WatchRulesInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-names/check:
+    post:
+      operationId: checkWatchName
+      summary: Compare one name with the lists
+      x-action: watch.hit.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WatchNameInput" }
+      responses:
+        "200":
+          description: Compare one name with the lists
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchChecked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-hits:
+    get:
+      operationId: listWatchHits
+      summary: People and companies with a name like one on a list
+      x-action: watch.hit.view
+      parameters:
+        - { $ref: "#/components/parameters/HitState" }
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: People and companies with a name like one on a list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchHitList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-hits/{id}:
+    get:
+      operationId: getWatchHit
+      summary: Both names next to each other
+      x-action: watch.hit.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Both names next to each other
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchHitFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /watch-hits/{id}/decision:
+    post:
+      operationId: decideWatchHit
+      summary: Say whether it is the same person
+      x-action: watch.hit.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WatchDecision" }
+      responses:
+        "200":
+          description: Say whether it is the same person
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients:
+    get:
+      operationId: listClients
+      summary: Persons and companies
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ClientKindIs" }
+        - { $ref: "#/components/parameters/ClientStatusIs" }
+        - { $ref: "#/components/parameters/ClientStaff" }
+        - { $ref: "#/components/parameters/ClientDue" }
+        - { $ref: "#/components/parameters/ClientRisk" }
+        - { $ref: "#/components/parameters/PublicOffice" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Persons and companies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/summary:
+    get:
+      operationId: getClientSummary
+      summary: Numbers about the clients of the own offices
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: Numbers about the clients of the own offices
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientSummary" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/check:
+    post:
+      operationId: checkClient
+      summary: What is missing in a new client, and who looks alike
+      x-action: clients.client.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRegistration" }
+      responses:
+        "200":
+          description: What is missing in a new client, and who looks alike
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientChecked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-form:
+    get:
+      operationId: getClientForm
+      summary: What a new client needs in an office
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/FormOffice" }
+      responses:
+        "200":
+          description: What a new client needs in an office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientForm" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}:
+    get:
+      operationId: getClient
+      summary: One person, company, group or center
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One person, company, group or center
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveClient
+      summary: Change a person or company
+      x-action: clients.client.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/registration:
+    post:
+      operationId: registerClient
+      summary: Register a new client with papers
+      x-action: clients.client.register
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRegistration" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/full-numbers:
+    get:
+      operationId: getClientNumbers
+      summary: Phone, email and paper numbers with all digits. The trail keeps who looked
+      x-action: clients.number.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Phone, email and paper numbers with all digits. The trail keeps who looked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/history:
+    get:
+      operationId: listClientHistory
+      summary: What happened to a client, the newest first
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What happened to a client, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientHistory" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/papers/{paper}:
+    put:
+      operationId: saveClientPaper
+      summary: Add or replace a paper, a photo or a signature
+      x-action: clients.paper.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichPaper" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientPaperInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/files/{file}:
+    get:
+      operationId: getClientFile
+      summary: A photo or paper of a client
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A photo or paper of a client
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/notes:
+    post:
+      operationId: addClientNote
+      summary: Write a note
+      x-action: clients.note.add
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientNoteInput" }
+      responses:
+        "200":
+          description: The note is there
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+    get:
+      operationId: listClientNotes
+      summary: Notes, the newest first
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Notes, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientNoteList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/status:
+    post:
+      operationId: changeClientStatus
+      summary: Close, open again, reject or withdraw
+      x-action: clients.status.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientStatusInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/staff:
+    post:
+      operationId: assignClient
+      summary: Say who looks after a client
+      x-action: clients.staff.assign
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientStaffInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/office:
+    post:
+      operationId: moveClient
+      summary: Move to another office. Its manager agrees
+      x-action: clients.office.move
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientMove" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/merge:
+    post:
+      operationId: mergeClient
+      summary: Join a double record with the one that stays
+      x-action: clients.record.merge
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientMerge" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/look:
+    post:
+      operationId: lookAtClient
+      summary: Record that the data and papers were checked again
+      x-action: clients.look.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientLook" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/risk:
+    post:
+      operationId: setClientRisk
+      summary: Set the risk level by hand, or let the rules decide again
+      x-action: clients.risk.set
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRiskInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/extra-fields:
+    get:
+      operationId: getClientExtra
+      summary: Extra fields of a client
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Extra fields of a client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExtraTables" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/extra-fields/{table}/{row}:
+    put:
+      operationId: saveClientExtra
+      summary: Change extra fields of a client
+      x-action: clients.client.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/ExtraTable" }
+        - { $ref: "#/components/parameters/ExtraRow" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExtraInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-rules:
+    get:
+      operationId: getClientRules
+      summary: What each client level needs and allows
+      x-action: clients.rule.view
+      responses:
+        "200":
+          description: What each client level needs and allows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientRules" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveClientRules
+      summary: Change what each client level needs and allows
+      x-action: clients.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientRules" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-risk-rules:
+    get:
+      operationId: getClientRiskRules
+      summary: How the risk level of a client is found
+      x-action: clients.rule.view
+      responses:
+        "200":
+          description: How the risk level of a client is found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RiskRules" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveClientRiskRules
+      summary: Change how the risk level of a client is found
+      x-action: clients.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RiskRules" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /search:
+    get:
+      operationId: search
+      summary: Find clients, groups and accounts by name, phone, paper or number
+      x-action: clients.client.view
+      parameters:
+        - { $ref: "#/components/parameters/SearchText" }
+      responses:
+        "200":
+          description: Find clients, groups and accounts by name, phone, paper or number
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResult" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
+    WhichFile:
+      name: file
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    WhichPaper:
+      name: paper
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    DraftKind:
+      name: kind
+      in: query
+      schema: { type: string, pattern: "^[a-z_]{1,40}$" }
+    HitState:
+      name: state
+      in: query
+      schema: { $ref: "#/components/schemas/WatchHitState" }
+    ClientKindIs:
+      name: kind
+      in: query
+      schema: { type: string, enum: [person, company] }
+    ClientStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/ClientStatus" }
+    ClientStaff:
+      name: staff
+      in: query
+      description: The number of a member of staff, or nobody
+      schema: { type: string, maxLength: 36 }
+    ClientDue:
+      name: due
+      in: query
+      description: Only clients whose data must be checked again, or whose papers end soon
+      schema: { type: string, enum: [check, paper] }
+    ClientRisk:
+      name: risk
+      in: query
+      schema: { $ref: "#/components/schemas/RiskLevel" }
+    PublicOffice:
+      name: public_office
+      in: query
+      schema: { type: boolean }
+    FormOffice:
+      name: office
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+    SearchText:
+      name: search
+      in: query
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 100 }
     NumberKind:
       name: kind
       in: path
@@ -4322,6 +5138,20 @@ components:
           type: array
           description: Only for one office. Where it belonged and will belong, the newest first
           items: { $ref: "#/components/schemas/OfficePlace" }
+    OfficeChoices:
+      type: object
+      required: [items, more]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/OfficeChoice" } }
+        more: { type: boolean, description: There are more; write more of the name }
+    OfficeChoice:
+      type: object
+      required: [id, name, external_id]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        external_id: { type: string }
+        above: { type: string, description: The name of the office above it }
     OfficeInput:
       type: object
       required: [version, name, external_id, level_id, country_code, opened_on, details]
@@ -5722,6 +6552,7 @@ components:
         origin: { type: string }
         ends_at: { type: string, format: date-time }
         lines: { type: array, items: { $ref: "#/components/schemas/ApprovalLine" } }
+        files: { type: array, items: { $ref: "#/components/schemas/File" }, description: Photos and papers that the request brings }
         who: { type: array, items: { type: string }, description: Who must agree }
         history: { type: array, items: { $ref: "#/components/schemas/ApprovalEvent" } }
         may_answer: { type: boolean }
@@ -6115,3 +6946,654 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/LedgerEntry" } }
         next: { type: string }
+    File:
+      type: object
+      required: [id, name, type, size, uploaded_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [image/jpeg, image/png, application/pdf], x-enum-varnames: [FileJPEG, FilePNG, FilePDF] }
+        size: { type: integer }
+        uploaded_at: { type: string, format: date-time }
+    Draft:
+      type: object
+      required: [id, kind, title, version, saved_at]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, description: "Which form, for example client" }
+        title: { type: string }
+        version: { type: integer }
+        saved_at: { type: string, format: date-time }
+    DraftList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Draft" } }
+    DraftFull:
+      type: object
+      required: [draft, content]
+      properties:
+        draft: { $ref: "#/components/schemas/Draft" }
+        content: { type: object, additionalProperties: true }
+    DraftInput:
+      type: object
+      required: [version, kind, title, content]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        kind: { type: string, pattern: "^[a-z_]{1,40}$" }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        content: { type: object, additionalProperties: true, description: The form as it is now. It is not checked }
+    WatchListKind:
+      type: string
+      enum: [sanctions, public_office, own]
+      x-enum-varnames: [WatchSanctions, WatchPublicOffice, WatchOwn]
+      description: |
+        public_office: people with a high public office. They may become clients,
+        with a closer look. own: names that the institution itself keeps out.
+    WatchList:
+      type: object
+      required: [id, version, name, kind, needed, status, names]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/WatchListKind" }
+        needed: { type: boolean, description: No client becomes active while this list has no names }
+        status: { type: string, enum: [active, closed], x-enum-varnames: [WatchListActive, WatchListClosed] }
+        names: { type: integer, description: People and companies on the list }
+        loaded_at: { type: string, format: date-time }
+        waits: { $ref: "#/components/schemas/Waits" }
+    WatchListInput:
+      type: object
+      required: [version, name, kind, needed, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        kind: { $ref: "#/components/schemas/WatchListKind" }
+        needed: { type: boolean }
+        status: { type: string, enum: [active, closed], x-enum-varnames: [WatchListInputActive, WatchListInputClosed] }
+    WatchRound:
+      type: object
+      required: [started_at, checked]
+      description: The comparison of all clients after a list has changed
+      properties:
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        checked: { type: integer, format: int64, description: Clients compared so far }
+    WatchRules:
+      type: object
+      required: [version, least]
+      properties:
+        version: { type: integer }
+        least: { type: integer, description: Percent from which two names count as alike }
+    WatchRulesInput:
+      type: object
+      required: [version, least]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        least: { type: integer, minimum: 70, maximum: 100 }
+    WatchLists:
+      type: object
+      required: [items, rules, open]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WatchList" } }
+        rules: { $ref: "#/components/schemas/WatchRules" }
+        round: { $ref: "#/components/schemas/WatchRound" }
+        open: { $ref: "#/components/schemas/Count" }
+    WatchLoadState:
+      type: string
+      enum: [ready, in_use, replaced, old]
+      x-enum-varnames: [WatchLoadReady, WatchLoadInUse, WatchLoadReplaced, WatchLoadOld]
+      description: "old: another file was used since this one was read; read it again"
+    WatchLoad:
+      type: object
+      required: [id, list, file_name, state, names, added, changed, removed, skipped, by, at]
+      properties:
+        id: { type: string, format: uuid }
+        list: { $ref: "#/components/schemas/Named" }
+        file_name: { type: string }
+        state: { $ref: "#/components/schemas/WatchLoadState" }
+        names: { type: integer, description: People and companies in the file }
+        added: { type: integer }
+        changed: { type: integer }
+        removed: { type: integer }
+        skipped: { type: integer, description: Rows without a name in Latin letters }
+        by: { type: string }
+        at: { type: string, format: date-time }
+        used_at: { type: string, format: date-time }
+        waits: { $ref: "#/components/schemas/Waits" }
+    WatchLoadList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WatchLoad" } }
+    WatchDifference:
+      type: object
+      required: [what, name]
+      properties:
+        what: { type: string, enum: [added, changed, removed], x-enum-varnames: [WatchAdded, WatchChanged, WatchRemoved] }
+        name: { $ref: "#/components/schemas/WatchName" }
+    WatchLoadFull:
+      type: object
+      required: [load, some]
+      properties:
+        load: { $ref: "#/components/schemas/WatchLoad" }
+        some: { type: array, items: { $ref: "#/components/schemas/WatchDifference" }, description: The first 200 differences }
+    WatchName:
+      type: object
+      required: [names, kind]
+      description: One person or company on a list
+      properties:
+        number: { type: string, description: The number that the list gives }
+        names: { type: array, items: { type: string }, description: The first one is the main name }
+        kind: { type: string, enum: [person, company, unknown], x-enum-varnames: [WatchedPerson, WatchedCompany, WatchedUnknown] }
+        born: { type: array, items: { type: string }, description: Days or years of birth }
+        countries: { type: array, items: { type: string } }
+        note: { type: string }
+    WatchNameInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 200 }
+        born_on: { $ref: "#/components/schemas/Day" }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+    WatchAlike:
+      type: object
+      required: [list, list_kind, name, percent, differs]
+      properties:
+        list: { $ref: "#/components/schemas/Named" }
+        list_kind: { $ref: "#/components/schemas/WatchListKind" }
+        name: { $ref: "#/components/schemas/WatchName" }
+        percent: { type: integer }
+        differs: { type: array, items: { type: string, enum: [spelling, birth, country, kind], x-enum-varnames: [DiffersSpelling, DiffersBirth, DiffersCountry, DiffersKind] } }
+    WatchChecked:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WatchAlike" } }
+    WatchHitState:
+      type: string
+      enum: [open, cleared, confirmed]
+      x-enum-varnames: [HitOpen, HitCleared, HitConfirmed]
+    WatchHit:
+      type: object
+      required: [id, state, client_id, client, owner, name, alike, found_at]
+      properties:
+        id: { type: string, format: uuid }
+        state: { $ref: "#/components/schemas/WatchHitState" }
+        client_id: { type: string, format: uuid }
+        client: { type: string, description: Name of the client }
+        client_number: { type: string }
+        client_status: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        owner: { type: boolean, description: The name is one of an owner of the company }
+        name: { type: string, description: The name that was compared }
+        born_on: { $ref: "#/components/schemas/Day" }
+        country: { type: string }
+        alike: { $ref: "#/components/schemas/WatchAlike" }
+        found_at: { type: string, format: date-time }
+        waits: { $ref: "#/components/schemas/Waits" }
+    WatchHitList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WatchHit" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    WatchHitFull:
+      type: object
+      required: [hit, others]
+      properties:
+        hit: { $ref: "#/components/schemas/WatchHit" }
+        others: { type: array, items: { $ref: "#/components/schemas/WatchHit" }, description: Other names alike for the same client }
+        decided_by: { type: string }
+        decided_at: { type: string, format: date-time }
+        reason: { type: string }
+    WatchDecision:
+      type: object
+      required: [decision, reason]
+      properties:
+        decision: { type: string, enum: [cleared, confirmed], x-enum-varnames: [DecisionCleared, DecisionConfirmed] }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    ClientKind:
+      type: string
+      enum: [person, company, group, center]
+      x-enum-varnames: [ClientPersonKind, ClientCompanyKind, ClientGroupKind, ClientCenterKind]
+    ClientStatus:
+      type: string
+      enum: [pending, active, closed, rejected, withdrawn, merged]
+      x-enum-varnames: [ClientPending, ClientActive, ClientClosed, ClientRejected, ClientWithdrawn, ClientMerged]
+      description: "pending: approved by a second person, and the check by the compliance office is not over"
+    RiskLevel:
+      type: string
+      enum: [low, medium, high]
+      x-enum-varnames: [RiskLow, RiskMedium, RiskHigh]
+    Client:
+      type: object
+      required: [id, kind, number, name, office, status, level, registered_on]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/ClientKind" }
+        number: { type: string }
+        name: { type: string }
+        local_name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        staff: { $ref: "#/components/schemas/Named" }
+        status: { $ref: "#/components/schemas/ClientStatus" }
+        mobile: { type: string, description: Only the last digits }
+        born_on: { $ref: "#/components/schemas/Day" }
+        level: { type: integer, description: "1 to 3; 0 for groups and centers" }
+        risk: { $ref: "#/components/schemas/RiskLevel" }
+        check_on: { $ref: "#/components/schemas/Day" }
+        paper_until: { $ref: "#/components/schemas/Day" }
+        registered_on: { $ref: "#/components/schemas/Day" }
+        extra: { type: object, additionalProperties: { type: string } }
+    ClientList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Client" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+        extra_columns: { type: array, items: { $ref: "#/components/schemas/ExtraColumn" } }
+    ClientSummary:
+      type: object
+      required: [active, joined, pending, check_due, paper_due, groups, centers]
+      properties:
+        active: { type: integer, format: int64, description: Persons and companies }
+        joined: { type: integer, format: int64, description: Active since the first day of this month }
+        pending: { type: integer, format: int64 }
+        check_due: { $ref: "#/components/schemas/Count" }
+        paper_due: { $ref: "#/components/schemas/Count" }
+        groups: { type: integer, format: int64 }
+        centers: { type: integer, format: int64 }
+    ClientPerson:
+      type: object
+      required: [first_name, last_name, born_on]
+      properties:
+        first_name: { type: string, minLength: 1, maxLength: 60 }
+        middle_name: { type: string, maxLength: 60 }
+        last_name: { type: string, minLength: 1, maxLength: 60 }
+        local_name: { type: string, maxLength: 180, description: The name in its own letters }
+        born_on: { $ref: "#/components/schemas/Day" }
+        gender: { type: string, maxLength: 60 }
+        citizenship: { type: string, pattern: "^[A-Z]{2}$" }
+        marital_status: { type: string, maxLength: 60 }
+        education: { type: string, maxLength: 60 }
+        profession: { type: string, maxLength: 60 }
+        public_office: { type: string, maxLength: 120, description: The high public office of this person or of a close relative }
+        employee_id: { type: string, format: uuid, description: The same person works here }
+    ClientCompany:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        local_name: { type: string, maxLength: 180 }
+        legal_form: { type: string, maxLength: 60 }
+        business_line: { type: string, maxLength: 60 }
+        founded_on: { $ref: "#/components/schemas/Day" }
+    ClientOwner:
+      type: object
+      required: [id, name, controls]
+      description: A person who really owns or controls a company
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 180 }
+        born_on: { $ref: "#/components/schemas/Day" }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+        share: { type: string, pattern: "^[0-9]{1,3}([.][0-9]{1,2})?$", description: Percent }
+        controls: { type: boolean, description: "Decides without a share, for example the manager" }
+        client_id: { type: string, format: uuid, description: The owner is a client too }
+    ClientAddress:
+      type: object
+      required: [type, current]
+      properties:
+        type: { type: string, enum: [home, business, other], x-enum-varnames: [AddressHome, AddressBusiness, AddressOther] }
+        areas: { type: array, maxItems: 8, items: { type: string, maxLength: 60 }, description: "In the order of the address levels of the country, for example Region, Zone, Woreda, Kebele" }
+        street: { type: string, maxLength: 120 }
+        city: { type: string, maxLength: 60 }
+        postal_code: { type: string, maxLength: 20 }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+        latitude: { type: string, pattern: "^-?[0-9]{1,2}([.][0-9]{1,6})?$" }
+        longitude: { type: string, pattern: "^-?[0-9]{1,3}([.][0-9]{1,6})?$" }
+        current: { type: boolean }
+    ClientRelative:
+      type: object
+      required: [name, relationship, dependent]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 180 }
+        relationship: { type: string, minLength: 1, maxLength: 60 }
+        gender: { type: string, maxLength: 60 }
+        born_on: { $ref: "#/components/schemas/Day" }
+        education: { type: string, maxLength: 60 }
+        profession: { type: string, maxLength: 60 }
+        marital_status: { type: string, maxLength: 60 }
+        dependent: { type: boolean }
+    ClientWork:
+      type: object
+      description: Where the money comes from
+      properties:
+        income_source: { type: string, maxLength: 60 }
+        business: { type: string, maxLength: 120 }
+        years: { type: integer, minimum: 0, maximum: 100 }
+        monthly_income: { $ref: "#/components/schemas/Amount" }
+        monthly_expenses: { $ref: "#/components/schemas/Amount" }
+        much_cash: { type: boolean, description: Takes in much cash }
+    ClientInput:
+      type: object
+      required: [version, office_id]
+      description: Either person or company
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        office_id: { type: string, format: uuid, description: "For a client that is there already, its office of now" }
+        staff_id: { type: string, format: uuid, description: Only for a new client }
+        person: { $ref: "#/components/schemas/ClientPerson" }
+        company: { $ref: "#/components/schemas/ClientCompany" }
+        mobile: { type: string, maxLength: 30, description: "Without this field the number stays; empty removes it" }
+        email: { type: string, maxLength: 200, description: "Without this field the address stays; empty removes it" }
+        language: { type: string, maxLength: 10, description: The code of the language for messages }
+        classification: { type: string, maxLength: 60 }
+        external_id: { type: string, maxLength: 34, description: The number in another system }
+        work: { $ref: "#/components/schemas/ClientWork" }
+        addresses: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/ClientAddress" } }
+        family: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ClientRelative" } }
+        owners: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/ClientOwner" } }
+    ClientPaperKind:
+      type: string
+      enum: [identity, photo, signature, address, income, other]
+      x-enum-varnames: [PaperIdentity, PaperPhoto, PaperSignature, PaperAddress, PaperIncome, PaperOther]
+      description: "identity: an ID of a person, or the registration of a company. address, income: papers that prove them"
+    ClientPaperInput:
+      type: object
+      required: [version, kind, files, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        kind: { $ref: "#/components/schemas/ClientPaperKind" }
+        type: { type: string, maxLength: 60, description: "For an identity, one of the ID types of the country" }
+        number: { type: string, maxLength: 60, description: "Without this field the number stays" }
+        country: { type: string, pattern: "^[A-Z]{2}$", description: The country that gave it }
+        issued_on: { $ref: "#/components/schemas/Day" }
+        valid_until: { $ref: "#/components/schemas/Day" }
+        note: { type: string, maxLength: 200 }
+        files: { type: array, maxItems: 10, items: { type: string, format: uuid } }
+        status: { type: string, enum: [active, old], x-enum-varnames: [PaperInputActive, PaperInputOld] }
+    ClientPaper:
+      type: object
+      required: [id, version, kind, files, status, added_on]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        kind: { $ref: "#/components/schemas/ClientPaperKind" }
+        type: { type: string }
+        number: { type: string, description: Only the last signs }
+        country: { type: string }
+        issued_on: { $ref: "#/components/schemas/Day" }
+        valid_until: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        status: { type: string, enum: [active, old], x-enum-varnames: [PaperActive, PaperOld] }
+        added_on: { $ref: "#/components/schemas/Day" }
+    ClientNewPaper:
+      type: object
+      required: [id, paper]
+      properties:
+        id: { type: string, format: uuid }
+        paper: { $ref: "#/components/schemas/ClientPaperInput" }
+    ClientNewExtra:
+      type: object
+      required: [table, row, content]
+      properties:
+        table: { type: string, format: uuid }
+        row: { type: string, format: uuid, description: "The number of the client, for a table with one row" }
+        content: { $ref: "#/components/schemas/ItemContent" }
+    ClientRegistration:
+      type: object
+      required: [client, papers]
+      properties:
+        client: { $ref: "#/components/schemas/ClientInput" }
+        papers: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ClientNewPaper" } }
+        extra: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/ClientNewExtra" } }
+        seen: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: Clients who look alike and whom the maker found to be somebody else }
+    ClientNeed:
+      type: string
+      enum: [middle_name, local_name, gender, citizenship, marital_status, education, profession, classification, language, staff, phone, email, address, address_paper, identity, photo, signature, income_source, income_paper, monthly_income, family, owners, founded_on, legal_form, business_line]
+      x-enum-varnames: [NeedMiddleName, NeedLocalName, NeedGender, NeedCitizenship, NeedMaritalStatus, NeedEducation, NeedProfession, NeedClassification, NeedLanguage, NeedStaff, NeedPhone, NeedEmail, NeedAddress, NeedAddressPaper, NeedIdentity, NeedPhoto, NeedSignature, NeedIncomeSource, NeedIncomePaper, NeedMonthlyIncome, NeedFamily, NeedOwners, NeedFoundedOn, NeedLegalForm, NeedBusinessLine]
+    ClientMissing:
+      type: object
+      required: [need, text]
+      properties:
+        need: { $ref: "#/components/schemas/ClientNeed" }
+        text: { type: string }
+    ClientAlike:
+      type: object
+      required: [id, number, name, office, status, same]
+      description: A client who may be the same. Only this is shown from other offices
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        name: { type: string }
+        office: { type: string }
+        status: { $ref: "#/components/schemas/ClientStatus" }
+        same: { type: array, items: { type: string, enum: [paper, phone, birth_and_name, name], x-enum-varnames: [SamePaper, SamePhone, SameBirthAndName, SameName] } }
+    ClientChecked:
+      type: object
+      required: [alike, missing, wrong, level, next_level, risk, reasons, review]
+      properties:
+        alike: { type: array, items: { $ref: "#/components/schemas/ClientAlike" } }
+        missing: { type: array, items: { $ref: "#/components/schemas/ClientMissing" }, description: Without these nothing can be sent }
+        wrong:
+          type: array
+          items: { $ref: "#/components/schemas/ClientWrong" }
+        age: { type: integer }
+        level: { type: integer, description: "The level that the form reaches, 0 for none" }
+        next_level: { type: array, items: { $ref: "#/components/schemas/ClientMissing" }, description: What the level above still needs }
+        risk: { $ref: "#/components/schemas/RiskLevel" }
+        reasons: { type: array, items: { type: string } }
+        review: { type: boolean, description: The compliance office looks at this client before the client becomes active }
+    ClientWrong:
+      type: object
+      required: [field, code, text]
+      properties:
+        field: { type: string }
+        code: { type: string }
+        text: { type: string }
+    ClientForm:
+      type: object
+      required: [today, country, id_types, address_levels, languages, lists, phone_code, rules, tables]
+      properties:
+        today: { $ref: "#/components/schemas/Day" }
+        country: { type: string }
+        phone_code: { type: string }
+        id_types: { type: array, items: { $ref: "#/components/schemas/IdType" } }
+        address_levels: { type: array, items: { type: string } }
+        languages: { type: array, items: { $ref: "#/components/schemas/Language" } }
+        lists:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+          description: "The choices of a field by its name. A field that is not here takes a free text"
+        rules: { $ref: "#/components/schemas/ClientRules" }
+        tables: { type: array, items: { $ref: "#/components/schemas/ClientFormTable" } }
+    ClientFormTable:
+      type: object
+      required: [table, kind]
+      properties:
+        table: { $ref: "#/components/schemas/ExtraTableValues" }
+        kind: { type: string, enum: [all, person, company], x-enum-varnames: [TableForAll, TableForPersons, TableForCompanies] }
+    ClientFull:
+      type: object
+      required: [client, version, details, papers, next_level, may_decide, staff_history]
+      properties:
+        client: { $ref: "#/components/schemas/Client" }
+        version: { type: integer }
+        details: { $ref: "#/components/schemas/ClientInput" }
+        email: { type: string, description: Only the beginning and the end }
+        papers: { type: array, items: { $ref: "#/components/schemas/ClientPaper" } }
+        next_level: { type: array, items: { $ref: "#/components/schemas/ClientMissing" } }
+        risk_reasons: { type: array, items: { type: string } }
+        risk_by_hand: { type: boolean }
+        public_office: { type: boolean }
+        looked_on: { $ref: "#/components/schemas/Day" }
+        active_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+        reason: { type: string, description: "Why it was closed, rejected or withdrawn" }
+        merged_into: { $ref: "#/components/schemas/Named" }
+        merged_from: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        old_numbers: { type: array, items: { type: string } }
+        waits: { $ref: "#/components/schemas/Waits" }
+        may_decide: { type: boolean, description: This client can still be changed }
+        staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
+    ClientPeriod:
+      type: object
+      required: [what, from]
+      properties:
+        what: { type: string, enum: [staff, office], x-enum-varnames: [PeriodStaff, PeriodOffice] }
+        name: { type: string }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+    ClientNumbers:
+      type: object
+      required: [papers]
+      properties:
+        mobile: { type: string }
+        email: { type: string }
+        papers: { type: array, items: { $ref: "#/components/schemas/ClientPaperNumber" } }
+    ClientPaperNumber:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+    ClientEvent:
+      type: object
+      required: [id, at, by, action_text, values]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        action_text: { type: string }
+        values: { type: array, items: { $ref: "#/components/schemas/AuditValue" } }
+    ClientHistory:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientEvent" } }
+        next: { type: string }
+    ClientNoteInput:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    ClientNote:
+      type: object
+      required: [id, text, by, at]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        by: { type: string }
+        at: { type: string, format: date-time }
+    ClientNoteList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientNote" } }
+        next: { type: string }
+    ClientStatusInput:
+      type: object
+      required: [version, status, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        status: { type: string, enum: [active, closed, rejected, withdrawn], x-enum-varnames: [ToActive, ToClosed, ToRejected, ToWithdrawn], description: "active opens a closed, rejected or withdrawn client again" }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    ClientStaffInput:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        staff_id: { type: string, format: uuid, description: Without this field nobody looks after the client }
+    ClientMove:
+      type: object
+      required: [version, office_id, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        office_id: { type: string, format: uuid }
+        staff_id: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    ClientMerge:
+      type: object
+      required: [version, into, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        into: { type: string, format: uuid, description: The record that stays }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    ClientLook:
+      type: object
+      required: [version, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        note: { type: string, minLength: 1, maxLength: 500 }
+    ClientRiskInput:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        risk: { $ref: "#/components/schemas/RiskLevel" }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    ClientLevel:
+      type: object
+      required: [name, person]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        person: { type: array, maxItems: 25, items: { $ref: "#/components/schemas/ClientNeed" } }
+        company: { type: array, maxItems: 25, items: { $ref: "#/components/schemas/ClientNeed" }, description: Without this field a company cannot have this level }
+        most: { $ref: "#/components/schemas/Amount" }
+        most_a_day: { $ref: "#/components/schemas/Amount" }
+    ClientRules:
+      type: object
+      required: [version, adult_age, person, company, levels, least_person, least_company, owner_share, paper_days]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        adult_age: { type: integer, minimum: 0, maximum: 30, description: Younger persons cannot become clients }
+        person: { type: array, maxItems: 25, items: { $ref: "#/components/schemas/ClientNeed" }, description: What every person needs }
+        company: { type: array, maxItems: 25, items: { $ref: "#/components/schemas/ClientNeed" } }
+        levels: { type: array, minItems: 3, maxItems: 3, items: { $ref: "#/components/schemas/ClientLevel" } }
+        least_person: { type: integer, minimum: 1, maximum: 3, description: The lowest level with which a person can become a client }
+        least_company: { type: integer, minimum: 1, maximum: 3 }
+        owner_share: { type: integer, minimum: 1, maximum: 100, description: Percent from which somebody counts as a real owner }
+        paper_days: { type: integer, minimum: 0, maximum: 365, description: So many days before its end a paper is on the list }
+    RiskPoints:
+      type: object
+      required: [public_office, abroad, much_cash, company, new_client, alike_name]
+      properties:
+        public_office: { type: integer, minimum: 0, maximum: 100 }
+        abroad: { type: integer, minimum: 0, maximum: 100, description: Citizenship or an address in another country }
+        much_cash: { type: integer, minimum: 0, maximum: 100 }
+        company: { type: integer, minimum: 0, maximum: 100 }
+        new_client: { type: integer, minimum: 0, maximum: 100, description: In the first twelve months }
+        alike_name: { type: integer, minimum: 0, maximum: 100, description: "A name like one on a list, found to be somebody else" }
+    RiskRules:
+      type: object
+      required: [version, points, medium_from, high_from, months_low, months_medium, months_high]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        points: { $ref: "#/components/schemas/RiskPoints" }
+        medium_from: { type: integer, minimum: 1, maximum: 600 }
+        high_from: { type: integer, minimum: 1, maximum: 600 }
+        months_low: { type: integer, minimum: 1, maximum: 120, description: Months until the next check }
+        months_medium: { type: integer, minimum: 1, maximum: 120 }
+        months_high: { type: integer, minimum: 1, maximum: 120 }
+    SearchFound:
+      type: object
+      required: [id, kind, number, name, office, status]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, description: "person, company, group, center; later also accounts and receipts" }
+        number: { type: string }
+        name: { type: string }
+        office: { type: string }
+        status: { type: string }
+    SearchResult:
+      type: object
+      required: [items, more]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SearchFound" } }
+        more: { type: boolean, description: There are more; write more letters }

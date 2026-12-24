@@ -49,6 +49,8 @@ type Institution struct {
 	Hosts        []string `json:"hosts"`
 	Database     Database `json:"database"`
 	AuditStorage *Storage `json:"audit_storage"`
+	// FileStorage keeps photos and papers. Each file is sealed before it goes.
+	FileStorage *Storage `json:"file_storage"`
 }
 
 // Database has no user and no password: the Vault makes them.
@@ -69,12 +71,16 @@ type Database struct {
 // Storage is a bucket with an S3 interface.
 type Storage struct {
 	Endpoint string `json:"endpoint"`
-	Bucket   string `json:"bucket"`
+	// Copy is the storage of the other site, with the same bucket and the same
+	// access. Every photo and paper goes there too.
+	Copy   string `json:"copy"`
+	Bucket string `json:"bucket"`
 	// Secret is the name in the Vault that holds access_key and secret_key.
 	Secret string `json:"secret"`
 	// Plain switches encryption off, for a test copy on one machine.
 	Plain bool `json:"plain"`
-	// KeepDays is how long nobody, no administrator either, can delete a file.
+	// KeepDays is how long nobody, no administrator either, can delete a file
+	// of the audit trail.
 	KeepDays int `json:"keep_days"`
 }
 
@@ -194,10 +200,17 @@ func (c Config) check(program string) error {
 		if c.Environment == "live" && d.TLS != "verify-full" {
 			return fmt.Errorf("institution %q: live needs an encrypted database connection (tls: verify-full)", i.Code)
 		}
-		if st := i.AuditStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays < 1) {
-			return fmt.Errorf("institution %q: audit_storage needs endpoint, bucket, secret and keep_days", i.Code)
+		if st := i.AuditStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays < 1 || st.Copy != "") {
+			return fmt.Errorf("institution %q: audit_storage needs endpoint, bucket, secret and keep_days, and no copy", i.Code)
 		} else if program == "core" && c.Environment == "live" && (st == nil || st.Plain || st.KeepDays < 1827) {
 			return fmt.Errorf("institution %q: live needs audit_storage, encrypted, for at least 1827 days", i.Code)
+		}
+		if st := i.FileStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays != 0 || st.Copy == st.Endpoint) {
+			return fmt.Errorf("institution %q: file_storage needs endpoint, bucket and secret, a copy somewhere else, and no keep_days", i.Code)
+		} else if st != nil && i.AuditStorage != nil && st.Endpoint == i.AuditStorage.Endpoint && st.Bucket == i.AuditStorage.Bucket {
+			return fmt.Errorf("institution %q: papers and the audit trail need a bucket each", i.Code)
+		} else if program == "core" && c.Environment == "live" && (st == nil || st.Plain) {
+			return fmt.Errorf("institution %q: live needs file_storage, encrypted", i.Code)
 		}
 	}
 	return nil

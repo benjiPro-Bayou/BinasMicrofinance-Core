@@ -51,6 +51,23 @@ func List(ctx context.Context) []uuid.UUID {
 	return r.Offices
 }
 
+// Both gives the offices that are in both lists. Nothing stands for all.
+func Both(a, b []uuid.UUID) []uuid.UUID {
+	if a == nil {
+		return b
+	}
+	if b == nil {
+		return a
+	}
+	out := []uuid.UUID{}
+	for _, o := range a {
+		if slices.Contains(b, o) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
 var ErrOutside = httpapi.Problem{Status: http.StatusForbidden, Code: "outside_office", Message: "your right does not count for this office"}
 
 // Also adds an office that did not exist when the right was read.

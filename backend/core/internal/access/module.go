@@ -269,6 +269,15 @@ func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 	return nil
 }
 
+// TellThose sends a message to everybody who may do an action.
+func (m *Module) TellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, name action.Name, kind string, values map[string]string) error {
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	return m.tellThose(ctx, tx, keys, r, name, uuid.Nil, kind, values)
+}
+
 func (m *Module) kind(name action.Name) action.Kind {
 	d, _ := m.catalogue.Find(name)
 	return d.Kind
