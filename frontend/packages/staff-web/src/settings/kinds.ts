@@ -15,6 +15,7 @@ export const kinds: Record<string, [group: Group, name: string, note: string]> =
   recurring_deposit: ['product', 'Recurring deposits', 'The same amount, again and again'],
   share: ['product', 'Share products', 'Price, limits and market price'],
   charge: ['price', 'Charges', 'Fees and penalties'],
+  calculation_rule: ['price', 'Calculation rules', 'How interest is counted, with its tests'],
   tax_component: ['price', 'Tax components', 'One tax and its account'],
   tax_group: ['price', 'Tax groups', 'Taxes that are taken together'],
   floating_rate: ['price', 'Floating rates', 'Rates that change on a day'],

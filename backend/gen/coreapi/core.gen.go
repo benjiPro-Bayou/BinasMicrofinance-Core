@@ -193,6 +193,45 @@ func (e ApprovalWhoKind) Valid() bool {
 	}
 }
 
+// Defines values for CalculatorProductRateKind.
+const (
+	RateFixed    CalculatorProductRateKind = "fixed"
+	RateFloating CalculatorProductRateKind = "floating"
+	RateNone     CalculatorProductRateKind = "none"
+)
+
+// Valid indicates whether the value is a known member of the CalculatorProductRateKind enum.
+func (e CalculatorProductRateKind) Valid() bool {
+	switch e {
+	case RateFixed:
+		return true
+	case RateFloating:
+		return true
+	case RateNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CalculatorProductRatePer.
+const (
+	RatePerMonth CalculatorProductRatePer = "month"
+	RatePerYear  CalculatorProductRatePer = "year"
+)
+
+// Valid indicates whether the value is a known member of the CalculatorProductRatePer enum.
+func (e CalculatorProductRatePer) Valid() bool {
+	switch e {
+	case RatePerMonth:
+		return true
+	case RatePerYear:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClientAddressType.
 const (
 	AddressBusiness ClientAddressType = "business"
@@ -922,6 +961,24 @@ func (e DeliveryState) Valid() bool {
 	}
 }
 
+// Defines values for EarlyPaymentQuestionThen.
+const (
+	ShorterTime         EarlyPaymentQuestionThen = "last"
+	SmallerInstallments EarlyPaymentQuestionThen = "all"
+)
+
+// Valid indicates whether the value is a known member of the EarlyPaymentQuestionThen enum.
+func (e EarlyPaymentQuestionThen) Valid() bool {
+	switch e {
+	case ShorterTime:
+		return true
+	case SmallerInstallments:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EmergencyState.
 const (
 	EmergencyStateActive  EmergencyState = "active"
@@ -1462,6 +1519,153 @@ func (e LedgerRuleInputStatus) Valid() bool {
 	case LedgerRuleInputStatusActive:
 		return true
 	case LedgerRuleInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanOwnTermsAmortization.
+const (
+	LoanBalloon      LoanOwnTermsAmortization = "balloon"
+	LoanEnd          LoanOwnTermsAmortization = "end"
+	LoanInstallments LoanOwnTermsAmortization = "installments"
+	LoanInterest     LoanOwnTermsAmortization = "interest"
+	LoanPrincipal    LoanOwnTermsAmortization = "principal"
+)
+
+// Valid indicates whether the value is a known member of the LoanOwnTermsAmortization enum.
+func (e LoanOwnTermsAmortization) Valid() bool {
+	switch e {
+	case LoanBalloon:
+		return true
+	case LoanEnd:
+		return true
+	case LoanInstallments:
+		return true
+	case LoanInterest:
+		return true
+	case LoanPrincipal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanOwnTermsDaysMonth.
+const (
+	LoanMonth30     LoanOwnTermsDaysMonth = "30"
+	LoanMonthActual LoanOwnTermsDaysMonth = "actual"
+)
+
+// Valid indicates whether the value is a known member of the LoanOwnTermsDaysMonth enum.
+func (e LoanOwnTermsDaysMonth) Valid() bool {
+	switch e {
+	case LoanMonth30:
+		return true
+	case LoanMonthActual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanOwnTermsDaysYear.
+const (
+	LoanYear360    LoanOwnTermsDaysYear = "360"
+	LoanYear365    LoanOwnTermsDaysYear = "365"
+	LoanYearActual LoanOwnTermsDaysYear = "actual"
+)
+
+// Valid indicates whether the value is a known member of the LoanOwnTermsDaysYear enum.
+func (e LoanOwnTermsDaysYear) Valid() bool {
+	switch e {
+	case LoanYear360:
+		return true
+	case LoanYear365:
+		return true
+	case LoanYearActual:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanOwnTermsFeeFrom.
+const (
+	FeeFromAdded    LoanOwnTermsFeeFrom = "added"
+	FeeFromApart    LoanOwnTermsFeeFrom = "apart"
+	FeeFromDeducted LoanOwnTermsFeeFrom = "deducted"
+)
+
+// Valid indicates whether the value is a known member of the LoanOwnTermsFeeFrom enum.
+func (e LoanOwnTermsFeeFrom) Valid() bool {
+	switch e {
+	case FeeFromAdded:
+		return true
+	case FeeFromApart:
+		return true
+	case FeeFromDeducted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanOwnTermsMethod.
+const (
+	LoanDeclining LoanOwnTermsMethod = "declining"
+	LoanFlat      LoanOwnTermsMethod = "flat"
+)
+
+// Valid indicates whether the value is a known member of the LoanOwnTermsMethod enum.
+func (e LoanOwnTermsMethod) Valid() bool {
+	switch e {
+	case LoanDeclining:
+		return true
+	case LoanFlat:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanStartFeeHow.
+const (
+	FeeAdded     LoanStartFeeHow = "added"
+	FeeDeducted  LoanStartFeeHow = "deducted"
+	FeePaidApart LoanStartFeeHow = "apart"
+)
+
+// Valid indicates whether the value is a known member of the LoanStartFeeHow enum.
+func (e LoanStartFeeHow) Valid() bool {
+	switch e {
+	case FeeAdded:
+		return true
+	case FeeDeducted:
+		return true
+	case FeePaidApart:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanUnit.
+const (
+	LoanDays   LoanUnit = "days"
+	LoanMonths LoanUnit = "months"
+	LoanWeeks  LoanUnit = "weeks"
+)
+
+// Valid indicates whether the value is a known member of the LoanUnit enum.
+func (e LoanUnit) Valid() bool {
+	switch e {
+	case LoanDays:
+		return true
+	case LoanMonths:
+		return true
+	case LoanWeeks:
 		return true
 	default:
 		return false
@@ -3352,6 +3556,47 @@ type AuditValue struct {
 	Old   *string `json:"old,omitempty"`
 }
 
+// CalculatorProduct defines model for CalculatorProduct.
+type CalculatorProduct struct {
+	AmountLeast *string `json:"amount_least,omitempty"`
+	AmountMost  *string `json:"amount_most,omitempty"`
+	AmountUsual string  `json:"amount_usual"`
+
+	// Balloon Not equal installments, so the largest loan cannot be worked out
+	Balloon     bool                      `json:"balloon"`
+	CountLeast  *int                      `json:"count_least,omitempty"`
+	CountMost   *int                      `json:"count_most,omitempty"`
+	CountUsual  int                       `json:"count_usual"`
+	Currency    string                    `json:"currency"`
+	DownPayment bool                      `json:"down_payment"`
+	Every       int                       `json:"every"`
+	Id          openapi_types.UUID        `json:"id"`
+	Name        string                    `json:"name"`
+	RateKind    CalculatorProductRateKind `json:"rate_kind"`
+	RateLeast   *string                   `json:"rate_least,omitempty"`
+	RateMost    *string                   `json:"rate_most,omitempty"`
+	RatePer     *CalculatorProductRatePer `json:"rate_per,omitempty"`
+	RateUsual   *string                   `json:"rate_usual,omitempty"`
+	Unit        LoanUnit                  `json:"unit"`
+	Version     int                       `json:"version"`
+}
+
+// CalculatorProductRateKind defines model for CalculatorProduct.RateKind.
+type CalculatorProductRateKind string
+
+// CalculatorProductRatePer defines model for CalculatorProduct.RatePer.
+type CalculatorProductRatePer string
+
+// CalculatorProductList defines model for CalculatorProductList.
+type CalculatorProductList struct {
+	// Currencies For a loan without a product, the base currency first
+	Currencies []string            `json:"currencies"`
+	Items      []CalculatorProduct `json:"items"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+}
+
 // Client defines model for Client.
 type Client struct {
 	// BornOn A day without a time, always in the Gregorian calendar
@@ -4292,6 +4537,37 @@ type DraftInput struct {
 type DraftList struct {
 	Items []Draft `json:"items"`
 }
+
+// EarlyPaymentAnswer defines model for EarlyPaymentAnswer.
+type EarlyPaymentAnswer struct {
+	After LoanOutlook `json:"after"`
+
+	// Back What goes back because it is more than the loan
+	Back   string      `json:"back"`
+	Before LoanOutlook `json:"before"`
+
+	// Close What pays the whole loan on that day
+	Close    string `json:"close"`
+	Currency string `json:"currency"`
+
+	// Saved Interest that the client saves
+	Saved string `json:"saved"`
+}
+
+// EarlyPaymentQuestion defines model for EarlyPaymentQuestion.
+type EarlyPaymentQuestion struct {
+	Amount Amount `json:"amount"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date Day `json:"date"`
+
+	// Loan Either a product or own terms
+	Loan LoanQuestion             `json:"loan"`
+	Then EarlyPaymentQuestionThen `json:"then"`
+}
+
+// EarlyPaymentQuestionThen defines model for EarlyPaymentQuestion.Then.
+type EarlyPaymentQuestionThen string
 
 // Emergency defines model for Emergency.
 type Emergency struct {
@@ -5291,6 +5567,202 @@ type LevelList struct {
 type Live struct {
 	Release string `json:"release"`
 }
+
+// LoanAnswer defines model for LoanAnswer.
+type LoanAnswer struct {
+	// Apart What the client pays at the start
+	Apart string `json:"apart"`
+
+	// Cost Interest, required fees and taxes
+	Cost     string `json:"cost"`
+	Currency string `json:"currency"`
+
+	// EffectiveRate The same with interest on interest
+	EffectiveRate string `json:"effective_rate"`
+	Every         int    `json:"every"`
+
+	// Fees Fees that must be paid
+	Fees         string            `json:"fees"`
+	Installments []LoanInstallment `json:"installments"`
+	Interest     string            `json:"interest"`
+
+	// Later Charges that come on their own day and are not in here
+	Later []string `json:"later"`
+
+	// Optional Fees that the client can refuse
+	Optional string `json:"optional"`
+
+	// Payout What the client gets
+	Payout string `json:"payout"`
+
+	// Principal The loan with fees that are added to it
+	Principal string  `json:"principal"`
+	Product   *string `json:"product,omitempty"`
+
+	// Rate Interest, percent for a year
+	Rate string `json:"rate"`
+
+	// Repaid All installments
+	Repaid string `json:"repaid"`
+
+	// RuleVersion The version of its calculation rule
+	RuleVersion *int           `json:"rule_version,omitempty"`
+	StartFees   []LoanStartFee `json:"start_fees"`
+	Tax         string         `json:"tax"`
+
+	// TrueRate The yearly rate of the whole cost without interest on interest
+	TrueRate string   `json:"true_rate"`
+	Unit     LoanUnit `json:"unit"`
+
+	// Version The version of the product
+	Version *int `json:"version,omitempty"`
+}
+
+// LoanAnswerList defines model for LoanAnswerList.
+type LoanAnswerList struct {
+	Loans []LoanAnswer `json:"loans"`
+}
+
+// LoanCapacityAnswer defines model for LoanCapacityAnswer.
+type LoanCapacityAnswer struct {
+	// Amount The lowest of all limits
+	Amount string `json:"amount"`
+
+	// ByIncome The largest loan that the client can pay back
+	ByIncome   string  `json:"by_income"`
+	BySecurity *string `json:"by_security,omitempty"`
+	Currency   string  `json:"currency"`
+
+	// Free What is left each month after expenses and other loans
+	Free string      `json:"free"`
+	Loan *LoanAnswer `json:"loan,omitempty"`
+
+	// Room The most for this loan each month
+	Room string `json:"room"`
+}
+
+// LoanCapacityQuestion defines model for LoanCapacityQuestion.
+type LoanCapacityQuestion struct {
+	Expenses Amount `json:"expenses"`
+	Income   Amount `json:"income"`
+
+	// Loan Either a product or own terms
+	Loan          LoanQuestion `json:"loan"`
+	OtherLoans    Amount       `json:"other_loans"`
+	Security      *Amount      `json:"security,omitempty"`
+	SecurityShare *Amount      `json:"security_share,omitempty"`
+	ShareOfFree   Amount       `json:"share_of_free"`
+	ShareOfIncome *Amount      `json:"share_of_income,omitempty"`
+}
+
+// LoanInstallment defines model for LoanInstallment.
+type LoanInstallment struct {
+	// Due A day without a time, always in the Gregorian calendar
+	Due      Day    `json:"due"`
+	Fees     string `json:"fees"`
+	Interest string `json:"interest"`
+	Left     string `json:"left"`
+
+	// Number Zero is the down payment
+	Number    int    `json:"number"`
+	Payment   string `json:"payment"`
+	Principal string `json:"principal"`
+	Tax       string `json:"tax"`
+}
+
+// LoanOutlook defines model for LoanOutlook.
+type LoanOutlook struct {
+	// Count Installments still to pay
+	Count int `json:"count"`
+
+	// Interest Of the whole loan
+	Interest string `json:"interest"`
+
+	// Last A day without a time, always in the Gregorian calendar
+	Last *Day `json:"last,omitempty"`
+
+	// Left Principal still to pay
+	Left string `json:"left"`
+
+	// Next A day without a time, always in the Gregorian calendar
+	Next *Day `json:"next,omitempty"`
+
+	// Payment The next one
+	Payment *string `json:"payment,omitempty"`
+}
+
+// LoanOwnTerms The terms of a loan without a product
+type LoanOwnTerms struct {
+	Amortization   LoanOwnTermsAmortization `json:"amortization"`
+	BalloonPercent *Amount                  `json:"balloon_percent,omitempty"`
+	Currency       string                   `json:"currency"`
+	DaysMonth      *LoanOwnTermsDaysMonth   `json:"days_month,omitempty"`
+	DaysYear       *LoanOwnTermsDaysYear    `json:"days_year,omitempty"`
+	Every          int                      `json:"every"`
+	Fee            *Amount                  `json:"fee,omitempty"`
+	FeeFrom        *LoanOwnTermsFeeFrom     `json:"fee_from,omitempty"`
+	GraceInterest  *int                     `json:"grace_interest,omitempty"`
+	GracePrincipal *int                     `json:"grace_principal,omitempty"`
+	Method         LoanOwnTermsMethod       `json:"method"`
+	Unit           LoanUnit                 `json:"unit"`
+}
+
+// LoanOwnTermsAmortization defines model for LoanOwnTerms.Amortization.
+type LoanOwnTermsAmortization string
+
+// LoanOwnTermsDaysMonth defines model for LoanOwnTerms.DaysMonth.
+type LoanOwnTermsDaysMonth string
+
+// LoanOwnTermsDaysYear defines model for LoanOwnTerms.DaysYear.
+type LoanOwnTermsDaysYear string
+
+// LoanOwnTermsFeeFrom defines model for LoanOwnTerms.FeeFrom.
+type LoanOwnTermsFeeFrom string
+
+// LoanOwnTermsMethod defines model for LoanOwnTerms.Method.
+type LoanOwnTermsMethod string
+
+// LoanQuestion Either a product or own terms
+type LoanQuestion struct {
+	Amount *Amount `json:"amount,omitempty"`
+
+	// Count Installments. Empty takes the usual number of the product
+	Count *int `json:"count,omitempty"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date Day `json:"date"`
+
+	// First A day without a time, always in the Gregorian calendar
+	First *Day `json:"first,omitempty"`
+
+	// OfficeId Payments move for the days off and holidays of this office
+	OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+
+	// Own The terms of a loan without a product
+	Own       *LoanOwnTerms       `json:"own,omitempty"`
+	ProductId *openapi_types.UUID `json:"product_id,omitempty"`
+	Rate      *Amount             `json:"rate,omitempty"`
+}
+
+// LoanQuestionList defines model for LoanQuestionList.
+type LoanQuestionList struct {
+	Loans []LoanQuestion `json:"loans"`
+}
+
+// LoanStartFee defines model for LoanStartFee.
+type LoanStartFee struct {
+	Amount   string          `json:"amount"`
+	How      LoanStartFeeHow `json:"how"`
+	Name     string          `json:"name"`
+	Optional bool            `json:"optional"`
+	Tax      string          `json:"tax"`
+}
+
+// LoanStartFeeHow defines model for LoanStartFee.How.
+type LoanStartFeeHow string
+
+// LoanUnit defines model for LoanUnit.
+type LoanUnit string
 
 // MatrixAction defines model for MatrixAction.
 type MatrixAction struct {
@@ -9043,6 +9515,15 @@ type SaveLedgerRuleJSONRequestBody = LedgerRuleInput
 // SaveLevelJSONRequestBody defines body for SaveLevel for application/json ContentType.
 type SaveLevelJSONRequestBody = LevelInput
 
+// CalculateLoansJSONRequestBody defines body for CalculateLoans for application/json ContentType.
+type CalculateLoansJSONRequestBody = LoanQuestionList
+
+// CalculateLoanCapacityJSONRequestBody defines body for CalculateLoanCapacity for application/json ContentType.
+type CalculateLoanCapacityJSONRequestBody = LoanCapacityQuestion
+
+// CalculateEarlyPaymentJSONRequestBody defines body for CalculateEarlyPayment for application/json ContentType.
+type CalculateEarlyPaymentJSONRequestBody = EarlyPaymentQuestion
+
 // LinkAppJSONRequestBody defines body for LinkApp for application/json ContentType.
 type LinkAppJSONRequestBody = AppProof
 
@@ -9516,6 +9997,18 @@ type ServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(w http.ResponseWriter, r *http.Request, id Id, params SaveLevelParams)
+	// ListCalculatorProducts The loan products that count today, with their limits
+	// (GET /loan-calculator)
+	ListCalculatorProducts(w http.ResponseWriter, r *http.Request)
+	// CalculateLoans Installments and the true cost of up to ten loans; nothing is saved
+	// (POST /loan-calculator)
+	CalculateLoans(w http.ResponseWriter, r *http.Request)
+	// CalculateLoanCapacity How much a client can borrow; nothing is saved
+	// (POST /loan-calculator/capacity)
+	CalculateLoanCapacity(w http.ResponseWriter, r *http.Request)
+	// CalculateEarlyPayment What an extra payment changes; nothing is saved
+	// (POST /loan-calculator/early)
+	CalculateEarlyPayment(w http.ResponseWriter, r *http.Request)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -16454,6 +16947,62 @@ func (siw *ServerInterfaceWrapper) SaveLevel(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// ListCalculatorProducts operation middleware
+func (siw *ServerInterfaceWrapper) ListCalculatorProducts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCalculatorProducts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CalculateLoans operation middleware
+func (siw *ServerInterfaceWrapper) CalculateLoans(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CalculateLoans(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CalculateLoanCapacity operation middleware
+func (siw *ServerInterfaceWrapper) CalculateLoanCapacity(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CalculateLoanCapacity(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CalculateEarlyPayment operation middleware
+func (siw *ServerInterfaceWrapper) CalculateEarlyPayment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CalculateEarlyPayment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMe operation middleware
 func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
 
@@ -22496,6 +23045,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/prices/{kind}/try", wrapper.TryPriceItem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/prices/{kind}/{id}", wrapper.GetPriceItem)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/prices/{kind}/{id}", wrapper.SavePriceItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-calculator", wrapper.ListCalculatorProducts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-calculator", wrapper.CalculateLoans)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-calculator/capacity", wrapper.CalculateLoanCapacity)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-calculator/early", wrapper.CalculateEarlyPayment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/risk-rules/{kind}", wrapper.ListRiskItems)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/risk-rules/{kind}/try", wrapper.TryRiskItem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/risk-rules/{kind}/{id}", wrapper.GetRiskItem)
@@ -27433,6 +27986,161 @@ type SaveLeveldefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveLeveldefaultApplicationProblemPlusJSONResponse) VisitSaveLevelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCalculatorProductsRequestObject struct {
+}
+
+type ListCalculatorProductsResponseObject interface {
+	VisitListCalculatorProductsResponse(w http.ResponseWriter) error
+}
+
+type ListCalculatorProducts200JSONResponse CalculatorProductList
+
+func (response ListCalculatorProducts200JSONResponse) VisitListCalculatorProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCalculatorProductsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListCalculatorProductsdefaultApplicationProblemPlusJSONResponse) VisitListCalculatorProductsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateLoansRequestObject struct {
+	Body *CalculateLoansJSONRequestBody
+}
+
+type CalculateLoansResponseObject interface {
+	VisitCalculateLoansResponse(w http.ResponseWriter) error
+}
+
+type CalculateLoans200JSONResponse LoanAnswerList
+
+func (response CalculateLoans200JSONResponse) VisitCalculateLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateLoansdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CalculateLoansdefaultApplicationProblemPlusJSONResponse) VisitCalculateLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateLoanCapacityRequestObject struct {
+	Body *CalculateLoanCapacityJSONRequestBody
+}
+
+type CalculateLoanCapacityResponseObject interface {
+	VisitCalculateLoanCapacityResponse(w http.ResponseWriter) error
+}
+
+type CalculateLoanCapacity200JSONResponse LoanCapacityAnswer
+
+func (response CalculateLoanCapacity200JSONResponse) VisitCalculateLoanCapacityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateLoanCapacitydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CalculateLoanCapacitydefaultApplicationProblemPlusJSONResponse) VisitCalculateLoanCapacityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateEarlyPaymentRequestObject struct {
+	Body *CalculateEarlyPaymentJSONRequestBody
+}
+
+type CalculateEarlyPaymentResponseObject interface {
+	VisitCalculateEarlyPaymentResponse(w http.ResponseWriter) error
+}
+
+type CalculateEarlyPayment200JSONResponse EarlyPaymentAnswer
+
+func (response CalculateEarlyPayment200JSONResponse) VisitCalculateEarlyPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CalculateEarlyPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CalculateEarlyPaymentdefaultApplicationProblemPlusJSONResponse) VisitCalculateEarlyPaymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -32831,6 +33539,18 @@ type StrictServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(ctx context.Context, request SaveLevelRequestObject) (SaveLevelResponseObject, error)
+	// ListCalculatorProducts The loan products that count today, with their limits
+	// (GET /loan-calculator)
+	ListCalculatorProducts(ctx context.Context, request ListCalculatorProductsRequestObject) (ListCalculatorProductsResponseObject, error)
+	// CalculateLoans Installments and the true cost of up to ten loans; nothing is saved
+	// (POST /loan-calculator)
+	CalculateLoans(ctx context.Context, request CalculateLoansRequestObject) (CalculateLoansResponseObject, error)
+	// CalculateLoanCapacity How much a client can borrow; nothing is saved
+	// (POST /loan-calculator/capacity)
+	CalculateLoanCapacity(ctx context.Context, request CalculateLoanCapacityRequestObject) (CalculateLoanCapacityResponseObject, error)
+	// CalculateEarlyPayment What an extra payment changes; nothing is saved
+	// (POST /loan-calculator/early)
+	CalculateEarlyPayment(ctx context.Context, request CalculateEarlyPaymentRequestObject) (CalculateEarlyPaymentResponseObject, error)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
@@ -36344,6 +37064,123 @@ func (sh *strictHandler) SaveLevel(w http.ResponseWriter, r *http.Request, id Id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveLevelResponseObject); ok {
 		if err := validResponse.VisitSaveLevelResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCalculatorProducts operation middleware
+func (sh *strictHandler) ListCalculatorProducts(w http.ResponseWriter, r *http.Request) {
+	var request ListCalculatorProductsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCalculatorProducts(ctx, request.(ListCalculatorProductsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCalculatorProducts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCalculatorProductsResponseObject); ok {
+		if err := validResponse.VisitListCalculatorProductsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CalculateLoans operation middleware
+func (sh *strictHandler) CalculateLoans(w http.ResponseWriter, r *http.Request) {
+	var request CalculateLoansRequestObject
+
+	var body CalculateLoansJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CalculateLoans(ctx, request.(CalculateLoansRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CalculateLoans")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CalculateLoansResponseObject); ok {
+		if err := validResponse.VisitCalculateLoansResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CalculateLoanCapacity operation middleware
+func (sh *strictHandler) CalculateLoanCapacity(w http.ResponseWriter, r *http.Request) {
+	var request CalculateLoanCapacityRequestObject
+
+	var body CalculateLoanCapacityJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CalculateLoanCapacity(ctx, request.(CalculateLoanCapacityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CalculateLoanCapacity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CalculateLoanCapacityResponseObject); ok {
+		if err := validResponse.VisitCalculateLoanCapacityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CalculateEarlyPayment operation middleware
+func (sh *strictHandler) CalculateEarlyPayment(w http.ResponseWriter, r *http.Request) {
+	var request CalculateEarlyPaymentRequestObject
+
+	var body CalculateEarlyPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CalculateEarlyPayment(ctx, request.(CalculateEarlyPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CalculateEarlyPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CalculateEarlyPaymentResponseObject); ok {
+		if err := validResponse.VisitCalculateEarlyPaymentResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

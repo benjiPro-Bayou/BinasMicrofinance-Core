@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import tempfile
 import time
 
 from common import NAME, log, run, state
@@ -34,12 +35,15 @@ class Saver:
 
     def look(self):
         if self.running:
-            command, process = self.running
+            command, process, words = self.running
             if process.poll() is None:
                 return
             self.running = None
+            with words:
+                words.seek(0)
+                error = words.read()[-1000:].decode(errors="replace")
             if process.returncode != 0:
-                log("a backup failed", alert="backup_failed", storage=command, error=process.stderr.read()[-1000:])
+                log("a backup failed", alert="backup_failed", storage=command, error=error)
                 self.rest[command] = time.time() + 600
             else:
                 log("backup done", storage=command)
@@ -53,7 +57,9 @@ class Saver:
             return
         lists = known()
         if None in lists.values():
-            answer = run("pgbackrest", "--stanza=binas", "stanza-create")
+            # With the same lock, archiving can start at this moment, find it taken and then wait a minute
+            # for nothing. The first backup waits for the archive and would fail.
+            answer = run("pgbackrest", "--stanza=binas", "--lock-path=/tmp/pgbackrest-create", "stanza-create")
             if answer.returncode != 0:
                 log("the storage for backups is not ready", alert="backup_failed", error=answer.stderr[-1000:])
             lists = {storage: backups for storage, backups in known().items() if backups is not None}
@@ -67,9 +73,10 @@ class Saver:
                 continue
             kind = "full" if time.time() - full > FULL_DAYS * 86400 else "incr"
             log("backup starts", storage=storage, kind=kind)
+            words = tempfile.TemporaryFile()  # pgbackrest gives its reasons on both ways out
             self.running = storage, subprocess.Popen(
                 ["nice", "pgbackrest", "--stanza=binas", f"--repo={storage}", f"--type={kind}", "backup"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                stdout=words, stderr=subprocess.STDOUT), words
             return
 
     def measure(self, lists):
