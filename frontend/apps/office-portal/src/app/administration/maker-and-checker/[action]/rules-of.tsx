@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, CheckField, Chip, Fields, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { checkersText, kindsOfCheckers } from '../../../../shared/checkers';
-import { findOffices, findUsers, useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Can, useRights } from '../../../../shared/me';
-import { newId } from '../../../../shared/new-id';
-import { Form, fullTime, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { checkersText, kindsOfCheckers } from '@binas/staff-web/checkers';
+import { findOffices, findUsers, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Can, useRights } from '@binas/staff-web/me';
+import { newId } from '@binas/staff-web/new-id';
+import { Form, fullTime, Loaded } from '@binas/staff-web/parts';
 import { useMatrix } from '../../../../shared/rights';
 
 type Rule = Schemas['ApprovalRule'];

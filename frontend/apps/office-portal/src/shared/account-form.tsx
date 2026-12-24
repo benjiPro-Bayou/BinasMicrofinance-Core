@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { Fields, SelectField, TextField } from '@binas/ui-web';
-import { core } from '../core';
-import { useForm, useSaving } from './data';
-import { AccountField, kinds, manuals, type Account, type Kind } from './ledger';
-import { Form } from './parts';
-import { newId } from './new-id';
+import { core } from '@binas/staff-web/core';
+import { useForm, useSaving } from '@binas/staff-web/data';
+import { AccountField, kinds, manuals, type Account, type Kind } from '@binas/staff-web/ledger';
+import { Form } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
 
 const options = <K extends string>(names: Record<K, string>) => (Object.keys(names) as K[]).map((value) => ({ value, name: names[value] }));
 

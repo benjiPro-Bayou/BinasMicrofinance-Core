@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { ButtonLink, Chip, Note, PageHead, Table } from '@binas/ui-web';
-import { core } from '../../../core';
-import { useLoad } from '../../../shared/data';
-import { Can } from '../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { Can } from '@binas/staff-web/me';
 
 export function Countries() {
   const list = useLoad('countries', (signal) => core.GET('/countries', { signal }));

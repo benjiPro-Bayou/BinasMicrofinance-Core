@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Note, Pills, SelectField, Table, Tabs } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { Went } from '../../../shared/parts';
-import { doneNow, useSaving } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { Went } from '@binas/staff-web/parts';
+import { doneNow, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
 import { LevelField, LevelKey, Warnings, type Level, type Matrix, type Role } from '../../../shared/rights';
 
 type Cells = Record<string, Level | 'none'>;

@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Button, Chip, Confirm, Fields, FindField, Note, Pager, SelectField, Table, TextArea, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findUsers, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
-import { newId } from '../../../shared/new-id';
-import { Went, Form, fullTime, Loaded } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findUsers, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { newId } from '@binas/staff-web/new-id';
+import { Went, Form, fullTime, Loaded } from '@binas/staff-web/parts';
 import { useMatrix } from '../../../shared/rights';
 import { NumberField } from '../../../shared/security';
 

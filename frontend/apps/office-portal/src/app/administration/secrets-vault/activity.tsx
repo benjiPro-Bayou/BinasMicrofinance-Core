@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { Note, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useLoad } from '../../../shared/data';
-import { fullTime } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
+import { fullTime } from '@binas/staff-web/parts';
 
 /** The first of the last 90 days. */
 const since = () => new Date(Date.now() - 89 * 86_400_000).toISOString().slice(0, 10);

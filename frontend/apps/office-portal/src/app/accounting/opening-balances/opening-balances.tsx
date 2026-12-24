@@ -2,11 +2,11 @@
 
 import { Fields, FindField, Note, PageHead, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { sides, typed } from '../../../shared/amounts';
-import { findOffices, useForm, useSaving } from '../../../shared/data';
-import { accountName, CurrencyField, kinds, useChart, useCurrencies, type Account } from '../../../shared/ledger';
-import { Form, Loaded } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { sides, typed } from '@binas/staff-web/amounts';
+import { findOffices, useForm, useSaving } from '@binas/staff-web/data';
+import { accountName, CurrencyField, kinds, useChart, useCurrencies, type Account } from '@binas/staff-web/ledger';
+import { Form, Loaded } from '@binas/staff-web/parts';
 
 type Part = Schemas['LedgerPart'];
 

@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Button, Fields, FindField, Note, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { doneNow, findOffices, useSaving } from '../../../../shared/data';
-import { useRights } from '../../../../shared/me';
-import { Form, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { doneNow, findOffices, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { Form, Loaded } from '@binas/staff-web/parts';
 import { reaches, useMatrix } from '../../../../shared/rights';
 import { today } from '../user-form';
 

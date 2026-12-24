@@ -1,5 +1,5 @@
-import { approve, sent } from './people';
-import { expect, phone, test } from './quiet';
+import { approve, sent } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 test('the wizard says what is missing, and a step is confirmed by two people', async ({ page }) => {
   await page.goto('/office/administration');

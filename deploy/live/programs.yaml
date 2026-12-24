@@ -92,7 +92,7 @@ services:
       - ${BINAS_SETTINGS}/programs:/run/certificate:ro
       - ${BINAS_ACCESS:-/run/binas}/report-app:/run/access:ro
 
-  office-portal:
+  office-portal: &portal
     image: binas-office-portal:${OFFICE_PORTAL_RELEASE:?which release}
     network_mode: host
     environment:
@@ -105,6 +105,14 @@ services:
     mem_limit: 384m
     stop_grace_period: 40s
     restart: unless-stopped
+  branch-portal:
+    <<: *portal
+    image: binas-branch-portal:${BRANCH_PORTAL_RELEASE:?which release}
+    environment:
+      BINAS_ENVIRONMENT: live
+      HOSTNAME: 127.0.0.1
+      PORT: 3001
+    tmpfs: ["/app/apps/branch-portal/.next/cache:uid=65532,mode=700"]
   # The screens speak no encryption themselves. This gives it to them.
   portal-door:
     <<: *entry
@@ -131,6 +139,10 @@ services:
       BINAS_PORTAL_A:
       BINAS_PORTAL_B:
       BINAS_PORTAL_TLS:
+      # Both portals stand behind the same door of a machine.
+      BINAS_BRANCH_A: ${BINAS_PORTAL_A:-}
+      BINAS_BRANCH_B: ${BINAS_PORTAL_B:-}
+      BINAS_BRANCH_TLS: ${BINAS_PORTAL_TLS:-}
     volumes:
       - ../docker/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - ${BINAS_SETTINGS}/programs:/run/settings:ro

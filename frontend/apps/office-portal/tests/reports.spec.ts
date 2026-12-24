@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { change, send } from './people';
-import { expect, phone, test } from './quiet';
+import { change, send } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 const run = (page: Page) => page.getByRole('button', { name: 'Run report' }).click();
 

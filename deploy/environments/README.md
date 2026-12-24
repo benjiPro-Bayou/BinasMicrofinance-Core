@@ -22,6 +22,7 @@
   refuses to start with this. Without it, the two sample administrators get a key
   for an authenticator app.
 - At the end the script prints a code for each of two sample administrators. Open
-  `/office`, choose "Forgot password or first sign in?", then "I have a code".
+  `/office` or `/branch`, choose "Forgot password or first sign in?", then "I have a
+  code". One sign in opens both portals.
 - `BINAS_OPEN_FILES` is the number of connections that the entry may hold. The
   start, 100,000, is enough for 10,000 staff. Lower it when Docker refuses it.

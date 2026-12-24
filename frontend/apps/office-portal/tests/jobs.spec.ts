@@ -1,5 +1,5 @@
-import { change, sent } from './people';
-import { expect, phone, test } from './quiet';
+import { change, sent } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 test('somebody looks at the last night and at the order of the day end', async ({ page }) => {
   await page.goto('/office/administration/jobs');

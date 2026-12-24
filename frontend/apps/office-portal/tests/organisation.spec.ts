@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { change } from './people';
-import { expect, phone, test } from './quiet';
+import { change } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 // These tests share one institution, with 40 districts, 800 branches and 200
 // staff. Each test makes its own records, so the order does not matter.

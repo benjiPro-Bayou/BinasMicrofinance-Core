@@ -1,0 +1,85 @@
+import {
+  ArrowDownToLine, CalendarRange, Coins, FileChartColumn, History, House, Inbox, Monitor, Moon, TriangleAlert, Vault,
+} from 'lucide-react';
+import type { Workspace } from '@binas/ui-web';
+
+/** The approved menus of the branch portal. `waits` says what brings a page; the piece that builds the page takes it away. */
+const [cash, savings, limits, loans, manager] = ['Teller and cash', 'Savings and shares', 'Limits and client blocks', 'Loans', 'Branch manager'];
+const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
+
+export const branch: Workspace[] = [
+  { id: 'teller', name: 'Teller', color: '#0C5A94', sections: [
+    { name: 'My drawer', icon: House, pages: [
+      { name: 'My drawer', path: '/teller' },
+    ] },
+    { name: 'Counter', icon: ArrowDownToLine, pages: [
+      { name: 'Deposit', path: '/teller/deposit', waits: cash },
+      { name: 'Withdrawal', path: '/teller/withdrawal', waits: cash },
+      { name: 'Loan payment', path: '/teller/loan-payment', waits: cash },
+      { name: 'Transfer', path: '/teller/transfer', waits: cash },
+      { name: 'Bills', path: '/teller/bills', waits: bills },
+      { name: 'Exchange', path: '/teller/exchange', waits: exchange },
+      { name: 'Cash salary', path: '/teller/cash-salary', waits: salaries },
+      { name: 'Remittance', path: '/teller/remittance', waits: bills },
+      { name: 'New savings', path: '/teller/new-savings', waits: savings },
+    ] },
+    { name: 'Cash', icon: Coins, pages: [
+      { name: 'Cash count', path: '/teller/cash-count', waits: cash },
+      { name: 'To accept', path: '/teller/to-accept', waits: cash },
+      { name: 'Vault requests', path: '/teller/vault-requests', waits: cash },
+      { name: 'Teller to teller', path: '/teller/teller-to-teller', waits: cash },
+    ] },
+    { name: 'Transactions', icon: History, pages: [
+      { name: 'Transactions', path: '/teller/transactions', waits: cash },
+      { name: 'Reversals', path: '/teller/reversals', waits: cash },
+      { name: 'Returned cheques', path: '/teller/returned-cheques', waits: cash },
+    ] },
+    { name: 'My requests', icon: Inbox, pages: [
+      { name: 'My requests', path: '/teller/to-check' },
+    ] },
+    { name: 'End of day', icon: Moon, pages: [
+      { name: 'End of day', path: '/teller/end-of-day', waits: cash },
+    ] },
+  ] },
+  { id: 'supervisor', name: 'Supervisor', color: '#0C5A94', sections: [
+    { name: 'To check', icon: Inbox, pages: [
+      { name: 'To check', path: '/supervisor/to-check' },
+    ] },
+    { name: 'Tellers', icon: Monitor, pages: [
+      { name: 'Tellers', path: '/supervisor/tellers', waits: cash },
+    ] },
+    { name: 'Cashiers', icon: CalendarRange, pages: [
+      { name: 'Cashiers', path: '/supervisor/cashiers', waits: cash },
+    ] },
+    { name: 'Reports', icon: FileChartColumn, pages: [
+      { name: 'Reports', path: '/supervisor/reports', sees: ['reports.report.view'] },
+    ] },
+  ] },
+  { id: 'branch-manager', name: 'Branch manager', color: '#1E3A8A', sections: [
+    { name: 'Home', icon: House, pages: [
+      { name: 'Home', path: '/branch-manager' },
+    ] },
+    { name: 'Approvals', icon: Inbox, pages: [
+      { name: 'All', path: '/branch-manager/to-check' },
+      { name: 'Clients', path: '/branch-manager/clients', waits: manager },
+      { name: 'Loans', path: '/branch-manager/loans', waits: manager },
+      { name: 'Payouts', path: '/branch-manager/payouts', waits: manager },
+      { name: 'New terms', path: '/branch-manager/new-terms', waits: manager },
+      { name: 'Committee', path: '/branch-manager/committee', waits: manager },
+      { name: 'Exchange', path: '/branch-manager/exchange', waits: exchange },
+      { name: 'Companies', path: '/branch-manager/companies', waits: companies },
+    ] },
+    { name: 'Portfolio', icon: TriangleAlert, pages: [
+      { name: 'Portfolio at risk', path: '/branch-manager/portfolio-at-risk', waits: loans },
+      { name: 'Loan officers', path: '/branch-manager/loan-officers', waits: manager },
+      { name: 'Move loans', path: '/branch-manager/move-loans', waits: manager },
+    ] },
+    { name: 'Branch', icon: Vault, pages: [
+      { name: 'Branch cash', path: '/branch-manager/branch-cash', waits: manager },
+      { name: 'Limits and blocks', path: '/branch-manager/limits-and-blocks', waits: limits },
+    ] },
+    { name: 'Reports', icon: FileChartColumn, pages: [
+      { name: 'Reports', path: '/branch-manager/reports', sees: ['reports.report.view'] },
+    ] },
+  ] },
+];

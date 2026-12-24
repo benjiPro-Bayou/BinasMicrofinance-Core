@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Chip, Confirm, Details, Fields, FindField, Note, PageHead, Table, Tabs, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
+import { core } from '@binas/staff-web/core';
 import { AccountForm } from '../../../../shared/account-form';
-import { amount, money } from '../../../../shared/amounts';
-import { findOffices, useLoad, usePages, useSaving } from '../../../../shared/data';
-import { accountName, cameFrom, kinds, manuals, useChart, type Account } from '../../../../shared/ledger';
-import { useRights } from '../../../../shared/me';
-import { fullDay, Loaded, NewestFirst, Went } from '../../../../shared/parts';
+import { amount, money } from '@binas/staff-web/amounts';
+import { findOffices, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { accountName, cameFrom, kinds, manuals, useChart, type Account } from '@binas/staff-web/ledger';
+import { useRights } from '@binas/staff-web/me';
+import { fullDay, Loaded, NewestFirst, Went } from '@binas/staff-web/parts';
 
 export function AccountPage({ id }: { id: string }) {
   const { sees } = useRights();
