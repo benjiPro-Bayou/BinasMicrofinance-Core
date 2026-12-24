@@ -9,7 +9,7 @@
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 if [ -n "$servers" ]; then
-  read -r part
+  read -r part || [ -n "$part" ] # gpg gives no end of line
   for server in $servers; do
     name=${server#https://}
     # The part goes in as a file on the input, so no list of programs shows it.

@@ -29,7 +29,10 @@ case $what in
     BINAS_PART=vault "$here/../live/machine.sh" "$folder" down -v
     BINAS_PART=vault "$here/../live/machine.sh" "$folder" up -d
     own=$(sed -n 's/^VAULT_NAME="\(.*\)"/\1/p' "$folder/env")
-    BINAS_VAULT_SERVERS=https://$own:8200 "$here/restore.sh" vault-backup "$files/$newest"
+    BINAS_VAULT_SERVERS=https://$own:8200 "$here/restore.sh" vault-backup "$files/$newest" > /dev/null
+    # Only a fresh start knows that the key now has five parts.
+    BINAS_PART=vault "$here/../live/machine.sh" "$folder" restart
+    echo "the backup $newest is in; now three of the five people open this Vault: unseal.sh"
     ;;
   *) echo "$what is not known" >&2; exit 1 ;;
 esac

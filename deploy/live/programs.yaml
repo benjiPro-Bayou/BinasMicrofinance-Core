@@ -1,0 +1,159 @@
+# A machine with the programs: the entry, the core, the worker, the message
+# and the report program, and the screens. A site has two of them; the entry of
+# each one knows the programs of both. Everything between two machines is
+# encrypted, and each program has a certificate.
+#   first setup and each release:  machine.sh <folder> run --rm owner migrate
+# On the second site these programs start only when it takes over, see README.md.
+name: ${BINAS_PROJECT:-binas-programs}
+
+x-core: &core
+  image: binas-core:${CORE_RELEASE:?which release}
+  network_mode: host
+  environment: &core-environment
+    BINAS_ENVIRONMENT: live
+    BINAS_LISTEN: ":8443"
+    BINAS_INSIDE_LISTEN: ":8444"
+    BINAS_INSTITUTIONS: /run/settings/institutions.json
+    BINAS_MAX_CONNECTIONS: ${BINAS_MAX_CONNECTIONS:-20}
+    BINAS_VAULT_ADDRESS: ${BINAS_VAULT_ADDRESS:?}
+    BINAS_VAULT_CA: /run/certificate/authority.pem
+    BINAS_VAULT_ROLE_FILE: /run/access/vault_role
+    BINAS_VAULT_SECRET_FILE: /run/access/vault_secret
+    BINAS_CERTIFICATE: /run/certificate/server.pem
+    BINAS_CERTIFICATE_KEY: /run/certificate/server.key
+    BINAS_AUTHORITY: /run/certificate/authority.pem
+    BINAS_CORE_ADDRESS: ${BINAS_CORE_ADDRESS:?}
+    BINAS_MESSAGE_ADDRESS: ${BINAS_MESSAGE_ADDRESS:?}
+    BINAS_REPORT_ADDRESS: ${BINAS_REPORT_ADDRESS:?}
+  volumes: &core-volumes
+    - ${BINAS_SETTINGS:?folder of this machine}/core-app:/run/settings:ro
+    - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+    # The access to the Vault lies in memory: after a restart of the machine an
+    # operator gives a new one (../vault/access.sh).
+    - ${BINAS_ACCESS:-/run/binas}/core-app:/run/access:ro
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: ${BINAS_CORE_LIMIT:-512m}
+  stop_grace_period: 40s
+  restart: unless-stopped
+
+x-entry: &entry
+  image: haproxy:3.4-alpine
+  network_mode: host
+  read_only: true
+  tmpfs: ["/tmp:uid=99,gid=99,mode=700"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  core:
+    <<: *core
+  worker:
+    <<: *core
+    command: [work]
+    environment:
+      <<: *core-environment
+      # It answers only the question if it is healthy, on this machine.
+      BINAS_LISTEN: 127.0.0.1:8471
+      BINAS_CERTIFICATE: ""
+      BINAS_CERTIFICATE_KEY: ""
+
+  message:
+    <<: *core
+    image: binas-message:${MESSAGE_RELEASE:?which release}
+    # The firewall lets only this user reach companies outside.
+    user: "65533:65533"
+    environment:
+      <<: *core-environment
+      BINAS_LISTEN: ":8453"
+      BINAS_INSIDE_LISTEN: ":8454"
+      BINAS_REACHABLE: ${BINAS_REACHABLE:-}
+    volumes:
+      - ${BINAS_SETTINGS}/message-app:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/message-app:/run/access:ro
+
+  report:
+    <<: *core
+    image: binas-report:${REPORT_RELEASE:?which release}
+    environment:
+      <<: *core-environment
+      BINAS_LISTEN: ":8463"
+      BINAS_INSIDE_LISTEN: ":8464"
+    volumes:
+      - ${BINAS_SETTINGS}/report-app:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/report-app:/run/access:ro
+
+  office-portal:
+    image: binas-office-portal:${OFFICE_PORTAL_RELEASE:?which release}
+    network_mode: host
+    environment:
+      BINAS_ENVIRONMENT: live
+      HOSTNAME: 127.0.0.1
+    read_only: true
+    tmpfs: ["/app/apps/office-portal/.next/cache:uid=65532,mode=700"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    stop_grace_period: 40s
+    restart: unless-stopped
+  # The screens speak no encryption themselves. This gives it to them.
+  portal-door:
+    <<: *entry
+    volumes:
+      - ./portal-door.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ${BINAS_SETTINGS}/programs:/run/settings:ro
+    mem_limit: 256m
+
+  entry:
+    <<: *entry
+    # Port 443 on the network of the machine needs this one right.
+    user: "0:0"
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs: ["/tmp:mode=700"]
+    environment:
+      BINAS_ENTRY: ":443"
+      BINAS_ENTRY_TLS: ssl crt /run/entry/both.pem ssl-min-ver TLSv1.2 alpn h2,http/1.1
+      BINAS_ENTRY_READY: 127.0.0.1:8080
+      BINAS_MEASURED: ":8405"
+      BINAS_MEASURED_TLS: ssl crt /run/settings/both.pem ssl-min-ver TLSv1.2
+      BINAS_CORE_A:
+      BINAS_CORE_B:
+      BINAS_CORE_TLS:
+      BINAS_PORTAL_A:
+      BINAS_PORTAL_B:
+      BINAS_PORTAL_TLS:
+    volumes:
+      - ../docker/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ${BINAS_SETTINGS}/programs:/run/settings:ro
+      # The certificate that the browsers of the staff see.
+      - ${BINAS_SETTINGS}/entry:/run/entry:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/entry-ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    ulimits: { nofile: "${BINAS_OPEN_FILES:-100000}" }
+    mem_limit: 1g
+
+  # These run as the owner of a database, then end.
+  owner:
+    <<: *core
+    profiles: [owner]
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/core-owner:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/core-owner:/run/access:ro
+  message-owner:
+    <<: *core
+    profiles: [owner]
+    image: binas-message:${MESSAGE_RELEASE:?which release}
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/message-owner:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/message-owner:/run/access:ro

@@ -24,6 +24,7 @@ import time
 import yaml
 
 import backup
+import measure
 import settings
 from common import ALIVE, DATA, HERE, NAME, RUN, THERE, ask, leader, log, number, run
 
@@ -139,6 +140,7 @@ def main():
                 end(server)
                 server = None
                 continue
+            measure.write()
             saver.look()
     except Stopped:
         log("stopping")

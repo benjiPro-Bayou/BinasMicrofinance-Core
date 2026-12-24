@@ -55,7 +55,7 @@ live live.sh end
 [ ! -e "$machines/live/vault/administrator" ] || fail "the access of the administrator is still there"
 VAULT_TOKEN=$old live look.sh token lookup > /dev/null 2>&1 && fail "the old access of the administrator works"
 password=$(cut -d' ' -f2 "$work/operator")
-live access.sh app-a worku <<< "$password" | tar -xC "$machines/app-a/run" || fail "an operator cannot give a machine its access"
+BINAS_OPERATOR_PASSWORD=$password live access.sh app-a worku | tar -xC "$machines/app-a/run" || fail "an operator cannot give a machine its access"
 login app-a app-a > /dev/null || fail "the new access does not work"
 as_operator=$(live look.sh write -field=token auth/operators/login/worku password="$password")
 VAULT_TOKEN=$as_operator live look.sh read database/creds/core-sample-app > /dev/null 2>&1 && fail "an operator gets a login to the database"
@@ -75,11 +75,13 @@ open_vaults abel
 within 20 is_open 1 || fail "three people do not open it"
 
 step "three people make a new administrator"
-nonce=$(live live.sh administrator start | sed 's/.*: //')
-gives hana live.sh administrator part "$nonce"
-gives meron live.sh administrator part "$nonce"
-made=$(gives tigist live.sh administrator part "$nonce")
-live live.sh administrator take "$made"
+export BINAS_OPERATOR_PASSWORD=$password
+live live.sh administrator start nobody > /dev/null 2>&1 && fail "somebody unknown starts it"
+nonce=$(live live.sh administrator start worku | sed 's/.*: //')
+gives hana live.sh administrator part worku "$nonce"
+gives meron live.sh administrator part worku "$nonce"
+made=$(gives tigist live.sh administrator part worku "$nonce")
+live live.sh administrator take worku "$made"
 live look.sh policy list | grep -qx operator || fail "the new administrator may do nothing"
 
 step "the second site opens the backup"
@@ -91,10 +93,13 @@ live look.sh kv put -mount=secret core-sample/after x=1 > /dev/null
 second backup
 live live.sh end
 second restore
+sleep 3
 for who in hana meron tigist; do
   base64 -d "$machines/live/parts/$who.part" | gpg --homedir "$work/people/$who" --batch --quiet --decrypt 2> /dev/null |
     BINAS_VAULT_SERVERS=https://vault-4.binas.internal:8200 live unseal.sh
 done
 within 30 is_open 4 || fail "the second site does not open the backup"
-access_c() { access app-c > /dev/null; }
+leads() { docker exec -e VAULT_CACERT=/run/settings/authority.pem -e VAULT_ADDR=https://vault-4.binas.internal:8200 vault-4.binas.internal vault status | grep -Eq '^HA Mode +active'; }
+within 20 leads || fail "the Vault of the second site does not work"
+BINAS_VAULT_SERVERS=https://vault-4.binas.internal:8200 access app-c || fail "no access for a machine of the second site"
 step "all good"

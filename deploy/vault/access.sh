@@ -10,9 +10,7 @@ operator=${3:?who are you}
 umask 077
 address=$(setting BINAS_PROGRAM_MACHINES | tr ' ' '\n' | sed -n "s/^$machine=//p")
 [ -n "$address" ] || { echo "$machine has no programs in the plan" >&2; exit 1; }
-if [ -t 0 ]; then read -rsp "password of $operator: " password; echo >&2; else read -r password; fi
-VAULT_TOKEN=$(in_vault vault write -field=token "auth/operators/login/$operator" password=- <<< "$password")
-export VAULT_TOKEN
+as_operator "$operator"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 for program in core-app core-owner message-app message-owner report-app; do
