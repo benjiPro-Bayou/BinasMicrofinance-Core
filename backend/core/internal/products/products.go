@@ -397,7 +397,7 @@ func write(ctx context.Context, tx pgx.Tx, c change.Record, k *kind, id uuid.UUI
 // record was active.
 func (k *kind) stay() (list []field) {
 	for _, f := range k.fields() {
-		if f.Type == coreapi.FieldCurrency || k.Kind == dataTable && (f.Name == "belongs_to" || f.Name == "many") {
+		if f.Type == coreapi.FieldCurrency || k.Kind == dataTable && (f.Name == "belongs_to" || f.Name == "many") || k.Kind == collateral && f.Name == "unit" {
 			list = append(list, f)
 		}
 	}

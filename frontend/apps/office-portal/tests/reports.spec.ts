@@ -49,8 +49,8 @@ test('a report leaves the system as a file, and the list of runs shows it', asyn
 
 test('the first page shows figures that are worked out already', async ({ page }) => {
   await page.goto('/office/back-office');
-  await expect(page.getByRole('heading', { name: 'Open offices' })).toBeVisible();
-  await expect(page.locator('.figure')).toHaveText(/^\d+$/);
+  const offices = page.locator('.card', { has: page.getByRole('heading', { name: 'Open offices' }) });
+  await expect(offices.locator('.figure')).toHaveText(/^\d+$/);
   await expect(page.locator('.bars li').first()).toBeVisible();
 });
 

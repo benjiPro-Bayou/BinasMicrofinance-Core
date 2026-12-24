@@ -706,6 +706,26 @@ func target(ctx context.Context, q database.Querier, id uuid.UUID) (c *client, o
 	return c, of, reach.Check(ctx, c.office)
 }
 
+// takes says why nothing can be added to the record.
+func (c *client) takes() error {
+	switch {
+	case c.status == coreapi.ClientMerged:
+		return errMerged
+	case !c.open():
+		return errOver
+	}
+	return nil
+}
+
+// Open gives a client to whose record another module can add something now.
+func Open(ctx context.Context, q database.Querier, id uuid.UUID) (Short, error) {
+	c, _, err := target(ctx, q, id)
+	if err != nil {
+		return Short{}, err
+	}
+	return Short{c.name, c.number, c.kind, c.status, c.office}, c.takes()
+}
+
 // Extra gives the extra fields of a client. Some tables are only for persons
 // or only for companies.
 func Extra(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.ExtraTables, err error) {
@@ -728,13 +748,11 @@ func Extra(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.E
 // SaveExtra changes the extra fields of a client.
 func SaveExtra(ctx context.Context, tx pgx.Tx, r change.Record, id, table, row uuid.UUID, in coreapi.ExtraInput) (int, error) {
 	c, of, err := target(ctx, tx, id)
-	switch {
-	case err != nil:
+	if err != nil {
 		return 0, err
-	case c.status == coreapi.ClientMerged:
-		return 0, errMerged
-	case !c.open():
-		return 0, errOver
+	}
+	if err := c.takes(); err != nil {
+		return 0, err
 	}
 	if of == products.OfClient {
 		shown, err := Extra(ctx, tx, id)
