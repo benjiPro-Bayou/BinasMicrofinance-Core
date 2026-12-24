@@ -364,7 +364,7 @@ func TestBecomeAClient(t *testing.T) {
 
 	form := officer.read("/client-form?office=" + bole)
 	if form["today"] != "2026-12-24" || form["country"] != "ET" || form["phone_code"] != "251" || words(form["address_levels"]) != "[Region Zone Woreda Kebele]" ||
-		words(form["lists"].(object)["marital_status"]) != "[Single Married Divorced Widowed]" || len(form["lists"].(object)) != 12 || len(form["languages"].([]any)) != 7 {
+		words(form["lists"].(object)["marital_status"]) != "[Single Married Divorced Widowed]" || len(form["lists"].(object)) != 14 || len(form["languages"].([]any)) != 7 {
 		t.Errorf("the form: %v", form)
 	}
 	officer.ask("GET", "/client-form?office="+piassa, nil, "outside_office")
@@ -1072,17 +1072,15 @@ func TestManyClients(t *testing.T) {
 			t.Fatal(sql, err)
 		}
 	}
-	var indexes []string
-	if err := conn.QueryRow(ctx, `SELECT array_agg(indexdef) FROM pg_indexes WHERE schemaname = 'clients' AND tablename = 'client' AND indexname <> 'client_pkey'`).Scan(&indexes); err != nil {
+	var dropped, indexes []string
+	if err := conn.QueryRow(ctx, `SELECT array_agg(indexname::text), array_agg(indexdef) FROM pg_indexes WHERE schemaname = 'clients' AND tablename = 'client' AND indexname <> 'client_pkey'`).Scan(&dropped, &indexes); err != nil {
 		t.Fatal(err)
 	}
 	run(`SET statement_timeout = 0; SET maintenance_work_mem = '1GB'; SET synchronous_commit = off; ALTER TABLE clients.client DISABLE TRIGGER count_total`)
 	// Only the program can seal a phone number, so these have only what the
 	// search needs. The other sealed field makes them as large as real ones.
 	run(`ALTER TABLE clients.client DROP CONSTRAINT ` + s.checkAbout("mobile_search"))
-	for _, index := range indexes {
-		run(`DROP INDEX clients.` + strings.Fields(index)[2])
-	}
+	run(`DROP INDEX clients.` + strings.Join(dropped, ", clients."))
 	run(`
 		INSERT INTO clients.client (id, kind, number, office_id, status, name, normal, born_on, email, mobile_search, details, level, risk, risk_reasons, looked_on, check_on, registered_on, active_on, version, change_id)
 		SELECT uuidv7(), 'person', lpad((n + 1000)::text, 9, '0'), o[1 + n % cardinality(o)], 'active', first || ' ' || father || ' ' || grandfather, lower(first || ' ' || father || ' ' || grandfather), born,

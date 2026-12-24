@@ -193,6 +193,30 @@ func (e ApprovalWhoKind) Valid() bool {
 	}
 }
 
+// Defines values for Attendance.
+const (
+	CameAbsent  Attendance = "absent"
+	CameLate    Attendance = "late"
+	CameLeave   Attendance = "leave"
+	CamePresent Attendance = "present"
+)
+
+// Valid indicates whether the value is a known member of the Attendance enum.
+func (e Attendance) Valid() bool {
+	switch e {
+	case CameAbsent:
+		return true
+	case CameLate:
+		return true
+	case CameLeave:
+		return true
+	case CamePresent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CalculatorProductRateKind.
 const (
 	RateFixed    CalculatorProductRateKind = "fixed"
@@ -1111,6 +1135,45 @@ func (e FundInputStatus) Valid() bool {
 	case FundInputStatusActive:
 		return true
 	case FundInputStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GroupKind.
+const (
+	KindCenter GroupKind = "center"
+	KindGroup  GroupKind = "group"
+)
+
+// Valid indicates whether the value is a known member of the GroupKind enum.
+func (e GroupKind) Valid() bool {
+	switch e {
+	case KindCenter:
+		return true
+	case KindGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GroupScheduleRepeats.
+const (
+	RepeatsDay   GroupScheduleRepeats = "day"
+	RepeatsMonth GroupScheduleRepeats = "month"
+	RepeatsWeek  GroupScheduleRepeats = "week"
+)
+
+// Valid indicates whether the value is a known member of the GroupScheduleRepeats enum.
+func (e GroupScheduleRepeats) Valid() bool {
+	switch e {
+	case RepeatsDay:
+		return true
+	case RepeatsMonth:
+		return true
+	case RepeatsWeek:
 		return true
 	default:
 		return false
@@ -2977,6 +3040,7 @@ func (e WatchNameKind) Valid() bool {
 // Defines values for ClientDue.
 const (
 	ClientDueCheck ClientDue = "check"
+	ClientDueData  ClientDue = "data"
 	ClientDuePaper ClientDue = "paper"
 )
 
@@ -2984,6 +3048,8 @@ const (
 func (e ClientDue) Valid() bool {
 	switch e {
 	case ClientDueCheck:
+		return true
+	case ClientDueData:
 		return true
 	case ClientDuePaper:
 		return true
@@ -3124,6 +3190,7 @@ func (e ListClientsParamsKind) Valid() bool {
 // Defines values for ListClientsParamsDue.
 const (
 	ListClientsParamsDueCheck ListClientsParamsDue = "check"
+	ListClientsParamsDueData  ListClientsParamsDue = "data"
 	ListClientsParamsDuePaper ListClientsParamsDue = "paper"
 )
 
@@ -3131,6 +3198,8 @@ const (
 func (e ListClientsParamsDue) Valid() bool {
 	switch e {
 	case ListClientsParamsDueCheck:
+		return true
+	case ListClientsParamsDueData:
 		return true
 	case ListClientsParamsDuePaper:
 		return true
@@ -3510,6 +3579,9 @@ type ApprovalWho struct {
 // ApprovalWhoKind Everybody with the right to check, somebody at a higher office, a role, or one person
 type ApprovalWhoKind string
 
+// Attendance defines model for Attendance.
+type Attendance string
+
 // AuditLine defines model for AuditLine.
 type AuditLine struct {
 	Action     string              `json:"action"`
@@ -3744,13 +3816,22 @@ type ClientFull struct {
 	// Email Only the beginning and the end
 	Email *string `json:"email,omitempty"`
 
+	// Groups The group of now first, then those before
+	Groups *[]ClientGroup `json:"groups,omitempty"`
+
+	// LevelUntil A day without a time, always in the Gregorian calendar
+	LevelUntil *Day `json:"level_until,omitempty"`
+
 	// LookedOn A day without a time, always in the Gregorian calendar
 	LookedOn *Day `json:"looked_on,omitempty"`
 
 	// MayDecide This client can still be changed
-	MayDecide    bool            `json:"may_decide"`
-	MergedFrom   *[]Named        `json:"merged_from,omitempty"`
-	MergedInto   *Named          `json:"merged_into,omitempty"`
+	MayDecide  bool     `json:"may_decide"`
+	MergedFrom *[]Named `json:"merged_from,omitempty"`
+	MergedInto *Named   `json:"merged_into,omitempty"`
+
+	// Missing What every client must have or the level of now needs. A client from an old system can lack something
+	Missing      []ClientMissing `json:"missing"`
 	NextLevel    []ClientMissing `json:"next_level"`
 	OldNumbers   *[]string       `json:"old_numbers,omitempty"`
 	Papers       []ClientPaper   `json:"papers"`
@@ -3763,6 +3844,20 @@ type ClientFull struct {
 	StaffHistory []ClientPeriod `json:"staff_history"`
 	Version      int            `json:"version"`
 	Waits        *Waits         `json:"waits,omitempty"`
+}
+
+// ClientGroup defines model for ClientGroup.
+type ClientGroup struct {
+	Id     openapi_types.UUID `json:"id"`
+	Name   string             `json:"name"`
+	Number string             `json:"number"`
+	Roles  []string           `json:"roles"`
+
+	// Since A day without a time, always in the Gregorian calendar
+	Since Day `json:"since"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until *Day `json:"until,omitempty"`
 }
 
 // ClientHistory defines model for ClientHistory.
@@ -4070,13 +4165,20 @@ type ClientRiskInput struct {
 // ClientRules defines model for ClientRules.
 type ClientRules struct {
 	// AdultAge Younger persons cannot become clients
-	AdultAge     int          `json:"adult_age"`
-	Company      []ClientNeed `json:"company"`
-	LeastCompany int          `json:"least_company"`
+	AdultAge int          `json:"adult_age"`
+	Company  []ClientNeed `json:"company"`
+
+	// GroupLeast So many members a new group needs
+	GroupLeast   int `json:"group_least"`
+	GroupMost    int `json:"group_most"`
+	LeastCompany int `json:"least_company"`
 
 	// LeastPerson The lowest level with which a person can become a client
 	LeastPerson int           `json:"least_person"`
 	Levels      []ClientLevel `json:"levels"`
+
+	// OldLevelDays So many days a client from an old system keeps the level of there while papers are missing
+	OldLevelDays int `json:"old_level_days"`
 
 	// OwnerShare Percent from which somebody counts as a real owner
 	OwnerShare int `json:"owner_share"`
@@ -4128,7 +4230,10 @@ type ClientSummary struct {
 
 	// CheckDue How many fit the search; 1001 means more than 1,000
 	CheckDue Count `json:"check_due"`
-	Groups   int64 `json:"groups"`
+
+	// DataDue How many fit the search; 1001 means more than 1,000
+	DataDue Count `json:"data_due"`
+	Groups  int64 `json:"groups"`
 
 	// Joined Active since the first day of this month
 	Joined int64 `json:"joined"`
@@ -4760,6 +4865,234 @@ type FundInputStatus string
 // FundList defines model for FundList.
 type FundList struct {
 	Items []Fund `json:"items"`
+}
+
+// Group defines model for Group.
+type Group struct {
+	Center *Named `json:"center,omitempty"`
+
+	// Groups Only of a center
+	Groups *int               `json:"groups,omitempty"`
+	Id     openapi_types.UUID `json:"id"`
+	Kind   GroupKind          `json:"kind"`
+
+	// Members Persons and companies, for a center those of all its groups
+	Members int    `json:"members"`
+	Name    string `json:"name"`
+
+	// NextMeeting A day without a time, always in the Gregorian calendar
+	NextMeeting *Day   `json:"next_meeting,omitempty"`
+	Number      string `json:"number"`
+	Office      Named  `json:"office"`
+	Staff       *Named `json:"staff,omitempty"`
+
+	// Status pending: approved by a second person, and the check by the compliance office is not over
+	Status ClientStatus `json:"status"`
+	Time   *string      `json:"time,omitempty"`
+}
+
+// GroupFull defines model for GroupFull.
+type GroupFull struct {
+	// ClosedOn A day without a time, always in the Gregorian calendar
+	ClosedOn   *Day    `json:"closed_on,omitempty"`
+	ExternalId *string `json:"external_id,omitempty"`
+
+	// FewMembers It has fewer members than a group needs
+	FewMembers    bool           `json:"few_members"`
+	Group         Group          `json:"group"`
+	LaterSchedule *GroupSchedule `json:"later_schedule,omitempty"`
+	MayChange     bool           `json:"may_change"`
+	Members       []GroupMember  `json:"members"`
+
+	// MissingLists Planned meetings of the last weeks without a list of who came
+	MissingLists []Day `json:"missing_lists"`
+	NextMeetings []Day `json:"next_meetings"`
+
+	// Reason Why it was closed
+	Reason *string `json:"reason,omitempty"`
+
+	// RegisteredOn A day without a time, always in the Gregorian calendar
+	RegisteredOn Day            `json:"registered_on"`
+	Schedule     *GroupSchedule `json:"schedule,omitempty"`
+	StaffHistory []ClientPeriod `json:"staff_history"`
+	Version      int            `json:"version"`
+	Waits        *Waits         `json:"waits,omitempty"`
+
+	// WithCenter It meets when its center meets
+	WithCenter *bool `json:"with_center,omitempty"`
+}
+
+// GroupInput Members, roles, schedule, staff and center only count for a new one; later each has its own step
+type GroupInput struct {
+	CenterId   *openapi_types.UUID `json:"center_id,omitempty"`
+	ExternalId *string             `json:"external_id,omitempty"`
+	Kind       GroupKind           `json:"kind"`
+
+	// Members Clients of a group, or groups of a center
+	Members  *[]openapi_types.UUID `json:"members,omitempty"`
+	Name     string                `json:"name"`
+	OfficeId openapi_types.UUID    `json:"office_id"`
+	Roles    *[]GroupRole          `json:"roles,omitempty"`
+	Schedule *GroupSchedule        `json:"schedule,omitempty"`
+	StaffId  *openapi_types.UUID   `json:"staff_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// GroupKind defines model for GroupKind.
+type GroupKind string
+
+// GroupList defines model for GroupList.
+type GroupList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count Count   `json:"count"`
+	Items []Group `json:"items"`
+	Next  *string `json:"next,omitempty"`
+}
+
+// GroupMeeting defines model for GroupMeeting.
+type GroupMeeting struct {
+	Absent int `json:"absent"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// Groups Only of a center: the groups with a list
+	Groups *int `json:"groups,omitempty"`
+	Late   int  `json:"late"`
+
+	// Leave Away with a reason that was told before
+	Leave   int     `json:"leave"`
+	Note    *string `json:"note,omitempty"`
+	Present int     `json:"present"`
+}
+
+// GroupMeetingFull defines model for GroupMeetingFull.
+type GroupMeetingFull struct {
+	// Day A day without a time, always in the Gregorian calendar
+	Day     Day `json:"day"`
+	Members []struct {
+		Came *Attendance `json:"came,omitempty"`
+
+		// HasList Only of a center, whose members are groups: it is recorded who came
+		HasList *bool              `json:"has_list,omitempty"`
+		Id      openapi_types.UUID `json:"id"`
+		Name    string             `json:"name"`
+		Number  string             `json:"number"`
+	} `json:"members"`
+	Note    *string `json:"note,omitempty"`
+	Planned bool    `json:"planned"`
+
+	// Version 0 while there is no list
+	Version int `json:"version"`
+}
+
+// GroupMeetingInput defines model for GroupMeetingInput.
+type GroupMeetingInput struct {
+	// Members Everybody who was a member on that day
+	Members []struct {
+		Came Attendance         `json:"came"`
+		Id   openapi_types.UUID `json:"id"`
+	} `json:"members"`
+	Note *string `json:"note,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// GroupMeetingList defines model for GroupMeetingList.
+type GroupMeetingList struct {
+	Items []GroupMeeting `json:"items"`
+	Next  *string        `json:"next,omitempty"`
+}
+
+// GroupMember defines model for GroupMember.
+type GroupMember struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Members Only of a group in a center
+	Members *int     `json:"members,omitempty"`
+	Name    string   `json:"name"`
+	Number  string   `json:"number"`
+	Roles   []string `json:"roles"`
+
+	// Since A day without a time, always in the Gregorian calendar
+	Since Day `json:"since"`
+
+	// Status pending: approved by a second person, and the check by the compliance office is not over
+	Status ClientStatus `json:"status"`
+}
+
+// GroupMembersInput defines model for GroupMembersInput.
+type GroupMembersInput struct {
+	Add []openapi_types.UUID `json:"add"`
+
+	// Reason Needed when somebody is taken out
+	Reason *string              `json:"reason,omitempty"`
+	Remove []openapi_types.UUID `json:"remove"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// GroupMembersMove defines model for GroupMembersMove.
+type GroupMembersMove struct {
+	Members []openapi_types.UUID `json:"members"`
+	Reason  string               `json:"reason"`
+	To      openapi_types.UUID   `json:"to"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// GroupRole defines model for GroupRole.
+type GroupRole struct {
+	MemberId openapi_types.UUID `json:"member_id"`
+
+	// Role One of the list of roles in a group, such as Leader
+	Role string `json:"role"`
+}
+
+// GroupRolesInput defines model for GroupRolesInput.
+type GroupRolesInput struct {
+	// Roles All roles from now on
+	Roles []GroupRole `json:"roles"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// GroupSchedule defines model for GroupSchedule.
+type GroupSchedule struct {
+	// Every 2 with week is every second week
+	Every   int                  `json:"every"`
+	Place   *string              `json:"place,omitempty"`
+	Repeats GroupScheduleRepeats `json:"repeats"`
+
+	// SameWeekday Only with month: the same weekday, such as every second Wednesday, and not the same date
+	SameWeekday *bool `json:"same_weekday,omitempty"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day    `json:"starts_on"`
+	Time     string `json:"time"`
+}
+
+// GroupScheduleRepeats defines model for GroupSchedule.Repeats.
+type GroupScheduleRepeats string
+
+// GroupScheduleInput Without a schedule it has no meetings of its own from today on, and a group meets when its center does
+type GroupScheduleInput struct {
+	Schedule *GroupSchedule `json:"schedule,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
 }
 
 // Holiday defines model for Holiday.
@@ -5843,6 +6176,29 @@ type Me struct {
 	// Unread 100 means 100 or more
 	Unread   int    `json:"unread"`
 	Username string `json:"username"`
+}
+
+// Meeting defines model for Meeting.
+type Meeting struct {
+	Group Group `json:"group"`
+
+	// HasList It is recorded who came
+	HasList bool    `json:"has_list"`
+	Place   *string `json:"place,omitempty"`
+	Time    string  `json:"time"`
+
+	// WithCenter It meets together with its center
+	WithCenter *bool `json:"with_center,omitempty"`
+}
+
+// MeetingList defines model for MeetingList.
+type MeetingList struct {
+	// Day A day without a time, always in the Gregorian calendar
+	Day   Day       `json:"day"`
+	Items []Meeting `json:"items"`
+
+	// More There are more than one page shows, so an office or a member of staff must be chosen
+	More bool `json:"more"`
 }
 
 // MessageChannel sms_second is the second SMS company
@@ -7862,6 +8218,12 @@ type From = Day
 // FromDay A day without a time, always in the Gregorian calendar
 type FromDay = Day
 
+// GroupCenter defines model for GroupCenter.
+type GroupCenter = string
+
+// GroupKindIs defines model for GroupKindIs.
+type GroupKindIs = GroupKind
+
 // HitState defines model for HitState.
 type HitState = WatchHitState
 
@@ -7904,8 +8266,14 @@ type Limit = int
 // MatrixNumber defines model for MatrixNumber.
 type MatrixNumber = int
 
+// MeetingDay A day without a time, always in the Gregorian calendar
+type MeetingDay = Day
+
 // OfficeStatus defines model for OfficeStatus.
 type OfficeStatus string
+
+// OnDay A day without a time, always in the Gregorian calendar
+type OnDay = Day
 
 // OnlyWrong defines model for OnlyWrong.
 type OnlyWrong = bool
@@ -8134,7 +8502,7 @@ type ListClientsParams struct {
 	// Staff The number of a member of staff, or nobody
 	Staff *ClientStaff `form:"staff,omitempty" json:"staff,omitempty"`
 
-	// Due Only clients whose data must be checked again, or whose papers end soon
+	// Due Only clients whose data must be checked again, whose papers end soon, or whose data are not complete
 	Due          *ListClientsParamsDue `form:"due,omitempty" json:"due,omitempty"`
 	Risk         *ClientRisk           `form:"risk,omitempty" json:"risk,omitempty"`
 	PublicOffice *PublicOffice         `form:"public_office,omitempty" json:"public_office,omitempty"`
@@ -8501,6 +8869,107 @@ type SaveFundParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListGroupsParams defines parameters for ListGroups.
+type ListGroupsParams struct {
+	Kind GroupKindIs `form:"kind" json:"kind"`
+
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below          `form:"below,omitempty" json:"below,omitempty"`
+	Status *ClientStatusIs `form:"status,omitempty" json:"status,omitempty"`
+
+	// Staff The number of a member of staff, or nobody
+	Staff *ClientStaff `form:"staff,omitempty" json:"staff,omitempty"`
+
+	// Center The number of a center, or none for groups without one
+	Center *GroupCenter `form:"center,omitempty" json:"center,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveGroupParams defines parameters for SaveGroup.
+type SaveGroupParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListGroupMeetingsParams defines parameters for ListGroupMeetings.
+type ListGroupMeetingsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveGroupMeetingParams defines parameters for SaveGroupMeeting.
+type SaveGroupMeetingParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ChangeGroupMembersParams defines parameters for ChangeGroupMembers.
+type ChangeGroupMembersParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// MoveGroupMembersParams defines parameters for MoveGroupMembers.
+type MoveGroupMembersParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveGroupRolesParams defines parameters for SaveGroupRoles.
+type SaveGroupRolesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveGroupScheduleParams defines parameters for SaveGroupSchedule.
+type SaveGroupScheduleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListHolidaysParams defines parameters for ListHolidays.
 type ListHolidaysParams struct {
 	From *HolidaysFrom `form:"from,omitempty" json:"from,omitempty"`
@@ -8773,6 +9242,18 @@ type UnlinkAppParams struct {
 type ListNoticesParams struct {
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListMeetingsParams defines parameters for ListMeetings.
+type ListMeetingsParams struct {
+	// Day The business date when it is left out
+	Day *OnDay `form:"day,omitempty" json:"day,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+
+	// Staff The number of a member of staff, or nobody
+	Staff *ClientStaff `form:"staff,omitempty" json:"staff,omitempty"`
 }
 
 // SaveMessageKindParams defines parameters for SaveMessageKind.
@@ -9473,6 +9954,24 @@ type SaveFormItemJSONRequestBody = ItemInput
 // SaveFundJSONRequestBody defines body for SaveFund for application/json ContentType.
 type SaveFundJSONRequestBody = FundInput
 
+// SaveGroupJSONRequestBody defines body for SaveGroup for application/json ContentType.
+type SaveGroupJSONRequestBody = GroupInput
+
+// SaveGroupMeetingJSONRequestBody defines body for SaveGroupMeeting for application/json ContentType.
+type SaveGroupMeetingJSONRequestBody = GroupMeetingInput
+
+// ChangeGroupMembersJSONRequestBody defines body for ChangeGroupMembers for application/json ContentType.
+type ChangeGroupMembersJSONRequestBody = GroupMembersInput
+
+// MoveGroupMembersJSONRequestBody defines body for MoveGroupMembers for application/json ContentType.
+type MoveGroupMembersJSONRequestBody = GroupMembersMove
+
+// SaveGroupRolesJSONRequestBody defines body for SaveGroupRoles for application/json ContentType.
+type SaveGroupRolesJSONRequestBody = GroupRolesInput
+
+// SaveGroupScheduleJSONRequestBody defines body for SaveGroupSchedule for application/json ContentType.
+type SaveGroupScheduleJSONRequestBody = GroupScheduleInput
+
 // SaveHolidayJSONRequestBody defines body for SaveHoliday for application/json ContentType.
 type SaveHolidayJSONRequestBody = HolidayInput
 
@@ -9883,6 +10382,36 @@ type ServerInterface interface {
 	// SaveFund Add or change a money source
 	// (PUT /funds/{id})
 	SaveFund(w http.ResponseWriter, r *http.Request, id Id, params SaveFundParams)
+	// ListGroups Groups or centers
+	// (GET /groups)
+	ListGroups(w http.ResponseWriter, r *http.Request, params ListGroupsParams)
+	// GetGroup A group or a center with its members and meetings
+	// (GET /groups/{id})
+	GetGroup(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveGroup Make a group or a center, or change its name
+	// (PUT /groups/{id})
+	SaveGroup(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupParams)
+	// ListGroupMeetings Meetings that took place, the newest first
+	// (GET /groups/{id}/meetings)
+	ListGroupMeetings(w http.ResponseWriter, r *http.Request, id Id, params ListGroupMeetingsParams)
+	// GetGroupMeeting Who came to a meeting
+	// (GET /groups/{id}/meetings/{day})
+	GetGroupMeeting(w http.ResponseWriter, r *http.Request, id Id, day MeetingDay)
+	// SaveGroupMeeting Record who came to a meeting
+	// (PUT /groups/{id}/meetings/{day})
+	SaveGroupMeeting(w http.ResponseWriter, r *http.Request, id Id, day MeetingDay, params SaveGroupMeetingParams)
+	// ChangeGroupMembers Add members and take members out
+	// (POST /groups/{id}/members)
+	ChangeGroupMembers(w http.ResponseWriter, r *http.Request, id Id, params ChangeGroupMembersParams)
+	// MoveGroupMembers Move members to another group, or groups to another center
+	// (POST /groups/{id}/moved-members)
+	MoveGroupMembers(w http.ResponseWriter, r *http.Request, id Id, params MoveGroupMembersParams)
+	// SaveGroupRoles Say who leads a group
+	// (PUT /groups/{id}/roles)
+	SaveGroupRoles(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupRolesParams)
+	// SaveGroupSchedule Say when a group or a center meets
+	// (PUT /groups/{id}/schedule)
+	SaveGroupSchedule(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupScheduleParams)
 	// GetLive The program is running
 	// (GET /health/live)
 	GetLive(w http.ResponseWriter, r *http.Request)
@@ -10039,6 +10568,9 @@ type ServerInterface interface {
 	// SignOut Sign out
 	// (POST /me/sign-out)
 	SignOut(w http.ResponseWriter, r *http.Request)
+	// ListMeetings Groups that meet on one day
+	// (GET /meetings)
+	ListMeetings(w http.ResponseWriter, r *http.Request, params ListMeetingsParams)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(w http.ResponseWriter, r *http.Request)
@@ -14728,6 +15260,807 @@ func (siw *ServerInterfaceWrapper) SaveFund(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// ListGroups operation middleware
+func (siw *ServerInterfaceWrapper) ListGroups(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGroupsParams
+
+	// ------------- Required query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "staff" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "staff", r.URL.Query(), &params.Staff, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "staff"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "staff", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "center" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "center", r.URL.Query(), &params.Center, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "center"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "center", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGroups(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetGroup operation middleware
+func (siw *ServerInterfaceWrapper) GetGroup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGroup(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveGroup operation middleware
+func (siw *ServerInterfaceWrapper) SaveGroup(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveGroupParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveGroup(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListGroupMeetings operation middleware
+func (siw *ServerInterfaceWrapper) ListGroupMeetings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGroupMeetingsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListGroupMeetings(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetGroupMeeting operation middleware
+func (siw *ServerInterfaceWrapper) GetGroupMeeting(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "day" -------------
+	var day MeetingDay
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", r.PathValue("day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetGroupMeeting(w, r, id, day)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveGroupMeeting operation middleware
+func (siw *ServerInterfaceWrapper) SaveGroupMeeting(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "day" -------------
+	var day MeetingDay
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", r.PathValue("day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveGroupMeetingParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveGroupMeeting(w, r, id, day, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeGroupMembers operation middleware
+func (siw *ServerInterfaceWrapper) ChangeGroupMembers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChangeGroupMembersParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeGroupMembers(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MoveGroupMembers operation middleware
+func (siw *ServerInterfaceWrapper) MoveGroupMembers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MoveGroupMembersParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MoveGroupMembers(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveGroupRoles operation middleware
+func (siw *ServerInterfaceWrapper) SaveGroupRoles(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveGroupRolesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveGroupRoles(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveGroupSchedule operation middleware
+func (siw *ServerInterfaceWrapper) SaveGroupSchedule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveGroupScheduleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveGroupSchedule(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLive operation middleware
 func (siw *ServerInterfaceWrapper) GetLive(w http.ResponseWriter, r *http.Request) {
 
@@ -17184,6 +18517,65 @@ func (siw *ServerInterfaceWrapper) SignOut(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SignOut(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMeetings operation middleware
+func (siw *ServerInterfaceWrapper) ListMeetings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMeetingsParams
+
+	// ------------- Optional query parameter "day" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "day", r.URL.Query(), &params.Day, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "day"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "staff" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "staff", r.URL.Query(), &params.Staff, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "staff"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "staff", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMeetings(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -23103,6 +24495,17 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-rules", wrapper.SaveClientRules)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-risk-rules", wrapper.GetClientRiskRules)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-risk-rules", wrapper.SaveClientRiskRules)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/groups", wrapper.ListGroups)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/groups/{id}", wrapper.GetGroup)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/groups/{id}", wrapper.SaveGroup)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/groups/{id}/members", wrapper.ChangeGroupMembers)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/groups/{id}/moved-members", wrapper.MoveGroupMembers)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/groups/{id}/roles", wrapper.SaveGroupRoles)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/groups/{id}/schedule", wrapper.SaveGroupSchedule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/groups/{id}/meetings", wrapper.ListGroupMeetings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/groups/{id}/meetings/{day}", wrapper.GetGroupMeeting)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/groups/{id}/meetings/{day}", wrapper.SaveGroupMeeting)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/meetings", wrapper.ListMeetings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/search", wrapper.Search)
 
 	return m
@@ -26268,6 +27671,495 @@ func (response SaveFunddefaultApplicationProblemPlusJSONResponse) VisitSaveFundR
 	return err
 }
 
+type ListGroupsRequestObject struct {
+	Params ListGroupsParams
+}
+
+type ListGroupsResponseObject interface {
+	VisitListGroupsResponse(w http.ResponseWriter) error
+}
+
+type ListGroups200JSONResponse GroupList
+
+func (response ListGroups200JSONResponse) VisitListGroupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGroupsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListGroupsdefaultApplicationProblemPlusJSONResponse) VisitListGroupsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGroupRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetGroupResponseObject interface {
+	VisitGetGroupResponse(w http.ResponseWriter) error
+}
+
+type GetGroup200JSONResponse GroupFull
+
+func (response GetGroup200JSONResponse) VisitGetGroupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGroupdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetGroupdefaultApplicationProblemPlusJSONResponse) VisitGetGroupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveGroupParams
+	Body   *SaveGroupJSONRequestBody
+}
+
+type SaveGroupResponseObject interface {
+	VisitSaveGroupResponse(w http.ResponseWriter) error
+}
+
+type SaveGroup200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveGroup200JSONResponse) VisitSaveGroupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroup202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveGroup202JSONResponse) VisitSaveGroupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveGroupdefaultApplicationProblemPlusJSONResponse) VisitSaveGroupResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGroupMeetingsRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListGroupMeetingsParams
+}
+
+type ListGroupMeetingsResponseObject interface {
+	VisitListGroupMeetingsResponse(w http.ResponseWriter) error
+}
+
+type ListGroupMeetings200JSONResponse GroupMeetingList
+
+func (response ListGroupMeetings200JSONResponse) VisitListGroupMeetingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListGroupMeetingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListGroupMeetingsdefaultApplicationProblemPlusJSONResponse) VisitListGroupMeetingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGroupMeetingRequestObject struct {
+	Id  Id         `json:"id"`
+	Day MeetingDay `json:"day"`
+}
+
+type GetGroupMeetingResponseObject interface {
+	VisitGetGroupMeetingResponse(w http.ResponseWriter) error
+}
+
+type GetGroupMeeting200JSONResponse GroupMeetingFull
+
+func (response GetGroupMeeting200JSONResponse) VisitGetGroupMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetGroupMeetingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetGroupMeetingdefaultApplicationProblemPlusJSONResponse) VisitGetGroupMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupMeetingRequestObject struct {
+	Id     Id         `json:"id"`
+	Day    MeetingDay `json:"day"`
+	Params SaveGroupMeetingParams
+	Body   *SaveGroupMeetingJSONRequestBody
+}
+
+type SaveGroupMeetingResponseObject interface {
+	VisitSaveGroupMeetingResponse(w http.ResponseWriter) error
+}
+
+type SaveGroupMeeting200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveGroupMeeting200JSONResponse) VisitSaveGroupMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupMeeting202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveGroupMeeting202JSONResponse) VisitSaveGroupMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupMeetingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveGroupMeetingdefaultApplicationProblemPlusJSONResponse) VisitSaveGroupMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeGroupMembersRequestObject struct {
+	Id     Id `json:"id"`
+	Params ChangeGroupMembersParams
+	Body   *ChangeGroupMembersJSONRequestBody
+}
+
+type ChangeGroupMembersResponseObject interface {
+	VisitChangeGroupMembersResponse(w http.ResponseWriter) error
+}
+
+type ChangeGroupMembers200JSONResponse struct{ SavedJSONResponse }
+
+func (response ChangeGroupMembers200JSONResponse) VisitChangeGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeGroupMembers202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ChangeGroupMembers202JSONResponse) VisitChangeGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeGroupMembersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeGroupMembersdefaultApplicationProblemPlusJSONResponse) VisitChangeGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveGroupMembersRequestObject struct {
+	Id     Id `json:"id"`
+	Params MoveGroupMembersParams
+	Body   *MoveGroupMembersJSONRequestBody
+}
+
+type MoveGroupMembersResponseObject interface {
+	VisitMoveGroupMembersResponse(w http.ResponseWriter) error
+}
+
+type MoveGroupMembers200JSONResponse struct{ SavedJSONResponse }
+
+func (response MoveGroupMembers200JSONResponse) VisitMoveGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveGroupMembers202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MoveGroupMembers202JSONResponse) VisitMoveGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveGroupMembersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MoveGroupMembersdefaultApplicationProblemPlusJSONResponse) VisitMoveGroupMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupRolesRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveGroupRolesParams
+	Body   *SaveGroupRolesJSONRequestBody
+}
+
+type SaveGroupRolesResponseObject interface {
+	VisitSaveGroupRolesResponse(w http.ResponseWriter) error
+}
+
+type SaveGroupRoles200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveGroupRoles200JSONResponse) VisitSaveGroupRolesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupRoles202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveGroupRoles202JSONResponse) VisitSaveGroupRolesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupRolesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveGroupRolesdefaultApplicationProblemPlusJSONResponse) VisitSaveGroupRolesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupScheduleRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveGroupScheduleParams
+	Body   *SaveGroupScheduleJSONRequestBody
+}
+
+type SaveGroupScheduleResponseObject interface {
+	VisitSaveGroupScheduleResponse(w http.ResponseWriter) error
+}
+
+type SaveGroupSchedule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveGroupSchedule200JSONResponse) VisitSaveGroupScheduleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupSchedule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveGroupSchedule202JSONResponse) VisitSaveGroupScheduleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveGroupScheduledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveGroupScheduledefaultApplicationProblemPlusJSONResponse) VisitSaveGroupScheduleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetLiveRequestObject struct {
 }
 
@@ -28526,6 +30418,45 @@ type SignOutdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SignOutdefaultApplicationProblemPlusJSONResponse) VisitSignOutResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMeetingsRequestObject struct {
+	Params ListMeetingsParams
+}
+
+type ListMeetingsResponseObject interface {
+	VisitListMeetingsResponse(w http.ResponseWriter) error
+}
+
+type ListMeetings200JSONResponse MeetingList
+
+func (response ListMeetings200JSONResponse) VisitListMeetingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMeetingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMeetingsdefaultApplicationProblemPlusJSONResponse) VisitListMeetingsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -33425,6 +35356,36 @@ type StrictServerInterface interface {
 	// SaveFund Add or change a money source
 	// (PUT /funds/{id})
 	SaveFund(ctx context.Context, request SaveFundRequestObject) (SaveFundResponseObject, error)
+	// ListGroups Groups or centers
+	// (GET /groups)
+	ListGroups(ctx context.Context, request ListGroupsRequestObject) (ListGroupsResponseObject, error)
+	// GetGroup A group or a center with its members and meetings
+	// (GET /groups/{id})
+	GetGroup(ctx context.Context, request GetGroupRequestObject) (GetGroupResponseObject, error)
+	// SaveGroup Make a group or a center, or change its name
+	// (PUT /groups/{id})
+	SaveGroup(ctx context.Context, request SaveGroupRequestObject) (SaveGroupResponseObject, error)
+	// ListGroupMeetings Meetings that took place, the newest first
+	// (GET /groups/{id}/meetings)
+	ListGroupMeetings(ctx context.Context, request ListGroupMeetingsRequestObject) (ListGroupMeetingsResponseObject, error)
+	// GetGroupMeeting Who came to a meeting
+	// (GET /groups/{id}/meetings/{day})
+	GetGroupMeeting(ctx context.Context, request GetGroupMeetingRequestObject) (GetGroupMeetingResponseObject, error)
+	// SaveGroupMeeting Record who came to a meeting
+	// (PUT /groups/{id}/meetings/{day})
+	SaveGroupMeeting(ctx context.Context, request SaveGroupMeetingRequestObject) (SaveGroupMeetingResponseObject, error)
+	// ChangeGroupMembers Add members and take members out
+	// (POST /groups/{id}/members)
+	ChangeGroupMembers(ctx context.Context, request ChangeGroupMembersRequestObject) (ChangeGroupMembersResponseObject, error)
+	// MoveGroupMembers Move members to another group, or groups to another center
+	// (POST /groups/{id}/moved-members)
+	MoveGroupMembers(ctx context.Context, request MoveGroupMembersRequestObject) (MoveGroupMembersResponseObject, error)
+	// SaveGroupRoles Say who leads a group
+	// (PUT /groups/{id}/roles)
+	SaveGroupRoles(ctx context.Context, request SaveGroupRolesRequestObject) (SaveGroupRolesResponseObject, error)
+	// SaveGroupSchedule Say when a group or a center meets
+	// (PUT /groups/{id}/schedule)
+	SaveGroupSchedule(ctx context.Context, request SaveGroupScheduleRequestObject) (SaveGroupScheduleResponseObject, error)
 	// GetLive The program is running
 	// (GET /health/live)
 	GetLive(ctx context.Context, request GetLiveRequestObject) (GetLiveResponseObject, error)
@@ -33581,6 +35542,9 @@ type StrictServerInterface interface {
 	// SignOut Sign out
 	// (POST /me/sign-out)
 	SignOut(ctx context.Context, request SignOutRequestObject) (SignOutResponseObject, error)
+	// ListMeetings Groups that meet on one day
+	// (GET /meetings)
+	ListMeetings(ctx context.Context, request ListMeetingsRequestObject) (ListMeetingsResponseObject, error)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(ctx context.Context, request ListMessageKindsRequestObject) (ListMessageKindsResponseObject, error)
@@ -35985,6 +37949,317 @@ func (sh *strictHandler) SaveFund(w http.ResponseWriter, r *http.Request, id Id,
 	}
 }
 
+// ListGroups operation middleware
+func (sh *strictHandler) ListGroups(w http.ResponseWriter, r *http.Request, params ListGroupsParams) {
+	var request ListGroupsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListGroups(ctx, request.(ListGroupsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGroups")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListGroupsResponseObject); ok {
+		if err := validResponse.VisitListGroupsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetGroup operation middleware
+func (sh *strictHandler) GetGroup(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetGroupRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetGroup(ctx, request.(GetGroupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGroup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGroupResponseObject); ok {
+		if err := validResponse.VisitGetGroupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveGroup operation middleware
+func (sh *strictHandler) SaveGroup(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupParams) {
+	var request SaveGroupRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveGroupJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveGroup(ctx, request.(SaveGroupRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveGroup")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveGroupResponseObject); ok {
+		if err := validResponse.VisitSaveGroupResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListGroupMeetings operation middleware
+func (sh *strictHandler) ListGroupMeetings(w http.ResponseWriter, r *http.Request, id Id, params ListGroupMeetingsParams) {
+	var request ListGroupMeetingsRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListGroupMeetings(ctx, request.(ListGroupMeetingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGroupMeetings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListGroupMeetingsResponseObject); ok {
+		if err := validResponse.VisitListGroupMeetingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetGroupMeeting operation middleware
+func (sh *strictHandler) GetGroupMeeting(w http.ResponseWriter, r *http.Request, id Id, day MeetingDay) {
+	var request GetGroupMeetingRequestObject
+
+	request.Id = id
+	request.Day = day
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetGroupMeeting(ctx, request.(GetGroupMeetingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGroupMeeting")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetGroupMeetingResponseObject); ok {
+		if err := validResponse.VisitGetGroupMeetingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveGroupMeeting operation middleware
+func (sh *strictHandler) SaveGroupMeeting(w http.ResponseWriter, r *http.Request, id Id, day MeetingDay, params SaveGroupMeetingParams) {
+	var request SaveGroupMeetingRequestObject
+
+	request.Id = id
+	request.Day = day
+	request.Params = params
+
+	var body SaveGroupMeetingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveGroupMeeting(ctx, request.(SaveGroupMeetingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveGroupMeeting")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveGroupMeetingResponseObject); ok {
+		if err := validResponse.VisitSaveGroupMeetingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeGroupMembers operation middleware
+func (sh *strictHandler) ChangeGroupMembers(w http.ResponseWriter, r *http.Request, id Id, params ChangeGroupMembersParams) {
+	var request ChangeGroupMembersRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ChangeGroupMembersJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeGroupMembers(ctx, request.(ChangeGroupMembersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeGroupMembers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeGroupMembersResponseObject); ok {
+		if err := validResponse.VisitChangeGroupMembersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MoveGroupMembers operation middleware
+func (sh *strictHandler) MoveGroupMembers(w http.ResponseWriter, r *http.Request, id Id, params MoveGroupMembersParams) {
+	var request MoveGroupMembersRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body MoveGroupMembersJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MoveGroupMembers(ctx, request.(MoveGroupMembersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MoveGroupMembers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MoveGroupMembersResponseObject); ok {
+		if err := validResponse.VisitMoveGroupMembersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveGroupRoles operation middleware
+func (sh *strictHandler) SaveGroupRoles(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupRolesParams) {
+	var request SaveGroupRolesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveGroupRolesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveGroupRoles(ctx, request.(SaveGroupRolesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveGroupRoles")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveGroupRolesResponseObject); ok {
+		if err := validResponse.VisitSaveGroupRolesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveGroupSchedule operation middleware
+func (sh *strictHandler) SaveGroupSchedule(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupScheduleParams) {
+	var request SaveGroupScheduleRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveGroupScheduleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveGroupSchedule(ctx, request.(SaveGroupScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveGroupSchedule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveGroupScheduleResponseObject); ok {
+		if err := validResponse.VisitSaveGroupScheduleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetLive operation middleware
 func (sh *strictHandler) GetLive(w http.ResponseWriter, r *http.Request) {
 	var request GetLiveRequestObject
@@ -37446,6 +39721,32 @@ func (sh *strictHandler) SignOut(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SignOutResponseObject); ok {
 		if err := validResponse.VisitSignOutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMeetings operation middleware
+func (sh *strictHandler) ListMeetings(w http.ResponseWriter, r *http.Request, params ListMeetingsParams) {
+	var request ListMeetingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMeetings(ctx, request.(ListMeetingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMeetings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMeetingsResponseObject); ok {
+		if err := validResponse.VisitListMeetingsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

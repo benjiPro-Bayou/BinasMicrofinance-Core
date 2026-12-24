@@ -115,5 +115,10 @@ func Constraint(err error) string {
 // LoginRefused is true when the database does not know the user or password.
 func LoginRefused(err error) bool { return Code(err) == "28P01" || Code(err) == "28000" }
 
-// CodeLockTimeout is the answer when something else held a lock too long.
-const CodeLockTimeout = "55P03"
+const (
+	// CodeLockTimeout is the answer when something else held a lock too long.
+	CodeLockTimeout = "55P03"
+	// CodeDeadlock: two transactions waited for each other, and this one gave
+	// way.
+	CodeDeadlock = "40P01"
+)

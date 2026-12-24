@@ -4,10 +4,12 @@
 package numbers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -174,59 +176,121 @@ func problem(code, message string) error {
 
 // Give gives a new number, in the transaction that makes its record.
 func Give(ctx context.Context, tx pgx.Tx, c change.Record, w Want) (string, error) {
-	all, err := formats(ctx, tx, w.Kind)
+	list, err := GiveMany(ctx, tx, c, []Want{w})
 	if err != nil {
 		return "", err
 	}
-	f := inUse(all, c.BusinessDate)
-	if f == nil {
-		return "", problem("no_number_format", "there is no format for this kind of number yet")
+	return list[0], nil
+}
+
+// GiveMany gives numbers to many records in one go. It goes through the
+// offices in one order, so that two who do this never wait for each other.
+func GiveMany(ctx context.Context, tx pgx.Tx, c change.Record, list []Want) ([]string, error) {
+	out, places := make([]string, len(list)), map[Want][]int{}
+	for n, w := range list {
+		w.Record = uuid.Nil
+		places[w] = append(places[w], n)
 	}
-	v := values{product: w.Product, company: w.Company, country: w.Country, currency: w.Currency, date: c.BusinessDate}
-	if partLength(*f, coreapi.PartOffice) == 0 {
-		return give(ctx, tx, c, *f, w, v)
-	}
-	codes, err := Codes(ctx, tx, w.Office)
-	if err != nil {
-		return "", err
-	}
-	for _, v.office = range codes {
-		if number, err := give(ctx, tx, c, *f, w, v); !errors.Is(err, errFull) {
-			return number, err
+	order := slices.SortedFunc(maps.Keys(places), func(a, b Want) int {
+		if n := strings.Compare(string(a.Kind), string(b.Kind)); n != 0 {
+			return n
+		}
+		return bytes.Compare(a.Office[:], b.Office[:])
+	})
+	for _, w := range order {
+		all, err := formats(ctx, tx, w.Kind)
+		if err != nil {
+			return nil, err
+		}
+		f := inUse(all, c.BusinessDate)
+		if f == nil {
+			return nil, problem("no_number_format", "there is no format for this kind of number yet")
+		}
+		g := giver{c: c, f: *f, list: list, out: out, left: places[w]}
+		if err := g.all(ctx, tx, w); err != nil {
+			return nil, err
 		}
 	}
-	// All numbers of this office are used, or it has no code yet. Work goes on
-	// with the next code.
-	if v.office, err = NextCode(ctx, tx, c, w.Office, nil); err != nil {
-		return "", err
-	}
-	return give(ctx, tx, c, *f, w, v)
+	return out, nil
 }
 
 var errFull = problem("numbers_used_up", "all numbers of this format are used; somebody must give it a new format")
 
-func give(ctx context.Context, tx pgx.Tx, c change.Record, f coreapi.NumberFormatInput, w Want, v values) (string, error) {
+// giver gives numbers to the records of one office.
+type giver struct {
+	c    change.Record
+	f    coreapi.NumberFormatInput
+	list []Want
+	out  []string
+	left []int // the places of those without a number
+}
+
+func (g *giver) all(ctx context.Context, tx pgx.Tx, w Want) error {
+	v := values{product: w.Product, company: w.Company, country: w.Country, currency: w.Currency, date: g.c.BusinessDate}
+	if partLength(g.f, coreapi.PartOffice) == 0 {
+		return g.fill(ctx, tx, w.Kind, v)
+	}
+	codes, err := Codes(ctx, tx, w.Office)
+	if err != nil {
+		return err
+	}
+	for _, v.office = range codes {
+		if err := g.fill(ctx, tx, w.Kind, v); !errors.Is(err, errFull) {
+			return err
+		}
+	}
+	// All numbers of this office are used, or it has no code yet. Work goes on
+	// with the next code.
 	for {
-		var err error
-		if v.running, err = count(ctx, tx, f, v); err != nil {
-			return "", err
+		if v.office, err = NextCode(ctx, tx, g.c, w.Office, nil); err != nil {
+			return err
 		}
-		number, err := write(f, v)
-		if err != nil || w.Kind == coreapi.NumberReceipt {
-			return number, err
+		before := len(g.left)
+		if err := g.fill(ctx, tx, w.Kind, v); !errors.Is(err, errFull) || len(g.left) == before {
+			return err
 		}
-		done, err := tx.Exec(ctx, `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id) VALUES ($1, $2, $3, $4, false, $5) ON CONFLICT DO NOTHING`,
-			family(w.Kind), number, w.Kind, w.Record, c.ID)
-		if err != nil || done.RowsAffected() == 1 {
-			return number, err
-		}
-		// An old number, or one from an earlier format, looks the same. Take
-		// the next one.
 	}
 }
 
-// count takes the next running number at its place.
-func count(ctx context.Context, tx pgx.Tx, f coreapi.NumberFormatInput, v values) (last int64, err error) {
+// fill gives numbers as long as there are some at this place.
+func (g *giver) fill(ctx context.Context, tx pgx.Tx, kind coreapi.NumberKind, v values) error {
+	for len(g.left) > 0 {
+		first, last, err := count(ctx, tx, g.f, v, len(g.left))
+		if err != nil {
+			return err
+		}
+		numbers, records, places := []string{}, []uuid.UUID{}, map[string]int{}
+		for v.running = first; v.running <= last; v.running++ {
+			number, err := write(g.f, v)
+			if err != nil {
+				return err
+			}
+			n := g.left[len(numbers)]
+			numbers, records, places[number] = append(numbers, number), append(records, g.list[n].Record), n
+		}
+		if kind != coreapi.NumberReceipt {
+			// An old number, or one from an earlier format, can look the same.
+			// Then the record takes another one.
+			rows, err := tx.Query(ctx, `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id)
+				SELECT $1, x.number, $2, x.record, false, $3 FROM unnest($4::text[], $5::uuid[]) x(number, record) ON CONFLICT DO NOTHING RETURNING number`, family(kind), kind, g.c.ID, numbers, records)
+			if err != nil {
+				return err
+			}
+			if numbers, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
+				return err
+			}
+		}
+		for _, number := range numbers {
+			g.out[places[number]] = number
+		}
+		g.left = slices.DeleteFunc(slices.Clone(g.left), func(n int) bool { return g.out[n] != "" })
+	}
+	return nil
+}
+
+// count takes the next running numbers at their place: as many as wanted, or
+// fewer when no more are left.
+func count(ctx context.Context, tx pgx.Tx, f coreapi.NumberFormatInput, v values, wanted int) (first, last int64, err error) {
 	place, office, product := "", (*int)(nil), (*int)(nil)
 	switch f.Running {
 	case coreapi.RunningOffice:
@@ -239,22 +303,28 @@ func count(ctx context.Context, tx pgx.Tx, f coreapi.NumberFormatInput, v values
 		place = fmt.Sprint(v.company)
 	}
 	parts, most := partsText(f), largest(f)
-	err = tx.QueryRow(ctx, `UPDATE numbers.counter SET last = greatest(last + 1, $3) WHERE parts = $1 AND place = $2 AND last < $4 RETURNING last`, parts, place, f.First, most).Scan(&last)
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return last, err
+	for range 2 {
+		err = tx.QueryRow(ctx, `UPDATE numbers.counter SET last = least(greatest(last + 1, $3) + $5 - 1, $4) WHERE parts = $1 AND place = $2 AND last < $4
+			RETURNING greatest(old.last + 1, $3), new.last`, parts, place, f.First, most, wanted).Scan(&first, &last)
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return first, last, err
+		}
+		// The first number at this place. Where the same numbers were counted
+		// in another way before, it goes on after them.
+		if err := tx.QueryRow(ctx, `
+			SELECT greatest($2, (SELECT max(o.last) + 1 FROM numbers.counter o WHERE $6 AND o.parts = $1 AND o.last < $3
+				AND ($4::int IS NULL OR o.office_code IS NULL OR o.office_code = $4) AND ($5::int IS NULL OR o.product_code IS NULL OR o.product_code = $5)))`,
+			parts, f.First, most, office, product, f.Running != coreapi.RunningOfficeDay && f.Running != coreapi.RunningCompany).Scan(&first); err != nil {
+			return 0, 0, err
+		}
+		last = min(first+int64(wanted)-1, most)
+		done, err := tx.Exec(ctx, `INSERT INTO numbers.counter (parts, place, office_code, product_code, last) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`, parts, place, office, product, last)
+		if err != nil || done.RowsAffected() == 1 {
+			return first, last, err
+		}
+		// Somebody else was faster, or all numbers of this place are used.
 	}
-	// The first number at this place. Where the same numbers were counted in
-	// another way before, it goes on after them.
-	err = tx.QueryRow(ctx, `
-		INSERT INTO numbers.counter AS c (parts, place, office_code, product_code, last)
-		SELECT $1, $2, $5, $6, greatest($3, (SELECT max(o.last) + 1 FROM numbers.counter o WHERE $7 AND o.parts = $1 AND o.last < $4
-			AND ($5::int IS NULL OR o.office_code IS NULL OR o.office_code = $5) AND ($6::int IS NULL OR o.product_code IS NULL OR o.product_code = $6)))
-		ON CONFLICT (parts, place) DO UPDATE SET last = greatest(c.last + 1, $3) WHERE c.last < $4 RETURNING last`,
-		parts, place, f.First, most, office, product, f.Running != coreapi.RunningOfficeDay && f.Running != coreapi.RunningCompany).Scan(&last)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, errFull
-	}
-	return last, err
+	return 0, 0, errFull
 }
 
 // family: numbers of accounts are never the same, whatever the kind of
@@ -266,17 +336,59 @@ func family(kind coreapi.NumberKind) string {
 	return "account"
 }
 
-// AddOld remembers the number that a record had in another system.
-func AddOld(ctx context.Context, tx pgx.Tx, c change.Record, kind coreapi.NumberKind, id uuid.UUID, number string) error {
-	number = clean(number)
-	if len(number) < 3 || len(number) > 34 || !onlyCapital.MatchString(number) {
-		return httpapi.Wrong("number", "number_form", "an old number has 3 to 34 letters and digits")
+// Before is the number that a record had in another system.
+type Before struct {
+	Kind   coreapi.NumberKind
+	Record uuid.UUID
+	Number string
+	// Apart is for a kind of client that the other system counted apart: a
+	// group there can have the same number as a person.
+	Apart string
+}
+
+// AddOld remembers the numbers that records had in another system. It gives
+// what is wrong with each of them, in the same order; those are not kept. Who
+// only looks keeps none.
+func AddOld(ctx context.Context, tx pgx.Tx, c change.Record, onlyLook bool, list []Before) ([]error, error) {
+	out := make([]error, len(list))
+	families, numbers, kinds, records := []string{}, []string{}, []string{}, []uuid.UUID{}
+	for n, b := range list {
+		number := clean(b.Number)
+		if len(number) < 1 || len(number) > 34 || !onlyCapital.MatchString(number) {
+			out[n] = httpapi.Wrong("number", "number_form", "an old number has 1 to 34 letters and digits")
+			continue
+		}
+		in := b.Apart
+		if in == "" {
+			in = family(b.Kind)
+		}
+		families, numbers, kinds, records = append(families, in), append(numbers, number), append(kinds, string(b.Kind)), append(records, b.Record)
 	}
-	done, err := tx.Exec(ctx, `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id) VALUES ($1, $2, $3, $4, true, $5) ON CONFLICT DO NOTHING`, family(kind), number, kind, id, c.ID)
-	if err == nil && done.RowsAffected() == 0 {
-		return byConstraint["number_once"]
+	const given = ` FROM unnest($1::text[], $2::text[], $3::text[], $4::uuid[]) x(family, number, kind, record) `
+	sql, args := `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id) SELECT x.family, x.number, x.kind, x.record, true, $5`+given+`ON CONFLICT DO NOTHING RETURNING record_id, number`,
+		[]any{families, numbers, kinds, records, c.ID}
+	if onlyLook {
+		sql, args = `SELECT DISTINCT ON (x.family, x.number) x.record, x.number`+given+`WHERE NOT EXISTS (SELECT FROM numbers.given g WHERE g.family = x.family AND g.number = x.number) ORDER BY x.family, x.number`, args[:4]
 	}
-	return err
+	rows, err := tx.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	type key struct {
+		record uuid.UUID
+		number string
+	}
+	kept := map[key]bool{}
+	var k key
+	if _, err := pgx.ForEachRow(rows, []any{&k.record, &k.number}, func() error { kept[k] = true; return nil }); err != nil {
+		return nil, err
+	}
+	for n, b := range list {
+		if out[n] == nil && !kept[key{b.Record, clean(b.Number)}] {
+			out[n] = byConstraint["number_once"]
+		}
+	}
+	return out, nil
 }
 
 // Found is a record that has the number, now or from an old system.
@@ -289,12 +401,40 @@ type Found struct {
 // Find finds an account or a client by any number that it ever had. An account
 // and a client can have the same one.
 func Find(ctx context.Context, q database.Querier, number string) ([]Found, error) {
-	rows, err := q.Query(ctx, `SELECT kind, record_id, old FROM numbers.given WHERE number = $1 ORDER BY family`, clean(number))
+	list, err := FindAll(ctx, q, []string{number})
+	return list[number], err
+}
+
+// FindAll does this for many numbers.
+func FindAll(ctx context.Context, q database.Querier, numbers []string) (map[string][]Found, error) {
+	written, wanted := map[string][]string{}, []string{}
+	for _, number := range numbers {
+		n := clean(number)
+		if written[n] == nil {
+			wanted = append(wanted, n)
+		}
+		if !slices.Contains(written[n], number) {
+			written[n] = append(written[n], number)
+		}
+	}
+	rows, err := q.Query(ctx, `SELECT number, kind, record_id, old FROM numbers.given WHERE number = ANY($1) ORDER BY family`, wanted)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (f Found, err error) { return f, r.Scan(&f.Kind, &f.Record, &f.Old) })
+	out := map[string][]Found{}
+	var number string
+	var f Found
+	_, err = pgx.ForEachRow(rows, []any{&number, &f.Kind, &f.Record, &f.Old}, func() error {
+		for _, text := range written[number] {
+			out[text] = append(out[text], f)
+		}
+		return nil
+	})
+	return out, err
 }
+
+// Same says whether two texts mean the same number.
+func Same(a, b string) bool { return clean(a) == clean(b) }
 
 // Old gives the numbers that a record had in other systems.
 func Old(ctx context.Context, q database.Querier, id uuid.UUID) ([]string, error) {

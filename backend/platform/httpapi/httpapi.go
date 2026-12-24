@@ -185,12 +185,72 @@ func (o operation) fits(content []byte) error {
 	err := o.body.VisitJSON(value, openapi3.VisitAsRequest(), openapi3.WithStringFormatValidator("uuid", isUUID))
 	var wrong *openapi3.SchemaError
 	if errors.As(err, &wrong) {
-		if wrong.Value == "" { // for example no office or no date chosen
-			return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_missing", "this field is empty")
-		}
-		return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_wrong", wrong.Reason)
+		return inWords(wrong)
 	}
 	return err
+}
+
+func inWords(wrong *openapi3.SchemaError) Problem {
+	field := strings.Join(wrong.JSONPointer(), ".")
+	if wrong.Value == "" { // for example no office or no date chosen
+		return Wrong(field, "field_missing", "this field is empty")
+	}
+	text := wrong.Reason
+	switch {
+	case wrong.SchemaField == "pattern":
+		text = "this does not have the right form"
+	case wrong.SchemaField == "maxLength" && wrong.Schema.MaxLength != nil:
+		text = fmt.Sprintf("this has more than %d letters", *wrong.Schema.MaxLength)
+	}
+	return Wrong(field, "field_wrong", text)
+}
+
+// Form is one form of the agreement, for what does not come in a request, such
+// as the rows of a file.
+type Form struct{ schema *openapi3.Schema }
+
+func NewForm(spec []byte, name string) (Form, error) {
+	agreement, err := openapi3.NewLoader().LoadFromData(spec)
+	if err != nil {
+		return Form{}, fmt.Errorf("agreement: %w", err)
+	}
+	s := agreement.Components.Schemas[name]
+	if s == nil {
+		return Form{}, fmt.Errorf("agreement: there is no form %s", name)
+	}
+	return Form{s.Value}, nil
+}
+
+// Check gives everything that does not fit, and not only the first of it.
+func (f Form) Check(content any) (out []Problem, _ error) {
+	text, err := json.Marshal(content)
+	if err != nil {
+		return nil, err
+	}
+	var value any
+	if err := json.Unmarshal(text, &value); err != nil {
+		return nil, err
+	}
+	var add func(error) error
+	add = func(err error) error {
+		var many openapi3.MultiError
+		var wrong *openapi3.SchemaError
+		switch {
+		case err == nil:
+		case errors.As(err, &many):
+			for _, e := range many {
+				if err := add(e); err != nil {
+					return err
+				}
+			}
+		case errors.As(err, &wrong):
+			out = append(out, inWords(wrong))
+		default:
+			return err
+		}
+		return nil
+	}
+	return out, add(f.schema.VisitJSON(value, openapi3.VisitAsRequest(), openapi3.MultiErrors(), openapi3.WithStringFormatValidator("uuid", isUUID)))
 }
 
 // addressFits compares the values in the address with the agreement: known

@@ -29,8 +29,8 @@ import (
 )
 
 // importKinds says what a row of each file means. A record goes through the
-// same checks as one that somebody types. Clients, savings and loans follow
-// with their pieces.
+// same checks as one that somebody types. Savings and loans follow with their
+// pieces.
 func (a *App) importKinds() []imports.Kind {
 	list := []imports.Kind{
 		{Name: "offices", Text: "Offices", Right: "organisation.office.save", Key: []string{"Code"}, Together: true,
@@ -73,7 +73,7 @@ func (a *App) importKinds() []imports.Kind {
 		{products.FixedDeposit, "Fixed deposit products"}, {products.RecurringDeposit, "Recurring deposit products"}, {products.Share, "Share products"}} {
 		list = append(list, productFile(p.kind, p.text))
 	}
-	return list
+	return append(list, a.clientFiles()...)
 }
 
 var moneyColumns = []imports.Column{
@@ -425,6 +425,10 @@ func productFile(kind, name string) imports.Kind {
 	}
 	return k
 }
+
+// filesAtOnce: so many files go on side by side on one server. The clients of
+// a large institution come in one file for each district.
+const filesAtOnce = 3
 
 // runImports tries new files and adds the approved ones. It is apart, because
 // a large file takes long.

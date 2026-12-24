@@ -50,7 +50,9 @@ func (m *Module) ChangeStatus(ctx context.Context, tx pgx.Tx, k *personal.Keys, 
 	list, fits := "", false
 	switch in.Status {
 	case coreapi.ToClosed:
-		list, fits = "close_reason", x.status == coreapi.ClientActive
+		if list, fits = "close_reason", x.status == coreapi.ClientActive; x.isBase() {
+			list = "group_close_reason"
+		}
 	case coreapi.ToRejected:
 		list, fits = "reject_reason", x.status == coreapi.ClientPending
 	case coreapi.ToWithdrawn:
@@ -86,8 +88,15 @@ func (m *Module) ChangeStatus(ctx context.Context, tx pgx.Tx, k *personal.Keys, 
 	if err := x.rate(ctx, tx); err != nil {
 		return 0, err
 	}
-	err = x.save(ctx, tx, r, k, &before, nil)
-	return x.version, err
+	if err := x.save(ctx, tx, r, k, &before); err != nil || in.Status != coreapi.ToClosed {
+		return x.version, err
+	}
+	for _, closed := range m.Closed {
+		if err := closed(ctx, tx, r, id); err != nil {
+			return 0, err
+		}
+	}
+	return x.version, nil
 }
 
 // free refuses to let a client go who still has something here.
@@ -158,11 +167,11 @@ func Settle(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 	if x.status == before.status && x.publicOffice == before.publicOffice && x.alike == before.alike && !before.differs(*x.client) {
 		return nil
 	}
-	return x.save(ctx, tx, r, k, &before, nil)
+	return x.save(ctx, tx, r, k, &before)
 }
 
 // Assign says who looks after a client.
-func Assign(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id uuid.UUID, in coreapi.ClientStaffInput) (int, error) {
+func (m *Module) Assign(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id uuid.UUID, in coreapi.ClientStaffInput) (int, error) {
 	x, before, err := load(ctx, tx, r, id, in.Version)
 	if err != nil {
 		return 0, err
@@ -179,8 +188,13 @@ func Assign(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 		}
 	}
 	x.staff = in.StaffId
-	if err := errors.Join(x.save(ctx, tx, r, k, &before, nil), period(ctx, tx, r, id, coreapi.PeriodStaff, x.staff)); err != nil {
+	if err := errors.Join(x.save(ctx, tx, r, k, &before), period(ctx, tx, r, id, coreapi.PeriodStaff, x.staff)); err != nil {
 		return 0, err
+	}
+	for _, assigned := range m.Assigned {
+		if err := assigned(ctx, tx, k, r, id, before.staff, x.staff); err != nil {
+			return 0, err
+		}
 	}
 	return x.version, nil
 }
@@ -213,26 +227,32 @@ func (m *Module) Move(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change
 	if err := f.err(); err != nil {
 		return 0, err
 	}
+	r.AskedOf(in.OfficeId)
+	err = m.move(ctx, tx, k, r, x, &before, f, Way{From: x.office, To: in.OfficeId, Staff: in.StaffId, Reason: in.Reason}, true)
+	return x.version, err
+}
+
+func (m *Module) move(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, x facts, before *client, f form, w Way, alone bool) error {
 	for _, stays := range m.Stays {
-		if err := stays(ctx, tx, id); err != nil {
-			return 0, err
+		if err := stays(ctx, tx, x.id, alone); err != nil {
+			return err
 		}
 	}
-	r.AskedOf(in.OfficeId)
-	x.office, x.staff = in.OfficeId, in.StaffId
+	x.office, x.staff = w.To, w.Staff
 	x.derive(f.rules, f.risk)
-	if err := x.save(ctx, tx, r, k, &before, map[string]any{"reason of the move": in.Reason}); err != nil {
-		return 0, err
+	x.more = map[string]any{"reason of the move": w.Reason}
+	if err := x.save(ctx, tx, r, k, before); err != nil {
+		return err
 	}
-	if err := errors.Join(period(ctx, tx, r, id, coreapi.PeriodOffice, &x.office), period(ctx, tx, r, id, coreapi.PeriodStaff, x.staff), watch.Moved(ctx, tx, id, x.office)); err != nil {
-		return 0, err
+	if err := errors.Join(period(ctx, tx, r, x.id, coreapi.PeriodOffice, &x.office), period(ctx, tx, r, x.id, coreapi.PeriodStaff, x.staff), watch.Moved(ctx, tx, x.id, x.office)); err != nil {
+		return err
 	}
 	for _, moved := range m.Moved {
-		if err := moved(ctx, tx, r, id, before.office, x.office); err != nil {
-			return 0, err
+		if err := moved(ctx, tx, k, r, x.id, w); err != nil {
+			return err
 		}
 	}
-	return x.version, nil
+	return nil
 }
 
 // Merge joins a double record with the one that stays. Everything that
@@ -294,7 +314,7 @@ func (m *Module) Merge(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chang
 		}
 	}
 	from.status, from.mergedInto, from.closedOn, from.staff, from.reason = coreapi.ClientMerged, &in.Into, &r.BusinessDate, nil, &in.Reason
-	if err := from.save(ctx, tx, r, k, &gone, nil); err != nil {
+	if err := from.save(ctx, tx, r, k, &gone); err != nil {
 		return 0, err
 	}
 	into.papers = append(into.papers, from.papers...)
@@ -302,7 +322,8 @@ func (m *Module) Merge(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chang
 	if err := into.rate(ctx, tx); err != nil {
 		return 0, err
 	}
-	if err := into.save(ctx, tx, r, k, &before, map[string]any{"took over": from.name + ", " + from.number}); err != nil {
+	into.more = map[string]any{"took over": from.name + ", " + from.number}
+	if err := into.save(ctx, tx, r, k, &before); err != nil {
 		return 0, err
 	}
 	return from.version, nil
@@ -329,7 +350,8 @@ func Look(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id 
 	if err := x.rate(ctx, tx); err != nil {
 		return 0, err
 	}
-	err = x.save(ctx, tx, r, k, &before, map[string]any{"note of the check": in.Note})
+	x.more = map[string]any{"note of the check": in.Note}
+	err = x.save(ctx, tx, r, k, &before)
 	return x.version, err
 }
 
@@ -348,16 +370,15 @@ func SetRisk(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, 
 	if x.risk == nil {
 		return 0, record.NotFound
 	}
-	more := map[string]any{}
 	if x.riskByHand = nil; in.Risk != nil {
 		x.client.risk, x.riskByHand = in.Risk, &in.Reason
 	} else {
-		more["risk by the rules again"] = in.Reason
+		x.more = map[string]any{"risk by the rules again": in.Reason}
 	}
 	if err := x.rate(ctx, tx); err != nil {
 		return 0, err
 	}
-	err = x.save(ctx, tx, r, k, &before, more)
+	err = x.save(ctx, tx, r, k, &before)
 	return x.version, err
 }
 

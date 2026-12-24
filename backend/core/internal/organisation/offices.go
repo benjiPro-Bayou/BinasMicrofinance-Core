@@ -567,12 +567,47 @@ func OpenOffices(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
 }
 
 // OfficeWithCode finds an office by its code, or gives nothing.
-func OfficeWithCode(ctx context.Context, q database.Querier, code string) (id uuid.UUID, err error) {
-	err = q.QueryRow(ctx, `SELECT id FROM organisation.office WHERE external_id = $1`, strings.ToUpper(strings.TrimSpace(code))).Scan(&id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return uuid.Nil, nil
+func OfficeWithCode(ctx context.Context, q database.Querier, code string) (uuid.UUID, error) {
+	list, err := OfficesWithCodes(ctx, q, []string{code})
+	return list[code], err
+}
+
+// OfficesWithCodes finds offices by their codes, in small or capital letters.
+func OfficesWithCodes(ctx context.Context, q database.Querier, codes []string) (map[string]uuid.UUID, error) {
+	return withCodes(ctx, q, codes, strings.ToUpper, `SELECT external_id, id FROM organisation.office WHERE external_id = ANY($1)`)
+}
+
+// EmployeesWithCodes finds members of staff by their codes, also those who
+// left.
+func EmployeesWithCodes(ctx context.Context, q database.Querier, codes []string) (map[string]uuid.UUID, error) {
+	return withCodes(ctx, q, codes, func(code string) string { return code }, `SELECT external_id, id FROM organisation.employee WHERE external_id = ANY($1)`)
+}
+
+func withCodes(ctx context.Context, q database.Querier, codes []string, form func(string) string, sql string) (map[string]uuid.UUID, error) {
+	written, wanted := map[string][]string{}, []string{}
+	for _, c := range codes {
+		as := form(strings.TrimSpace(c))
+		if written[as] == nil {
+			wanted = append(wanted, as)
+		}
+		if !slices.Contains(written[as], c) {
+			written[as] = append(written[as], c)
+		}
 	}
-	return id, err
+	rows, err := q.Query(ctx, sql, wanted)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]uuid.UUID{}
+	var code string
+	var id uuid.UUID
+	_, err = pgx.ForEachRow(rows, []any{&code, &id}, func() error {
+		for _, c := range written[code] {
+			out[c] = id
+		}
+		return nil
+	})
+	return out, err
 }
 
 // CountRecords says how many of these offices and members of staff are there.

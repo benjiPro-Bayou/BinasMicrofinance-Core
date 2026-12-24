@@ -3468,6 +3468,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups or centers */
+        get: operations["listGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A group or a center with its members and meetings */
+        get: operations["getGroup"];
+        /** Make a group or a center, or change its name */
+        put: operations["saveGroup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add members and take members out */
+        post: operations["changeGroupMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/moved-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move members to another group, or groups to another center */
+        post: operations["moveGroupMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say who leads a group */
+        put: operations["saveGroupRoles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say when a group or a center meets */
+        put: operations["saveGroupSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meetings that took place, the newest first */
+        get: operations["listGroupMeetings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{id}/meetings/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who came to a meeting */
+        get: operations["getGroupMeeting"];
+        /** Record who came to a meeting */
+        put: operations["saveGroupMeeting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups that meet on one day */
+        get: operations["listMeetings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search": {
         parameters: {
             query?: never;
@@ -6455,6 +6610,7 @@ export interface components {
             pending: number;
             check_due: components["schemas"]["Count"];
             paper_due: components["schemas"]["Count"];
+            data_due: components["schemas"]["Count"];
             /** Format: int64 */
             groups: number;
             /** Format: int64 */
@@ -6688,7 +6844,10 @@ export interface components {
             /** @description Only the beginning and the end */
             email?: string;
             papers: components["schemas"]["ClientPaper"][];
+            /** @description What every client must have or the level of now needs. A client from an old system can lack something */
+            missing: components["schemas"]["ClientMissing"][];
             next_level: components["schemas"]["ClientMissing"][];
+            level_until?: components["schemas"]["Day"];
             risk_reasons?: string[];
             risk_by_hand?: boolean;
             public_office?: boolean;
@@ -6704,6 +6863,8 @@ export interface components {
             /** @description This client can still be changed */
             may_decide: boolean;
             staff_history: components["schemas"]["ClientPeriod"][];
+            /** @description The group of now first, then those before */
+            groups?: components["schemas"]["ClientGroup"][];
         };
         ClientPeriod: {
             /** @enum {string} */
@@ -6816,6 +6977,193 @@ export interface components {
             owner_share: number;
             /** @description So many days before its end a paper is on the list */
             paper_days: number;
+            /** @description So many days a client from an old system keeps the level of there while papers are missing */
+            old_level_days: number;
+            /** @description So many members a new group needs */
+            group_least: number;
+            group_most: number;
+        };
+        /** @enum {string} */
+        GroupKind: "group" | "center";
+        Group: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["GroupKind"];
+            number: string;
+            name: string;
+            office: components["schemas"]["Named"];
+            staff?: components["schemas"]["Named"];
+            center?: components["schemas"]["Named"];
+            status: components["schemas"]["ClientStatus"];
+            /** @description Persons and companies, for a center those of all its groups */
+            members: number;
+            /** @description Only of a center */
+            groups?: number;
+            next_meeting?: components["schemas"]["Day"];
+            time?: string;
+        };
+        GroupList: {
+            items: components["schemas"]["Group"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        GroupRole: {
+            /** Format: uuid */
+            member_id: string;
+            /** @description One of the list of roles in a group, such as Leader */
+            role: string;
+        };
+        GroupSchedule: {
+            starts_on: components["schemas"]["Day"];
+            time: string;
+            /** @enum {string} */
+            repeats: "day" | "week" | "month";
+            /** @description 2 with week is every second week */
+            every: number;
+            /** @description Only with month: the same weekday, such as every second Wednesday, and not the same date */
+            same_weekday?: boolean;
+            place?: string;
+        };
+        /** @description Members, roles, schedule, staff and center only count for a new one; later each has its own step */
+        GroupInput: {
+            version: components["schemas"]["Version"];
+            kind: components["schemas"]["GroupKind"];
+            name: string;
+            /** Format: uuid */
+            office_id: string;
+            external_id?: string;
+            /** Format: uuid */
+            staff_id?: string;
+            /** Format: uuid */
+            center_id?: string;
+            /** @description Clients of a group, or groups of a center */
+            members?: string[];
+            roles?: components["schemas"]["GroupRole"][];
+            schedule?: components["schemas"]["GroupSchedule"];
+        };
+        GroupMembersInput: {
+            version: components["schemas"]["Version"];
+            add: string[];
+            remove: string[];
+            /** @description Needed when somebody is taken out */
+            reason?: string;
+        };
+        GroupMembersMove: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            to: string;
+            members: string[];
+            reason: string;
+        };
+        GroupRolesInput: {
+            version: components["schemas"]["Version"];
+            /** @description All roles from now on */
+            roles: components["schemas"]["GroupRole"][];
+        };
+        /** @description Without a schedule it has no meetings of its own from today on, and a group meets when its center does */
+        GroupScheduleInput: {
+            version: components["schemas"]["Version"];
+            schedule?: components["schemas"]["GroupSchedule"];
+        };
+        GroupMember: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            status: components["schemas"]["ClientStatus"];
+            roles: string[];
+            since: components["schemas"]["Day"];
+            /** @description Only of a group in a center */
+            members?: number;
+        };
+        GroupFull: {
+            group: components["schemas"]["Group"];
+            version: number;
+            may_change: boolean;
+            external_id?: string;
+            registered_on: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+            /** @description Why it was closed */
+            reason?: string;
+            members: components["schemas"]["GroupMember"][];
+            /** @description It has fewer members than a group needs */
+            few_members: boolean;
+            schedule?: components["schemas"]["GroupSchedule"];
+            later_schedule?: components["schemas"]["GroupSchedule"];
+            /** @description It meets when its center meets */
+            with_center?: boolean;
+            next_meetings: components["schemas"]["Day"][];
+            /** @description Planned meetings of the last weeks without a list of who came */
+            missing_lists: components["schemas"]["Day"][];
+            staff_history: components["schemas"]["ClientPeriod"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        /** @enum {string} */
+        Attendance: "present" | "late" | "absent" | "leave";
+        GroupMeeting: {
+            day: components["schemas"]["Day"];
+            present: number;
+            late: number;
+            absent: number;
+            /** @description Away with a reason that was told before */
+            leave: number;
+            /** @description Only of a center: the groups with a list */
+            groups?: number;
+            note?: string;
+        };
+        GroupMeetingList: {
+            items: components["schemas"]["GroupMeeting"][];
+            next?: string;
+        };
+        GroupMeetingFull: {
+            day: components["schemas"]["Day"];
+            /** @description 0 while there is no list */
+            version: number;
+            planned: boolean;
+            note?: string;
+            members: {
+                /** Format: uuid */
+                id: string;
+                number: string;
+                name: string;
+                came?: components["schemas"]["Attendance"];
+                /** @description Only of a center, whose members are groups: it is recorded who came */
+                has_list?: boolean;
+            }[];
+        };
+        GroupMeetingInput: {
+            version: components["schemas"]["Version"];
+            note?: string;
+            /** @description Everybody who was a member on that day */
+            members: {
+                /** Format: uuid */
+                id: string;
+                came: components["schemas"]["Attendance"];
+            }[];
+        };
+        Meeting: {
+            group: components["schemas"]["Group"];
+            time: string;
+            place?: string;
+            /** @description It meets together with its center */
+            with_center?: boolean;
+            /** @description It is recorded who came */
+            has_list: boolean;
+        };
+        MeetingList: {
+            day: components["schemas"]["Day"];
+            items: components["schemas"]["Meeting"][];
+            /** @description There are more than one page shows, so an office or a member of staff must be chosen */
+            more: boolean;
+        };
+        ClientGroup: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            roles: string[];
+            since: components["schemas"]["Day"];
+            until?: components["schemas"]["Day"];
         };
         RiskPoints: {
             public_office: number;
@@ -6889,11 +7237,17 @@ export interface components {
         DraftKind: string;
         HitState: components["schemas"]["WatchHitState"];
         ClientKindIs: "person" | "company";
+        GroupKindIs: components["schemas"]["GroupKind"];
+        /** @description The number of a center, or none for groups without one */
+        GroupCenter: string;
+        MeetingDay: components["schemas"]["Day"];
+        /** @description The business date when it is left out */
+        OnDay: components["schemas"]["Day"];
         ClientStatusIs: components["schemas"]["ClientStatus"];
         /** @description The number of a member of staff, or nobody */
         ClientStaff: string;
-        /** @description Only clients whose data must be checked again, or whose papers end soon */
-        ClientDue: "check" | "paper";
+        /** @description Only clients whose data must be checked again, whose papers end soon, or whose data are not complete */
+        ClientDue: "check" | "paper" | "data";
         ClientRisk: components["schemas"]["RiskLevel"];
         PublicOffice: boolean;
         FormOffice: string;
@@ -12297,7 +12651,7 @@ export interface operations {
                 status?: components["parameters"]["ClientStatusIs"];
                 /** @description The number of a member of staff, or nobody */
                 staff?: components["parameters"]["ClientStaff"];
-                /** @description Only clients whose data must be checked again, or whose papers end soon */
+                /** @description Only clients whose data must be checked again, whose papers end soon, or whose data are not complete */
                 due?: components["parameters"]["ClientDue"];
                 risk?: components["parameters"]["ClientRisk"];
                 public_office?: components["parameters"]["PublicOffice"];
@@ -12956,6 +13310,315 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGroups: {
+        parameters: {
+            query: {
+                kind: components["parameters"]["GroupKindIs"];
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["ClientStatusIs"];
+                /** @description The number of a member of staff, or nobody */
+                staff?: components["parameters"]["ClientStaff"];
+                /** @description The number of a center, or none for groups without one */
+                center?: components["parameters"]["GroupCenter"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups or centers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A group or a center with its members and meetings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveGroup: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeGroupMembers: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupMembersInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveGroupMembers: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupMembersMove"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveGroupRoles: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupRolesInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveGroupSchedule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupScheduleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGroupMeetings: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Meetings that took place, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMeetingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getGroupMeeting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                day: components["parameters"]["MeetingDay"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who came to a meeting */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMeetingFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveGroupMeeting: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                day: components["parameters"]["MeetingDay"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupMeetingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMeetings: {
+        parameters: {
+            query?: {
+                /** @description The business date when it is left out */
+                day?: components["parameters"]["OnDay"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The number of a member of staff, or nobody */
+                staff?: components["parameters"]["ClientStaff"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups that meet on one day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

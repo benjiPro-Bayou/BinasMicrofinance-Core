@@ -128,6 +128,8 @@
     {"key": "close_reason", "kind": "code_list", "name": "Reason to close a client", "content": {"values": [{"value": "Wish of the client", "active": true}, {"value": "Moved away", "active": true}, {"value": "Death", "active": true}, {"value": "Business closed", "active": true}, {"value": "Other", "active": true}]}},
     {"key": "reject_reason", "kind": "code_list", "name": "Reason to reject a client", "content": {"values": [{"value": "Papers not complete", "active": true}, {"value": "Outside the service area", "active": true}, {"value": "Wrong data", "active": true}, {"value": "Other", "active": true}]}},
     {"key": "withdraw_reason", "kind": "code_list", "name": "Reason to withdraw a registration", "content": {"values": [{"value": "Wish of the client", "active": true}, {"value": "Registered twice", "active": true}, {"value": "Other", "active": true}]}},
+    {"key": "group_role", "kind": "code_list", "name": "Role in a group", "content": {"values": [{"value": "Leader", "active": true}, {"value": "Vice leader", "active": true}, {"value": "Secretary", "active": true}, {"value": "Treasurer", "active": true}]}},
+    {"key": "group_close_reason", "kind": "code_list", "name": "Reason to close a group or a center", "content": {"values": [{"value": "The members left", "active": true}, {"value": "Joined with another one", "active": true}, {"value": "Made by mistake", "active": true}, {"value": "Other", "active": true}]}},
     {"key": "early", "kind": "delinquency_range", "name": "Early", "content": {"from": 1, "to": 30}},
     {"key": "middle", "kind": "delinquency_range", "name": "Middle", "content": {"from": 31, "to": 60}},
     {"key": "late", "kind": "delinquency_range", "name": "Late", "content": {"from": 61, "to": 90}},

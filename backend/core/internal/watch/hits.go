@@ -224,9 +224,10 @@ func Compare(ctx context.Context, i *program.Institution, everybody Everybody, u
 				return err
 			}
 			if m == nil || m.round != round {
-				if m, err = fresh(ctx, tx, round); err != nil {
+				if m, err = remember(ctx, tx, true); err != nil {
 					return err
 				}
+				m.round = round
 			}
 			subjects, last, err := everybody(ctx, tx, after, atOnce)
 			if err != nil {

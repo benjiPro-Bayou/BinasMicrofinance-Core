@@ -10,6 +10,7 @@ import (
 
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
@@ -100,6 +101,13 @@ func (a *App) GetClient(ctx context.Context, r coreapi.GetClientRequestObject) (
 	out, err := clients.Get(ctx, i.Pool, keys, date, r.Id)
 	if err != nil {
 		return nil, err
+	}
+	in, err := groups.Of(ctx, i.Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	if len(in) > 0 {
+		out.Groups = &in
 	}
 	for _, record := range aboutClient {
 		waits, err := approvals.Waiting(ctx, i.Pool, record, []uuid.UUID{r.Id})
@@ -270,7 +278,7 @@ func (a *App) ChangeClientStatus(ctx context.Context, r coreapi.ChangeClientStat
 
 func (a *App) AssignClient(ctx context.Context, r coreapi.AssignClientRequestObject) (coreapi.AssignClientResponseObject, error) {
 	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
-		return clients.Assign(ctx, tx, k, c, r.Id, *r.Body)
+		return a.clients.Assign(ctx, tx, k, c, r.Id, *r.Body)
 	})
 	if err != nil {
 		return nil, err
@@ -382,8 +390,10 @@ func (a *App) runClients(ctx context.Context, i *program.Institution) {
 
 func (a *App) workOnClients(ctx context.Context, i *program.Institution, until time.Time) error {
 	_, err := watch.Compare(ctx, i, clients.Everybody, until)
-	for more := true; err == nil && more && time.Now().Before(until); {
-		more, err = clients.Rework(ctx, i, organisation.HoldBusinessDate)
+	for _, work := range []func(context.Context, *program.Institution, change.BusinessDate) (bool, error){clients.Rework, clients.EndOldLevels} {
+		for more := true; err == nil && more && time.Now().Before(until); {
+			more, err = work(ctx, i, organisation.HoldBusinessDate)
+		}
 	}
 	return errors.Join(err, watch.Tell(ctx, i, func(ctx context.Context, tx pgx.Tx, values map[string]string) error {
 		keys, err := i.Keys(ctx)

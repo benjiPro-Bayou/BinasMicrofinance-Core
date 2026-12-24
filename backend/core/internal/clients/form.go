@@ -51,6 +51,19 @@ type form struct {
 	rules  coreapi.ClientRules
 	risk   coreapi.RiskRules
 	lists  map[string][]string
+	// old: the client comes from another system. What is not good enough for a
+	// new client, such as a paper that has ended, is taken as it is.
+	old bool
+	// What was read once counts for all clients of one piece of work.
+	offices   map[uuid.UUID]place
+	officers  map[[2]uuid.UUID]error
+	languages []coreapi.Language
+}
+
+// place is an office the way a client needs it.
+type place struct {
+	country     coreapi.Country
+	open, holds bool
 }
 
 func newForm(ctx context.Context, q database.Querier, k *personal.Keys) (f form, err error) {
@@ -63,6 +76,50 @@ func newForm(ctx context.Context, q database.Querier, k *personal.Keys) (f form,
 	}
 	f.lists, err = products.Choices(ctx, q)
 	return f, err
+}
+
+// office looks at the office of a client: it is open and holds clients.
+func (f *form) office(ctx context.Context, q database.Querier, field string, id uuid.UUID) (country coreapi.Country, ok bool, err error) {
+	p, known := f.offices[id]
+	if !known {
+		o, err := organisation.Office(ctx, q, id)
+		if err == nil && o.ClosedOn == nil {
+			p.open, p.holds = true, o.HoldsClients
+			p.country, err = organisation.CountryOf(ctx, q, o.CountryCode)
+		}
+		if err != nil && !errors.Is(err, record.NotFound) {
+			return country, false, err
+		}
+		if f.offices == nil {
+			f.offices = map[uuid.UUID]place{}
+		}
+		f.offices[id] = p
+	}
+	switch {
+	case !p.open:
+		f.no(field, "office_not_open", "this office does not exist or is closed")
+		return country, false, nil
+	case !p.holds:
+		f.no(field, "office_without_clients", "this office does not hold clients; choose a branch")
+	}
+	return p.country, true, nil
+}
+
+// officer looks whether somebody can look after a client of an office.
+func (f *form) officer(ctx context.Context, q database.Querier, staff, office uuid.UUID) error {
+	both := [2]uuid.UUID{staff, office}
+	wrong, known := f.officers[both]
+	if !known {
+		wrong = organisation.OfficerFor(ctx, q, "staff_id", staff, office)
+		if p := (httpapi.Problem{}); wrong != nil && !errors.As(wrong, &p) {
+			return wrong
+		}
+		if f.officers == nil {
+			f.officers = map[[2]uuid.UUID]error{}
+		}
+		f.officers[both] = wrong
+	}
+	return f.note(wrong)
 }
 
 func (f *form) no(field, code, text string) {
@@ -148,11 +205,13 @@ func (f *form) fill(ctx context.Context, q database.Querier, x facts, in coreapi
 	f.may("external_id", &d.ExternalID)
 	f.choice("classification", "classification", &d.Classification, had.Classification)
 	if d.Language != nil && value(d.Language) != value(had.Language) {
-		languages, _, _, err := organisation.Languages(ctx, q)
-		if err != nil {
-			return err
+		if f.languages == nil {
+			var err error
+			if f.languages, _, _, err = organisation.Languages(ctx, q); err != nil {
+				return err
+			}
 		}
-		if !slices.ContainsFunc(languages, func(l coreapi.Language) bool { return l.Code == *d.Language }) {
+		if !slices.ContainsFunc(f.languages, func(l coreapi.Language) bool { return l.Code == *d.Language }) {
 			f.no("language", "not_in_list", "this is not one of the choices")
 		}
 	}
@@ -173,7 +232,7 @@ func (f *form) fill(ctx context.Context, q database.Querier, x facts, in coreapi
 		f.choice("person.education", "education", &p.Education, before.Education)
 		f.choice("person.profession", "profession", &p.Profession, before.Profession)
 		f.past("person.born_on", &p.BornOn, x.today)
-		if p.BornOn != before.BornOn && !x.today.Before(p.BornOn) && p.BornOn.YearsTo(x.today) < f.rules.AdultAge {
+		if !f.old && p.BornOn != before.BornOn && !x.today.Before(p.BornOn) && p.BornOn.YearsTo(x.today) < f.rules.AdultAge {
 			f.no("person.born_on", "too_young", fmt.Sprintf("a client is at least %d years old", f.rules.AdultAge))
 		}
 		if p.EmployeeId != nil && value(before.EmployeeId) != *p.EmployeeId {
@@ -456,7 +515,7 @@ func (f *form) paper(ctx context.Context, q database.Querier, x facts, field str
 	f.past(field+"issued_on", p.issuedOn, x.today)
 	if p.validUntil != nil && p.issuedOn != nil && p.validUntil.Before(*p.issuedOn) {
 		f.no(field+"valid_until", "date_wrong", "this paper ends before it begins")
-	} else if !p.old && p.over(x.today) && (old == nil || old.validUntil == nil || *old.validUntil != *p.validUntil) {
+	} else if !f.old && !p.old && p.over(x.today) && (old == nil || old.validUntil == nil || *old.validUntil != *p.validUntil) {
 		f.no(field+"valid_until", "paper_over", "this paper has ended; take one that is still valid")
 	}
 	if err := f.pictures(ctx, q, field, p); err != nil {
@@ -502,6 +561,9 @@ func (f *form) paper(ctx context.Context, q database.Querier, x facts, field str
 
 // pictures looks at the files: a photo and a signature are one picture.
 func (f *form) pictures(ctx context.Context, q database.Querier, field string, p paper) error {
+	if len(p.files) == 0 && f.old {
+		return nil
+	}
 	if len(p.files) == 0 {
 		f.no(field+"files", "file_missing", "add a photo or a file of this paper")
 		return nil
@@ -593,6 +655,11 @@ var weight = map[coreapi.ClientAlikeSame]int{coreapi.SamePaper: 0, coreapi.SameP
 
 var errPaperUsed = problem("paper_used", "another client has a paper with this number; look for that client")
 
+func lockPapers(ctx context.Context, tx pgx.Tx, searches [][]byte) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(n) FROM (SELECT DISTINCT hashtextextended(encode(s, 'hex'), 7310043) AS n FROM unnest($1::bytea[]) s ORDER BY 1) x`, searches)
+	return err
+}
+
 // single refuses a second client with the number of the same paper. Two people
 // who send it at the same moment wait for each other.
 func single(ctx context.Context, tx pgx.Tx, x facts) error {
@@ -605,7 +672,7 @@ func single(ctx context.Context, tx pgx.Tx, x facts) error {
 	if len(numbers) == 0 {
 		return nil
 	}
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(n) FROM (SELECT DISTINCT hashtextextended(encode(s, 'hex'), 7310043) AS n FROM unnest($1::bytea[]) s ORDER BY 1) x`, numbers); err != nil {
+	if err := lockPapers(ctx, tx, numbers); err != nil {
 		return err
 	}
 	var used bool
