@@ -2,8 +2,8 @@
 
 import { Note } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../core';
-import { useLoad } from './data';
+import { core } from '@binas/staff-web/core';
+import { useLoad } from '@binas/staff-web/data';
 
 export type Level = Schemas['RightLevel'];
 export type Role = Schemas['Role'];

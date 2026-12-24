@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { Button, CheckField, Chip, Fields, FindField, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useForm, useLoad, useSaving } from '../../../shared/data';
-import { AccountField, accountName, takes, useChart, type Account } from '../../../shared/ledger';
-import { Can } from '../../../shared/me';
-import { Form, Loaded } from '../../../shared/parts';
-import { newId } from '../../../shared/new-id';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { AccountField, accountName, takes, useChart, type Account } from '@binas/staff-web/ledger';
+import { Can } from '@binas/staff-web/me';
+import { Form, Loaded } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
 
 type Rule = Schemas['LedgerRule'];
 type Side = Schemas['LedgerRuleSide'];

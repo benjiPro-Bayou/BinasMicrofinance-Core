@@ -1,4 +1,4 @@
-import { newId } from './new-id';
+import { newId } from '@binas/staff-web/new-id';
 
 export type MadeKey = { id: string; key: string; fingerprint: string };
 

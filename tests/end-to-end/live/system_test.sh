@@ -49,11 +49,12 @@ staff() { docker exec -i "$prefix-staff" curl -s --max-time 5 --cacert /authorit
 answers() { [ "$(staff "$1" "$2" -o /dev/null -w '%{http_code}')" = 200 ]; }
 within 90 answers app-a /v1/system || fail "the entry does not answer"
 within 30 answers app-a /office/health || fail "the screens do not answer"
+within 30 answers app-a /branch/health || fail "the screens of the branches do not answer"
 within 30 answers app-b /v1/system || fail "the second entry does not answer"
 docker exec "$prefix-staff" nc -z -w 2 "$(address app-a)" 8443 && fail "staff reach the core without the entry"
 docker exec "$prefix-staff" nc -z -w 2 "$(address database-a)" 5432 && fail "staff reach the database"
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$prefix-$1-programs-$2-1")" = healthy ]; }
-for p in core worker message report office-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
+for p in core worker message report office-portal branch-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a USING (pid) WHERE client_addr IS NOT NULL AND NOT ssl")" = 0 ] || fail "a connection to the database is not encrypted"
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_activity WHERE usename LIKE 'v-approle-core%' AND client_addr IS NOT NULL")" -gt 0 ] || fail "the core does not use logins of the Vault"
 
@@ -114,6 +115,7 @@ within 30 access app-c || fail "no access for the second site"
 programs app-c up -d > /dev/null 2>&1
 within 120 answers app-c /v1/system || fail "the second site does not answer"
 within 60 answers app-c /office/health || fail "the screens of the second site do not answer"
+within 60 answers app-c /branch/health || fail "the branch screens of the second site do not answer"
 took=$((SECONDS - start))
 echo "         the second site answers staff after $took seconds; allowed are 14400"
 [ $took -lt 14400 ] || fail "too slow"

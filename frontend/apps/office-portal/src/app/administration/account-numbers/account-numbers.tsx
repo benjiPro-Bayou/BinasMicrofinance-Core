@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { Chip, Note, PageHead, Table } from '@binas/ui-web';
-import { core } from '../../../core';
-import { useCorrecting } from '../../../shared/correcting';
-import { useLoad } from '../../../shared/data';
+import { core } from '@binas/staff-web/core';
+import { useCorrecting } from '@binas/staff-web/correcting';
+import { useLoad } from '@binas/staff-web/data';
 import { checks, kinds, partsText } from '../../../shared/numbers';
-import { fullDay } from '../../../shared/parts';
+import { fullDay } from '@binas/staff-web/parts';
 
 export function AccountNumbers() {
   const list = useLoad('number-formats', (signal) => core.GET('/number-formats', { signal }));

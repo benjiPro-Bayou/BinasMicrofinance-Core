@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, PageHead, Pills, SearchBox, Table, Tabs, Tools } from '@binas/ui-web';
 import { AccountForm } from '../../../shared/account-form';
-import { accountName, kinds, manuals, useChart, type Account, type Kind } from '../../../shared/ledger';
-import { Can } from '../../../shared/me';
-import { Loaded } from '../../../shared/parts';
+import { accountName, kinds, manuals, useChart, type Account, type Kind } from '@binas/staff-web/ledger';
+import { Can } from '@binas/staff-web/me';
+import { Loaded } from '@binas/staff-web/parts';
 
 const link = (a: Account) => <Link href={`/accounting/chart-of-accounts/${a.id}`}>{accountName(a)}</Link>;
 

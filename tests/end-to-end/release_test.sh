@@ -72,14 +72,19 @@ done
 "$root/deploy/release/release.sh" test one > /dev/null 2>&1 && fail "a release started with one server down"
 compose start core-a > /dev/null 2>&1
 
-echo "5. a release of the office portal while people open pages"
-page=$(curl -s -H 'Host: localhost' "http://$BINAS_PORT/office/administration/offices")
-[[ $page == *"Offices"* ]] || fail "the portal shows no page"
+echo "5. a release of each portal while people open pages"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/other")" = 404 ] || fail "an unknown address answers"
-traffic "http://$BINAS_PORT/office/back-office"
-"$root/deploy/release/release.sh" test two office-portal > "$work/log" 2>&1 || { cat "$work/log"; fail "portal release"; }
-answers=$(settle)
-echo "   answers:$answers"
-[[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "pages were lost"
-[ "$(docker ps --filter name=binas-test-office --format '{{.Image}}' | sort -u)" = binas-office-portal:two ] || fail "the portal did not change"
+portal() { # name, a page and a word on it
+  local page answers
+  page=$(curl -s -H 'Host: localhost' "http://$BINAS_PORT/$1/$2")
+  [[ $page == *"$3"* ]] || fail "the $1 portal shows no page"
+  traffic "http://$BINAS_PORT/$1/$2"
+  "$root/deploy/release/release.sh" test two "$1-portal" > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the $1 portal"; }
+  answers=$(settle)
+  echo "   $1, answers:$answers"
+  [[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "pages were lost"
+  [ "$(docker ps --filter "name=binas-test-$1" --format '{{.Image}}' | sort -u)" = "binas-$1-portal:two" ] || fail "the $1 portal did not change"
+}
+portal office administration/offices Offices
+portal branch teller/deposit Deposit
 echo "all five passed"

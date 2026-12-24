@@ -13,6 +13,7 @@ core = "one"
 message = "one"
 report = "one"
 office_portal = "one"
+branch_portal = "one"
 
 [limits]
 database_memory = "64MB"

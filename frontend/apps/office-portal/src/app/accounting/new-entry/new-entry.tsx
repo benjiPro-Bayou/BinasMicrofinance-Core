@@ -2,8 +2,8 @@
 
 import { PageHead } from '@binas/ui-web';
 import { EntryForm } from '../../../shared/entry-form';
-import { useChart } from '../../../shared/ledger';
-import { Loaded } from '../../../shared/parts';
+import { useChart } from '@binas/staff-web/ledger';
+import { Loaded } from '@binas/staff-web/parts';
 
 export function NewEntry() {
   const chart = useChart();

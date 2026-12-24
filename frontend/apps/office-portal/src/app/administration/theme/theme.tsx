@@ -3,9 +3,9 @@
 import { useState, type CSSProperties } from 'react';
 import { Button, Card, Chip, contrast, Details, Fields, Figures, isColor, Logo, Note, PageHead, readable, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { useForm, useLoad, useSaving } from '../../../shared/data';
-import { Form, Loaded } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form, Loaded } from '@binas/staff-web/parts';
 
 /** Logo and colors (feature 5.21). */
 export function Theme() {

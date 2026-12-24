@@ -6,11 +6,11 @@ import {
   Button, Card, CheckField, Chip, Fields, FindField, Note, PageHead, Pager, SearchBox, SelectField, Table, Tabs, TextField, Tools, type Choice,
 } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { Form, Loaded } from '../../../shared/parts';
-import { newId } from '../../../shared/new-id';
-import { Can } from '../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Form, Loaded } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
+import { Can } from '@binas/staff-web/me';
 
 type Office = Schemas['Office'];
 type Level = Schemas['Level'];

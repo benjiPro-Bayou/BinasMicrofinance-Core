@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { approve, change, send, sent } from './people';
-import { expect, phone, test } from './quiet';
+import { approve, change, send, sent } from '../../../tests/people';
+import { expect, phone, test } from '../../../tests/quiet';
 
 const own = (name: string) => `${name} ${test.info().project.name} ${Date.now() % 1_000_000}`;
 

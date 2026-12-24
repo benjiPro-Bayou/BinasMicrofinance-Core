@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { kindsOf } from '../../../../../../shared/settings/kinds';
+import { kindsOf } from '@binas/staff-web/settings/kinds';
 import { NewSetting, Setting } from '../../../../../../shared/settings/setting';
 
 export const metadata: Metadata = { title: 'All system' };
