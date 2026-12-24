@@ -271,7 +271,34 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
   .table .table-message { grid-column: 1 / -1; font-size: 15px; font-weight: 400; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .side, .top, .page-tabs, .copy-mark, .pager, .tools { display: none; } }
+@media print {
+  .side, .top, .page-tabs, .copy-mark, .pager, .tools, .no-print { display: none; }
+  .card, .letter { border: 0; padding: 0; }
+  .table thead { display: table-header-group; }
+  .table tr { break-inside: avoid; }
+}
+
+/* ---------- reports ---------- */
+.report-facts { max-width: 80ch; color: var(--soft); }
+.report-facts strong { color: var(--ink); }
+.report-list { display: flex; flex-direction: column; list-style: none; }
+.report-list li { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.report-list li:first-child { border-top: 0; }
+.report-list a { flex: 0 0 220px; font-weight: 600; }
+.report-list span { flex: 1 1 260px; }
+.bars { display: grid; gap: 2px; list-style: none; }
+.bars li { display: grid; grid-template-columns: minmax(80px, 180px) minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 32px; padding: 0 6px; border-radius: 6px; }
+.bars li:hover { background: var(--ground); }
+.bars li > span:first-child { overflow-wrap: anywhere; }
+.bar-line { height: 18px; border-left: 1px solid var(--line); }
+.bar { display: block; min-width: 2px; height: 100%; border-radius: 0 4px 4px 0; background: var(--main); print-color-adjust: exact; }
+.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.figure { font-size: 34px; line-height: 1.2; font-weight: 600; }
+.letter { max-width: 760px; padding: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; white-space: pre-wrap; break-after: page; }
+.letter:last-child { break-after: auto; }
+.query, textarea[spellcheck="false"] { font-family: ui-monospace, monospace; font-size: 14px; }
+pre.query { max-width: 60ch; overflow-x: auto; white-space: pre-wrap; }
+summary { min-height: 32px; cursor: pointer; }
 
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; }

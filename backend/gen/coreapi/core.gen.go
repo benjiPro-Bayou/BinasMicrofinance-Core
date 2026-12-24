@@ -1354,6 +1354,180 @@ func (e PaymentTypeInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReportArea.
+const (
+	AreaAccounting ReportArea = "accounting"
+	AreaCash       ReportArea = "cash"
+	AreaClients    ReportArea = "clients"
+	AreaCompliance ReportArea = "compliance"
+	AreaLoans      ReportArea = "loans"
+	AreaOffices    ReportArea = "offices"
+	AreaPayments   ReportArea = "payments"
+	AreaSavings    ReportArea = "savings"
+)
+
+// Valid indicates whether the value is a known member of the ReportArea enum.
+func (e ReportArea) Valid() bool {
+	switch e {
+	case AreaAccounting:
+		return true
+	case AreaCash:
+		return true
+	case AreaClients:
+		return true
+	case AreaCompliance:
+		return true
+	case AreaLoans:
+		return true
+	case AreaOffices:
+		return true
+	case AreaPayments:
+		return true
+	case AreaSavings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportColumnType.
+const (
+	ColumnDate   ReportColumnType = "date"
+	ColumnNumber ReportColumnType = "number"
+	ColumnText   ReportColumnType = "text"
+	ColumnTime   ReportColumnType = "time"
+	ColumnWhole  ReportColumnType = "whole"
+	ColumnYesNo  ReportColumnType = "yes_no"
+)
+
+// Valid indicates whether the value is a known member of the ReportColumnType enum.
+func (e ReportColumnType) Valid() bool {
+	switch e {
+	case ColumnDate:
+		return true
+	case ColumnNumber:
+		return true
+	case ColumnText:
+		return true
+	case ColumnTime:
+		return true
+	case ColumnWhole:
+		return true
+	case ColumnYesNo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportDates.
+const (
+	DatesDay    ReportDates = "day"
+	DatesNone   ReportDates = "none"
+	DatesPeriod ReportDates = "period"
+)
+
+// Valid indicates whether the value is a known member of the ReportDates enum.
+func (e ReportDates) Valid() bool {
+	switch e {
+	case DatesDay:
+		return true
+	case DatesNone:
+		return true
+	case DatesPeriod:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportFileInputForm.
+const (
+	Csv   ReportFileInputForm = "csv"
+	Excel ReportFileInputForm = "excel"
+)
+
+// Valid indicates whether the value is a known member of the ReportFileInputForm enum.
+func (e ReportFileInputForm) Valid() bool {
+	switch e {
+	case Csv:
+		return true
+	case Excel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportKind.
+const (
+	KindChart  ReportKind = "chart"
+	KindLetter ReportKind = "letter"
+	KindNumber ReportKind = "number"
+	KindTable  ReportKind = "table"
+)
+
+// Valid indicates whether the value is a known member of the ReportKind enum.
+func (e ReportKind) Valid() bool {
+	switch e {
+	case KindChart:
+		return true
+	case KindLetter:
+		return true
+	case KindNumber:
+		return true
+	case KindTable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportStatus.
+const (
+	ReportActive ReportStatus = "active"
+	ReportOff    ReportStatus = "off"
+)
+
+// Valid indicates whether the value is a known member of the ReportStatus enum.
+func (e ReportStatus) Valid() bool {
+	switch e {
+	case ReportActive:
+		return true
+	case ReportOff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportWhat.
+const (
+	ReportCSV     ReportWhat = "csv"
+	ReportExcel   ReportWhat = "excel"
+	ReportPrinted ReportWhat = "printed"
+	ReportSeen    ReportWhat = "seen"
+	ReportTried   ReportWhat = "tried"
+)
+
+// Valid indicates whether the value is a known member of the ReportWhat enum.
+func (e ReportWhat) Valid() bool {
+	switch e {
+	case ReportCSV:
+		return true
+	case ReportExcel:
+		return true
+	case ReportPrinted:
+		return true
+	case ReportSeen:
+		return true
+	case ReportTried:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewFinding.
 const (
 	ReviewFindingAdministrator ReviewFinding = "administrator"
@@ -4088,6 +4262,245 @@ type RecoveryCodes struct {
 	Codes []string `json:"codes"`
 }
 
+// Report defines model for Report.
+type Report struct {
+	Area        ReportArea         `json:"area"`
+	ByAccount   bool               `json:"by_account"`
+	ByCurrency  bool               `json:"by_currency"`
+	ByStaff     bool               `json:"by_staff"`
+	Dates       ReportDates        `json:"dates"`
+	Description string             `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+
+	// Kind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+	Kind ReportKind `json:"kind"`
+	Name string     `json:"name"`
+
+	// OnHome Stands on the first page of those who may open it
+	OnHome bool `json:"on_home"`
+}
+
+// ReportArea defines model for ReportArea.
+type ReportArea string
+
+// ReportChoices defines model for ReportChoices.
+type ReportChoices struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Currency  *string             `json:"currency,omitempty"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day *Day `json:"day,omitempty"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From *Day `json:"from,omitempty"`
+
+	// OfficeId This office and all below it; empty for all offices of the user
+	OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+	StaffId  *openapi_types.UUID `json:"staff_id,omitempty"`
+
+	// To A day without a time, always in the Gregorian calendar
+	To *Day `json:"to,omitempty"`
+}
+
+// ReportColumn defines model for ReportColumn.
+type ReportColumn struct {
+	Name string           `json:"name"`
+	Type ReportColumnType `json:"type"`
+}
+
+// ReportColumnType defines model for ReportColumn.Type.
+type ReportColumnType string
+
+// ReportDates defines model for ReportDates.
+type ReportDates string
+
+// ReportDefinition defines model for ReportDefinition.
+type ReportDefinition struct {
+	Area        ReportArea         `json:"area"`
+	ByAccount   bool               `json:"by_account"`
+	ByCurrency  bool               `json:"by_currency"`
+	ByStaff     bool               `json:"by_staff"`
+	Dates       ReportDates        `json:"dates"`
+	Description string             `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+
+	// Kind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+	Kind   ReportKind   `json:"kind"`
+	Letter *string      `json:"letter,omitempty"`
+	Name   string       `json:"name"`
+	OnHome bool         `json:"on_home"`
+	Query  string       `json:"query"`
+	Roles  []Named      `json:"roles"`
+	Status ReportStatus `json:"status"`
+
+	// Totals The columns that have a total
+	Totals  []string `json:"totals"`
+	Version int      `json:"version"`
+}
+
+// ReportDefinitionFull defines model for ReportDefinitionFull.
+type ReportDefinitionFull struct {
+	Roles    []Named            `json:"roles"`
+	Versions []ReportDefinition `json:"versions"`
+}
+
+// ReportDefinitionInput defines model for ReportDefinitionInput.
+type ReportDefinitionInput struct {
+	Area        ReportArea  `json:"area"`
+	ByAccount   bool        `json:"by_account"`
+	ByCurrency  bool        `json:"by_currency"`
+	ByStaff     bool        `json:"by_staff"`
+	Dates       ReportDates `json:"dates"`
+	Description string      `json:"description"`
+
+	// Kind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+	Kind ReportKind `json:"kind"`
+
+	// Letter The text of a letter, with {Column} for each value
+	Letter *string `json:"letter,omitempty"`
+	Name   string  `json:"name"`
+	OnHome bool    `json:"on_home"`
+	Query  string  `json:"query"`
+
+	// Roles Empty for every role that may open reports
+	Roles  []openapi_types.UUID `json:"roles"`
+	Status ReportStatus         `json:"status"`
+
+	// Totals The columns that have a total
+	Totals  []string `json:"totals"`
+	Version int      `json:"version"`
+}
+
+// ReportDefinitionList defines model for ReportDefinitionList.
+type ReportDefinitionList struct {
+	Items []ReportDefinition `json:"items"`
+
+	// Roles The roles that may open reports
+	Roles []Named `json:"roles"`
+}
+
+// ReportFact defines model for ReportFact.
+type ReportFact struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// ReportFile defines model for ReportFile.
+type ReportFile struct {
+	Content []byte `json:"content"`
+	Name    string `json:"name"`
+	Number  int    `json:"number"`
+	Rows    int    `json:"rows"`
+	Type    string `json:"type"`
+}
+
+// ReportFileInput defines model for ReportFileInput.
+type ReportFileInput struct {
+	Choices ReportChoices       `json:"choices"`
+	Form    ReportFileInputForm `json:"form"`
+}
+
+// ReportFileInputForm defines model for ReportFileInput.Form.
+type ReportFileInputForm string
+
+// ReportKind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+type ReportKind string
+
+// ReportList defines model for ReportList.
+type ReportList struct {
+	BaseCurrency string `json:"base_currency"`
+
+	// BusinessDate A day without a time, always in the Gregorian calendar
+	BusinessDate Day      `json:"business_date"`
+	Items        []Report `json:"items"`
+}
+
+// ReportResult defines model for ReportResult.
+type ReportResult struct {
+	Columns []ReportColumn `json:"columns"`
+
+	// Count How many rows there are, at most 20,000
+	Count int          `json:"count"`
+	Facts []ReportFact `json:"facts"`
+
+	// Kind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+	Kind      ReportKind `json:"kind"`
+	Letter    *string    `json:"letter,omitempty"`
+	MadeAt    time.Time  `json:"made_at"`
+	MadeBy    string     `json:"made_by"`
+	MayExport bool       `json:"may_export"`
+
+	// More There are more than 20,000 rows, so there are no totals
+	More   bool   `json:"more"`
+	Name   string `json:"name"`
+	Number int    `json:"number"`
+
+	// OpenDay The figures can still change
+	OpenDay bool        `json:"open_day"`
+	Rows    [][]*string `json:"rows"`
+	Totals  *[]*string  `json:"totals,omitempty"`
+}
+
+// ReportRun defines model for ReportRun.
+type ReportRun struct {
+	Choices   []ReportFact       `json:"choices"`
+	Id        openapi_types.UUID `json:"id"`
+	Number    int                `json:"number"`
+	Problem   *string            `json:"problem,omitempty"`
+	Report    string             `json:"report"`
+	Rows      *int               `json:"rows,omitempty"`
+	StartedAt time.Time          `json:"started_at"`
+	What      ReportWhat         `json:"what"`
+	Who       string             `json:"who"`
+}
+
+// ReportRunInput defines model for ReportRunInput.
+type ReportRunInput struct {
+	Choices ReportChoices `json:"choices"`
+
+	// Print All rows of a report that is printed
+	Print *bool `json:"print,omitempty"`
+}
+
+// ReportRunList defines model for ReportRunList.
+type ReportRunList struct {
+	Items []ReportRun `json:"items"`
+	Next  *string     `json:"next,omitempty"`
+}
+
+// ReportSource defines model for ReportSource.
+type ReportSource struct {
+	Columns []ReportColumn `json:"columns"`
+	Name    string         `json:"name"`
+}
+
+// ReportSourceList defines model for ReportSourceList.
+type ReportSourceList struct {
+	Items []ReportSource `json:"items"`
+}
+
+// ReportStatus defines model for ReportStatus.
+type ReportStatus string
+
+// ReportTryInput defines model for ReportTryInput.
+type ReportTryInput struct {
+	Choices ReportChoices `json:"choices"`
+
+	// Kind A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+	Kind ReportKind `json:"kind"`
+
+	// Letter The text of a letter, with {Column} for each value
+	Letter *string `json:"letter,omitempty"`
+	Name   string  `json:"name"`
+	Query  string  `json:"query"`
+
+	// Totals The columns that have a total
+	Totals []string `json:"totals"`
+}
+
+// ReportWhat defines model for ReportWhat.
+type ReportWhat string
+
 // ReviewAnswerInput defines model for ReviewAnswerInput.
 type ReviewAnswerInput struct {
 	Note *string `json:"note,omitempty"`
@@ -5521,6 +5934,29 @@ type SaveQuietHoursParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveReportDefinitionParams defines parameters for SaveReportDefinition.
+type SaveReportDefinitionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListReportRunsParams defines parameters for ListReportRuns.
+type ListReportRunsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor     `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit      `form:"limit,omitempty" json:"limit,omitempty"`
+	What   *ReportWhat `form:"what,omitempty" json:"what,omitempty"`
+}
+
 // ListRequestsParams defines parameters for ListRequests.
 type ListRequestsParams struct {
 	List ListRequestsParamsList `form:"list" json:"list"`
@@ -5923,6 +6359,18 @@ type SaveProductItemJSONRequestBody = ItemInput
 // SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
 type SaveQuietHoursJSONRequestBody = QuietHoursInput
 
+// SaveReportDefinitionJSONRequestBody defines body for SaveReportDefinition for application/json ContentType.
+type SaveReportDefinitionJSONRequestBody = ReportDefinitionInput
+
+// TryReportJSONRequestBody defines body for TryReport for application/json ContentType.
+type TryReportJSONRequestBody = ReportTryInput
+
+// MakeReportFileJSONRequestBody defines body for MakeReportFile for application/json ContentType.
+type MakeReportFileJSONRequestBody = ReportFileInput
+
+// RunReportJSONRequestBody defines body for RunReport for application/json ContentType.
+type RunReportJSONRequestBody = ReportRunInput
+
 // AnswerRequestJSONRequestBody defines body for AnswerRequest for application/json ContentType.
 type AnswerRequestJSONRequestBody = ApprovalAnswerInput
 
@@ -6306,6 +6754,33 @@ type ServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
+	// ListReportDefinitions All reports with their queries
+	// (GET /report-definitions)
+	ListReportDefinitions(w http.ResponseWriter, r *http.Request)
+	// GetReportDefinition One report with all its versions
+	// (GET /report-definitions/{id})
+	GetReportDefinition(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveReportDefinition Add a report or change one
+	// (PUT /report-definitions/{id})
+	SaveReportDefinition(w http.ResponseWriter, r *http.Request, id Id, params SaveReportDefinitionParams)
+	// ListReportRuns Who opened, printed or took out a report, the newest first
+	// (GET /report-runs)
+	ListReportRuns(w http.ResponseWriter, r *http.Request, params ListReportRunsParams)
+	// ListReportSources What a query can read
+	// (GET /report-sources)
+	ListReportSources(w http.ResponseWriter, r *http.Request)
+	// TryReport The first 100 rows of a query that is not saved
+	// (POST /report-tries)
+	TryReport(w http.ResponseWriter, r *http.Request)
+	// ListReports The reports that the user may open
+	// (GET /reports)
+	ListReports(w http.ResponseWriter, r *http.Request)
+	// MakeReportFile A report as a file, at most 20,000 rows
+	// (POST /reports/{id}/file)
+	MakeReportFile(w http.ResponseWriter, r *http.Request, id Id)
+	// RunReport Work out a report; it is written down who asked
+	// (POST /reports/{id}/run)
+	RunReport(w http.ResponseWriter, r *http.Request, id Id)
 	// ListRequests Requests to a second person
 	// (GET /requests)
 	ListRequests(w http.ResponseWriter, r *http.Request, params ListRequestsParams)
@@ -12528,6 +13003,304 @@ func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// ListReportDefinitions operation middleware
+func (siw *ServerInterfaceWrapper) ListReportDefinitions(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReportDefinitions(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetReportDefinition operation middleware
+func (siw *ServerInterfaceWrapper) GetReportDefinition(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetReportDefinition(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveReportDefinition operation middleware
+func (siw *ServerInterfaceWrapper) SaveReportDefinition(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveReportDefinitionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveReportDefinition(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListReportRuns operation middleware
+func (siw *ServerInterfaceWrapper) ListReportRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListReportRunsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "what" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "what", r.URL.Query(), &params.What, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "what"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "what", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReportRuns(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListReportSources operation middleware
+func (siw *ServerInterfaceWrapper) ListReportSources(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReportSources(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryReport operation middleware
+func (siw *ServerInterfaceWrapper) TryReport(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryReport(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListReports operation middleware
+func (siw *ServerInterfaceWrapper) ListReports(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReports(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeReportFile operation middleware
+func (siw *ServerInterfaceWrapper) MakeReportFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeReportFile(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RunReport operation middleware
+func (siw *ServerInterfaceWrapper) RunReport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RunReport(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListRequests operation middleware
 func (siw *ServerInterfaceWrapper) ListRequests(w http.ResponseWriter, r *http.Request) {
 
@@ -14929,6 +15702,15 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/jobs/{job}/runs", wrapper.ListJobRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/job-runs/{id}", wrapper.GetJobRun)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/job-parts/{id}/again", wrapper.RunJobPartAgain)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/reports", wrapper.ListReports)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/reports/{id}/run", wrapper.RunReport)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/reports/{id}/file", wrapper.MakeReportFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-definitions", wrapper.ListReportDefinitions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-definitions/{id}", wrapper.GetReportDefinition)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/report-definitions/{id}", wrapper.SaveReportDefinition)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/report-tries", wrapper.TryReport)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-sources", wrapper.ListReportSources)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/report-runs", wrapper.ListReportRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/accounts", wrapper.ListLedgerAccounts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/accounts/{id}", wrapper.GetLedgerAccount)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/ledger/accounts/{id}", wrapper.SaveLedgerAccount)
@@ -19837,6 +20619,372 @@ func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSav
 	return err
 }
 
+type ListReportDefinitionsRequestObject struct {
+}
+
+type ListReportDefinitionsResponseObject interface {
+	VisitListReportDefinitionsResponse(w http.ResponseWriter) error
+}
+
+type ListReportDefinitions200JSONResponse ReportDefinitionList
+
+func (response ListReportDefinitions200JSONResponse) VisitListReportDefinitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportDefinitionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReportDefinitionsdefaultApplicationProblemPlusJSONResponse) VisitListReportDefinitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetReportDefinitionRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetReportDefinitionResponseObject interface {
+	VisitGetReportDefinitionResponse(w http.ResponseWriter) error
+}
+
+type GetReportDefinition200JSONResponse ReportDefinitionFull
+
+func (response GetReportDefinition200JSONResponse) VisitGetReportDefinitionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetReportDefinitiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetReportDefinitiondefaultApplicationProblemPlusJSONResponse) VisitGetReportDefinitionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveReportDefinitionRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveReportDefinitionParams
+	Body   *SaveReportDefinitionJSONRequestBody
+}
+
+type SaveReportDefinitionResponseObject interface {
+	VisitSaveReportDefinitionResponse(w http.ResponseWriter) error
+}
+
+type SaveReportDefinition200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveReportDefinition200JSONResponse) VisitSaveReportDefinitionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveReportDefinition202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveReportDefinition202JSONResponse) VisitSaveReportDefinitionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveReportDefinitiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveReportDefinitiondefaultApplicationProblemPlusJSONResponse) VisitSaveReportDefinitionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportRunsRequestObject struct {
+	Params ListReportRunsParams
+}
+
+type ListReportRunsResponseObject interface {
+	VisitListReportRunsResponse(w http.ResponseWriter) error
+}
+
+type ListReportRuns200JSONResponse ReportRunList
+
+func (response ListReportRuns200JSONResponse) VisitListReportRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportRunsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReportRunsdefaultApplicationProblemPlusJSONResponse) VisitListReportRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportSourcesRequestObject struct {
+}
+
+type ListReportSourcesResponseObject interface {
+	VisitListReportSourcesResponse(w http.ResponseWriter) error
+}
+
+type ListReportSources200JSONResponse ReportSourceList
+
+func (response ListReportSources200JSONResponse) VisitListReportSourcesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportSourcesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReportSourcesdefaultApplicationProblemPlusJSONResponse) VisitListReportSourcesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryReportRequestObject struct {
+	Body *TryReportJSONRequestBody
+}
+
+type TryReportResponseObject interface {
+	VisitTryReportResponse(w http.ResponseWriter) error
+}
+
+type TryReport200JSONResponse ReportResult
+
+func (response TryReport200JSONResponse) VisitTryReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryReportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryReportdefaultApplicationProblemPlusJSONResponse) VisitTryReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportsRequestObject struct {
+}
+
+type ListReportsResponseObject interface {
+	VisitListReportsResponse(w http.ResponseWriter) error
+}
+
+type ListReports200JSONResponse ReportList
+
+func (response ListReports200JSONResponse) VisitListReportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReportsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReportsdefaultApplicationProblemPlusJSONResponse) VisitListReportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeReportFileRequestObject struct {
+	Id   Id `json:"id"`
+	Body *MakeReportFileJSONRequestBody
+}
+
+type MakeReportFileResponseObject interface {
+	VisitMakeReportFileResponse(w http.ResponseWriter) error
+}
+
+type MakeReportFile200JSONResponse ReportFile
+
+func (response MakeReportFile200JSONResponse) VisitMakeReportFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeReportFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeReportFiledefaultApplicationProblemPlusJSONResponse) VisitMakeReportFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunReportRequestObject struct {
+	Id   Id `json:"id"`
+	Body *RunReportJSONRequestBody
+}
+
+type RunReportResponseObject interface {
+	VisitRunReportResponse(w http.ResponseWriter) error
+}
+
+type RunReport200JSONResponse ReportResult
+
+func (response RunReport200JSONResponse) VisitRunReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunReportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RunReportdefaultApplicationProblemPlusJSONResponse) VisitRunReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListRequestsRequestObject struct {
 	Params ListRequestsParams
 }
@@ -21833,6 +22981,33 @@ type StrictServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(ctx context.Context, request SaveQuietHoursRequestObject) (SaveQuietHoursResponseObject, error)
+	// ListReportDefinitions All reports with their queries
+	// (GET /report-definitions)
+	ListReportDefinitions(ctx context.Context, request ListReportDefinitionsRequestObject) (ListReportDefinitionsResponseObject, error)
+	// GetReportDefinition One report with all its versions
+	// (GET /report-definitions/{id})
+	GetReportDefinition(ctx context.Context, request GetReportDefinitionRequestObject) (GetReportDefinitionResponseObject, error)
+	// SaveReportDefinition Add a report or change one
+	// (PUT /report-definitions/{id})
+	SaveReportDefinition(ctx context.Context, request SaveReportDefinitionRequestObject) (SaveReportDefinitionResponseObject, error)
+	// ListReportRuns Who opened, printed or took out a report, the newest first
+	// (GET /report-runs)
+	ListReportRuns(ctx context.Context, request ListReportRunsRequestObject) (ListReportRunsResponseObject, error)
+	// ListReportSources What a query can read
+	// (GET /report-sources)
+	ListReportSources(ctx context.Context, request ListReportSourcesRequestObject) (ListReportSourcesResponseObject, error)
+	// TryReport The first 100 rows of a query that is not saved
+	// (POST /report-tries)
+	TryReport(ctx context.Context, request TryReportRequestObject) (TryReportResponseObject, error)
+	// ListReports The reports that the user may open
+	// (GET /reports)
+	ListReports(ctx context.Context, request ListReportsRequestObject) (ListReportsResponseObject, error)
+	// MakeReportFile A report as a file, at most 20,000 rows
+	// (POST /reports/{id}/file)
+	MakeReportFile(ctx context.Context, request MakeReportFileRequestObject) (MakeReportFileResponseObject, error)
+	// RunReport Work out a report; it is written down who asked
+	// (POST /reports/{id}/run)
+	RunReport(ctx context.Context, request RunReportRequestObject) (RunReportResponseObject, error)
 	// ListRequests Requests to a second person
 	// (GET /requests)
 	ListRequests(ctx context.Context, request ListRequestsRequestObject) (ListRequestsResponseObject, error)
@@ -25149,6 +26324,261 @@ func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveQuietHoursResponseObject); ok {
 		if err := validResponse.VisitSaveQuietHoursResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReportDefinitions operation middleware
+func (sh *strictHandler) ListReportDefinitions(w http.ResponseWriter, r *http.Request) {
+	var request ListReportDefinitionsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReportDefinitions(ctx, request.(ListReportDefinitionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReportDefinitions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReportDefinitionsResponseObject); ok {
+		if err := validResponse.VisitListReportDefinitionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetReportDefinition operation middleware
+func (sh *strictHandler) GetReportDefinition(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetReportDefinitionRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetReportDefinition(ctx, request.(GetReportDefinitionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetReportDefinition")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetReportDefinitionResponseObject); ok {
+		if err := validResponse.VisitGetReportDefinitionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveReportDefinition operation middleware
+func (sh *strictHandler) SaveReportDefinition(w http.ResponseWriter, r *http.Request, id Id, params SaveReportDefinitionParams) {
+	var request SaveReportDefinitionRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveReportDefinitionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveReportDefinition(ctx, request.(SaveReportDefinitionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveReportDefinition")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveReportDefinitionResponseObject); ok {
+		if err := validResponse.VisitSaveReportDefinitionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReportRuns operation middleware
+func (sh *strictHandler) ListReportRuns(w http.ResponseWriter, r *http.Request, params ListReportRunsParams) {
+	var request ListReportRunsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReportRuns(ctx, request.(ListReportRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReportRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReportRunsResponseObject); ok {
+		if err := validResponse.VisitListReportRunsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReportSources operation middleware
+func (sh *strictHandler) ListReportSources(w http.ResponseWriter, r *http.Request) {
+	var request ListReportSourcesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReportSources(ctx, request.(ListReportSourcesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReportSources")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReportSourcesResponseObject); ok {
+		if err := validResponse.VisitListReportSourcesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryReport operation middleware
+func (sh *strictHandler) TryReport(w http.ResponseWriter, r *http.Request) {
+	var request TryReportRequestObject
+
+	var body TryReportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryReport(ctx, request.(TryReportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryReport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryReportResponseObject); ok {
+		if err := validResponse.VisitTryReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReports operation middleware
+func (sh *strictHandler) ListReports(w http.ResponseWriter, r *http.Request) {
+	var request ListReportsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReports(ctx, request.(ListReportsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReports")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReportsResponseObject); ok {
+		if err := validResponse.VisitListReportsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeReportFile operation middleware
+func (sh *strictHandler) MakeReportFile(w http.ResponseWriter, r *http.Request, id Id) {
+	var request MakeReportFileRequestObject
+
+	request.Id = id
+
+	var body MakeReportFileJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeReportFile(ctx, request.(MakeReportFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeReportFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeReportFileResponseObject); ok {
+		if err := validResponse.VisitMakeReportFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RunReport operation middleware
+func (sh *strictHandler) RunReport(w http.ResponseWriter, r *http.Request, id Id) {
+	var request RunReportRequestObject
+
+	request.Id = id
+
+	var body RunReportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RunReport(ctx, request.(RunReportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RunReport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RunReportResponseObject); ok {
+		if err := validResponse.VisitRunReportResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

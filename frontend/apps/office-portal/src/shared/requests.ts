@@ -26,6 +26,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'access.user': ['users', true], 'access.role': ['roles', true], 'access.matrix': ['roles'], 'access.conflict': ['roles'], 'access.review': ['access-review'], 'access.setting': ['security-settings'],
   'messages.rule': ['message-texts'], 'messages.quiet_hours': ['message-texts'], 'messages.connection': ['all-system/external-services'], 'messages.hook': ['all-system/hooks'],
   'jobs.job': ['jobs'], 'jobs.part': ['jobs'],
+  'reports.definition': ['reports', true],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 

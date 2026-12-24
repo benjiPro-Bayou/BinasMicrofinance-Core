@@ -46,6 +46,7 @@ func New(t testing.TB, sets ...database.Set) Database {
 		`SELECT pg_advisory_lock(7310099)`,
 		`DO $$ BEGIN
 			IF to_regrole('binas_app') IS NULL THEN CREATE ROLE binas_app NOLOGIN; END IF;
+			IF to_regrole('binas_report') IS NULL THEN CREATE ROLE binas_report NOLOGIN; END IF;
 			IF to_regrole('test_app') IS NULL THEN CREATE ROLE test_app LOGIN PASSWORD 'test_app' IN ROLE binas_app; END IF;
 		END $$`,
 		`SELECT pg_advisory_unlock(7310099)`,

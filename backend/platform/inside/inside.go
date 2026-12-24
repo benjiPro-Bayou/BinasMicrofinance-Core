@@ -21,8 +21,8 @@ import (
 	"binascore.local/backend/platform/program"
 )
 
-// maxContent is enough for a page of messages.
-const maxContent = 8 << 20
+// maxContent is enough for a page of messages and for the file of a report.
+const maxContent = 48 << 20
 
 // Refusal is a no of the other program, with its reason.
 type Refusal struct {
@@ -54,6 +54,11 @@ type held struct {
 // CoreMessage is the key between the core and the message program.
 func CoreMessage() *Keys {
 	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-message" }}
+}
+
+// CoreReport is the key between the core and the report program.
+func CoreReport() *Keys {
+	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-report" }}
 }
 
 func (k *Keys) of(ctx context.Context, i *program.Institution, atMost time.Duration) (map[string]string, error) {
