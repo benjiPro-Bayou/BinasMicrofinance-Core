@@ -2,9 +2,7 @@ package organisation
 
 import (
 	"context"
-	"encoding/base64"
-	"encoding/json"
-	"net/http"
+
 	"slices"
 	"strconv"
 	"strings"
@@ -84,51 +82,6 @@ func noEmpty(t *string) *string {
 		return nil
 	}
 	return t
-}
-
-// words splits a search text; every word must be found.
-func words(search *string) []string {
-	if search == nil {
-		return []string{}
-	}
-	return strings.Fields(strings.ToLower(*search))
-}
-
-// mostCounted: a list never counts further than this.
-const mostCounted = 1001
-
-func limitOf(limit *int) int {
-	if limit == nil {
-		return 50
-	}
-	return min(max(*limit, 1), 200)
-}
-
-// The cursor is the sort value and the number of the last record of a page.
-type cursor struct {
-	Sort string    `json:"s"`
-	ID   uuid.UUID `json:"i"`
-}
-
-func (c cursor) text() *string {
-	b, _ := json.Marshal(c)
-	t := base64.RawURLEncoding.EncodeToString(b)
-	return &t
-}
-
-func readCursor(text *string) (string, *uuid.UUID, error) {
-	if text == nil {
-		return "", nil, nil
-	}
-	var c cursor
-	b, err := base64.RawURLEncoding.DecodeString(*text)
-	if err == nil {
-		err = json.Unmarshal(b, &c)
-	}
-	if err != nil || c.ID == uuid.Nil {
-		return "", nil, problem(http.StatusBadRequest, "cursor_wrong", "start again at the first page")
-	}
-	return c.Sort, &c.ID, nil
 }
 
 func isTime(t string) bool {

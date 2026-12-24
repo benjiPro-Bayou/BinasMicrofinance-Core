@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -46,6 +47,10 @@ func catalogue(t *testing.T) *action.Catalogue {
 	return c
 }
 
+func nobody(ctx context.Context, _ action.Definition) (context.Context, change.Actor, error) {
+	return ctx, change.Actor{}, ErrNobody
+}
+
 var quiet = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 func server(t *testing.T, authorise Authorise, pay http.HandlerFunc) http.Handler {
@@ -75,7 +80,7 @@ func call(h http.Handler, method, path, body string, header ...string) (int, str
 }
 
 func TestEverythingIsClosedWithoutAUser(t *testing.T) {
-	h := server(t, NobodyYet, func(http.ResponseWriter, *http.Request) { t.Error("the operation was reached") })
+	h := server(t, nobody, func(http.ResponseWriter, *http.Request) { t.Error("the operation was reached") })
 	if code, body, _ := call(h, "GET", "/v1/open", ""); code != 200 || body != "reached" {
 		t.Errorf("open: %d %s", code, body)
 	}
@@ -93,7 +98,9 @@ func TestEverythingIsClosedWithoutAUser(t *testing.T) {
 func TestAChangeNeedsARequestNumber(t *testing.T) {
 	user := change.Actor{Kind: change.User, ID: uuid.New()}
 	var got change.Request
-	h := server(t, func(*http.Request, action.Definition) (change.Actor, error) { return user, nil },
+	h := server(t, func(ctx context.Context, _ action.Definition) (context.Context, change.Actor, error) {
+		return ctx, user, nil
+	},
 		func(w http.ResponseWriter, r *http.Request) {
 			var err error
 			if got, err = Request(r.Context()); err != nil {
@@ -118,7 +125,9 @@ func TestAChangeNeedsARequestNumber(t *testing.T) {
 }
 
 func TestAProgramErrorShowsNothing(t *testing.T) {
-	h := server(t, func(*http.Request, action.Definition) (change.Actor, error) { panic("the secret is blue") }, nil)
+	h := server(t, func(ctx context.Context, _ action.Definition) (context.Context, change.Actor, error) {
+		panic("the secret is blue")
+	}, nil)
 	if code, body, p := call(h, "GET", "/v1/list", ""); code != 500 || strings.Contains(body, "blue") || p["reference"] == "" {
 		t.Errorf("%d %s", code, body)
 	}
@@ -132,7 +141,7 @@ func TestAnAgreementWithAGapIsRefused(t *testing.T) {
 		"change behind a GET":   "paths: { /x: { get: { x-action: sample.payment.create } } }",
 		"reading behind a POST": "paths: { /x: { post: { x-action: sample.payment.list } } }",
 	} {
-		if _, err := NewGuard([]byte(text), "/v1", catalogue(t), NobodyYet, quiet); err == nil {
+		if _, err := NewGuard([]byte(text), "/v1", catalogue(t), nobody, quiet); err == nil {
 			t.Errorf("%s was accepted", name)
 		}
 	}
@@ -140,8 +149,8 @@ func TestAnAgreementWithAGapIsRefused(t *testing.T) {
 
 func TestContentMustFitTheAgreement(t *testing.T) {
 	reached := 0
-	h := server(t, func(*http.Request, action.Definition) (change.Actor, error) {
-		return change.Actor{Kind: change.User, ID: uuid.New()}, nil
+	h := server(t, func(ctx context.Context, _ action.Definition) (context.Context, change.Actor, error) {
+		return ctx, change.Actor{Kind: change.User, ID: uuid.New()}, nil
 	}, func(http.ResponseWriter, *http.Request) { reached++ })
 	for body, field := range map[string]string{
 		`{}`:                                  "amount",

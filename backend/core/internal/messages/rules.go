@@ -360,6 +360,9 @@ func (m *Module) SendCode(ctx context.Context, i Institution, c inside.Code) (te
 	return "", nil
 }
 
+// ShowsCodes: this is a test copy that may give a code in its answer.
+func (m *Module) ShowsCodes() bool { return m.cfg.TestSender }
+
 var errAway = httpapi.Problem{Status: http.StatusServiceUnavailable, Code: "messages_away",
 	Message: "the message program does not answer; messages wait and go out later"}
 

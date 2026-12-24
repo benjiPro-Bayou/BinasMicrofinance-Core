@@ -152,6 +152,9 @@ func withMessages(t testing.TB, date string, testSender bool) tester {
 
 func (s tester) post(path string, body object) (int, object) {
 	s.t.Helper()
+	if body == nil {
+		return s.send("POST", path, nil, uuid.Must(uuid.NewV7()))
+	}
 	return s.send("POST", path, body, uuid.Must(uuid.NewV7()))
 }
 
@@ -172,6 +175,7 @@ func testSenders(s tester) {
 	for _, name := range []string{"sms", "sms_second", "email"} {
 		s.put("/connections/"+name, object{"version": 0, "sender": "test"}, "")
 	}
+	time.Sleep(4 * time.Second) // the message program reads its rules every three seconds
 }
 
 // The whole way with both real programs: a code, its test answer, the second
@@ -184,8 +188,7 @@ func TestCodesAndMessagesWithTheMessageProgram(t *testing.T) {
 	send := func(phone string) (access.SentCode, error) {
 		return access.SendCode(ctx, s.app.messages, s.in(), who, access.SignInCode, personal.New(phone), "am")
 	}
-	check := func(code string) error { return access.CheckCode(ctx, s.in(), who, access.SignInCode, code) }
-	time.Sleep(4 * time.Second) // the message program reads its rules every three seconds
+	check := func(code string) error { return access.CheckCode(ctx, s.in(), who, code, nil, access.SignInCode) }
 	first, err := send("+251911234567")
 	if err != nil {
 		t.Fatal(err)
@@ -258,7 +261,7 @@ func TestATestMessageFromTheScreen(t *testing.T) {
 	t.Parallel()
 	s := withMessages(t, "2026-12-24", true)
 	testSenders(s)
-	body := object{"to": "0911 23 45 67", "title": "Hello", "text": "ሰላም"}
+	body := object{"title": "Hello", "text": "ሰላም"}
 	request := uuid.Must(uuid.NewV7())
 	code, a := s.send("POST", "/connections/sms/test", body, request)
 	if code != 200 || a["ok"] != true || a["test"] != true || a["text"] != "TEST ሰላም" {
@@ -273,20 +276,8 @@ func TestATestMessageFromTheScreen(t *testing.T) {
 	if n := s.copy.db.Count(t, `SELECT count(*) FROM platform.audit_line WHERE new_values::text LIKE '%91123%'`); n != 0 {
 		t.Error("the phone number is in the audit trail")
 	}
-	for path, c := range map[string]struct {
-		body object
-		code string
-	}{
-		"sms":   {object{"to": "12", "title": "x", "text": "x"}, "phone_form"},
-		"email": {object{"to": "nobody", "title": "x", "text": "x"}, "email_wrong"},
-	} {
-		if status, a := s.post("/connections/"+path+"/test", c.body); status != 422 || a["code"] != c.code {
-			t.Errorf("%s: %d %v", path, status, a)
-		}
-	}
-
 	// The file storage is tested by the core itself.
-	files := object{"to": "", "title": "", "text": ""}
+	files := object{"title": "", "text": ""}
 	if _, a := s.post("/connections/files/test", files); a["problem"] != "not_set_up" {
 		t.Errorf("not set up: %v", a)
 	}
@@ -409,7 +400,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != 4 {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }
@@ -485,7 +476,7 @@ func TestCodeRules(t *testing.T) {
 	}
 	person := func() access.Person { return access.Person{Kind: change.User, ID: uuid.New()} }
 	check := func(who access.Person, code string) error {
-		return access.CheckCode(ctx, in, who, access.SignInCode, code)
+		return access.CheckCode(ctx, in, who, code, nil, access.SignInCode)
 	}
 	other := func(code string) string {
 		if code == "000000" {

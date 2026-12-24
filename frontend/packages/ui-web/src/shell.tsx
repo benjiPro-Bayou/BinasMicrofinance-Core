@@ -124,6 +124,7 @@ export function Shell({ portal, brand, workspaces, person, businessDate, copy, u
               <>
                 <Link href={`/${workspace.id}/notifications`} className="icon-button" aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
                   <Bell size={20} aria-hidden />
+                  {unread > 0 && <span className="dot" aria-hidden>{unread > 99 ? '99+' : unread}</span>}
                 </Link>
                 <Link href={`/${workspace.id}/profile`} className="person" aria-label="My profile">
                   <span className="avatar">{initials(person.name)}</span>

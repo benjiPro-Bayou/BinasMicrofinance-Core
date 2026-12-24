@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/listing"
 )
 
 func Funds(ctx context.Context, q database.Querier) ([]coreapi.Fund, error) {
@@ -69,23 +70,23 @@ func Holidays(ctx context.Context, q database.Querier, p coreapi.ListHolidaysPar
 	if p.From != nil {
 		f.From = *p.From
 	}
-	sort, id, err := readCursor(p.Cursor)
+	sort, id, err := listing.ReadCursor(p.Cursor)
 	if err != nil {
 		return coreapi.HolidayList{}, err
 	}
 	if id != nil {
 		after, err := day.Parse(sort)
 		if err != nil {
-			return coreapi.HolidayList{}, problem(http.StatusBadRequest, "cursor_wrong", "start again at the first page")
+			return coreapi.HolidayList{}, listing.ErrCursor
 		}
 		f.AfterDay, f.AfterID = &after, id
 	}
-	limit := limitOf(p.Limit)
+	limit := listing.Limit(p.Limit)
 	list, err := store.Holidays(ctx, q, f, limit+1)
 	answer := coreapi.HolidayList{Items: list}
 	if len(list) > limit {
 		last := list[limit-1]
-		answer.Items, answer.Next = list[:limit], cursor{last.FirstDay.String(), last.Id}.text()
+		answer.Items, answer.Next = list[:limit], listing.Cursor{Sort: last.FirstDay.String(), ID: last.Id}.Text()
 	}
 	return answer, err
 }

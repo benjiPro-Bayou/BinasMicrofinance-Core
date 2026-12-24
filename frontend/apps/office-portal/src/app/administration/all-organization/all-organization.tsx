@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, CalendarDays, Coins, CreditCard, Globe, Landmark, Users } from 'lucide-react';
+import { Building2, CalendarDays, Coins, CreditCard, Globe, KeyRound, Landmark, Users } from 'lucide-react';
 import { PageHead, Tiles } from '@binas/ui-web';
 
 export function AllOrganization() {
@@ -16,6 +16,7 @@ export function AllOrganization() {
         { icon: CalendarDays, name: 'Working days and holidays', note: 'When payments fall due', href: `${at}/all-organization/calendar` },
         { icon: Landmark, name: 'Funds', note: 'Money sources', href: `${at}/all-organization/funds` },
         { icon: CreditCard, name: 'Payment types', note: 'Cash, bank, mobile money', href: `${at}/all-organization/payment-types` },
+        { icon: KeyRound, name: 'Password rules', note: 'Length, age and codes', href: `${at}/all-organization/password-rules` },
       ]} />
     </>
   );
