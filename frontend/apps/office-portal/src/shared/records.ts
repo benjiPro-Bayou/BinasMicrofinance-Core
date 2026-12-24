@@ -10,6 +10,7 @@ export const records: Record<string, string> = {
   'reports.definition': 'Report', 'reports.run': 'Report that was made',
   'imports.file': 'File with old data',
   'secrets.secret': 'Password or key', 'secrets.key': 'Encryption key', 'platform.data_key': 'Data key',
+  'setup.step': 'Step of the setup',
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
 };
 export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');

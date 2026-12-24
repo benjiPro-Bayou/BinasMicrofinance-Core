@@ -2,6 +2,8 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  step_not_ready: 'Something of this step is still missing.',
+  step_by_itself: 'This step is completed by itself when nothing is missing.',
   vault_away: 'The secrets vault does not answer. Try again in a few minutes.',
   value_gone: 'This value is not in the vault any more. Type it again.',
   value_there: 'This value was sent already. Type it again.',

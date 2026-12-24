@@ -191,3 +191,9 @@ func (m Module) Result(ctx context.Context, i *program.Institution, actor change
 func FileNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return database.Names(ctx, q, `SELECT id, name FROM imports.file WHERE id = ANY($1)`, ids)
 }
+
+// Loaded counts the files that were brought in completely.
+func Loaded(ctx context.Context, q database.Querier) (n int, err error) {
+	err = q.QueryRow(ctx, `SELECT count(*) FROM imports.file WHERE state = 'done'`).Scan(&n)
+	return n, err
+}
