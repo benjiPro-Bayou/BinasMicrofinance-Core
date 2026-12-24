@@ -1,0 +1,9 @@
+# Settings for the code made from contracts/api/core.yaml. Run: make generate
+package: coreapi
+output: gen/coreapi/core.gen.go
+generate:
+  models: true
+  std-http-server: true
+  strict-server: true
+output-options:
+  skip-prune: true

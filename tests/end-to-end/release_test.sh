@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Proves on real containers that a release does not lose a request, and that a
+# bad release goes back by itself. Needs Docker and the images binas-core:one
+# and binas-core:two (make images).
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+work=$(mktemp -d)
+export BINAS_HOME=$work/home BINAS_PORT=127.0.0.1:18080 BINAS_WATCH_SECONDS=${BINAS_WATCH_SECONDS:-5}
+address=http://$BINAS_PORT/v1/system
+compose() { docker compose --env-file "$BINAS_HOME/test/env" -f "$root/deploy/docker/compose.yaml" "$@"; }
+finish() {
+  touch "$work/stop"
+  [ -e "$BINAS_HOME/test/env" ] && compose --profile owner down -v > /dev/null 2>&1
+  rm -rf "$work"
+}
+trap finish EXIT
+fail() { echo "FAILED: $*" >&2; exit 1; }
+releases() { docker ps --filter name=binas-test-core --format '{{.Image}}' | sort | tr '\n' ' '; }
+
+# Two bad releases: one never gets ready, one is ready but answers with errors.
+docker build -q -t binas-core:bad-errors "$root/tests/end-to-end/bad-release" > /dev/null
+docker build -q -t binas-core:bad-never --build-arg READY=503 "$root/tests/end-to-end/bad-release" > /dev/null
+
+BINAS_PORT=$BINAS_PORT "$root/deploy/environments/new-copy.sh" test one > "$work/log" 2>&1 || { cat "$work/log"; fail "new copy"; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/v1/health/ready")" = 404 ] || fail "health is open to everybody"
+
+traffic() { # four senders until the file "stop" exists
+  rm -f "$work/stop" "$work"/answers.*
+  for n in 1 2 3 4; do
+    while [ ! -e "$work/stop" ]; do
+      curl -s -o /dev/null --max-time 10 -H 'Host: localhost' -w '%{http_code}\n' "$address" || true
+    done > "$work/answers.$n" &
+  done
+}
+settle() { touch "$work/stop"; wait; sort "$work"/answers.* | uniq -c | tr -s ' \n' ' '; }
+
+echo "1. a good release while requests keep coming"
+traffic
+"$root/deploy/release/release.sh" test two > "$work/log" 2>&1 || { cat "$work/log"; fail "good release"; }
+answers=$(settle)
+echo "   answers:$answers"
+[[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "requests were lost"
+[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+
+echo "2. a release that never gets ready"
+traffic
+"$root/deploy/release/release.sh" test bad-never > "$work/log" 2>&1 && fail "it was accepted"
+answers=$(settle)
+echo "   answers:$answers"
+[[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "requests were lost"
+[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+
+echo "3. a release that answers with errors"
+traffic
+"$root/deploy/release/release.sh" test bad-errors > "$work/log" 2>&1 && fail "it was accepted"
+answers=$(settle)
+echo "   answers:$answers"
+[ "$(releases)" = "binas-core:two binas-core:two " ] || fail "running: $(releases)"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "$address")" = 200 ] || fail "not working after going back"
+
+echo "4. one server stops"
+compose stop core-a > /dev/null 2>&1
+for _ in $(seq 20); do
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "$address")" = 200 ] || fail "one server down stopped the system"
+done
+"$root/deploy/release/release.sh" test one > /dev/null 2>&1 && fail "a release started with one server down"
+echo "all four passed"
