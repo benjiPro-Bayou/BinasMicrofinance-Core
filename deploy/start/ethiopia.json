@@ -1,0 +1,44 @@
+{
+  "currency": {
+    "code": "ETB", "version": 0, "name": "Ethiopian birr", "symbol": "Br", "decimals": 2, "rounding": "half_up",
+    "cash_step": "0.05", "uses": ["exchange", "savings", "deposits", "loans", "payments"],
+    "notes": ["200", "100", "50", "10", "5", "1", "0.50", "0.25", "0.10", "0.05"], "status": "active"
+  },
+  "country": {
+    "code": "ET", "version": 0, "name": "Ethiopia", "base_currency": "ETB", "status": "active",
+    "rules": {
+      "time_zone": "Africa/Addis_Ababa", "calendar": "both", "date_format": "day_month_year", "number_format": "comma_point",
+      "week_start": "monday", "year_start": "07-08", "phone_code": "251", "phone_length": 9,
+      "languages": [
+        { "code": "en", "name": "English", "own_name": "English", "default": true, "client_app": true, "staff": true },
+        { "code": "fr", "name": "French", "own_name": "Français", "default": false, "client_app": true, "staff": false },
+        { "code": "am", "name": "Amharic", "own_name": "አማርኛ", "default": false, "client_app": true, "staff": false },
+        { "code": "ti", "name": "Tigrigna", "own_name": "ትግርኛ", "default": false, "client_app": true, "staff": false },
+        { "code": "om", "name": "Afaan Oromo", "own_name": "Afaan Oromoo", "default": false, "client_app": true, "staff": false },
+        { "code": "aa", "name": "Afar", "own_name": "Qafar af", "default": false, "client_app": true, "staff": false },
+        { "code": "so", "name": "Somali", "own_name": "Soomaali", "default": false, "client_app": true, "staff": false }
+      ],
+      "id_types": [
+        { "name": "National ID", "format": "", "needed_for": "any_client" },
+        { "name": "Kebele ID", "format": "", "needed_for": "any_client" },
+        { "name": "Passport", "format": "", "needed_for": "foreign_clients" },
+        { "name": "Tax number", "format": "", "needed_for": "companies" }
+      ],
+      "address_levels": ["Region", "Zone", "Woreda", "Kebele"],
+      "working_days": [true, true, true, true, true, true, false],
+      "day_off": "next_working_day", "extend_daily_loans": false
+    }
+  },
+  "levels": [
+    { "name": "Head office", "holds_clients": false },
+    { "name": "District", "holds_clients": false },
+    { "name": "Branch", "holds_clients": true }
+  ],
+  "head_office": { "name": "Head office", "external_id": "HO" },
+  "payment_types": [
+    { "version": 0, "code": "CSH", "name": "Cash", "description": "", "is_cash": true, "position": 1, "status": "active" },
+    { "version": 0, "code": "BNK", "name": "Bank transfer", "description": "", "is_cash": false, "position": 2, "status": "active" },
+    { "version": 0, "code": "MOB", "name": "Mobile money", "description": "", "is_cash": false, "position": 3, "status": "active" },
+    { "version": 0, "code": "CHQ", "name": "Cheque", "description": "", "is_cash": false, "position": 4, "status": "active" }
+  ]
+}

@@ -19,7 +19,20 @@ const spec = `
 paths:
   /open: { get: { security: [] } }
   /list: { get: { x-action: sample.payment.list } }
-  /pay: { post: { x-action: sample.payment.create } }
+  /pay:
+    post:
+      x-action: sample.payment.create
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Pay" } } } }
+components:
+  schemas:
+    Pay:
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: string }
+        office: { type: string, format: uuid }
+        note: { type: string, maxLength: 5 }
+        to: { type: array, items: { type: object, properties: { kind: { type: string, enum: [a, b] } } } }
 `
 
 func catalogue(t *testing.T) *action.Catalogue {
@@ -93,10 +106,10 @@ func TestAChangeNeedsARequestNumber(t *testing.T) {
 		t.Errorf("without a number: %d %v", code, p)
 	}
 	number, _ := uuid.NewV7()
-	if code, body, _ := call(h, "POST", "/v1/pay", `{"x":1}`, "Request-Number", number.String()); code != 200 || body != `{"x":1}` {
+	if code, body, _ := call(h, "POST", "/v1/pay", `{"amount":"1"}`, "Request-Number", number.String()); code != 200 || body != `{"amount":"1"}` {
 		t.Errorf("with a number: %d %s", code, body)
 	}
-	if got.Number != number || got.Actor != user || got.Action != "sample.payment.create" || !strings.HasSuffix(string(got.Content), `{"x":1}`) {
+	if got.Number != number || got.Actor != user || got.Action != "sample.payment.create" || !strings.HasSuffix(string(got.Content), `{"amount":"1"}`) {
 		t.Errorf("got %+v", got)
 	}
 	if code, _, p := call(h, "POST", "/v1/pay", strings.Repeat("x", maxBody+1), "Request-Number", number.String()); code != 413 {
@@ -122,5 +135,35 @@ func TestAnAgreementWithAGapIsRefused(t *testing.T) {
 		if _, err := NewGuard([]byte(text), "/v1", catalogue(t), NobodyYet, quiet); err == nil {
 			t.Errorf("%s was accepted", name)
 		}
+	}
+}
+
+func TestContentMustFitTheAgreement(t *testing.T) {
+	reached := 0
+	h := server(t, func(*http.Request, action.Definition) (change.Actor, error) {
+		return change.Actor{Kind: change.User, ID: uuid.New()}, nil
+	}, func(http.ResponseWriter, *http.Request) { reached++ })
+	for body, field := range map[string]string{
+		`{}`:                                  "amount",
+		`{"amount":5}`:                        "amount",
+		`{"amount":"5","note":"too long"}`:    "note",
+		`{"amount":"5","office":""}`:          "office",
+		`{"amount":"5","office":"5"}`:         "office",
+		`{"amount":"5","nota":"x"}`:           "",
+		`{"amount":"5","to":[{"kind":"c"}]}`:  "to.0.kind",
+		`{"amount":"5","to":[{"kinds":"a"}]}`: "to.0",
+	} {
+		number, _ := uuid.NewV7()
+		code, _, p := call(h, "POST", "/v1/pay", body, "Request-Number", number.String())
+		if got, _ := p["field"].(string); code != 422 || got != field {
+			t.Errorf("%s: %d %v", body, code, p)
+		}
+	}
+	number, _ := uuid.NewV7()
+	if code, _, p := call(h, "POST", "/v1/pay", `{"amount`, "Request-Number", number.String()); code != 400 || p["code"] != "not_readable" {
+		t.Errorf("broken content: %d %v", code, p)
+	}
+	if reached != 0 {
+		t.Errorf("%d wrong requests reached the work", reached)
 	}
 }

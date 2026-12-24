@@ -64,7 +64,461 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/System" }
         default: { $ref: "#/components/responses/Problem" }
+  /institution:
+    get:
+      operationId: getInstitution
+      summary: The institution
+      x-action: organisation.institution.view
+      responses:
+        "200":
+          description: The institution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Institution" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveInstitution
+      summary: Change the institution
+      x-action: organisation.institution.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Institution" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /levels:
+    get:
+      operationId: listLevels
+      summary: Office levels from the top down
+      x-action: organisation.level.view
+      responses:
+        "200":
+          description: Office levels from the top down
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LevelList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /levels/{id}:
+    put:
+      operationId: saveLevel
+      summary: Add or change an office level
+      x-action: organisation.level.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LevelInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices:
+    get:
+      operationId: listOffices
+      summary: Offices by name
+      x-action: organisation.office.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LevelId" }
+        - { $ref: "#/components/parameters/OfficeStatus" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Offices by name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}:
+    get:
+      operationId: getOffice
+      summary: One office with its address, services and places
+      x-action: organisation.office.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One office with its address, services and places
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Office" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveOffice
+      summary: Open or change an office
+      x-action: organisation.office.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/move:
+    put:
+      operationId: moveOffice
+      summary: Move an office to another office from a date
+      x-action: organisation.office.move
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficeMove" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/closing:
+    put:
+      operationId: closeOffice
+      summary: Close an office
+      x-action: organisation.office.close
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficeClosing" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /employees:
+    get:
+      operationId: listEmployees
+      summary: Staff by name
+      x-action: organisation.employee.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/StaffStatus" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Staff by name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmployeeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      summary: One member of staff
+      x-action: organisation.employee.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One member of staff
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Employee" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveEmployee
+      summary: Add or change a member of staff
+      x-action: organisation.employee.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployeeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /countries:
+    get:
+      operationId: listCountries
+      summary: Countries with their rules
+      x-action: organisation.country.view
+      responses:
+        "200":
+          description: Countries with their rules
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CountryList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /countries/{country}:
+    put:
+      operationId: saveCountry
+      summary: Add or change a country
+      x-action: organisation.country.save
+      parameters:
+        - { $ref: "#/components/parameters/CountryCode" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CountryInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /countries/{country}/taxes:
+    get:
+      operationId: listTaxes
+      summary: Tax and pension of a country, the newest first
+      x-action: organisation.country.view
+      parameters:
+        - { $ref: "#/components/parameters/CountryCode" }
+      responses:
+        "200":
+          description: Tax and pension of a country, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaxList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /countries/{country}/taxes/{from}:
+    put:
+      operationId: saveTax
+      summary: Set tax and pension from a date
+      x-action: organisation.country_tax.save
+      parameters:
+        - { $ref: "#/components/parameters/CountryCode" }
+        - { $ref: "#/components/parameters/FromDay" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Tax" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /currencies:
+    get:
+      operationId: listCurrencies
+      summary: Currencies
+      x-action: organisation.currency.view
+      responses:
+        "200":
+          description: Currencies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurrencyList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /currencies/{currency}:
+    put:
+      operationId: saveCurrency
+      summary: Add or change a currency
+      x-action: organisation.currency.save
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyCode" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CurrencyInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /funds:
+    get:
+      operationId: listFunds
+      summary: Money sources
+      x-action: organisation.fund.view
+      responses:
+        "200":
+          description: Money sources
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FundList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /funds/{id}:
+    put:
+      operationId: saveFund
+      summary: Add or change a money source
+      x-action: organisation.fund.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FundInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /payment-types:
+    get:
+      operationId: listPaymentTypes
+      summary: Payment types
+      x-action: organisation.payment_type.view
+      responses:
+        "200":
+          description: Payment types
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentTypeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /payment-types/{id}:
+    put:
+      operationId: savePaymentType
+      summary: Add or change a payment type
+      x-action: organisation.payment_type.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentTypeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /holidays:
+    get:
+      operationId: listHolidays
+      summary: Holidays that end on or after a day
+      x-action: organisation.holiday.view
+      parameters:
+        - { $ref: "#/components/parameters/HolidaysFrom" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Holidays that end on or after a day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HolidayList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /holidays/{id}:
+    put:
+      operationId: saveHoliday
+      summary: Add or change a holiday
+      x-action: organisation.holiday.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HolidayInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /settings:
+    get:
+      operationId: listSettings
+      summary: Switches and values
+      x-action: organisation.setting.view
+      responses:
+        "200":
+          description: Switches and values
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettingList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /settings/{setting}:
+    put:
+      operationId: saveSetting
+      summary: Change a switch or value
+      x-action: organisation.setting.save
+      parameters:
+        - { $ref: "#/components/parameters/SettingName" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettingInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
+  parameters:
+    RequestNumber:
+      name: Request-Number
+      in: header
+      required: true
+      description: A UUID of version 7, the same for every try
+      schema: { type: string, format: uuid }
+    Id:
+      name: id
+      in: path
+      required: true
+      description: For a new record the sender makes a UUID of version 7
+      schema: { type: string, format: uuid }
+    CountryCode:
+      name: country
+      in: path
+      required: true
+      description: ISO 3166 code
+      schema: { type: string, pattern: "^[A-Z]{2}$" }
+    CurrencyCode:
+      name: currency
+      in: path
+      required: true
+      description: ISO 4217 code
+      schema: { type: string, pattern: "^[A-Z]{3}$" }
+    SettingName:
+      name: setting
+      in: path
+      required: true
+      schema: { type: string }
+    FromDay:
+      name: from
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    Search:
+      name: search
+      in: query
+      description: Each word must be in the name or the code
+      schema: { type: string, maxLength: 80 }
+    Below:
+      name: below
+      in: query
+      description: Only this office and all offices below it
+      schema: { type: string, format: uuid }
+    LevelId:
+      name: level
+      in: query
+      schema: { type: string, format: uuid }
+    OfficeStatus:
+      name: status
+      in: query
+      schema: { type: string, enum: [open, closed] }
+    StaffStatus:
+      name: status
+      in: query
+      schema: { type: string, enum: [active, inactive] }
+    HolidaysFrom:
+      name: from
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    Cursor:
+      name: cursor
+      in: query
+      description: The value "next" of the list before
+      schema: { type: string, maxLength: 400 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
   securitySchemes:
     session:
       type: apiKey
@@ -76,6 +530,11 @@ components:
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
+    Saved:
+      description: The change is saved
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Saved" }
   schemas:
     Live:
       type: object
@@ -105,10 +564,7 @@ components:
         environment:
           type: string
           enum: [dev, test, training, live]
-        business_date:
-          type: string
-          format: date
-          description: The working day of the books; it can differ from the date of today
+        business_date: { $ref: "#/components/schemas/Day" }
         server_time:
           type: string
           format: date-time
@@ -124,9 +580,412 @@ components:
         message:
           type: string
           description: For developers, in English
+        field:
+          type: string
+          description: The field of the form that is wrong, for example rules.phone_code
         server_time:
           type: string
           format: date-time
         reference:
           type: string
           description: Finds the request in the logs
+    Day:
+      type: string
+      format: date
+      description: A day without a time, always in the Gregorian calendar
+      x-go-type: day.Date
+      x-go-type-import: { path: binascore.local/backend/platform/day }
+    Version:
+      type: integer
+      minimum: 0
+      description: |
+        0 for a new record, otherwise the version that was read. When somebody
+        else changed the record since, the change is refused.
+    Saved:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer }
+    Named:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+    Institution:
+      type: object
+      required: [version, name, group_currency]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 80 }
+        group_currency: { type: string, description: The currency of joint reports }
+    Level:
+      type: object
+      required: [id, version, position, name, holds_clients, offices]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        position: { type: integer, description: 1 is the top }
+        name: { type: string }
+        holds_clients: { type: boolean }
+        offices: { type: integer }
+    LevelInput:
+      type: object
+      required: [version, name, position, holds_clients]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 40 }
+        position:
+          type: integer
+          description: A new level pushes the levels from here on down by one. The position of an existing level stays.
+        holds_clients: { type: boolean }
+    LevelList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Level" } }
+    Service:
+      type: object
+      required: [name, open, opens, closes]
+      properties:
+        name: { type: string, maxLength: 40, example: Teller }
+        open: { type: boolean }
+        opens: { type: string, example: "08:00" }
+        closes: { type: string, example: "16:00" }
+    OfficeDetails:
+      type: object
+      properties:
+        street: { type: string, maxLength: 120 }
+        city: { type: string, maxLength: 80 }
+        phone: { type: string, maxLength: 30 }
+        latitude: { type: string, example: "8.9950" }
+        longitude: { type: string, example: "38.7890" }
+        services: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/Service" } }
+    OfficePlace:
+      type: object
+      required: [from, office]
+      properties:
+        from: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+    Office:
+      type: object
+      required: [id, version, name, external_id, level, position, holds_clients, country_code, opened_on, staff, offices_below]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        external_id: { type: string }
+        level: { $ref: "#/components/schemas/Named" }
+        position: { type: integer }
+        holds_clients: { type: boolean }
+        belongs_to: { $ref: "#/components/schemas/Named" }
+        country_code: { type: string }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+        staff: { type: integer, description: Active staff of the office itself }
+        offices_below: { type: integer, description: Open offices directly below it }
+        manager: { $ref: "#/components/schemas/Named" }
+        details: { $ref: "#/components/schemas/OfficeDetails" }
+        places:
+          type: array
+          description: Only for one office. Where it belonged and will belong, the newest first
+          items: { $ref: "#/components/schemas/OfficePlace" }
+    OfficeInput:
+      type: object
+      required: [version, name, external_id, level_id, country_code, opened_on, details]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 80 }
+        external_id: { type: string, maxLength: 20 }
+        level_id: { type: string, format: uuid }
+        parent_id: { type: string, format: uuid, description: For a new office. Later it changes with a move }
+        country_code: { type: string }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        manager_id: { type: string, format: uuid }
+        details: { $ref: "#/components/schemas/OfficeDetails" }
+    OfficeMove:
+      type: object
+      required: [version, parent_id, from]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        parent_id: { type: string, format: uuid }
+        from: { $ref: "#/components/schemas/Day" }
+    OfficeClosing:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    OfficeList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Office" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    Count:
+      type: integer
+      maximum: 1001
+      description: How many fit the search; 1001 means more than 1,000
+    Employee:
+      type: object
+      required: [id, version, first_name, last_name, office, loan_officer, mobile, joined_on, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        first_name: { type: string }
+        last_name: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        loan_officer: { type: boolean }
+        mobile: { type: string, description: Only the last digits can be read }
+        joined_on: { $ref: "#/components/schemas/Day" }
+        external_id: { type: string }
+        status: { type: string, enum: [active, inactive] }
+    EmployeeInput:
+      type: object
+      required: [version, first_name, last_name, office_id, loan_officer, joined_on, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        first_name: { type: string, maxLength: 60 }
+        last_name: { type: string, maxLength: 60 }
+        office_id: { type: string, format: uuid }
+        loan_officer: { type: boolean }
+        mobile: { type: string, maxLength: 30, description: Leave it out to keep the number; empty takes it away }
+        joined_on: { $ref: "#/components/schemas/Day" }
+        external_id: { type: string, maxLength: 30 }
+        status: { type: string, enum: [active, inactive] }
+    EmployeeList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Employee" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    Language:
+      type: object
+      required: [code, name, own_name, default, client_app, staff]
+      properties:
+        code: { type: string, example: am }
+        name: { type: string, maxLength: 60 }
+        own_name: { type: string, maxLength: 60 }
+        default: { type: boolean }
+        client_app: { type: boolean }
+        staff: { type: boolean }
+    IdType:
+      type: object
+      required: [name, format, needed_for]
+      properties:
+        name: { type: string, maxLength: 60 }
+        format: { type: string, maxLength: 40, description: "9 is a digit, A is a letter, * is both; anything else stands for itself. Empty accepts all" }
+        needed_for: { type: string, enum: [any_client, foreign_clients, companies] }
+    CountryRules:
+      type: object
+      required: [time_zone, calendar, date_format, number_format, week_start, year_start, phone_code, phone_length,
+        languages, id_types, address_levels, working_days, day_off, extend_daily_loans]
+      properties:
+        time_zone: { type: string, example: Africa/Addis_Ababa }
+        calendar: { type: string, enum: [gregorian, ethiopian, both] }
+        date_format: { type: string, enum: [day_month_year, year_month_day] }
+        number_format: { type: string, enum: [comma_point, space_comma, point_comma] }
+        week_start: { type: string, enum: [monday, saturday, sunday] }
+        year_start: { type: string, description: Month and day, example: "07-08" }
+        phone_code: { type: string, example: "251" }
+        phone_length: { type: integer, description: Digits after the phone code, example: 9 }
+        languages: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/Language" } }
+        id_types: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/IdType" } }
+        address_levels: { type: array, maxItems: 8, items: { type: string, maxLength: 40 } }
+        working_days: { type: array, minItems: 7, maxItems: 7, items: { type: boolean }, description: Monday first }
+        day_off: { type: string, enum: [next_working_day, same_day, previous_working_day], description: Where a payment goes that falls due on a day off }
+        extend_daily_loans: { type: boolean }
+    Country:
+      type: object
+      required: [code, version, name, base_currency, status, rules, offices]
+      properties:
+        code: { type: string }
+        version: { type: integer }
+        name: { type: string }
+        base_currency: { type: string }
+        status: { type: string, enum: [draft, active] }
+        rules: { $ref: "#/components/schemas/CountryRules" }
+        offices: { type: integer }
+    CountryInput:
+      type: object
+      required: [version, name, base_currency, status, rules]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 60 }
+        base_currency: { type: string }
+        status: { type: string, enum: [draft, active] }
+        rules: { $ref: "#/components/schemas/CountryRules" }
+    CountryList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Country" } }
+    TaxBand:
+      type: object
+      required: [above, rate]
+      properties:
+        above: { type: string, description: Monthly income from which the rate counts, example: "2000" }
+        rate: { type: string, description: Percent, example: "15" }
+    TaxRules:
+      type: object
+      required: [interest_tax, income_bands, pension_staff, pension_company]
+      properties:
+        interest_tax: { type: string, description: Percent, example: "5" }
+        income_bands: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/TaxBand" } }
+        pension_staff: { type: string, description: Percent }
+        pension_company: { type: string, description: Percent }
+    Tax:
+      type: object
+      required: [version, rules]
+      properties:
+        from: { $ref: "#/components/schemas/Day" }
+        version: { $ref: "#/components/schemas/Version" }
+        rules: { $ref: "#/components/schemas/TaxRules" }
+    TaxList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Tax" } }
+    CurrencyUse:
+      type: string
+      enum: [exchange, savings, deposits, loans, payments]
+    Currency:
+      type: object
+      required: [code, version, name, symbol, decimals, rounding, uses, notes, status, base_of]
+      properties:
+        code: { type: string }
+        version: { type: integer }
+        name: { type: string }
+        symbol: { type: string }
+        decimals: { type: integer }
+        rounding: { type: string, enum: [half_up, half_even] }
+        cash_step: { type: string, description: The smallest amount that can be paid in cash }
+        uses: { type: array, items: { $ref: "#/components/schemas/CurrencyUse" } }
+        notes: { type: array, items: { type: string }, description: Notes and coins }
+        status: { type: string, enum: [draft, active, inactive] }
+        base_of: { type: array, items: { type: string }, description: Countries with this base currency }
+    CurrencyInput:
+      type: object
+      required: [version, name, symbol, decimals, rounding, uses, notes, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 60 }
+        symbol: { type: string, maxLength: 8 }
+        decimals: { type: integer, minimum: 0, maximum: 6 }
+        rounding: { type: string, enum: [half_up, half_even] }
+        cash_step: { type: string }
+        uses: { type: array, maxItems: 5, items: { $ref: "#/components/schemas/CurrencyUse" } }
+        notes: { type: array, maxItems: 40, items: { type: string } }
+        status: { type: string, enum: [draft, active, inactive] }
+    CurrencyList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Currency" } }
+    Fund:
+      type: object
+      required: [id, version, name, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        external_id: { type: string }
+        status: { type: string, enum: [active, inactive] }
+    FundInput:
+      type: object
+      required: [version, name, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 80 }
+        external_id: { type: string, maxLength: 20 }
+        status: { type: string, enum: [active, inactive] }
+    FundList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Fund" } }
+    PaymentType:
+      type: object
+      required: [id, version, code, name, description, is_cash, position, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        is_cash: { type: boolean }
+        position: { type: integer }
+        status: { type: string, enum: [active, inactive] }
+    PaymentTypeInput:
+      type: object
+      required: [version, code, name, description, is_cash, position, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        code: { type: string, maxLength: 10 }
+        name: { type: string, maxLength: 60 }
+        description: { type: string, maxLength: 200 }
+        is_cash: { type: boolean }
+        position: { type: integer, minimum: 1, maximum: 999 }
+        status: { type: string, enum: [active, inactive] }
+    PaymentTypeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PaymentType" } }
+    HolidayMove:
+      type: string
+      enum: [next_working_day, next_installment, chosen_date]
+    Holiday:
+      type: object
+      required: [id, version, name, description, first_day, last_day, moves_to, office, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        first_day: { $ref: "#/components/schemas/Day" }
+        last_day: { $ref: "#/components/schemas/Day" }
+        moves_to: { $ref: "#/components/schemas/HolidayMove" }
+        chosen_date: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+        status: { type: string, enum: [active, inactive] }
+    HolidayInput:
+      type: object
+      required: [version, name, description, first_day, last_day, moves_to, office_id, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, maxLength: 80 }
+        description: { type: string, maxLength: 200 }
+        first_day: { $ref: "#/components/schemas/Day" }
+        last_day: { $ref: "#/components/schemas/Day" }
+        moves_to: { $ref: "#/components/schemas/HolidayMove" }
+        chosen_date: { $ref: "#/components/schemas/Day" }
+        office_id: { type: string, format: uuid, description: The office and all offices below it are closed }
+        status: { type: string, enum: [active, inactive] }
+    HolidayList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Holiday" } }
+        next: { type: string }
+    Setting:
+      type: object
+      required: [name, version, text, "on"]
+      properties:
+        name: { type: string }
+        version: { type: integer }
+        text: { type: string, description: What it does, in English }
+        "on": { type: boolean }
+        fixed: { type: boolean, description: Always on; nobody can change it }
+    SettingInput:
+      type: object
+      required: [version, "on"]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        "on": { type: boolean }
+    SettingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Setting" } }

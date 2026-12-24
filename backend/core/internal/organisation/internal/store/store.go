@@ -15,10 +15,23 @@ import (
 )
 
 // businessDateLock is shared by every change and taken alone by the day end.
-const businessDateLock = 7_310_010
+// structureLock is taken by every change of this module, so that for example
+// an office cannot be closed while another one is opened below it.
+const (
+	businessDateLock = 7_310_010
+	structureLock    = 7_310_011
+)
+
+// ErrChanged means that the record has another version than the one read.
+var ErrChanged = errors.New("somebody else changed this record")
 
 func ShareBusinessDate(ctx context.Context, tx pgx.Tx) error {
 	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock_shared($1)`, businessDateLock)
+	return err
+}
+
+func LockStructure(ctx context.Context, tx pgx.Tx) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, structureLock)
 	return err
 }
 
@@ -29,6 +42,11 @@ func BusinessDate(ctx context.Context, q database.Querier) (day.Date, error) {
 		return d, errors.New("the business date is not set")
 	}
 	return d, err
+}
+
+func StartBusinessDate(ctx context.Context, tx pgx.Tx, changeID uuid.UUID, date day.Date) error {
+	_, err := tx.Exec(ctx, `INSERT INTO organisation.business_date (date, change_id) VALUES ($1, $2)`, date, changeID)
+	return err
 }
 
 func Currency(ctx context.Context, q database.Querier, code string) (money.Currency, error) {
@@ -45,13 +63,32 @@ func Currency(ctx context.Context, q database.Querier, code string) (money.Curre
 	return money.NewCurrency(code, decimals, rounding)
 }
 
-func Install(ctx context.Context, tx pgx.Tx, changeID uuid.UUID, date day.Date, c money.Currency, name string) error {
-	if _, err := tx.Exec(ctx, `INSERT INTO organisation.business_date (date, change_id) VALUES ($1, $2)`,
-		date, changeID); err != nil {
+// save runs an INSERT for version 0 and an UPDATE for a later one. The UPDATE
+// has the version in its condition, so an old form changes nothing.
+func save(ctx context.Context, tx pgx.Tx, version int, insert, update string, args ...any) error {
+	sql := update
+	if version == 0 {
+		sql = insert
+	}
+	args = append(args, version)
+	done, err := tx.Exec(ctx, sql, args...)
+	if err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `
-		INSERT INTO organisation.currency (code, name, decimals, rounding, change_id) VALUES ($1, $2, $3, $4, $5)`,
-		c.Code(), name, c.Decimals(), c.Rounding(), changeID)
-	return err
+	if done.RowsAffected() == 0 {
+		return ErrChanged
+	}
+	return nil
+}
+
+func rows[T any](ctx context.Context, q database.Querier, scan pgx.RowToFunc[T], sql string, args ...any) ([]T, error) {
+	r, err := q.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(r, scan)
+	if list == nil {
+		list = []T{} // an empty list, not null, for the screens
+	}
+	return list, err
 }

@@ -1,19 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base } from '@playwright/test';
-
-// Every test also fails on an error in the browser, such as a script that the
-// security rules of the page refuse.
-const test = base.extend<{ quiet: void }>({
-  quiet: [async ({ page }, use) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' && !/404|inline event handler/.test(m.text())) errors.push(m.text()); });
-    await page.route('**/v1/system', (r) => r.fulfill({ json: { institution: 'sample', business_date: '2026-12-24', environment: 'test', server_time: '2026-12-24T06:00:00Z' } }));
-    await use();
-    expect(errors).toEqual([]);
-  }, { auto: true }],
-});
-const phone = () => test.info().project.name === 'phone';
+import { expect, phone, test } from './quiet';
 
 test('the menu leads to a page and shows where one is', async ({ page }) => {
   await page.goto('/office');
@@ -39,8 +25,8 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Employees');
   const tabs = page.getByRole('navigation', { name: 'Organization' });
   await expect(tabs.getByRole('link', { name: 'Employees' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Offices' }).click();
-  await expect(page.getByText('Institution and offices (piece 1D)')).toBeVisible();
+  await tabs.getByRole('link', { name: 'Office limits' }).click();
+  await expect(page.getByText('It comes with: a later stage.')).toBeVisible();
 });
 
 test('the search finds a page with the keyboard', async ({ page }) => {
@@ -113,12 +99,15 @@ test('only our own scripts run', async ({ page, request }) => {
   expect(await page.evaluate(() => 'slipped' in window)).toBe(false);
 });
 
-for (const path of ['back-office', 'administration/theme', 'parts']) {
+for (const path of ['back-office', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
+  'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
-    const views = path === 'parts' ? ['List', 'Form', 'Other'] : [undefined];
-    for (const view of views) {
-      if (view) await page.getByRole('tab', { name: view }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const views = await page.getByRole('tab').allTextContents();
+    for (const view of views.length ? views : [undefined]) {
+      if (view) await page.getByRole('tab', { name: view, exact: true }).click();
+      if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
