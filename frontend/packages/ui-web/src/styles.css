@@ -236,3 +236,6 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .side, .top, .page-tabs, .copy-mark, .pager, .tools { display: none; } }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; }

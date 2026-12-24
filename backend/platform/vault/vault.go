@@ -62,6 +62,7 @@ type Client struct {
 	token   string
 	renewAt time.Time
 	contact time.Time
+	session int // counts the sessions
 }
 
 // Open signs the program in. A program does not start without its Vault.
@@ -112,6 +113,7 @@ func (c *Client) keep(token string, seconds int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.token = token
+	c.session++
 	c.renewAt = c.now().Add(time.Duration(seconds) * time.Second / 2)
 }
 
@@ -321,6 +323,7 @@ type DatabaseLogins struct {
 
 	mu      sync.Mutex
 	login   Login
+	session int       // the session that asked for it
 	renewAt time.Time // take a new one after this
 	endsAt  time.Time
 }
@@ -333,7 +336,13 @@ func (d *DatabaseLogins) Current(ctx context.Context) (Login, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	now := d.client.now()
-	if now.Before(d.renewAt) {
+	d.client.mu.Lock()
+	session := d.client.session
+	d.client.mu.Unlock()
+	// The Vault ends a login together with the session that asked for it,
+	// before its own time. So each new session takes a new login, while the
+	// connections with the old one still have half an hour to finish.
+	if session == d.session && now.Before(d.renewAt) {
 		return d.login, nil
 	}
 	var a struct {
@@ -351,7 +360,7 @@ func (d *DatabaseLogins) Current(ctx context.Context) (Login, error) {
 		return Login{}, err
 	}
 	ttl := time.Duration(a.TTL) * time.Second
-	d.login = Login{a.Data.User, a.Data.Password}
+	d.login, d.session = Login{a.Data.User, a.Data.Password}, session
 	d.renewAt, d.endsAt = now.Add(ttl/2), now.Add(ttl)
 	return d.login, nil
 }

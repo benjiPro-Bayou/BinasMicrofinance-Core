@@ -1,5 +1,6 @@
 # One site: the database, the Vault, two core servers with the entry in front
-# of them, the worker for the background and the storage for the audit copy.
+# of them, the worker for the background, two message servers and the storage
+# for the audit copy.
 # Used for development, test and training. Live gets its own servers and an
 # encrypted database connection in piece 1P. Start it with: make up
 name: ${BINAS_PROJECT:-binas}
@@ -13,8 +14,12 @@ x-core: &core
     BINAS_VAULT_ADDRESS: http://vault:8200
     BINAS_VAULT_ROLE_FILE: /run/settings/vault_role
     BINAS_VAULT_SECRET_FILE: /run/settings/vault_secret
+    BINAS_TEST_SENDER: ${BINAS_TEST_SENDER:-off}
+    # A name that stands for both servers. One that does not answer is left out.
+    BINAS_CORE_ADDRESS: http://core:8081
+    BINAS_MESSAGE_ADDRESS: http://message:8081
   volumes:
-    - ${BINAS_SETTINGS:?folder made by new-copy.sh}/app:/run/settings:ro
+    - ${BINAS_SETTINGS:?folder made by new-copy.sh}/core-app:/run/settings:ro
   networks: [inside]
   read_only: true
   cap_drop: [ALL]
@@ -25,6 +30,18 @@ x-core: &core
   restart: unless-stopped
   depends_on:
     database: { condition: service_healthy }
+
+# It holds no money and decides nothing. When it stops, messages wait in the
+# core. It is the only program that connects to the outside.
+x-message: &message
+  <<: *core
+  image: binas-message:${MESSAGE_RELEASE:-development}
+  volumes:
+    - ${BINAS_SETTINGS}/message-app:/run/settings:ro
+  networks:
+    inside: { aliases: [message] }
+    outside:
+  mem_limit: 256m
 
 x-office: &office
   environment:
@@ -93,18 +110,37 @@ services:
     profiles: [owner]
     restart: "no"
     volumes:
-      - ${BINAS_SETTINGS}/owner:/run/settings:ro
+      - ${BINAS_SETTINGS}/core-owner:/run/settings:ro
+
+  message-owner:
+    <<: *message
+    profiles: [owner]
+    restart: "no"
+    networks: [inside]
+    volumes:
+      - ${BINAS_SETTINGS}/message-owner:/run/settings:ro
 
   core-a:
     <<: *core
+    networks:
+      inside: { aliases: [core] }
     image: binas-core:${CORE_A_RELEASE:-${CORE_RELEASE:-development}}
   core-b:
     <<: *core
+    networks:
+      inside: { aliases: [core] }
     image: binas-core:${CORE_B_RELEASE:-${CORE_RELEASE:-development}}
   core-worker:
     <<: *core
     image: binas-core:${CORE_WORKER_RELEASE:-${CORE_RELEASE:-development}}
     command: [work]
+
+  message-a:
+    <<: *message
+    image: binas-message:${MESSAGE_A_RELEASE:-${MESSAGE_RELEASE:-development}}
+  message-b:
+    <<: *message
+    image: binas-message:${MESSAGE_B_RELEASE:-${MESSAGE_RELEASE:-development}}
 
   # The screens. They hold no data and no secret, and reach nothing: the
   # browser asks the core through the entry.

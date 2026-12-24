@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 
 	"github.com/jackc/pgx/v5"
 
@@ -13,40 +12,46 @@ import (
 	"binascore.local/backend/platform/httpapi"
 )
 
-// save runs one change of a record through the runner: once for each request
-// number, with its audit line, on the held business date.
-func save(ctx context.Context, work func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error)) (coreapi.SavedJSONResponse, error) {
-	var none coreapi.SavedJSONResponse
+// changed runs one change through the runner: once for each request number,
+// with its audit line, on the held business date.
+func changed[T any](ctx context.Context, work func(ctx context.Context, tx pgx.Tx, c change.Record) (T, error)) (T, error) {
+	var done T
 	in := current(ctx)
 	q, err := httpapi.Request(ctx)
 	if err != nil {
-		return none, err
+		return done, err
 	}
-	keys, err := in.dataKeys(ctx)
+	keys, err := in.Keys(ctx)
 	if err != nil {
-		return none, err
+		return done, err
 	}
 	// The second person comes with 1H, which removes this reason.
 	q.Approval = change.Approval{NoReason: change.ApprovalsNotBuilt}
-	runner := change.Runner{BusinessDate: organisation.HoldBusinessDate, Fingerprint: keys.Fingerprint, MoneyAllowed: in.vault.MoneyAllowed}
-	answer, _, err := runner.Do(ctx, in.pool, q, func(ctx context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
-		version, err := work(ctx, tx, c)
+	runner := change.Runner{BusinessDate: organisation.HoldBusinessDate, Fingerprint: keys.Fingerprint, MoneyAllowed: in.Vault.MoneyAllowed}
+	answer, _, err := runner.Do(ctx, in.Pool, q, func(ctx context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
+		v, err := work(ctx, tx, c)
 		if err != nil {
 			return change.Answer{}, err
 		}
-		body, err := json.Marshal(coreapi.Saved{Version: version})
-		return change.Answer{Status: http.StatusOK, Body: body}, err
+		return answerOf(v)
 	})
 	if err != nil {
-		return none, err
+		return done, err
 	}
-	var saved coreapi.Saved
-	err = json.Unmarshal(answer.Body, &saved)
-	return coreapi.SavedJSONResponse(saved), err
+	return done, json.Unmarshal(answer.Body, &done)
+}
+
+// save is a change of one record that gives its new version.
+func save(ctx context.Context, work func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error)) (coreapi.SavedJSONResponse, error) {
+	s, err := changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.Saved, error) {
+		version, err := work(ctx, tx, c)
+		return coreapi.Saved{Version: version}, err
+	})
+	return coreapi.SavedJSONResponse(s), err
 }
 
 func (a *App) GetInstitution(ctx context.Context, r coreapi.GetInstitutionRequestObject) (coreapi.GetInstitutionResponseObject, error) {
-	found, err := organisation.Institution(ctx, current(ctx).pool)
+	found, err := organisation.Institution(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +69,7 @@ func (a *App) SaveInstitution(ctx context.Context, r coreapi.SaveInstitutionRequ
 }
 
 func (a *App) ListLevels(ctx context.Context, r coreapi.ListLevelsRequestObject) (coreapi.ListLevelsResponseObject, error) {
-	list, err := organisation.Levels(ctx, current(ctx).pool)
+	list, err := organisation.Levels(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +87,7 @@ func (a *App) SaveLevel(ctx context.Context, r coreapi.SaveLevelRequestObject) (
 }
 
 func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObject) (coreapi.ListOfficesResponseObject, error) {
-	list, err := organisation.Offices(ctx, current(ctx).pool, r.Params)
+	list, err := organisation.Offices(ctx, current(ctx).Pool, r.Params)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +95,7 @@ func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObjec
 }
 
 func (a *App) GetOffice(ctx context.Context, r coreapi.GetOfficeRequestObject) (coreapi.GetOfficeResponseObject, error) {
-	found, err := organisation.Office(ctx, current(ctx).pool, r.Id)
+	found, err := organisation.Office(ctx, current(ctx).Pool, r.Id)
 	if err != nil {
 		return nil, err
 	}
@@ -128,11 +133,11 @@ func (a *App) CloseOffice(ctx context.Context, r coreapi.CloseOfficeRequestObjec
 }
 
 func (a *App) ListEmployees(ctx context.Context, r coreapi.ListEmployeesRequestObject) (coreapi.ListEmployeesResponseObject, error) {
-	keys, err := current(ctx).dataKeys(ctx)
+	keys, err := current(ctx).Keys(ctx)
 	if err != nil {
 		return nil, err
 	}
-	found, err := organisation.Employees(ctx, current(ctx).pool, keys, r.Params)
+	found, err := organisation.Employees(ctx, current(ctx).Pool, keys, r.Params)
 	if err != nil {
 		return nil, err
 	}
@@ -140,11 +145,11 @@ func (a *App) ListEmployees(ctx context.Context, r coreapi.ListEmployeesRequestO
 }
 
 func (a *App) GetEmployee(ctx context.Context, r coreapi.GetEmployeeRequestObject) (coreapi.GetEmployeeResponseObject, error) {
-	keys, err := current(ctx).dataKeys(ctx)
+	keys, err := current(ctx).Keys(ctx)
 	if err != nil {
 		return nil, err
 	}
-	found, err := organisation.Employee(ctx, current(ctx).pool, keys, r.Id)
+	found, err := organisation.Employee(ctx, current(ctx).Pool, keys, r.Id)
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +157,7 @@ func (a *App) GetEmployee(ctx context.Context, r coreapi.GetEmployeeRequestObjec
 }
 
 func (a *App) SaveEmployee(ctx context.Context, r coreapi.SaveEmployeeRequestObject) (coreapi.SaveEmployeeResponseObject, error) {
-	keys, err := current(ctx).dataKeys(ctx)
+	keys, err := current(ctx).Keys(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +171,7 @@ func (a *App) SaveEmployee(ctx context.Context, r coreapi.SaveEmployeeRequestObj
 }
 
 func (a *App) ListCountries(ctx context.Context, r coreapi.ListCountriesRequestObject) (coreapi.ListCountriesResponseObject, error) {
-	list, err := organisation.Countries(ctx, current(ctx).pool)
+	list, err := organisation.Countries(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +189,7 @@ func (a *App) SaveCountry(ctx context.Context, r coreapi.SaveCountryRequestObjec
 }
 
 func (a *App) ListTaxes(ctx context.Context, r coreapi.ListTaxesRequestObject) (coreapi.ListTaxesResponseObject, error) {
-	list, err := organisation.Taxes(ctx, current(ctx).pool, r.Country)
+	list, err := organisation.Taxes(ctx, current(ctx).Pool, r.Country)
 	if err != nil {
 		return nil, err
 	}
@@ -202,7 +207,7 @@ func (a *App) SaveTax(ctx context.Context, r coreapi.SaveTaxRequestObject) (core
 }
 
 func (a *App) ListCurrencies(ctx context.Context, r coreapi.ListCurrenciesRequestObject) (coreapi.ListCurrenciesResponseObject, error) {
-	list, err := organisation.Currencies(ctx, current(ctx).pool)
+	list, err := organisation.Currencies(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -220,7 +225,7 @@ func (a *App) SaveCurrency(ctx context.Context, r coreapi.SaveCurrencyRequestObj
 }
 
 func (a *App) ListFunds(ctx context.Context, r coreapi.ListFundsRequestObject) (coreapi.ListFundsResponseObject, error) {
-	list, err := organisation.Funds(ctx, current(ctx).pool)
+	list, err := organisation.Funds(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -238,7 +243,7 @@ func (a *App) SaveFund(ctx context.Context, r coreapi.SaveFundRequestObject) (co
 }
 
 func (a *App) ListPaymentTypes(ctx context.Context, r coreapi.ListPaymentTypesRequestObject) (coreapi.ListPaymentTypesResponseObject, error) {
-	list, err := organisation.PaymentTypes(ctx, current(ctx).pool)
+	list, err := organisation.PaymentTypes(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}
@@ -256,7 +261,7 @@ func (a *App) SavePaymentType(ctx context.Context, r coreapi.SavePaymentTypeRequ
 }
 
 func (a *App) ListHolidays(ctx context.Context, r coreapi.ListHolidaysRequestObject) (coreapi.ListHolidaysResponseObject, error) {
-	list, err := organisation.Holidays(ctx, current(ctx).pool, r.Params)
+	list, err := organisation.Holidays(ctx, current(ctx).Pool, r.Params)
 	if err != nil {
 		return nil, err
 	}
@@ -274,7 +279,7 @@ func (a *App) SaveHoliday(ctx context.Context, r coreapi.SaveHolidayRequestObjec
 }
 
 func (a *App) ListSettings(ctx context.Context, r coreapi.ListSettingsRequestObject) (coreapi.ListSettingsResponseObject, error) {
-	list, err := organisation.Settings(ctx, current(ctx).pool)
+	list, err := organisation.Settings(ctx, current(ctx).Pool)
 	if err != nil {
 		return nil, err
 	}

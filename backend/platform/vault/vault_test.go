@@ -149,11 +149,26 @@ func TestMoneyStopsWithoutTheVault(t *testing.T) {
 	}
 }
 
+// The Vault takes the database logins of a session away when it ends. So a new
+// session takes a new login, although the old one would have more time.
 func TestAnEndedSessionStartsAgain(t *testing.T) {
-	v := testvault.New(t, "")
+	db := testdb.New(t)
+	v := testvault.New(t, db.Name)
+	testvault.Call(t, "POST", "auth/approle/role/core-"+v.Institution+"-app", map[string]any{"token_ttl": "1s", "token_max_ttl": "1s"})
 	c := v.Open(t)
-	testvault.Call(t, "PUT", "sys/leases/revoke-force/auth/approle/login", nil)
+	logins := c.DatabaseLogins("core-" + v.Institution + "-app")
+	first, err := logins.Current(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := logins.Current(ctx); err != nil || again != first {
+		t.Errorf("a login is used more than once: %v", err)
+	}
+	time.Sleep(1500 * time.Millisecond)
 	if _, _, err := c.NewKey(ctx, v.DataKey); err != nil {
 		t.Errorf("after the Vault ended the session: %v", err)
+	}
+	if fresh, err := logins.Current(ctx); err != nil || fresh == first {
+		t.Errorf("the login of the ended session is still used: %v", err)
 	}
 }

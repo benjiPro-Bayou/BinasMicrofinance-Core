@@ -24,6 +24,7 @@ import (
 
 // Vault holds what one institution has in the Vault.
 type Vault struct {
+	program     string
 	Institution string
 	DataKey     string
 	AuditKey    string
@@ -31,15 +32,22 @@ type Vault struct {
 	Config vault.Config
 }
 
-// New sets up one institution the way deploy/vault does it. The database name
-// may be empty when the test needs no database login.
+// New sets up one institution of the core the way deploy/vault does it. The
+// database name may be empty when the test needs no database login.
 func New(t testing.TB, database string) Vault {
+	t.Helper()
+	return For(t, "core", "t"+strings.ReplaceAll(uuid.NewString(), "-", "")[:16], database)
+}
+
+// For does it for any program. Programs of the same institution share the key
+// of the door between them.
+func For(t testing.TB, program, institution, database string) Vault {
 	t.Helper()
 	if os.Getenv("TEST_VAULT_ADDRESS") == "" {
 		t.Fatal("TEST_VAULT_ADDRESS is not set; run the tests with: make test")
 	}
-	v := Vault{Institution: "t" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]}
-	v.DataKey, v.AuditKey = "core-"+v.Institution+"-data", "core-"+v.Institution+"-audit"
+	v := Vault{program: program, Institution: institution}
+	v.DataKey, v.AuditKey = v.name("data"), v.name("audit")
 	for path, body := range map[string]any{
 		"sys/mounts/transit":  map[string]string{"type": "transit"},
 		"sys/mounts/database": map[string]string{"type": "database"},
@@ -49,6 +57,7 @@ func New(t testing.TB, database string) Vault {
 	}
 	Call(t, "POST", "transit/keys/"+v.DataKey, map[string]string{"type": "aes256-gcm96"})
 	Call(t, "POST", "transit/keys/"+v.AuditKey, map[string]string{"type": "ed25519"})
+	Call(t, "POST", "secret/data/inside-"+institution+"/core-message", map[string]any{"data": map[string]string{"key": InsideKey}})
 	if database != "" {
 		Call(t, "POST", "database/config/"+database, map[string]any{
 			"plugin_name": "postgresql-database-plugin", "allowed_roles": "*",
@@ -60,10 +69,15 @@ func New(t testing.TB, database string) Vault {
 	return v
 }
 
+// InsideKey opens the door between the programs in every test.
+const InsideKey = "the key between two programs in a test"
+
+func (v Vault) name(what string) string { return v.program + "-" + v.Institution + "-" + what }
+
 // Role says how the database logins of the program are made.
 func (v Vault) Role(t testing.TB, database, ttl string) {
 	t.Helper()
-	Call(t, "POST", "database/roles/core-"+v.Institution+"-app", map[string]any{
+	Call(t, "POST", "database/roles/"+v.name("app"), map[string]any{
 		"db_name": database, "default_ttl": ttl, "max_ttl": ttl,
 		"creation_statements": []string{`CREATE ROLE "{{name}}" LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' IN ROLE binas_app`}})
 }
@@ -72,11 +86,11 @@ func (v Vault) Role(t testing.TB, database, ttl string) {
 func (v Vault) Program(t testing.TB, who string) vault.Config {
 	t.Helper()
 	_, here, _, _ := runtime.Caller(0)
-	policy, err := os.ReadFile(filepath.Join(filepath.Dir(here), "../../../deploy/vault/policies/core-"+who+".hcl"))
+	policy, err := os.ReadFile(filepath.Join(filepath.Dir(here), "../../../deploy/vault/policies/"+v.program+"-"+who+".hcl"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := "core-" + v.Institution + "-" + who
+	name := v.name(who)
 	Call(t, "PUT", "sys/policies/acl/"+name, map[string]string{
 		"policy": strings.ReplaceAll(string(policy), "INSTITUTION", v.Institution)})
 	Call(t, "POST", "auth/approle/role/"+name, map[string]any{"token_policies": name, "token_ttl": "1h"})
