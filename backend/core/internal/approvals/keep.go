@@ -103,7 +103,7 @@ func (m *Module) raise(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r re
 	if err := step(ctx, tx, r.Id, "raised", nil, nil, ""); err != nil {
 		return err
 	}
-	all, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.maker)
+	all, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.amount(), r.maker)
 	if err != nil {
 		return err
 	}
@@ -138,7 +138,7 @@ func (m *Module) remind(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r r
 	if err := step(ctx, tx, r.Id, "reminded", nil, nil, ""); err != nil {
 		return err
 	}
-	all, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.maker)
+	all, err := m.access.WhoChecks(ctx, tx, r.name, r.offices, r.whole, r.amount(), r.maker)
 	if err != nil {
 		return err
 	}

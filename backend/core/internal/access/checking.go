@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
@@ -28,7 +29,17 @@ type Checker struct {
 	Roles    []uuid.UUID
 	employee uuid.UUID
 	phone    string
-	reach    map[action.Name]reach.Reach
+	grants   map[action.Name][]Grant
+}
+
+// Grant is where somebody may check an action, and up to which amount.
+type Grant struct {
+	Where   reach.Reach
+	Largest *decimal.Decimal
+}
+
+func upTo(largest *decimal.Decimal, amount decimal.Decimal) bool {
+	return largest == nil || amount.LessThanOrEqual(*largest)
 }
 
 // Same says whether two users are one person: the same member of staff, or
@@ -38,19 +49,26 @@ func (c Checker) Same(o Checker) bool {
 }
 
 // Actions are those that this person may check somewhere.
-func (c Checker) Actions() map[action.Name]reach.Reach { return c.reach }
+func (c Checker) Actions() map[action.Name][]Grant { return c.grants }
 
-// Covers says whether the right to check counts for all of these offices.
-func (c Checker) Covers(name action.Name, offices []uuid.UUID, whole bool) bool {
-	r, has := c.reach[name]
-	return has && (r.Everywhere || !whole && len(offices) > 0 && !slices.ContainsFunc(offices, func(o uuid.UUID) bool { return !r.Covers(o) }))
+// Covers says whether the right to check counts for all of these offices and
+// for this amount.
+func (c Checker) Covers(name action.Name, offices []uuid.UUID, whole bool, amount decimal.Decimal) bool {
+	var where reach.Reach
+	for _, g := range c.grants[name] {
+		if upTo(g.Largest, amount) {
+			where.Everywhere = where.Everywhere || g.Where.Everywhere
+			where.Offices = slices.Concat(where.Offices, g.Where.Offices)
+		}
+	}
+	return where.Everywhere || !whole && len(offices) > 0 && !slices.ContainsFunc(offices, func(o uuid.UUID) bool { return !where.Covers(o) })
 }
 
 // Checker reads the rights of a user to check. With now, the limits of hours
 // and network count for the person who asks at this moment. Somebody who
 // cannot work today has no rights.
 func (m *Module) Checker(ctx context.Context, q database.Querier, keys *personal.Keys, user uuid.UUID, now *Me) (Checker, error) {
-	c := Checker{ID: user, reach: map[action.Name]reach.Reach{}}
+	c := Checker{ID: user, grants: map[action.Name][]Grant{}}
 	r, err := readRules(ctx, q)
 	if err != nil {
 		return c, err
@@ -111,17 +129,14 @@ func (m *Module) Checker(ctx context.Context, q database.Querier, keys *personal
 			}
 			where[key] = place
 		}
-		sum := c.reach[h.Action]
-		sum.Everywhere = sum.Everywhere || place.Everywhere
-		sum.Offices = slices.Concat(sum.Offices, place.Offices)
-		c.reach[h.Action] = sum
+		c.grants[h.Action] = append(c.grants[h.Action], Grant{Where: place, Largest: h.Largest})
 	}
 	return c, nil
 }
 
-// WhoChecks gives the users who may check an action for all of these offices,
-// but not the one who made it.
-func (m *Module) WhoChecks(ctx context.Context, q database.Querier, name action.Name, offices []uuid.UUID, whole bool, but uuid.UUID) ([]uuid.UUID, error) {
+// WhoChecks gives the users who may check an action for all of these offices
+// and this amount, but not the one who made it.
+func (m *Module) WhoChecks(ctx context.Context, q database.Querier, name action.Name, offices []uuid.UUID, whole bool, amount decimal.Decimal, but uuid.UUID) ([]uuid.UUID, error) {
 	r, err := readRules(ctx, q)
 	if err != nil {
 		return nil, err
@@ -131,7 +146,8 @@ func (m *Module) WhoChecks(ctx context.Context, q database.Querier, name action.
 		JOIN access.user_account u ON u.id = h.user_id JOIN access.proof p ON p.user_id = u.id
 		WHERE h.action = $1 AND h.level IN ('check', 'both') AND $2::date BETWEEN h.starts_on AND coalesce(h.ends_on, 'infinity')
 			AND u.status = 'active' AND $2::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity') AND p.password IS NOT NULL AND u.id <> $3
-		ORDER BY h.user_id`, name, r.today(), but)
+			AND (h.largest IS NULL OR h.largest >= $4::numeric)
+		ORDER BY h.user_id`, name, r.today(), but, amount.String())
 	if err != nil {
 		return nil, err
 	}
@@ -181,9 +197,34 @@ func (m *Module) CountCheckers(ctx context.Context, q database.Querier) (map[act
 	return out, err
 }
 
+// MayMove checks that a maker may ask for this amount in all these offices.
+// It runs after a trial, because only then the amount is known.
+func (m *Module) MayMove(ctx context.Context, q database.Querier, user uuid.UUID, name action.Name, offices []uuid.UUID, amount decimal.Decimal) error {
+	r, err := readRules(ctx, q)
+	if err != nil {
+		return err
+	}
+	list, err := rightsOf(ctx, q, r.today(), user, []action.Name{name})
+	if err != nil {
+		return err
+	}
+	var where reach.Reach
+	for _, h := range list {
+		if levelOf(h.Level)&makes != 0 && upTo(h.Largest, amount) {
+			if err := widen(ctx, q, &where, h.Offices, h.Office); err != nil {
+				return err
+			}
+		}
+	}
+	if where.Everywhere || !slices.ContainsFunc(offices, func(o uuid.UUID) bool { return !where.Covers(o) }) && len(offices) > 0 {
+		return nil
+	}
+	return problem(http.StatusForbidden, "above_your_limit", "this amount is above what your role may ask for")
+}
+
 // MakerAgain checks the maker at the moment of the approval: still there, and
 // still with the right. Hours and network counted when the request was made.
-func (m *Module) MakerAgain(ctx context.Context, i *program.Institution, user uuid.UUID, origin string, d action.Definition) (context.Context, change.Actor, error) {
+func (m *Module) MakerAgain(ctx context.Context, i *program.Institution, user uuid.UUID, origin string, d action.Definition, amount decimal.Decimal) (context.Context, change.Actor, error) {
 	lost := problem(http.StatusConflict, "maker_lost_right", "the maker no longer has the right for this")
 	r, err := readRules(ctx, i.Pool)
 	if err != nil {
@@ -203,7 +244,7 @@ func (m *Module) MakerAgain(ctx context.Context, i *program.Institution, user uu
 	var where reach.Reach
 	has := false
 	for _, h := range list {
-		if levelOf(h.Level)&makes == 0 {
+		if levelOf(h.Level)&makes == 0 || !upTo(h.Largest, amount) {
 			continue
 		}
 		has = true

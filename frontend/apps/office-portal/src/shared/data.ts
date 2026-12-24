@@ -88,6 +88,8 @@ export function useSaving(right?: string) {
     /** Says which action this is, so that a corrected request replaces the old one. */
     begin: (name: string) => { action.current = name; },
     back: () => setSent(undefined),
+    /** Says that a field is empty, before anything is sent. */
+    miss: (field: string) => setProblem({ ...problemOf({ code: 'field_missing' }), field }),
     at: (field: string) => (problem?.field === field ? problem.text : undefined),
   };
 }

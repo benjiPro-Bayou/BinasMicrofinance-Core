@@ -8,10 +8,6 @@ package organisation
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
 	"iter"
 
 	"github.com/google/uuid"
@@ -95,8 +91,7 @@ func Currency(ctx context.Context, q database.Querier, code string) (money.Curre
 	return store.Currency(ctx, q, code)
 }
 
-// Start is what a new, empty database needs before the first start. A file
-// for Ethiopia is in deploy/start; another country is another file.
+// Start is what the offices of a new database begin with.
 type Start struct {
 	Name     string `json:"name"`
 	Currency struct {
@@ -116,19 +111,6 @@ type Start struct {
 		ExternalID string `json:"external_id"`
 	} `json:"head_office"`
 	PaymentTypes []coreapi.PaymentTypeInput `json:"payment_types"`
-}
-
-// ReadStart reads a start file and refuses a field it does not know.
-func ReadStart(r io.Reader) (s Start, err error) {
-	d := json.NewDecoder(r)
-	d.DisallowUnknownFields()
-	if err := d.Decode(&s); err != nil {
-		return s, fmt.Errorf("start file: %w", err)
-	}
-	if len(s.Levels) == 0 {
-		return s, errors.New("start file: it needs at least one office level")
-	}
-	return s, nil
 }
 
 // Install fills an empty database. It runs as the owner of the database, once.

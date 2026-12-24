@@ -145,7 +145,12 @@ func (m *Module) keep(ctx context.Context, tx pgx.Tx, c change.Record, q change.
 	if err != nil {
 		return out, err
 	}
-	checkers, err := m.access.WhoChecks(ctx, tx, q.Action, r.offices, r.whole, q.Actor.ID)
+	if !amount.IsZero() && q.Actor.Kind == change.User {
+		if err := m.access.MayMove(ctx, tx, q.Actor.ID, q.Action, r.offices, amount); err != nil {
+			return out, err
+		}
+	}
+	checkers, err := m.access.WhoChecks(ctx, tx, q.Action, r.offices, r.whole, amount, q.Actor.ID)
 	if err != nil {
 		return out, err
 	}
