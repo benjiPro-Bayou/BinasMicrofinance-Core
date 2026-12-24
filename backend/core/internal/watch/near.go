@@ -72,11 +72,12 @@ func (m *near) find(sound string) (out []spelling) {
 	return out
 }
 
-// fresh reads the spellings that not everybody was compared with yet.
-func fresh(ctx context.Context, q database.Querier, round uuid.UUID) (*near, error) {
-	m := &near{round: round, having: map[piece][]int32{}}
+// remember reads the spellings of all lists in use, or only those that not
+// everybody was compared with yet.
+func remember(ctx context.Context, q database.Querier, onlyFresh bool) (*near, error) {
+	m := &near{having: map[piece][]int32{}}
 	rows, err := q.Query(ctx, `
-		SELECT p.name_id, p.normal, p.sound FROM watch.spelling p JOIN watch.name w ON w.id = p.name_id JOIN watch.list l ON l.id = w.list_id AND l.status = 'active' WHERE p.fresh`)
+		SELECT p.name_id, p.normal, p.sound FROM watch.spelling p JOIN watch.name w ON w.id = p.name_id JOIN watch.list l ON l.id = w.list_id AND l.status = 'active' WHERE p.fresh OR NOT $1`, onlyFresh)
 	if err != nil {
 		return nil, err
 	}
@@ -84,4 +85,38 @@ func fresh(ctx context.Context, q database.Querier, round uuid.UUID) (*near, err
 	var normal, sound string
 	_, err = pgx.ForEachRow(rows, []any{&id, &normal, &sound}, func() error { m.add(id, normal, sound); return nil })
 	return m, err
+}
+
+// Memory holds the names of all lists while many clients come from another
+// system.
+type Memory struct {
+	near  *near
+	state string
+}
+
+// Check compares many clients with all lists and keeps what it finds for the
+// compliance office. They are clients already, so nobody waits for a decision:
+// it is the same as when a list gets new names. A list without names stops
+// nobody either, because all are compared when they come.
+func (m *Memory) Check(ctx context.Context, tx pgx.Tx, subjects []Subject) error {
+	if err := lockNames(ctx, tx, false); err != nil {
+		return err
+	}
+	var state string
+	if err := tx.QueryRow(ctx, `SELECT coalesce(string_agg(concat_ws(' ', id, status, load_id), ',' ORDER BY id), '') FROM watch.list`).Scan(&state); err != nil {
+		return err
+	}
+	if m.near == nil || m.state != state {
+		all, err := remember(ctx, tx, false)
+		if err != nil {
+			return err
+		}
+		m.near, m.state = all, state
+	}
+	r, err := rules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	_, err = keep(ctx, tx, subjects, m.near, r.Least)
+	return err
 }

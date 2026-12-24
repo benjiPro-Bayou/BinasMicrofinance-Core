@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -60,12 +61,24 @@ type Module struct {
 	// Holds says in words why a client cannot be closed, such as an account
 	// with money.
 	Holds []func(ctx context.Context, q database.Querier, client uuid.UUID) ([]string, error)
-	// Stays refuses to move a client to another office.
-	Stays []func(ctx context.Context, q database.Querier, client uuid.UUID) error
+	// Closed ends what ends with a client, such as the members of a group.
+	Closed []func(ctx context.Context, tx pgx.Tx, c change.Record, client uuid.UUID) error
+	// Stays refuses to move a client to another office. A client who goes with
+	// a group is not alone.
+	Stays []func(ctx context.Context, q database.Querier, client uuid.UUID, alone bool) error
 	// Moved takes along what belongs to a client who went to another office.
-	Moved []func(ctx context.Context, tx pgx.Tx, c change.Record, client, from, to uuid.UUID) error
+	Moved []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID, w Way) error
+	// Assigned goes along when somebody else looks after a client.
+	Assigned []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID, from, to *uuid.UUID) error
 	// Joined gives what belongs to one record to the other one.
 	Joined []func(ctx context.Context, tx pgx.Tx, c change.Record, from, to uuid.UUID) error
+}
+
+// Way is how a client goes to another office.
+type Way struct {
+	From, To uuid.UUID
+	Staff    *uuid.UUID // who looks after the client there
+	Reason   string
 }
 
 func problem(code, message string) error {
@@ -106,6 +119,8 @@ type client struct {
 	email        []byte
 	details      details
 	level        int
+	levelUntil   *day.Date // so long the level of the old system counts
+	incomplete   bool      // something is missing that this client must have
 	risk         *coreapi.RiskLevel
 	riskReasons  []string
 	riskByHand   *string
@@ -119,10 +134,12 @@ type client struct {
 	closedOn     *day.Date
 	mergedInto   *uuid.UUID
 	version      int
+	// more only goes into the audit trail.
+	more map[string]any
 }
 
 const columns = `c.id, c.kind, c.number, c.office_id, c.staff_id, c.status, c.reason, c.name, c.normal, c.local_normal, c.born_on, c.mobile, c.mobile_search, c.email, c.details,
-	c.level, c.risk, c.risk_reasons, c.risk_by_hand, c.public_office, c.alike, c.looked_on, c.check_on, c.paper_until, c.registered_on, c.active_on, c.closed_on, c.merged_into, c.version`
+	c.level, c.level_until, c.incomplete, c.risk, c.risk_reasons, c.risk_by_hand, c.public_office, c.alike, c.looked_on, c.check_on, c.paper_until, c.registered_on, c.active_on, c.closed_on, c.merged_into, c.version`
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]client, error) {
 	rows, err := q.Query(ctx, `SELECT `+columns+` FROM clients.client c `+rest, args...)
@@ -132,7 +149,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (c client, err error) {
 		var text []byte
 		if err = r.Scan(&c.id, &c.kind, &c.number, &c.office, &c.staff, &c.status, &c.reason, &c.name, &c.normal, &c.local, &c.bornOn, &c.mobile, &c.mobileSearch, &c.email, &text,
-			&c.level, &c.risk, &c.riskReasons, &c.riskByHand, &c.publicOffice, &c.alike, &c.lookedOn, &c.checkOn, &c.paperUntil, &c.registeredOn, &c.activeOn, &c.closedOn, &c.mergedInto, &c.version); err != nil {
+			&c.level, &c.levelUntil, &c.incomplete, &c.risk, &c.riskReasons, &c.riskByHand, &c.publicOffice, &c.alike, &c.lookedOn, &c.checkOn, &c.paperUntil, &c.registeredOn, &c.activeOn, &c.closedOn, &c.mergedInto, &c.version); err != nil {
 			return c, err
 		}
 		return c, json.Unmarshal(text, &c.details)
@@ -238,6 +255,7 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 	put("checked on", c.lookedOn, c.lookedOn != nil)
 	put("joined with", c.mergedInto, c.mergedInto != nil)
 	put("public office", true, c.publicOffice)
+	put("level of the old system until", c.levelUntil, c.levelUntil != nil)
 	if p := d.Person; p != nil {
 		out["person"] = p
 	}
@@ -247,6 +265,7 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 	if d.Work != nil {
 		out["work"] = d.Work
 	}
+	maps.Copy(out, c.more)
 	lines := func(name string, n int, line func(int) []string) {
 		var list []string
 		for i := range n {
