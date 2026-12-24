@@ -30,54 +30,40 @@ type Savings struct {
 	Posted   Period
 	Tax      decimal.Decimal // percent of the interest
 	Decimals int32
+	HalfEven bool
 }
 
+// Posting is interest that is paid into the account.
 type Posting struct {
-	Date     day.Date
-	Interest decimal.Decimal
-	Tax      decimal.Decimal
-	Balance  decimal.Decimal
+	// Date is the first day on which the money itself earns. The day end of
+	// the day before books it.
+	Date      day.Date
+	Interest  decimal.Decimal
+	Taxes     []decimal.Decimal // each tax by itself
+	Tax       decimal.Decimal   // all of them
+	Overdraft decimal.Decimal   // interest that the client pays
+	Balance   decimal.Decimal
 }
 
-// Interest gives each posting. Interest is counted for each day and rounded
-// only when it is posted.
+// longest is how many days one calculation can go through.
+const longest = 366 * 50
+
+// Interest gives each posting of an account that nobody uses in between.
 func Interest(s Savings) ([]Posting, error) {
-	if s.Balance.IsNegative() || s.Rate.IsNegative() || !s.From.Before(s.Until) || s.Decimals < 0 || DaysBetween(s.From, s.Until) > 366*50 {
+	if s.Balance.IsNegative() || !s.From.Before(s.Until) {
 		return nil, errTerms
 	}
-	var out []Posting
-	balance, earned, waiting := s.Balance, decimal.Zero, decimal.Zero
-	month := 0
-	for at := s.From; at.Before(s.Until); {
-		// To the end of this day or, when nothing changes in between, of the
-		// month since the account began.
-		next := at.Add(1)
-		if s.Compounded != Daily {
-			next = After(s.From, month+1, Months)
-			if s.Until.Before(next) {
-				next = s.Until
-			}
-		}
-		waiting = waiting.Add(balance.Add(earned).Mul(s.Rate).Div(hundred).Mul(YearPart(at, next, s.YearDays)).Round(places))
-		at = next
-		full := at == After(s.From, month+1, Months)
-		if full {
-			month++
-		}
-		last := !at.Before(s.Until)
-		if last || ends(s.Compounded, month, full) {
-			earned, waiting = earned.Add(waiting), decimal.Zero
-		}
-		if last || ends(s.Posted, month, full) {
-			p := Posting{Date: at, Interest: earned.Add(waiting).Round(s.Decimals)}
-			p.Tax = p.Interest.Mul(s.Tax).Div(hundred).Round(s.Decimals)
-			balance = balance.Add(p.Interest).Sub(p.Tax)
-			p.Balance = balance
-			earned, waiting = decimal.Zero, decimal.Zero
-			out = append(out, p)
-		}
+	rule := Rule{Bands: []Band{{Rate: s.Rate}}, Basis: EachDay, Compounded: s.Compounded, Posted: s.Posted, YearDays: s.YearDays,
+		Taxes: []decimal.Decimal{s.Tax}, Rounding: Rounding{s.Decimals, s.HalfEven}}
+	list, e, balance, err := Statement([]Version{{s.From, rule}}, s.From, s.Until, []Movement{{s.From, s.Balance}})
+	if err != nil {
+		return nil, err
 	}
-	return out, nil
+	if len(list) == 0 || list[len(list)-1].Date != s.Until {
+		_, last := rule.post(e, balance)
+		list = append(list, last)
+	}
+	return list, nil
 }
 
 func ends(p Period, month int, full bool) bool {
