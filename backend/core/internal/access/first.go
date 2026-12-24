@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -142,6 +143,26 @@ func (m *Module) Watch(ctx context.Context, i *program.Institution) error {
 // JobFailed tells that a job stopped, once for each time that it did.
 func (m *Module) JobFailed(ctx context.Context, i *program.Institution, about string, at time.Time) error {
 	return m.once(ctx, i, jobFailed, "job "+about, at)
+}
+
+// Exported tells who watches over exports about a large file.
+func (m *Module) Exported(ctx context.Context, i *program.Institution, actor change.Actor, rows int) error {
+	r, err := readRules(ctx, i.Pool)
+	if err != nil || rows <= r.ExportToldRows {
+		return err
+	}
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return err
+	}
+	return pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		names, err := Names(ctx, tx, []uuid.UUID{actor.ID})
+		if err != nil {
+			return err
+		}
+		return m.tellThose(ctx, tx, keys, r, "reports.run.view", actor.ID, largeExport,
+			map[string]string{"user": names[actor.ID], "rows": strconv.Itoa(rows), "time": r.moment(time.Now())})
+	})
 }
 
 func (m *Module) once(ctx context.Context, i *program.Institution, kind, about string, at time.Time) error {

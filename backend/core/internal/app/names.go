@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
@@ -61,6 +62,11 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 		return err
 	}
 	maps.Copy(names, made)
+	files, err := imports.FileNames(ctx, q, ids)
+	if err != nil {
+		return err
+	}
+	maps.Copy(names, files)
 	people, err := access.RecordNames(ctx, q, ids)
 	if err != nil {
 		return err

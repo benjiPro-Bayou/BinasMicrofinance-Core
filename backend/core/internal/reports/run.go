@@ -94,6 +94,13 @@ func (m Module) File(ctx context.Context, i *program.Institution, id uuid.UUID, 
 	if err != nil {
 		return coreapi.ReportFile{}, err
 	}
+	me, err := access.Asks(ctx)
+	if err == nil {
+		err = m.Access.Exported(ctx, i, me.Actor(), table.Count)
+	}
+	if err != nil {
+		return coreapi.ReportFile{}, err
+	}
 	out := coreapi.ReportFile{Number: result.Number, Rows: table.Count, Content: table.File, Type: "text/csv", Name: ".csv"}
 	if r.what == coreapi.ReportExcel {
 		out.Type, out.Name = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"

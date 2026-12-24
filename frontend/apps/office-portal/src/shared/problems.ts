@@ -2,6 +2,12 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  import_state: 'Only a file that was tried and is not added yet can be added.',
+  import_nothing: 'No row of this file can be added.',
+  file_twice: 'This file was added before.',
+  file_empty: 'This file has no rows below its headings.',
+  file_large: 'This file is larger than 100 MB. Divide it.',
+  rows_gone: 'The rows of this file were removed after 90 days.',
   reports_away: 'The reports are away at this moment. The other work goes on. Try again in a minute.',
   reports_busy: 'Many reports run at this moment. Try again in a minute.',
   too_slow: 'This report took more than 2 minutes and was stopped. Choose fewer days or one office.',
@@ -247,7 +253,7 @@ export type Problem = { code: string; text: string; field?: string };
 export function problemOf(error: unknown): Problem {
   const p = error as Partial<Schemas['Problem']> | undefined;
   if (!p?.code) return { code: 'no_answer', text: 'No answer from the system. Check the connection and try again.' };
-  // The core names the two rights and who has them, the record that would not fit any more, or what is wrong in a query.
-  if (['rights_conflict', 'breaks_other', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
+  // The core names the two rights and who has them, the record that would not fit any more, or what is wrong in a query or a file.
+  if (['rights_conflict', 'breaks_other', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
   return { code: p.code, field: p.field, text: texts[p.code] ?? `This did not work. Tell your administrator this number: ${p.reference ?? p.code}` };
 }
