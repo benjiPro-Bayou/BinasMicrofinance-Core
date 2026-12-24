@@ -83,6 +83,16 @@ func words(name string) (out [][]rune) {
 	return out
 }
 
+// Sound gives the words of a normal form the way they are heard. The database
+// uses it to find the names that are worth a comparison.
+func Sound(normal string) string {
+	var out []string
+	for _, w := range words(normal) {
+		out = append(out, string(w))
+	}
+	return strings.Join(out, " ")
+}
+
 // Alike compares two names in their normal form: 100 for the same name, also
 // with its words in another order, and less the more differs. One of them may
 // have more words, because lists often write all names of a person.

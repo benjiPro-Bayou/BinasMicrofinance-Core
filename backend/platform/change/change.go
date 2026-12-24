@@ -80,7 +80,13 @@ type Record struct {
 	BusinessDate day.Date
 	amount       *decimal.Decimal
 	asked        *uuid.UUID
+	trial        bool
 }
+
+// Trial says that this change is only tried and then undone, so that a second
+// person can look at it. What depends on the moment, such as the next free
+// number, is not used up and not shown.
+func (c Record) Trial() bool { return c.trial }
 
 // AskedOf names the office that looks at this change, when it is another one
 // than the office of the record: a client who moves is taken over by the
@@ -269,7 +275,7 @@ func Direct(ctx context.Context, tx pgx.Tx, name action.Name, actor Actor, date 
 // Try records a change only to see what it would do. It runs in a part of a
 // transaction that is always undone; the database would not save it either.
 func Try(ctx context.Context, tx pgx.Tx, q Request, date day.Date, approval uuid.UUID) (Record, error) {
-	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID)}
+	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID), trial: true}
 	return r, tx.QueryRow(ctx, `
 		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, approval_id)
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

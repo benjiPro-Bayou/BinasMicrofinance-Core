@@ -71,6 +71,11 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 			return fmt.Errorf("start file: %s: %w", i.Name, err)
 		}
 		keys["@"+i.Key] = id
+		if k.Kind == codeList {
+			if _, err := tx.Exec(ctx, `UPDATE products.item SET key = $2 WHERE id = $1`, id, i.Key); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
