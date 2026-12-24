@@ -26,6 +26,19 @@ x-core: &core
   depends_on:
     database: { condition: service_healthy }
 
+x-office: &office
+  environment:
+    BINAS_ENVIRONMENT: ${BINAS_ENVIRONMENT}
+  networks: [inside]
+  read_only: true
+  tmpfs: ["/app/apps/office-portal/.next/cache:uid=65532,mode=700"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 384m
+  cpus: 1
+  stop_grace_period: 40s
+  restart: unless-stopped
+
 services:
   database:
     image: postgres:19
@@ -92,6 +105,15 @@ services:
     <<: *core
     image: binas-core:${CORE_WORKER_RELEASE:-${CORE_RELEASE:-development}}
     command: [work]
+
+  # The screens. They hold no data and no secret, and reach nothing: the
+  # browser asks the core through the entry.
+  office-portal-a:
+    <<: *office
+    image: binas-office-portal:${OFFICE_PORTAL_A_RELEASE:-development}
+  office-portal-b:
+    <<: *office
+    image: binas-office-portal:${OFFICE_PORTAL_B_RELEASE:-development}
 
   entry:
     image: haproxy:3.4-alpine

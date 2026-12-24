@@ -24,7 +24,8 @@ docker build -q -t binas-core:bad-never --build-arg READY=503 "$root/tests/end-t
 BINAS_PORT=$BINAS_PORT "$root/deploy/environments/new-copy.sh" test one > "$work/log" 2>&1 || { cat "$work/log"; fail "new copy"; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/v1/health/ready")" = 404 ] || fail "health is open to everybody"
 
-traffic() { # four senders until the file "stop" exists
+traffic() { # [address]: four senders until the file "stop" exists
+  local address=${1:-$address}
   rm -f "$work/stop" "$work"/answers.*
   for n in 1 2 3 4; do
     while [ ! -e "$work/stop" ]; do
@@ -64,4 +65,16 @@ for _ in $(seq 20); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "$address")" = 200 ] || fail "one server down stopped the system"
 done
 "$root/deploy/release/release.sh" test one > /dev/null 2>&1 && fail "a release started with one server down"
-echo "all four passed"
+compose start core-a > /dev/null 2>&1
+
+echo "5. a release of the office portal while people open pages"
+page=$(curl -s -H 'Host: localhost' "http://$BINAS_PORT/office/administration/offices")
+[[ $page == *"Offices"* ]] || fail "the portal shows no page"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/other")" = 404 ] || fail "an unknown address answers"
+traffic "http://$BINAS_PORT/office/back-office"
+"$root/deploy/release/release.sh" test two office-portal > "$work/log" 2>&1 || { cat "$work/log"; fail "portal release"; }
+answers=$(settle)
+echo "   answers:$answers"
+[[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "pages were lost"
+[ "$(docker ps --filter name=binas-test-office --format '{{.Image}}' | sort -u)" = binas-office-portal:two ] || fail "the portal did not change"
+echo "all five passed"
