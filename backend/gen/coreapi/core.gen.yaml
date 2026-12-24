@@ -1799,6 +1799,149 @@ paths:
               schema: { $ref: "#/components/schemas/Done" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /reports:
+    get:
+      operationId: listReports
+      summary: The reports that the user may open
+      x-action: reports.report.view
+      responses:
+        "200":
+          description: The reports that the user may open
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /reports/{id}/run:
+    post:
+      operationId: runReport
+      summary: Work out a report; it is written down who asked
+      x-action: reports.report.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportRunInput" }
+      responses:
+        "200":
+          description: Work out a report; it is written down who asked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /reports/{id}/file:
+    post:
+      operationId: makeReportFile
+      summary: A report as a file, at most 20,000 rows
+      x-action: reports.report.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportFileInput" }
+      responses:
+        "200":
+          description: A report as a file, at most 20,000 rows
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportFile" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-definitions:
+    get:
+      operationId: listReportDefinitions
+      summary: All reports with their queries
+      x-action: reports.definition.view
+      responses:
+        "200":
+          description: All reports with their queries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportDefinitionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-definitions/{id}:
+    get:
+      operationId: getReportDefinition
+      summary: One report with all its versions
+      x-action: reports.definition.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One report with all its versions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportDefinitionFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveReportDefinition
+      summary: Add a report or change one
+      x-action: reports.definition.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportDefinitionInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-tries:
+    post:
+      operationId: tryReport
+      summary: The first 100 rows of a query that is not saved
+      x-action: reports.query.try
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportTryInput" }
+      responses:
+        "200":
+          description: The first 100 rows of a query that is not saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-sources:
+    get:
+      operationId: listReportSources
+      summary: What a query can read
+      x-action: reports.definition.view
+      responses:
+        "200":
+          description: What a query can read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportSourceList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-runs:
+    get:
+      operationId: listReportRuns
+      summary: Who opened, printed or took out a report, the newest first
+      x-action: reports.run.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/ReportWhat" }
+      responses:
+        "200":
+          description: Who opened, printed or took out a report, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportRunList" }
+        default: { $ref: "#/components/responses/Problem" }
   /ledger/accounts:
     get:
       operationId: listLedgerAccounts
@@ -2685,6 +2828,10 @@ components:
       name: from
       in: query
       schema: { $ref: "#/components/schemas/Day" }
+    ReportWhat:
+      name: what
+      in: query
+      schema: { $ref: "#/components/schemas/ReportWhat" }
     Cursor:
       name: cursor
       in: query
@@ -2743,6 +2890,200 @@ components:
         may_run: { type: boolean, description: It can be started by hand now }
         steps: { type: array, items: { $ref: "#/components/schemas/JobStep" } }
         last_run: { $ref: "#/components/schemas/JobRun" }
+    ReportArea:
+      type: string
+      enum: [accounting, offices, loans, clients, savings, payments, cash, compliance]
+      x-enum-varnames: [AreaAccounting, AreaOffices, AreaLoans, AreaClients, AreaSavings, AreaPayments, AreaCash, AreaCompliance]
+    ReportKind:
+      type: string
+      description: A chart draws the first number of each row; a number is the first number of the first row; a letter is a text for each row
+      enum: [table, chart, number, letter]
+      x-enum-varnames: [KindTable, KindChart, KindNumber, KindLetter]
+    ReportDates:
+      type: string
+      enum: [none, day, period]
+      x-enum-varnames: [DatesNone, DatesDay, DatesPeriod]
+    ReportStatus:
+      type: string
+      enum: [active, "off"]
+      x-enum-varnames: [ReportActive, ReportOff]
+    ReportWhat:
+      type: string
+      enum: [tried, seen, printed, excel, csv]
+      x-enum-varnames: [ReportTried, ReportSeen, ReportPrinted, ReportExcel, ReportCSV]
+    Report:
+      type: object
+      required: [id, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        area: { $ref: "#/components/schemas/ReportArea" }
+        kind: { $ref: "#/components/schemas/ReportKind" }
+        on_home: { type: boolean, description: Stands on the first page of those who may open it }
+        dates: { $ref: "#/components/schemas/ReportDates" }
+        by_currency: { type: boolean }
+        by_account: { type: boolean }
+        by_staff: { type: boolean }
+    ReportList:
+      type: object
+      required: [items, business_date, base_currency]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Report" } }
+        business_date: { $ref: "#/components/schemas/Day" }
+        base_currency: { type: string }
+    ReportChoices:
+      type: object
+      properties:
+        office_id: { type: string, format: uuid, description: This office and all below it; empty for all offices of the user }
+        day: { $ref: "#/components/schemas/Day" }
+        from: { $ref: "#/components/schemas/Day" }
+        to: { $ref: "#/components/schemas/Day" }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        account_id: { type: string, format: uuid }
+        staff_id: { type: string, format: uuid }
+    ReportRunInput:
+      type: object
+      required: [choices]
+      properties:
+        choices: { $ref: "#/components/schemas/ReportChoices" }
+        print: { type: boolean, description: All rows of a report that is printed }
+    ReportFileInput:
+      type: object
+      required: [choices, form]
+      properties:
+        choices: { $ref: "#/components/schemas/ReportChoices" }
+        form: { type: string, enum: [excel, csv] }
+    ReportFile:
+      type: object
+      required: [name, type, content, number, rows]
+      properties:
+        name: { type: string }
+        type: { type: string }
+        content: { type: string, format: byte }
+        number: { type: integer }
+        rows: { type: integer }
+    ReportColumn:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { type: string, enum: [text, whole, number, date, time, yes_no], x-enum-varnames: [ColumnText, ColumnWhole, ColumnNumber, ColumnDate, ColumnTime, ColumnYesNo] }
+    ReportFact:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string }
+        value: { type: string }
+    ReportResult:
+      type: object
+      required: [number, name, kind, facts, made_at, made_by, open_day, may_export, columns, rows, count, more]
+      properties:
+        number: { type: integer }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/ReportKind" }
+        letter: { type: string }
+        facts: { type: array, items: { $ref: "#/components/schemas/ReportFact" } }
+        made_at: { type: string, format: date-time }
+        made_by: { type: string }
+        open_day: { type: boolean, description: The figures can still change }
+        may_export: { type: boolean }
+        columns: { type: array, items: { $ref: "#/components/schemas/ReportColumn" } }
+        rows: { type: array, items: { type: array, items: { type: string, nullable: true } } }
+        totals: { type: array, items: { type: string, nullable: true } }
+        count: { type: integer, description: "How many rows there are, at most 20,000" }
+        more: { type: boolean, description: "There are more than 20,000 rows, so there are no totals" }
+    ReportDefinitionInput:
+      type: object
+      required: [version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, query, roles, status]
+      properties:
+        version: { type: integer, minimum: 0 }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 300 }
+        area: { $ref: "#/components/schemas/ReportArea" }
+        kind: { $ref: "#/components/schemas/ReportKind" }
+        on_home: { type: boolean }
+        dates: { $ref: "#/components/schemas/ReportDates" }
+        by_currency: { type: boolean }
+        by_account: { type: boolean }
+        by_staff: { type: boolean }
+        totals: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: The columns that have a total }
+        query: { type: string, minLength: 1, maxLength: 20000 }
+        letter: { type: string, maxLength: 10000, description: "The text of a letter, with {Column} for each value" }
+        roles: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: Empty for every role that may open reports }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+    ReportDefinition:
+      type: object
+      required: [id, version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, query, roles, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        area: { $ref: "#/components/schemas/ReportArea" }
+        kind: { $ref: "#/components/schemas/ReportKind" }
+        on_home: { type: boolean }
+        dates: { $ref: "#/components/schemas/ReportDates" }
+        by_currency: { type: boolean }
+        by_account: { type: boolean }
+        by_staff: { type: boolean }
+        totals: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: The columns that have a total }
+        query: { type: string }
+        letter: { type: string }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+    ReportDefinitionList:
+      type: object
+      required: [items, roles]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReportDefinition" } }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" }, description: The roles that may open reports }
+    ReportDefinitionFull:
+      type: object
+      required: [versions, roles]
+      properties:
+        versions: { type: array, items: { $ref: "#/components/schemas/ReportDefinition" } }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" } }
+    ReportTryInput:
+      type: object
+      required: [name, kind, totals, query, choices]
+      properties:
+        name: { type: string, maxLength: 100 }
+        kind: { $ref: "#/components/schemas/ReportKind" }
+        totals: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: The columns that have a total }
+        query: { type: string, minLength: 1, maxLength: 20000 }
+        letter: { type: string, maxLength: 10000, description: "The text of a letter, with {Column} for each value" }
+        choices: { $ref: "#/components/schemas/ReportChoices" }
+    ReportSource:
+      type: object
+      required: [name, columns]
+      properties:
+        name: { type: string }
+        columns: { type: array, items: { $ref: "#/components/schemas/ReportColumn" } }
+    ReportSourceList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReportSource" } }
+    ReportRun:
+      type: object
+      required: [id, number, report, who, what, choices, started_at]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer }
+        report: { type: string }
+        who: { type: string }
+        what: { $ref: "#/components/schemas/ReportWhat" }
+        choices: { type: array, items: { $ref: "#/components/schemas/ReportFact" } }
+        started_at: { type: string, format: date-time }
+        rows: { type: integer }
+        problem: { type: string }
+    ReportRunList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReportRun" } }
+        next: { type: string }
     JobList:
       type: object
       required: [items, business_date, today]

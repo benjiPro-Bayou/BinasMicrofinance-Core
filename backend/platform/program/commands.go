@@ -1,6 +1,7 @@
 package program
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -197,6 +198,8 @@ func (p Program) newKey(ctx context.Context, cfg config.Config, log *slog.Logger
 type Server struct {
 	Listen  string
 	Handler http.Handler
+	// Longest is how long one answer may take, a minute when it is empty.
+	Longest time.Duration
 }
 
 // Serve runs all servers of a program. When the context ends it first calls
@@ -208,7 +211,7 @@ func Serve(ctx context.Context, cfg config.Config, log *slog.Logger, stop func()
 	var running []*http.Server
 	for _, s := range servers {
 		server := &http.Server{Addr: s.Listen, Handler: s.Handler, ReadHeaderTimeout: 5 * time.Second,
-			ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
+			ReadTimeout: 30 * time.Second, WriteTimeout: cmp.Or(s.Longest, time.Minute), IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
 		running = append(running, server)
 		go func() { failed <- server.ListenAndServe() }()
 		log.Info("started", "listen", s.Listen, "environment", cfg.Environment, "institutions", len(cfg.Institutions))

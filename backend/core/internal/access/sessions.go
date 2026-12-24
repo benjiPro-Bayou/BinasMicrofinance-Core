@@ -153,7 +153,7 @@ func (m *Module) Authorise(ctx context.Context, i *program.Institution, v Visito
 		if me.session.Step != coreapi.SessionStepOpen {
 			return ctx, change.Actor{}, problem(http.StatusForbidden, "setup_first", "finish the setup of your account first")
 		}
-		r, err := m.reachOf(ctx, i, me, d)
+		r, err := m.reachOf(ctx, i, me, d, nil)
 		var p httpapi.Problem
 		if errors.As(err, &p) {
 			if err := audit.Noted(ctx, i.Pool, audit.Refused, d.Name, me.actor(), audit.Line{Record: "access.user_account", ID: me.ID, Office: me.Office}); err != nil {

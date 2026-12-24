@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  M: 'Report base (piece 1M)',
   P: 'Servers and Vault for live (piece 1P)',
   Q: 'Setup wizard (piece 1Q)',
 };
@@ -14,7 +13,7 @@ const piece = {
 export const menus: Workspace[] = [
   { id: 'back-office', name: 'Back office', color: '#1D4ED8', sections: [
     { name: 'Home', icon: House, pages: [
-      { name: 'Home', path: '/back-office', waits: later },
+      { name: 'Home', path: '/back-office', sees: ['reports.report.view'] },
     ] },
     { name: 'Clients', icon: Users, pages: [
       { name: 'Clients', path: '/back-office/clients', waits: later },
@@ -50,13 +49,13 @@ export const menus: Workspace[] = [
       { name: 'To check', path: '/back-office/to-check' },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
-      { name: 'Reports', path: '/back-office/reports', waits: piece.M },
-      { name: 'One report', path: '/back-office/one-report', waits: piece.M },
+      { name: 'Reports', path: '/back-office/reports', sees: ['reports.report.view'] },
+      { name: 'One report', path: '/back-office/one-report', sees: ['reports.report.view'] },
     ] },
   ] },
   { id: 'accounting', name: 'Accounting', color: '#3538A5', sections: [
     { name: 'Home', icon: House, pages: [
-      { name: 'Home', path: '/accounting', waits: later },
+      { name: 'Home', path: '/accounting', sees: ['reports.report.view'] },
     ] },
     { name: 'Journal', icon: BookOpen, pages: [
       { name: 'Entries', path: '/accounting/entries', sees: ['ledger.entry.view'] },
@@ -89,10 +88,10 @@ export const menus: Workspace[] = [
       { name: 'Closures', path: '/accounting/closures', waits: later },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
-      { name: 'All reports', path: '/accounting/all-reports', waits: piece.M },
-      { name: 'Trial balance', path: '/accounting/trial-balance', waits: piece.M },
-      { name: 'Balance sheet', path: '/accounting/balance-sheet', waits: piece.M },
-      { name: 'Income statement', path: '/accounting/income-statement', waits: piece.M },
+      { name: 'All reports', path: '/accounting/all-reports', sees: ['reports.report.view'] },
+      { name: 'Trial balance', path: '/accounting/trial-balance', sees: ['reports.report.view'] },
+      { name: 'Balance sheet', path: '/accounting/balance-sheet', sees: ['reports.report.view'] },
+      { name: 'Income statement', path: '/accounting/income-statement', sees: ['reports.report.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/accounting/to-check' },
@@ -145,7 +144,7 @@ export const menus: Workspace[] = [
       { name: 'Audit trail', path: '/administration/audit-trail', sees: ['audit.line.view'] },
     ] },
     { name: 'System', icon: Settings, pages: [
-      { name: 'Reports', path: '/administration/reports', waits: piece.M },
+      { name: 'Reports', path: '/administration/reports', sees: ['reports.definition.view', 'reports.run.view'] },
       { name: 'Jobs', path: '/administration/jobs', sees: ['jobs.job.view'] },
       { name: 'Data tables', path: '/administration/data-tables', sees: ['products.form.view'] },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },

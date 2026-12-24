@@ -2,6 +2,15 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  reports_away: 'The reports are away at this moment. The other work goes on. Try again in a minute.',
+  reports_busy: 'Many reports run at this moment. Try again in a minute.',
+  too_slow: 'This report took more than 2 minutes and was stopped. Choose fewer days or one office.',
+  report_too_large: 'This report is too large. Choose fewer days or one office.',
+  no_exports: 'Your role sees this report, but does not print it or take it out of the system.',
+  choice_missing: 'The query uses a choice that the report does not ask for.',
+  choice_unused: 'The report asks for something that the query does not use.',
+  letter_field: 'The letter names a column that the query does not give.',
+  account_unknown: 'This ledger account does not exist.',
   night_only: 'The day end starts between 00:00 and 05:59, when the day is over.',
   day_end_stays: 'The day end cannot be switched off.',
   job_runs: 'This job runs already.',
@@ -238,7 +247,7 @@ export type Problem = { code: string; text: string; field?: string };
 export function problemOf(error: unknown): Problem {
   const p = error as Partial<Schemas['Problem']> | undefined;
   if (!p?.code) return { code: 'no_answer', text: 'No answer from the system. Check the connection and try again.' };
-  // The core names the two rights and who has them, or the record that would not fit any more.
-  if (['rights_conflict', 'breaks_other'].includes(p.code) && p.message) return { code: p.code, text: p.message };
+  // The core names the two rights and who has them, the record that would not fit any more, or what is wrong in a query.
+  if (['rights_conflict', 'breaks_other', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field'].includes(p.code) && p.message) return { code: p.code, field: p.field, text: p.message[0]!.toUpperCase() + p.message.slice(1) };
   return { code: p.code, field: p.field, text: texts[p.code] ?? `This did not work. Tell your administrator this number: ${p.reference ?? p.code}` };
 }

@@ -7,3 +7,4 @@ path "transit/sign/core-INSTITUTION-audit"          { capabilities = ["update"] 
 path "transit/keys/core-INSTITUTION-audit"          { capabilities = ["read"] }
 path "secret/data/core-INSTITUTION/*"               { capabilities = ["read"] }
 path "secret/data/inside-INSTITUTION/core-message"  { capabilities = ["read"] }
+path "secret/data/inside-INSTITUTION/core-report"   { capabilities = ["read"] }

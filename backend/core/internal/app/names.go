@@ -11,6 +11,7 @@ import (
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/database"
 )
@@ -55,6 +56,11 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 		return err
 	}
 	maps.Copy(names, offered)
+	made, err := reports.Names(ctx, q, ids)
+	if err != nil {
+		return err
+	}
+	maps.Copy(names, made)
 	people, err := access.RecordNames(ctx, q, ids)
 	if err != nil {
 		return err

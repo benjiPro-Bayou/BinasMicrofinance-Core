@@ -2,6 +2,7 @@ package organisation
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -478,6 +479,16 @@ func EmployeeName(ctx context.Context, q database.Querier, id uuid.UUID) (string
 		return "", err
 	}
 	return e.FirstName + " " + e.LastName, nil
+}
+
+// EmployeePlace gives the name and the office of a member of staff, also of
+// one who left.
+func EmployeePlace(ctx context.Context, q database.Querier, id uuid.UUID) (name string, office uuid.UUID, err error) {
+	err = q.QueryRow(ctx, `SELECT first_name || ' ' || last_name, office_id FROM organisation.employee WHERE id = $1`, id).Scan(&name, &office)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", office, nil
+	}
+	return name, office, err
 }
 
 // TopOffice is the head office.
