@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"binascore.local/backend/platform/certificate"
 	"binascore.local/backend/platform/vault"
 )
 
@@ -28,6 +29,9 @@ type Config struct {
 	// InsideListen is where the other programs of Binas Core ask this one. The
 	// entry does not lead there.
 	InsideListen string
+	// Certificate encrypts what this program answers and checks the programs
+	// that it asks. Live does not answer without it.
+	Certificate certificate.Files
 	// Core, Message and Report are where the other programs answer.
 	Core, Message, Report string
 	// TestSender lets a copy without an SMS company show the code of a sign in
@@ -49,7 +53,12 @@ type Institution struct {
 
 // Database has no user and no password: the Vault makes them.
 type Database struct {
-	Host        string `json:"host"`
+	// Host may name several servers with a comma between them. The program then
+	// finds the one that is in charge by itself, also after a change.
+	Host string `json:"host"`
+	// Copy reads from a copy of the database and leaves the one in charge
+	// alone. When there is no copy, it reads there after all.
+	Copy        bool   `json:"copy"`
 	Port        int    `json:"port"`
 	Name        string `json:"name"`
 	VaultRole   string `json:"vault_role"`
@@ -103,8 +112,14 @@ func Load(env func(string) string, program string) (Config, error) {
 	if c.Vault.Address == "" || c.Vault.RoleFile == "" || c.Vault.SecretFile == "" {
 		return c, errors.New("BINAS_VAULT_ADDRESS, BINAS_VAULT_ROLE_FILE and BINAS_VAULT_SECRET_FILE are needed")
 	}
-	if c.Environment == "live" && !strings.HasPrefix(c.Vault.Address, "https://") {
-		return c, errors.New("live needs an encrypted connection to the Vault (https)")
+	for _, address := range strings.Fields(c.Vault.Address) {
+		if c.Environment == "live" && !strings.HasPrefix(address, "https://") {
+			return c, errors.New("live needs an encrypted connection to the Vault (https)")
+		}
+	}
+	c.Certificate = certificate.Files{Certificate: env("BINAS_CERTIFICATE"), Key: env("BINAS_CERTIFICATE_KEY"), Authority: env("BINAS_AUTHORITY")}
+	if (c.Certificate.Certificate == "") != (c.Certificate.Key == "") {
+		return c, errors.New("BINAS_CERTIFICATE and BINAS_CERTIFICATE_KEY belong together")
 	}
 
 	c.InsideListen = or(env("BINAS_INSIDE_LISTEN"), ":8081")
@@ -161,6 +176,10 @@ func (c Config) check(program string) error {
 			return fmt.Errorf("institution %q is there twice", i.Code)
 		}
 		codes[i.Code] = true
+		// Only the report program reads and never writes.
+		if d.Copy && program != "report" {
+			return fmt.Errorf("institution %q: only the report program can work with a copy of the database", i.Code)
+		}
 		for _, h := range i.Hosts {
 			if h != strings.ToLower(h) || hosts[h] {
 				return fmt.Errorf("institution %q: host %q is used twice or not in small letters", i.Code, h)
@@ -184,17 +203,33 @@ func (c Config) check(program string) error {
 	return nil
 }
 
+// InCharge is the same database, but always the server that takes changes.
+func (d Database) InCharge() Database {
+	d.Copy = false
+	return d
+}
+
 // URL is the address of the database, without a user or password.
 func (d Database) URL() string {
 	port := d.Port
 	if port == 0 {
 		port = 5432
 	}
+	var hosts []string
+	for host := range strings.SplitSeq(d.Host, ",") {
+		hosts = append(hosts, net.JoinHostPort(strings.TrimSpace(host), strconv.Itoa(port)))
+	}
 	q := url.Values{"sslmode": {or(d.TLS, "verify-full")}}
+	switch {
+	case d.Copy:
+		q.Set("target_session_attrs", "prefer-standby")
+	case len(hosts) > 1:
+		q.Set("target_session_attrs", "read-write")
+	}
 	if d.TLSRootFile != "" {
 		q.Set("sslrootcert", d.TLSRootFile)
 	}
-	u := url.URL{Scheme: "postgres", Host: net.JoinHostPort(d.Host, strconv.Itoa(port)), Path: "/" + d.Name, RawQuery: q.Encode()}
+	u := url.URL{Scheme: "postgres", Host: strings.Join(hosts, ","), Path: "/" + d.Name, RawQuery: q.Encode()}
 	return u.String()
 }
 

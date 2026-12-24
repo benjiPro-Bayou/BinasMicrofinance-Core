@@ -33,7 +33,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	a := &App{cfg: cfg, institutions: all, inside: inside.NewDoor(all, inside.CoreReport(), log)}
 	line := query.NewLine(4, 10*time.Second)
 	inside.Handle(a.inside, "POST /reports", func(ctx context.Context, i *program.Institution, _ *http.Request, o inside.ReportOrder) (inside.ReportTable, error) {
-		return line.Run(ctx, i.Pool, o)
+		return line.Run(ctx, i, o)
 	})
 	inside.Handle(a.inside, "GET /sources", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) ([]inside.ReportSource, error) {
 		return query.Sources(ctx, i.Pool)
