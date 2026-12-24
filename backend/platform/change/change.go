@@ -4,7 +4,6 @@ package change
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -32,11 +31,14 @@ const (
 type Actor struct {
 	Kind ActorKind
 	ID   uuid.UUID
+	// Origin is the network address or phone it came from, for the audit trail.
+	Origin string
 }
 
 // Reasons for a change without an approval. The database holds the same list.
 const (
 	Installation      = "installation"
+	ServerWork        = "server_work"
 	ApprovalsNotBuilt = "approvals_not_built"
 )
 
@@ -52,6 +54,7 @@ type Request struct {
 	// It stays the same for every further try of the same thing.
 	Number   uuid.UUID
 	Action   action.Name
+	Kind     action.Kind
 	Actor    Actor
 	Approval Approval
 	// Content is everything that was asked, byte for byte. The same number with
@@ -62,6 +65,8 @@ type Request struct {
 // Record is the saved change. Rows that the change writes refer to its ID.
 type Record struct {
 	ID           uuid.UUID
+	Action       action.Name
+	Actor        Actor
 	BusinessDate day.Date
 }
 
@@ -104,23 +109,35 @@ func checkNumber(n uuid.UUID, now time.Time) error {
 // transaction ends.
 type BusinessDate func(ctx context.Context, tx pgx.Tx) (day.Date, error)
 
-type Runner struct{ businessDate BusinessDate }
-
-func NewRunner(b BusinessDate) *Runner { return &Runner{businessDate: b} }
+// Runner holds what a change needs from the rest of the program.
+type Runner struct {
+	BusinessDate BusinessDate
+	// Fingerprint recognises the content of a request. It is made with a
+	// secret key: a plain hash of a short form with a phone number could be
+	// guessed from a copy of the database.
+	Fingerprint func(content []byte) []byte
+	// MoneyAllowed is asked before each money movement (rule R33).
+	MoneyAllowed func() error
+}
 
 // Do runs work once for each request number. An error in work undoes
 // everything, and the same number can then be tried again. The second result
 // is true when the answer comes from an earlier try.
-func (r *Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
+func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 	work func(ctx context.Context, tx pgx.Tx, c Record) (Answer, error)) (Answer, bool, error) {
 
 	if err := checkNumber(q.Number, time.Now()); err != nil {
 		return Answer{}, false, err
 	}
-	hash := sha256.New()
-	fmt.Fprintf(hash, "%s\n", q.Action)
-	hash.Write(q.Content)
-	fingerprint := hash.Sum(nil)
+	if q.Kind != action.Change && q.Kind != action.Money {
+		return Answer{}, false, fmt.Errorf("change: %s has the kind %q", q.Action, q.Kind)
+	}
+	if q.Kind == action.Money {
+		if err := r.MoneyAllowed(); err != nil {
+			return Answer{}, false, err
+		}
+	}
+	fingerprint := r.Fingerprint(append([]byte(q.Action+"\n"), q.Content...))
 
 	var answer Answer
 	repeated := false
@@ -140,11 +157,11 @@ func (r *Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 			answer, err = earlier(ctx, tx, q, fingerprint)
 			return err
 		}
-		date, err := r.businessDate(ctx, tx)
+		date, err := r.BusinessDate(ctx, tx)
 		if err != nil {
 			return fmt.Errorf("business date: %w", err)
 		}
-		record := Record{BusinessDate: date}
+		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date}
 		var approval *uuid.UUID
 		if q.Approval.ID != uuid.Nil {
 			approval = &q.Approval.ID
@@ -177,6 +194,21 @@ func (r *Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 		return Answer{}, false, err
 	}
 	return answer, repeated, nil
+}
+
+// OnServer records a change that somebody makes with a command on the server
+// itself, as the owner of the database. There is no request to repeat.
+func OnServer(ctx context.Context, tx pgx.Tx, name action.Name, date day.Date, reason string) (Record, error) {
+	number, err := uuid.NewV7()
+	if err != nil {
+		return Record{}, err
+	}
+	r := Record{Action: name, Actor: Actor{Kind: System}, BusinessDate: date}
+	err = tx.QueryRow(ctx, `
+		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
+		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		number, name, r.Actor.Kind, r.Actor.ID, date, reason).Scan(&r.ID)
+	return r, err
 }
 
 func earlier(ctx context.Context, tx pgx.Tx, q Request, fingerprint []byte) (Answer, error) {

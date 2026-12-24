@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"binascore.local/backend/platform/vault"
 )
 
 type Config struct {
@@ -20,24 +22,38 @@ type Config struct {
 	Drain          time.Duration
 	MaxConnections int32
 	Institutions   []Institution
+	Vault          vault.Config
 }
 
-// Institution has its own database. The address of the request decides which
-// institution it is for.
+// Institution has its own database, its own keys and its own storage. The
+// address of the request decides which institution it is for.
 type Institution struct {
-	Code     string   `json:"code"`
-	Hosts    []string `json:"hosts"`
-	Database Database `json:"database"`
+	Code         string   `json:"code"`
+	Hosts        []string `json:"hosts"`
+	Database     Database `json:"database"`
+	AuditStorage *Storage `json:"audit_storage"`
 }
 
+// Database has no user and no password: the Vault makes them.
 type Database struct {
-	Host         string `json:"host"`
-	Port         int    `json:"port"`
-	Name         string `json:"name"`
-	User         string `json:"user"`
-	PasswordFile string `json:"password_file"`
-	TLS          string `json:"tls"`
-	TLSRootFile  string `json:"tls_root_file"`
+	Host        string `json:"host"`
+	Port        int    `json:"port"`
+	Name        string `json:"name"`
+	VaultRole   string `json:"vault_role"`
+	TLS         string `json:"tls"`
+	TLSRootFile string `json:"tls_root_file"`
+}
+
+// Storage is a bucket with an S3 interface.
+type Storage struct {
+	Endpoint string `json:"endpoint"`
+	Bucket   string `json:"bucket"`
+	// Secret is the name in the Vault that holds access_key and secret_key.
+	Secret string `json:"secret"`
+	// Plain switches encryption off, for a test copy on one machine.
+	Plain bool `json:"plain"`
+	// KeepDays is how long nobody, no administrator either, can delete a file.
+	KeepDays int `json:"keep_days"`
 }
 
 // Load reads the settings and refuses unsafe ones instead of correcting them.
@@ -63,6 +79,20 @@ func Load(env func(string) string) (Config, error) {
 	}
 	c.MaxConnections = int32(connections)
 
+	grace, err := time.ParseDuration(or(env("BINAS_VAULT_GRACE"), "15m"))
+	// Shorter than the life of a database login, so that money stops first.
+	if err != nil || grace < time.Minute || grace > 25*time.Minute {
+		return c, errors.New("BINAS_VAULT_GRACE must be from 1m to 25m")
+	}
+	c.Vault = vault.Config{Address: env("BINAS_VAULT_ADDRESS"), CAFile: env("BINAS_VAULT_CA"),
+		RoleFile: env("BINAS_VAULT_ROLE_FILE"), SecretFile: env("BINAS_VAULT_SECRET_FILE"), Grace: grace}
+	if c.Vault.Address == "" || c.Vault.RoleFile == "" || c.Vault.SecretFile == "" {
+		return c, errors.New("BINAS_VAULT_ADDRESS, BINAS_VAULT_ROLE_FILE and BINAS_VAULT_SECRET_FILE are needed")
+	}
+	if c.Environment == "live" && !strings.HasPrefix(c.Vault.Address, "https://") {
+		return c, errors.New("live needs an encrypted connection to the Vault (https)")
+	}
+
 	content, err := os.ReadFile(env("BINAS_INSTITUTIONS"))
 	if err != nil {
 		return c, fmt.Errorf("BINAS_INSTITUTIONS: %w", err)
@@ -82,7 +112,7 @@ func (c Config) check() error {
 	codes, hosts, databases := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, i := range c.Institutions {
 		d := i.Database
-		if i.Code == "" || d.Host == "" || d.Name == "" || d.User == "" || d.PasswordFile == "" || len(i.Hosts) == 0 {
+		if i.Code == "" || d.Host == "" || d.Name == "" || d.VaultRole == "" || len(i.Hosts) == 0 {
 			return fmt.Errorf("institution %q: code, hosts and database are needed", i.Code)
 		}
 		if codes[i.Code] {
@@ -103,17 +133,17 @@ func (c Config) check() error {
 		if c.Environment == "live" && d.TLS != "verify-full" {
 			return fmt.Errorf("institution %q: live needs an encrypted database connection (tls: verify-full)", i.Code)
 		}
+		if st := i.AuditStorage; st != nil && (st.Endpoint == "" || st.Bucket == "" || st.Secret == "" || st.KeepDays < 1) {
+			return fmt.Errorf("institution %q: audit_storage needs endpoint, bucket, secret and keep_days", i.Code)
+		} else if c.Environment == "live" && (st == nil || st.Plain || st.KeepDays < 1827) {
+			return fmt.Errorf("institution %q: live needs audit_storage, encrypted, for at least 1827 days", i.Code)
+		}
 	}
 	return nil
 }
 
-// URL reads the password at the moment it is needed, so it is never kept in
-// the settings and never printed with them.
-func (d Database) URL() (string, error) {
-	password, err := os.ReadFile(d.PasswordFile)
-	if err != nil {
-		return "", fmt.Errorf("database password: %w", err)
-	}
+// URL is the address of the database, without a user or password.
+func (d Database) URL() string {
 	port := d.Port
 	if port == 0 {
 		port = 5432
@@ -122,9 +152,8 @@ func (d Database) URL() (string, error) {
 	if d.TLSRootFile != "" {
 		q.Set("sslrootcert", d.TLSRootFile)
 	}
-	u := url.URL{Scheme: "postgres", Host: net.JoinHostPort(d.Host, strconv.Itoa(port)), Path: "/" + d.Name,
-		User: url.UserPassword(d.User, strings.TrimSpace(string(password))), RawQuery: q.Encode()}
-	return u.String(), nil
+	u := url.URL{Scheme: "postgres", Host: net.JoinHostPort(d.Host, strconv.Itoa(port)), Path: "/" + d.Name, RawQuery: q.Encode()}
+	return u.String()
 }
 
 func or(value, other string) string {

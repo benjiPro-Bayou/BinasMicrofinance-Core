@@ -3,7 +3,8 @@
 | Piece | State |
 |---|---|
 | 1A Project base | Ready |
-| 1B to 1Q | Not started |
+| 1B Vault and audit trail | Ready |
+| 1C to 1Q | Not started |
 
 ## 1A Project base
 
@@ -18,10 +19,19 @@ Not there yet, on purpose:
 - **Nobody can sign in.** Every operation that needs a user is refused until 1F.
 - **No approvals.** Each change must name its approval or a reason. Until 1H the
   reason is "approvals_not_built"; 1H removes it.
-- **Vault** comes in 1B. Until then passwords are files on the server, outside
-  the repository.
 - **Encryption between the servers** and the second site come in 1P. The Docker
   setup here is for dev, test and training. A live setup is refused without an
   encrypted database connection.
 - Old weekly parts of the request table are not removed yet; the day end (1L)
   will do it.
+
+## 1B Vault and audit trail
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A10.6 a secret changes without a stop | `platform/vault`: a program works on while its database login changes three times; `tests/end-to-end/vault_test.sh`: a new data key on running servers | |
+| A10.7 personal data is not readable in a copy of the database | `platform/personal`; old values open after both keys were changed | There is no personal data yet. The first is a staff phone number in 1F |
+| A10.8 the trail shows who, what, when and the values before and after | `platform/audit`; the database refuses a change without a line | The screen for it comes in 1G |
+| A10.10 nobody can change the trail unseen | `platform/audit`: seven kinds of tampering by the database administrator are found, also a cut off end; refused attempts are found in the server log | Found by the daily check, not at once. The message to people comes later; now it is an alert in the log |
+| R33 no money without the Vault | `platform/vault`: money stops after the set time | The first money movement is in 1I |
+| The Vault closed, or lost and back from its backup | `tests/end-to-end/vault_test.sh` | One Vault, in containers. The live setup with three Vaults and five key holders comes in 1P |

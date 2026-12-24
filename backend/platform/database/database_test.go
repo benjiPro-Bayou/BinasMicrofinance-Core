@@ -91,12 +91,14 @@ func TestAmountDomainNeverRounds(t *testing.T) {
 
 func TestProgramCannotRewriteHistory(t *testing.T) {
 	db := testdb.New(t)
-	db.Exec(t, `INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
-		VALUES (uuidv7(), 'a.b.c', 'system', gen_random_uuid(), '2026-12-24', 'installation')`)
+	db.Change(t)
 	for _, sql := range []string{
 		`UPDATE platform.change SET business_date = '2020-01-01'`,
 		`DELETE FROM platform.change`,
 		`TRUNCATE platform.change CASCADE`,
+		`UPDATE platform.audit_line SET new_values = '{}'`,
+		`DELETE FROM platform.audit_line`,
+		`TRUNCATE platform.audit_line`,
 	} {
 		if _, err := db.App.Exec(ctx, sql); database.Code(err) != "42501" {
 			t.Errorf("the program: %s: %v", sql, err)
@@ -134,7 +136,13 @@ func TestEveryChangeNamesItsApproval(t *testing.T) {
 		{"approval", &approval, nil, true}, {"known reason", nil, &reason, true},
 	}
 	for _, c := range cases {
-		if _, err := db.App.Exec(ctx, insert, c.approval, c.reason); (err == nil) != c.ok {
+		tx, err := db.App.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = tx.Exec(ctx, insert, c.approval, c.reason)
+		tx.Rollback(ctx)
+		if (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
 	}
@@ -163,8 +171,44 @@ func TestPartsAreReadyAhead(t *testing.T) {
 }
 
 func TestOpenDoesNotShowThePassword(t *testing.T) {
-	_, err := database.Open(ctx, "postgres://user:very-secret@host:notaport/db", database.Options{})
+	_, err := database.Open(ctx, "postgres://user:very-secret@host:notaport/db", nil, database.Options{})
 	if err == nil || strings.Contains(err.Error(), "very-secret") {
 		t.Errorf("got %v", err)
+	}
+}
+
+func TestNoChangeWithoutAuditLine(t *testing.T) {
+	db := testdb.New(t)
+	_, err := db.App.Exec(ctx, `INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
+		VALUES (uuidv7(), 'a.b.c', 'system', gen_random_uuid(), '2026-12-24', 'installation')`)
+	if database.Code(err) != "23000" {
+		t.Errorf("got %v", err)
+	}
+}
+
+// Criterion A10.8: records go only after their legal time.
+func TestRecordsStayForTheirLegalTime(t *testing.T) {
+	db := testdb.New(t)
+	for _, sql := range []string{
+		`UPDATE platform.split_table SET keep_days = 365 WHERE name = 'platform.audit_line'`,
+		`UPDATE platform.split_table SET keep_days = 30 WHERE name = 'platform.request'`,
+	} {
+		if _, err := db.Owner.Exec(ctx, sql); err == nil {
+			t.Errorf("a time below the law was accepted: %s", sql)
+		}
+	}
+	// One part of requests that is long over, one that is not.
+	db.Exec(t, `CREATE TABLE platform.request_20260105 PARTITION OF platform.request
+		FOR VALUES FROM (platform.first_key_of('2026-01-05Z')) TO (platform.first_key_of('2026-01-12Z'))`)
+	db.Exec(t, `CREATE TABLE platform.audit_line_20230101 PARTITION OF platform.audit_line
+		FOR VALUES FROM (platform.first_key_of('2023-01-01Z')) TO (platform.first_key_of('2023-02-01Z'))`)
+	db.Exec(t, `UPDATE platform.split_table SET keep_days = 1827 WHERE name = 'platform.audit_line'`)
+	before := db.Count(t, `SELECT count(*) FROM pg_inherits`)
+	var removed string
+	if err := db.App.QueryRow(ctx, `SELECT string_agg(r, ',') FROM platform.remove_old_parts() r`).Scan(&removed); err != nil {
+		t.Fatal(err)
+	}
+	if removed != "platform.request_20260105" || db.Count(t, `SELECT count(*) FROM pg_inherits WHERE inhparent = 'platform.audit_line'::regclass`) == 0 {
+		t.Errorf("removed %q of %d", removed, before)
 	}
 }

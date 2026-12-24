@@ -1,0 +1,56 @@
+# The Vault
+
+The Vault holds every secret of the system. A program has only its own access
+to the Vault, in two files (`vault_role`, `vault_secret`).
+
+| In the Vault | For |
+|---|---|
+| `transit/keys/core-<institution>-data` | Opens and closes the data keys of personal data |
+| `transit/keys/core-<institution>-audit` | Signs the audit trail; cannot be taken out |
+| `database/roles/core-<institution>-app`, `-owner` | Makes database logins that end after an hour |
+| `secret/core-<institution>/…` | Access to other systems, such as the storage |
+
+`policies/` says what a program may do. One institution never sees another.
+
+## Scripts for dev, test and training
+
+| Script | Does |
+|---|---|
+| `first-setup.sh <copy>` | Prepares a new Vault (called by `new-copy.sh`) |
+| `institution.sh <copy> <institution>` | Keys, logins and access of one institution |
+| `unseal.sh <copy>` | Opens the Vault after a restart |
+| `backup.sh <copy> <file>`, `restore.sh <copy> <file>` | Backup of everything in it |
+
+After a restart of the machine the Vault is closed. Running servers go on for
+their time without it; a server that starts then waits until it is open.
+
+## Live
+
+Piece 1P sets this up, with the same policies and `institution.sh` as the model.
+What must be different from the scripts above:
+
+1. Three Vaults, on different machines, reached with certificates. The program
+   refuses a live Vault without `https`.
+2. The key that opens the Vault is made in five parts with three needed
+   (`vault operator init -key-shares=5 -key-threshold=3 -pgp-keys=…`). Each part
+   goes, encrypted, to one person, who keeps it offline in a safe place. No
+   person has two parts, and no part is on a server.
+3. The access of the first administrator is taken back after the setup
+   (`vault token revoke -self`). For later work three people make a new one
+   together (`vault operator generate-root`).
+4. `vault_secret` of a server works only from the address of that server
+   (`secret_id_bound_cidrs`) and lies in memory (`/run`), not on a disk.
+5. The records of the Vault itself (`vault audit`) go to another machine.
+6. A backup every day, kept away from the database backups, and a restore that
+   is tried twice a year. **Without the Vault or its backup and three of the
+   five people, sealed personal data is lost for good.**
+
+## Changing a secret
+
+- Database passwords change by themselves, several times a day.
+- A new data key: `core new-key --institution <code>`. Old data still opens. The
+  key in the Vault that closes the data keys changes every 90 days by itself.
+- Another secret: write the new value in the Vault. Programs read it again at
+  the next use.
+- Access of a program: run `institution.sh` again, restart its servers one at a
+  time, then destroy the old one (`vault write auth/approle/role/<name>/secret-id/destroy`).

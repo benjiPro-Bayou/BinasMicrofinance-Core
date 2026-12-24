@@ -13,5 +13,7 @@
 - Each database knows which copy it is. The program compares this with its own
   settings and does not start when they differ, so a test program can not open
   live data.
-- Passwords are made on the machine, in a folder outside the repository. From
-  piece 1B they come from Vault.
+- The settings and the access to the Vault are made on the machine, in a folder
+  outside the repository. Database passwords come from the Vault and change by
+  themselves. After a restart of the machine, open the Vault with
+  `deploy/vault/unseal.sh <copy>`.

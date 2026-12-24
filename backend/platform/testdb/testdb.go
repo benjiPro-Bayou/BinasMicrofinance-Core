@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -24,8 +26,8 @@ type Database struct {
 	// Owner may do everything in this database.
 	Owner *pgx.Conn
 	// App has only the rights of the running program.
-	App    *pgxpool.Pool
-	AppURL string
+	App  *pgxpool.Pool
+	Name string
 }
 
 // New makes a database, runs the steps as its owner and opens it the way the
@@ -69,13 +71,18 @@ func New(t testing.TB, sets ...database.Set) Database {
 	_, err = database.Migrate(ctx, owner, append([]database.Set{database.PlatformSet()}, sets...)...)
 	check(t, err)
 
+	serverLog, err := os.ReadFile(repository("deploy/database/server-log.sql"))
+	check(t, err)
+	_, err = owner.Exec(ctx, string(serverLog))
+	check(t, err)
+
 	u.User = url.UserPassword("test_app", "test_app")
-	app, err := database.Open(ctx, u.String(), database.Options{
+	app, err := database.Open(ctx, u.String(), nil, database.Options{
 		MaxConnections: 20, StatementTimeout: 20 * time.Second, LockTimeout: 10 * time.Second,
 	})
 	check(t, err)
 	t.Cleanup(app.Close)
-	return Database{Owner: owner, App: app, AppURL: u.String()}
+	return Database{Owner: owner, App: app, Name: name}
 }
 
 // Install marks the database as the test copy of one institution.
@@ -101,6 +108,29 @@ func (d Database) Count(t testing.TB, sql string, args ...any) int {
 		t.Fatalf("%s: %v", sql, err)
 	}
 	return n
+}
+
+// repository finds a file from the top folder of the repository.
+func repository(name string) string {
+	_, here, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(here), "..", "..", "..", name)
+}
+
+// Change adds a complete change with its audit line, as the owner.
+func (d Database) Change(t testing.TB) uuid.UUID {
+	t.Helper()
+	var id uuid.UUID
+	if err := d.Owner.QueryRow(context.Background(), `
+		WITH c AS (
+			INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, no_approval_reason)
+			VALUES (uuidv7(), 'a.b.c', 'system', gen_random_uuid(), '2026-12-24', 'installation') RETURNING *),
+		l AS (
+			INSERT INTO platform.audit_line (kind, change_id, action, actor_kind, actor_id, record_type, new_values)
+			SELECT 'change', id, action, actor_kind, actor_id, 'a.b', '{"x": 1}' FROM c)
+		SELECT id FROM c`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
 }
 
 func check(t testing.TB, err error) {

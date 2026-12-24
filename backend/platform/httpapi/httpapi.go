@@ -22,6 +22,7 @@ import (
 
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/vault"
 )
 
 // maxBody is enough for every form. Files take another way.
@@ -111,7 +112,7 @@ func Request(ctx context.Context) (change.Request, error) {
 	if !ok || a.number == uuid.Nil {
 		return change.Request{}, errors.New("httpapi: this operation does not change anything")
 	}
-	return change.Request{Number: a.number, Action: a.action.Name, Actor: a.actor, Content: a.content}, nil
+	return change.Request{Number: a.number, Action: a.action.Name, Kind: a.action.Kind, Actor: a.actor, Content: a.content}, nil
 }
 
 // Wrap goes around each operation, inside the router, so the pattern of the
@@ -230,6 +231,8 @@ func problemOf(err error) Problem {
 			"the time in the request number is too old or in the future; correct the clock with server_time, and for an old request ask for its status"}
 	case errors.Is(err, change.ErrNumberReused):
 		return Problem{http.StatusConflict, "request_number_reused", "this request number was already used for something else"}
+	case errors.Is(err, vault.ErrMoneyStopped):
+		return Problem{http.StatusServiceUnavailable, "money_stopped", "no money moves at this moment; try again later with the same request number"}
 	case errors.Is(err, change.ErrBusy):
 		return Problem{http.StatusServiceUnavailable, "busy", "try again with the same request number"}
 	}
