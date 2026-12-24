@@ -297,7 +297,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .letter { max-width: 760px; padding: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; white-space: pre-wrap; break-after: page; }
 .letter:last-child { break-after: auto; }
 .query, textarea[spellcheck="false"] { font-family: ui-monospace, monospace; font-size: 14px; }
-pre.query { max-width: 60ch; overflow-x: auto; white-space: pre-wrap; }
+pre.query { max-width: 60ch; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 summary { min-height: 32px; cursor: pointer; }
 
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }

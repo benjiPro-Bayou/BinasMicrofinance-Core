@@ -102,6 +102,9 @@ func get(t *testing.T, a *App, address string) (int, map[string]any) {
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("%s: %s", address, w.Body)
 	}
+	if _, path, _ := strings.Cut(address, "/v1"); fitsAgreement("GET", path, w.Code, w.Header(), w.Body.Bytes()) != nil {
+		t.Errorf("%s does not fit the agreement: %s", address, w.Body)
+	}
 	return w.Code, body
 }
 
@@ -165,6 +168,9 @@ func TestStoppingServerIsNotReady(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.Close()
+	if code, body := get(t, a, "http://x/v1/health/live"); code != 200 || body["release"] == "" {
+		t.Errorf("the program runs: %d %v", code, body)
+	}
 	if code, _ := get(t, a, "http://x/v1/health/ready"); code != 200 {
 		t.Errorf("before: %d", code)
 	}

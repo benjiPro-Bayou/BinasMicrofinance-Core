@@ -1342,6 +1342,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/systems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Other systems that use this address */
+        get: operations["listSystems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/systems/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One other system with its roles and keys */
+        get: operations["getOtherSystem"];
+        /**
+         * Add or change another system
+         * @description It gets its roles like a user, with `/users/{id}/roles`. Rights to check, and rights over users and rules for checkers, never count for it.
+         */
+        put: operations["saveOtherSystem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/systems/{id}/keys/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Give another system a key
+         * @description The sender makes the key, `binas_<number>_<secret>`. The number is a UUID
+         *     of version 7 without lines and stands in this address. The secret is 32
+         *     random bytes in base64url without `=`. Only the SHA-256 fingerprint of
+         *     the secret as it is written comes here, so nobody can read the key
+         *     again. It works when a second person has agreed.
+         */
+        put: operations["addSystemKey"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/systems/{id}/keys/{key}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a key at once
+         * @description A second person looks at it afterwards. A stopped key never works again.
+         */
+        post: operations["stopSystemKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/systems/{id}/agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The services that another system may use
+         * @description This agreement (OpenAPI 3), with only the operations that the roles of the system allow today.
+         */
+        get: operations["getSystemAgreement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/security-settings": {
         parameters: {
             query?: never;
@@ -2396,23 +2498,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/forms/{kind}/try": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** What code lists, data tables and surveys would do with a sample account; nothing is saved */
-        post: operations["tryFormItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/forms/{kind}/{id}": {
         parameters: {
             query?: never;
@@ -2545,7 +2630,7 @@ export interface components {
             file: string;
             /** @description What the old system says */
             old?: string;
-            /** @description What was added */
+            /** @description What was added, read again from the database */
             loaded?: string;
         };
         Import: {
@@ -3511,7 +3596,7 @@ export interface components {
         Setting: {
             name: string;
             version: number;
-            /** @description What it does */
+            /** @description What it does, in English */
             text: string;
             on: boolean;
             /** @description Always on; nobody can change it */
@@ -3696,7 +3781,7 @@ export interface components {
             /** @description The test sender took it; nothing was sent */
             test: boolean;
             text: string;
-            /** @description SMS parts */
+            /** @description SMS parts, 0 for others */
             parts: number;
         };
         Hook: {
@@ -3990,6 +4075,92 @@ export interface components {
             /** @description Rights that do not fit together after this change */
             warnings: components["schemas"]["Together"][];
         };
+        /**
+         * @description new - no key works
+         * @enum {string}
+         */
+        SystemState: "active" | "new" | "disabled";
+        OtherSystemList: {
+            items: components["schemas"]["OtherSystem"][];
+        };
+        OtherSystem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            username: string;
+            purpose: string;
+            office: components["schemas"]["Named"];
+            responsible: components["schemas"]["Named"];
+            roles: string[];
+            state: components["schemas"]["SystemState"];
+            /** Format: date-time */
+            last_used?: string;
+            key_ends_on?: components["schemas"]["Day"];
+        };
+        OtherSystemFull: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            username: string;
+            purpose: string;
+            office: components["schemas"]["Named"];
+            responsible: components["schemas"]["Named"];
+            networks: string[];
+            requests_a_minute: number;
+            starts_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+            state: components["schemas"]["SystemState"];
+            /** Format: date-time */
+            last_used?: string;
+            roles: components["schemas"]["UserRole"][];
+            /** @description The newest 50 */
+            keys: components["schemas"]["SystemKey"][];
+        };
+        OtherSystemInput: {
+            version: components["schemas"]["Version"];
+            /** @description Stays as it is once saved */
+            username: string;
+            name: string;
+            purpose: string;
+            /** Format: uuid */
+            office_id: string;
+            /**
+             * Format: uuid
+             * @description The user who answers for this system. This person never checks what it asks
+             */
+            responsible_id: string;
+            /** @description Addresses it may come from. None means every address */
+            networks: string[];
+            requests_a_minute: number;
+            starts_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "active" | "disabled";
+        };
+        SystemKey: {
+            /** Format: uuid */
+            id: string;
+            /** @description The first eight signs */
+            fingerprint: string;
+            /** Format: date-time */
+            made_at: string;
+            made_by: components["schemas"]["Named"];
+            ends_on: components["schemas"]["Day"];
+            /** Format: date-time */
+            last_at?: string;
+            /** @enum {string} */
+            state: "works" | "stopped" | "over";
+            /** Format: date-time */
+            stopped_at?: string;
+            stopped_by?: string;
+        };
+        SystemKeyInput: {
+            fingerprint: string;
+            ends_on: components["schemas"]["Day"];
+        };
         Together: {
             first: string;
             second: string;
@@ -4214,7 +4385,7 @@ export interface components {
             record: string;
             /** Format: uuid */
             record_id?: string;
-            /** @description Of the record */
+            /** @description Of the record, when it has one */
             name?: string;
             office?: components["schemas"]["Named"];
         };
@@ -4436,7 +4607,7 @@ export interface components {
         };
         ApprovalWho: {
             /**
-             * @description Everybody with the right to check
+             * @description Everybody with the right to check, somebody at a higher office, a role, or one person
              * @enum {string}
              */
             kind: "right" | "higher" | "role" | "user";
@@ -4836,6 +5007,8 @@ export interface components {
         RequestNumber: string;
         /** @description For a new record the sender makes a UUID of version 7 */
         Id: string;
+        /** @description The number in the key, a UUID of version 7 */
+        KeyNumber: string;
         /** @description ISO 3166 code */
         CountryCode: string;
         JobName: string;
@@ -7148,6 +7321,176 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    listSystems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Other systems that use this address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherSystemList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOtherSystem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One other system */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherSystemFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveOtherSystem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtherSystemInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    addSystemKey: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The number in the key, a UUID of version 7 */
+                key: components["parameters"]["KeyNumber"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SystemKeyInput"];
+            };
+        };
+        responses: {
+            /** @description Give another system a key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopSystemKey: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The number in the key, a UUID of version 7 */
+                key: components["parameters"]["KeyNumber"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stop a key at once */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSystemAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An OpenAPI document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     getSecuritySettings: {
         parameters: {
             query?: never;
@@ -9041,33 +9384,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemList"];
-                };
-            };
-            default: components["responses"]["Problem"];
-        };
-    };
-    tryFormItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                kind: components["parameters"]["ItemKind"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemTry"];
-            };
-        };
-        responses: {
-            /** @description What code lists, data tables and surveys would do with a sample account; nothing is saved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemResult"];
                 };
             };
             default: components["responses"]["Problem"];
