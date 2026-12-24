@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  G: 'Role matrix (piece 1G)',
   H: 'Maker and checker (piece 1H)',
   I: 'Ledger (piece 1I)',
   J: 'Account numbers (piece 1J)',
@@ -120,35 +119,35 @@ export const menus: Workspace[] = [
       { name: 'All', path: '/administration/all-products', waits: piece.K },
     ] },
     { name: 'Organization', icon: Building2, pages: [
-      { name: 'Offices', path: '/administration/offices' },
+      { name: 'Offices', path: '/administration/offices', sees: ['organisation.office.view'] },
       { name: 'Office limits', path: '/administration/office-limits', waits: later },
       { name: 'Client blocks', path: '/administration/client-blocks', waits: later },
-      { name: 'Employees', path: '/administration/employees' },
-      { name: 'Countries', path: '/administration/countries' },
-      { name: 'Currencies', path: '/administration/currencies' },
+      { name: 'Employees', path: '/administration/employees', sees: ['organisation.employee.view'] },
+      { name: 'Countries', path: '/administration/countries', sees: ['organisation.country.view'] },
+      { name: 'Currencies', path: '/administration/currencies', sees: ['organisation.currency.view'] },
       { name: 'Exchange rules', path: '/administration/exchange-rules', waits: later },
-      { name: 'All', path: '/administration/all-organization' },
+      { name: 'All', path: '/administration/all-organization', sees: ['organisation.fund.view', 'organisation.payment_type.view', 'organisation.holiday.view', 'access.setting.view'] },
     ] },
     { name: 'Partners', icon: Plug, pages: [
       { name: 'Integrations', path: '/administration/integrations', waits: later },
       { name: 'Menu builder', path: '/administration/menu-builder', waits: later },
-      { name: 'Message texts', path: '/administration/message-texts' },
+      { name: 'Message texts', path: '/administration/message-texts', sees: ['messages.rule.view'] },
       { name: 'Account numbers', path: '/administration/account-numbers', waits: piece.J },
       { name: 'Alias', path: '/administration/alias', waits: later },
       { name: 'Corporate services', path: '/administration/corporate-services', waits: later },
     ] },
     { name: 'Users', icon: UserCog, pages: [
-      { name: 'Users', path: '/administration/users' },
-      { name: 'Roles', path: '/administration/roles', waits: piece.G },
+      { name: 'Users', path: '/administration/users', sees: ['access.user.view'] },
+      { name: 'Roles', path: '/administration/roles', sees: ['access.matrix.view'] },
       { name: 'Maker and checker', path: '/administration/maker-and-checker', waits: piece.H },
-      { name: 'Access review', path: '/administration/access-review', waits: piece.G },
+      { name: 'Access review', path: '/administration/access-review', sees: ['access.review.view'] },
     ] },
     { name: 'Security', icon: Shield, pages: [
-      { name: 'Security settings', path: '/administration/security-settings' },
+      { name: 'Security settings', path: '/administration/security-settings', sees: ['access.setting.view'] },
       { name: 'Secrets vault', path: '/administration/secrets-vault', waits: piece.P },
-      { name: 'Staff sessions', path: '/administration/staff-sessions' },
+      { name: 'Staff sessions', path: '/administration/staff-sessions', sees: ['access.session.view', 'access.emergency.view'] },
       { name: 'Client phones', path: '/administration/client-phones', waits: later },
-      { name: 'Audit trail', path: '/administration/audit-trail', waits: piece.G },
+      { name: 'Audit trail', path: '/administration/audit-trail', sees: ['audit.line.view'] },
     ] },
     { name: 'System', icon: Settings, pages: [
       { name: 'Reports', path: '/administration/reports', waits: piece.M },
@@ -156,7 +155,7 @@ export const menus: Workspace[] = [
       { name: 'Data tables', path: '/administration/data-tables', waits: piece.K },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
       { name: 'Theme', path: '/administration/theme' },
-      { name: 'All', path: '/administration/all-system' },
+      { name: 'All', path: '/administration/all-system', sees: ['organisation.setting.view', 'messages.connection.view', 'messages.hook.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/administration/to-check', waits: piece.H },
@@ -181,12 +180,11 @@ export const menus: Workspace[] = [
   ] },
 ];
 
-/** In live only finished pages are shown; the other copies show what is still to come. */
-export function shownMenus(live: boolean): Workspace[] {
-  if (!live) return menus;
+/** In live only finished pages are shown; the other copies show what is still to come. With rights, a page is shown to those who may see something on it. */
+export function shownMenus(live: boolean, rights?: Record<string, unknown>): Workspace[] {
   return menus.flatMap((w) => {
     const sections = w.sections.flatMap((s) => {
-      const pages = s.pages.filter((p) => !p.waits);
+      const pages = s.pages.filter((p) => !(live && p.waits) && (!rights || !p.sees || p.sees.some((action) => action in rights)));
       return pages.length ? [{ ...s, pages }] : [];
     });
     return sections.length ? [{ ...w, sections }] : [];

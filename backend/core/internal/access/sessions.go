@@ -25,6 +25,7 @@ import (
 	"binascore.local/backend/platform/live"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
 )
 
 // codeStep is how long somebody may take between the password and the code.
@@ -152,12 +153,18 @@ func (m *Module) Authorise(ctx context.Context, i *program.Institution, v Visito
 		if me.session.Step != coreapi.SessionStepOpen {
 			return ctx, change.Actor{}, problem(http.StatusForbidden, "setup_first", "finish the setup of your account first")
 		}
-		if !me.Administrator {
+		r, err := m.reachOf(ctx, i, me, d)
+		var p httpapi.Problem
+		if errors.As(err, &p) {
 			if err := audit.Noted(ctx, i.Pool, audit.Refused, d.Name, me.actor(), audit.Line{Record: "access.user_account", ID: me.ID, Office: me.Office}); err != nil {
 				return ctx, change.Actor{}, err
 			}
-			return ctx, change.Actor{}, errNotAllowed
+			return ctx, change.Actor{}, p
 		}
+		if err != nil {
+			return ctx, change.Actor{}, err
+		}
+		ctx = reach.With(ctx, r)
 	}
 	return context.WithValue(ctx, meKey{}, me), me.actor(), nil
 }
@@ -167,7 +174,7 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 	if err != nil {
 		return me, err
 	}
-	if !r.allows(v.Origin) {
+	if r.NetworksFor == coreapi.SecurityRulesNetworksForEverybody && !r.allows(v.Origin) {
 		return me, errNetwork
 	}
 	keys, err := i.Keys(ctx)
@@ -178,11 +185,11 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 	if err != nil {
 		return me, err
 	}
-	a, known, err := one(ctx, i.Pool, `u.id = $1`, s.User)
+	a, known, err := one(ctx, i.Pool, r.today(), `u.id = $2`, s.User)
 	if err != nil {
 		return me, err
 	}
-	if !known || !a.Works(r) || s.Step == coreapi.SessionStepCode {
+	if !known || !a.Works || s.Step == coreapi.SessionStepCode {
 		return me, httpapi.ErrNobody
 	}
 	return Me{a, s, r, v}, nil
@@ -216,13 +223,13 @@ func Sessions(ctx context.Context, q database.Querier, r rules, own uuid.UUID, p
 			AND s.last_at > clock_timestamp() - make_interval(mins => $1)
 			AND s.created_at > clock_timestamp() - make_interval(hours => $2)
 			AND NOT EXISTS (SELECT FROM unnest($3::text[]) w WHERE position(w IN lower(u.first_name || ' ' || u.last_name || ' ' || u.username)) = 0)
-			AND ($4::uuid[] IS NULL OR u.office_id = ANY($4))`
-	args := []any{r.IdleMinutes, r.LongestHours, listing.Words(p.Search), below}
+			AND ($4::uuid[] IS NULL OR u.office_id = ANY($4)) AND ($5::uuid[] IS NULL OR u.office_id = ANY($5))`
+	args := []any{r.IdleMinutes, r.LongestHours, listing.Words(p.Search), below, reach.List(ctx)}
 	limit := listing.Limit(p.Limit)
 	rows, err := q.Query(ctx, `
 		SELECT s.id, u.id, u.first_name || ' ' || u.last_name, u.username, u.office_id, s.origin, s.device, s.created_at, s.last_at`+from+`
-			AND ($5::uuid IS NULL OR (lower(u.first_name || ' ' || u.last_name), s.id) > ($6, $5))
-		ORDER BY lower(u.first_name || ' ' || u.last_name), s.id LIMIT $7`, append(args, after, name, limit+1)...)
+			AND ($6::uuid IS NULL OR (lower(u.first_name || ' ' || u.last_name), s.id) > ($7, $6))
+		ORDER BY lower(u.first_name || ' ' || u.last_name), s.id LIMIT $8`, append(args, after, name, limit+1)...)
 	if err != nil {
 		return none, err
 	}
@@ -243,7 +250,7 @@ func Sessions(ctx context.Context, q database.Querier, r rules, own uuid.UUID, p
 	if err := nameOffices(ctx, q, answer.Items, func(s *coreapi.Session) *coreapi.Named { return &s.Office }); err != nil {
 		return none, err
 	}
-	return answer, q.QueryRow(ctx, `SELECT count(*) FROM (SELECT`+from+` LIMIT $5) x`, append(args, listing.MostCounted)...).Scan(&answer.Count)
+	return answer, q.QueryRow(ctx, `SELECT count(*) FROM (SELECT`+from+` LIMIT $6) x`, append(args, listing.MostCounted)...).Scan(&answer.Count)
 }
 
 // Sessions gives who is signed in.

@@ -8,7 +8,7 @@ import { Form } from '../../../shared/parts';
 
 type User = Schemas['UserFull'];
 
-function today() {
+export function today() {
   const at = new Date();
   return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 }
@@ -16,13 +16,13 @@ function today() {
 export function UserForm({ id, user: u, done }: { id: string; user?: User; done: (answer: Schemas['CodeSent']) => void }) {
   const { f, set } = useForm({
     username: u?.username ?? '', first_name: u?.first_name ?? '', last_name: u?.last_name ?? '', email: u?.email ?? '', phone: '',
-    administrator: u?.administrator ?? false, needs_app: u?.needs_app ?? false, starts_on: u?.starts_on ?? today(), ends_on: u?.ends_on ?? '', status: u?.status ?? ('active' as const),
+    needs_app: u?.needs_app ?? false, starts_on: u?.starts_on ?? today(), ends_on: u?.ends_on ?? '', status: u?.status ?? ('active' as const),
     office: u?.office as Choice | undefined, employee: u?.employee as Choice | undefined,
   });
   const saving = useSaving();
   const { at } = saving;
   return (
-    <Form title={u ? 'Edit the user' : 'New user'} saving={saving} fields={['username', 'first_name', 'last_name', 'email', 'phone', 'office_id', 'employee_id', 'starts_on', 'ends_on']} onSave={async () => {
+    <Form right="access.user.save" title={u ? 'Edit the user' : 'New user'} saving={saving} fields={['username', 'first_name', 'last_name', 'email', 'phone', 'office_id', 'employee_id', 'starts_on', 'ends_on']} onSave={async () => {
       const { office, employee, phone, ends_on, ...rest } = f;
       const body = { ...rest, version: u?.version ?? 0, language: u?.language, phone: u ? undefined : phone, ends_on: ends_on || undefined, office_id: office?.id ?? '', employee_id: employee?.id };
       let answer: Schemas['CodeSent'] | undefined;
@@ -45,10 +45,9 @@ export function UserForm({ id, user: u, done }: { id: string; user?: User; done:
         <TextField label="Access starts on" type="date" required value={f.starts_on} onChange={(e) => set('starts_on', e.target.value)} problem={at('starts_on')} />
         <TextField label="Access ends on" type="date" value={f.ends_on} onChange={(e) => set('ends_on', e.target.value)} problem={at('ends_on')} hint="Empty means no end" />
         {u && <SelectField label="Status" value={f.status} onChange={(e) => set('status', e.target.value as User['status'])} options={[{ value: 'active', name: 'Active' }, { value: 'disabled', name: 'Disabled' }]} />}
-        <CheckField label="Administrator" checked={f.administrator} onChange={(e) => set('administrator', e.target.checked)} />
         <CheckField label="Needs an authenticator app" checked={f.needs_app} onChange={(e) => set('needs_app', e.target.checked)} />
       </Fields>
-      <Note>{u ? 'A change of the rights or a disabled user ends all sessions of this user.' : 'The user gets a code by SMS and chooses the password. Nobody else ever sees it.'} Roles come with piece 1G. Until then a user who is not an administrator can sign in, but not open the administration.</Note>
+      <Note>{u ? 'A disabled user is signed out at once.' : 'The user gets a code by SMS and chooses the password. Nobody else ever sees it. Then open the user and give a role.'}</Note>
     </Form>
   );
 }

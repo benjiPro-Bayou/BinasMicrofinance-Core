@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
@@ -30,6 +31,63 @@ func (e CodeAskedBy) Valid() bool {
 	case CodeAskedByApp:
 		return true
 	case CodeAskedBySms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConflictStatus.
+const (
+	ConflictStatusActive   ConflictStatus = "active"
+	ConflictStatusDisabled ConflictStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the ConflictStatus enum.
+func (e ConflictStatus) Valid() bool {
+	switch e {
+	case ConflictStatusActive:
+		return true
+	case ConflictStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConflictInputStatus.
+const (
+	ConflictInputStatusActive   ConflictInputStatus = "active"
+	ConflictInputStatusDisabled ConflictInputStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the ConflictInputStatus enum.
+func (e ConflictInputStatus) Valid() bool {
+	switch e {
+	case ConflictInputStatusActive:
+		return true
+	case ConflictInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConflictLevel.
+const (
+	ConflictLevelCheck ConflictLevel = "check"
+	ConflictLevelMake  ConflictLevel = "make"
+	ConflictLevelSee   ConflictLevel = "see"
+)
+
+// Valid indicates whether the value is a known member of the ConflictLevel enum.
+func (e ConflictLevel) Valid() bool {
+	switch e {
+	case ConflictLevelCheck:
+		return true
+	case ConflictLevelMake:
+		return true
+	case ConflictLevelSee:
 		return true
 	default:
 		return false
@@ -146,19 +204,19 @@ func (e CountryInputStatus) Valid() bool {
 
 // Defines values for CountryRulesCalendar.
 const (
-	Both      CountryRulesCalendar = "both"
-	Ethiopian CountryRulesCalendar = "ethiopian"
-	Gregorian CountryRulesCalendar = "gregorian"
+	CountryRulesCalendarBoth      CountryRulesCalendar = "both"
+	CountryRulesCalendarEthiopian CountryRulesCalendar = "ethiopian"
+	CountryRulesCalendarGregorian CountryRulesCalendar = "gregorian"
 )
 
 // Valid indicates whether the value is a known member of the CountryRulesCalendar enum.
 func (e CountryRulesCalendar) Valid() bool {
 	switch e {
-	case Both:
+	case CountryRulesCalendarBoth:
 		return true
-	case Ethiopian:
+	case CountryRulesCalendarEthiopian:
 		return true
-	case Gregorian:
+	case CountryRulesCalendarGregorian:
 		return true
 	default:
 		return false
@@ -353,22 +411,49 @@ func (e CurrencyUse) Valid() bool {
 
 // Defines values for DeliveryState.
 const (
-	Delivered DeliveryState = "delivered"
-	Failed    DeliveryState = "failed"
-	Sent      DeliveryState = "sent"
-	Waiting   DeliveryState = "waiting"
+	DeliveryStateDelivered DeliveryState = "delivered"
+	DeliveryStateFailed    DeliveryState = "failed"
+	DeliveryStateSent      DeliveryState = "sent"
+	DeliveryStateWaiting   DeliveryState = "waiting"
 )
 
 // Valid indicates whether the value is a known member of the DeliveryState enum.
 func (e DeliveryState) Valid() bool {
 	switch e {
-	case Delivered:
+	case DeliveryStateDelivered:
 		return true
-	case Failed:
+	case DeliveryStateFailed:
 		return true
-	case Sent:
+	case DeliveryStateSent:
 		return true
-	case Waiting:
+	case DeliveryStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EmergencyState.
+const (
+	EmergencyStateActive  EmergencyState = "active"
+	EmergencyStateOver    EmergencyState = "over"
+	EmergencyStateRefused EmergencyState = "refused"
+	EmergencyStateTooLate EmergencyState = "too_late"
+	EmergencyStateWaiting EmergencyState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the EmergencyState enum.
+func (e EmergencyState) Valid() bool {
+	switch e {
+	case EmergencyStateActive:
+		return true
+	case EmergencyStateOver:
+		return true
+	case EmergencyStateRefused:
+		return true
+	case EmergencyStateTooLate:
+		return true
+	case EmergencyStateWaiting:
 		return true
 	default:
 		return false
@@ -627,21 +712,165 @@ func (e PaymentTypeInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReviewFinding.
+const (
+	ReviewFindingAdministrator ReviewFinding = "administrator"
+	ReviewFindingLocked        ReviewFinding = "locked"
+	ReviewFindingSeveralRoles  ReviewFinding = "several_roles"
+	ReviewFindingTogether      ReviewFinding = "together"
+	ReviewFindingUnused        ReviewFinding = "unused"
+)
+
+// Valid indicates whether the value is a known member of the ReviewFinding enum.
+func (e ReviewFinding) Valid() bool {
+	switch e {
+	case ReviewFindingAdministrator:
+		return true
+	case ReviewFindingLocked:
+		return true
+	case ReviewFindingSeveralRoles:
+		return true
+	case ReviewFindingTogether:
+		return true
+	case ReviewFindingUnused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewUserAnswer.
+const (
+	Keep ReviewUserAnswer = "keep"
+	Take ReviewUserAnswer = "take"
+)
+
+// Valid indicates whether the value is a known member of the ReviewUserAnswer enum.
+func (e ReviewUserAnswer) Valid() bool {
+	switch e {
+	case Keep:
+		return true
+	case Take:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RightLevel.
+const (
+	RightLevelBoth  RightLevel = "both"
+	RightLevelCheck RightLevel = "check"
+	RightLevelMake  RightLevel = "make"
+	RightLevelSee   RightLevel = "see"
+)
+
+// Valid indicates whether the value is a known member of the RightLevel enum.
+func (e RightLevel) Valid() bool {
+	switch e {
+	case RightLevelBoth:
+		return true
+	case RightLevelCheck:
+		return true
+	case RightLevelMake:
+		return true
+	case RightLevelSee:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleStatus.
+const (
+	RoleStatusActive   RoleStatus = "active"
+	RoleStatusDisabled RoleStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the RoleStatus enum.
+func (e RoleStatus) Valid() bool {
+	switch e {
+	case RoleStatusActive:
+		return true
+	case RoleStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleInputStatus.
+const (
+	RoleInputStatusActive   RoleInputStatus = "active"
+	RoleInputStatusDisabled RoleInputStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the RoleInputStatus enum.
+func (e RoleInputStatus) Valid() bool {
+	switch e {
+	case RoleInputStatusActive:
+		return true
+	case RoleInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleOffices.
+const (
+	RoleOfficesAll   RoleOffices = "all"
+	RoleOfficesBelow RoleOffices = "below"
+	RoleOfficesOwn   RoleOffices = "own"
+)
+
+// Valid indicates whether the value is a known member of the RoleOffices enum.
+func (e RoleOffices) Valid() bool {
+	switch e {
+	case RoleOfficesAll:
+		return true
+	case RoleOfficesBelow:
+		return true
+	case RoleOfficesOwn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SecurityRulesAppNeededFor.
 const (
-	Administrators SecurityRulesAppNeededFor = "administrators"
-	Everybody      SecurityRulesAppNeededFor = "everybody"
-	Nobody         SecurityRulesAppNeededFor = "nobody"
+	SecurityRulesAppNeededForAdministrators SecurityRulesAppNeededFor = "administrators"
+	SecurityRulesAppNeededForEverybody      SecurityRulesAppNeededFor = "everybody"
+	SecurityRulesAppNeededForNobody         SecurityRulesAppNeededFor = "nobody"
 )
 
 // Valid indicates whether the value is a known member of the SecurityRulesAppNeededFor enum.
 func (e SecurityRulesAppNeededFor) Valid() bool {
 	switch e {
-	case Administrators:
+	case SecurityRulesAppNeededForAdministrators:
 		return true
-	case Everybody:
+	case SecurityRulesAppNeededForEverybody:
 		return true
-	case Nobody:
+	case SecurityRulesAppNeededForNobody:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SecurityRulesNetworksFor.
+const (
+	SecurityRulesNetworksForEverybody SecurityRulesNetworksFor = "everybody"
+	SecurityRulesNetworksForRoles     SecurityRulesNetworksFor = "roles"
+)
+
+// Valid indicates whether the value is a known member of the SecurityRulesNetworksFor enum.
+func (e SecurityRulesNetworksFor) Valid() bool {
+	switch e {
+	case SecurityRulesNetworksForEverybody:
+		return true
+	case SecurityRulesNetworksForRoles:
 		return true
 	default:
 		return false
@@ -735,6 +964,27 @@ func (e SystemEnvironment) Valid() bool {
 	case SystemEnvironmentTest:
 		return true
 	case SystemEnvironmentTraining:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrailKind.
+const (
+	TrailKindChange  TrailKind = "change"
+	TrailKindLook    TrailKind = "look"
+	TrailKindRefused TrailKind = "refused"
+)
+
+// Valid indicates whether the value is a known member of the TrailKind enum.
+func (e TrailKind) Valid() bool {
+	switch e {
+	case TrailKindChange:
+		return true
+	case TrailKindLook:
+		return true
+	case TrailKindRefused:
 		return true
 	default:
 		return false
@@ -876,6 +1126,24 @@ func (e OfficeStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReviewState.
+const (
+	ReviewStateAnswered ReviewState = "answered"
+	ReviewStateOpen     ReviewState = "open"
+)
+
+// Valid indicates whether the value is a known member of the ReviewState enum.
+func (e ReviewState) Valid() bool {
+	switch e {
+	case ReviewStateAnswered:
+		return true
+	case ReviewStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StaffStatus.
 const (
 	StaffStatusActive   StaffStatus = "active"
@@ -888,6 +1156,24 @@ func (e StaffStatus) Valid() bool {
 	case StaffStatusActive:
 		return true
 	case StaffStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListReviewUsersParamsState.
+const (
+	ListReviewUsersParamsStateAnswered ListReviewUsersParamsState = "answered"
+	ListReviewUsersParamsStateOpen     ListReviewUsersParamsState = "open"
+)
+
+// Valid indicates whether the value is a known member of the ListReviewUsersParamsState enum.
+func (e ListReviewUsersParamsState) Valid() bool {
+	switch e {
+	case ListReviewUsersParamsStateAnswered:
+		return true
+	case ListReviewUsersParamsStateOpen:
 		return true
 	default:
 		return false
@@ -930,6 +1216,27 @@ func (e ListOfficesParamsStatus) Valid() bool {
 	}
 }
 
+// AccessReview defines model for AccessReview.
+type AccessReview struct {
+	Answered int `json:"answered"`
+
+	// AnswersUntil A day without a time, always in the Gregorian calendar
+	AnswersUntil *Day `json:"answers_until,omitempty"`
+	EveryMonths  int  `json:"every_months"`
+	Open         bool `json:"open"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn *Day `json:"starts_on,omitempty"`
+	Taken    int  `json:"taken"`
+
+	// Unused Did not sign in for 60 days
+	Unused int `json:"unused"`
+	Users  int `json:"users"`
+}
+
+// Amount defines model for Amount.
+type Amount = string
+
 // AppKey defines model for AppKey.
 type AppKey struct {
 	// Address The content of the picture that the app scans
@@ -945,6 +1252,48 @@ type AppProof struct {
 
 	// Code From the way before; not needed at the first sign in
 	Code *string `json:"code,omitempty"`
+}
+
+// AuditLine defines model for AuditLine.
+type AuditLine struct {
+	Action     string              `json:"action"`
+	ActionText string              `json:"action_text"`
+	At         time.Time           `json:"at"`
+	By         string              `json:"by"`
+	ById       *openapi_types.UUID `json:"by_id,omitempty"`
+	Id         openapi_types.UUID  `json:"id"`
+
+	// Kind look: somebody opened hidden data or a report. refused: somebody tried what they may not do
+	Kind TrailKind `json:"kind"`
+
+	// Name Of the record
+	Name     *string             `json:"name,omitempty"`
+	Office   *Named              `json:"office,omitempty"`
+	Record   string              `json:"record"`
+	RecordId *openapi_types.UUID `json:"record_id,omitempty"`
+}
+
+// AuditLineFull defines model for AuditLineFull.
+type AuditLineFull struct {
+	Line   AuditLine `json:"line"`
+	Origin *string   `json:"origin,omitempty"`
+
+	// Reason Why it needed no second person
+	Reason *string      `json:"reason,omitempty"`
+	Values []AuditValue `json:"values"`
+}
+
+// AuditLineList defines model for AuditLineList.
+type AuditLineList struct {
+	Items []AuditLine `json:"items"`
+	Next  *string     `json:"next,omitempty"`
+}
+
+// AuditValue defines model for AuditValue.
+type AuditValue struct {
+	Field string  `json:"field"`
+	New   *string `json:"new,omitempty"`
+	Old   *string `json:"old,omitempty"`
 }
 
 // CodeAsked defines model for CodeAsked.
@@ -973,6 +1322,53 @@ type CodeSent struct {
 	// TestCode The code itself. Only in a test copy whose test sender is switched on.
 	TestCode *TestCode `json:"test_code,omitempty"`
 	Version  int       `json:"version"`
+}
+
+// Conflict defines model for Conflict.
+type Conflict struct {
+	FirstAction  string             `json:"first_action"`
+	FirstLevel   ConflictLevel      `json:"first_level"`
+	Id           openapi_types.UUID `json:"id"`
+	Refuse       bool               `json:"refuse"`
+	SecondAction string             `json:"second_action"`
+	SecondLevel  ConflictLevel      `json:"second_level"`
+	Status       ConflictStatus     `json:"status"`
+	Version      int                `json:"version"`
+
+	// Who At most 20 users with both
+	Who []Named `json:"who"`
+	Why string  `json:"why"`
+}
+
+// ConflictStatus defines model for Conflict.Status.
+type ConflictStatus string
+
+// ConflictInput defines model for ConflictInput.
+type ConflictInput struct {
+	FirstAction string        `json:"first_action"`
+	FirstLevel  ConflictLevel `json:"first_level"`
+
+	// Refuse Otherwise it only warns
+	Refuse       bool                `json:"refuse"`
+	SecondAction string              `json:"second_action"`
+	SecondLevel  ConflictLevel       `json:"second_level"`
+	Status       ConflictInputStatus `json:"status"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Why     string  `json:"why"`
+}
+
+// ConflictInputStatus defines model for ConflictInput.Status.
+type ConflictInputStatus string
+
+// ConflictLevel defines model for ConflictLevel.
+type ConflictLevel string
+
+// ConflictList defines model for ConflictList.
+type ConflictList struct {
+	Items []Conflict `json:"items"`
 }
 
 // Connection defines model for Connection.
@@ -1250,6 +1646,48 @@ type Done struct {
 	Done bool `json:"done"`
 }
 
+// Emergency defines model for Emergency.
+type Emergency struct {
+	Action     string    `json:"action"`
+	ActionText string    `json:"action_text"`
+	AgreedBy   []string  `json:"agreed_by"`
+	AskedAt    time.Time `json:"asked_at"`
+	AskedBy    string    `json:"asked_by"`
+
+	// Changes What the person did with it
+	Changes   int                `json:"changes"`
+	EndsAt    *time.Time         `json:"ends_at,omitempty"`
+	Hours     int                `json:"hours"`
+	Id        openapi_types.UUID `json:"id"`
+	MayAnswer bool               `json:"may_answer"`
+	StartsAt  *time.Time         `json:"starts_at,omitempty"`
+	State     EmergencyState     `json:"state"`
+	User      Named              `json:"user"`
+	Why       string             `json:"why"`
+}
+
+// EmergencyState defines model for Emergency.State.
+type EmergencyState string
+
+// EmergencyAnswer defines model for EmergencyAnswer.
+type EmergencyAnswer struct {
+	Agree bool `json:"agree"`
+}
+
+// EmergencyInput defines model for EmergencyInput.
+type EmergencyInput struct {
+	Action string             `json:"action"`
+	Hours  int                `json:"hours"`
+	UserId openapi_types.UUID `json:"user_id"`
+	Why    string             `json:"why"`
+}
+
+// EmergencyList defines model for EmergencyList.
+type EmergencyList struct {
+	Items []Emergency `json:"items"`
+	Next  *string     `json:"next,omitempty"`
+}
+
 // Employee defines model for Employee.
 type Employee struct {
 	ExternalId *string            `json:"external_id,omitempty"`
@@ -1502,13 +1940,61 @@ type Live struct {
 	Release string `json:"release"`
 }
 
+// MatrixAction defines model for MatrixAction.
+type MatrixAction struct {
+	Action string `json:"action"`
+
+	// Emergency It can be given for a few hours in an emergency
+	Emergency bool `json:"emergency"`
+
+	// Given At least one role has it. A new action starts without
+	Given bool   `json:"given"`
+	Group string `json:"group"`
+
+	// Levels What a cell can hold
+	Levels []RightLevel `json:"levels"`
+	Money  bool         `json:"money"`
+	Text   string       `json:"text"`
+}
+
+// MatrixAgain defines model for MatrixAgain.
+type MatrixAgain struct {
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MatrixDifference defines model for MatrixDifference.
+type MatrixDifference struct {
+	New  string `json:"new"`
+	Old  string `json:"old"`
+	Role string `json:"role"`
+	What string `json:"what"`
+}
+
+// MatrixVersion defines model for MatrixVersion.
+type MatrixVersion struct {
+	Changes []MatrixDifference `json:"changes"`
+	MadeAt  time.Time          `json:"made_at"`
+	MadeBy  string             `json:"made_by"`
+	Number  int                `json:"number"`
+}
+
+// MatrixVersionList defines model for MatrixVersionList.
+type MatrixVersionList struct {
+	Items []MatrixVersion `json:"items"`
+	Next  *string         `json:"next,omitempty"`
+}
+
 // Me defines model for Me.
 type Me struct {
+	// Administrator May give roles and rights in all offices
 	Administrator bool               `json:"administrator"`
 	AppLinkedAt   *time.Time         `json:"app_linked_at,omitempty"`
 	AppNeeded     *bool              `json:"app_needed,omitempty"`
 	Before        *SignInTry         `json:"before,omitempty"`
 	Email         string             `json:"email"`
+	Exports       bool               `json:"exports"`
 	Id            openapi_types.UUID `json:"id"`
 	IdleMinutes   int                `json:"idle_minutes"`
 	Name          string             `json:"name"`
@@ -1521,6 +2007,10 @@ type Me struct {
 	PasswordSetAt  time.Time     `json:"password_set_at"`
 	Phone          string        `json:"phone"`
 	RecoveryLeft   int           `json:"recovery_left"`
+
+	// Rights The level for each action. The screens hide what is missing; the core checks it again
+	Rights map[string]RightLevel `json:"rights"`
+	Roles  []string              `json:"roles"`
 
 	// Step code: the password was right and a code is missing. setup: something of
 	// the own account comes first, see "needs". open: signed in.
@@ -1896,6 +2386,136 @@ type RecoveryCodes struct {
 	Codes []string `json:"codes"`
 }
 
+// ReviewAnswerInput defines model for ReviewAnswerInput.
+type ReviewAnswerInput struct {
+	Note *string `json:"note,omitempty"`
+
+	// Take Roles that end now. Empty keeps all
+	Take []openapi_types.UUID `json:"take"`
+}
+
+// ReviewFinding defines model for ReviewFinding.
+type ReviewFinding string
+
+// ReviewUser defines model for ReviewUser.
+type ReviewUser struct {
+	Answer     *ReviewUserAnswer `json:"answer,omitempty"`
+	By         *string           `json:"by,omitempty"`
+	Findings   []ReviewFinding   `json:"findings"`
+	LastSignIn *time.Time        `json:"last_sign_in,omitempty"`
+	Note       *string           `json:"note,omitempty"`
+	Office     Named             `json:"office"`
+	Own        bool              `json:"own"`
+	Roles      []UserRole        `json:"roles"`
+	Taken      *[]string         `json:"taken,omitempty"`
+	User       Named             `json:"user"`
+	Username   string            `json:"username"`
+}
+
+// ReviewUserAnswer defines model for ReviewUser.Answer.
+type ReviewUserAnswer string
+
+// ReviewUserList defines model for ReviewUserList.
+type ReviewUserList struct {
+	// Count How many fit the search; 1001 means more than 1,000
+	Count Count        `json:"count"`
+	Items []ReviewUser `json:"items"`
+	Next  *string      `json:"next,omitempty"`
+}
+
+// Right defines model for Right.
+type Right struct {
+	Action  string  `json:"action"`
+	Largest *Amount `json:"largest,omitempty"`
+
+	// Level make: can ask for it. check: can approve what others made. both: never the own request
+	Level RightLevel `json:"level"`
+}
+
+// RightLevel make: can ask for it. check: can approve what others made. both: never the own request
+type RightLevel string
+
+// RightsSaved defines model for RightsSaved.
+type RightsSaved struct {
+	Version int `json:"version"`
+
+	// Warnings Rights that do not fit together after this change
+	Warnings []Together `json:"warnings"`
+}
+
+// Role defines model for Role.
+type Role struct {
+	Description  string             `json:"description"`
+	Exports      bool               `json:"exports"`
+	Id           openapi_types.UUID `json:"id"`
+	KnownNetwork bool               `json:"known_network"`
+	Name         string             `json:"name"`
+	NeedsApp     bool               `json:"needs_app"`
+
+	// Offices own: the office of the user. below: with every office below it
+	Offices RoleOffices `json:"offices"`
+
+	// Own Who asks has this role
+	Own          bool       `json:"own"`
+	Rights       []Right    `json:"rights"`
+	Status       RoleStatus `json:"status"`
+	Users        int        `json:"users"`
+	Version      int        `json:"version"`
+	WorkingHours bool       `json:"working_hours"`
+}
+
+// RoleStatus defines model for Role.Status.
+type RoleStatus string
+
+// RoleInput defines model for RoleInput.
+type RoleInput struct {
+	// CopyOf Only for a new role
+	CopyOf       *openapi_types.UUID `json:"copy_of,omitempty"`
+	Description  string              `json:"description"`
+	Exports      bool                `json:"exports"`
+	KnownNetwork bool                `json:"known_network"`
+	Name         string              `json:"name"`
+	NeedsApp     bool                `json:"needs_app"`
+
+	// Offices own: the office of the user. below: with every office below it
+	Offices RoleOffices     `json:"offices"`
+	Status  RoleInputStatus `json:"status"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version      Version `json:"version"`
+	WorkingHours bool    `json:"working_hours"`
+}
+
+// RoleInputStatus defines model for RoleInput.Status.
+type RoleInputStatus string
+
+// RoleMatrix defines model for RoleMatrix.
+type RoleMatrix struct {
+	Actions []MatrixAction `json:"actions"`
+	Roles   []Role         `json:"roles"`
+	Version int            `json:"version"`
+}
+
+// RoleMatrixInput defines model for RoleMatrixInput.
+type RoleMatrixInput struct {
+	Cells []struct {
+		Action  string  `json:"action"`
+		Largest *Amount `json:"largest,omitempty"`
+
+		// Level make: can ask for it. check: can approve what others made. both: never the own request
+		Level  *RightLevel        `json:"level,omitempty"`
+		RoleId openapi_types.UUID `json:"role_id"`
+	} `json:"cells"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// RoleOffices own: the office of the user. below: with every office below it
+type RoleOffices string
+
 // Saved defines model for Saved.
 type Saved struct {
 	Version int `json:"version"`
@@ -1908,18 +2528,31 @@ type SecurityRules struct {
 	LockedMinutes int                       `json:"locked_minutes"`
 	LongestHours  int                       `json:"longest_hours"`
 
-	// Networks Only these addresses may use the portals; empty means all
-	Networks []Network     `json:"networks"`
-	Password PasswordRules `json:"password"`
+	// Networks The networks of the institution
+	Networks []Network `json:"networks"`
+
+	// NetworksFor Who may use the portals only from these networks. roles - only those whose role says so
+	NetworksFor SecurityRulesNetworksFor `json:"networks_for"`
+	Password    PasswordRules            `json:"password"`
 
 	// RequestsAMinute For each user
 	RequestsAMinute int `json:"requests_a_minute"`
+
+	// ReviewDays To answer a review
+	ReviewDays int `json:"review_days"`
+
+	// ReviewMonths Between two reviews of access
+	ReviewMonths int `json:"review_months"`
 
 	// Sessions For each user at the same time
 	Sessions int `json:"sessions"`
 
 	// Tries Wrong passwords or codes until the user is locked
-	Tries int `json:"tries"`
+	Tries    int    `json:"tries"`
+	WorkFrom string `json:"work_from"`
+
+	// WorkUntil For roles that count only in working hours
+	WorkUntil string `json:"work_until"`
 
 	// WrongAMinute Wrong tries from one network address
 	WrongAMinute int `json:"wrong_a_minute"`
@@ -1927,6 +2560,9 @@ type SecurityRules struct {
 
 // SecurityRulesAppNeededFor defines model for SecurityRules.AppNeededFor.
 type SecurityRulesAppNeededFor string
+
+// SecurityRulesNetworksFor Who may use the portals only from these networks. roles - only those whose role says so
+type SecurityRulesNetworksFor string
 
 // SecuritySettings defines model for SecuritySettings.
 type SecuritySettings struct {
@@ -2118,16 +2754,30 @@ type TaxRules struct {
 // TestCode The code itself. Only in a test copy whose test sender is switched on.
 type TestCode = string
 
+// Together defines model for Together.
+type Together struct {
+	First  string `json:"first"`
+	Second string `json:"second"`
+
+	// Who The user or role that has both
+	Who string `json:"who"`
+	Why string `json:"why"`
+}
+
+// TrailKind look: somebody opened hidden data or a report. refused: somebody tried what they may not do
+type TrailKind string
+
 // User defines model for User.
 type User struct {
-	Administrator bool `json:"administrator"`
-
 	// By Where the code at sign in comes from
 	By         UserBy             `json:"by"`
 	Id         openapi_types.UUID `json:"id"`
 	LastSignIn *time.Time         `json:"last_sign_in,omitempty"`
 	Name       string             `json:"name"`
 	Office     Named              `json:"office"`
+
+	// Roles Names of the roles that count today
+	Roles []string `json:"roles"`
 
 	// State new: no password chosen yet. locked: too many wrong tries, for a while.
 	// disabled: switched off, or outside the days of the access.
@@ -2141,10 +2791,9 @@ type UserBy string
 
 // UserFull defines model for UserFull.
 type UserFull struct {
-	Administrator bool       `json:"administrator"`
-	AppLinkedAt   *time.Time `json:"app_linked_at,omitempty"`
-	Email         string     `json:"email"`
-	Employee      *Named     `json:"employee,omitempty"`
+	AppLinkedAt *time.Time `json:"app_linked_at,omitempty"`
+	Email       string     `json:"email"`
+	Employee    *Named     `json:"employee,omitempty"`
 
 	// EndsOn A day without a time, always in the Gregorian calendar
 	EndsOn       *Day               `json:"ends_on,omitempty"`
@@ -2157,6 +2806,7 @@ type UserFull struct {
 	Office       Named              `json:"office"`
 	Phone        string             `json:"phone"`
 	RecoveryLeft int                `json:"recovery_left"`
+	Roles        []UserRole         `json:"roles"`
 
 	// StartsOn A day without a time, always in the Gregorian calendar
 	StartsOn Day `json:"starts_on"`
@@ -2177,10 +2827,8 @@ type UserFullStatus string
 
 // UserInput defines model for UserInput.
 type UserInput struct {
-	// Administrator May do everything
-	Administrator bool                `json:"administrator"`
-	Email         *string             `json:"email,omitempty"`
-	EmployeeId    *openapi_types.UUID `json:"employee_id,omitempty"`
+	Email      *string             `json:"email,omitempty"`
+	EmployeeId *openapi_types.UUID `json:"employee_id,omitempty"`
 
 	// EndsOn A day without a time, always in the Gregorian calendar
 	EndsOn    *Day               `json:"ends_on,omitempty"`
@@ -2234,6 +2882,36 @@ type UserReset struct {
 // UserResetChecked How the person was recognised
 type UserResetChecked string
 
+// UserRole defines model for UserRole.
+type UserRole struct {
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn *Day   `json:"ends_on,omitempty"`
+	Office *Named `json:"office,omitempty"`
+	Role   Named  `json:"role"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+}
+
+// UserRolesInput defines model for UserRolesInput.
+type UserRolesInput struct {
+	Roles []struct {
+		// EndsOn A day without a time, always in the Gregorian calendar
+		EndsOn *Day `json:"ends_on,omitempty"`
+
+		// OfficeId Without it the office of the user counts
+		OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+		RoleId   openapi_types.UUID  `json:"role_id"`
+
+		// StartsOn A day without a time, always in the Gregorian calendar
+		StartsOn Day `json:"starts_on"`
+	} `json:"roles"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // UserState new: no password chosen yet. locked: too many wrong tries, for a while.
 // disabled: switched off, or outside the days of the access.
 type UserState string
@@ -2255,6 +2933,9 @@ type WhoForgot struct {
 	Username string `json:"username"`
 }
 
+// Actor defines model for Actor.
+type Actor = openapi_types.UUID
+
 // Below defines model for Below.
 type Below = openapi_types.UUID
 
@@ -2269,6 +2950,9 @@ type Cursor = string
 
 // DeliveryConnection sms_second is the second SMS company
 type DeliveryConnection = MessageChannel
+
+// From A day without a time, always in the Gregorian calendar
+type From = Day
 
 // FromDay A day without a time, always in the Gregorian calendar
 type FromDay = Day
@@ -2291,14 +2975,26 @@ type LevelId = openapi_types.UUID
 // Limit defines model for Limit.
 type Limit = int
 
+// MatrixNumber defines model for MatrixNumber.
+type MatrixNumber = int
+
 // OfficeStatus defines model for OfficeStatus.
 type OfficeStatus string
 
 // ProofCode defines model for ProofCode.
 type ProofCode = string
 
+// RecordId defines model for RecordId.
+type RecordId = openapi_types.UUID
+
 // RequestNumber defines model for RequestNumber.
 type RequestNumber = openapi_types.UUID
+
+// ReviewState defines model for ReviewState.
+type ReviewState string
+
+// RoleOf defines model for RoleOf.
+type RoleOf = openapi_types.UUID
 
 // Search defines model for Search.
 type Search = string
@@ -2312,8 +3008,88 @@ type StaffStatus string
 // StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
 type StateOfDelivery = DeliveryState
 
+// TrailAction defines model for TrailAction.
+type TrailAction = string
+
+// TrailRecord defines model for TrailRecord.
+type TrailRecord = string
+
+// Until A day without a time, always in the Gregorian calendar
+type Until = Day
+
 // WhichConnection defines model for WhichConnection.
 type WhichConnection = ConnectionName
+
+// StartAccessReviewParams defines parameters for StartAccessReview.
+type StartAccessReviewParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListReviewUsersParams defines parameters for ListReviewUsers.
+type ListReviewUsersParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below                      `form:"below,omitempty" json:"below,omitempty"`
+	State *ListReviewUsersParamsState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListReviewUsersParamsState defines parameters for ListReviewUsers.
+type ListReviewUsersParamsState string
+
+// AnswerReviewParams defines parameters for AnswerReview.
+type AnswerReviewParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListAuditLinesParams defines parameters for ListAuditLines.
+type ListAuditLinesParams struct {
+	// Search Each word must be in the name or the code
+	Search   *Search      `form:"search,omitempty" json:"search,omitempty"`
+	From     *From        `form:"from,omitempty" json:"from,omitempty"`
+	Until    *Until       `form:"until,omitempty" json:"until,omitempty"`
+	Action   *TrailAction `form:"action,omitempty" json:"action,omitempty"`
+	Record   *TrailRecord `form:"record,omitempty" json:"record,omitempty"`
+	RecordId *RecordId    `form:"record_id,omitempty" json:"record_id,omitempty"`
+	Actor    *Actor       `form:"actor,omitempty" json:"actor,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Kind  *TrailKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ExportAuditLinesParams defines parameters for ExportAuditLines.
+type ExportAuditLinesParams struct {
+	// Search Each word must be in the name or the code
+	Search   *Search      `form:"search,omitempty" json:"search,omitempty"`
+	From     *From        `form:"from,omitempty" json:"from,omitempty"`
+	Until    *Until       `form:"until,omitempty" json:"until,omitempty"`
+	Action   *TrailAction `form:"action,omitempty" json:"action,omitempty"`
+	Record   *TrailRecord `form:"record,omitempty" json:"record,omitempty"`
+	RecordId *RecordId    `form:"record_id,omitempty" json:"record_id,omitempty"`
+	Actor    *Actor       `form:"actor,omitempty" json:"actor,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Kind  *TrailKind `form:"kind,omitempty" json:"kind,omitempty"`
+}
+
+// SaveConflictParams defines parameters for SaveConflict.
+type SaveConflictParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
 
 // SaveConnectionParams defines parameters for SaveConnection.
 type SaveConnectionParams struct {
@@ -2353,6 +3129,30 @@ type ListDeliveriesParams struct {
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListEmergenciesParams defines parameters for ListEmergencies.
+type ListEmergenciesParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// AskEmergencyParams defines parameters for AskEmergency.
+type AskEmergencyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// AnswerEmergencyParams defines parameters for AnswerEmergency.
+type AnswerEmergencyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// EndEmergencyParams defines parameters for EndEmergency.
+type EndEmergencyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
 // ListEmployeesParams defines parameters for ListEmployees.
@@ -2483,6 +3283,30 @@ type SaveQuietHoursParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// SaveRoleMatrixParams defines parameters for SaveRoleMatrix.
+type SaveRoleMatrixParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListMatrixVersionsParams defines parameters for ListMatrixVersions.
+type ListMatrixVersionsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// UseMatrixVersionParams defines parameters for UseMatrixVersion.
+type UseMatrixVersionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// SaveRoleParams defines parameters for SaveRole.
+type SaveRoleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SaveSecuritySettingsParams defines parameters for SaveSecuritySettings.
 type SaveSecuritySettingsParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -2522,6 +3346,7 @@ type ListUsersParams struct {
 	// Below Only this office and all offices below it
 	Below *Below     `form:"below,omitempty" json:"below,omitempty"`
 	State *UserState `form:"state,omitempty" json:"state,omitempty"`
+	Role  *RoleOf    `form:"role,omitempty" json:"role,omitempty"`
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -2546,6 +3371,12 @@ type ResetUserParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// GiveRolesParams defines parameters for GiveRoles.
+type GiveRolesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
 // SignOutUserParams defines parameters for SignOutUser.
 type SignOutUserParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -2564,6 +3395,12 @@ type UnlockUserParams struct {
 	RequestNumber RequestNumber `json:"Request-Number"`
 }
 
+// AnswerReviewJSONRequestBody defines body for AnswerReview for application/json ContentType.
+type AnswerReviewJSONRequestBody = ReviewAnswerInput
+
+// SaveConflictJSONRequestBody defines body for SaveConflict for application/json ContentType.
+type SaveConflictJSONRequestBody = ConflictInput
+
 // SaveConnectionJSONRequestBody defines body for SaveConnection for application/json ContentType.
 type SaveConnectionJSONRequestBody = ConnectionInput
 
@@ -2578,6 +3415,12 @@ type SaveTaxJSONRequestBody = Tax
 
 // SaveCurrencyJSONRequestBody defines body for SaveCurrency for application/json ContentType.
 type SaveCurrencyJSONRequestBody = CurrencyInput
+
+// AskEmergencyJSONRequestBody defines body for AskEmergency for application/json ContentType.
+type AskEmergencyJSONRequestBody = EmergencyInput
+
+// AnswerEmergencyJSONRequestBody defines body for AnswerEmergency for application/json ContentType.
+type AnswerEmergencyJSONRequestBody = EmergencyAnswer
 
 // SaveEmployeeJSONRequestBody defines body for SaveEmployee for application/json ContentType.
 type SaveEmployeeJSONRequestBody = EmployeeInput
@@ -2630,6 +3473,15 @@ type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 // SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
 type SaveQuietHoursJSONRequestBody = QuietHoursInput
 
+// SaveRoleMatrixJSONRequestBody defines body for SaveRoleMatrix for application/json ContentType.
+type SaveRoleMatrixJSONRequestBody = RoleMatrixInput
+
+// UseMatrixVersionJSONRequestBody defines body for UseMatrixVersion for application/json ContentType.
+type UseMatrixVersionJSONRequestBody = MatrixAgain
+
+// SaveRoleJSONRequestBody defines body for SaveRole for application/json ContentType.
+type SaveRoleJSONRequestBody = RoleInput
+
 // SaveSecuritySettingsJSONRequestBody defines body for SaveSecuritySettings for application/json ContentType.
 type SaveSecuritySettingsJSONRequestBody = SecuritySettingsInput
 
@@ -2651,11 +3503,41 @@ type ChangeUserPhoneJSONRequestBody = UserPhone
 // ResetUserJSONRequestBody defines body for ResetUser for application/json ContentType.
 type ResetUserJSONRequestBody = UserReset
 
+// GiveRolesJSONRequestBody defines body for GiveRoles for application/json ContentType.
+type GiveRolesJSONRequestBody = UserRolesInput
+
 // UnlinkUserAppJSONRequestBody defines body for UnlinkUserApp for application/json ContentType.
 type UnlinkUserAppJSONRequestBody = UserUnlink
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// GetAccessReview The review of the roles of all users
+	// (GET /access-review)
+	GetAccessReview(w http.ResponseWriter, r *http.Request)
+	// StartAccessReview Start a review now
+	// (POST /access-review)
+	StartAccessReview(w http.ResponseWriter, r *http.Request, params StartAccessReviewParams)
+	// ListReviewUsers Users of the open review
+	// (GET /access-review/users)
+	ListReviewUsers(w http.ResponseWriter, r *http.Request, params ListReviewUsersParams)
+	// AnswerReview Keep or take away the roles of a user
+	// (PUT /access-review/users/{id})
+	AnswerReview(w http.ResponseWriter, r *http.Request, id Id, params AnswerReviewParams)
+	// ListAuditLines Who did what and when
+	// (GET /audit-trail)
+	ListAuditLines(w http.ResponseWriter, r *http.Request, params ListAuditLinesParams)
+	// ExportAuditLines The found lines as a file, at most 100,000
+	// (GET /audit-trail/export)
+	ExportAuditLines(w http.ResponseWriter, r *http.Request, params ExportAuditLinesParams)
+	// GetAuditLine One line with the values before and after
+	// (GET /audit-trail/{id})
+	GetAuditLine(w http.ResponseWriter, r *http.Request, id Id)
+	// ListConflicts Rights that do not fit together, and who has both
+	// (GET /conflicts)
+	ListConflicts(w http.ResponseWriter, r *http.Request)
+	// SaveConflict Add or change two rights that do not fit together
+	// (PUT /conflicts/{id})
+	SaveConflict(w http.ResponseWriter, r *http.Request, id Id, params SaveConflictParams)
 	// ListConnections Connections to other services
 	// (GET /connections)
 	ListConnections(w http.ResponseWriter, r *http.Request)
@@ -2689,6 +3571,18 @@ type ServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(w http.ResponseWriter, r *http.Request)
+	// ListEmergencies Emergency access, the newest first
+	// (GET /emergency-access)
+	ListEmergencies(w http.ResponseWriter, r *http.Request, params ListEmergenciesParams)
+	// AskEmergency Ask for one right for a few hours
+	// (PUT /emergency-access/{id})
+	AskEmergency(w http.ResponseWriter, r *http.Request, id Id, params AskEmergencyParams)
+	// AnswerEmergency Agree or refuse
+	// (POST /emergency-access/{id}/answer)
+	AnswerEmergency(w http.ResponseWriter, r *http.Request, id Id, params AnswerEmergencyParams)
+	// EndEmergency End emergency access early
+	// (POST /emergency-access/{id}/end)
+	EndEmergency(w http.ResponseWriter, r *http.Request, id Id, params EndEmergencyParams)
 	// ListEmployees Staff by name
 	// (GET /employees)
 	ListEmployees(w http.ResponseWriter, r *http.Request, params ListEmployeesParams)
@@ -2806,6 +3700,21 @@ type ServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
+	// GetRoleMatrix Every action and every role in one table
+	// (GET /role-matrix)
+	GetRoleMatrix(w http.ResponseWriter, r *http.Request)
+	// SaveRoleMatrix Change cells of the role matrix
+	// (PUT /role-matrix)
+	SaveRoleMatrix(w http.ResponseWriter, r *http.Request, params SaveRoleMatrixParams)
+	// ListMatrixVersions Older versions of the role matrix
+	// (GET /role-matrix/versions)
+	ListMatrixVersions(w http.ResponseWriter, r *http.Request, params ListMatrixVersionsParams)
+	// UseMatrixVersion Use the rights of an older version again
+	// (POST /role-matrix/versions/{number}/use)
+	UseMatrixVersion(w http.ResponseWriter, r *http.Request, number MatrixNumber, params UseMatrixVersionParams)
+	// SaveRole Add or change a role
+	// (PUT /roles/{id})
+	SaveRole(w http.ResponseWriter, r *http.Request, id Id, params SaveRoleParams)
 	// GetSecuritySettings Rules for signing in
 	// (GET /security-settings)
 	GetSecuritySettings(w http.ResponseWriter, r *http.Request)
@@ -2851,6 +3760,9 @@ type ServerInterface interface {
 	// ResetUser Send a code for a new password
 	// (POST /users/{id}/reset)
 	ResetUser(w http.ResponseWriter, r *http.Request, id Id, params ResetUserParams)
+	// GiveRoles Give and take the roles of a user
+	// (PUT /users/{id}/roles)
+	GiveRoles(w http.ResponseWriter, r *http.Request, id Id, params GiveRolesParams)
 	// SignOutUser Sign a user out everywhere
 	// (POST /users/{id}/sign-out)
 	SignOutUser(w http.ResponseWriter, r *http.Request, id Id, params SignOutUserParams)
@@ -2870,6 +3782,598 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// GetAccessReview operation middleware
+func (siw *ServerInterfaceWrapper) GetAccessReview(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAccessReview(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartAccessReview operation middleware
+func (siw *ServerInterfaceWrapper) StartAccessReview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartAccessReviewParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartAccessReview(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListReviewUsers operation middleware
+func (siw *ServerInterfaceWrapper) ListReviewUsers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListReviewUsersParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReviewUsers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerReview operation middleware
+func (siw *ServerInterfaceWrapper) AnswerReview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AnswerReviewParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerReview(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAuditLines operation middleware
+func (siw *ServerInterfaceWrapper) ListAuditLines(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAuditLinesParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "action" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "action", r.URL.Query(), &params.Action, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "action"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "action", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "record" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "record", r.URL.Query(), &params.Record, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "record"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "record", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "record_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "record_id", r.URL.Query(), &params.RecordId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "record_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "record_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "actor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "actor", r.URL.Query(), &params.Actor, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "actor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "actor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAuditLines(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ExportAuditLines operation middleware
+func (siw *ServerInterfaceWrapper) ExportAuditLines(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ExportAuditLinesParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "action" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "action", r.URL.Query(), &params.Action, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "action"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "action", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "record" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "record", r.URL.Query(), &params.Record, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "record"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "record", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "record_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "record_id", r.URL.Query(), &params.RecordId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "record_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "record_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "actor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "actor", r.URL.Query(), &params.Actor, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "actor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "actor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ExportAuditLines(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAuditLine operation middleware
+func (siw *ServerInterfaceWrapper) GetAuditLine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAuditLine(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListConflicts operation middleware
+func (siw *ServerInterfaceWrapper) ListConflicts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListConflicts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveConflict operation middleware
+func (siw *ServerInterfaceWrapper) SaveConflict(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveConflictParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveConflict(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // ListConnections operation middleware
 func (siw *ServerInterfaceWrapper) ListConnections(w http.ResponseWriter, r *http.Request) {
@@ -3295,6 +4799,201 @@ func (siw *ServerInterfaceWrapper) CountDeliveries(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CountDeliveries(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListEmergencies operation middleware
+func (siw *ServerInterfaceWrapper) ListEmergencies(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEmergenciesParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListEmergencies(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AskEmergency operation middleware
+func (siw *ServerInterfaceWrapper) AskEmergency(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AskEmergencyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AskEmergency(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerEmergency operation middleware
+func (siw *ServerInterfaceWrapper) AnswerEmergency(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AnswerEmergencyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerEmergency(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndEmergency operation middleware
+func (siw *ServerInterfaceWrapper) EndEmergency(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndEmergencyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndEmergency(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4598,6 +6297,206 @@ func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetRoleMatrix operation middleware
+func (siw *ServerInterfaceWrapper) GetRoleMatrix(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRoleMatrix(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveRoleMatrix operation middleware
+func (siw *ServerInterfaceWrapper) SaveRoleMatrix(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveRoleMatrixParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveRoleMatrix(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMatrixVersions operation middleware
+func (siw *ServerInterfaceWrapper) ListMatrixVersions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMatrixVersionsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMatrixVersions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UseMatrixVersion operation middleware
+func (siw *ServerInterfaceWrapper) UseMatrixVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "number" -------------
+	var number MatrixNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UseMatrixVersionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UseMatrixVersion(w, r, number, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveRole operation middleware
+func (siw *ServerInterfaceWrapper) SaveRole(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveRoleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveRole(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSecuritySettings operation middleware
 func (siw *ServerInterfaceWrapper) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
 
@@ -4955,6 +6854,19 @@ func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	// ------------- Optional query parameter "role" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "role", r.URL.Query(), &params.Role, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "role"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "role", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "cursor" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -5171,6 +7083,60 @@ func (siw *ServerInterfaceWrapper) ResetUser(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ResetUser(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GiveRoles operation middleware
+func (siw *ServerInterfaceWrapper) GiveRoles(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GiveRolesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GiveRoles(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -5526,6 +7492,25 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/unlock", wrapper.UnlockUser)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/unlink-app", wrapper.UnlinkUserApp)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/sign-out", wrapper.SignOutUser)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/users/{id}/roles", wrapper.GiveRoles)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/role-matrix", wrapper.GetRoleMatrix)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/role-matrix", wrapper.SaveRoleMatrix)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/role-matrix/versions", wrapper.ListMatrixVersions)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/role-matrix/versions/{number}/use", wrapper.UseMatrixVersion)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/roles/{id}", wrapper.SaveRole)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/conflicts", wrapper.ListConflicts)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/conflicts/{id}", wrapper.SaveConflict)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/access-review", wrapper.GetAccessReview)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/access-review", wrapper.StartAccessReview)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/access-review/users", wrapper.ListReviewUsers)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/access-review/users/{id}", wrapper.AnswerReview)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/emergency-access", wrapper.ListEmergencies)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/emergency-access/{id}", wrapper.AskEmergency)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/emergency-access/{id}/answer", wrapper.AnswerEmergency)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/emergency-access/{id}/end", wrapper.EndEmergency)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail", wrapper.ListAuditLines)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail/{id}", wrapper.GetAuditLine)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/audit-trail/export", wrapper.ExportAuditLines)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/sessions", wrapper.ListSessions)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/sessions/{id}/end", wrapper.EndSession)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/security-settings", wrapper.GetSecuritySettings)
@@ -5537,6 +7522,365 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 type ProblemApplicationProblemPlusJSONResponse Problem
 
 type SavedJSONResponse Saved
+
+type GetAccessReviewRequestObject struct {
+}
+
+type GetAccessReviewResponseObject interface {
+	VisitGetAccessReviewResponse(w http.ResponseWriter) error
+}
+
+type GetAccessReview200JSONResponse AccessReview
+
+func (response GetAccessReview200JSONResponse) VisitGetAccessReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAccessReviewdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAccessReviewdefaultApplicationProblemPlusJSONResponse) VisitGetAccessReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartAccessReviewRequestObject struct {
+	Params StartAccessReviewParams
+}
+
+type StartAccessReviewResponseObject interface {
+	VisitStartAccessReviewResponse(w http.ResponseWriter) error
+}
+
+type StartAccessReview200JSONResponse Done
+
+func (response StartAccessReview200JSONResponse) VisitStartAccessReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartAccessReviewdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartAccessReviewdefaultApplicationProblemPlusJSONResponse) VisitStartAccessReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReviewUsersRequestObject struct {
+	Params ListReviewUsersParams
+}
+
+type ListReviewUsersResponseObject interface {
+	VisitListReviewUsersResponse(w http.ResponseWriter) error
+}
+
+type ListReviewUsers200JSONResponse ReviewUserList
+
+func (response ListReviewUsers200JSONResponse) VisitListReviewUsersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReviewUsersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReviewUsersdefaultApplicationProblemPlusJSONResponse) VisitListReviewUsersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerReviewRequestObject struct {
+	Id     Id `json:"id"`
+	Params AnswerReviewParams
+	Body   *AnswerReviewJSONRequestBody
+}
+
+type AnswerReviewResponseObject interface {
+	VisitAnswerReviewResponse(w http.ResponseWriter) error
+}
+
+type AnswerReview200JSONResponse Done
+
+func (response AnswerReview200JSONResponse) VisitAnswerReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerReviewdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AnswerReviewdefaultApplicationProblemPlusJSONResponse) VisitAnswerReviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuditLinesRequestObject struct {
+	Params ListAuditLinesParams
+}
+
+type ListAuditLinesResponseObject interface {
+	VisitListAuditLinesResponse(w http.ResponseWriter) error
+}
+
+type ListAuditLines200JSONResponse AuditLineList
+
+func (response ListAuditLines200JSONResponse) VisitListAuditLinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuditLinesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAuditLinesdefaultApplicationProblemPlusJSONResponse) VisitListAuditLinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ExportAuditLinesRequestObject struct {
+	Params ExportAuditLinesParams
+}
+
+type ExportAuditLinesResponseObject interface {
+	VisitExportAuditLinesResponse(w http.ResponseWriter) error
+}
+
+type ExportAuditLines200TextcsvResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response ExportAuditLines200TextcsvResponse) VisitExportAuditLinesResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "text/csv")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type ExportAuditLinesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ExportAuditLinesdefaultApplicationProblemPlusJSONResponse) VisitExportAuditLinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAuditLineRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetAuditLineResponseObject interface {
+	VisitGetAuditLineResponse(w http.ResponseWriter) error
+}
+
+type GetAuditLine200JSONResponse AuditLineFull
+
+func (response GetAuditLine200JSONResponse) VisitGetAuditLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAuditLinedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAuditLinedefaultApplicationProblemPlusJSONResponse) VisitGetAuditLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListConflictsRequestObject struct {
+}
+
+type ListConflictsResponseObject interface {
+	VisitListConflictsResponse(w http.ResponseWriter) error
+}
+
+type ListConflicts200JSONResponse ConflictList
+
+func (response ListConflicts200JSONResponse) VisitListConflictsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListConflictsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListConflictsdefaultApplicationProblemPlusJSONResponse) VisitListConflictsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveConflictRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveConflictParams
+	Body   *SaveConflictJSONRequestBody
+}
+
+type SaveConflictResponseObject interface {
+	VisitSaveConflictResponse(w http.ResponseWriter) error
+}
+
+type SaveConflict200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveConflict200JSONResponse) VisitSaveConflictResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveConflictdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveConflictdefaultApplicationProblemPlusJSONResponse) VisitSaveConflictResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type ListConnectionsRequestObject struct {
 }
@@ -5963,6 +8307,167 @@ type CountDeliveriesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response CountDeliveriesdefaultApplicationProblemPlusJSONResponse) VisitCountDeliveriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListEmergenciesRequestObject struct {
+	Params ListEmergenciesParams
+}
+
+type ListEmergenciesResponseObject interface {
+	VisitListEmergenciesResponse(w http.ResponseWriter) error
+}
+
+type ListEmergencies200JSONResponse EmergencyList
+
+func (response ListEmergencies200JSONResponse) VisitListEmergenciesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListEmergenciesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListEmergenciesdefaultApplicationProblemPlusJSONResponse) VisitListEmergenciesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskEmergencyRequestObject struct {
+	Id     Id `json:"id"`
+	Params AskEmergencyParams
+	Body   *AskEmergencyJSONRequestBody
+}
+
+type AskEmergencyResponseObject interface {
+	VisitAskEmergencyResponse(w http.ResponseWriter) error
+}
+
+type AskEmergency200JSONResponse Done
+
+func (response AskEmergency200JSONResponse) VisitAskEmergencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskEmergencydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AskEmergencydefaultApplicationProblemPlusJSONResponse) VisitAskEmergencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerEmergencyRequestObject struct {
+	Id     Id `json:"id"`
+	Params AnswerEmergencyParams
+	Body   *AnswerEmergencyJSONRequestBody
+}
+
+type AnswerEmergencyResponseObject interface {
+	VisitAnswerEmergencyResponse(w http.ResponseWriter) error
+}
+
+type AnswerEmergency200JSONResponse Done
+
+func (response AnswerEmergency200JSONResponse) VisitAnswerEmergencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerEmergencydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AnswerEmergencydefaultApplicationProblemPlusJSONResponse) VisitAnswerEmergencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndEmergencyRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndEmergencyParams
+}
+
+type EndEmergencyResponseObject interface {
+	VisitEndEmergencyResponse(w http.ResponseWriter) error
+}
+
+type EndEmergency200JSONResponse Done
+
+func (response EndEmergency200JSONResponse) VisitEndEmergencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndEmergencydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndEmergencydefaultApplicationProblemPlusJSONResponse) VisitEndEmergencyResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -7483,6 +9988,205 @@ func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSav
 	return err
 }
 
+type GetRoleMatrixRequestObject struct {
+}
+
+type GetRoleMatrixResponseObject interface {
+	VisitGetRoleMatrixResponse(w http.ResponseWriter) error
+}
+
+type GetRoleMatrix200JSONResponse RoleMatrix
+
+func (response GetRoleMatrix200JSONResponse) VisitGetRoleMatrixResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoleMatrixdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRoleMatrixdefaultApplicationProblemPlusJSONResponse) VisitGetRoleMatrixResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRoleMatrixRequestObject struct {
+	Params SaveRoleMatrixParams
+	Body   *SaveRoleMatrixJSONRequestBody
+}
+
+type SaveRoleMatrixResponseObject interface {
+	VisitSaveRoleMatrixResponse(w http.ResponseWriter) error
+}
+
+type SaveRoleMatrix200JSONResponse RightsSaved
+
+func (response SaveRoleMatrix200JSONResponse) VisitSaveRoleMatrixResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRoleMatrixdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveRoleMatrixdefaultApplicationProblemPlusJSONResponse) VisitSaveRoleMatrixResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMatrixVersionsRequestObject struct {
+	Params ListMatrixVersionsParams
+}
+
+type ListMatrixVersionsResponseObject interface {
+	VisitListMatrixVersionsResponse(w http.ResponseWriter) error
+}
+
+type ListMatrixVersions200JSONResponse MatrixVersionList
+
+func (response ListMatrixVersions200JSONResponse) VisitListMatrixVersionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMatrixVersionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMatrixVersionsdefaultApplicationProblemPlusJSONResponse) VisitListMatrixVersionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseMatrixVersionRequestObject struct {
+	Number MatrixNumber `json:"number"`
+	Params UseMatrixVersionParams
+	Body   *UseMatrixVersionJSONRequestBody
+}
+
+type UseMatrixVersionResponseObject interface {
+	VisitUseMatrixVersionResponse(w http.ResponseWriter) error
+}
+
+type UseMatrixVersion200JSONResponse RightsSaved
+
+func (response UseMatrixVersion200JSONResponse) VisitUseMatrixVersionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UseMatrixVersiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UseMatrixVersiondefaultApplicationProblemPlusJSONResponse) VisitUseMatrixVersionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRoleRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveRoleParams
+	Body   *SaveRoleJSONRequestBody
+}
+
+type SaveRoleResponseObject interface {
+	VisitSaveRoleResponse(w http.ResponseWriter) error
+}
+
+type SaveRole200JSONResponse RightsSaved
+
+func (response SaveRole200JSONResponse) VisitSaveRoleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRoledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveRoledefaultApplicationProblemPlusJSONResponse) VisitSaveRoleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetSecuritySettingsRequestObject struct {
 }
 
@@ -8074,6 +10778,47 @@ func (response ResetUserdefaultApplicationProblemPlusJSONResponse) VisitResetUse
 	return err
 }
 
+type GiveRolesRequestObject struct {
+	Id     Id `json:"id"`
+	Params GiveRolesParams
+	Body   *GiveRolesJSONRequestBody
+}
+
+type GiveRolesResponseObject interface {
+	VisitGiveRolesResponse(w http.ResponseWriter) error
+}
+
+type GiveRoles200JSONResponse RightsSaved
+
+func (response GiveRoles200JSONResponse) VisitGiveRolesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveRolesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GiveRolesdefaultApplicationProblemPlusJSONResponse) VisitGiveRolesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type SignOutUserRequestObject struct {
 	Id     Id `json:"id"`
 	Params SignOutUserParams
@@ -8197,6 +10942,33 @@ func (response UnlockUserdefaultApplicationProblemPlusJSONResponse) VisitUnlockU
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// GetAccessReview The review of the roles of all users
+	// (GET /access-review)
+	GetAccessReview(ctx context.Context, request GetAccessReviewRequestObject) (GetAccessReviewResponseObject, error)
+	// StartAccessReview Start a review now
+	// (POST /access-review)
+	StartAccessReview(ctx context.Context, request StartAccessReviewRequestObject) (StartAccessReviewResponseObject, error)
+	// ListReviewUsers Users of the open review
+	// (GET /access-review/users)
+	ListReviewUsers(ctx context.Context, request ListReviewUsersRequestObject) (ListReviewUsersResponseObject, error)
+	// AnswerReview Keep or take away the roles of a user
+	// (PUT /access-review/users/{id})
+	AnswerReview(ctx context.Context, request AnswerReviewRequestObject) (AnswerReviewResponseObject, error)
+	// ListAuditLines Who did what and when
+	// (GET /audit-trail)
+	ListAuditLines(ctx context.Context, request ListAuditLinesRequestObject) (ListAuditLinesResponseObject, error)
+	// ExportAuditLines The found lines as a file, at most 100,000
+	// (GET /audit-trail/export)
+	ExportAuditLines(ctx context.Context, request ExportAuditLinesRequestObject) (ExportAuditLinesResponseObject, error)
+	// GetAuditLine One line with the values before and after
+	// (GET /audit-trail/{id})
+	GetAuditLine(ctx context.Context, request GetAuditLineRequestObject) (GetAuditLineResponseObject, error)
+	// ListConflicts Rights that do not fit together, and who has both
+	// (GET /conflicts)
+	ListConflicts(ctx context.Context, request ListConflictsRequestObject) (ListConflictsResponseObject, error)
+	// SaveConflict Add or change two rights that do not fit together
+	// (PUT /conflicts/{id})
+	SaveConflict(ctx context.Context, request SaveConflictRequestObject) (SaveConflictResponseObject, error)
 	// ListConnections Connections to other services
 	// (GET /connections)
 	ListConnections(ctx context.Context, request ListConnectionsRequestObject) (ListConnectionsResponseObject, error)
@@ -8230,6 +11002,18 @@ type StrictServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(ctx context.Context, request CountDeliveriesRequestObject) (CountDeliveriesResponseObject, error)
+	// ListEmergencies Emergency access, the newest first
+	// (GET /emergency-access)
+	ListEmergencies(ctx context.Context, request ListEmergenciesRequestObject) (ListEmergenciesResponseObject, error)
+	// AskEmergency Ask for one right for a few hours
+	// (PUT /emergency-access/{id})
+	AskEmergency(ctx context.Context, request AskEmergencyRequestObject) (AskEmergencyResponseObject, error)
+	// AnswerEmergency Agree or refuse
+	// (POST /emergency-access/{id}/answer)
+	AnswerEmergency(ctx context.Context, request AnswerEmergencyRequestObject) (AnswerEmergencyResponseObject, error)
+	// EndEmergency End emergency access early
+	// (POST /emergency-access/{id}/end)
+	EndEmergency(ctx context.Context, request EndEmergencyRequestObject) (EndEmergencyResponseObject, error)
 	// ListEmployees Staff by name
 	// (GET /employees)
 	ListEmployees(ctx context.Context, request ListEmployeesRequestObject) (ListEmployeesResponseObject, error)
@@ -8347,6 +11131,21 @@ type StrictServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(ctx context.Context, request SaveQuietHoursRequestObject) (SaveQuietHoursResponseObject, error)
+	// GetRoleMatrix Every action and every role in one table
+	// (GET /role-matrix)
+	GetRoleMatrix(ctx context.Context, request GetRoleMatrixRequestObject) (GetRoleMatrixResponseObject, error)
+	// SaveRoleMatrix Change cells of the role matrix
+	// (PUT /role-matrix)
+	SaveRoleMatrix(ctx context.Context, request SaveRoleMatrixRequestObject) (SaveRoleMatrixResponseObject, error)
+	// ListMatrixVersions Older versions of the role matrix
+	// (GET /role-matrix/versions)
+	ListMatrixVersions(ctx context.Context, request ListMatrixVersionsRequestObject) (ListMatrixVersionsResponseObject, error)
+	// UseMatrixVersion Use the rights of an older version again
+	// (POST /role-matrix/versions/{number}/use)
+	UseMatrixVersion(ctx context.Context, request UseMatrixVersionRequestObject) (UseMatrixVersionResponseObject, error)
+	// SaveRole Add or change a role
+	// (PUT /roles/{id})
+	SaveRole(ctx context.Context, request SaveRoleRequestObject) (SaveRoleResponseObject, error)
 	// GetSecuritySettings Rules for signing in
 	// (GET /security-settings)
 	GetSecuritySettings(ctx context.Context, request GetSecuritySettingsRequestObject) (GetSecuritySettingsResponseObject, error)
@@ -8392,6 +11191,9 @@ type StrictServerInterface interface {
 	// ResetUser Send a code for a new password
 	// (POST /users/{id}/reset)
 	ResetUser(ctx context.Context, request ResetUserRequestObject) (ResetUserResponseObject, error)
+	// GiveRoles Give and take the roles of a user
+	// (PUT /users/{id}/roles)
+	GiveRoles(ctx context.Context, request GiveRolesRequestObject) (GiveRolesResponseObject, error)
 	// SignOutUser Sign a user out everywhere
 	// (POST /users/{id}/sign-out)
 	SignOutUser(ctx context.Context, request SignOutUserRequestObject) (SignOutUserResponseObject, error)
@@ -8443,6 +11245,252 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// GetAccessReview operation middleware
+func (sh *strictHandler) GetAccessReview(w http.ResponseWriter, r *http.Request) {
+	var request GetAccessReviewRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAccessReview(ctx, request.(GetAccessReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAccessReview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAccessReviewResponseObject); ok {
+		if err := validResponse.VisitGetAccessReviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartAccessReview operation middleware
+func (sh *strictHandler) StartAccessReview(w http.ResponseWriter, r *http.Request, params StartAccessReviewParams) {
+	var request StartAccessReviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartAccessReview(ctx, request.(StartAccessReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartAccessReview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartAccessReviewResponseObject); ok {
+		if err := validResponse.VisitStartAccessReviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReviewUsers operation middleware
+func (sh *strictHandler) ListReviewUsers(w http.ResponseWriter, r *http.Request, params ListReviewUsersParams) {
+	var request ListReviewUsersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReviewUsers(ctx, request.(ListReviewUsersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReviewUsers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReviewUsersResponseObject); ok {
+		if err := validResponse.VisitListReviewUsersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AnswerReview operation middleware
+func (sh *strictHandler) AnswerReview(w http.ResponseWriter, r *http.Request, id Id, params AnswerReviewParams) {
+	var request AnswerReviewRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AnswerReviewJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AnswerReview(ctx, request.(AnswerReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AnswerReview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AnswerReviewResponseObject); ok {
+		if err := validResponse.VisitAnswerReviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAuditLines operation middleware
+func (sh *strictHandler) ListAuditLines(w http.ResponseWriter, r *http.Request, params ListAuditLinesParams) {
+	var request ListAuditLinesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAuditLines(ctx, request.(ListAuditLinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAuditLines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAuditLinesResponseObject); ok {
+		if err := validResponse.VisitListAuditLinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ExportAuditLines operation middleware
+func (sh *strictHandler) ExportAuditLines(w http.ResponseWriter, r *http.Request, params ExportAuditLinesParams) {
+	var request ExportAuditLinesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ExportAuditLines(ctx, request.(ExportAuditLinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ExportAuditLines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ExportAuditLinesResponseObject); ok {
+		if err := validResponse.VisitExportAuditLinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAuditLine operation middleware
+func (sh *strictHandler) GetAuditLine(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetAuditLineRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAuditLine(ctx, request.(GetAuditLineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAuditLine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAuditLineResponseObject); ok {
+		if err := validResponse.VisitGetAuditLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListConflicts operation middleware
+func (sh *strictHandler) ListConflicts(w http.ResponseWriter, r *http.Request) {
+	var request ListConflictsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListConflicts(ctx, request.(ListConflictsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListConflicts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListConflictsResponseObject); ok {
+		if err := validResponse.VisitListConflictsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveConflict operation middleware
+func (sh *strictHandler) SaveConflict(w http.ResponseWriter, r *http.Request, id Id, params SaveConflictParams) {
+	var request SaveConflictRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveConflictJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveConflict(ctx, request.(SaveConflictRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveConflict")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveConflictResponseObject); ok {
+		if err := validResponse.VisitSaveConflictResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // ListConnections operation middleware
@@ -8757,6 +11805,127 @@ func (sh *strictHandler) CountDeliveries(w http.ResponseWriter, r *http.Request)
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CountDeliveriesResponseObject); ok {
 		if err := validResponse.VisitCountDeliveriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListEmergencies operation middleware
+func (sh *strictHandler) ListEmergencies(w http.ResponseWriter, r *http.Request, params ListEmergenciesParams) {
+	var request ListEmergenciesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListEmergencies(ctx, request.(ListEmergenciesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEmergencies")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListEmergenciesResponseObject); ok {
+		if err := validResponse.VisitListEmergenciesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AskEmergency operation middleware
+func (sh *strictHandler) AskEmergency(w http.ResponseWriter, r *http.Request, id Id, params AskEmergencyParams) {
+	var request AskEmergencyRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AskEmergencyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AskEmergency(ctx, request.(AskEmergencyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AskEmergency")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AskEmergencyResponseObject); ok {
+		if err := validResponse.VisitAskEmergencyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AnswerEmergency operation middleware
+func (sh *strictHandler) AnswerEmergency(w http.ResponseWriter, r *http.Request, id Id, params AnswerEmergencyParams) {
+	var request AnswerEmergencyRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body AnswerEmergencyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AnswerEmergency(ctx, request.(AnswerEmergencyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AnswerEmergency")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AnswerEmergencyResponseObject); ok {
+		if err := validResponse.VisitAnswerEmergencyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndEmergency operation middleware
+func (sh *strictHandler) EndEmergency(w http.ResponseWriter, r *http.Request, id Id, params EndEmergencyParams) {
+	var request EndEmergencyRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndEmergency(ctx, request.(EndEmergencyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndEmergency")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndEmergencyResponseObject); ok {
+		if err := validResponse.VisitEndEmergencyResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -9869,6 +13038,157 @@ func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
+// GetRoleMatrix operation middleware
+func (sh *strictHandler) GetRoleMatrix(w http.ResponseWriter, r *http.Request) {
+	var request GetRoleMatrixRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRoleMatrix(ctx, request.(GetRoleMatrixRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRoleMatrix")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRoleMatrixResponseObject); ok {
+		if err := validResponse.VisitGetRoleMatrixResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveRoleMatrix operation middleware
+func (sh *strictHandler) SaveRoleMatrix(w http.ResponseWriter, r *http.Request, params SaveRoleMatrixParams) {
+	var request SaveRoleMatrixRequestObject
+
+	request.Params = params
+
+	var body SaveRoleMatrixJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveRoleMatrix(ctx, request.(SaveRoleMatrixRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveRoleMatrix")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveRoleMatrixResponseObject); ok {
+		if err := validResponse.VisitSaveRoleMatrixResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMatrixVersions operation middleware
+func (sh *strictHandler) ListMatrixVersions(w http.ResponseWriter, r *http.Request, params ListMatrixVersionsParams) {
+	var request ListMatrixVersionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMatrixVersions(ctx, request.(ListMatrixVersionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMatrixVersions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMatrixVersionsResponseObject); ok {
+		if err := validResponse.VisitListMatrixVersionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UseMatrixVersion operation middleware
+func (sh *strictHandler) UseMatrixVersion(w http.ResponseWriter, r *http.Request, number MatrixNumber, params UseMatrixVersionParams) {
+	var request UseMatrixVersionRequestObject
+
+	request.Number = number
+	request.Params = params
+
+	var body UseMatrixVersionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UseMatrixVersion(ctx, request.(UseMatrixVersionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UseMatrixVersion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UseMatrixVersionResponseObject); ok {
+		if err := validResponse.VisitUseMatrixVersionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveRole operation middleware
+func (sh *strictHandler) SaveRole(w http.ResponseWriter, r *http.Request, id Id, params SaveRoleParams) {
+	var request SaveRoleRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveRoleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveRole(ctx, request.(SaveRoleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveRole")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveRoleResponseObject); ok {
+		if err := validResponse.VisitSaveRoleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetSecuritySettings operation middleware
 func (sh *strictHandler) GetSecuritySettings(w http.ResponseWriter, r *http.Request) {
 	var request GetSecuritySettingsRequestObject
@@ -10294,6 +13614,40 @@ func (sh *strictHandler) ResetUser(w http.ResponseWriter, r *http.Request, id Id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ResetUserResponseObject); ok {
 		if err := validResponse.VisitResetUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GiveRoles operation middleware
+func (sh *strictHandler) GiveRoles(w http.ResponseWriter, r *http.Request, id Id, params GiveRolesParams) {
+	var request GiveRolesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body GiveRolesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GiveRoles(ctx, request.(GiveRolesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GiveRoles")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GiveRolesResponseObject); ok {
+		if err := validResponse.VisitGiveRolesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

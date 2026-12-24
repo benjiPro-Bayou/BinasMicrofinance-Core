@@ -28,7 +28,8 @@ type Message struct {
 	What string    `json:"what"` // what to read again: "notices" or "session"; "all" goes to every page at once
 }
 
-// Tell sends a message once the transaction is saved.
+// Tell sends a message once the transaction is saved. No user stands for
+// everybody.
 func Tell(ctx context.Context, tx pgx.Tx, user uuid.UUID, what string) error {
 	b, err := json.Marshal(Message{user, what})
 	if err != nil {
@@ -108,6 +109,10 @@ func (h *Hub) all(what string) {
 }
 
 func (h *Hub) send(user uuid.UUID, what string) {
+	if user == uuid.Nil {
+		h.all(what)
+		return
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for p := range h.pages[user] {

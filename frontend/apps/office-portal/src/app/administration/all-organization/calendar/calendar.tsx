@@ -7,6 +7,7 @@ import { core } from '../../../../core';
 import { findOffices, useForm, useLoad, usePages, useSaving } from '../../../../shared/data';
 import { Form, fullDay, Loaded } from '../../../../shared/parts';
 import { newId } from '../../../../shared/new-id';
+import { Can } from '../../../../shared/me';
 
 type Holiday = Schemas['Holiday'];
 const moves: Record<Schemas['HolidayMove'], string> = { next_working_day: 'Next working day', next_installment: 'Next installment date', chosen_date: 'A chosen date' };
@@ -18,7 +19,7 @@ export function Calendar() {
   const go = (at: number, holiday?: Holiday) => { setEdit(holiday); setOpen(at); };
   return (
     <>
-      <PageHead title="Working days and holidays" crumb="All organization"><Button look="main" onClick={() => go(1)}>New holiday</Button></PageHead>
+      <PageHead title="Working days and holidays" crumb="All organization"><Can make="organisation.holiday.save"><Button look="main" onClick={() => go(1)}>New holiday</Button></Can></PageHead>
       <Tabs label="Calendar" open={open} onOpen={(at) => go(at)} items={[
         { name: 'Holidays', content: <Holidays edit={(h) => go(1, h)} /> },
         { name: edit ? 'Edit holiday' : 'New holiday', content: <HolidayForm key={`${edit?.id}${round}`} holiday={edit} done={() => { setRound(round + 1); go(0); }} /> },
@@ -57,7 +58,7 @@ function HolidayForm({ holiday: h, done }: { holiday?: Holiday; done: () => void
   const saving = useSaving();
   const { at } = saving;
   return (
-    <Form saving={saving} fields={['name', 'first_day', 'last_day', 'chosen_date', 'office_id']} onSave={async () => {
+    <Form right="organisation.holiday.save" saving={saving} fields={['name', 'first_day', 'last_day', 'chosen_date', 'office_id']} onSave={async () => {
       const { office, chosen_date, ...rest } = f;
       const body = { ...rest, version: h?.version ?? 0, last_day: f.last_day || f.first_day, office_id: office?.id ?? '', chosen_date: f.moves_to === 'chosen_date' && chosen_date ? chosen_date : undefined };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/holidays/{id}', { params: { path: { id }, header }, body }))) done();
@@ -99,7 +100,7 @@ function Week({ country: c, again }: { country: Schemas['Country']; again: () =>
   const { f, set } = useForm(c.rules);
   const saving = useSaving();
   return (
-    <Form title={`Working days in ${c.name}`} saving={saving} fields={[]} onSave={async () => {
+    <Form right="organisation.country.save" title={`Working days in ${c.name}`} saving={saving} fields={[]} onSave={async () => {
       const body = { version: c.version, name: c.name, base_currency: c.base_currency, status: c.status, rules: f };
       if (await saving.save({ code: c.code, ...body }, (header) => core.PUT('/countries/{country}', { params: { path: { country: c.code }, header }, body }))) again();
     }}>

@@ -38,8 +38,8 @@ export function Frame({ environment, children }: { environment: Environment; chi
   }
   return (
     <MeProvider value={{ me, again }}>
-      <Shell portal="Office portal" brand={{ name: 'Binas Core' }} workspaces={shownMenus(environment === 'live')}
-        person={me && { name: me.name, role: me.administrator ? 'Administrator' : me.office.name }} unread={me?.unread}
+      <Shell portal="Office portal" brand={{ name: 'Binas Core' }} workspaces={shownMenus(environment === 'live', me?.rights)}
+        person={me && { name: me.name, role: me.roles[0] ? (me.roles.length > 1 ? `${me.roles[0]} and ${me.roles.length - 1} more` : me.roles[0]) : me.office.name }} unread={me?.unread}
         businessDate={system?.business_date} copy={copies[environment]}>
         {/* Nothing is read before it is clear who asks. */}
         {me ? children : problem ? <Note tone="bad">{problem.text}</Note> : <Card><span className="loading-line" /><span className="loading-line" /></Card>}

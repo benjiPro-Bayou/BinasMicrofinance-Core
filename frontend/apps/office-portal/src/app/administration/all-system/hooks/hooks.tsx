@@ -8,6 +8,7 @@ import { useForm, useLoad, useSaving } from '../../../../shared/data';
 import { reasonText } from '../../../../shared/messages';
 import { newId } from '../../../../shared/new-id';
 import { Form, fullTime } from '../../../../shared/parts';
+import { Can } from '../../../../shared/me';
 
 type Hook = Schemas['Hook'];
 
@@ -17,7 +18,7 @@ export function Hooks() {
   const events = list.data?.events ?? [];
   return (
     <>
-      <PageHead title="Hooks" crumb="All system"><Button look="main" disabled={!list.data} onClick={() => setEdit('new')}>New hook</Button></PageHead>
+      <PageHead title="Hooks" crumb="All system"><Can make="messages.hook.save"><Button look="main" disabled={!list.data} onClick={() => setEdit('new')}>New hook</Button></Can></PageHead>
       <p>A hook tells another system that something happened here. It sends the event and the number of the record, never names or amounts.</p>
       {edit && <Edit key={edit === 'new' ? 'new' : edit.id} hook={edit === 'new' ? undefined : edit} events={events} cancel={() => setEdit(undefined)} done={() => { setEdit(undefined); list.again(); }} />}
       <Table label="Hooks" rows={list.data?.items} rowKey={(h) => h.id} problem={list.problem?.text} empty="No hook yet." columns={[
@@ -43,7 +44,7 @@ function Edit({ hook, events, done, cancel }: { hook?: Hook; events: Schemas['Ev
   const saving = useSaving();
   const turn = (type: string, on: boolean) => set('events', on ? [...f.events, type] : f.events.filter((e) => e !== type));
   return (
-    <Form title={hook ? 'Edit the hook' : 'New hook'} saving={saving} fields={['name', 'address', 'events']} onCancel={cancel} onSave={async () => {
+    <Form right="messages.hook.save" title={hook ? 'Edit the hook' : 'New hook'} saving={saving} fields={['name', 'address', 'events']} onCancel={cancel} onSave={async () => {
       const body = { ...f, version: hook?.version ?? 0 };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/hooks/{id}', { params: { path: { id }, header }, body }))) done();
     }}>

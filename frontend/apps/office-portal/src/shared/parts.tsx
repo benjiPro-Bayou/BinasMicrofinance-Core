@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button, Card, Note } from '@binas/ui-web';
 import { fullDay } from '@binas/format';
 import type { Saving } from './data';
+import { useRights } from './me';
 import type { Problem } from './problems';
 
 export { fullDay };
@@ -26,8 +27,11 @@ export function Loaded<T>({ from, children }: { from: { data?: T; problem?: Prob
  * A form with its button. A problem that belongs to no field is shown above the button.
  * With maker and checker (piece 1H) this button sends the change for approval.
  */
-export function Form({ title, saving, fields, onSave, onCancel, children }: {
+export function Form({ title, right, action = 'Save', saving, fields, onSave, onCancel, children }: {
   title?: string;
+  /** Without this right somebody can only look. */
+  right: string;
+  action?: string;
   saving: Saving;
   /** The fields that show their own problem. */
   fields: string[];
@@ -36,14 +40,16 @@ export function Form({ title, saving, fields, onSave, onCancel, children }: {
   children: ReactNode;
 }) {
   const { problem, busy, saved } = saving;
+  const may = useRights().makes(right);
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) onSave(); }}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); if (may && !busy) onSave(); }}>
       <Card title={title}>
-        {children}
+        {may ? children : <fieldset className="only-look" disabled>{children}</fieldset>}
+        {!may && <Note>You can look at this, but not change it.</Note>}
         {problem && !fields.includes(problem.field ?? '') && <Note tone="bad">{problem.text}{problem.field && ` (${problem.field})`}</Note>}
         {saved && !problem && <Note tone="good">Saved.</Note>}
         <div className="row">
-          <Button look="main" type="submit" disabled={busy}>{busy ? 'Saving' : 'Save'}</Button>
+          {may && <Button look="main" type="submit" disabled={busy}>{busy ? 'Saving' : action}</Button>}
           {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         </div>
       </Card>

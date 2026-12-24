@@ -10,6 +10,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/reach"
 )
 
 // changed runs one change through the runner: once for each request number,
@@ -95,6 +96,9 @@ func (a *App) ListOffices(ctx context.Context, r coreapi.ListOfficesRequestObjec
 }
 
 func (a *App) GetOffice(ctx context.Context, r coreapi.GetOfficeRequestObject) (coreapi.GetOfficeResponseObject, error) {
+	if err := reach.Check(ctx, r.Id); err != nil {
+		return nil, err
+	}
 	found, err := organisation.Office(ctx, current(ctx).Pool, r.Id)
 	if err != nil {
 		return nil, err
@@ -153,6 +157,9 @@ func (a *App) GetEmployee(ctx context.Context, r coreapi.GetEmployeeRequestObjec
 	if err != nil {
 		return nil, err
 	}
+	if err := reach.Check(ctx, found.Office.Id); err != nil {
+		return nil, err
+	}
 	return coreapi.GetEmployee200JSONResponse(found), nil
 }
 
@@ -162,7 +169,11 @@ func (a *App) SaveEmployee(ctx context.Context, r coreapi.SaveEmployeeRequestObj
 		return nil, err
 	}
 	s, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return organisation.SaveEmployee(ctx, tx, keys, c, r.Id, *r.Body)
+		version, err := organisation.SaveEmployee(ctx, tx, keys, c, r.Id, *r.Body)
+		if err == nil && r.Body.Status == coreapi.EmployeeInputStatusInactive {
+			err = a.access.EmployeeLeft(reach.Without(ctx), tx, c, r.Id)
+		}
+		return version, err
 	})
 	if err != nil {
 		return nil, err

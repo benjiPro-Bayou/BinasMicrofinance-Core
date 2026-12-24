@@ -7,6 +7,8 @@ export type MenuPage = {
   badge?: number;
   /** Set while the page is not built: what it waits for. */
   waits?: string;
+  /** Actions of the core; one of them is enough to show the page. */
+  sees?: string[];
 };
 /** One line of the side menu. Its pages are tabs at the top of the page. */
 export type MenuSection = { name: string; icon: LucideIcon; pages: MenuPage[] };

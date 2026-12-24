@@ -1,7 +1,6 @@
 // Package access decides who somebody is and what they may do: users, their
-// passwords, one-time codes, authenticator apps and sessions. Which role may
-// do what comes with piece 1G; until then only an administrator may do more
-// than look after the own account.
+// passwords, one-time codes, authenticator apps and sessions, and the roles
+// with their rights in the role matrix.
 package access
 
 import (
@@ -17,6 +16,7 @@ import (
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/live"
@@ -27,7 +27,8 @@ import (
 func Actions() []action.Definition {
 	list := []action.Definition{
 		{Name: "access.user.view", Kind: action.View, Text: "See users"},
-		{Name: "access.user.save", Kind: action.Change, Text: "Add or change a user"},
+		{Name: "access.user.save", Kind: action.Change, Text: "Add or change a user", Needs: []action.Name{"organisation.office.view", "organisation.employee.view", "organisation.country.view"}},
+		{Name: "access.user.give_roles", Kind: action.Change, Text: "Give a user roles", Needs: []action.Name{"access.matrix.view", "organisation.office.view"}},
 		{Name: "access.user.change_phone", Kind: action.Change, Text: "Change the registered phone of a user"},
 		{Name: "access.user.reset_password", Kind: action.Change, Text: "Send a user a code for a new password"},
 		{Name: "access.user.unlock", Kind: action.Change, Text: "Unlock a user"},
@@ -35,6 +36,16 @@ func Actions() []action.Definition {
 		{Name: "access.user.sign_out", Kind: action.Change, Text: "Sign a user out everywhere"},
 		{Name: "access.session.view", Kind: action.View, Text: "See who is signed in"},
 		{Name: "access.session.end", Kind: action.Change, Text: "End a session"},
+		{Name: "access.matrix.view", Kind: action.View, Text: "See roles and rights"},
+		{Name: "access.matrix.save", Kind: action.Change, Text: "Change the rights of roles"},
+		{Name: "access.role.save", Kind: action.Change, Text: "Add or change a role", Needs: []action.Name{"access.matrix.view"}},
+		{Name: "access.conflict.save", Kind: action.Change, Text: "Say which rights do not fit together", Needs: []action.Name{"access.matrix.view"}},
+		{Name: "access.review.view", Kind: action.View, Text: "See the access review"},
+		{Name: "access.review.start", Kind: action.Change, Text: "Start an access review"},
+		{Name: "access.review.answer", Kind: action.Change, Text: "Confirm or end the roles of users in the access review", Needs: []action.Name{"access.user.view", "organisation.office.view"}},
+		{Name: "access.emergency.view", Kind: action.View, Text: "See emergency access"},
+		{Name: "access.emergency.ask", Kind: action.Change, Text: "Ask for emergency access, or end it", Needs: []action.Name{"access.user.view", "access.matrix.view"}},
+		{Name: "access.emergency.agree", Kind: action.Change, Text: "Agree to emergency access"},
 		{Name: "access.setting.view", Kind: action.View, Text: "See the rules for signing in"},
 		{Name: "access.setting.save", Kind: action.Change, Text: "Change the rules for signing in"},
 	}
@@ -90,6 +101,9 @@ func Messages() []messages.Kind {
 			"The phone number for your sign in codes was changed on [time]. Not you? Tell your administrator at once."),
 		alert(userLocked, "User locked", "A user is locked", "[user] is locked after too many wrong passwords or codes on [time].", who),
 		alert(administratorAdded, "Administrator added", "New administrator", "[user] became an administrator on [time].", who),
+		alert(emergencyAsked, "Emergency access asked", "Emergency access asked", "Somebody asks for emergency access for [user] on [time]. Two people must agree. Look at it in the office portal.", who),
+		alert(emergencyStarted, "Emergency access started", "Emergency access started", "Emergency access for [user] started on [time]. Everything done with it is in the audit trail.", who),
+		alert(reviewStarted, "Access review started", "Confirm the roles of your people", "An access review started. Roles that nobody confirms end after [time]. Answer in the office portal, under Access review."),
 		alert(vaultAway, "Secrets vault away", "The secrets vault does not answer", "The secrets vault does not answer since [time]. Payments stop soon."),
 		alert(auditChanged, "Audit trail changed", "The audit trail was changed", "The check of the audit trail on [time] found records that somebody changed or removed."),
 	}
@@ -101,6 +115,9 @@ const (
 	phoneChanged       = "access.phone_changed"
 	userLocked         = "access.user_locked"
 	administratorAdded = "access.administrator_added"
+	emergencyAsked     = "access.emergency_asked"
+	emergencyStarted   = "access.emergency_started"
+	reviewStarted      = "access.review_started"
 	vaultAway          = "access.vault_away"
 	auditChanged       = "access.audit_changed"
 )
@@ -110,17 +127,19 @@ const phonePlace, appPlace = "access.user_account.phone", "access.proof.app"
 // Module holds what the servers of this program keep in memory. Everything
 // that decides something is in the database.
 type Module struct {
-	messages *messages.Module
-	hashing  hashing
-	sending  sync.WaitGroup // codes on their way after the answer
+	messages  *messages.Module
+	catalogue *action.Catalogue
+	givers    map[action.Name][]action.Name
+	hashing   hashing
+	sending   sync.WaitGroup // codes on their way after the answer
 
 	mu    sync.Mutex
 	known map[string]rules
 	asked map[uuid.UUID]window
 }
 
-func New(m *messages.Module) *Module {
-	return &Module{messages: m, hashing: make(hashing, max(2, runtime.NumCPU())), known: map[string]rules{}, asked: map[uuid.UUID]window{}}
+func New(m *messages.Module, c *action.Catalogue) *Module {
+	return &Module{messages: m, catalogue: c, givers: givers(c), hashing: make(hashing, max(2, runtime.NumCPU())), known: map[string]rules{}, asked: map[uuid.UUID]window{}}
 }
 
 // Close waits for the codes that are still on their way.
@@ -196,7 +215,32 @@ func (m *Module) tell(ctx context.Context, tx pgx.Tx, keys *personal.Keys, a acc
 
 // alert tells every administrator but the one it is about.
 func (m *Module) alert(ctx context.Context, tx pgx.Tx, keys *personal.Keys, about uuid.UUID, kind string, values map[string]string) error {
-	list, err := accounts(ctx, tx, `u.administrator AND u.status = 'active' AND u.id <> $1`, about)
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND u.id <> $2 AND u.id IN (SELECT user_id FROM access.administrator)`, about)
+	if err != nil {
+		return err
+	}
+	for _, a := range list {
+		if !a.Administrator {
+			continue
+		}
+		if err := m.tell(ctx, tx, keys, a, kind, values); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// tellThose tells everybody who can use an action today, at most as many as
+// read it with profit.
+func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules, name action.Name, but uuid.UUID, kind string, values map[string]string) error {
+	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND p.password IS NOT NULL AND u.id <> $2 AND u.id IN (
+		SELECT user_id FROM access.held WHERE action = $3 AND (level IN ('make', 'both') OR $4) AND role_id IS NOT NULL
+			AND $1::date BETWEEN starts_on AND coalesce(ends_on, 'infinity'))
+		ORDER BY u.id LIMIT 2000`, but, name, m.kind(name) == action.View)
 	if err != nil {
 		return err
 	}
@@ -206,6 +250,11 @@ func (m *Module) alert(ctx context.Context, tx pgx.Tx, keys *personal.Keys, abou
 		}
 	}
 	return nil
+}
+
+func (m *Module) kind(name action.Name) action.Kind {
+	d, _ := m.catalogue.Find(name)
+	return d.Kind
 }
 
 // account is a user with what proves who it is. Everything stays sealed.
@@ -220,8 +269,9 @@ type account struct {
 	Phone              []byte
 	PhoneChanged       *time.Time
 	Administrator      bool
-	NeedsApp           bool
-	Works              func(rules) bool
+	Strong             bool // decides about access or approves: more is asked before somebody helps with the sign in
+	NeedsApp           bool // of the own or because of a role
+	Works              bool // today
 	Password           string
 	PasswordSet        *time.Time
 	App, AppWaiting    []byte
@@ -243,33 +293,33 @@ func (a account) by() string {
 	return "sms"
 }
 
-func accounts(ctx context.Context, q database.Querier, where string, args ...any) ([]account, error) {
+// accounts finds users as they are on a day, which is $1 in the condition.
+func accounts(ctx context.Context, q database.Querier, today day.Date, where string, args ...any) ([]account, error) {
 	rows, err := q.Query(ctx, `
-		SELECT u.id, u.username, u.first_name, u.last_name, u.email, u.office_id, u.language, u.phone, u.phone_changed_at, u.administrator,
-			u.needs_app, u.status, u.starts_on::text, coalesce(u.ends_on::text, '9999-12-31'), coalesce(p.password, ''), p.password_set_at,
+		SELECT u.id, u.username, u.first_name, u.last_name, u.email, u.office_id, u.language, u.phone, u.phone_changed_at,
+			EXISTS (SELECT FROM access.administrator a WHERE a.user_id = u.id AND $1::date BETWEEN a.starts_on AND coalesce(a.ends_on, 'infinity')),
+			EXISTS (SELECT FROM access.held h WHERE h.user_id = u.id AND h.role_id IS NOT NULL
+				AND (h.level IN ('check', 'both') OR h.level = 'make' AND h.action LIKE 'access.%')),
+			u.needs_app OR EXISTS (SELECT FROM access.held h WHERE h.user_id = u.id AND h.needs_app AND $1::date BETWEEN h.starts_on AND coalesce(h.ends_on, 'infinity')),
+			u.status = 'active' AND $1::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity'), coalesce(p.password, ''), p.password_set_at,
 			p.app, p.app_waiting, p.app_linked_at, p.app_step, p.wrong, p.locked_until,
 			(SELECT count(*) FROM access.recovery_code r WHERE r.user_id = u.id),
 			(SELECT count(*) FROM access.recovery_code r WHERE r.user_id = u.id AND r.used_at IS NULL)
-		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE `+where, args...)
+		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE `+where, append([]any{today}, args...)...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a account, err error) {
-		var status, starts, ends string
 		err = r.Scan(&a.ID, &a.Username, &a.FirstName, &a.LastName, &a.Email, &a.Office, &a.Language, &a.Phone, &a.PhoneChanged, &a.Administrator,
-			&a.NeedsApp, &status, &starts, &ends, &a.Password, &a.PasswordSet, &a.App, &a.AppWaiting, &a.AppLinked, &a.AppStep, &a.Wrong,
+			&a.Strong, &a.NeedsApp, &a.Works, &a.Password, &a.PasswordSet, &a.App, &a.AppWaiting, &a.AppLinked, &a.AppStep, &a.Wrong,
 			&a.LockedUntil, &a.RecoveryMade, &a.Left)
-		a.Works = func(r rules) bool {
-			today := r.today().String()
-			return status == "active" && starts <= today && today <= ends
-		}
 		return a, err
 	})
 }
 
 // one gives an account, or false when there is none.
-func one(ctx context.Context, q database.Querier, where string, arg any) (account, bool, error) {
-	list, err := accounts(ctx, q, where, arg)
+func one(ctx context.Context, q database.Querier, today day.Date, where string, arg any) (account, bool, error) {
+	list, err := accounts(ctx, q, today, where, arg)
 	if err != nil || len(list) == 0 {
 		return account{}, false, err
 	}

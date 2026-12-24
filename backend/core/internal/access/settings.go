@@ -25,8 +25,9 @@ import (
 // firstRules are the approved ones, until somebody changes them.
 var firstRules = coreapi.SecurityRules{
 	Password: coreapi.PasswordRules{Shortest: 12, Number: true, Symbol: true, NotLast: 5, EndsAfterDays: 90, OwnCodeMinutes: 10, GivenCodeHours: 24},
-	Tries:    5, LockedMinutes: 30, AppNeededFor: coreapi.Nobody,
-	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, RequestsAMinute: 120, WrongAMinute: 10,
+	Tries:    5, LockedMinutes: 30, AppNeededFor: coreapi.SecurityRulesAppNeededForNobody,
+	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, NetworksFor: coreapi.SecurityRulesNetworksForEverybody, RequestsAMinute: 120, WrongAMinute: 10,
+	WorkFrom: "07:00", WorkUntil: "19:00", ReviewMonths: 3, ReviewDays: 30,
 }
 
 // rules of one institution with what is needed to use them.
@@ -48,9 +49,11 @@ func (r rules) today() day.Date {
 func (r rules) moment(t time.Time) string { return t.In(r.zone).Format("2 Jan 2006, 15:04") }
 
 func (r rules) allows(origin string) bool {
-	if len(r.networks) == 0 {
-		return true
-	}
+	return len(r.networks) == 0 || r.known(origin)
+}
+
+// known says whether an address is in a network of the institution.
+func (r rules) known(origin string) bool {
 	a, err := netip.ParseAddr(origin)
 	for _, n := range r.networks {
 		if err == nil && n.Contains(a.Unmap()) {
@@ -154,6 +157,18 @@ func SaveSettings(ctx context.Context, tx pgx.Tx, c change.Record, v Visitor, in
 		}
 		w.Range = p.String()
 		next.networks = append(next.networks, p)
+	}
+	if next.WorkFrom >= next.WorkUntil {
+		return 0, httpapi.Wrong("rules.work_until", "hours_wrong", "write hours like 07:00 and 19:00, the first one earlier")
+	}
+	if len(next.networks) == 0 {
+		used := false
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM access.role WHERE known_network AND status = 'active')`).Scan(&used); err != nil {
+			return 0, err
+		}
+		if used {
+			return 0, httpapi.Wrong("rules.networks", "networks_used", "a role counts only in a network of the institution")
+		}
 	}
 	if !next.allows(v.Origin) {
 		return 0, httpapi.Wrong("rules.networks", "network_locks_out", "this list would shut you out")

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"net"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/httpapi"
+	"binascore.local/backend/platform/personal"
 )
 
 // Both cookies can only be read by the server, are sent only over an
@@ -391,4 +393,199 @@ func (a *App) AddFirstAdministrator(ctx context.Context, institution string, f a
 		return access.FirstAccess{}, errUnknown(institution)
 	}
 	return a.access.AddFirst(ctx, in, f)
+}
+
+// rightsSaved is a change of roles or rights: its answer says what does not
+// fit together.
+func (a *App) rightsSaved(ctx context.Context, work func(context.Context, pgx.Tx, *personal.Keys, change.Record) (coreapi.RightsSaved, error)) (coreapi.RightsSaved, error) {
+	keys, err := current(ctx).Keys(ctx)
+	if err != nil {
+		return coreapi.RightsSaved{}, err
+	}
+	return changed(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.RightsSaved, error) {
+		return work(ctx, tx, keys, c)
+	})
+}
+
+// actWithKeys is a change that also tells somebody.
+func (a *App) actWithKeys(ctx context.Context, work func(context.Context, pgx.Tx, *personal.Keys, change.Record) error) (coreapi.Done, error) {
+	keys, err := current(ctx).Keys(ctx)
+	if err != nil {
+		return coreapi.Done{}, err
+	}
+	return act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error { return work(ctx, tx, keys, c) })
+}
+
+func (a *App) GiveRoles(ctx context.Context, r coreapi.GiveRolesRequestObject) (coreapi.GiveRolesResponseObject, error) {
+	out, err := a.rightsSaved(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) (coreapi.RightsSaved, error) {
+		return a.access.GiveRoles(ctx, tx, keys, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GiveRoles200JSONResponse(out), nil
+}
+
+func (a *App) GetRoleMatrix(ctx context.Context, r coreapi.GetRoleMatrixRequestObject) (coreapi.GetRoleMatrixResponseObject, error) {
+	out, err := a.access.Matrix(ctx, current(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetRoleMatrix200JSONResponse(out), nil
+}
+
+func (a *App) SaveRoleMatrix(ctx context.Context, r coreapi.SaveRoleMatrixRequestObject) (coreapi.SaveRoleMatrixResponseObject, error) {
+	out, err := a.rightsSaved(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) (coreapi.RightsSaved, error) {
+		return a.access.SaveMatrix(ctx, tx, keys, c, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveRoleMatrix200JSONResponse(out), nil
+}
+
+func (a *App) ListMatrixVersions(ctx context.Context, r coreapi.ListMatrixVersionsRequestObject) (coreapi.ListMatrixVersionsResponseObject, error) {
+	out, err := access.Versions(ctx, current(ctx), r.Params.Cursor)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListMatrixVersions200JSONResponse(out), nil
+}
+
+func (a *App) UseMatrixVersion(ctx context.Context, r coreapi.UseMatrixVersionRequestObject) (coreapi.UseMatrixVersionResponseObject, error) {
+	out, err := a.rightsSaved(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) (coreapi.RightsSaved, error) {
+		return a.access.UseVersion(ctx, tx, keys, c, r.Number, r.Body.Version)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.UseMatrixVersion200JSONResponse(out), nil
+}
+
+func (a *App) SaveRole(ctx context.Context, r coreapi.SaveRoleRequestObject) (coreapi.SaveRoleResponseObject, error) {
+	out, err := a.rightsSaved(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) (coreapi.RightsSaved, error) {
+		return a.access.SaveRole(ctx, tx, keys, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveRole200JSONResponse(out), nil
+}
+
+func (a *App) ListConflicts(ctx context.Context, r coreapi.ListConflictsRequestObject) (coreapi.ListConflictsResponseObject, error) {
+	out, err := access.Conflicts(ctx, current(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListConflicts200JSONResponse(out), nil
+}
+
+func (a *App) SaveConflict(ctx context.Context, r coreapi.SaveConflictRequestObject) (coreapi.SaveConflictResponseObject, error) {
+	out, err := save(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.access.SaveConflict(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveConflict200JSONResponse{SavedJSONResponse: out}, nil
+}
+
+func (a *App) GetAccessReview(ctx context.Context, r coreapi.GetAccessReviewRequestObject) (coreapi.GetAccessReviewResponseObject, error) {
+	out, err := a.access.Review(ctx, current(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetAccessReview200JSONResponse(out), nil
+}
+
+func (a *App) StartAccessReview(ctx context.Context, r coreapi.StartAccessReviewRequestObject) (coreapi.StartAccessReviewResponseObject, error) {
+	out, err := a.actWithKeys(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) error {
+		return a.access.StartReview(ctx, tx, keys, c)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.StartAccessReview200JSONResponse(out), nil
+}
+
+func (a *App) ListReviewUsers(ctx context.Context, r coreapi.ListReviewUsersRequestObject) (coreapi.ListReviewUsersResponseObject, error) {
+	out, err := a.access.ReviewUsers(ctx, current(ctx), r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListReviewUsers200JSONResponse(out), nil
+}
+
+func (a *App) AnswerReview(ctx context.Context, r coreapi.AnswerReviewRequestObject) (coreapi.AnswerReviewResponseObject, error) {
+	out, err := a.actWithKeys(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) error {
+		return a.access.AnswerReview(ctx, tx, keys, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.AnswerReview200JSONResponse(out), nil
+}
+
+func (a *App) ListEmergencies(ctx context.Context, r coreapi.ListEmergenciesRequestObject) (coreapi.ListEmergenciesResponseObject, error) {
+	out, err := a.access.Emergencies(ctx, current(ctx), r.Params.Cursor)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListEmergencies200JSONResponse(out), nil
+}
+
+func (a *App) AskEmergency(ctx context.Context, r coreapi.AskEmergencyRequestObject) (coreapi.AskEmergencyResponseObject, error) {
+	out, err := a.actWithKeys(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) error {
+		return a.access.AskEmergency(ctx, tx, keys, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.AskEmergency200JSONResponse(out), nil
+}
+
+func (a *App) AnswerEmergency(ctx context.Context, r coreapi.AnswerEmergencyRequestObject) (coreapi.AnswerEmergencyResponseObject, error) {
+	out, err := a.actWithKeys(ctx, func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record) error {
+		return a.access.AnswerEmergency(ctx, tx, keys, c, r.Id, r.Body.Agree)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.AnswerEmergency200JSONResponse(out), nil
+}
+
+func (a *App) EndEmergency(ctx context.Context, r coreapi.EndEmergencyRequestObject) (coreapi.EndEmergencyResponseObject, error) {
+	out, err := act(ctx, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+		return a.access.EndEmergency(ctx, tx, c, r.Id)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.EndEmergency200JSONResponse(out), nil
+}
+
+func (a *App) ListAuditLines(ctx context.Context, r coreapi.ListAuditLinesRequestObject) (coreapi.ListAuditLinesResponseObject, error) {
+	out, err := a.access.Trail(ctx, current(ctx), r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListAuditLines200JSONResponse(out), nil
+}
+
+func (a *App) GetAuditLine(ctx context.Context, r coreapi.GetAuditLineRequestObject) (coreapi.GetAuditLineResponseObject, error) {
+	out, err := a.access.TrailLine(ctx, current(ctx), r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetAuditLine200JSONResponse(out), nil
+}
+
+func (a *App) ExportAuditLines(ctx context.Context, r coreapi.ExportAuditLinesRequestObject) (coreapi.ExportAuditLinesResponseObject, error) {
+	p := r.Params
+	out, err := a.access.ExportTrail(ctx, current(ctx), coreapi.ListAuditLinesParams{Search: p.Search, From: p.From, Until: p.Until, Action: p.Action,
+		Record: p.Record, RecordId: p.RecordId, Actor: p.Actor, Below: p.Below, Kind: p.Kind})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ExportAuditLines200TextcsvResponse{Body: bytes.NewReader(out), ContentLength: int64(len(out))}, nil
 }

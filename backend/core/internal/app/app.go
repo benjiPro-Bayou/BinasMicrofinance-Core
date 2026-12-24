@@ -16,6 +16,7 @@ import (
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
+	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/httpapi"
@@ -40,7 +41,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions())
+	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -52,8 +53,15 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}}
 	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages())
-	a.access = access.New(a.messages)
-	return a, err
+	if err != nil {
+		return nil, err
+	}
+	catalogue, err := Catalogue()
+	if err != nil {
+		return nil, err
+	}
+	a.access = access.New(a.messages, catalogue)
+	return a, nil
 }
 
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error) {
