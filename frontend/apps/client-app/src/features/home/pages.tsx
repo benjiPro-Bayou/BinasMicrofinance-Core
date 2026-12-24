@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { fullDay, inCurrency, money, shortDay, signed } from '@binas/format';
@@ -29,11 +29,14 @@ function Carousel({ ids, hidden }: { ids: AccountId[]; hidden: boolean }) {
   const go = useGo();
   const { width } = useWindowDimensions();
   const x = useSharedValue(0);
+  // Two cards fit on the screen. The others come a moment later, so that Home opens at once.
+  const [all, setAll] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setAll(true), 600); return () => clearTimeout(t); }, []);
   const onScroll = useAnimatedScrollHandler((e) => { x.value = e.contentOffset.x; });
   return (
     <View style={{ gap: 12 }}>
       <Animated.ScrollView horizontal onScroll={onScroll} scrollEventThrottle={16} snapToInterval={STEP} decelerationRate="fast" showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingLeft: 20, paddingRight: Math.max(20, width - 292), gap: 12 }} accessibilityLabel="My accounts">
-        {ids.map((id, i) => <Slide key={id} i={i} x={x}><AccountTile id={id} hidden={hidden} onPress={() => openAccount(go, id)} /></Slide>)}
+        {ids.slice(0, all ? ids.length : 2).map((id, i) => <Slide key={id} i={i} x={x}><AccountTile id={id} hidden={hidden} onPress={() => openAccount(go, id)} /></Slide>)}
       </Animated.ScrollView>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>{ids.map((id, i) => <Dot key={id} i={i} x={x} />)}</View>
     </View>
