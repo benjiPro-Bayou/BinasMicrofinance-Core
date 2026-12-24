@@ -8,6 +8,7 @@ package organisation
 
 import (
 	"context"
+	"fmt"
 	"iter"
 
 	"github.com/google/uuid"
@@ -84,6 +85,27 @@ func HoldBusinessDate(ctx context.Context, tx pgx.Tx) (day.Date, error) {
 		return day.Date{}, err
 	}
 	return store.BusinessDate(ctx, tx)
+}
+
+// NextBusinessDate moves the business date by one day. Only the day end calls
+// it, as its last step. It waits until every change that began on the old date
+// is saved, and the changes after it wait for the new date.
+func NextBusinessDate(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	if err := store.HoldBusinessDateAlone(ctx, tx); err != nil {
+		return err
+	}
+	now, err := store.BusinessDate(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if now != c.BusinessDate {
+		return fmt.Errorf("the business date is %s and not %s", now, c.BusinessDate)
+	}
+	next := now.Add(1)
+	if err := store.MoveBusinessDate(ctx, tx, c.ID, next); err != nil {
+		return err
+	}
+	return audit.Changed(ctx, tx, c, audit.Line{Record: "organisation.business_date", Old: map[string]any{"date": now}, New: map[string]any{"date": next}})
 }
 
 // Currency gives a currency with the decimals and rounding set in the portal.

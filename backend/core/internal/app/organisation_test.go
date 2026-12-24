@@ -21,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
@@ -268,9 +269,12 @@ func with(o object, change object) object {
 	return n
 }
 
+// moveBusinessDate jumps, which the database refuses outside of tests.
 func (s tester) moveBusinessDate(date string) {
 	s.t.Helper()
+	s.copy.db.Exec(s.t, `ALTER TABLE organisation.business_date DISABLE TRIGGER next_day_only`)
 	s.copy.db.Exec(s.t, `UPDATE organisation.business_date SET date = $1`, date)
+	s.copy.db.Exec(s.t, `ALTER TABLE organisation.business_date ENABLE TRIGGER next_day_only`)
 }
 
 func names(list []any) string {
@@ -682,9 +686,13 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := withMessages(t, "2026-12-24", true)
+	s := withMessages(t, "2026-12-23", true)
 	testSenders(s)
 	fill(t, s, 800, 200)
+	// One night, so that the screens of the jobs show something.
+	if err := (books{tester: s}).engine("2026-12-23T21:31:00Z", jobs.Step{}).Work(ctx, s.in().Pool); err != nil {
+		t.Fatal(err)
+	}
 	// Two for each kind of screen, because one of them approves what the other one asks. The tests sign in through the portal.
 	for _, name := range []string{"computer.screen", "phone.screen", "computer.second", "phone.second"} {
 		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})

@@ -13,7 +13,8 @@
 | 1I Ledger | Ready |
 | 1J Account numbers | Ready |
 | 1K Products and rules | Ready |
-| 1L to 1Q | Not started |
+| 1L Day end | Ready |
+| 1M to 1Q | Not started |
 
 ## 1A Project base
 
@@ -28,8 +29,6 @@ Not there yet, on purpose:
 - **Encryption between the servers** and the second site come in 1P. The Docker
   setup here is for dev, test and training. A live setup is refused without an
   encrypted database connection.
-- Old weekly parts of the request table are not removed yet; the day end (1L)
-  will do it.
 
 ## 1B Vault and audit trail
 
@@ -245,3 +244,25 @@ Limits:
   must confirm them.
 - The connection to a credit bureau and its password are not on this page.
 - Copies made before 1K must be made again with `deploy/environments/new-copy.sh`.
+
+## 1L Day end
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A5.13 jobs run in the set order; a failed job starts again without doing anything twice | `core/internal/app/jobs_test.go`: the database refuses to open finished work again, and to end a day twice | |
+| A11.3 a day end that stopped in the middle goes on and gives the same result | `core/internal/app/jobs_test.go`: 4,200 accounts, stopped four times, then two servers at once: each account has its interest once | With a sample step for interest; the real ones come in stage 2 |
+| A5.15 (part) nobody moves the business date by hand | The database lets it move only one day at a time, and no screen or address sets it | |
+| One bad account stops nobody else | It is listed with the reason, the others go on | It is locked for payments when the accounts come (2C) |
+| The date stays when the books do not fit | `core/internal/app/jobs_test.go`: a changed balance stops the night and alerts the administrators | |
+
+- Two of the eight steps work: the check of the ledger and the business date.
+  The other six are empty places and say with which part they come.
+- Clients pay while the day ends. On the small test machine, with 8 at once:
+  538 payments a second alone, 156 beside the day end, none refused, the slowest
+  0.28 seconds. The machine does both the payments and the day end, about 840
+  accounts a second. The two hours for 10 million accounts and the 1,700
+  payments a second are **not proven**; the load test on real servers is in 2L.
+- The check reads all lines of the ledger. That grows with the years; before 2L
+  it needs sums of closed months.
+- "Run again" was tested through the core, not in a browser.
+- Copies made before 1L must be made again with `deploy/environments/new-copy.sh`.

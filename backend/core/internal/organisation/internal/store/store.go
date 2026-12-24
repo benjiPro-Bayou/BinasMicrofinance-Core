@@ -28,6 +28,16 @@ func ShareBusinessDate(ctx context.Context, tx pgx.Tx) error {
 	return err
 }
 
+func HoldBusinessDateAlone(ctx context.Context, tx pgx.Tx) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, businessDateLock)
+	return err
+}
+
+func MoveBusinessDate(ctx context.Context, tx pgx.Tx, changeID uuid.UUID, date day.Date) error {
+	_, err := tx.Exec(ctx, `UPDATE organisation.business_date SET date = $2, change_id = $1`, changeID, date)
+	return err
+}
+
 func LockStructure(ctx context.Context, tx pgx.Tx) error {
 	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, structureLock)
 	return err

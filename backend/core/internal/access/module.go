@@ -106,6 +106,7 @@ func Messages() []messages.Kind {
 		alert(reviewStarted, "Access review started", "Confirm the roles of your people", "An access review started. Roles that nobody confirms end after [time]. Answer in the office portal, under Access review."),
 		alert(vaultAway, "Secrets vault away", "The secrets vault does not answer", "The secrets vault does not answer since [time]. Payments stop soon."),
 		alert(auditChanged, "Audit trail changed", "The audit trail was changed", "The check of the audit trail on [time] found records that somebody changed or removed."),
+		alert(jobFailed, "Job stopped", "A job stopped", "A job stopped on [time] and needs a person. While the day end waits, the business date stays. Look at it in the office portal, under System and Jobs."),
 	}
 }
 
@@ -119,6 +120,7 @@ const (
 	emergencyStarted   = "access.emergency_started"
 	reviewStarted      = "access.review_started"
 	vaultAway          = "access.vault_away"
+	jobFailed          = "access.job_failed"
 	auditChanged       = "access.audit_changed"
 )
 

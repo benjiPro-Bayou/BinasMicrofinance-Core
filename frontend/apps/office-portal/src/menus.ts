@@ -6,7 +6,6 @@ import type { Workspace } from '@binas/ui-web';
 /** The approved menus of the office portal. `waits` names the piece of the plan that brings a page; the piece takes it away. */
 const later = 'a later stage';
 const piece = {
-  L: 'Day end (piece 1L)',
   M: 'Report base (piece 1M)',
   P: 'Servers and Vault for live (piece 1P)',
   Q: 'Setup wizard (piece 1Q)',
@@ -147,7 +146,7 @@ export const menus: Workspace[] = [
     ] },
     { name: 'System', icon: Settings, pages: [
       { name: 'Reports', path: '/administration/reports', waits: piece.M },
-      { name: 'Jobs', path: '/administration/jobs', waits: piece.L },
+      { name: 'Jobs', path: '/administration/jobs', sees: ['jobs.job.view'] },
       { name: 'Data tables', path: '/administration/data-tables', sees: ['products.form.view'] },
       { name: 'Setup wizard', path: '/administration/setup-wizard', waits: piece.Q },
       { name: 'Theme', path: '/administration/theme', sees: ['organisation.theme.save'] },
