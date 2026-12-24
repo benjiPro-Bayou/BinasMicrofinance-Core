@@ -99,6 +99,24 @@ func TestPenaltyStops(t *testing.T) {
 	same(t, "late days", s.Late, "19")
 }
 
+// A percentage of the late installment, once: 3,667.20 and 600.00 of interest.
+func TestPenaltyOnce(t *testing.T) {
+	c := sample(Never)
+	c.Terms.Loan.EvenMonths, c.Terms.Loan.YearDays = true, 360
+	for want, p := range map[string]Penalty{
+		"73.34": {Percent: d("2"), On: OnBoth, After: 5}, // 73.344
+		"100":   {Percent: d("2"), On: OnBoth, After: 5, OnceLeast: d("100")},
+		"50":    {Percent: d("2"), On: OnBoth, After: 5, OnceMost: d("50")},
+		"37":    {Percent: d("2"), On: OnInterest, After: 5, Amount: d("25")},
+	} {
+		c.Penalty = p
+		same(t, "in time", look(t, c, nil, "2026-02-20").Earned.Penalty, "0")
+		same(t, "late", look(t, c, nil, "2026-02-21").Earned.Penalty, want)
+		// A part that comes later does not change it, and it does not grow.
+		same(t, "later", look(t, c, []Event{pay("2026-02-25", "1000")}, "2026-03-14").Earned.Penalty, want)
+	}
+}
+
 func TestChargeAndWaive(t *testing.T) {
 	c := sample(ByDay)
 	events := []Event{{Date: date("2026-02-01"), Kind: Charge, Of: OfFee, Amount: d("75")}, {Date: date("2026-04-20"), Kind: Waive, Of: OfPenalty, Amount: d("50")}}
@@ -221,5 +239,14 @@ func BenchmarkSavingsDay(b *testing.B) {
 	e, balance := Begin(day.Date(date("2026-01-01"))), d("12345.67")
 	for b.Loop() {
 		e, _, _ = r.Day(e, balance)
+	}
+}
+
+func BenchmarkLongOffer(b *testing.B) {
+	terms := Terms{Loan: Loan{Principal: d("400000"), Rate: d("18"), Count: 600, Every: 1, Unit: Weeks, Paid: date("2026-01-31"), Decimals: 2}}
+	for b.Loop() {
+		if _, err := terms.Offer(); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

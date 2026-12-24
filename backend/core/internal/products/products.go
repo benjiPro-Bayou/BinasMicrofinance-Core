@@ -36,10 +36,11 @@ func Actions() []action.Definition {
 	return []action.Definition{
 		{Name: "products.product.view", Kind: action.View, Text: "See loan, savings, deposit and share products", Needs: with("products.price.view", "products.risk.view", "organisation.fund.view", "organisation.payment_type.view")},
 		{Name: "products.product.save", Kind: action.Change, Text: "Add and change products"},
-		{Name: "products.price.view", Kind: action.View, Text: "See charges, taxes, rates and transfer fees", Needs: see},
-		{Name: "products.price.save", Kind: action.Change, Text: "Add and change charges, taxes, rates and transfer fees"},
+		{Name: "products.price.view", Kind: action.View, Text: "See charges, taxes, rates, transfer fees and calculation rules", Needs: see},
+		{Name: "products.price.save", Kind: action.Change, Text: "Add and change charges, taxes, rates, transfer fees and calculation rules"},
 		{Name: "products.risk.view", Kind: action.View, Text: "See the rules for late loans, provisions and collateral", Needs: with("products.price.view")},
 		{Name: "products.risk.save", Kind: action.Change, Text: "Add and change the rules for late loans, provisions and collateral"},
+		{Name: "products.calculator.use", Kind: action.View, Text: "Use the loan calculator"},
 		{Name: "products.form.view", Kind: action.View, Text: "See code lists, data tables and surveys"},
 		{Name: "products.form.save", Kind: action.Change, Text: "Add and change code lists, data tables and surveys"},
 	}
@@ -213,6 +214,7 @@ func Try(ctx context.Context, q database.Querier, group, name string, in coreapi
 		return out, record.NotFound
 	}
 	r := newReader(ctx, q, false, uuid.Nil)
+	r.trying = true
 	c, err := r.whole(k, in.Content)
 	if err != nil {
 		return out, err
