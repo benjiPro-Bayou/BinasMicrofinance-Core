@@ -5,6 +5,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
@@ -77,7 +78,11 @@ func (a *App) GetOffice(ctx context.Context, r coreapi.GetOfficeRequestObject) (
 
 func (a *App) SaveOffice(ctx context.Context, r coreapi.SaveOfficeRequestObject) (coreapi.SaveOfficeResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return organisation.SaveOffice(ctx, tx, c, r.Id, *r.Body)
+		version, err := organisation.SaveOffice(ctx, tx, c, r.Id, *r.Body)
+		if err == nil && r.Body.Version == 0 {
+			_, err = numbers.NextCode(reach.Also(ctx, r.Id), tx, c, r.Id, nil)
+		}
+		return version, err
 	})
 	if err != nil {
 		return nil, err

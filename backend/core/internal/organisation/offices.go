@@ -494,3 +494,12 @@ func RecordNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[
 		UNION ALL SELECT id, name FROM organisation.payment_type WHERE id = ANY($1)
 		UNION ALL SELECT id, first_name || ' ' || last_name FROM organisation.employee WHERE id = ANY($1)`, ids)
 }
+
+// OpenOffices gives the keys of all open offices, the first one first.
+func OpenOffices(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM organisation.office WHERE closed_on IS NULL ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
