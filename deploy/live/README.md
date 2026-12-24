@@ -94,7 +94,7 @@ an alert: stop the copy of the database for three minutes. People must hear it.
 **9. Clock tables** (`crontab -e` as root):
 
     15 3 * * *  /opt/binas/deploy/live/storage.sh /etc/binas clean          # storage machines
-    5  * * * *  /opt/binas/deploy/vault/second-site.sh /etc/binas backup    # Vault machine of site 2
+    */5 * * * * /opt/binas/deploy/vault/second-site.sh /etc/binas backup    # Vault machine of site 2
 
 **10. A practice switch and a restore, before the first real payment.**
 

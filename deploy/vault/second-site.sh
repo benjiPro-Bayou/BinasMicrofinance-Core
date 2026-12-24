@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The Vault of the second site, on its machine.
-#   second-site.sh <folder of the machine> backup     every hour, from the clock of the machine
+#   second-site.sh <folder of the machine> backup     every five minutes, from the clock of the machine
 #   second-site.sh <folder of the machine> restore    fills the Vault here from the newest backup
 # Before the first backup, the folder "backup" that live.sh made goes to
 # <folder>/vault-backup/access.
