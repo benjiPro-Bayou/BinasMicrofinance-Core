@@ -124,7 +124,11 @@ func List(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 	case p.Due != nil:
 		w.parts = append(w.parts, `c.status = 'active'`)
 	case p.Status != nil:
-		w.and(`c.status = ?`, *p.Status)
+		if !p.Status.Valid() {
+			return out, httpapi.Wrong("status", "field_wrong", "there is no such status")
+		}
+		// It stands in the question itself, so that the small indexes count.
+		w.parts = append(w.parts, `c.status = '`+string(*p.Status)+`'`)
 	default:
 		w.parts = append(w.parts, `c.status IN ('pending', 'active')`)
 	}
@@ -212,10 +216,15 @@ func (w *where) due(ctx context.Context, q database.Querier, what coreapi.Client
 	return err
 }
 
-// words: each word must be in the name, in Latin or in its own letters.
+// words: each word must be in the name, in Latin or in its own letters. One or
+// two letters must be the beginning of a name. The text is the one of the index
+// client_words.
 func (w *where) words(search string) {
 	for _, word := range strings.Fields(names.Normal(search)) {
-		w.and(`(c.normal LIKE ? OR c.local_normal LIKE ?)`, "%"+word+"%")
+		if len([]rune(word)) < 3 {
+			word = " " + word
+		}
+		w.and(`(' ' || c.normal || coalesce(' ' || c.local_normal, '')) LIKE ?`, "%"+word+"%")
 	}
 }
 

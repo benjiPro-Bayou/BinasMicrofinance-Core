@@ -16,12 +16,15 @@ CREATE TABLE files.file (
     record_type text,
     record_id   uuid,
     change_id   uuid REFERENCES platform.change,
+    -- Nothing here: it is not known to lie at both sites yet.
+    copied_at   timestamptz,
     CHECK ((record_type IS NULL) = (record_id IS NULL) AND (record_id IS NULL) = (change_id IS NULL))
 );
 CREATE INDEX file_record ON files.file (record_id) WHERE record_id IS NOT NULL;
 CREATE INDEX file_loose ON files.file (user_id, uploaded_at) WHERE record_id IS NULL;
 CREATE INDEX file_old ON files.file (uploaded_at) WHERE record_id IS NULL;
-GRANT SELECT, INSERT (id, name, type, size, hash, user_id), UPDATE (record_type, record_id, change_id), DELETE ON files.file TO binas_app;
+CREATE INDEX file_to_copy ON files.file (id) WHERE copied_at IS NULL;
+GRANT SELECT, INSERT (id, name, type, size, hash, user_id), UPDATE (record_type, record_id, change_id, copied_at), DELETE ON files.file TO binas_app;
 
 -- A paper of a record stays. When two records are joined, it goes with them.
 CREATE FUNCTION files.stays() RETURNS trigger

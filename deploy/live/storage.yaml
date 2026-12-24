@@ -1,6 +1,6 @@
-# The storage of one site: the backups of the databases, and the copies of the
-# audit trail that nobody can change. The copies of the audit trail go to the
-# storage of the other site.
+# The storage of one site: the backups of the databases, photos and papers, and
+# the copies of the audit trail that nobody can change. Those copies go to the
+# storage of the other site, photos and papers to both.
 name: ${BINAS_PROJECT:-binas-storage}
 
 services:

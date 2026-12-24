@@ -68,8 +68,9 @@ people sit together, each with an own computer or security key.
 6. The databases: `../database/institution.sh live/vault <institution>`, see the
    top of that file. Then `institution.sh live <institution> core`, and the same
    for `message` and `report`. The Vault changes the first password at once.
-7. The access of the storage of **site 2** for the copies of the audit trail:
-   `look.sh live kv put -mount=secret core-<institution>/audit-storage access_key=… secret_key=-`
+7. The access of the storages, from `storage/given` of one of them (both have the
+   same): `look.sh live kv put -mount=secret core-<institution>/audit-storage access_key=audit-copy secret_key=-`
+   and `… core-<institution>/file-storage access_key=files secret_key=-` for photos and papers
 8. `live.sh live operator <name>` for everybody who runs machines and for each
    of the five people. It shows a password once.
 9. Copy `live/backup` to `/etc/binas/vault-backup/access` on the Vault machine

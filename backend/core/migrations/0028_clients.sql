@@ -42,10 +42,15 @@ CREATE TABLE clients.client (
 );
 CREATE INDEX client_office ON clients.client (office_id, normal, id);
 CREATE INDEX client_name ON clients.client (normal, id);
-CREATE INDEX client_words ON clients.client USING gin (normal platform.gin_trgm_ops, local_normal platform.gin_trgm_ops, born_on platform.date_ops);
+-- One text with both names: the index then joins the words of a search by
+-- itself, which is ten times faster than one question for each word. The space
+-- in front lets a short word look for the beginning of a name.
+CREATE INDEX client_words ON clients.client USING gin ((' ' || normal || coalesce(' ' || local_normal, '')) platform.gin_trgm_ops);
+CREATE INDEX client_born ON clients.client (born_on) WHERE born_on IS NOT NULL;
 CREATE INDEX client_mobile ON clients.client (mobile_search) WHERE mobile_search IS NOT NULL;
 CREATE INDEX client_staff ON clients.client (staff_id, normal, id) WHERE staff_id IS NOT NULL;
 CREATE INDEX client_pending ON clients.client (id) WHERE status = 'pending';
+CREATE INDEX client_over ON clients.client (status, normal, id) WHERE status NOT IN ('pending', 'active');
 CREATE INDEX client_new ON clients.client (active_on, office_id) WHERE status = 'active';
 CREATE INDEX client_check ON clients.client (check_on) WHERE status = 'active' AND check_on IS NOT NULL;
 CREATE INDEX client_paper ON clients.client (paper_until) WHERE status = 'active' AND paper_until IS NOT NULL;

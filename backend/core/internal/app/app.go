@@ -53,7 +53,7 @@ type App struct {
 	reports      reports.Module
 	imports      imports.Module
 	files        files.Module
-	fileBuckets  sync.Map // by the code of the institution
+	filesAt      sync.Map // by the code of the institution
 	clients      clients.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
@@ -91,7 +91,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)
 		}}
-	a.files = files.Module{Storage: a.filePlace}
+	a.files = files.Module{Storage: a.filePlaces}
 	return a, nil
 }
 
