@@ -20,6 +20,7 @@ import (
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/reports"
+	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -39,6 +40,7 @@ type App struct {
 	cfg          config.Config
 	log          *slog.Logger
 	institutions *program.Institutions
+	message      *inside.Other // the message program
 	messages     *messages.Module
 	access       *access.Module
 	approvals    *approvals.Module
@@ -54,7 +56,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), reports.Actions(), imports.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -64,8 +66,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	if err != nil {
 		return nil, err
 	}
-	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}}
-	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages(), approvals.Messages())
+	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages())
 	if err != nil {
 		return nil, err
 	}
