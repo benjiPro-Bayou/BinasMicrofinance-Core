@@ -49,7 +49,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
       {r.afterwards && r.state === 'waiting' && <Note tone="wait">This was done at once, because it could not wait. Look at it and say whether it was right.</Note>}
       <Card title="Request">
         <Details items={[
-          ['Action', r.action_text], ['Record', `${recordName(r.record)}${r.name ? ` ${r.name}` : ''}`], ['Office', r.office?.name ?? 'Whole institution'],
+          ['Action', r.action_text], ['Record', `${recordName(r.record, r.action)}${r.name ? ` ${r.name}` : ''}`], ['Office', r.office?.name ?? 'Whole institution'],
           ...(r.amount ? [['Amount', <span key="amount" className="num">{r.amount}</span>] as [string, React.ReactNode]] : []),
           ['Maker', r.maker], ['Made', fullTime(r.asked_at)], ['From', full.origin ?? 'Not known'], ['Note', full.note || 'None'],
           ['Who must agree', full.who.join(' and ')], ...(full.ends_at && r.state === 'waiting' ? [['Ends without an answer', fullTime(full.ends_at)] as [string, string]] : []),
@@ -59,7 +59,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
       </Card>
       {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {full.lines.map((l, n) => (
-        <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
+        <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record, r.action)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
           <Changes label={n ? `What changes, ${n + 1}` : 'What changes'} values={l.values} empty="No values." />
         </Card>
       ))}

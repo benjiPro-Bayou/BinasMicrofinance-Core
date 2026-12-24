@@ -237,7 +237,7 @@ func value[T any](p *T) (v T) {
 // kept is what the audit trail and the checker see of a client.
 func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[string]any, error) {
 	d := c.details
-	out := map[string]any{"name": c.name, "kind": c.kind, "office": c.office, "status": c.status, "level": c.level, "version": c.version,
+	out := map[string]any{"name": c.name, "kind": c.kind, "office": c.office, "status": c.status, "version": c.version,
 		"language": d.Language, "classification": d.Classification, "number in another system": d.ExternalID, "registered on": c.registeredOn}
 	if !trial {
 		out["number"] = c.number
@@ -247,6 +247,7 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 			out[name] = v
 		}
 	}
+	put("level", c.level, c.level > 0) // groups have none
 	put("looked after by", c.staff, c.staff != nil)
 	put("reason", c.reason, c.reason != nil)
 	put("risk", c.risk, c.risk != nil)

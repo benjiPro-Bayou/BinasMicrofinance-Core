@@ -15,4 +15,5 @@ export const records: Record<string, string> = {
   'collateral.item': 'Security of a client', 'surveys.survey': 'Survey of a client',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
 };
-export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');
+/** Groups and centers are kept like clients, so only the action tells them apart. */
+export const recordName = (record: string, action = '') => (record === 'clients.client' && action.startsWith('groups.') ? 'Group or center' : records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' '));
