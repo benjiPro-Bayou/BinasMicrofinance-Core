@@ -192,7 +192,7 @@ func (y year) steps(ctx context.Context, q database.Querier) ([]coreapi.LedgerYe
 		return nil, err
 	}
 	add(coreapi.YearOver, max(0, today.DaysTo(y.ends)+1), nil)
-	account, err := chosen(ctx, q, RetainedEarnings)
+	account, err := Chosen(ctx, q, RetainedEarnings)
 	if err != nil {
 		return nil, err
 	}
@@ -207,7 +207,7 @@ func (y year) steps(ctx context.Context, q database.Querier) ([]coreapi.LedgerYe
 	}
 	add(coreapi.YearOffices, open.Count, open.Names)
 
-	between, err := chosen(ctx, q, BetweenOffices)
+	between, err := Chosen(ctx, q, BetweenOffices)
 	if err != nil {
 		return nil, err
 	}

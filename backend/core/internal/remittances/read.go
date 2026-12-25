@@ -26,6 +26,7 @@ type row struct {
 	Version         int
 	Office, User    uuid.UUID
 	Account, Client uuid.UUID
+	owed            uuid.UUID
 	Currency        string
 	Amount, Fee     decimal.Decimal
 	Receipt         string
@@ -54,14 +55,14 @@ type row struct {
 
 func rows(ctx context.Context, q database.Querier, rest string, args ...any) ([]row, error) {
 	found, err := q.Query(ctx, `
-		SELECT r.id, r.version, r.office_id, r.user_id, r.account_id, r.client_id, r.currency, r.amount::numeric, r.fee::numeric, r.receipt, r.reference, r.reference_found, r.reference_end, r.receiver, r.phone, r.paper_found, r.note, r.business_date, r.last_day, r.held, r.released, r.state,
+		SELECT r.id, r.version, r.office_id, r.user_id, r.account_id, r.client_id, r.owed_id, r.currency, r.amount::numeric, r.fee::numeric, r.receipt, r.reference, r.reference_found, r.reference_end, r.receiver, r.phone, r.paper_found, r.note, r.business_date, r.last_day, r.held, r.released, r.state,
 			e.entry_id, e.office_id, e.user_id, e.receipt, e.name, e.paper_type, e.paper, e.reason, e.fee_back::numeric, e.business_date
 		FROM remittances.remittance r LEFT JOIN remittances.ending e ON e.remittance_id = r.id `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(found, func(r pgx.CollectableRow) (x row, err error) {
-		return x, r.Scan(&x.ID, &x.Version, &x.Office, &x.User, &x.Account, &x.Client, &x.Currency, &x.Amount, &x.Fee, &x.Receipt, &x.reference, &x.found, &x.ReferenceEnd, &x.Receiver, &x.phone, &x.paper, &x.Note, &x.Date, &x.LastDay, &x.Held, &x.released, &x.State,
+		return x, r.Scan(&x.ID, &x.Version, &x.Office, &x.User, &x.Account, &x.Client, &x.owed, &x.Currency, &x.Amount, &x.Fee, &x.Receipt, &x.reference, &x.found, &x.ReferenceEnd, &x.Receiver, &x.phone, &x.paper, &x.Note, &x.Date, &x.LastDay, &x.Held, &x.released, &x.State,
 			&x.entry, &x.endOffice, &x.endUser, &x.endReceipt, &x.endName, &x.endPaperType, &x.endPaper, &x.endReason, &x.feeBack, &x.endDate)
 	})
 }

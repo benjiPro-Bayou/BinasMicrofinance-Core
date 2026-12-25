@@ -30,6 +30,7 @@ CREATE TABLE remittances.remittance (
     currency        text NOT NULL,
     amount          platform.amount NOT NULL CHECK (amount > 0),
     fee             platform.amount NOT NULL CHECK (fee >= 0),
+    owed_id         uuid NOT NULL, -- the ledger account where it lies until it ends
     receipt         text NOT NULL,
     reference       bytea NOT NULL, -- sealed
     reference_found bytea NOT NULL CONSTRAINT reference_once UNIQUE,
