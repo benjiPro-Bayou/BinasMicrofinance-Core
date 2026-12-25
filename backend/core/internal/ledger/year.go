@@ -23,7 +23,7 @@ import (
 
 // Years gives the years that ended, the newest first, and what the next one
 // still needs.
-func Years(ctx context.Context, q database.Querier) (coreapi.LedgerYearList, error) {
+func Years(ctx context.Context, q database.Querier, more ...YearStep) (coreapi.LedgerYearList, error) {
 	out := coreapi.LedgerYearList{Items: []coreapi.LedgerYear{}, Steps: []coreapi.LedgerYearStep{}}
 	rows, err := q.Query(ctx, `
 		SELECT y.starts_on, y.ends_on, y.comment, a.id, a.code, a.name, a.kind, c.actor_kind, c.actor_id, c.recorded_at
@@ -79,7 +79,7 @@ func Years(ctx context.Context, q database.Querier) (coreapi.LedgerYearList, err
 		}
 		out.Next.Results = append(out.Next.Results, coreapi.LedgerSum{Currency: code, Amount: text})
 	}
-	out.Steps, err = next.steps(ctx, q)
+	out.Steps, err = next.steps(ctx, q, more)
 	return out, err
 }
 
@@ -178,8 +178,11 @@ func nextYear(ctx context.Context, q database.Querier) (*year, error) {
 	return y, rows.Err()
 }
 
+// YearStep is something that another module must have done before a year ends.
+type YearStep func(ctx context.Context, q database.Querier, ends day.Date) (coreapi.LedgerYearStep, error)
+
 // steps says what must be done before the year can end, in this order.
-func (y year) steps(ctx context.Context, q database.Querier) ([]coreapi.LedgerYearStep, error) {
+func (y year) steps(ctx context.Context, q database.Querier, more []YearStep) ([]coreapi.LedgerYearStep, error) {
 	var list []coreapi.LedgerYearStep
 	add := func(name coreapi.LedgerYearStepStep, count int, names []string) {
 		if names == nil {
@@ -262,13 +265,20 @@ func (y year) steps(ctx context.Context, q database.Querier) ([]coreapi.LedgerYe
 		texts = append(texts, names[i.Office]+", "+i.Amount+" "+i.Currency)
 	}
 	add(coreapi.YearSuspense, count, texts)
+	for _, other := range more {
+		s, err := other(ctx, q, y.ends)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, s)
+	}
 	return list, nil
 }
 
 // EndYear moves the result of a year to the own capital, for each office and
 // currency on its own, dated on the last day of the year. From then on no
 // office can open a day of it again.
-func EndYear(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerYearInput) error {
+func EndYear(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerYearInput, more ...YearStep) error {
 	if err := record.Texts(map[string]*string{"comment": &in.Comment}); err != nil {
 		return err
 	}
@@ -282,7 +292,7 @@ func EndYear(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerY
 	if y == nil || y.ends != in.EndsOn {
 		return httpapi.Wrong("ends_on", "year_wrong", "one year follows the other, and this is not the next one")
 	}
-	steps, err := y.steps(ctx, tx)
+	steps, err := y.steps(ctx, tx, more)
 	if err != nil {
 		return err
 	}

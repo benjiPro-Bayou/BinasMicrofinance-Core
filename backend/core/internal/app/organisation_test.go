@@ -710,6 +710,7 @@ func TestScreens(t *testing.T) {
 		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
 		s.begin(name, code)
 	}
+	s.provisionSamples()
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())

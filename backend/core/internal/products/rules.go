@@ -546,12 +546,18 @@ func tryBucket(r *reader, c, s content) (out coreapi.ItemResult, err error) {
 }
 
 func checkProvisioning(r *reader, c content) error {
-	rows := c.rows("categories")
-	if err := twice("content.categories.%d.category", column(rows, textIn("category")), "row_twice", "this category is there twice"); err != nil {
-		return err
-	}
-	if err := chain("content.categories", rows, 0); err != nil {
-		return err
+	if c.text("counts_for") == "own" {
+		if c.number("stage_three") <= c.number("stage_two") {
+			return wrong("content.stage_three", "order_wrong", "stage 3 begins after stage 2")
+		}
+	} else {
+		rows := c.rows("categories")
+		if err := twice("content.categories.%d.category", column(rows, textIn("category")), "row_twice", "this category is there twice"); err != nil {
+			return err
+		}
+		if err := chain("content.categories", rows, 0); err != nil {
+			return err
+		}
 	}
 	list, err := active(r.ctx, r.q, provisioning)
 	if err != nil {
@@ -570,18 +576,28 @@ func checkProvisioning(r *reader, c content) error {
 
 func tryProvisioning(r *reader, c, s content) (out coreapi.ItemResult, err error) {
 	r.places = 2
-	for _, row := range c.rows("categories") {
-		if !holds(row, "from", "to", figure(s, "days")) {
-			continue
-		}
-		ids := []uuid.UUID{row.id("provision_account"), row.id("expense_account")}
-		names, err := ledger.Names(r.ctx, r.q, ids)
+	rule, late, balance := provisionRule(c), s.number("days"), s.decimal("balance")
+	rounding, books := calculation.Rounding{Decimals: int32(r.places)}, rule.Books
+	if rule.Own {
+		stage := rule.Stages.Of(late, false, false)
+		amount, err := rule.Loss.Expected(stage, []decimal.Decimal{balance}, rounding)
 		if err != nil {
 			return out, err
 		}
-		out.Facts = []coreapi.ItemFact{fact("Category", row.text("category")), fact("Rate", row.text("rate")+"%"), fact("Provision", r.money(s.decimal("balance").Mul(row.decimal("rate")).Div(hundred))),
-			fact("Debit", names[ids[1]]), fact("Credit", names[ids[0]])}
+		out.Facts = []coreapi.ItemFact{fact("Stage", strconv.Itoa(stage)), fact("Provision", r.money(amount))}
+	} else {
+		x, err := rule.Category(late)
+		if err != nil {
+			return out, err
+		}
+		books = x.Books
+		out.Facts = []coreapi.ItemFact{fact("Category", x.Name), fact("Rate", x.Rate.String()+"%"), fact("Provision", r.money(x.Provision(balance, decimal.Zero, decimal.Zero, rounding)))}
 	}
+	names, err := ledger.Names(r.ctx, r.q, []uuid.UUID{books.Account, books.Expense})
+	if err != nil {
+		return out, err
+	}
+	out.Facts = append(out.Facts, fact("Debit", names[books.Expense]), fact("Credit", names[books.Account]))
 	return out, nil
 }
 
