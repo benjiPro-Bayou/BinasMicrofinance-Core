@@ -27,8 +27,9 @@ func (s tester) browser() tester {
 
 var phones atomic.Int64
 
-// nextPhone: two users with one phone count as one person.
-func nextPhone() string { return fmt.Sprintf("0933%06d", phones.Add(1)) }
+// nextPhone: two users with one phone count as one person. The test sender
+// takes no messages for numbers that end with 0000 or 0001.
+func nextPhone() string { return fmt.Sprintf("0933%06d", 1+phones.Add(1)) }
 
 // newUser adds a user in the portal and gives the code from the test copy.
 func (s tester) newUser(name string, change object) (id, code string) {

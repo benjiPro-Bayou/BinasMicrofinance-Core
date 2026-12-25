@@ -1179,7 +1179,7 @@ and every night. Guide for whoever tries it: `docs/guides/try-out.md`.
 
 What the rehearsal found and what was mended: files could not be imported outside of the tests, because the program
 had no right to temporary tables; the first page of both portals had no rule against foreign scripts; the
-accountant could not read the base currency; links on Loans to approve led to a wrong address; a request that
+accountant could not read the base currency; managers, loan officers and the committee saw an empty Portfolio at risk; links on Loans to approve led to a wrong address; a request that
 somebody may not open gave an empty page; after six sign ins in an hour a person had to wait although each code was
 used.
 
