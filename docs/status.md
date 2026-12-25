@@ -923,8 +923,7 @@ Limits:
   the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
 - Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
   statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
-- **Provisions (4.9)** have their own section below. **Possible debts (4.15)** and
-  dividends are not here yet.
+- **Provisions (4.9)** and **possible debts (4.15)** have their own sections below.
 - The cash flow statement goes by a setting of each ledger account: cash, daily
   work, investing or financing. The institution's accountant must confirm it.
 - Unmatched money moves to ledger accounts only. Moving it to the account of a
@@ -967,6 +966,24 @@ Limits:
 - The facts of all month ends stay in one table that is not divided by time yet.
 - Changing active criteria was impossible before, because the test compared them
   with themselves. That is repaired.
+
+## 2I Possible debts
+
+Decisions: the second half of `docs/decisions/0036-provisions.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.11 guarantees and unused credit lines stand under the balance sheet and count in the lending limits of one client; parts of a loan that are not paid out yet count too | `TestPossibleDebts`, `TestALoanInParts`, `apps/office-portal/tests/possible-debts.spec.ts` | Only in the currency of the institution, until there are exchange rates |
+
+Limits:
+
+- A possible debt is written down by hand. Nobody can draw on a credit line in the
+  system, and nothing is booked when one is used: the payment or the loan is booked
+  where it happens. Papers cannot be attached yet.
+- They do not count in the limits for staff and for sectors, and the security is
+  not taken off.
+- Numbers can have gaps, because a request that is refused uses one.
+- Nobody gets a message when a last day passes. The list "Last day passed" shows it.
 
 ## 2J Reports by time and kept reports, the first half
 
