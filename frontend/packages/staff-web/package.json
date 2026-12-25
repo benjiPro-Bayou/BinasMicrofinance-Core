@@ -17,6 +17,7 @@
     "./clients/form": "./src/clients/form.tsx",
     "./clients/words": "./src/clients/words.ts",
     "./codes": "./src/codes.tsx",
+    "./collections/sheet": "./src/collections/sheet.tsx",
     "./core": "./src/core.ts",
     "./correcting": "./src/correcting.ts",
     "./data": "./src/data.ts",
