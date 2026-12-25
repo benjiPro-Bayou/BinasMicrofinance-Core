@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, ButtonLink, Chip, Confirm, Figures, FindField, Note, PageHead, Pager, SearchBox, Table, Tabs, Tools, type Choice, type Column } from '@binas/ui-web';
 import { newRequestNumber, type Schemas } from '@binas/api-client';
+import { amount } from '../amounts';
 import { core, newNotice } from '../core';
 import { findOffices, useCalm, useLoad, usePages } from '../data';
 import { fullTime } from '../parts';
@@ -82,7 +83,7 @@ export function List({ list, kind }: { list: 'to_check' | 'mine' | 'done'; kind?
   const columns: Column<Request>[] = [
     number,
     { name: 'Made', cell: (r) => fullTime(r.asked_at) },
-    { name: 'Action', cell: (r) => <>{r.action_text}{r.amount && <> <span className="num">{r.amount}</span></>}</> },
+    { name: 'Action', cell: (r) => <>{r.action_text}{r.amount && <> <span className="num">{amount(r.amount)}</span></>}</> },
     { name: 'Record', cell: (r) => r.name ?? 'Not named' },
     { name: 'Office', cell: (r) => r.office?.name ?? 'Whole institution' },
     ...(list === 'mine' ? [] : [{ name: 'Maker', cell: (r: Request) => r.maker }]),

@@ -30,6 +30,7 @@
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
+| 2G Branch manager, the first part | Ready; payouts, new terms and the portfolio at risk come with the loan accounts |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
@@ -533,7 +534,7 @@ Limits:
   clients with the search on top; a teller serves them there with 2F.
 - An active client who turns out to be on a list gets a high risk at once. Holding
   the money back comes with 2D and 2K.
-- All clients of one officer go to another one by one. All at once: 2G.
+- Many clients of one officer go to another one at once under Branch manager, Portfolio, Move clients (2G).
 
 ## 2C Savings, deposits and shares
 
@@ -712,6 +713,30 @@ Limits:
 - A payment that was made yesterday is corrected in the back office, not at the counter.
 - An institution that exists already must give its roles the rights "Clients at the counter"
   and set the two amounts. Until then every withdrawal waits for a second person.
+
+## 2G Branch manager, the first part
+
+The overview, clients and loans to approve, the credit committee with votes and
+meetings, the loan officers and moving many clients. The pages are in the branch portal under Branch
+manager. Decisions: `docs/decisions/0032-branch-manager.md`. `manager.spec.ts` goes through the
+pages in a real browser at both sizes.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A2.1 (part) a district manager sees only the own branches, and the figures are those of the lists | `TestNumbersOfTheBranches` | The risk figures come with the loan accounts |
+| A2.2 values before and after; many requests at once only within the own limit | `TestMakerAndChecker`, `TestRulesForCheckers`, `approvals.spec.ts` | |
+| A2.5 every vote is kept with name, time and reason; nobody votes about an own client | `TestWhatALoanNeeds`, `TestCommitteeSaysNo`, `manager.spec.ts` | |
+| A2.7 the new officer has the moved clients at once, the history keeps the old one | `TestClientsOfAnOfficer`, `manager.spec.ts` | |
+| A2.8 the cash of a branch is that of its cash accounts | `TestNumbersOfTheBranches` | |
+
+Limits:
+
+- **Payouts, new terms and the portfolio at risk are in the menu but not built** (A2.3, A2.4). They
+  need the loan accounts.
+- One request moves at most 300 lines, with the members of the groups 1,000 clients.
+- The overview shows 200 branches at most, those where something waits first. Its sums hold all.
+- An institution that exists already must give its roles the rights to move
+  clients between officers and for "Meetings of the credit committee".
 
 ## 2E Loan applications, the first half
 
