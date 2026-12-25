@@ -441,8 +441,7 @@ Limits:
 ## 2B Clients and identity, the first part
 
 The record of a client, papers, watch lists, levels, risk and search, in the
-backend. **No page uses it yet.** Groups, centers, meetings, the import of clients
-and the pages come in the next two parts.
+backend. The pages came with the third part.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -466,7 +465,7 @@ Limits:
 ## 2B Clients and identity, the second part
 
 Groups, centers, their meetings, and the import of clients from an old system, in
-the backend. **No page uses it yet.** Decisions: `docs/decisions/0020-groups-and-old-clients.md`.
+the backend. The pages came with the third part. Decisions: `docs/decisions/0020-groups-and-old-clients.md`.
 How to prepare the files: `docs/guides/old-clients.md`.
 
 | Criterion | Proven by | Limits |
@@ -499,6 +498,33 @@ Then came what else belongs to a client, also in the backend only. Decisions:
   Online access for clients comes with their apps (stage 3).
 - What a client can give as security is not in the reports yet, because its value
   is worked out in the program (2E).
+
+## 2B Clients and identity, the third part
+
+The pages, in the office portal: Back office (Clients, Groups, Centers) and
+Compliance (Watch list, Rules), the import of clients under Administration, one
+more step in the setup wizard, and clients in the search on top of both portals.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.1 a client is found by name, number, phone or paper | `clients.spec.ts`: the list, and the search on top | |
+| A1.2 the form says what is missing, can be kept for another day, and comes back filled in when it is sent back | `clients.spec.ts` | A kept form belongs to one person and ends after 30 days |
+| A1.3 a second person says yes to every change | all four files below | |
+| A1.4 members come, go and move; who came to a meeting is written down | `groups.spec.ts` | |
+| A1.18 (part) the same person is shown before there is a second record | `clients.spec.ts` | |
+| A15.1, A15.3 the compliance office changes the rules for levels; a risk can be set by hand | `watch-list.spec.ts`, `clients.spec.ts` | The page of the risk points is checked only for reading; its rule is tested in the backend |
+| A15.2 a client with a name like one on a list waits, and the branch does not hear why | `watch-list.spec.ts` | |
+| A5.10 old persons, companies, groups and members come from a file | `imports.spec.ts` | |
+
+All tests run on a computer and a phone, and each page is checked for screen readers.
+
+Limits:
+
+- The pages are in the office portal. The counter pages of the branch portal find
+  clients with the search on top; a teller serves them there with 2F.
+- An active client who turns out to be on a list gets a high risk at once. Holding
+  the money back comes with 2D and 2K.
+- All clients of one officer go to another one by one. All at once: 2G.
 
 ## 2F Branch portal, the frame
 

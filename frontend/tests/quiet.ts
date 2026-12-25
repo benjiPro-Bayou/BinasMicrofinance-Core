@@ -1,4 +1,5 @@
-import { expect, test as base } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test as base, type Page } from '@playwright/test';
 
 /** Every test also fails on an error in the browser, such as a script that the security rules of the page refuse. */
 export const test = base.extend<{ quiet: void }>({
@@ -13,3 +14,23 @@ export const test = base.extend<{ quiet: void }>({
 });
 export const phone = () => test.info().project.name.startsWith('phone');
 export { expect };
+
+/** What every page must be: ready for a screen reader, and never wider than the screen. */
+export async function readable(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+}
+
+/** The same in every tab of a page. The page with all parts of the screens shows a loading line that never ends. */
+export async function readableTabs(page: Page, ends = true) {
+  const loaded = async () => { if (ends) await expect(page.locator('.loading-line')).toHaveCount(0); };
+  await loaded();
+  const tabs = await page.getByRole('tablist').first().getByRole('tab').allTextContents();
+  if (!tabs.length) return readable(page);
+  for (const name of tabs) {
+    await page.getByRole('tab', { name, exact: true }).click();
+    await loaded();
+    await readable(page);
+  }
+}
