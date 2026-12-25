@@ -87,6 +87,7 @@ test('only our own scripts run', async ({ page, request }) => {
   const two = (await request.get('/office/back-office')).headers()['content-security-policy']!;
   expect(one).not.toContain("script-src 'self' 'unsafe-inline'");
   expect(one).not.toBe(two);
+  expect((await request.get('/office')).headers()['content-security-policy']).toContain('strict-dynamic');
   await page.goto('/office/back-office');
   await page.evaluate(() => {
     const s = document.createElement('div');

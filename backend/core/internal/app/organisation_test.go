@@ -735,3 +735,16 @@ func TestScreens(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Pages with sums start with the currency of the institution, also for those
+// who have no right for the settings of the institution.
+func TestEverybodyWithReportsKnowsTheCurrency(t *testing.T) {
+	s, branch := withStaff(t, "2026-12-24")
+	for _, role := range []string{"Branch manager", "Accountant", "Loan officer", "Credit committee"} {
+		name := "sees." + strings.ToLower(strings.ReplaceAll(role, " ", "."))
+		_, code := s.newUser(name, object{"office_id": branch, "roles": []any{s.as(role, object{"office_id": branch})}})
+		if got := s.begin(name, code).read("/currencies")["base"]; got != "ETB" {
+			t.Errorf("%s: the currency of the institution is %v", role, got)
+		}
+	}
+}

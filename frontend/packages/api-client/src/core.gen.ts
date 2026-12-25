@@ -9810,6 +9810,8 @@ export interface components {
             status: "draft" | "active" | "inactive";
         };
         CurrencyList: {
+            /** @description The currency of the institution */
+            base: string;
             items: components["schemas"]["Currency"][];
         };
         Fund: {

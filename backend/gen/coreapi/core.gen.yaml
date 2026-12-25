@@ -11639,8 +11639,9 @@ components:
         status: { type: string, enum: [draft, active, inactive] }
     CurrencyList:
       type: object
-      required: [items]
+      required: [base, items]
       properties:
+        base: { type: string, description: The currency of the institution }
         items: { type: array, items: { $ref: "#/components/schemas/Currency" } }
     Fund:
       type: object
