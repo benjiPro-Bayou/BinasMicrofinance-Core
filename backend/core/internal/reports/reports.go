@@ -11,11 +11,13 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -32,6 +34,8 @@ import (
 const (
 	see action.Name = "reports.report.view"
 	try action.Name = "reports.query.try"
+	// digits: account numbers and the like are read whole.
+	digits action.Name = "reports.digits.view"
 )
 
 func Actions() []action.Definition {
@@ -41,6 +45,11 @@ func Actions() []action.Definition {
 		{Name: "reports.definition.save", Kind: action.Change, Text: "Add and change reports", Needs: []action.Name{see}},
 		{Name: try, Kind: action.View, Text: "Try the query of a new report", Needs: []action.Name{"reports.definition.view"}},
 		{Name: "reports.run.view", Kind: action.View, Text: "See who opened, printed and exported reports"},
+		{Name: digits, Kind: action.View, Text: "See whole numbers in reports that hide their digits", Needs: []action.Name{see}},
+		{Name: askLarge, Kind: action.Change, Text: "Take a file with more than 20,000 rows out of the system", Needs: []action.Name{see}},
+		{Name: "reports.schedule.view", Kind: action.View, Text: "See which reports are sent by time"},
+		// Who chooses the people sees the list of users.
+		{Name: "reports.schedule.save", Kind: action.Change, Text: "Send reports by time", Needs: []action.Name{see, "access.user.view"}},
 	}
 }
 
@@ -48,9 +57,12 @@ func Actions() []action.Definition {
 type Module struct {
 	Access *access.Module
 	Other  *inside.Other
+	Files  files.Module
+	// Now is the clock. Tests set their own.
+	Now func() time.Time
 }
 
-const columns = `v.report_id, v.version, v.name, v.description, v.area, v.kind, v.on_home, v.dates, v.by_currency, v.by_account, v.by_staff, v.totals, v.query, v.letter, v.roles, v.status`
+const columns = `v.report_id, v.version, v.name, v.description, v.area, v.kind, v.on_home, v.dates, v.by_currency, v.by_account, v.by_staff, v.totals, v.hidden, v.query, v.letter, v.roles, v.status`
 
 type stored struct {
 	coreapi.ReportDefinition
@@ -63,7 +75,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (d stored, err error) {
-		return d, r.Scan(&d.Id, &d.Version, &d.Name, &d.Description, &d.Area, &d.Kind, &d.OnHome, &d.Dates, &d.ByCurrency, &d.ByAccount, &d.ByStaff, &d.Totals, &d.Query, &d.Letter, &d.roles, &d.Status)
+		return d, r.Scan(&d.Id, &d.Version, &d.Name, &d.Description, &d.Area, &d.Kind, &d.OnHome, &d.Dates, &d.ByCurrency, &d.ByAccount, &d.ByStaff, &d.Totals, &d.Hidden, &d.Query, &d.Letter, &d.roles, &d.Status)
 	})
 }
 
@@ -170,6 +182,9 @@ func fits(in coreapi.ReportDefinitionInput) error {
 			return httpapi.Wrong("query", "choice_unused", "the report asks for :"+name+", but the query does not use it")
 		}
 	}
+	if in.Hidden != nil && slices.ContainsFunc(*in.Hidden, func(name string) bool { return slices.Contains(in.Totals, name) }) {
+		return httpapi.Wrong("hidden", "hidden_total", "a column with hidden digits has no total")
+	}
 	if (in.Kind == coreapi.KindLetter) != (in.Letter != nil) {
 		return httpapi.Wrong("letter", "field_missing", "a letter needs its text")
 	}
@@ -186,6 +201,7 @@ type kept struct {
 	OnHome      bool     `json:"on_home"`
 	Choices     []string `json:"choices"`
 	Totals      []string `json:"totals"`
+	Hidden      []string `json:"hidden,omitempty"`
 	Roles       []string `json:"roles"`
 	Query       string   `json:"query"`
 	Letter      *string  `json:"letter,omitempty"`
@@ -228,6 +244,9 @@ func save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 	if in.Roles == nil {
 		in.Roles = []uuid.UUID{}
 	}
+	if in.Hidden == nil {
+		in.Hidden = &[]string{}
+	}
 	return record.Save(ctx, tx, c, audit.Line{Record: "reports.definition", ID: id}, in.Version,
 		map[string]error{"report_pkey": record.Changed, "report_name": httpapi.Wrong("name", "name_used", "another report has this name")},
 		func() (*kept, error) {
@@ -235,7 +254,7 @@ func save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 			if err != nil || d == nil {
 				return nil, err
 			}
-			out := kept{d.Version, d.Name, d.Description, string(d.Area), string(d.Kind), d.OnHome, []string{}, d.Totals, []string{}, d.Query, d.Letter, string(d.Status)}
+			out := kept{d.Version, d.Name, d.Description, string(d.Area), string(d.Kind), d.OnHome, []string{}, d.Totals, d.Hidden, []string{}, d.Query, d.Letter, string(d.Status)}
 			for text, asked := range map[string]bool{"day": d.Dates == coreapi.DatesDay, "period": d.Dates == coreapi.DatesPeriod, "currency": d.ByCurrency, "account": d.ByAccount, "member of staff": d.ByStaff} {
 				if asked {
 					out.Choices = append(out.Choices, text)
@@ -255,9 +274,9 @@ func save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 				return err
 			}
 			_, err := tx.Exec(ctx, `
-				INSERT INTO reports.version (report_id, version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, query, letter, roles, status, change_id)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
-				id, in.Version+1, in.Name, in.Description, in.Area, in.Kind, in.OnHome, in.Dates, in.ByCurrency, in.ByAccount, in.ByStaff, in.Totals, in.Query, in.Letter, in.Roles, in.Status, c.ID)
+				INSERT INTO reports.version (report_id, version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, query, letter, roles, status, change_id, hidden)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+				id, in.Version+1, in.Name, in.Description, in.Area, in.Kind, in.OnHome, in.Dates, in.ByCurrency, in.ByAccount, in.ByStaff, in.Totals, in.Query, in.Letter, in.Roles, in.Status, c.ID, *in.Hidden)
 			return err
 		})
 }

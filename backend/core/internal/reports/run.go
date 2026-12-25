@@ -20,6 +20,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
@@ -37,6 +38,15 @@ type run struct {
 	choices coreapi.ReportChoices
 	where   reach.Reach
 	rows    int
+	file    string // "excel" or "csv"
+	large   bool
+	// later: the system makes it in the background, for the person. byTime:
+	// nobody asked for it now.
+	later, byTime bool
+	// Filled while it runs: its key in the list of runs, and whether it shows
+	// digits that are hidden for others.
+	id     uuid.UUID
+	digits bool
 }
 
 // Open works out a report for the screen or for paper.
@@ -51,7 +61,7 @@ func (m Module) Open(ctx context.Context, i *program.Institution, id uuid.UUID, 
 	if r.what == coreapi.ReportPrinted && !r.where.Exports {
 		return coreapi.ReportResult{}, errExports
 	}
-	_, out, err := m.do(ctx, i, r)
+	_, out, err := m.do(ctx, i, &r)
 	return out, err
 }
 
@@ -83,14 +93,14 @@ func (m Module) find(ctx context.Context, i *program.Institution, id uuid.UUID, 
 var forFileName = regexp.MustCompile(`[^\p{L}\p{M}\p{N}]+`)
 
 func (m Module) File(ctx context.Context, i *program.Institution, id uuid.UUID, in coreapi.ReportFileInput) (coreapi.ReportFile, error) {
-	r := run{action: see, what: coreapi.ReportWhat(in.Form), choices: in.Choices, rows: inside.RowsInFile}
+	r := run{action: see, what: coreapi.ReportWhat(in.Form), choices: in.Choices, rows: inside.RowsInFile, file: string(in.Form)}
 	if err := m.find(ctx, i, id, &r); err != nil {
 		return coreapi.ReportFile{}, err
 	}
 	if !r.where.Exports {
 		return coreapi.ReportFile{}, errExports
 	}
-	table, result, err := m.do(ctx, i, r)
+	table, result, err := m.do(ctx, i, &r)
 	if err != nil {
 		return coreapi.ReportFile{}, err
 	}
@@ -101,12 +111,20 @@ func (m Module) File(ctx context.Context, i *program.Institution, id uuid.UUID, 
 	if err != nil {
 		return coreapi.ReportFile{}, err
 	}
-	out := coreapi.ReportFile{Number: result.Number, Rows: table.Count, Content: table.File, Type: "text/csv", Name: ".csv"}
-	if r.what == coreapi.ReportExcel {
-		out.Type, out.Name = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"
-	}
-	out.Name = strings.Trim(forFileName.ReplaceAllString(r.report.Name, "-"), "-") + "-RP-" + strconv.Itoa(result.Number) + out.Name
+	out := coreapi.ReportFile{Number: result.Number, Rows: table.Count, Content: table.File}
+	out.Name, out.Type = fileName(r.report.Name, result.Number, r.file)
 	return out, nil
+}
+
+func fileName(report string, number int, form string) (name, kind string) {
+	name = strings.Trim(forFileName.ReplaceAllString(report, "-"), "-") + "-RP-" + strconv.Itoa(number)
+	switch form {
+	case "excel":
+		return name + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+	case "csv":
+		return name + ".csv", "text/csv"
+	}
+	return name, "application/json"
 }
 
 // Try runs a query that is not saved, for the offices of its author.
@@ -119,7 +137,7 @@ func (m Module) Try(ctx context.Context, i *program.Institution, in coreapi.Repo
 	r.report.Name = cmp.Or(strings.TrimSpace(in.Name), "New report")
 	r.report.Query, r.report.Kind, r.report.Totals = in.Query, in.Kind, in.Totals
 	r.report.Letter = in.Letter
-	_, out, err := m.do(ctx, i, r)
+	_, out, err := m.do(ctx, i, &r)
 	return out, err
 }
 
@@ -150,7 +168,32 @@ func (r run) check() error {
 	return nil
 }
 
-func (m Module) do(ctx context.Context, i *program.Institution, r run) (table inside.ReportTable, out coreapi.ReportResult, err error) {
+// offices gives nothing for the whole institution, else a list, which may be
+// empty.
+func (r run) offices(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
+	var offices []uuid.UUID
+	if !r.where.Everywhere {
+		offices = append([]uuid.UUID{}, r.where.Offices...)
+	}
+	if top := r.choices.OfficeId; top != nil {
+		if !r.where.Covers(*top) {
+			return nil, reach.ErrOutside
+		}
+		below, err := organisation.OfficesBelow(ctx, q, *top)
+		if err != nil {
+			return nil, err
+		}
+		offices = []uuid.UUID{}
+		for _, id := range below {
+			if r.where.Covers(id) {
+				offices = append(offices, id)
+			}
+		}
+	}
+	return offices, nil
+}
+
+func (m Module) do(ctx context.Context, i *program.Institution, r *run) (table inside.ReportTable, out coreapi.ReportResult, err error) {
 	if err := r.check(); err != nil {
 		return table, out, err
 	}
@@ -162,25 +205,9 @@ func (m Module) do(ctx context.Context, i *program.Institution, r run) (table in
 	if err != nil {
 		return table, out, err
 	}
-	// Nothing for the whole institution, else a list, which may be empty.
-	var offices []uuid.UUID
-	if !r.where.Everywhere {
-		offices = append([]uuid.UUID{}, r.where.Offices...)
-	}
-	if top := r.choices.OfficeId; top != nil {
-		if !r.where.Covers(*top) {
-			return table, out, reach.ErrOutside
-		}
-		below, err := organisation.OfficesBelow(ctx, i.Pool, *top)
-		if err != nil {
-			return table, out, err
-		}
-		offices = []uuid.UUID{}
-		for _, id := range below {
-			if r.where.Covers(id) {
-				offices = append(offices, id)
-			}
-		}
+	offices, err := r.offices(ctx, i.Pool)
+	if err != nil {
+		return table, out, err
 	}
 	facts, err := r.facts(ctx, i.Pool)
 	if err != nil {
@@ -188,7 +215,19 @@ func (m Module) do(ctx context.Context, i *program.Institution, r run) (table in
 	}
 	openDay := r.choices.Day != nil && !r.choices.Day.Before(date) || r.choices.To != nil && !r.choices.To.Before(date) || r.choices.Day == nil && r.choices.To == nil
 
-	var id, key uuid.UUID
+	if len(r.report.Hidden) > 0 {
+		roles, err := m.Access.RolesOf(ctx, i, digits)
+		if err != nil {
+			return table, out, err
+		}
+		r.digits = len(roles) > 0
+	}
+	name, actor := me.FirstName+" "+me.LastName, me.Actor()
+	if r.byTime {
+		name, actor = "the system, for "+name, change.Actor{Kind: change.System}
+	}
+
+	var key uuid.UUID
 	var report *uuid.UUID
 	var version *int
 	if r.report.Version > 0 {
@@ -197,7 +236,7 @@ func (m Module) do(ctx context.Context, i *program.Institution, r run) (table in
 	if err := i.Pool.QueryRow(ctx, `
 		INSERT INTO reports.run (report_id, version, name, user_id, user_office_id, what, office_id, offices, choices)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id, number, key, started_at`,
-		report, version, r.report.Name, me.ID, me.Office, r.what, r.choices.OfficeId, offices, facts).Scan(&id, &out.Number, &key, &out.MadeAt); err != nil {
+		report, version, r.report.Name, me.ID, me.Office, r.what, r.choices.OfficeId, offices, facts).Scan(&r.id, &out.Number, &key, &out.MadeAt); err != nil {
 		return table, out, err
 	}
 	kept := map[string]any{"number": out.Number, "report": r.report.Name, "what": r.what}
@@ -207,19 +246,23 @@ func (m Module) do(ctx context.Context, i *program.Institution, r run) (table in
 	if r.what == coreapi.ReportTried {
 		kept["query"] = r.report.Query
 	}
-	line := audit.Line{Record: "reports.run", ID: id, New: kept}
+	if r.later {
+		kept["for"] = me.ID
+	}
+	line := audit.Line{Record: "reports.run", ID: r.id, New: kept}
 	if r.choices.OfficeId != nil {
 		line.Office = *r.choices.OfficeId
 	}
-	if err := audit.Noted(ctx, i.Pool, audit.Look, r.action, me.Actor(), line); err != nil {
+	if err := audit.Noted(ctx, i.Pool, audit.Look, r.action, actor, line); err != nil {
 		return table, out, err
 	}
 
-	order := inside.ReportOrder{Key: key, Query: r.report.Query, Rows: r.rows, Totals: r.report.Totals,
+	order := inside.ReportOrder{Key: key, Query: r.report.Query, Rows: r.rows, Totals: r.report.Totals, File: r.file, Large: r.large,
 		Choices: inside.ReportChoices{Day: text(r.choices.Day), From: text(r.choices.From), To: text(r.choices.To), Currency: r.choices.Currency, Account: r.choices.AccountId, Staff: r.choices.StaffId}}
-	name := me.FirstName + " " + me.LastName
-	if r.what == coreapi.ReportExcel || r.what == coreapi.ReportCSV {
-		order.File = string(r.what)
+	if !r.digits {
+		order.Hidden = r.report.Hidden
+	}
+	if order.File != "" {
 		_, _, zoneName, err := organisation.Languages(ctx, i.Pool)
 		if err != nil {
 			return table, out, err
@@ -254,7 +297,7 @@ func (m Module) do(ctx context.Context, i *program.Institution, r run) (table in
 	// Written also when the person closed the page meanwhile.
 	last, cancelLast := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancelLast()
-	if _, err2 := i.Pool.Exec(last, `UPDATE reports.run SET ended_at = clock_timestamp(), rows = $2, problem = nullif($3, '') WHERE id = $1`, id, table.Count, why); err2 != nil {
+	if _, err2 := i.Pool.Exec(last, `UPDATE reports.run SET ended_at = clock_timestamp(), rows = $2, problem = nullif($3, '') WHERE id = $1`, r.id, table.Count, why); err2 != nil {
 		return table, out, errors.Join(err, err2)
 	}
 	if err != nil {

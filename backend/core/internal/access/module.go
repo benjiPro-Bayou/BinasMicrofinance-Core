@@ -116,6 +116,8 @@ func Messages() []messages.Kind {
 		alert(auditChanged, "Audit trail changed", "The audit trail was changed", "The check of the audit trail on [time] found records that somebody changed or removed."),
 		alert(largeExport, "Large file taken out", "A large file left the system", "[user] took a file with [rows] rows out on [time]. Which one is in the office portal, under Reports, Made and exported, or in the audit trail.", who, rows),
 		alert(jobFailed, "Job stopped", "A job stopped", "A job stopped on [time] and needs a person. While the day end waits, the business date stays. Look at it in the office portal, under System and Jobs."),
+		alert(reportFailed, "Report by time failed", "A report was not sent", "[report], due on [time], could not be made after three tries. Who waits for it and why is in the office portal, under Reports, Sent by time.",
+			messages.Field{Name: "report", Text: "Name of the report", Sample: "Trial balance"}),
 	}
 }
 
@@ -133,6 +135,7 @@ const (
 	vaultAway          = "access.vault_away"
 	jobFailed          = "access.job_failed"
 	largeExport        = "access.large_export"
+	reportFailed       = "access.report_failed"
 	auditChanged       = "access.audit_changed"
 )
 

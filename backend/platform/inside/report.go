@@ -17,6 +17,7 @@ const ReportLimit = 2 * time.Minute
 const (
 	RowsOnScreen = 1000
 	RowsInFile   = 20000
+	RowsInLarge  = 200000 // a second person said yes
 	RowsOnTrial  = 100
 )
 
@@ -29,6 +30,10 @@ type ReportOrder struct {
 	// total, which is of all rows.
 	Rows   int      `json:"rows"`
 	Totals []string `json:"totals"`
+	// Hidden names the columns that show only their last four digits.
+	Hidden []string `json:"hidden,omitempty"`
+	// Large: a second person agreed to a file with more rows.
+	Large bool `json:"large,omitempty"`
 	// File is empty, "excel" or "csv". Heading stands above the table.
 	File    string       `json:"file,omitempty"`
 	Heading []ReportFact `json:"heading,omitempty"`
@@ -53,7 +58,7 @@ type ReportTable struct {
 	Columns []ReportColumn `json:"columns"`
 	Rows    [][]*string    `json:"rows"`
 	Totals  []*string      `json:"totals,omitempty"`
-	// Count is how many rows there are, at most RowsInFile. More says that
+	// Count is how many rows there are, at most RowsInFile or RowsInLarge. More says that
 	// there are still others.
 	Count int    `json:"count"`
 	More  bool   `json:"more"`

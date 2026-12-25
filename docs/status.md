@@ -21,6 +21,7 @@
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
+| 2J Reports by time and kept reports | The core is ready, the pages follow; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
 
@@ -287,8 +288,8 @@ There are eleven reports: trial balance, balance sheet, income statement, genera
 ledger, journal, result, largest expenses, offices and staff, open offices, staff
 by district, and an employment letter. Reports on clients, loans and savings come with them.
 
-- Excel and CSV files have at most 20,000 rows. More, with a second person, and
-  the list of kept files come with 2J. So does sending by time.
+- Excel and CSV files made on the spot have at most 20,000 rows. More, kept files
+  and sending by time: see 2J.
 - PDF is made by the print window of the browser.
 - The message to compliance about files with more than 5,000 rows comes in 1N.
 - Reports read the main database, at most four at once. On the live servers they read its copy (1P).
@@ -658,3 +659,28 @@ Limits:
   officers no rights for loans. Somebody gives them in the role matrix.
 - The facts sheet has words only in English. For another language somebody writes
   them under "Words of the loan facts sheet".
+
+## 2J Reports by time and kept reports, the first half
+
+A report goes to people or roles each day, week or month and is kept. Decisions:
+`docs/decisions/0025-reports-by-time.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.22 a planned report reaches the chosen people at its time; after three tries the administrators hear it | `TestReportsByTime`: with a day that is still open, and with the report program switched off; `TestTimes` | The message goes to the portal and by e-mail |
+| A1.23 no line of another branch, also in a file; every opened or taken report is in the list | `TestReportsByTime`: one sending to a manager and an accountant, and a manager who moves to another branch | |
+| Large files need a second person; hidden digits; a number on each file | `TestKeptReports`: 30,000 rows; `TestHide` | At most 200,000 rows and about 24 MB of text |
+
+Limits:
+
+- **Not built:** ready reports of accounts and loans (they need 2C and 2D), sending to
+  a partner or a folder, and files by e-mail.
+- One worker makes one report after the other. 800 reports of 3 seconds each take
+  40 minutes, so sendings to all branches should not all have the same time. The
+  real speed was not measured; that is part of 2L.
+- Which columns hide their digits is chosen by the author of a report. No report of
+  today holds such numbers; those of accounts will.
+- Kept reports are removed after 400 days. This is not a setting yet.
+- An installation that exists already must give its roles the new rights: "Send
+  reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".
+- A copy without a storage for files cannot keep reports. Sendings fail there.

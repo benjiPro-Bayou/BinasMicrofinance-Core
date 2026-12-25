@@ -82,7 +82,7 @@ func TestSharesAndDividends(t *testing.T) {
 	trade("Marta", "sales", 5, "")
 	s.expect("with the new price", state("Marta"), "active 20 2200.00 2000.00 15 2025-12-16")
 	s.expect("paid with the new price", s.money(savings["Marta"]), "3027.00 3027.00") // 2990 - 510 + 547
-	s.kept()
+	s.balanced()
 
 	// Dividends: 100.00 for the first ten days of December.
 	asks := func(what, expected string) {
@@ -121,7 +121,7 @@ func TestSharesAndDividends(t *testing.T) {
 	}
 	s.expect("the part of one", strings.Split(s.moved(savings["Marta"]), ", ")[0], "dividend 62.31 2025-12-12") // 225 of 325, less 10%
 	s.expect("the part of the other", strings.Split(s.moved(savings["Yonas"]), ", ")[0], "dividend 27.69 2025-12-12")
-	s.kept()
+	s.balanced()
 
 	// 3.00 for each share that was held for three days. One account is blocked.
 	s.put("/accounts/"+savings["Yonas"]+"/blocks/"+newID(), object{"what": "all", "reason": "Lost papers"}, "")
@@ -147,7 +147,7 @@ func TestSharesAndDividends(t *testing.T) {
 	s.nights("2025-12-16")
 	s.expect("the part that waited", s.money(other), "13.50 13.50")
 	s.expect("all is paid", words(s.read("/dividends/" + second)["status"], len(s.items("/dividends")), len(s.items("/dividends/"+second+"/payouts?status=waits"))), "paid 3 0")
-	s.kept()
+	s.balanced()
 
 	// A mistake is taken back, but not when a dividend counts it.
 	x := trade("Tigist", "purchases", 2, "")
@@ -181,5 +181,5 @@ func TestSharesAndDividends(t *testing.T) {
 		t.Errorf("the list: %v", list)
 	}
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }

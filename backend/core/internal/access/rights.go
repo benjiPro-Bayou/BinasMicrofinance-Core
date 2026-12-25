@@ -174,11 +174,11 @@ func (m *Module) reachOf(ctx context.Context, i *program.Institution, me Me, d a
 		if d.Kind != action.View && levelOf(h.Level)&makes == 0 {
 			continue
 		}
-		if h.KnownNetwork && !me.rules.known(me.visitor.Origin) {
+		if h.KnownNetwork && !me.later && !me.rules.known(me.visitor.Origin) {
 			answer = errNetwork
 			continue
 		}
-		if h.WorkingHours {
+		if h.WorkingHours && !me.later {
 			if open == nil {
 				yes, err := workingNow(ctx, i.Pool, me)
 				if err != nil {
