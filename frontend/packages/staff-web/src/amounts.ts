@@ -32,6 +32,11 @@ export const worth = (notes: Record<string, number>, decimals = 2) => text(Objec
 
 /** The first amount less the second one. Below zero: something is missing. */
 export const minus = (a: string, b: string, decimals = 2) => text(units(a) - units(b), decimals);
+/** The next amount that notes and coins can pay. */
+export function payable(a: string, step?: string) {
+  const [all, one] = [units(a), units(step ?? '')];
+  return one ? text(((all + one - 1n) / one) * one, placesOf(a)) : amount(a);
+}
 export const isNothing = (amount: string) => !/[1-9]/.test(amount);
 
 export const money = (l: { amount: string; currency: string }) => `${l.currency} ${amount(l.amount)}`;

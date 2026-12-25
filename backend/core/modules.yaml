@@ -58,4 +58,4 @@ loans: [organisation, ledger, numbers, products, calculation, clients, groups, c
 # letter goes out while a complaint about a loan is open.
 recovery: [organisation, messages, access, clients, collateral, loans, complaints, files]
 # What loan officers collect outside the office. The teller books it.
-collections: [organisation, access, clients, groups, accounts, loans, counter]
+collections: [organisation, access, clients, groups, accounts, cash, loans, counter]

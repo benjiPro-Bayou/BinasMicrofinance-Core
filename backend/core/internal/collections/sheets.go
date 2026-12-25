@@ -15,6 +15,7 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/groups"
@@ -188,6 +189,10 @@ func (w whose) checked(ctx context.Context, tx pgx.Tx, in coreapi.CollectionShee
 	if err != nil {
 		return nil, err
 	}
+	step, err := cash.Step(ctx, tx, in.Currency)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]line, len(in.Lines))
 	have := map[uuid.UUID]bool{}
 	for n, x := range in.Lines {
@@ -208,6 +213,8 @@ func (w whose) checked(ctx context.Context, tx pgx.Tx, in coreapi.CollectionShee
 			return nil, httpapi.Wrong(field+"amount", "too_many_decimals", fmt.Sprintf("at most %d digits after the point", currency.Decimals()))
 		case !amount.IsPositive():
 			return nil, httpapi.Wrong(field+"amount", "field_wrong", "this must be more than zero")
+		case step != nil && !amount.Decimal().Mod(*step).IsZero():
+			return nil, cash.NotPayable(field+"amount", in.Currency, *step)
 		}
 		l.amount = amount.Decimal()
 		var key uuid.UUID
@@ -414,11 +421,11 @@ func (m *Module) Receive(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	case r.user == c.Actor.ID:
 		return 0, errOwn
 	}
-	cash, err := money.ParseDecimal(in.Cash)
+	counted, err := money.ParseDecimal(in.Cash)
 	if err != nil {
 		return 0, httpapi.Wrong("cash", "field_wrong", "this is no amount")
 	}
-	if !cash.Equal(r.total()) {
+	if !counted.Equal(r.total()) {
 		return 0, errCash
 	}
 	version, err := r.goes(ctx, tx, c, coreapi.CollectionReceived, nil)

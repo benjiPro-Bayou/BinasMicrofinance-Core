@@ -9,6 +9,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/loans"
@@ -102,6 +103,14 @@ func Start(ctx context.Context, q database.Querier, p coreapi.StartCollectionShe
 	text, err := texts(ctx, q, out.Currency)
 	if err != nil {
 		return out, err
+	}
+	step, err := cash.Step(ctx, q, out.Currency)
+	if err != nil {
+		return out, err
+	}
+	if step != nil {
+		s := step.String()
+		out.CashStep = &s
 	}
 	at, err := organisation.OfficeNames(ctx, q, []uuid.UUID{w.office})
 	if err != nil {

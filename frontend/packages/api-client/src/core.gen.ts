@@ -11399,6 +11399,8 @@ export interface components {
         CollectionStart: {
             day: components["schemas"]["Day"];
             currency: string;
+            /** @description The smallest amount that notes and coins can pay */
+            cash_step?: string;
             office?: components["schemas"]["Named"];
             clients: components["schemas"]["CollectionClient"][];
         };

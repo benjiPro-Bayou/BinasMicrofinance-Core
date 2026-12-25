@@ -38,7 +38,7 @@ func TestCollectionSheets(t *testing.T) {
 	// What is to be collected: today nothing yet, on the day of the first
 	// payment that one.
 	start := l.officer.read("/collection-sheets/start?group=" + selam)
-	if words(start["day"], start["currency"], start["office"].(object)["name"]) != "2026-12-24 ETB Bole" || gave(start) != "Marta Of Marta <nil> loan 0.00 <nil> false saves <nil> false; Tigist Of Tigist <nil>; Zema Of Zema <nil>" {
+	if words(start["day"], start["currency"], start["cash_step"], start["office"].(object)["name"]) != "2026-12-24 ETB 0.05 Bole" || gave(start) != "Marta Of Marta <nil> loan 0.00 <nil> false saves <nil> false; Tigist Of Tigist <nil>; Zema Of Zema <nil>" {
 		t.Errorf("today: %v", start)
 	}
 	due := next["next_amount"].(string)
@@ -66,6 +66,7 @@ func TestCollectionSheets(t *testing.T) {
 		"not_member":     {"lines": []object{line(x.yonas, "loan_id", other, "10")}},
 		"not_found":      {"lines": []object{line(tigist, "loan_id", loan, "10")}},
 		"too_much":       {"lines": []object{line(x.marta, "loan_id", loan, "90000")}},
+		"cash_step":      {"lines": []object{line(x.marta, "loan_id", loan, "10.01")}},
 		"twice":          {"lines": []object{line(x.marta, "loan_id", loan, "10"), line(x.marta, "loan_id", loan, "10")}},
 		"field_missing":  {"lines": []object{{"client_id": x.marta, "amount": "10"}}},
 		"field_wrong":    {"day": "2026-12-25"},

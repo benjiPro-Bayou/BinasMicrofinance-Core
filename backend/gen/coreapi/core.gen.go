@@ -8319,6 +8319,8 @@ type CollectionSheetList struct {
 
 // CollectionStart defines model for CollectionStart.
 type CollectionStart struct {
+	// CashStep The smallest amount that notes and coins can pay
+	CashStep *string            `json:"cash_step,omitempty"`
 	Clients  []CollectionClient `json:"clients"`
 	Currency string             `json:"currency"`
 
