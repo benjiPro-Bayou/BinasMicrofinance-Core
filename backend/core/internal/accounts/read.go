@@ -31,6 +31,7 @@ type seen struct {
 	money ledger.Held
 	stops []stop
 	terms products.AccountTerms
+	term  *term
 }
 
 func (s seen) text(d decimal.Decimal) string {
@@ -39,7 +40,7 @@ func (s seen) text(d decimal.Decimal) string {
 
 // usable is what the client can take out now.
 func (s seen) usable() decimal.Decimal {
-	if s.status != coreapi.AccountActive || stopped(s.stops, true) {
+	if s.status != coreapi.AccountActive || stopped(s.stops, true) || s.term.runs() && !s.terms.Deposit.Withdrawals {
 		return decimal.Zero
 	}
 	return decimal.Max(available(s.money.Balance, s.floor(s.terms), s.stops), decimal.Zero)
@@ -58,12 +59,18 @@ func look(ctx context.Context, q database.Querier, list []account, today day.Dat
 	if err != nil {
 		return nil, err
 	}
+	agreed, err := termsNow(ctx, q, ids)
+	if err != nil {
+		return nil, err
+	}
 	out, known := make([]seen, len(list)), terms{}
 	for n, a := range list {
 		out[n] = seen{account: a, money: money[a.id]}
-		if out[n].terms, err = known.of(ctx, q, a.product, today); err != nil {
+		if out[n].terms, err = known.of(ctx, q, a, today); err != nil {
 			return nil, err
 		}
+		out[n].term = agreed[a.id]
+		out[n].term.agree(&out[n].terms)
 		for _, s := range open {
 			if s.account == a.id {
 				out[n].stops = append(out[n].stops, s)
@@ -97,6 +104,9 @@ func show(ctx context.Context, q database.Querier, list []seen) ([]coreapi.Accou
 		out[n] = coreapi.Account{Id: s.id, Kind: s.kind, Number: s.number, Client: short(s.client, names[s.client]), Office: coreapi.Named{Id: s.office, Name: offices[s.office]},
 			Product: coreapi.Named{Id: s.product, Name: s.terms.Name}, Status: s.status, Blocked: stopped(s.stops, true), Currency: s.currency, Balance: s.text(s.money.Balance),
 			Available: s.text(s.usable()), OpenedOn: s.openedOn, UsedOn: s.usedOn}
+		if s.term != nil {
+			out[n].EndsOn = s.term.until
+		}
 		if s.staff != nil {
 			out[n].Staff = &coreapi.Named{Id: *s.staff, Name: people[*s.staff]}
 		}
@@ -144,6 +154,9 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 	if p.Client != nil {
 		and(`(a.client_id = ? OR a.id IN (SELECT account_id FROM accounts.person WHERE client_id = ? AND until_on IS NULL))`, *p.Client)
 	}
+	if p.EndsBy != nil {
+		and(`a.id IN (SELECT account_id FROM accounts.term WHERE status = 'open' AND until_on <= ?)`, *p.EndsBy)
+	}
 	if p.Staff != nil {
 		if id, err := uuid.Parse(*p.Staff); err == nil {
 			and(`a.staff_id = ?`, id)
@@ -154,7 +167,7 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 		}
 	}
 	if p.Search != nil && strings.TrimSpace(*p.Search) != "" {
-		accounts, who, err := search(ctx, q, *p.Search)
+		accounts, who, err := Search(ctx, q, *p.Search, coreapi.NumberSavings)
 		if err != nil {
 			return out, err
 		}
@@ -185,8 +198,9 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 	return out, err
 }
 
-// search finds accounts by their number, and clients by theirs or by a name.
-func search(ctx context.Context, q database.Querier, text string) (accounts, who []uuid.UUID, err error) {
+// Search finds accounts of a kind by their number, and clients by theirs or by
+// a name.
+func Search(ctx context.Context, q database.Querier, text string, kind coreapi.NumberKind) (accounts, who []uuid.UUID, err error) {
 	accounts, who = []uuid.UUID{}, []uuid.UUID{}
 	if strings.ContainsFunc(text, unicode.IsDigit) {
 		found, err := numbers.Find(ctx, q, strings.TrimSpace(text))
@@ -195,7 +209,7 @@ func search(ctx context.Context, q database.Querier, text string) (accounts, who
 		}
 		for _, f := range found {
 			switch f.Kind {
-			case coreapi.NumberSavings:
+			case kind:
 				accounts = append(accounts, f.Record)
 			case coreapi.NumberClient, coreapi.NumberCompany:
 				who = append(who, f.Record)
@@ -315,7 +329,7 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Acc
 	for _, c := range t.Charges {
 		out.Rules.Charges = append(out.Rules.Charges, coreapi.AccountRuleCharge{Id: c.ID, Name: c.Name, When: c.When})
 	}
-	return out, nil
+	return out, s.more(ctx, q, today, &out)
 }
 
 // Movements gives what came in and went out, the newest first.
@@ -434,7 +448,8 @@ func Movements(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.
 }
 
 var moveTexts = map[coreapi.MovementKind]string{coreapi.MoveDeposit: "Deposit", coreapi.MoveWithdrawal: "Withdrawal", coreapi.MoveTransfer: "Transfer", coreapi.MoveInterest: "Interest", coreapi.MoveTax: "Tax on interest",
-	coreapi.MoveOverdraft: "Interest on the overdraft", coreapi.MoveCharge: "Charge", coreapi.MoveChargeTax: "Tax on a charge", coreapi.MoveOpening: "Balance from the old system", coreapi.MoveUnclaimed: "Unclaimed money"}
+	coreapi.MoveOverdraft: "Interest on the overdraft", coreapi.MoveCharge: "Charge", coreapi.MoveChargeTax: "Tax on a charge", coreapi.MoveOpening: "Balance from the old system", coreapi.MoveUnclaimed: "Unclaimed money",
+	coreapi.MoveShares: "Shares", coreapi.MoveDividend: "Dividend"}
 
 func numbersOf(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]coreapi.AccountOther, error) {
 	out := map[uuid.UUID]coreapi.AccountOther{}

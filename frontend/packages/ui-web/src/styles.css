@@ -174,6 +174,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .tools > * { flex: 0 1 230px; }
 .tools > :first-child { flex: 1 1 240px; max-width: 420px; }
+.tools > .pills { flex: 0 1 auto; max-width: 100%; }
 .pills { display: flex; gap: 8px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
 .pill { flex: none; min-height: 42px; padding: 0 14px; border: 1px solid #bccbe6; border-radius: 999px; background: #fff; font-size: 14.5px; font-weight: 500; cursor: pointer; }
 .pill:hover { background: var(--tint); }
@@ -236,6 +237,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .dialog::backdrop { background: rgb(11 31 68 / .45); }
 
 @media (min-width: 861px) {
+  .pills { flex-wrap: wrap; }
   .side-group:not(.current):hover .fly, .side-group:not(.current):focus-within .fly { visibility: visible; opacity: 1; transition: opacity .12s .12s, visibility 0s .12s; }
 }
 @media (max-width: 1120px) and (min-width: 861px) { .person > span:last-child { display: none; } }

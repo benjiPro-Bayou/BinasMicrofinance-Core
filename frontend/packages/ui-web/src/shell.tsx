@@ -208,7 +208,7 @@ function FindBox({ workspaces, open, find }: { workspaces: Workspace[]; open: bo
   const close = () => { setText(''); pick.reset(); };
   const box = useDismiss<HTMLFormElement>(close);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
-  const what = find ? 'Search clients and the menu' : 'Search the menu';
+  const what = find ? 'Search clients, accounts and the menu' : 'Search the menu';
   const line = (words: string) => <p className="table-message" role="option" aria-selected={false}>{words}</p>;
   return (
     <form className={`find${open ? ' open' : ''}`} role="search" ref={box} onSubmit={(e) => e.preventDefault()}>

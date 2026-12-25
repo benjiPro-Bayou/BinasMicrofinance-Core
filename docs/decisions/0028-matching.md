@@ -1,4 +1,4 @@
-# 0027 Matching statements of banks and partners
+# 28. Matching statements of banks and partners
 
 Piece 2I, second part (feature 4.12, criterion A4.9).
 

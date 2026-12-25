@@ -24,14 +24,14 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Employees');
   const tabs = page.getByRole('navigation', { name: 'Organization' });
   await expect(tabs.getByRole('link', { name: 'Employees' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Office limits' }).click();
+  await tabs.getByRole('link', { name: 'Exchange rules' }).click();
   await expect(page.getByText('It comes with: a later stage.')).toBeVisible();
 });
 
 test('the search finds a page with the keyboard', async ({ page }) => {
   await page.goto('/office/back-office');
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
   await box.fill('zzz');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('trial');

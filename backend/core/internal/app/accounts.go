@@ -2,16 +2,22 @@ package app
 
 import (
 	"context"
+	"errors"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/jobs"
+	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
+	"binascore.local/backend/platform/inside"
+	"binascore.local/backend/platform/program"
 )
 
 // officeParts lets every office with clients go through the night on its own.
@@ -29,12 +35,18 @@ func officeParts(ctx context.Context, tx pgx.Tx, _ day.Date) (list []jobs.Part, 
 
 // accountSteps are the steps of the day end that work on savings and
 // deposits, by their names.
-func accountSteps() map[string]jobs.Step {
+func accountSteps(m *accounts.Module) map[string]jobs.Step {
+	next := func(find func(context.Context, pgx.Tx, day.Date, uuid.UUID, int) ([]uuid.UUID, error)) func(context.Context, pgx.Tx, day.Date, jobs.Part, uuid.UUID, int) ([]uuid.UUID, error) {
+		return func(ctx context.Context, tx pgx.Tx, date day.Date, _ jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
+			return find(ctx, tx, date, after, limit)
+		}
+	}
 	return map[string]jobs.Step{
-		"stops": {Name: "stops", Text: "End blocks and holds whose time is over", Do: accounts.EndStops,
-			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, _ jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
-				return accounts.Ending(ctx, tx, date, after, limit)
-			}},
+		"standing":     {Name: "standing", Text: "Pay the standing instructions", Next: next(accounts.Due), Do: m.Run},
+		"missed":       {Name: "missed", Text: "Look for deposits that were missed", Next: next(accounts.Missing), Do: accounts.Missed, Failed: accounts.Lock},
+		"interest_out": {Name: "interest_out", Text: "Send the interest of deposits to other accounts", Next: next(accounts.Given), Do: m.Give},
+		"deposits":     {Name: "deposits", Text: "Pay out or renew deposits whose term is over", Next: next(accounts.Mature), Do: m.End, Failed: accounts.Lock},
+		"stops":        {Name: "stops", Text: "End blocks and holds whose time is over", Next: next(accounts.Ending), Do: accounts.EndStops},
 		"charges": {Name: "charges", Text: "Take the charges of accounts", Parts: officeParts, Do: accounts.Charges, Failed: accounts.Lock,
 			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 				return accounts.Charged(ctx, tx, date, p.About, after, limit)
@@ -97,8 +109,42 @@ func (a *App) ListAccountMovements(ctx context.Context, r coreapi.ListAccountMov
 	return coreapi.ListAccountMovements200JSONResponse(out), nil
 }
 
+func (a *App) GetAccountEnding(ctx context.Context, r coreapi.GetAccountEndingRequestObject) (coreapi.GetAccountEndingResponseObject, error) {
+	var out coreapi.AccountEnding
+	undo := errors.New("only to look")
+	err := pgx.BeginFunc(ctx, current(ctx).Pool, func(tx pgx.Tx) error {
+		today, err := organisation.HoldBusinessDate(ctx, tx)
+		if err != nil {
+			return err
+		}
+		c, err := change.OnServer(ctx, tx, "accounts.status.change", today, change.ServerWork)
+		if err != nil {
+			return err
+		}
+		if out, err = a.accounts.Figures(ctx, tx, c, r.Id); err != nil {
+			return err
+		}
+		return undo
+	})
+	if !errors.Is(err, undo) {
+		return nil, err
+	}
+	return coreapi.GetAccountEnding200JSONResponse(out), nil
+}
+
+func (a *App) ListStandingInstructions(ctx context.Context, r coreapi.ListStandingInstructionsRequestObject) (coreapi.ListStandingInstructionsResponseObject, error) {
+	out, err := accounts.Standings(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListStandingInstructions200JSONResponse(out), nil
+}
+
 func (a *App) OpenAccount(ctx context.Context, r coreapi.OpenAccountRequestObject) (coreapi.OpenAccountResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		if err := a.limits.Opens(ctx, tx, r.Body.ClientId, r.Body.ProductId); err != nil {
+			return 0, err
+		}
 		return a.accounts.Open(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
@@ -245,4 +291,127 @@ func (a *App) UndoAccountEntry(ctx context.Context, r coreapi.UndoAccountEntryRe
 		return nil, err
 	}
 	return coreapi.UndoAccountEntry200JSONResponse(out), nil
+}
+
+func (a *App) SaveAccountTerm(ctx context.Context, r coreapi.SaveAccountTermRequestObject) (coreapi.SaveAccountTermResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.Term(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveAccountTerm200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) GiveAccountNotice(ctx context.Context, r coreapi.GiveAccountNoticeRequestObject) (coreapi.GiveAccountNoticeResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.GiveNotice(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GiveAccountNotice200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) EndAccountNotice(ctx context.Context, r coreapi.EndAccountNoticeRequestObject) (coreapi.EndAccountNoticeResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.EndNotice(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.EndAccountNotice200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) WritePaymentOrder(ctx context.Context, r coreapi.WritePaymentOrderRequestObject) (coreapi.WritePaymentOrderResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.WriteOrder(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.WritePaymentOrder200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) SignPaymentOrder(ctx context.Context, r coreapi.SignPaymentOrderRequestObject) (coreapi.SignPaymentOrderResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.Sign(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SignPaymentOrder200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) EndPaymentOrder(ctx context.Context, r coreapi.EndPaymentOrderRequestObject) (coreapi.EndPaymentOrderResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.EndOrder(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.EndPaymentOrder200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) AddStandingInstruction(ctx context.Context, r coreapi.AddStandingInstructionRequestObject) (coreapi.AddStandingInstructionResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.AddStanding(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.AddStandingInstruction200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) EndStandingInstruction(ctx context.Context, r coreapi.EndStandingInstructionRequestObject) (coreapi.EndStandingInstructionResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.accounts.EndStanding(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.EndStandingInstruction200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+// accountMessages are what clients hear about their accounts.
+func accountMessages() []messages.Kind {
+	field := func(name, text, sample string) messages.Field {
+		return messages.Field{Name: name, Text: text, Sample: sample}
+	}
+	account, amount := field("account", "Last digits of the account", "4471"), field("amount", "Amount", "ETB 1,500.00")
+	kind := func(kind, name, title, body string, more ...messages.Field) messages.Kind {
+		return messages.Kind{Kind: kind, Name: name, Group: "Accounts", Class: inside.PaymentClass, Fields: append([]messages.Field{account, amount}, more...), First: []string{inside.SMS}, Title: title, Body: body}
+	}
+	order := field("name", "Name of the standing instruction", "Rent share")
+	return []messages.Kind{
+		kind("accounts.standing_again", "Standing instruction waits for money", "Too little money", "[name], [amount]: there is too little money in your account ending in [account]. We try again until [until].", order, field("until", "Last day", "2026-12-27")),
+		kind("accounts.standing_failed", "Standing instruction not paid", "Not paid", "[name], [amount] was not paid from your account ending in [account]. Please come to your branch.", order),
+		kind("accounts.deposit_ended", "Deposit ended", "Your deposit ended", "The term of your deposit of [amount], account ending in [account], is over."),
+		kind("accounts.deposit_renewed", "Deposit renewed", "Your deposit was renewed", "Your deposit of [amount], account ending in [account], was renewed until [until].", field("until", "Last day", "2027-12-27")),
+	}
+}
+
+// tellClients sends what the night left for clients. Who has no phone hears
+// it at the branch.
+func (a *App) tellClients(ctx context.Context, i *program.Institution, until time.Time) error {
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return err
+	}
+	for n := 1; n > 0 && time.Now().Before(until); {
+		if err := pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) (err error) {
+			n, err = accounts.Tell(ctx, tx, 100, func(client uuid.UUID, kind string, fields map[string]string) error {
+				phone, email, language, err := clients.Contact(ctx, tx, keys, client)
+				if err != nil || phone.Reveal() == "" {
+					return err
+				}
+				_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Email: email, Language: language}, fields)
+				return err
+			})
+			return err
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
 }

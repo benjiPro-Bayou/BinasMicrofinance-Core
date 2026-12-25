@@ -315,6 +315,9 @@ func checkShare(_ *reader, c content) error {
 	if err := order(c, "least", "usual", "most"); err != nil {
 		return err
 	}
+	if len(c.rows("market")) > 0 && !c.has("difference") {
+		return wrong("content.difference", "field_missing", "a share that changes its price needs this account")
+	}
 	return twice("content.market.%d.from", column(c.rows("market"), textIn("from")), "row_twice", "this date is there twice")
 }
 
@@ -326,12 +329,7 @@ func tryShare(r *reader, c, s content) (out coreapi.ItemResult, err error) {
 	if s.number("shares") > c.number("to_issue") {
 		return out, wrong("sample.shares", "sample_outside", "there are not so many shares to issue")
 	}
-	price, last := c.decimal("price"), ""
-	for _, row := range c.rows("market") {
-		if from := row.text("from"); from <= s.text("date") && from > last {
-			price, last = row.decimal("price"), from
-		}
-	}
+	price := c.priceOn(s.text("date"))
 	value, charges := price.Mul(count), decimal.Zero
 	for _, id := range c.ids("charges") {
 		_, ch, err := latest(r.ctx, r.q, id)

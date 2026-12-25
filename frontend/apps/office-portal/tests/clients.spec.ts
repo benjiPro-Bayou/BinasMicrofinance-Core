@@ -303,7 +303,7 @@ test('the search on top finds a client by name, phone and number', async ({ page
   for (const words of [name, mobile, number]) {
     await open(page, '/office/accounting');
     if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-    const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
+    const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
     await box.fill(words);
     await expect(page.getByRole('option', { name: new RegExp(name) })).toBeVisible();
     await box.press('ArrowDown');

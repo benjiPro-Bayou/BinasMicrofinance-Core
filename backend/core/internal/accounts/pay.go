@@ -44,7 +44,7 @@ func texts(reference, note *string) (string, string, error) {
 }
 
 // way finds where money comes from or goes to.
-func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p Payment) (uuid.UUID, error) {
+func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p *Payment) (uuid.UUID, error) {
 	types, err := organisation.PaymentTypes(ctx, tx)
 	if err != nil {
 		return uuid.Nil, err
@@ -60,24 +60,40 @@ func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p
 	case m.Cash == nil:
 		return uuid.Nil, httpapi.Wrong("payment_type_id", "cash_at_counter", "cash is taken and given at the counter, with a drawer")
 	}
+	p.Cash = true
 	return m.Cash(ctx, tx, c, p)
 }
 
-func (m *Module) checks(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) error {
+// checks asks the other modules whether a payment is possible.
+func (m *Module) checks(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, p Payment) error {
+	if p.Amount.IsNegative() {
+		b.out = &p
+	}
 	for _, check := range m.Checks {
-		if err := check(ctx, tx, c, p); err != nil {
+		after, err := check(ctx, tx, c, p)
+		if err != nil {
 			return err
+		}
+		if after != nil {
+			b.after = append(b.after, after)
 		}
 	}
 	return nil
 }
 
 func (h *held) payment(kind coreapi.MovementKind, amount decimal.Decimal, way uuid.UUID) Payment {
-	return Payment{Account: h.id, Client: h.client, Office: h.office, Kind: kind, Currency: h.currency, Amount: amount, Way: way}
+	return Payment{Account: h.id, Client: h.client, Office: h.office, Kind: kind, Currency: h.currency, Amount: amount, Way: way, Channel: coreapi.ChannelTeller, Home: h.office, Product: h.product}
+}
+
+// sends is a transfer to another account.
+func (h *held) sends(to *held, amount decimal.Decimal) Payment {
+	p := h.payment(coreapi.MoveTransfer, amount.Neg(), uuid.Nil)
+	p.To = to.client
+	return p
 }
 
 // takes checks that money can come in.
-func (h *held) takes(ctx context.Context, tx pgx.Tx, amount decimal.Decimal) error {
+func (h *held) takes(ctx context.Context, tx pgx.Tx, today day.Date, amount decimal.Decimal) error {
 	switch {
 	case h.over():
 		return errOver
@@ -87,6 +103,11 @@ func (h *held) takes(ctx context.Context, tx pgx.Tx, amount decimal.Decimal) err
 		return errBlocked
 	case h.status == coreapi.AccountPending && amount.LessThan(h.terms.OpeningLeast):
 		return httpapi.Wrong("amount", "too_little", "the first deposit is at least "+h.money(h.terms.OpeningLeast))
+	}
+	if h.term != nil {
+		if err := h.takesPart(ctx, tx, today, amount); err != nil {
+			return err
+		}
 	}
 	after := h.Balance.Add(amount)
 	if most := h.terms.Type.BalanceMost; most.IsPositive() && after.GreaterThan(most) {
@@ -127,8 +148,10 @@ func (h *held) begins(ctx context.Context, tx pgx.Tx, c change.Record, on day.Da
 	if _, err := tx.Exec(ctx, `UPDATE accounts.account SET status = 'active', active_on = $2, change_id = $3, version = version + 1 WHERE id = $1`, h.id, on, c.ID); err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO accounts.interest (account_id, began, through) VALUES ($1, $2, $2)`, h.id, on)
-	return err
+	if _, err := tx.Exec(ctx, `INSERT INTO accounts.interest (account_id, began, through) VALUES ($1, $2, $2)`, h.id, on); err != nil || h.term == nil {
+		return err
+	}
+	return h.starts(ctx, tx, on)
 }
 
 // arrives books money that comes in, and with the first of it what the
@@ -171,6 +194,11 @@ func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *bookin
 	if err := h.free(c.BusinessDate); err != nil {
 		return err
 	}
+	uses, err := h.noticed(ctx, tx, c.BusinessDate, amount)
+	if err != nil {
+		return err
+	}
+	b.uses = uses
 	if most := h.terms.Type.WithdrawalsMonth; most > 0 {
 		first := monthOf(c.BusinessDate)
 		var n int
@@ -188,7 +216,7 @@ func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *bookin
 	all := amount
 	b.move(m)
 	for _, ch := range h.terms.Charges {
-		if ch.When == "withdrawal" {
+		if ch.When == "withdrawal" && (m.kind == coreapi.MoveWithdrawal || m.kind == coreapi.MoveTransfer && h.terms.TransferFee) {
 			cost, taxes, _ := ch.Cost(h.terms.Rule.Rounding, amount)
 			all = all.Add(b.charge(h, ch, cost, taxes, m.value))
 		}
@@ -240,7 +268,7 @@ func (h *held) usable(today day.Date) error {
 
 // freeFrom is the first day on which money can be taken out.
 func (a account) freeFrom(t products.AccountTerms) *day.Date {
-	if a.activeOn == nil || t.Lock == 0 {
+	if a.activeOn == nil || t.Lock == 0 { // a renewed deposit is free, because the client could have taken it out
 		return nil
 	}
 	return ptr(calculation.After(*a.activeOn, t.Lock, t.LockUnit))
@@ -248,12 +276,15 @@ func (a account) freeFrom(t products.AccountTerms) *day.Date {
 
 // free says whether the rules of the product let money go out today.
 func (h *held) free(today day.Date) error {
-	if from := h.freeFrom(h.terms); from != nil && today.Before(*from) {
-		return problem("locked_in", "money can be taken out from "+from.String()+" on")
+	if h.term.runs() {
+		return h.leavesTerm(today)
+	} else if h.term != nil {
+		return nil // the term is over, and the money waits
+	}
+	if err := h.locked(today); err != nil {
+		return err
 	}
 	switch h.terms.Type.Withdraw {
-	case "notice":
-		return problem("notice_needed", fmt.Sprintf("this account needs a notice of %d days first", h.terms.Type.NoticeDays))
 	case "goal":
 		g := h.details.Goal
 		if g == nil || g.Until != nil && !today.Before(*g.Until) {
@@ -269,15 +300,10 @@ func (h *held) free(today day.Date) error {
 // signed checks the signing rule. When one signature is enough, nobody has to
 // be named.
 func (h *held) signed(ctx context.Context, tx pgx.Tx, amount decimal.Decimal, signed *[]uuid.UUID) error {
-	people, err := peopleOf(ctx, tx, h.id)
+	can, err := h.able(ctx, tx)
 	if err != nil {
 		return err
 	}
-	who, err := clients.Shorts(ctx, tx, []uuid.UUID{h.client})
-	if err != nil {
-		return err
-	}
-	can := h.signers(who[h.client].Kind, people)
 	given := []uuid.UUID{}
 	for n, id := range value(signed) {
 		if !slices.Contains(can, id) {
@@ -411,10 +437,10 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if in.ValueOn != nil {
 		on = *in.ValueOn
 	}
-	if first := value(h.activeOn); c.BusinessDate.Before(on) || on.Before(c.BusinessDate.Add(-lateDays)) || on.Before(h.openedOn) || h.activeOn != nil && on.Before(first) {
+	if first := h.start(value(h.activeOn)); c.BusinessDate.Before(on) || on.Before(c.BusinessDate.Add(-lateDays)) || on.Before(h.openedOn) || h.activeOn != nil && on.Before(first) {
 		return out, httpapi.Wrong("value_on", "date_wrong", fmt.Sprintf("this is today or at most %d days ago, and not before the account began", lateDays))
 	}
-	if err := h.takes(ctx, tx, amount); err != nil {
+	if err := h.takes(ctx, tx, c.BusinessDate, amount); err != nil {
 		return out, err
 	}
 	b := booking{source: "accounts.deposit", about: id, way: &in.PaymentTypeId}
@@ -426,7 +452,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	}
 	p := h.payment(coreapi.MoveDeposit, amount, in.PaymentTypeId)
 	p.Office = b.office
-	place, err := m.way(ctx, tx, c, h, p)
+	place, err := m.way(ctx, tx, c, h, &p)
 	if err != nil {
 		return out, err
 	}
@@ -439,7 +465,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 
 // pay does what every payment at an office needs.
 func (m *Module) pay(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, h *held, p Payment, what string) (out coreapi.AccountBooked, err error) {
-	if err := m.checks(ctx, tx, c, p); err != nil {
+	if err := m.checks(ctx, tx, c, b, p); err != nil {
 		return out, err
 	}
 	if err := ledger.Moves(ctx, tx, c, h.currency, p.Amount.Abs()); err != nil {
@@ -477,12 +503,16 @@ func (m *Module) Withdraw(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	}
 	p := h.payment(coreapi.MoveWithdrawal, amount.Neg(), in.PaymentTypeId)
 	p.Office = b.office
-	place, err := m.way(ctx, tx, c, h, p)
+	place, err := m.way(ctx, tx, c, h, &p)
 	if err != nil {
 		return out, err
 	}
 	b.put(h.terms.Currency, b.office, place, amount)
-	if err := h.leaves(ctx, tx, c, &b, move{h: h, kind: coreapi.MoveWithdrawal, amount: amount.Neg()}, in.SignedBy); err != nil {
+	signed, err := h.ordered(ctx, tx, c.BusinessDate, &b, in.OrderId, coreapi.OrderWithdrawal, amount, nil, in.SignedBy)
+	if err != nil {
+		return out, err
+	}
+	if err := h.leaves(ctx, tx, c, &b, move{h: h, kind: coreapi.MoveWithdrawal, amount: amount.Neg()}, signed); err != nil {
 		return out, err
 	}
 	return m.pay(ctx, tx, c, &b, h, p, "withdrawal")
@@ -512,22 +542,26 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if b.reference, b.note, err = texts(in.Reference, in.Note); err != nil {
 		return out, err
 	}
-	if err := from.leaves(ctx, tx, c, &b, move{h: from, kind: coreapi.MoveTransfer, amount: amount.Neg()}, in.SignedBy); err != nil {
+	signed, err := from.ordered(ctx, tx, c.BusinessDate, &b, in.OrderId, coreapi.OrderTransfer, amount, &in.ToId, in.SignedBy)
+	if err != nil {
+		return out, err
+	}
+	if err := from.leaves(ctx, tx, c, &b, move{h: from, kind: coreapi.MoveTransfer, amount: amount.Neg()}, signed); err != nil {
 		return out, err
 	}
 	if err := m.enters(ctx, tx, c, &b, to, amount); err != nil {
 		return out, err
 	}
 	// Who works in one office can send money to every other one.
-	return m.pay(reach.Without(ctx), tx, c, &b, from, from.payment(coreapi.MoveTransfer, amount.Neg(), uuid.Nil), "transfer")
+	return m.pay(reach.Without(ctx), tx, c, &b, from, from.sends(to, amount), "transfer")
 }
 
 // enters lets a transfer come in.
 func (m *Module) enters(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, to *held, amount decimal.Decimal) error {
-	if err := to.takes(ctx, tx, amount); err != nil {
+	if err := to.takes(ctx, tx, c.BusinessDate, amount); err != nil {
 		return err
 	}
-	if err := m.checks(ctx, tx, c, to.payment(coreapi.MoveTransfer, amount, uuid.Nil)); err != nil {
+	if err := m.checks(ctx, tx, c, b, to.payment(coreapi.MoveTransfer, amount, uuid.Nil)); err != nil {
 		return err
 	}
 	return to.arrives(ctx, tx, c, b, move{h: to, kind: coreapi.MoveTransfer, amount: amount})
@@ -541,6 +575,10 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := record.Texts(map[string]*string{"reason": &in.Reason}); err != nil {
 		return out, err
 	}
+	return m.undo(ctx, tx, c, entry, in.Reason, coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax)
+}
+
+func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, kinds ...coreapi.MovementKind) (out coreapi.AccountBooked, err error) {
 	rows, err := tx.Query(ctx, `SELECT account_id, kind, amount, value_on, part, charge_id, business_date, payment_type, undoes IS NOT NULL FROM accounts.movement WHERE entry_id = $1 ORDER BY id`, entry)
 	if err != nil {
 		return out, err
@@ -563,7 +601,7 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	}
 	ids := []uuid.UUID{}
 	for _, o := range list {
-		if o.isUndoing || !slices.Contains([]coreapi.MovementKind{coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax}, o.move.kind) {
+		if o.isUndoing || !slices.Contains(kinds, o.move.kind) {
 			return out, problem("not_undoable", "only payments and charges are taken back here")
 		}
 		if o.booked.Before(c.BusinessDate.Add(-lateDays)) {
@@ -588,7 +626,7 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := reach.Check(ctx, first.office); err != nil {
 		return out, err
 	}
-	b := booking{source: "accounts.undoing", about: entry, undoes: &entry, note: in.Reason, way: list[0].way}
+	b := booking{source: "accounts.undoing", about: entry, undoes: &entry, note: reason, way: list[0].way}
 	largest := decimal.Zero
 	for _, o := range list {
 		o.move.h, o.move.amount = all[o.account], o.move.amount.Neg()
@@ -598,6 +636,8 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	order, sums := b.net()
 	for _, h := range order {
 		switch {
+		case h.term != nil && h.term.every == 0 && !h.over():
+			return out, problem("not_undoable", "a fixed deposit is not taken back; close it early")
 		case h.over():
 			return out, errOver
 		case h.status == coreapi.AccountUnclaimed:
@@ -611,14 +651,14 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := ledger.Moves(ctx, tx, c, first.currency, largest); err != nil {
 		return out, err
 	}
-	done, err := b.write(ctx, tx, c, func() (ledger.Booked, error) { return ledger.Undo(ctx, tx, c, entry, in.Reason) })
+	done, err := b.write(ctx, tx, c, func() (ledger.Booked, error) { return ledger.Undo(ctx, tx, c, entry, reason) })
 	if err != nil {
 		return out, err
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO accounts.undone (entry_id, by_entry, change_id) VALUES ($1, $2, $3)`, entry, done.ID, c.ID); err != nil {
 		return out, err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE accounts.due SET status = 'open', ended_on = NULL, entry_id = NULL, note = $2 WHERE entry_id = $1`, entry, in.Reason); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE accounts.due SET status = 'open', ended_on = NULL, entry_id = NULL, note = $2 WHERE entry_id = $1`, entry, reason); err != nil {
 		return out, err
 	}
 	return b.answer(first, done), b.told(reach.Without(ctx), tx, c, "taken back")

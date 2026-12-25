@@ -13,7 +13,7 @@ import (
 // nights runs the real day end until a business date.
 func (s tester) nights(until string) {
 	s.t.Helper()
-	e := jobs.Engine{Jobs: regularJobs(), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC) }}
+	e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC) }}
 	for range 3000 {
 		if s.businessDate() >= until {
 			return
@@ -112,8 +112,8 @@ func (s tester) about(account, what string, body object, expected string) {
 	s.put("/accounts/"+account+"/"+what, with(body, object{"version": s.read("/accounts/" + account)["version"]}), expected)
 }
 
-// kept compares the movements of all accounts with the balances of the ledger.
-func (s tester) kept() {
+// balanced compares the movements of all accounts with the balances of the ledger.
+func (s tester) balanced() {
 	s.t.Helper()
 	s.booksFit()
 	if n := s.copy.db.Count(s.t, `SELECT count(*) FROM ledger.customer_account c JOIN accounts.account a ON a.id = c.id
@@ -131,6 +131,7 @@ func (s tester) kept() {
 func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-12-24")
+	s.noLevelAmounts()
 	who := s.people(bole, "Marta", "Yonas")
 	product := s.savingsProduct("Voluntary savings", object{"opening_least": "100", "balance_enforced": true, "balance_least": "50", "withholding": true, "tax_group": s.tax("Interest tax", "5"),
 		"charges": []string{s.charge("Opening fee", "opening", "20", nil), s.charge("Withdrawal fee", "withdrawal", "2", object{"tax_group": s.tax("VAT", "15")}), s.charge("Monthly fee", "monthly", "10", nil)}})
@@ -157,12 +158,12 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	s.withdraws(id, "100", nil, "")
 	s.expect("after a withdrawal", s.money(id), "9877.70 9827.70")
 	s.expect("movements", s.moved(id), "charge_tax -0.30 2025-12-24, charge -2.00 2025-12-24, withdrawal -100.00 2025-12-24, charge -20.00 2025-12-24, deposit 10000.00 2025-12-24")
-	s.kept()
+	s.balanced()
 
 	// December: 8 days with 9877.70 at 7 % of 365 days = 15.15, tax 0.76. The
 	// month of the opening costs nothing.
 	s.nights("2025-12-28")
-	s.kept()
+	s.balanced()
 	if got := s.read("/accounts/" + id)["interest"]; got != "7.58" { // 4 days
 		t.Errorf("interest of four days: %v", got)
 	}
@@ -170,7 +171,7 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	s.troubles(0)
 	s.expect("after December", s.moved(id)[:62], "tax -0.76 2026-01-01, interest 15.15 2026-01-01, charge_tax -0")
 	s.expect("the balance", s.money(id), "9892.09 9842.09")
-	s.kept()
+	s.balanced()
 
 	// A deposit that lay there since Christmas. The interest of December is
 	// corrected in the night, on today's date and with the day it counts from.
@@ -179,7 +180,7 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	s.nights("2026-01-06")
 	// 1 day 9877.70 and 7 days 10877.70 = 16.50, tax 0.83 (16.4968 -> 16.50).
 	s.expect("the correction", s.moved(id)[:77], "tax -0.07 2026-01-01, interest 1.35 2026-01-01, deposit 1000.00 2025-12-25, t")
-	s.kept()
+	s.balanced()
 	// The same account without the mistake has the same interest.
 	twin := s.copy.db.Count(t, `SELECT count(*) FROM accounts.interest WHERE again_from IS NOT NULL`)
 	if twin != 0 {
@@ -202,14 +203,14 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	s.does("/account-entries/"+entry+"/undoing", object{"reason": "Again"}, "already_undone")
 	s.nights("2026-01-07")
 	s.expect("the balance as before", s.money(id), "9892.09 9842.09")
-	s.kept()
+	s.balanced()
 
 	// The end of January: the fee of the month, then the interest.
 	s.nights("2026-02-01")
 	s.troubles(0)
 	// 30 days 9892.09 and one with 9882.09 at 7 %: 58.81, tax 2.94.
 	s.expect("after January", s.money(id), "9937.96 9887.96")
-	s.kept()
+	s.balanced()
 
 	// Another account of somebody else; money goes there, and the rest at the
 	// end.
@@ -229,10 +230,10 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 		t.Errorf("closed: %v", x)
 	}
 	s.deposits(id, "10", nil, "account_over")
-	s.kept()
+	s.balanced()
 	s.nights("2026-02-03")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 // Payments that come late, with the day on which they were made, must bring
@@ -240,6 +241,7 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 func TestLatePaymentsBringTheSameInterest(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-11-25")
+	s.noLevelAmounts()
 	who := s.people(bole, "Marta", "Yonas")
 	tax := s.tax("Interest tax", "5")
 	for name, more := range map[string]object{"Monthly": nil, "Average": {"calculated_on": "average", "compounding": "daily"}, "Quarterly": {"posted": "quarterly", "days_year": "360"}, "Overdrawn": {"overdraft": true, "overdraft_limit": "50000", "overdraft_rate": "18",
@@ -296,7 +298,7 @@ func TestLatePaymentsBringTheSameInterest(t *testing.T) {
 			t.Errorf("%s: on time %s, late %s\n%s\n%s", a["account"].(object)["product"].(object)["name"], x, y, s.moved(id(first, n)), s.moved(id(late, n)))
 		}
 	}
-	s.kept()
+	s.balanced()
 }
 
 func TestAccountsOfSeveralPeople(t *testing.T) {
@@ -379,7 +381,7 @@ func TestAccountsOfSeveralPeople(t *testing.T) {
 	s.deposits(id, "100", nil, "")
 	s.withdraws(id, "100", nil, "")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestWhatStopsAnAccount(t *testing.T) {
@@ -457,7 +459,7 @@ func TestWhatStopsAnAccount(t *testing.T) {
 	s.put("/accounts/"+id+"/charges/"+late+"/end", object{"what": "waive"}, "field_missing")
 	s.put("/accounts/"+id+"/charges/"+late+"/end", object{"what": "waive", "reason": "Our mistake"}, "")
 	s.put("/accounts/"+id+"/charges/"+late+"/end", object{"what": "pay"}, "charge_over")
-	s.kept()
+	s.balanced()
 
 	// 18 % of 365 days: one day 500 below zero is 0.25, five days with 430 are
 	// 1.06.
@@ -480,7 +482,7 @@ func TestWhatStopsAnAccount(t *testing.T) {
 	if x["account"].(object)["status"] != "unclaimed" || x["account"].(object)["balance"] != "0.00" || x["unclaimed"] == "0.00" || s.balance("21600") != "ETB "+words(x["unclaimed"]) {
 		t.Errorf("unclaimed: %v, %s", x, s.balance("21600"))
 	}
-	s.kept()
+	s.balanced()
 	s.deposits(id, "1", nil, "account_unclaimed")
 	s.about(id, "status", object{"what": "claim", "reason": "The client came with the ID"}, "")
 	if got := s.read("/accounts/" + id); got["account"].(object)["balance"] != x["unclaimed"] || s.balance("21600") != "ETB 0.00" {
@@ -492,10 +494,10 @@ func TestWhatStopsAnAccount(t *testing.T) {
 	if got := s.read("/accounts/" + id)["account"].(object); got["office"].(object)["name"] != "Piassa" {
 		t.Errorf("after the move: %v", got)
 	}
-	s.kept()
+	s.balanced()
 	s.about(id, "status", object{"what": "close", "reason": "Away", "payment_type_id": s.bank()}, "")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestWhoWorksOnAccounts(t *testing.T) {
@@ -546,6 +548,25 @@ func TestWhoWorksOnAccounts(t *testing.T) {
 		t.Errorf("who looks after the account: %v", a)
 	}
 	s.about(id, "staff", object{}, "")
+	// A new account goes to who looks after the client, and along with a change.
+	looks := func(id string) any {
+		t.Helper()
+		staff, _ := s.read("/accounts/" + id)["account"].(object)["staff"].(object)
+		return staff["id"]
+	}
+	assign := func(staff object) {
+		t.Helper()
+		s.does("/clients/"+yonas+"/staff", with(object{"version": s.version(yonas)}, staff), "")
+	}
+	assign(object{"staff_id": employee})
+	follows := s.opens(yonas, product, nil, "")
+	if got := looks(follows); got != employee {
+		t.Errorf("a new account of the client: %v", got)
+	}
+	assign(nil)
+	if got := looks(follows); got != nil {
+		t.Errorf("when nobody looks after the client: %v", got)
+	}
 
 	// A transfer that is taken back leaves no trace in the balances.
 	other := s.opens(yonas, product, nil, "")
@@ -595,5 +616,5 @@ func TestWhoWorksOnAccounts(t *testing.T) {
 	if n := s.copy.db.Count(t, `SELECT count(DISTINCT through) FROM accounts.interest`); n != 1 {
 		t.Error("the account that failed did not catch up")
 	}
-	s.kept()
+	s.balanced()
 }

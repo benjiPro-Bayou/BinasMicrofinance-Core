@@ -80,7 +80,8 @@ func TestWhatNeedsNoApprovalBefore(t *testing.T) {
 	}
 	slices.Sort(list)
 	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards", "access.system.stop_key afterwards",
-		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "matching.source.run apart", "messages.connection.test apart"}; !slices.Equal(list, want) {
+		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "limits.block.start afterwards",
+		"limits.special.stop afterwards", "matching.source.run apart", "messages.connection.test apart"}; !slices.Equal(list, want) {
 		t.Errorf("without a check before: %v", list)
 	}
 }

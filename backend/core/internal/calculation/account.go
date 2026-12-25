@@ -72,6 +72,9 @@ type Earned struct {
 	Through day.Date // all days before this one are counted
 	// Interest that earns interest already, but is not posted.
 	Inside decimal.Decimal
+	// Brought was earned in another system and is not posted. It begins to earn
+	// interest itself when the next such period begins.
+	Brought decimal.Decimal
 	// Since interest last began to earn interest:
 	Numbers decimal.Decimal // balance times percent times units of time
 	Days    int
@@ -85,6 +88,20 @@ type Earned struct {
 }
 
 func Begin(first day.Date) Earned { return Earned{Began: first, Through: first} }
+
+// Arrive is the beginning of an account that comes from another system on a
+// later day, with what it had earned there. When a period begins on that day,
+// this earns interest from now on.
+func (r Rule) Arrive(began, on day.Date, earned decimal.Decimal) Earned {
+	e := Earned{Began: began, Through: on}
+	if began.Before(on) && r.ends(r.Compounded, e) {
+		e.Inside = earned
+	} else {
+		e.Brought = earned
+	}
+	e.Booked, _ = r.total(e)
+	return e
+}
 
 // Counted is what some days bring. The day end books it.
 type Counted struct {
@@ -135,7 +152,7 @@ func (r Rule) stretch(e Earned, balance decimal.Decimal, to day.Date) (Earned, C
 	e.Overdrawn = e.Overdrawn.Add(saved.Sub(balance).Mul(r.OverdraftRate).Mul(whole(units)))
 	e.Through = to
 	if r.ends(r.Compounded, e) {
-		e.Inside = e.Inside.Mul(r.year()).Add(e.Numbers).DivRound(r.year(), places)
+		e.Inside, e.Brought = e.Inside.Add(e.Brought).Mul(r.year()).Add(e.Numbers).DivRound(r.year(), places), decimal.Zero
 		e.Numbers, e.Days, e.Units, e.Sum, e.Lowest = decimal.Zero, 0, 0, decimal.Zero, decimal.Zero
 	}
 	interest, overdraft := r.total(e)
@@ -164,7 +181,7 @@ func (r Rule) post(e Earned, balance decimal.Decimal) (Earned, Posting) {
 func (r Rule) year() decimal.Decimal { return whole(100 * r.count().year()) }
 
 func (r Rule) total(e Earned) (interest, overdraft decimal.Decimal) {
-	return r.Rounding.Divide(e.Inside.Mul(r.year()).Add(e.Numbers), r.year()), r.Rounding.Divide(e.Overdrawn, r.year())
+	return r.Rounding.Divide(e.Inside.Add(e.Brought).Mul(r.year()).Add(e.Numbers), r.year()), r.Rounding.Divide(e.Overdrawn, r.year())
 }
 
 func (r Rule) numbers(balance, inside decimal.Decimal, units int) decimal.Decimal {
@@ -252,13 +269,15 @@ type Version struct {
 // date, gives the same as one that was entered on time. With an average or a
 // lowest balance, the rule at the end of a period counts for all of it.
 func Statement(versions []Version, first, until day.Date, movements []Movement) (list []Posting, e Earned, balance decimal.Decimal, err error) {
-	return Resume(versions, first, first, until, decimal.Zero, movements)
+	return Resume(versions, first, first, until, decimal.Zero, decimal.Zero, movements)
 }
 
 // Resume is a statement that does not begin with the first day of the
 // account, but with a day on which interest was posted. The balance holds that
-// posting and everything from before that day.
-func Resume(versions []Version, began, first, until day.Date, opening decimal.Decimal, movements []Movement) (list []Posting, e Earned, balance decimal.Decimal, err error) {
+// posting and everything from before that day. Brought is only for an account
+// that comes from another system on the first day: what it had earned there and
+// not got yet.
+func Resume(versions []Version, began, first, until day.Date, opening, brought decimal.Decimal, movements []Movement) (list []Posting, e Earned, balance decimal.Decimal, err error) {
 	balance = opening
 	if len(versions) == 0 || first.Before(began) || first.Before(versions[0].From) || until.Before(first) || DaysBetween(first, until) > longest {
 		return nil, e, balance, errTerms
@@ -274,6 +293,9 @@ func Resume(versions []Version, began, first, until day.Date, opening decimal.De
 		return nil, e, balance, errTerms
 	}
 	e = Earned{Began: began, Through: first}
+	if brought.IsPositive() {
+		e = versions[0].Rule.Arrive(began, first, brought)
+	}
 	for e.Through.Before(until) {
 		for len(versions) > 1 && !e.Through.Before(versions[1].From) {
 			versions = versions[1:]

@@ -80,8 +80,27 @@ function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, addres
   return !record || fresh && of === 'sources' ? home : `${home}/${of === 'sources' ? '' : `${of}/`}${record}`;
 }
 
+/** Pages of accounts and shares. The address names the account, because a transfer also changes the other one. The page of an account leads on to its own kind. */
+function placeOfMoney(action: string, record: string, address = '') {
+  const [module] = action.split('.');
+  const home = module === 'shares' ? '/back-office/shares' : '/back-office/savings';
+  if (address.endsWith('/opening')) return `${home}/new`;
+  if (action === 'shares.dividend.declare') return home;
+  return `${home}/${address.match(/\/(?:share-)?accounts\/([^/?]+)/)?.[1] ?? record}`;
+}
+
+/** Pages of limits and blocks. What is asked for one client stands on the page of the client. */
+function placeOfLimits(action: string, record: string, address = '', client?: unknown) {
+  if (typeof client === 'string') return `/back-office/clients/${client}`;
+  const part = /\/(end|change)$/.test(address) ? record : 'new';
+  if (action.startsWith('limits.limit.')) return `/administration/office-limits/${part}`;
+  if (action.startsWith('limits.block.')) return `/administration/client-blocks/${part}`;
+  return `/administration/${action === 'limits.rule.save' ? 'client-blocks' : 'office-limits'}`;
+}
+
 /** Where the maker made a request, to correct it there. */
-export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
+export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
+  if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
     const place = placeOfClients(action, record ?? '', fresh, kind);
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
@@ -90,6 +109,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'reports.large.ask') return `/accounting/all-reports/${address?.match(/\/reports\/([^/?]+)/)?.[1] ?? ''}`;
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
   if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
+  if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
