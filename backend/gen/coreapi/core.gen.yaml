@@ -6079,7 +6079,6 @@ paths:
             schema: { $ref: "#/components/schemas/LimitEnd" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
-        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /special-limits/{id}/files/{file}:
     get:
@@ -6234,7 +6233,6 @@ paths:
             schema: { $ref: "#/components/schemas/ClientBlockInput" }
       responses:
         "200": { $ref: "#/components/responses/Saved" }
-        "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
   /client-blocks/{id}/change:
     put:

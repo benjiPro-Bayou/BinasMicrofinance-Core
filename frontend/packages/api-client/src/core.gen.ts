@@ -21162,7 +21162,6 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
-            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
@@ -21403,7 +21402,6 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
-            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
