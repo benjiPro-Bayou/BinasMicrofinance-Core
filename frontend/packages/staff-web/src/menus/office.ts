@@ -80,8 +80,7 @@ export const office: Workspace[] = [
     ] },
     { name: 'Period end', icon: CalendarCheck, pages: [
       { name: 'Accruals', path: '/accounting/accruals', waits: later },
-      { name: 'Provisioning', path: '/accounting/provisioning', waits: later },
-      { name: 'Expected credit loss', path: '/accounting/expected-credit-loss', waits: later },
+      { name: 'Provisions', path: '/accounting/provisions', sees: ['provisions.month.view'] },
       { name: 'Closures', path: '/accounting/closures', sees: ['ledger.closing.view', 'ledger.year.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
