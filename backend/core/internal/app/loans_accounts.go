@@ -170,6 +170,16 @@ func (a *App) RelieveLoan(ctx context.Context, r coreapi.RelieveLoanRequestObjec
 	return coreapi.RelieveLoan200JSONResponse{SavedJSONResponse: s}, nil
 }
 
+func (a *App) ChargeLoan(ctx context.Context, r coreapi.ChargeLoanRequestObject) (coreapi.ChargeLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Charge(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ChargeLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
 func (a *App) RefundLoan(ctx context.Context, r coreapi.RefundLoanRequestObject) (coreapi.RefundLoanResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.loans.Refund(ctx, tx, c, r.Id, *r.Body)

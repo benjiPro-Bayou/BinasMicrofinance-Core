@@ -46,6 +46,14 @@ test('a loan ends before its time, and is paid by itself until then', async ({ p
   await open(page, path, 'Actions');
   await what(page, 'Help the client').click();
   await expect(page.getByText('nothing to let go of')).toBeVisible();
+  await what(page, 'Add a charge').click();
+  await page.getByLabel('Amount').fill('75');
+  await page.getByLabel('Reason').fill('Cost of the court');
+  await readable(page);
+  await change(page);
+  await open(page, path, 'Movements');
+  await expect(page.getByRole('table', { name: 'Movements' })).toContainText('Added by hand');
+  await open(page, path, 'Actions');
   await what(page, 'Pay from savings').click();
   await page.getByLabel('What to pay').selectOption('close');
   await expect(page.getByText('The loan is paid back')).toBeVisible();

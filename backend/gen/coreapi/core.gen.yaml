@@ -6096,6 +6096,25 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/charges:
+    post:
+      operationId: chargeLoan
+      summary: Add a fee or a penalty by hand
+      x-action: loans.payment.charge
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanChargeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /loans/{id}/refunds:
     post:
       operationId: refundLoan
@@ -14857,8 +14876,8 @@ components:
         amount: { type: string, description: For this loan and the others of the same application }
     LoanMovementKind:
       type: string
-      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery, brought]
-      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery, LoanBrought]
+      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery, brought, charge]
+      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery, LoanBrought, LoanCharge]
       description: "applied: money that waited for its day paid what was due"
     LoanMovement:
       type: object
@@ -14924,6 +14943,14 @@ components:
         fees: { $ref: "#/components/schemas/Amount" }
         penalties: { $ref: "#/components/schemas/Amount" }
         tax: { $ref: "#/components/schemas/Amount" }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+    LoanChargeInput:
+      type: object
+      required: [version, what, amount, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        what: { type: string, enum: [fee, penalty], x-enum-varnames: [LoanFeeByHand, LoanPenaltyByHand] }
+        amount: { $ref: "#/components/schemas/Amount", description: What the client owes more from today on. No tax comes on top. }
         reason: { type: string, minLength: 1, maxLength: 200 }
     LoanRefundInput:
       type: object
