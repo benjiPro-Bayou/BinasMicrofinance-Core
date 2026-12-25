@@ -42,6 +42,7 @@ test('a teller opens a drawer, counts, brings cash back and closes with a differ
   await approve((await given.json() as { request_id: string }).request_id);
   await expect(page.getByRole('table', { name: 'Cashiers' }).getByRole('button', { name: /^Change the days of/ })).toBeVisible();
 
+  await closeDrawer(page);
   await page.goto('/branch/supervisor/vault');
   await page.getByRole('tab', { name: 'With the bank' }).click();
   await page.getByRole('textbox', { name: 'Pieces of 200', exact: true }).fill('20');
