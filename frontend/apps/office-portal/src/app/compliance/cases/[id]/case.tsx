@@ -17,14 +17,17 @@ import { alertState, caseState, choices, events, home, options, rules } from '..
 const decide = 'monitoring.case.decide', pass = 'monitoring.case.pass', note = 'monitoring.case.note', receipt = 'monitoring.case.receipt';
 type Full = Schemas['CaseFull'];
 type Known = { of: Full; done: () => void };
+/** The tabs come and go with the state of the case, so the open one is known by its name. */
+type OpenTab = { tab?: string; onTab: (name?: string) => void };
 
 export function CasePage({ id }: { id: string }) {
   const one = useLoad(id, (signal) => core.GET('/monitoring/cases/{id}', { params: { path: { id } }, signal }));
   useFresh(one.again);
-  return <Loaded from={one}>{(c) => <One key={`${c.case.version} ${c.history.length}`} of={c} done={one.again} />}</Loaded>;
+  const [tab, setTab] = useState(() => ({ [pass]: 'Pass on', [note]: 'Notes and papers' } as Record<string, string>)[correctedHere()?.action ?? '']);
+  return <Loaded from={one}>{(c) => <One key={`${c.case.version} ${c.history.length}`} of={c} done={one.again} tab={tab} onTab={setTab} />}</Loaded>;
 }
 
-function One({ of, done }: Known) {
+function One({ of, done, tab, onTab }: Known & OpenTab) {
   const { makes } = useRights();
   const today = useToday();
   const c = of.case;
@@ -37,7 +40,6 @@ function One({ of, done }: Known) {
     ...(c.state !== 'closed' && makes(note) ? [{ name: 'Notes and papers', content: <AddNote of={of} done={done} /> }] : []),
     ...(c.state !== 'closed' && free && makes(pass) ? [{ name: 'Pass on', content: <PassOn right={pass} office={c.office.id} owner={c.owner?.id} version={c.version} done={done} send={(body, header) => core.POST('/monitoring/cases/{id}/owner', { params: { path: { id: c.id }, header }, body })} /> }] : []),
   ];
-  const [tab, setTab] = useState(() => Math.max(0, tabs.findIndex((t) => t.name === ({ [pass]: 'Pass on', [note]: 'Notes and papers' } as Record<string, string>)[correctedHere()?.action ?? ''])));
   return (
     <>
       <PageHead title={`Case ${c.number}`} crumb={<><Link href={home}>Cases</Link> / <span className="num">{c.number}</span></>}><Chip tone={tone}>{state}</Chip></PageHead>
@@ -63,7 +65,7 @@ function One({ of, done }: Known) {
           { name: 'Days', cell: (a) => (a.from === a.until ? fullDay(a.from) : `${fullDay(a.from)} to ${fullDay(a.until)}`) }, { name: 'State', cell: (a) => { const [name, look] = alertState(a); return <Chip tone={look}>{name}</Chip>; } },
         ]} />
       )}
-      <Tabs label="Case" open={Math.min(tab, tabs.length - 1)} onOpen={setTab} items={tabs} />
+      <Tabs label="Case" open={Math.max(0, tabs.findIndex((t) => t.name === tab))} onOpen={(n) => onTab(tabs[n]?.name)} items={tabs} />
     </>
   );
 }

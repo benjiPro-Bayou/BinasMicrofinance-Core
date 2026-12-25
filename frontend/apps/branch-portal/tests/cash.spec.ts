@@ -5,7 +5,7 @@ import { addPerson, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
 import { runs } from '../../../tests/loans';
-import { approve, change, second, send, sendBack } from '../../../tests/people';
+import { approve, change, put, second, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
 const site = 'http://127.0.0.1:3101';
@@ -455,6 +455,12 @@ test('compliance stops a payment, answers the alert and tells about large cash',
     await expect(alert).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
   await alert.click();
+  // Alerts go around in the compliance office, so it may belong to somebody else.
+  await expect(page.getByRole('heading', { name: /^Alert A-/ })).toBeVisible();
+  const at = `/monitoring/alerts/${page.url().split('/').at(-1)}`;
+  const [me, one] = [await get<{ id: string }>(page, '/me'), await get<{ alert: { version: number }; may_decide: boolean }>(page, at)];
+  if (!one.may_decide) await put(page, `${at}/owner`, { version: one.alert.version, owner_id: me.id, note: 'I know her' }, 'POST');
+  await page.reload();
   await expect(page.getByRole('table', { name: /ayments/ })).toContainText('45,000.00');
   await readable(page);
   await page.getByRole('combobox', { name: /^Decision/ }).selectOption({ index: 1 });
