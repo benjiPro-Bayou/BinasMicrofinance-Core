@@ -137,7 +137,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.shares.Join(&a.clients)
 	a.joinLimits()
 	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
-	a.counter.Join(&a.accounts)
+	a.counter.Join(&a.accounts, &a.loans)
 	collateral.Join(&a.clients)
 	surveys.Join(&a.clients)
 	loans.Join(&a.clients, &a.groups)

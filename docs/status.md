@@ -29,7 +29,7 @@
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
-| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
+| 2F The counter | Ready for savings, loan payments and money sent by name |
 | 2G Branch manager, the first part | Ready; payouts, new terms and the portfolio at risk come with the loan accounts |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
@@ -597,7 +597,7 @@ each client, and next to the amount of a withdrawal or transfer. A branch manage
 | A22.4 two withdrawals at once cannot pass the limit | `TestTwoWithdrawalsAtOnce` | |
 | A22.7 an exception works once, after a yes of a higher office | `TestPermitsAndExceptions` | |
 | A22.8, A22.12, A22.15 a block follows the clients of the district to every branch, an urgent one ends after 4 hours, blocks of the compliance office stay | `TestClientBlocks` | |
-| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan repayments come with the rest of 2E, salaries of companies with stage 4 |
+| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan payments in cash: `TestLoanPaymentsInCash`; salaries of companies with stage 4 |
 | A22.11 a reason and an end or a review date; not the own request; the standing limit counts again afterwards | `TestLimitsOfOffices`, `TestClientBlocks` | |
 | A22.13 (part) the client sees the message with the help number, never the reason | `TestClientBlocks` | In the languages in which somebody wrote the text; there is no check yet that none is missing |
 | A22.14 who asked, who approved, what was stopped | `TestLimitsOfOffices`, `TestClientBlocks` | |
@@ -703,7 +703,7 @@ Limits:
 
 - **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
   clients of other branches.
-- Not there yet: loan payments (rest of 2E), closing an account with its last cash, and the
+- Not there yet: closing an account with its last cash, and the
   receipt by SMS (2H).
 - **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
   a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
@@ -828,6 +828,8 @@ list, and one page for each loan with its balance, late days, next payment,
 payments, movements, parts, terms and security. `loans.spec.ts`,
 `loan-payments.spec.ts` and `loan-changes.spec.ts` go through them at both sizes,
 also with a request that is sent back.
+A teller takes loan payments in cash in the branch portal (Counter, Loan payment),
+also for loans of other branches: `TestLoanPaymentsInCash`, `cash.spec.ts`.
 The decisions are in `docs/decisions/0031-loan-accounts.md`.
 
 | Criterion | Proven by | Limits |
@@ -838,6 +840,7 @@ The decisions are in `docs/decisions/0031-loan-accounts.md`.
 | A1.8 who asks for a change cannot approve it; the client gets a message | `TestNewTermsOfALoan` | No message when a loan only stops counting income |
 | A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
 | A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
+| A5.10, A11.8 for loans: each wrong row is shown, good ones load alone; number and balances are those of the old system | `TestImportOfLoans`; `TestLoanThatCameInTheMiddle`: it goes on as it would have gone on there | With a real file of the institution only in 2L |
 | A12.12 a loan that replaces another keeps the link and the late days | `TestOneLoanPaysOthersBack` | |
 | A12.7 the checks run once more before the money goes out | `TestPayingALoanOut` | |
 | A16.1 no money before the facts are accepted; giving back in the first days costs nothing | `TestPayingALoanOut`, `TestGivingALoanBack` | |
@@ -848,8 +851,15 @@ their second month.
 
 Limits:
 
-- **Not built yet:** payments in cash at the counter, the import of old loans, the
-  ready reports of loans, and charges that a person adds by hand to a loan.
+- **Not built yet:** charges that a person adds by hand to a loan.
+- A loan payment in cash counts from today and is taken back only on the same day
+  and at the counter, as with savings. A cheque goes into savings first.
+- The ready reports of loans show how a loan stood at the last day end. An
+  institution that exists already does not get them by itself.
+- Old loans come in with a file (Bulk import, Loans), each in the middle of its
+  life. Not taken over: guarantors and securities, payments that were made there,
+  the rest that a product asks with the last payment, and loans that were written
+  off there. Penalties paid there do not count for the highest sum of penalties.
 - Loans are paid out only into a savings account of the client.
 - A payment can count from a day up to 31 days back, but not from before the
   payout or the last change of the loan.
@@ -918,13 +928,13 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** ready reports of accounts and loans (they need 2C), sending to
-  a partner or a folder, and files by e-mail.
+- **Not built:** sending to a partner or a folder, and files by e-mail. Ready
+  reports of loans: `TestReportsOnLoans`.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The
   real speed was not measured; that is part of 2L.
 - Which columns hide their digits is chosen by the author of a report. No report of
-  today holds such numbers; those of accounts will.
+  today holds such numbers, except "Payments of loans".
 - Kept reports are removed after 400 days. This is not a setting yet.
 - An installation that exists already must give its roles the new rights: "Send
   reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".

@@ -98,7 +98,7 @@ func (l *loan) payer(ctx context.Context, q database.Querier, account uuid.UUID)
 
 // counts says whether a payment can count from this day.
 func (l *loan) countsFrom(on, today day.Date) error {
-	first := l.paidOn
+	first := l.since()
 	if early := today.Add(-backDays); first.Before(early) {
 		first = early
 	}
@@ -410,32 +410,43 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 	if err != nil {
 		return 0, err
 	}
+	if _, err := m.takeBack(ctx, tx, c, l, which, in.Reason, nil); err != nil {
+		return 0, err
+	}
+	return l.version, nil
+}
+
+// takeBack gives the movement that takes the other one back. Cash needs the
+// number of a receipt, which only the counter has.
+func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, which uuid.UUID, reason string, receipt *string) (now movement, err error) {
 	var v movement
 	var entry *uuid.UUID
 	var office uuid.UUID
 	var on day.Date
 	var undone bool
-	err = tx.QueryRow(ctx, `SELECT kind, amount, entry_id, account_id, coalesce(books, '{}'), coalesce(office_id, $3), business_date, value_on, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = $1 AND u.undoes = $2)
-		FROM loans.movement WHERE loan_id = $1 AND id = $2`, id, which, l.office).Scan(&v.kind, &v.amount, &entry, &v.account, &v.books, &office, &on, &v.value, &undone)
+	err = tx.QueryRow(ctx, `SELECT kind, amount, entry_id, account_id, receipt, coalesce(books, '{}'), coalesce(office_id, $3), business_date, value_on, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = $1 AND u.undoes = $2)
+		FROM loans.movement WHERE loan_id = $1 AND id = $2`, l.id, which, l.office).Scan(&v.kind, &v.amount, &entry, &v.account, &v.receipt, &v.books, &office, &on, &v.value, &undone)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return 0, record.NotFound
+		return now, record.NotFound
 	case err != nil:
-		return 0, err
+		return now, err
 	case !slices.Contains([]coreapi.LoanMovementKind{coreapi.LoanPayment, coreapi.LoanClosing, coreapi.LoanGoodwill, coreapi.LoanWaiver, coreapi.LoanRefund, coreapi.LoanNewTerms, coreapi.LoanRecovery}, v.kind):
-		return 0, problem("not_undoable", "only payments, waivers, refunds and new terms are taken back here")
+		return now, problem("not_undoable", "only payments, waivers, refunds and new terms are taken back here")
 	case undone:
-		return 0, problem("already_undone", "this was taken back already")
+		return now, problem("already_undone", "this was taken back already")
+	case (v.receipt == nil) != (receipt == nil):
+		return now, errAtCounter
 	case on.Before(c.BusinessDate.Add(-backDays)):
-		return 0, problem("too_old", fmt.Sprintf("this is more than %d days ago; book a new payment", backDays))
+		return now, problem("too_old", fmt.Sprintf("this is more than %d days ago; book a new payment", backDays))
 	case l.replacedBy != nil:
-		return 0, problem("loan_replaced", "a new loan paid this one back")
+		return now, problem("loan_replaced", "a new loan paid this one back")
 	case v.kind == coreapi.LoanRecovery && l.status == coreapi.LoanWrittenOff:
-		return m.unrecover(ctx, tx, c, l, which, v, *entry, in.Reason)
+		return m.unrecover(ctx, tx, c, l, which, v, *entry, reason, receipt)
 	case l.status != coreapi.LoanRuns && l.status != coreapi.LoanPaidBack:
-		return 0, errOver
+		return now, errOver
 	case office != l.office:
-		return 0, problem("office_changed", "this was booked in the office where the loan was before; book a new payment")
+		return now, problem("office_changed", "this was booked in the office where the loan was before; book a new payment")
 	}
 	for n := range l.events {
 		e := &l.events[n]
@@ -445,20 +456,20 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 		// New terms were made from what was there. What came after them was
 		// worked out with them, only a night with a pause was not.
 		if e.Kind == calculation.Change || v.kind == coreapi.LoanNewTerms && e.Kind != calculation.Excuse {
-			return 0, errLater
+			return now, errLater
 		}
 	}
-	rows, err := tx.Query(ctx, `UPDATE loans.event SET undone = true WHERE loan_id = $1 AND movement_id = $2 RETURNING id`, id, which)
+	rows, err := tx.Query(ctx, `UPDATE loans.event SET undone = true WHERE loan_id = $1 AND movement_id = $2 RETURNING id`, l.id, which)
 	if err != nil {
-		return 0, err
+		return now, err
 	}
 	gone, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 	if err != nil {
-		return 0, err
+		return now, err
 	}
 	was, err := l.state(c.BusinessDate)
 	if err != nil {
-		return 0, err
+		return now, err
 	}
 	for n := range l.events {
 		if slices.Contains(gone, l.events[n].id) {
@@ -467,55 +478,55 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 	}
 	s, err := l.state(c.BusinessDate)
 	if err != nil {
-		return 0, errLater
+		return now, errLater
 	}
 	if l.status == coreapi.LoanPaidBack && (s.Ended.IsZero() || s.Left.IsPositive()) {
 		who, err := clients.Shorts(ctx, tx, []uuid.UUID{l.client})
 		if err != nil {
-			return 0, err
+			return now, err
 		}
 		if who[l.client].Status != coreapi.ClientActive {
-			return 0, problem("client_over", "this client is not active any more, so the loan cannot run again")
+			return now, problem("client_over", "this client is not active any more, so the loan cannot run again")
 		}
 		if err := ledger.ReopenCustomer(ctx, tx, l.id); err != nil {
-			return 0, err
+			return now, err
 		}
 		l.status, l.closedOn, l.well = coreapi.LoanRuns, nil, nil
 	}
 	back := uuid.Nil
 	switch {
 	case v.account != nil:
-		if back, err = m.Accounts.TakeBackLoan(ctx, tx, c, *entry, in.Reason); err != nil {
-			return 0, err
+		if back, err = m.Accounts.TakeBackLoan(ctx, tx, c, *entry, reason); err != nil {
+			return now, err
 		}
 	case entry != nil:
-		b, err := ledger.Undo(ctx, tx, c, *entry, in.Reason)
+		b, err := ledger.Undo(ctx, tx, c, *entry, reason)
 		if err != nil {
-			return 0, err
+			return now, err
 		}
 		back = b.ID
 	}
 	l.booked = l.booked.without(v.books)
 	if err := l.adjust(ctx, tx, c, s, "loan.undoing"); err != nil {
-		return 0, err
+		return now, err
 	}
 	if err := worth(ctx, tx, c, l.currency, v.amount); err != nil {
-		return 0, err
+		return now, err
 	}
-	now := movement{entry: back, account: v.account, kind: coreapi.LoanUndone, amount: v.amount, note: in.Reason, undoes: &which, Amounts: paidIn(s).Sub(paidIn(was))}
+	now = movement{entry: back, account: v.account, kind: coreapi.LoanUndone, amount: v.amount, note: reason, receipt: receipt, undoes: &which, Amounts: paidIn(s).Sub(paidIn(was))}
 	now.Principal = l.principal.Sub(s.Left)
 	l.stands(s)
 	if err := l.ends(ctx, tx, c, s); err != nil {
-		return 0, err
+		return now, err
 	}
 	l.version++
 	if err := write(ctx, tx, c, l); err != nil {
-		return 0, err
+		return now, err
 	}
 	if err := l.moved(ctx, tx, c, now); err != nil {
-		return 0, err
+		return now, err
 	}
-	return l.version, l.told(ctx, tx, c, "Taken back", map[string]any{"amount": l.words(v.amount), "from": v.value, "reason": in.Reason})
+	return now, l.told(ctx, tx, c, "Taken back", map[string]any{"amount": l.words(v.amount), "from": v.value, "reason": reason})
 }
 
 // Paying says from which account a loan is paid, and whether by itself.

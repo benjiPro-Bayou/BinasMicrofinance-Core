@@ -16,7 +16,7 @@ import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staf
 import { useEnding } from '../accounts/ending';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import { zero } from '@binas/staff-web/loans/parts';
-import { loanHome, loanMoves, loanUnits, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
+import { loanHome, loanMoves, loanUnits, moveName, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
 import { Actions, type Action } from '../clients/actions';
 import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
@@ -97,8 +97,8 @@ function Summary({ a }: { a: Full }) {
       <Card title="About"><Details items={[
         ['Client', <Link key="client" href={placeOfClient({ kind: 'person', id: l.client.id })}>{l.client.name}</Link>],
         ...(l.group ? [['Group', <Link key="group" href={placeOfClient({ kind: 'group', id: l.group.id })}>{l.group.name}</Link>] as [string, React.ReactNode]] : []),
-        ['Paid out on', fullDay(l.paid_on)], ...(l.closed_on ? [['Ended on', fullDay(l.closed_on)] as [string, string]] : []),
-        ['Savings account', <><Link key="account" className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>{l.status === 'active' && a.automatic && ', pays by itself'}</>],
+        ['Paid out on', fullDay(l.paid_on)], ...(a.brought_on ? [['Came from the old system on', `${fullDay(a.brought_on)}. What was paid before is not in the table`] as [string, string]] : []), ...(l.closed_on ? [['Ended on', fullDay(l.closed_on)] as [string, string]] : []),
+        ['Savings account', a.account ? <><Link key="account" className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>{l.status === 'active' && a.automatic && ', pays by itself'}</> : 'None'],
         ['Interest until today, not due yet', amount(a.accrued)], ...(zero(a.held) ? [] : [['Paid ahead, waits for the next payment', amount(a.held)] as [string, string]]),
         ...(zero(a.to_come) ? [] : [['Not paid out yet', amount(a.to_come)] as [string, string]]),
         ...(a.replaces ? [['Paid back these loans', a.replaces.map((r, n) => <span key={r.id}>{n > 0 && ', '}<Link className="num" href={placeOfLoan(r.id)}>{r.name}</Link></span>)] as [string, React.ReactNode]] : []),
@@ -146,10 +146,10 @@ function Movements({ a, done }: Known) {
       {undo.form('Take it back', <>{chosen && <>{loanMoves[chosen.kind].replace(/ (from|into)$/, '')}, {amount(chosen.amount)}, {fullDay(chosen.date)}. </>}The opposite is booked, and the loan is worked out as if this had never been there.</>)}
       <Table label="Movements" rows={list.data?.items} rowKey={(m) => m.id} problem={list.problem?.text} empty="Nothing was booked yet." columns={[
         { name: 'Date', cell: (m) => <>{fullDay(m.date)}{m.value_on !== m.date && <><br /><span className="soft">Counts from {fullDay(m.value_on)}</span></>}</> },
-        { name: 'What', cell: (m) => <>{loanMoves[m.kind]}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
+        { name: 'What', cell: (m) => <>{moveName(m)}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
         { name: 'Amount', right: true, cell: (m) => amount(m.amount) }, { name: 'Principal', right: true, cell: (m) => amount(m.amounts.principal) }, { name: 'Interest', right: true, cell: (m) => (zero(m.amounts.interest) ? '' : amount(m.amounts.interest)) },
         { name: 'Fees, penalties, taxes', right: true, cell: costs }, { name: 'Balance', right: true, cell: (m) => amount(m.balance) },
-        { name: '', cell: (m) => (undoable.includes(m.kind) && !m.undone && l.status !== 'cancelled' ? undo.button({ id: m.id }, `${loanMoves[m.kind].replace(/ (from|into)$/, '')} ${m.amount}`, 'Take back') : null) },
+        { name: '', cell: (m) => (undoable.includes(m.kind) && !m.undone && !m.receipt && l.status !== 'cancelled' ? undo.button({ id: m.id }, `${loanMoves[m.kind].replace(/ (from|into)$/, '')} ${m.amount}`, 'Take back') : null) },
       ]} />
       {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>
@@ -201,7 +201,7 @@ function NextPart({ a, done }: Known) {
       const body = { version: a.version, what: f.what, number: drop ? Number(f.number) : next.number, note: f.note.trim(), files: files.map((x) => x.id) };
       if (await saving.save({ id, ...body }, (header) => core.POST('/loans/{id}/parts', { params: { path: { id }, header }, body }))) done();
     }}>
-      <Note>{drop ? 'The payments are worked out again without the money that does not come.' : `Part ${next.number} of ${a.loan.currency} ${amount(next.amount)} was planned for ${fullDay(next.on)}. It goes into the savings account ${a.account.name}.`}</Note>
+      <Note>{drop ? 'The payments are worked out again without the money that does not come.' : `Part ${next.number} of ${a.loan.currency} ${amount(next.amount)} was planned for ${fullDay(next.on)}. It goes into the savings account ${a.account?.name}.`}</Note>
       <Fields>
         <SelectField label="What to do" value={f.what} onChange={(e) => set('what', e.target.value as 'pay')} options={[{ value: 'pay', name: `Pay part ${next.number} out` }, { value: 'drop', name: 'It is not needed any more' }]} />
         {drop && <SelectField label="From which part on" value={String(f.number)} onChange={(e) => set('number', Number(e.target.value))} problem={saving.at('number')} options={waiting.map((p) => ({ value: String(p.number), name: `Part ${p.number}, ${amount(p.amount)}` }))} />}
@@ -213,7 +213,8 @@ function NextPart({ a, done }: Known) {
 }
 
 function GiveBack({ a, done }: Known) {
-  const account = useLoad(`account ${a.account.id}`, (signal) => core.GET('/accounts/{id}', { params: { path: { id: a.account.id } }, signal }));
+  const from = a.account?.id ?? '';
+  const account = useLoad(`account ${from}`, (signal) => core.GET('/accounts/{id}', { params: { path: { id: from } }, signal }));
   return <Loaded from={account}>{(of) => <GiveBackForm a={a} done={done} account={of} />}</Loaded>;
 }
 
@@ -228,7 +229,7 @@ function GiveBackForm({ a, done, account }: Known & { account: Schemas['AccountF
       const body = { version: a.version, reason: f.reason.trim(), signed_by: signed.signed_by };
       if (await saving.save({ id, ...body }, (header) => core.POST('/loans/{id}/cancel', { params: { path: { id }, header }, body }))) done();
     }}>
-      <Note>What the client got is taken from the savings account {a.account.name}. All fees come back, and there is no interest.</Note>
+      <Note>What the client got is taken from the savings account {a.account?.name}. All fees come back, and there is no interest.</Note>
       <TextField label="Reason" required maxLength={300} value={f.reason} onChange={(e) => set('reason', e.target.value)} problem={saving.at('reason')} />
       {signed.field}
     </Form>
