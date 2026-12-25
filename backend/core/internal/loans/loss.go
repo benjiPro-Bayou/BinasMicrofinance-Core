@@ -175,7 +175,7 @@ func (m *Module) recovers(ctx context.Context, tx pgx.Tx, c change.Record, l *lo
 	if err != nil {
 		return 0, err
 	}
-	done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: amount.Neg(), Source: "loan.recovery", SourceID: l.id, Lines: []ledger.Line{income}, Signed: signed, Agreed: agreed, What: "loan payment", Note: note})
+	done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: amount.Neg(), Source: "loan.recovery", SourceID: l.id, Lines: []ledger.Line{income}, Signed: signed, Agreed: agreed, Ends: true, What: "loan payment", Note: note})
 	if err != nil {
 		return 0, onAccount(err, "account_id")
 	}

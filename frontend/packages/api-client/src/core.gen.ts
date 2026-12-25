@@ -14191,6 +14191,12 @@ export interface components {
             expenses?: components["schemas"]["Amount"];
             /** @description Paid each month for loans at other lenders */
             other_loans?: components["schemas"]["Amount"];
+            /** @description The day on which the client allowed to ask the credit bureau */
+            bureau_agreed_on?: components["schemas"]["Day"];
+            /** @description The day of the answer of the bureau */
+            bureau_asked_on?: components["schemas"]["Day"];
+            /** @description What the bureau answered */
+            bureau_says?: string;
         };
         LoanGuarantorInput: {
             /** Format: uuid */
@@ -14316,7 +14322,7 @@ export interface components {
         };
         LoanCheck: {
             /** @enum {string} */
-            what: "client" | "cycle" | "active_loans" | "product_mix" | "age" | "employer" | "guarantors" | "security" | "income" | "debt" | "capital" | "one_client" | "connected" | "staff" | "sector" | "committee" | "bureau" | "score" | "replaces" | "losses";
+            what: "client" | "cycle" | "active_loans" | "product_mix" | "age" | "employer" | "guarantors" | "security" | "income" | "debt" | "capital" | "one_client" | "connected" | "staff" | "sector" | "committee" | "bureau" | "score" | "replaces" | "losses" | "savings";
             /**
              * @description fine; look: somebody must judge it; higher: the credit committee decides; stops: it cannot be approved like this
              * @enum {string}
@@ -14354,6 +14360,9 @@ export interface components {
             answered_on?: components["schemas"]["Day"];
             language?: string;
             read_out?: boolean;
+            bureau_agreed_on?: components["schemas"]["Day"];
+            bureau_asked_on?: components["schemas"]["Day"];
+            bureau_says?: string;
         };
         LoanGuarantor: {
             client: components["schemas"]["Named"];
@@ -15180,6 +15189,8 @@ export interface components {
             balance: string;
             /** @description So much can be taken out now */
             available: string;
+            /** @description The loans for which the whole account waits */
+            held_for?: string;
             ends_on?: components["schemas"]["Day"];
             opened_on: components["schemas"]["Day"];
             used_on: components["schemas"]["Day"];

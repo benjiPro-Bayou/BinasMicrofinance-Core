@@ -3,10 +3,12 @@ package app
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/clients"
@@ -17,6 +19,7 @@ import (
 	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
@@ -92,6 +95,9 @@ func (a *App) GetAccount(ctx context.Context, r coreapi.GetAccountRequestObject)
 	i := current(ctx)
 	out, err := accounts.Get(ctx, i.Pool, r.Id)
 	if err != nil {
+		return nil, err
+	}
+	if err := heldFor(ctx, i.Pool, &out.Account, out.Rules.Withdraw); err != nil {
 		return nil, err
 	}
 	waits, err := waitsFor(ctx, i.Pool, r.Id, accounts.Record)
@@ -506,4 +512,18 @@ func (a *App) tellThose(ctx context.Context, i *program.Institution, keys *perso
 		}
 	}
 	return nil
+}
+
+// heldFor says for which loans the money of an account waits.
+func heldFor(ctx context.Context, q database.Querier, a *coreapi.Account, rule coreapi.AccountRulesWithdraw) error {
+	if rule != coreapi.TakeWithoutLoan {
+		return nil
+	}
+	list, err := loans.Needing(ctx, q, a.Client.Id)
+	if err == nil && len(list) > 0 {
+		none, _ := decimal.NewFromString(a.Available)
+		all := strings.Join(list, ", ")
+		a.HeldFor, a.Available = &all, decimal.Zero.StringFixed(max(-none.Exponent(), 0))
+	}
+	return err
 }

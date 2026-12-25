@@ -3424,6 +3424,7 @@ const (
 	CheckOneClient   LoanCheckWhat = "one_client"
 	CheckProductMix  LoanCheckWhat = "product_mix"
 	CheckReplaces    LoanCheckWhat = "replaces"
+	CheckSavings     LoanCheckWhat = "savings"
 	CheckScore       LoanCheckWhat = "score"
 	CheckSector      LoanCheckWhat = "sector"
 	CheckSecurity    LoanCheckWhat = "security"
@@ -3464,6 +3465,8 @@ func (e LoanCheckWhat) Valid() bool {
 	case CheckProductMix:
 		return true
 	case CheckReplaces:
+		return true
+	case CheckSavings:
 		return true
 	case CheckScore:
 		return true
@@ -6703,11 +6706,14 @@ type Account struct {
 	Currency string             `json:"currency"`
 
 	// EndsOn A day without a time, always in the Gregorian calendar
-	EndsOn *Day               `json:"ends_on,omitempty"`
-	Id     openapi_types.UUID `json:"id"`
-	Kind   AccountKind        `json:"kind"`
-	Number string             `json:"number"`
-	Office Named              `json:"office"`
+	EndsOn *Day `json:"ends_on,omitempty"`
+
+	// HeldFor The loans for which the whole account waits
+	HeldFor *string            `json:"held_for,omitempty"`
+	Id      openapi_types.UUID `json:"id"`
+	Kind    AccountKind        `json:"kind"`
+	Number  string             `json:"number"`
+	Office  Named              `json:"office"`
 
 	// OpenedOn A day without a time, always in the Gregorian calendar
 	OpenedOn Day    `json:"opened_on"`
@@ -13573,7 +13579,14 @@ type LoanMember struct {
 	AnsweredOn *Day    `json:"answered_on,omitempty"`
 	Approved   *string `json:"approved,omitempty"`
 	Asked      string  `json:"asked"`
-	Client     Named   `json:"client"`
+
+	// BureauAgreedOn A day without a time, always in the Gregorian calendar
+	BureauAgreedOn *Day `json:"bureau_agreed_on,omitempty"`
+
+	// BureauAskedOn A day without a time, always in the Gregorian calendar
+	BureauAskedOn *Day    `json:"bureau_asked_on,omitempty"`
+	BureauSays    *string `json:"bureau_says,omitempty"`
+	Client        Named   `json:"client"`
 
 	// Debt All loans of a client in a month against the income
 	Debt     *LoanDebt `json:"debt,omitempty"`
@@ -13588,7 +13601,16 @@ type LoanMember struct {
 
 // LoanMemberInput defines model for LoanMemberInput.
 type LoanMemberInput struct {
-	Amount     Amount             `json:"amount"`
+	Amount Amount `json:"amount"`
+
+	// BureauAgreedOn A day without a time, always in the Gregorian calendar
+	BureauAgreedOn *Day `json:"bureau_agreed_on,omitempty"`
+
+	// BureauAskedOn A day without a time, always in the Gregorian calendar
+	BureauAskedOn *Day `json:"bureau_asked_on,omitempty"`
+
+	// BureauSays What the bureau answered
+	BureauSays *string            `json:"bureau_says,omitempty"`
 	ClientId   openapi_types.UUID `json:"client_id"`
 	Expenses   *Amount            `json:"expenses,omitempty"`
 	Income     *Amount            `json:"income,omitempty"`

@@ -267,8 +267,8 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 	if err != nil {
 		return nil, err
 	}
-	if !slices.ContainsFunc(list, func(b accounts.Brief) bool { return b.ID == in.AccountId }) {
-		return nil, httpapi.Wrong(field+"account_id", "savings_wrong", "choose an active savings account of this client in "+a.currency)
+	if !slices.ContainsFunc(list, func(b accounts.Brief) bool { return b.ID == in.AccountId && !b.ForLoans }) {
+		return nil, httpapi.Wrong(field+"account_id", "savings_wrong", "choose an active savings account of this client in "+a.currency+", and not one that waits for the loan")
 	}
 	terms, offer, err := asPaid(*p.contract, c.BusinessDate)
 	if err != nil {
@@ -293,6 +293,7 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 	if l.books, l.start, err = booksFor(b, terms.Terms, offer); err != nil {
 		return nil, err
 	}
+	l.saves(b.SavingsPercent, list)
 	if len(in.Later) > 0 {
 		if err := l.divided(c.BusinessDate, in.Later, field); err != nil {
 			return nil, err
@@ -349,6 +350,9 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 	}
 	if err := m.paysBack(ctx, tx, c, l, olds); err != nil {
 		return nil, onAccount(err, field+"account_id")
+	}
+	if err := keeps(ctx, tx, c, l); err != nil {
+		return nil, err
 	}
 	return l, l.told(ctx, tx, c, "Paid out", map[string]any{"amount": l.words(l.amount), "into": gets.StringFixed(int32(l.currency.Decimals())), "account": *l.money})
 }
@@ -604,7 +608,7 @@ func (m *Module) Cancel(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 		}
 	}
 	was := l.principal
-	entry, err := l.post(ctx, tx, c, m, books{}.without(l.booked), l.start, true, accounts.ForLoan{Money: got.Neg(), Fees: fees.Neg(), Tax: tax.Neg(), Source: "loan.cancel", What: "loan given back", Note: in.Reason, Signed: in.SignedBy})
+	entry, err := l.post(ctx, tx, c, m, books{}.without(l.booked), l.start, true, accounts.ForLoan{Money: got.Neg(), Fees: fees.Neg(), Tax: tax.Neg(), Source: "loan.cancel", What: "loan given back", Ends: true, Note: in.Reason, Signed: in.SignedBy})
 	if err != nil {
 		return 0, err
 	}

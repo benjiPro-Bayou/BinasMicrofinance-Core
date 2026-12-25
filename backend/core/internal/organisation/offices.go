@@ -345,8 +345,8 @@ func MoveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 		})
 }
 
-// CloseOffice closes an office without offices or active staff. The pieces
-// with clients and money add their own conditions.
+// CloseOffice closes an office without offices or active staff. Clients and
+// money are looked for before it.
 func CloseOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.OfficeClosing) (int, error) {
 	if err := store.LockStructure(ctx, tx); err != nil {
 		return 0, err
