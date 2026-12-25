@@ -274,6 +274,13 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 	if err != nil {
 		return nil, err
 	}
+	olds, late, err := a.holdOlds(ctx, tx, p.client, c.BusinessDate)
+	if err != nil {
+		return nil, err
+	}
+	if terms.LateBefore = late; terms.CureAfter == 0 {
+		terms.CureAfter = cureAfter
+	}
 	b, err := products.LoanBooksOf(ctx, tx, a.product, p.from.Version, *a.approvedOn)
 	if err != nil {
 		return nil, err
@@ -328,11 +335,20 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 		return nil, onAccount(err, field+"account_id")
 	}
 	l.stands(s)
+	if in.Automatic != nil && *in.Automatic {
+		if err := m.agrees(ctx, tx, c, l, in.AccountId, in.SignedBy); err != nil {
+			return nil, onAccount(err, field+"account_id")
+		}
+		l.automatic = true
+	}
 	if err := l.insert(ctx, tx, c); err != nil {
 		return nil, err
 	}
 	if err := l.moved(ctx, tx, c, movement{entry: booked, account: l.money, kind: coreapi.LoanPaidOut, amount: gets, Amounts: calculation.Amounts{Principal: s.Left.Neg()}, note: note}); err != nil {
 		return nil, err
+	}
+	if err := m.paysBack(ctx, tx, c, l, olds); err != nil {
+		return nil, onAccount(err, field+"account_id")
 	}
 	return l, l.told(ctx, tx, c, "Paid out", map[string]any{"amount": l.words(l.amount), "into": gets.StringFixed(int32(l.currency.Decimals())), "account": *l.money})
 }

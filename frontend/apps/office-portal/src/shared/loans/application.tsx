@@ -15,7 +15,7 @@ import { Form, fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { Actions, type Action } from '../clients/actions';
 import { home, homeLink } from './edit';
 import { Checks, Debt, Loans, Schedule } from '@binas/staff-web/loans/parts';
-import { answers, days, early, isOpen, stages } from '@binas/staff-web/loans/words';
+import { answers, days, early, isOpen, loanStates, placeOfLoan, some, stages } from '@binas/staff-web/loans/words';
 
 type Full = Schemas['LoanApplicationFull'];
 type Known = { a: Full; done: () => void };
@@ -82,6 +82,10 @@ function Overview({ a, facts }: { a: Full; facts?: (client: string) => string })
       <Loans of={a.members} currency={h.currency} more={facts && ((m) => (
         <>{m.answer ? <Chip tone={m.answer === 'yes' ? 'good' : 'bad'}>{m.answer === 'yes' ? 'Accepted' : 'Said no'}</Chip> : <Chip tone="wait">Not yet</Chip>} <Link href={facts(m.client.id)}>Facts sheet</Link></>
       ))} />
+      {a.replaces && <Table label="Older loans that this one pays back" rows={a.replaces} rowKey={(r) => r.id} columns={[
+        { name: 'Loan', cell: (r) => <Link className="num" href={placeOfLoan(r.id)}>{r.number}</Link> }, { name: 'Client', cell: (r) => r.client.name }, { name: 'Late', cell: (r) => (r.late_days ? some(r.late_days, 'day') : '') },
+        { name: 'Ends today with', right: true, cell: (r) => (r.status === 'active' ? r.problem ?? amount(r.amount) : loanStates[r.status][0]) },
+      ]} />}
       {alone?.debt && <Card title="Income and debt, each month"><Debt of={alone.debt} /></Card>}
       <Card title="About"><Details items={[
         ['Client', <Link key="client" href={placeOfClient({ kind: h.kind, id: h.client.id })}>{h.client.name}</Link>], ['Product', h.product.name], ['Office', h.office.name], ['Loan officer', h.officer.name], ['Asked on', fullDay(h.asked_on)], ['Paid out on', fullDay(d.payout_on)],

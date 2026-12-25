@@ -13,12 +13,15 @@ import { corrected, correctedHere } from '@binas/staff-web/correcting';
 import { useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staff-web/parts';
+import { useEnding } from '../accounts/ending';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import { zero } from '@binas/staff-web/loans/parts';
-import { loanHome, loanMoves, loanUnits, partStates, some } from '@binas/staff-web/loans/words';
+import { loanHome, loanMoves, loanUnits, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
 import { Actions, type Action } from '../clients/actions';
+import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
 import { LoanState } from './loans';
+import { HowPaid, PayLoan, Refund, Relieve } from './payments';
 
 type Full = Schemas['LoanFull'];
 export type Known = { a: Full; done: () => void };
@@ -33,19 +36,27 @@ function One({ a, done }: Known) {
   const { loan: l } = a;
   const known = { a, done };
   const waits = a.parts.some((p) => p.status === 'waiting');
+  const runs = l.status === 'active';
   const actions = ([
+    ...(runs ? [['loans.payment.make', 'Pay from savings', <PayLoan key="pay" {...known} />]] : []),
     ...(waits ? [['loans.payout.make', 'Next part of the loan', <NextPart key="part" {...known} />]] : []),
     ...(a.cancel_until ? [['loans.payout.cancel', 'Give the loan back', <GiveBack key="back" {...known} />]] : []),
+    ...(runs ? [['loans.payment.relieve', 'Help the client', <Relieve key="help" {...known} />]] : []),
+    ...(zero(a.held) ? [] : [['loans.payment.refund', 'Give money back', <Refund key="refund" {...known} />]]),
+    ...(runs ? [['loans.change.make', 'New terms', <NewTerms key="terms" {...known} />]] : []),
+    ...(l.status === 'written_off' && !zero(a.claim ?? '0') ? [['loans.payment.make', 'Money for a lost loan', <Recover key="recover" {...known} />]] : []),
+    ...(runs ? [['loans.loss.make', 'Loss or sale', <Lose key="lose" {...known} />]] : []),
+    ...(runs ? [['loans.account.paying', 'How it is paid', <HowPaid key="paying" {...known} />]] : []),
   ] as Action[]).filter(([right]) => makes(right));
   const tabs = [
     { name: 'Summary', content: <Summary a={a} /> },
     { name: 'Payments', content: <Plan a={a} /> },
-    { name: 'Movements', content: <Movements id={l.id} /> },
+    { name: 'Movements', content: <Movements a={a} done={done} /> },
     ...(a.parts.length ? [{ name: 'Parts', content: <Parts a={a} /> }] : []),
     { name: 'Terms and security', content: <Terms a={a} /> },
     ...(actions.length ? [{ name: 'Actions', content: <Actions items={actions} /> }] : []),
   ];
-  const [open, setOpen] = useState(() => (correctedHere() ? tabs.length - 1 : 0));
+  const [open, setOpen] = useState(() => { const back = correctedHere(); return !back ? 0 : back.action === 'loans.payment.undo' ? 2 : tabs.length - 1; });
   return (
     <>
       <PageHead title={l.product.name} crumb={<><Link href={loanHome}>Loans</Link> / <Link href={placeOfClient({ kind: 'person', id: l.client.id })}>{l.client.name}</Link> / <span className="num">{l.number}</span></>}>
@@ -59,7 +70,9 @@ function One({ a, done }: Known) {
       ]} />
       {a.waits.map((w) => <Note key={w.request_id} tone="wait"><SentForApproval of={w} /></Note>)}
       {a.reason && <Note tone="wait">{a.reason}</Note>}
-      {a.income_stopped && <Note tone="bad">This loan is so late that its interest counts as income only when it is paid.</Note>}
+      {a.claim && <Note tone="bad">This loan is written off. The client still owes {l.currency} {amount(a.claim)}.</Note>}
+      {a.replaced_by && <Note>This loan was paid back with the loan <Link className="num" href={placeOfLoan(a.replaced_by.id)}>{a.replaced_by.name}</Link>.</Note>}
+      {a.charged_off_on && l.status === 'active' ? <Note tone="bad">Charged off on {fullDay(a.charged_off_on)}. Its interest is income only when it is paid.</Note> : a.income_stopped && <Note tone="bad">This loan is so late that its interest counts as income only when it is paid.</Note>}
       {l.status === 'active' && l.group_days > l.late_days && <Note tone="wait">For the risk group this loan still counts {some(l.group_days, 'late day')}, until it is paid well again.</Note>}
       {a.cancel_until && <Note>The client can give this loan back until {fullDay(a.cancel_until)}. It costs nothing.</Note>}
       <Tabs label="Loan" open={Math.min(open, tabs.length - 1)} onOpen={setOpen} items={tabs} />
@@ -85,9 +98,10 @@ function Summary({ a }: { a: Full }) {
         ['Client', <Link key="client" href={placeOfClient({ kind: 'person', id: l.client.id })}>{l.client.name}</Link>],
         ...(l.group ? [['Group', <Link key="group" href={placeOfClient({ kind: 'group', id: l.group.id })}>{l.group.name}</Link>] as [string, React.ReactNode]] : []),
         ['Paid out on', fullDay(l.paid_on)], ...(l.closed_on ? [['Ended on', fullDay(l.closed_on)] as [string, string]] : []),
-        ['Savings account', <Link key="account" className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>],
+        ['Savings account', <><Link key="account" className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>{l.status === 'active' && a.automatic && ', pays by itself'}</>],
         ['Interest until today, not due yet', amount(a.accrued)], ...(zero(a.held) ? [] : [['Paid ahead, waits for the next payment', amount(a.held)] as [string, string]]),
         ...(zero(a.to_come) ? [] : [['Not paid out yet', amount(a.to_come)] as [string, string]]),
+        ...(a.replaces ? [['Paid back these loans', a.replaces.map((r, n) => <span key={r.id}>{n > 0 && ', '}<Link className="num" href={placeOfLoan(r.id)}>{r.name}</Link></span>)] as [string, React.ReactNode]] : []),
         ['Office', l.office.name], ['Loan officer', l.officer.name], ...(a.application ? [['Application', <Link key="application" href={`${applications}/${a.application.id}`}>{a.application.name}</Link>] as [string, React.ReactNode]] : []),
       ]} /></Card>
     </>
@@ -117,17 +131,25 @@ function Plan({ a }: { a: Full }) {
   );
 }
 
-function Movements({ id }: { id: string }) {
+const undoable = ['payment', 'closing', 'goodwill', 'waiver', 'refund', 'terms', 'recovery'];
+
+function Movements({ a, done }: Known) {
+  const l = a.loan;
+  const id = l.id;
   const pages = usePages(id);
   const list = useLoad(`movements ${id} ${pages.cursor}`, (signal) => core.GET('/loans/{id}/movements', { params: { path: { id }, query: { cursor: pages.cursor, limit: 25 } }, signal }));
+  const undo = useEnding('loans.payment.undo', 'movements', (movement, reason) => (header) => core.POST('/loans/{id}/movements/{movement}/undoing', { params: { path: { id, movement }, header }, body: { version: a.version, reason } }), () => { list.again(); done(); });
+  const chosen = list.data?.items.find((m) => m.id === undo.item);
   const costs = (m: Schemas['LoanMovement']) => [m.amounts.fees, m.amounts.penalties, m.amounts.tax].filter((t) => !zero(t)).map(amount).join(' + ');
   return (
     <>
+      {undo.form('Take it back', <>{chosen && <>{loanMoves[chosen.kind].replace(/ (from|into)$/, '')}, {amount(chosen.amount)}, {fullDay(chosen.date)}. </>}The opposite is booked, and the loan is worked out as if this had never been there.</>)}
       <Table label="Movements" rows={list.data?.items} rowKey={(m) => m.id} problem={list.problem?.text} empty="Nothing was booked yet." columns={[
         { name: 'Date', cell: (m) => <>{fullDay(m.date)}{m.value_on !== m.date && <><br /><span className="soft">Counts from {fullDay(m.value_on)}</span></>}</> },
-        { name: 'What', cell: (m) => <>{loanMoves[m.kind]}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
+        { name: 'What', cell: (m) => <>{loanMoves[m.kind]}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
         { name: 'Amount', right: true, cell: (m) => amount(m.amount) }, { name: 'Principal', right: true, cell: (m) => amount(m.amounts.principal) }, { name: 'Interest', right: true, cell: (m) => (zero(m.amounts.interest) ? '' : amount(m.amounts.interest)) },
         { name: 'Fees, penalties, taxes', right: true, cell: costs }, { name: 'Balance', right: true, cell: (m) => amount(m.balance) },
+        { name: '', cell: (m) => (undoable.includes(m.kind) && !m.undone && l.status !== 'cancelled' ? undo.button({ id: m.id }, `${loanMoves[m.kind].replace(/ (from|into)$/, '')} ${m.amount}`, 'Take back') : null) },
       ]} />
       {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>
@@ -151,6 +173,9 @@ function Terms({ a }: { a: Full }) {
         ['Interest', `${a.rate}% a year`], ['Payments', `${a.payments}, every ${a.every === 1 ? loanUnits[a.unit][0] : `${a.every} ${loanUnits[a.unit][1]}`}`], ...(a.purpose ? [['Purpose', a.purpose] as [string, string]] : []),
         ...(a.sector ? [['Business sector', a.sector] as [string, string]] : []), ...(a.employer ? [['Employer who pays from the pay', a.employer] as [string, string]] : []),
       ]} /></Card>
+      {a.changed && <Table label="New terms, the newest first" rows={a.changed.map((c, n) => ({ ...c, key: String(n) }))} rowKey={(c) => c.key} columns={[
+        { name: 'On', cell: (c) => fullDay(c.on) }, { name: 'Payments', right: true, cell: (c) => String(c.payments) }, { name: 'Interest a year', right: true, cell: (c) => `${c.rate}%` }, { name: 'Why', cell: (c) => <>{c.reason}{c.files && <FileList from={{ loan: a.loan.id }} files={c.files} />}</> },
+      ]} />}
       <Table label="Fees at the start" rows={a.start_fees.map((f, n) => ({ ...f, key: String(n) }))} rowKey={(f) => f.key} empty="There were no fees at the start." columns={[{ name: 'Fee', cell: (f) => f.name }, { name: 'Amount', right: true, cell: (f) => amount(f.amount) }, { name: 'Tax', right: true, cell: (f) => amount(f.tax) }]} />
       <Table label="Guarantors" rows={a.guarantors} rowKey={(g) => g.client.id} empty="There are no guarantors." columns={[
         { name: 'Guarantor', cell: (g) => <Link href={placeOfClient({ kind: 'person', id: g.client.id })}>{g.client.name}</Link> }, { name: 'Number', cell: (g) => <span className="num">{g.number}</span> }, { name: 'Relationship', cell: (g) => g.relationship }, { name: 'Guarantees', right: true, cell: (g) => amount(g.amount) },

@@ -12,11 +12,11 @@ export type Security = { owner?: Choice; item: string; amount: string };
 export type Kind = 'person' | 'company' | 'group';
 export type Entry = {
   kind: Kind; client?: Choice; officer?: Choice; product: string; count: string; rate: string; payout: string; first: string; sector: string; employer: string; note: string;
-  members: Member[]; guarantors: Guarantor[]; security: Security[]; files: FileFacts[];
+  members: Member[]; guarantors: Guarantor[]; security: Security[]; files: FileFacts[]; replaces: string[];
 };
 
 export const newMember = (client: Choice): Member => ({ client, takes: true, amount: '', purpose: '', income: '', expenses: '', other_loans: '' });
-export const emptyEntry = (payout: string): Entry => ({ kind: 'person', product: '', count: '', rate: '', payout, first: '', sector: '', employer: '', note: '', members: [], guarantors: [], security: [], files: [] });
+export const emptyEntry = (payout: string): Entry => ({ kind: 'person', product: '', count: '', rate: '', payout, first: '', sector: '', employer: '', note: '', members: [], guarantors: [], security: [], files: [], replaces: [] });
 
 const some = (text: string) => typed(text) || undefined;
 const words = (text: string) => text.trim() || undefined;
@@ -28,6 +28,7 @@ export function toInput(e: Entry, version: number): Input {
     sector: words(e.sector), employer: words(e.employer), note: words(e.note), files: e.files.map((f) => f.id),
     members: e.members.filter((m) => m.takes).map((m) => ({ client_id: m.client.id, amount: typed(m.amount), purpose: words(m.purpose), income: some(m.income), expenses: some(m.expenses), other_loans: some(m.other_loans) })),
     guarantors: e.guarantors.map((g) => ({ client_id: g.client?.id ?? '', amount: typed(g.amount), relationship: g.relationship, answer: g.answer })),
+    replaces: e.replaces.length ? e.replaces : undefined,
     security: e.security.map((s) => ({ client_id: s.owner?.id ?? '', item_id: s.item, amount: typed(s.amount) })),
   };
 }
@@ -37,7 +38,7 @@ export function fromInput(input: Input, kind: Kind, names: Map<string, Choice>, 
   const who = (id: string): Choice => names.get(id) ?? { id, name: 'Unknown client' };
   return {
     kind, client: who(input.client_id), officer, product: input.product_id, count: input.count ? String(input.count) : '', rate: input.rate ?? '', payout: input.payout_on, first: input.first_on ?? '',
-    sector: input.sector ?? '', employer: input.employer ?? '', note: input.note ?? '', files,
+    sector: input.sector ?? '', employer: input.employer ?? '', note: input.note ?? '', files, replaces: input.replaces ?? [],
     members: input.members.map((m) => ({ client: who(m.client_id), takes: true, amount: m.amount, purpose: m.purpose ?? '', income: m.income ?? '', expenses: m.expenses ?? '', other_loans: m.other_loans ?? '' })),
     guarantors: input.guarantors.map((g) => ({ client: who(g.client_id), amount: g.amount, relationship: g.relationship, answer: g.answer })),
     security: input.security.map((s) => ({ owner: who(s.client_id), item: s.item_id, amount: s.amount })),
@@ -49,7 +50,7 @@ export type Part = 'client' | 'terms' | 'security' | 'more' | 'review';
 export function partOf(field: string): Part {
   const name = field.split('.')[0]!;
   if (['client_id', 'product_id', 'officer_id'].includes(name)) return 'client';
-  if (['members', 'count', 'rate', 'payout_on', 'first_on'].includes(name)) return 'terms';
+  if (['members', 'count', 'rate', 'payout_on', 'first_on', 'replaces'].includes(name)) return 'terms';
   if (['guarantors', 'security'].includes(name)) return 'security';
   return ['sector', 'employer', 'note', 'files'].includes(name) ? 'more' : 'review';
 }

@@ -62,7 +62,7 @@ func percent(d decimal.Decimal) string { return d.String() + "%" }
 // look gives all checks of an application whose terms are worked out.
 func look(ctx context.Context, q database.Querier, a *application, f *facts) (*looker, error) {
 	l := &looker{ctx: ctx, q: q, a: a, f: f, debt: map[uuid.UUID]*coreapi.LoanDebt{}, used: map[uuid.UUID]decimal.Decimal{}}
-	for _, step := range []func() error{l.clients, l.product, l.guarantors, l.security, l.income, l.limits} {
+	for _, step := range []func() error{l.clients, l.losses, l.replaces, l.product, l.guarantors, l.security, l.income, l.limits} {
 		if err := step(); err != nil {
 			return l, err
 		}
@@ -218,7 +218,8 @@ func (f *facts) termsOf(client uuid.UUID) coreapi.LoanAnswer { return f.terms[f.
 
 // others gives the loans and guarantees of somebody beside this application.
 func (l *looker) others(clients ...uuid.UUID) ([]other, error) {
-	rows, err := l.q.Query(l.ctx, `SELECT application_id, product_id, client_id, currency, amount, monthly, guarantee FROM loans.promised WHERE client_id = ANY($1) AND application_id <> $2`, clients, l.a.id)
+	olds, gone := l.f.without()
+	rows, err := l.q.Query(l.ctx, `SELECT application_id, product_id, client_id, currency, amount, monthly, guarantee FROM loans.promised WHERE client_id = ANY($1) AND application_id <> $2`+fmt.Sprintf(notReplaced, 3, 4), clients, l.a.id, olds, gone)
 	if err != nil {
 		return nil, err
 	}
@@ -256,9 +257,10 @@ func (l *looker) taken() error {
 	for _, s := range l.a.security {
 		ids = append(ids, s.item)
 	}
+	_, gone := l.f.without()
 	rows, err := l.q.Query(l.ctx, `
 		SELECT s.item_id, sum(s.amount) FROM loans.security s JOIN loans.application a ON a.id = s.application_id
-		WHERE s.item_id = ANY($1) AND a.id <> $2 AND a.id IN (SELECT application_id FROM loans.binding) GROUP BY s.item_id`, ids, l.a.id)
+		WHERE s.item_id = ANY($1) AND a.id <> $2 AND a.id <> ALL($3) AND a.id IN (SELECT application_id FROM loans.binding) GROUP BY s.item_id`, ids, l.a.id, gone)
 	if err != nil {
 		return err
 	}
@@ -504,7 +506,8 @@ func (l *looker) persons(capital decimal.Decimal, one, joint, staff *decimal.Dec
 	}
 	if staff != nil && insiders.IsPositive() {
 		var sum decimal.Decimal
-		if err := l.q.QueryRow(l.ctx, `SELECT coalesce(sum(amount), 0) FROM loans.promised WHERE insider AND currency = $1 AND application_id <> $2`, l.a.currency, l.a.id).Scan(&sum); err != nil {
+		olds, gone := l.f.without()
+		if err := l.q.QueryRow(l.ctx, `SELECT coalesce(sum(amount), 0) FROM loans.promised WHERE insider AND currency = $1 AND application_id <> $2`+fmt.Sprintf(notReplaced, 3, 4), l.a.currency, l.a.id, olds, gone).Scan(&sum); err != nil {
 			return err
 		}
 		say(coreapi.CheckStaff, uuid.Nil, "above_staff", "With this application staff and directors have", sum.Add(insiders), part(*staff), *staff)
@@ -514,9 +517,10 @@ func (l *looker) persons(capital decimal.Decimal, one, joint, staff *decimal.Dec
 
 func (l *looker) sector(most, from decimal.Decimal) error {
 	var all, same decimal.Decimal
+	olds, gone := l.f.without()
 	if err := l.q.QueryRow(l.ctx, `
-		SELECT coalesce(sum(amount), 0), coalesce(sum(amount) FILTER (WHERE sector = $3), 0) FROM loans.promised WHERE NOT guarantee AND currency = $1 AND application_id <> $2`,
-		l.a.currency, l.a.id, l.a.sector).Scan(&all, &same); err != nil {
+		SELECT coalesce(sum(amount), 0), coalesce(sum(amount) FILTER (WHERE sector = $3), 0) FROM loans.promised WHERE NOT guarantee AND currency = $1 AND application_id <> $2`+fmt.Sprintf(notReplaced, 4, 5),
+		l.a.currency, l.a.id, l.a.sector, olds, gone).Scan(&all, &same); err != nil {
 		return err
 	}
 	all, same = all.Add(l.a.total()), same.Add(l.a.total())

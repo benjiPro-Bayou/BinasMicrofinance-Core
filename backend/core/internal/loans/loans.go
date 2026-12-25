@@ -49,6 +49,13 @@ func Actions() []action.Definition {
 		{Name: "loans.account.view", Kind: action.View, Text: "See loans", Needs: see},
 		{Name: "loans.payout.make", Kind: action.Money, Text: "Pay a loan out", Needs: append(slices.Clone(see2), "loans.account.view")},
 		{Name: "loans.payout.cancel", Kind: action.Money, Text: "Take a loan back in the first days", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.payment.make", Kind: action.Money, Text: "Pay a loan from a savings account", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.payment.relieve", Kind: action.Money, Text: "Pay a loan as goodwill, or let go of interest, fees and penalties", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.payment.refund", Kind: action.Money, Text: "Give money back that was too much for a loan", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.payment.undo", Kind: action.Money, Text: "Take a payment of a loan back", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.account.paying", Kind: action.Change, Text: "Say from which account a loan is paid", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.change.make", Kind: action.Money, Text: "Give a running loan new terms", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.loss.make", Kind: action.Money, Text: "Charge a loan off, write it off or sell it", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.connection.view", Kind: action.View, Text: "See which clients count as one borrower", Needs: see},
 		{Name: "loans.connection.save", Kind: action.Change, Text: "Say which clients count as one borrower, and who is a director", Needs: see},
 		{Name: "loans.rule.view", Kind: action.View, Text: "See the lending limits"},
@@ -118,7 +125,7 @@ type application struct {
 	payoutOn                       day.Date
 	firstOn                        *day.Date
 	sector, employer, note         *string
-	files                          []uuid.UUID
+	files, replaces                []uuid.UUID
 	stage                          coreapi.LoanStage
 	stageOn, askedOn               day.Date
 	approvedOn, offerUntil         *day.Date
@@ -150,7 +157,7 @@ func (a application) total() (sum decimal.Decimal) {
 }
 
 const columns = `a.id, a.number, a.client_id, a.office_id, a.officer_id, a.owner_id, a.product_id, a.currency, a.installments, a.rate, a.payout_on, a.first_on, a.sector, a.employer, a.note, a.files,
-	a.stage, a.stage_on, a.asked_on, a.approved_on, a.offer_until, a.committee, a.condition, a.reason, a.version`
+	a.stage, a.stage_on, a.asked_on, a.approved_on, a.offer_until, a.committee, a.condition, a.reason, a.version, a.replaces`
 
 // read gives applications without what is inside of them.
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]application, error) {
@@ -160,7 +167,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a application, err error) {
 		return a, r.Scan(&a.id, &a.number, &a.client, &a.office, &a.officer, &a.owner, &a.product, &a.currency, &a.count, &a.rate, &a.payoutOn, &a.firstOn, &a.sector, &a.employer, &a.note, &a.files,
-			&a.stage, &a.stageOn, &a.askedOn, &a.approvedOn, &a.offerUntil, &a.committee, &a.condition, &a.reason, &a.version)
+			&a.stage, &a.stageOn, &a.askedOn, &a.approvedOn, &a.offerUntil, &a.committee, &a.condition, &a.reason, &a.version, &a.replaces)
 	})
 }
 
@@ -244,6 +251,7 @@ func (a application) kept(name string, places int32, trial bool) map[string]any 
 	put("approved on", a.approvedOn, a.approvedOn != nil)
 	put("client can accept until", a.offerUntil, a.offerUntil != nil)
 	put("decided by the credit committee", true, a.committee)
+	put("pays back", a.replaces, len(a.replaces) > 0)
 	put("files", a.files, len(a.files) > 0)
 	var members, monthly, answers, guarantors, securities []string
 	for _, p := range a.parts {
@@ -313,13 +321,13 @@ func (a application) save(ctx context.Context, tx pgx.Tx, r change.Record, befor
 	}, func() error {
 		if err := record.Write(ctx, tx, version, `
 			INSERT INTO loans.application (id, client_id, office_id, officer_id, owner_id, product_id, currency, installments, rate, payout_on, first_on, sector, employer, note, files, stage, stage_on,
-				approved_on, offer_until, committee, condition, reason, change_id, asked_on, version)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25::integer + 1)`, `
+				approved_on, offer_until, committee, condition, reason, change_id, asked_on, replaces, version)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26::integer + 1)`, `
 			UPDATE loans.application SET client_id = $2, office_id = $3, officer_id = $4, owner_id = $5, product_id = $6, currency = $7, installments = $8, rate = $9, payout_on = $10, first_on = $11, sector = $12,
-				employer = $13, note = $14, files = $15, stage = $16, stage_on = $17, approved_on = $18, offer_until = $19, committee = $20, condition = $21, reason = $22, change_id = $23, version = version + 1
-			WHERE id = $1 AND asked_on = $24 AND version = $25`,
+				employer = $13, note = $14, files = $15, stage = $16, stage_on = $17, approved_on = $18, offer_until = $19, committee = $20, condition = $21, reason = $22, change_id = $23, replaces = $25, version = version + 1
+			WHERE id = $1 AND asked_on = $24 AND version = $26`,
 			a.id, a.client, a.office, a.officer, a.owner, a.product, a.currency, a.count, a.rate, a.payoutOn, a.firstOn, a.sector, a.employer, a.note, a.files, a.stage, a.stageOn,
-			a.approvedOn, a.offerUntil, a.committee, a.condition, a.reason, r.ID, a.askedOn); err != nil {
+			a.approvedOn, a.offerUntil, a.committee, a.condition, a.reason, r.ID, a.askedOn, append([]uuid.UUID{}, a.replaces...)); err != nil {
 			return err
 		}
 		if err := a.inside(ctx, tx); err != nil {

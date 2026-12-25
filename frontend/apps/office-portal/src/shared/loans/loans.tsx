@@ -38,7 +38,7 @@ export function Loans() {
       <PageHead title="Loans" crumb="Loans">{sees('loans.application.view') && <ButtonLink href={applications}>Applications</ButtonLink>}</PageHead>
       <Tools>
         <SearchBox label="Client or number of the loan" value={text} onChange={setText} />
-        <SelectField hideLabel label="Status" value={status} onChange={(e) => setStatus(e.target.value as Status)} options={[{ value: 'active', name: 'Running' }, { value: 'late', name: 'Late' }, { value: 'closed', name: 'Paid back' }, { value: 'cancelled', name: 'Given back' }, { value: 'written_off', name: 'Written off' }, { value: '', name: 'All loans' }]} />
+        <SelectField hideLabel label="Status" value={status} onChange={(e) => setStatus(e.target.value as Status)} options={[{ value: 'active', name: 'Running' }, { value: 'late', name: 'Late' }, { value: 'closed', name: 'Paid back' }, { value: 'cancelled', name: 'Given back' }, { value: 'written_off', name: 'Written off' }, { value: 'sold', name: 'Sold' }, { value: '', name: 'All loans' }]} />
         <FindField hideLabel label="Office" placeholder="All offices" value={below} onChange={setBelow} find={findOffices} />
         <FindField hideLabel label="Loan officer" placeholder="All loan officers" value={officer} onChange={setOfficer} find={findStaff} />
       </Tools>

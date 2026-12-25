@@ -133,6 +133,9 @@ type Contract struct {
 	// CureAfter: a loan with changed terms keeps its late days until so many
 	// installments in a row are paid on time.
 	CureAfter int
+	// LateBefore are late days of older loans that this one paid back. They
+	// count like those from before new terms.
+	LateBefore int
 }
 
 // EventKind is what happened to a loan.
@@ -145,6 +148,7 @@ const (
 	Charge EventKind = "charge" // a fee or a penalty by hand
 	Waive  EventKind = "waive"
 	Excuse EventKind = "excuse" // days that are our own delay
+	Return EventKind = "return" // money that was too much goes back to the client
 )
 
 // Event has the day on which it really happened, also when it is entered
@@ -220,6 +224,7 @@ type State struct {
 	// two states of one loan is what must be booked.
 	Earned   Amounts
 	Held     decimal.Decimal // of the client, for the next due dates
+	Back     decimal.Decimal // of the client, more than the loan needed and not given back yet
 	Payments []Applied
 	Ended    day.Date
 
@@ -308,7 +313,7 @@ func (c Contract) valid() bool {
 		}
 	}
 	p, l := c.Penalty, c.Terms.Loan
-	return c.Terms.valid() && c.Extra.valid() && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
+	return c.Terms.valid() && c.Extra.valid() && c.LateBefore >= 0 && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
 		!p.Amount.IsNegative() && !p.Rate.IsNegative() && !p.Percent.IsNegative() && !p.OnceLeast.IsNegative() && !p.OnceMost.IsNegative() && p.After >= 0 && !p.Most.IsNegative() && !p.MostPercent.IsNegative() &&
 		(p.Rate.IsZero() && p.Percent.IsZero() || slices.Contains([]PenaltyOn{OnPrincipal, OnInterest, OnBoth, OnAll, OnLoan}, p.On)) && (p.Rate.IsZero() || p.YearDays == 360 || p.YearDays == 365) &&
 		!c.Early.Amount.IsNegative() && !c.Early.Percent.IsNegative()
@@ -334,6 +339,7 @@ func (c Contract) run(events []Event, on day.Date) (*run, error) {
 		return nil, errTerms
 	}
 	s := &run{c: c, r: c.Terms.Loan.rounding(), at: c.Terms.Loan.Paid}
+	s.state.Kept = c.LateBefore
 	taxed := false
 	for _, o := range c.Order {
 		taxed = taxed || o.Kind == OfTax
@@ -695,7 +701,7 @@ func (s *run) do(n int, e Event) error {
 	if e.Kind == Excuse {
 		return nil
 	}
-	if !s.state.Ended.IsZero() && e.Kind != Pay || e.Amount.IsNegative() || !e.Amount.Equal(e.Amount.Round(s.r.Decimals)) || e.Extra != "" && !e.Extra.valid() {
+	if !s.state.Ended.IsZero() && e.Kind != Pay && e.Kind != Return || e.Amount.IsNegative() || !e.Amount.Equal(e.Amount.Round(s.r.Decimals)) || e.Extra != "" && !e.Extra.valid() {
 		return errTerms
 	}
 	switch e.Kind {
@@ -719,7 +725,7 @@ func (s *run) do(n int, e Event) error {
 				how = e.Extra
 			}
 			s.extra(&money, how, &a)
-			a.Back = money
+			a.Back, s.state.Back = money, s.state.Back.Add(money)
 		}
 		s.state.Payments = append(s.state.Payments, a)
 		s.allPaid()
@@ -753,6 +759,16 @@ func (s *run) do(n int, e Event) error {
 		return nil
 	case Change:
 		return s.renew(e)
+	case Return:
+		money := e.Amount
+		for _, from := range []*decimal.Decimal{&s.state.Back, &s.state.Held} {
+			x := decimal.Min(money, *from)
+			money, *from = money.Sub(x), from.Sub(x)
+		}
+		if money.IsPositive() || !e.Amount.IsPositive() {
+			return errTooLittle // there is not so much to give back
+		}
+		return nil
 	}
 	return errTerms
 }

@@ -96,7 +96,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), accountMessages(), limits.Messages(), reports.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		}
 		return loans.OfficerOf(ctx, q, id)
 	}
-	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares), Log: log, AnyDay: cfg.Environment != "live"}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live"}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)

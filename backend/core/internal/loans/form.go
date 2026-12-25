@@ -76,6 +76,13 @@ func Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id 
 	return a.save(ctx, tx, r, before, nil)
 }
 
+func value3(ids *[]uuid.UUID) []uuid.UUID {
+	if ids == nil {
+		return []uuid.UUID{}
+	}
+	return *ids
+}
+
 // held reads an application for a change and keeps others waiting.
 func held(ctx context.Context, tx pgx.Tx, id uuid.UUID, version int) (*application, error) {
 	if _, err := tx.Exec(ctx, `SELECT FROM loans.application WHERE id = $1 FOR UPDATE`, id); err != nil {
@@ -106,6 +113,8 @@ type facts struct {
 	terms    []coreapi.LoanAnswer             // for each part
 	place    map[uuid.UUID]int                // of a client among the parts
 	numbers  map[uuid.UUID]int                // which loan it is for each client
+	olds     []*loan                          // that this one pays back
+	gone     []uuid.UUID                      // applications that are over with them
 }
 
 // form brings an application from the form, with its terms.
@@ -138,7 +147,7 @@ func form(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 		return a, f, httpapi.Wrong("client_id", "kind_wrong", "a center has no loans; its groups do")
 	}
 	a = application{client: in.ClientId, office: who.Office, officer: in.OfficerId, owner: in.OfficerId, product: in.ProductId, count: in.Count, payoutOn: in.PayoutOn, firstOn: in.FirstOn,
-		sector: in.Sector, employer: in.Employer, note: in.Note, files: in.Files, stage: coreapi.StageContact, stageOn: today, askedOn: today}
+		sector: in.Sector, employer: in.Employer, note: in.Note, files: in.Files, replaces: value3(in.Replaces), stage: coreapi.StageContact, stageOn: today, askedOn: today}
 	if before != nil {
 		a.number, a.owner, a.stage, a.stageOn, a.askedOn, a.version = before.number, before.owner, before.stage, before.stageOn, before.askedOn, before.version
 	}
@@ -285,6 +294,9 @@ func form(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 		a.security = append(a.security, security{x.ItemId, x.ClientId, thing.Name, sum})
 	}
 	if err := f.look(ctx, q, k, &a); err != nil {
+		return a, f, err
+	}
+	if err := a.fits(f.olds); err != nil {
 		return a, f, err
 	}
 	return a, f, f.work(ctx, q, &a, func(n int, name string) string {

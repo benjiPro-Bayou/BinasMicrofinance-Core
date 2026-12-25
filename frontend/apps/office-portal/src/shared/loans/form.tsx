@@ -8,11 +8,12 @@ import { FilesField } from '@binas/staff-web/clients/files';
 import { clientsOf, findClients, findGroups } from '@binas/staff-web/clients/find';
 import { core } from '@binas/staff-web/core';
 import { findStaff, useLoad, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
 import { Form, Loaded } from '@binas/staff-web/parts';
 import { problemOf, type Problem } from '@binas/staff-web/problems';
 import { newMember, partOf, toInput, withMembers, type Entry, type Kind, type Member, type Part } from './entry';
 import { Checks, Loans, Schedule } from '@binas/staff-web/loans/parts';
-import { answers } from '@binas/staff-web/loans/words';
+import { answers, some } from '@binas/staff-web/loans/words';
 
 const right = 'loans.application.save';
 type Products = Schemas['CalculatorProductList'];
@@ -120,10 +121,10 @@ const Money = ({ label, value, onChange, ...rest }: { label: string; value: stri
 function Who({ e, change, at, products, fixed }: Work & { products: Products; fixed: boolean }) {
   return (
     <>
-      {!fixed && <Pills label="Who asks" value={e.kind} onChange={(kind: Kind) => change({ kind, client: undefined, members: [] })} options={[{ value: 'person', name: 'Person' }, { value: 'company', name: 'Company' }, { value: 'group', name: 'Group' }]} />}
+      {!fixed && <Pills label="Who asks" value={e.kind} onChange={(kind: Kind) => change({ kind, client: undefined, members: [], replaces: [] })} options={[{ value: 'person', name: 'Person' }, { value: 'company', name: 'Company' }, { value: 'group', name: 'Group' }]} />}
       <Fields>
         {fixed ? <TextField label="Client" value={e.client?.name ?? ''} disabled hint="Make a new application for another client" />
-          : <FindField key={e.kind} label={e.kind === 'group' ? 'Group' : 'Client'} required value={e.client} onChange={(client) => change({ client, members: [] })} find={e.kind === 'group' ? findGroups('group') : findClients(e.kind)} problem={at('client_id')} hint={e.kind === 'group' ? 'Each member gets an own loan' : 'Name, number, phone or paper'} />}
+          : <FindField key={e.kind} label={e.kind === 'group' ? 'Group' : 'Client'} required value={e.client} onChange={(client) => change({ client, members: [], replaces: [] })} find={e.kind === 'group' ? findGroups('group') : findClients(e.kind)} problem={at('client_id')} hint={e.kind === 'group' ? 'Each member gets an own loan' : 'Name, number, phone or paper'} />}
         <SelectField label="Product" required value={e.product} onChange={(x) => change({ product: x.target.value, count: '', rate: '' })} problem={at('product_id')} options={[{ value: '', name: 'Choose' }, ...products.items.map((p) => ({ value: p.id, name: `${p.name}, ${p.currency}` }))]} />
         <FindField label="Loan officer" required value={e.officer} onChange={(officer) => change({ officer })} find={findStaff} problem={at('officer_id')} />
       </Fields>
@@ -137,6 +138,7 @@ function Terms({ e, change, lists, at, product: p }: Work & { product?: Products
   const set = (id: string, next: Partial<Member>) => change({ members: e.members.map((m) => (m.client.id === id ? { ...m, ...next } : m)) });
   const sent = e.members.filter((m) => m.takes);
   const group = e.kind === 'group';
+  const { sees } = useRights();
   return (
     <>
       {!e.members.length && <Note>{e.client ? 'This group has no members yet.' : 'Choose the client first.'}</Note>}
@@ -166,7 +168,28 @@ function Terms({ e, change, lists, at, product: p }: Work & { product?: Products
         <TextField label="Paid out on" type="date" required value={e.payout} onChange={(x) => change({ payout: x.target.value })} problem={at('payout_on')} hint="The expected day" />
         <TextField label="First payment" type="date" value={e.first} onChange={(x) => change({ first: x.target.value })} problem={at('first_on')} hint="Empty: one period later" />
       </Fields>
+      {e.client && sees('loans.account.view') && <Older e={e} change={change} at={at} client={e.client.id} />}
     </>
+  );
+}
+
+/** Running loans that are paid back with the new one: more money, other terms, or several loans in one. */
+function Older({ e, change, at, client }: Pick<Work, 'e' | 'change' | 'at'> & { client: string }) {
+  const list = useLoad(`loans of ${client}`, (signal) => core.GET('/loans', { params: { query: { client, status: 'active', limit: 50 } }, signal }));
+  const own = list.data?.items.filter((l) => e.members.some((m) => m.takes && m.client.id === l.client.id)) ?? [];
+  if (!own.length) return null;
+  return (
+    <fieldset className="rows">
+      <legend>Older loans that this one pays back</legend>
+      <p className="soft">They end on the day of the payout, from the savings account that gets the new money.</p>
+      {own.map((l) => (
+        <div key={l.id}>
+          <CheckField label={`${l.number}, ${l.product.name}${e.kind === 'group' ? `, ${l.client.name}` : ''}, ${l.currency} ${amount(l.balance)}${l.late_days ? `, ${some(l.late_days, 'day')} late` : ''}`} checked={e.replaces.includes(l.id)}
+            onChange={(x) => change({ replaces: x.target.checked ? [...e.replaces, l.id] : e.replaces.filter((id) => id !== l.id) })} />
+          {at(`replaces.${e.replaces.indexOf(l.id)}`) && <Note tone="bad">{at(`replaces.${e.replaces.indexOf(l.id)}`)}</Note>}
+        </div>
+      ))}
+    </fieldset>
   );
 }
 

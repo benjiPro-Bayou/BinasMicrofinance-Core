@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/remittances"
@@ -27,12 +28,12 @@ import (
 // regularJobs is the order of the day end and what else runs every day. The
 // order is part of the program: a wrong one would take wrong interest and
 // penalties. The empty places are filled by the modules of the later stages.
-func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
+func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.Job {
 	own := accountSteps(m)
 	for _, x := range shareSteps(s) {
 		own[x.Name] = x
 	}
-	for _, x := range loanSteps() {
+	for _, x := range loanSteps(l) {
 		own[x.Name] = x
 	}
 	return []jobs.Job{
@@ -43,7 +44,7 @@ func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
 			own["dividends"],
 			own["dividends_out"],
 			own["standing"],
-			{Name: "automatic", Text: "Take loan payments from accounts", Later: "Loans"},
+			own["automatic"],
 			own["charges"],
 			own["late"],
 			own["missed"],
