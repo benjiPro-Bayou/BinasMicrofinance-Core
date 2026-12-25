@@ -213,7 +213,7 @@ func (m *Module) GiveCashBack(ctx context.Context, tx pgx.Tx, c change.Record, i
 	if err != nil {
 		return out, err
 	}
-	v, err := m.takeBack(ctx, tx, c, l, which, reason, &receipt)
+	v, err := m.takeBack(ctx, tx, c, l, which, reason, &receipt, false)
 	if err != nil {
 		return out, err
 	}

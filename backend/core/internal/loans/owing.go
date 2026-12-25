@@ -34,11 +34,11 @@ func (o Owing) Words(d decimal.Decimal) string {
 }
 
 // Owed gives those of some loans that are late, or are written off and still
-// owed.
+// owed. The loan of a client who died is not among them.
 func Owed(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Owing, error) {
 	rows, err := q.Query(ctx, `
 		SELECT id, client_id, office_id, officer_id, application_id, number, currency, late_days, CASE WHEN status = 'active' THEN past ELSE claim END, status <> 'active'
-		FROM loans.account WHERE id = ANY($1) AND (status = 'active' AND past > 0 OR status = 'written_off' AND claim > 0)`, ids)
+		FROM loans.account WHERE id = ANY($1) AND (status = 'active' AND past > 0 AND stopped_on IS NULL OR status = 'written_off' AND claim > 0)`, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func Owed(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UU
 
 // LateAt gives the late loans of an office, after one.
 func LateAt(ctx context.Context, q database.Querier, office, after uuid.UUID, limit int) ([]uuid.UUID, error) {
-	rows, err := q.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND status = 'active' AND past > 0 AND id > $2 ORDER BY id LIMIT $3`, office, after, limit)
+	rows, err := q.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND status = 'active' AND past > 0 AND stopped_on IS NULL AND id > $2 ORDER BY id LIMIT $3`, office, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -154,7 +154,7 @@ type ToCollect struct {
 	LateDays   int
 }
 
-const toCollect = `SELECT id, client_id, number, owed + CASE WHEN next_on <= $2 THEN next_amount ELSE 0 END AS due, principal, late_days FROM loans.account WHERE status = 'active' AND currency = $3`
+const toCollect = `SELECT id, client_id, number, owed + CASE WHEN next_on <= $2 THEN next_amount ELSE 0 END AS due, principal, late_days FROM loans.account WHERE status = 'active' AND stopped_on IS NULL AND currency = $3`
 
 func collecting(ctx context.Context, q database.Querier, sql string, args ...any) ([]ToCollect, error) {
 	rows, err := q.Query(ctx, sql, args...)

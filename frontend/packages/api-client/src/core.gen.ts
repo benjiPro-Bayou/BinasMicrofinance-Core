@@ -3829,6 +3829,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/deaths/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of a case */
+        get: operations["getDeathFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/deaths/{id}/record": {
         parameters: {
             query?: never;
@@ -13322,13 +13339,15 @@ export interface components {
             note?: string;
             /** @description Why it was taken back */
             reason?: string;
-            files: string[];
+            files: components["schemas"]["File"][];
             loans: components["schemas"]["DeathLoan"][];
             accounts: components["schemas"]["DeathAccount"][];
             /** @description Loans of others that need another guarantor */
             guarantees: components["schemas"]["DeathGuarantee"][];
             /** @description What must be done before the client is closed */
             holds: string[];
+            /** @description Money came from the insurer or went to the family, so the death is not taken back any more */
+            went: boolean;
             waits?: components["schemas"]["Waits"];
         };
         DeathInput: {
@@ -13421,6 +13440,8 @@ export interface components {
             automatic: boolean;
             /** @description Parts that are not paid out yet */
             to_come: string;
+            /** @description The client died, and nothing is added since this day */
+            stopped_on?: components["schemas"]["Day"];
             /** @description The loan is so late that its interest is no income until it is paid */
             income_stopped: boolean;
             /** @description Until this day the client can give the money back */
@@ -22534,6 +22555,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeathFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDeathFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of a case */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             default: components["responses"]["Problem"];

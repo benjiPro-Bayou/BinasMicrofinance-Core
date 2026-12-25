@@ -8,6 +8,7 @@ import (
 
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/personal"
@@ -70,10 +71,10 @@ func (m *Module) Buried(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chan
 }
 
 // Left says what a client still has here.
-func (m *Module) Left(ctx context.Context, tx pgx.Tx, id uuid.UUID) ([]string, error) {
+func (m *Module) Left(ctx context.Context, q database.Querier, id uuid.UUID) ([]string, error) {
 	all := []string{}
 	for _, holds := range m.Holds {
-		list, err := holds(ctx, tx, id)
+		list, err := holds(ctx, q, id)
 		if err != nil {
 			return nil, err
 		}

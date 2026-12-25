@@ -9297,8 +9297,8 @@ type DeathFull struct {
 	Death    Death          `json:"death"`
 
 	// Family Who speaks for the family
-	Family string               `json:"family"`
-	Files  []openapi_types.UUID `json:"files"`
+	Family string `json:"family"`
+	Files  []File `json:"files"`
 
 	// Guarantees Loans of others that need another guarantor
 	Guarantees []DeathGuarantee `json:"guarantees"`
@@ -9314,6 +9314,9 @@ type DeathFull struct {
 	ToldBy   string  `json:"told_by"`
 	Version  int     `json:"version"`
 	Waits    *Waits  `json:"waits,omitempty"`
+
+	// Went Money came from the insurer or went to the family, so the death is not taken back any more
+	Went bool `json:"went"`
 }
 
 // DeathGuarantee defines model for DeathGuarantee.
@@ -12088,6 +12091,9 @@ type LoanFull struct {
 	Sector    *string        `json:"sector,omitempty"`
 	Security  []LoanCover    `json:"security"`
 	StartFees []LoanStartFee `json:"start_fees"`
+
+	// StoppedOn A day without a time, always in the Gregorian calendar
+	StoppedOn *Day `json:"stopped_on,omitempty"`
 
 	// ToCome Parts that are not paid out yet
 	ToCome  string      `json:"to_come"`
@@ -22013,6 +22019,9 @@ type ServerInterface interface {
 	// EndDeath Close the client when nothing is left
 	// (POST /deaths/{id}/end)
 	EndDeath(w http.ResponseWriter, r *http.Request, id Id, params EndDeathParams)
+	// GetDeathFile A paper of a case
+	// (GET /deaths/{id}/files/{file})
+	GetDeathFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
 	// AnswerDeathClaim Write down what the insurer paid for a loan, or that it pays nothing
 	// (POST /deaths/{id}/loans/{loan}/claim)
 	AnswerDeathClaim(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params AnswerDeathClaimParams)
@@ -33369,6 +33378,41 @@ func (siw *ServerInterfaceWrapper) EndDeath(w http.ResponseWriter, r *http.Reque
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.EndDeath(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDeathFile operation middleware
+func (siw *ServerInterfaceWrapper) GetDeathFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeathFile(w, r, id, file)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -55483,6 +55527,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/cash", wrapper.ReceiveCollectionSheet)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deaths", wrapper.ListDeaths)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deaths/{id}", wrapper.GetDeath)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deaths/{id}/files/{file}", wrapper.GetDeathFile)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/record", wrapper.RecordDeath)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/withdrawal", wrapper.WithdrawDeath)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/loans/{loan}/payer", wrapper.DecideDeathLoan)
@@ -62514,6 +62559,52 @@ type EndDeathdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response EndDeathdefaultApplicationProblemPlusJSONResponse) VisitEndDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDeathFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetDeathFileResponseObject interface {
+	VisitGetDeathFileResponse(w http.ResponseWriter) error
+}
+
+type GetDeathFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetDeathFile200ApplicationoctetStreamResponse) VisitGetDeathFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetDeathFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetDeathFiledefaultApplicationProblemPlusJSONResponse) VisitGetDeathFileResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -79153,6 +79244,9 @@ type StrictServerInterface interface {
 	// EndDeath Close the client when nothing is left
 	// (POST /deaths/{id}/end)
 	EndDeath(ctx context.Context, request EndDeathRequestObject) (EndDeathResponseObject, error)
+	// GetDeathFile A paper of a case
+	// (GET /deaths/{id}/files/{file})
+	GetDeathFile(ctx context.Context, request GetDeathFileRequestObject) (GetDeathFileResponseObject, error)
 	// AnswerDeathClaim Write down what the insurer paid for a loan, or that it pays nothing
 	// (POST /deaths/{id}/loans/{loan}/claim)
 	AnswerDeathClaim(ctx context.Context, request AnswerDeathClaimRequestObject) (AnswerDeathClaimResponseObject, error)
@@ -84653,6 +84747,33 @@ func (sh *strictHandler) EndDeath(w http.ResponseWriter, r *http.Request, id Id,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(EndDeathResponseObject); ok {
 		if err := validResponse.VisitEndDeathResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetDeathFile operation middleware
+func (sh *strictHandler) GetDeathFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetDeathFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetDeathFile(ctx, request.(GetDeathFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDeathFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetDeathFileResponseObject); ok {
+		if err := validResponse.VisitGetDeathFileResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

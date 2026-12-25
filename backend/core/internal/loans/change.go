@@ -40,6 +40,9 @@ func (l *loan) renewed(ctx context.Context, q database.Querier, today day.Date, 
 	if l.toCome.IsPositive() {
 		return e, problem("parts_wait", "a part of this loan still comes; say first that it is not needed")
 	}
+	if l.stopped != nil {
+		w.everything = true // all of it is due, so all of it gets new days
+	}
 	x, old := l.plan(), l.plan()
 	if !today.Before(w.first) || today.AddMonths(laterMost).Before(w.first) {
 		return e, httpapi.Wrong("first_on", "date_wrong", "the next payment is after today and before "+today.AddMonths(laterMost).String())
@@ -134,7 +137,7 @@ func (m *Module) Change(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 	if err := l.tell(ctx, tx, "loans.changed", map[string]string{"amount": l.words(o.NextPay), "date": o.Next.String(), "until": o.Last.String()}); err != nil {
 		return 0, err
 	}
-	return l.version, l.told(ctx, tx, c, "New terms", map[string]any{"payments": in.Count, "next payment": in.FirstOn, "last payment": o.Last, "interest rate": p.event.New.Loan.Rate, "each month": l.words(l.monthly), "what was late goes into the new plan": in.Everything, "reason": in.Reason, "files": in.Files})
+	return l.version, l.told(ctx, tx, c, "New terms", map[string]any{"payments": in.Count, "next payment": in.FirstOn, "last payment": o.Last, "interest rate": p.event.New.Loan.Rate, "each month": l.words(l.monthly), "what was late goes into the new plan": p.event.New.Everything, "reason": in.Reason, "files": in.Files})
 }
 
 // eachMonth spreads what is still to be paid over the time of the new plan.

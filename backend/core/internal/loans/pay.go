@@ -218,7 +218,7 @@ func (m *Module) takes(ctx context.Context, tx pgx.Tx, c change.Record, l *loan,
 		if err != nil {
 			return uuid.Nil, err
 		}
-		done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: p.event.Amount.Neg(), Source: "loan.payment", SourceID: l.id, Lines: lines, Signed: signed, Agreed: agreed, What: "loan payment", Note: note})
+		done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: p.event.Amount.Neg(), Source: "loan.payment", SourceID: l.id, Lines: lines, Signed: signed, Agreed: agreed, Estate: agreed && l.stopped != nil, What: "loan payment", Note: note})
 		return done.ID, err
 	})
 }
@@ -414,15 +414,16 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 	if err != nil {
 		return 0, err
 	}
-	if _, err := m.takeBack(ctx, tx, c, l, which, in.Reason, nil); err != nil {
+	if _, err := m.takeBack(ctx, tx, c, l, which, in.Reason, nil, false); err != nil {
 		return 0, err
 	}
 	return l.version, nil
 }
 
 // takeBack gives the movement that takes the other one back. Cash needs the
-// number of a receipt, which only the counter has.
-func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, which uuid.UUID, reason string, receipt *string) (now movement, err error) {
+// number of a receipt, which only the counter has. What an insurer paid is
+// taken back where its answer was written down.
+func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, which uuid.UUID, reason string, receipt *string, insurer bool) (now movement, err error) {
 	var v movement
 	var entry *uuid.UUID
 	var office uuid.UUID
@@ -441,6 +442,8 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *lo
 		return now, problem("already_undone", "this was taken back already")
 	case (v.receipt == nil) != (receipt == nil):
 		return now, errAtCounter
+	case insurer != (v.account == nil && v.receipt == nil && (v.kind == coreapi.LoanPayment || v.kind == coreapi.LoanClosing)):
+		return now, problem("insurer_paid", "an insurer paid this; change its answer in the case of the death")
 	case on.Before(c.BusinessDate.Add(-backDays)):
 		return now, problem("too_old", fmt.Sprintf("this is more than %d days ago; book a new payment", backDays))
 	case l.replacedBy != nil:
@@ -489,7 +492,7 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *lo
 		if err != nil {
 			return now, err
 		}
-		if who[l.client].Status != coreapi.ClientActive {
+		if who[l.client].Status != coreapi.ClientActive && who[l.client].Status != coreapi.ClientDeceased {
 			return now, problem("client_over", "this client is not active any more, so the loan cannot run again")
 		}
 		if err := ledger.ReopenCustomer(ctx, tx, l.id); err != nil {
@@ -572,7 +575,7 @@ func (m *Module) agrees(ctx context.Context, tx pgx.Tx, c change.Record, l *loan
 // Taking gives the loans of an office that are due and are paid by themselves,
 // and those that are over and still have money of the client.
 func Taking(ctx context.Context, tx pgx.Tx, office, after uuid.UUID, limit int) ([]uuid.UUID, error) {
-	rows, err := tx.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND id > $2 AND (status = 'active' AND automatic AND owed > 0 OR status = 'closed' AND held > 0) ORDER BY id LIMIT $3`, office, after, limit)
+	rows, err := tx.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND id > $2 AND (status = 'active' AND automatic AND stopped_on IS NULL AND owed > 0 OR status = 'closed' AND held > 0) ORDER BY id LIMIT $3`, office, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -619,6 +622,9 @@ func (m *Module) takeOne(ctx context.Context, tx pgx.Tx, c change.Record, l *loa
 				return err
 			}
 			return l.told(ctx, tx, c, "Given back what was too much", map[string]any{"account": *l.money})
+		}
+		if l.stopped != nil {
+			return nil // who pays is decided in the case of the death
 		}
 		s, err := l.state(c.BusinessDate)
 		if err != nil {
