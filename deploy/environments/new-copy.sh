@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Makes a new, empty copy of the system for dev, test or training and starts it.
-#   new-copy.sh <dev|test|training> <release> [host]
+#   new-copy.sh <dev|test|training> <release> [host,host]
 # With BINAS_TEST_SENDER=on nobody needs an SMS company: the code of a sign in
 # is in the answer of the server, for a tester. Never use it with real people.
+# With BINAS_FIRST_DAY=2026-11-23 the copy begins on that day, so that weeks can be
+# played. BINAS_NIGHTS_BY_HAND=on belongs to it, or all nights since then end at once.
 # Settings and access go to $BINAS_HOME/<copy>, never into the repository. The
 # programs get their passwords from the Vault.
 set -euo pipefail
 
 copy=${1:?which copy: dev, test or training}
 release=${2:?which release}
-host=${3:-localhost}
+hosts=${3:-localhost}
+hosts="[\"${hosts//,/\", \"}\"]"
 case $copy in
   dev | test | training) ;;
   *) echo "only dev, test and training can be made with this script" >&2; exit 1 ;;
@@ -26,7 +29,7 @@ mkdir -p "$home"/{core-app,core-owner,message-app,message-owner,report-app,datab
 
 for who in app owner; do
   cat > "$home/core-$who/institutions.json" <<JSON
-[{"code": "sample", "hosts": ["$host"],
+[{"code": "sample", "hosts": $hosts,
   "database": {"host": "database", "name": "core_sample", "vault_role": "core-sample-$who", "tls": "disable"},
   "audit_storage": {"endpoint": "storage:9000", "bucket": "core-sample-audit", "secret": "core-sample/audit-storage",
                     "plain": true, "keep_days": 30},
@@ -62,6 +65,7 @@ MESSAGE_B_RELEASE=$release
 REPORT_A_RELEASE=$release
 REPORT_B_RELEASE=$release
 BINAS_TEST_SENDER=${BINAS_TEST_SENDER:-off}
+BINAS_NIGHTS_BY_HAND=${BINAS_NIGHTS_BY_HAND:-off}
 BINAS_OPEN_FILES=${BINAS_OPEN_FILES:-100000}
 OFFICE_PORTAL_A_RELEASE=$release
 OFFICE_PORTAL_B_RELEASE=$release
@@ -87,7 +91,7 @@ compose=(docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml"
 export CORE_RELEASE=$release
 "${compose[@]}" run --rm -T owner migrate
 "${compose[@]}" run --rm -T owner install --institution sample --name "Sample Microfinance" \
-  --business-date "$(TZ=Africa/Addis_Ababa date +%F)" < "$here/../start/ethiopia.json"
+  --business-date "${BINAS_FIRST_DAY:-$(TZ=Africa/Addis_Ababa date +%F)}" < "$here/../start/ethiopia.json"
 "${compose[@]}" run --rm -T core-worker make-storage --institution sample
 export MESSAGE_RELEASE=$release
 "${compose[@]}" run --rm -T message-owner migrate
