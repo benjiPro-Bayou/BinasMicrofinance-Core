@@ -3,7 +3,6 @@ package complaints
 import (
 	"context"
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
 
@@ -178,17 +177,12 @@ func Numbers(ctx context.Context, q database.Querier) (out coreapi.ComplaintNumb
 	if err != nil {
 		return out, err
 	}
-	var days *float64
 	_, _, date := today.Parts()
 	first := today.Add(1 - date)
 	err = q.QueryRow(ctx, `
 		SELECT count(*) FILTER (WHERE c.state = 'open'), count(*) FILTER (WHERE c.state = 'open' AND c.owner_id = $3), count(*) FILTER (WHERE c.state = 'open' AND c.due_on < $4),
-			count(*) FILTER (WHERE c.state = 'answered'), avg(c.answered_on - c.taken_on) FILTER (WHERE c.state = 'answered')
-		FROM complaints.complaint c `+where+` AND (c.state = 'open' OR c.answered_on >= $5)`, append(args, me.ID, today, first)...).Scan(&out.Open, &out.Mine, &out.Late, &out.Answered, &days)
-	if days != nil {
-		n := int64(math.Round(*days))
-		out.Days = &n
-	}
+			count(*) FILTER (WHERE c.state = 'answered'), round(avg(c.answered_on - c.taken_on) FILTER (WHERE c.state = 'answered'))::bigint
+		FROM complaints.complaint c `+where+` AND (c.state = 'open' OR c.answered_on >= $5)`, append(args, me.ID, today, first)...).Scan(&out.Open, &out.Mine, &out.Late, &out.Answered, &out.Days)
 	return out, err
 }
 
