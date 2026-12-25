@@ -260,11 +260,11 @@ const administratorRole = "Administrator"
 // atBranch is what a loan officer does with clients and a manager checks.
 var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "groups.", "collateral.", "surveys.",
 	"accounts.account", "accounts.people", "accounts.staff", "accounts.block", "accounts.status", "accounts.charge", "accounts.overdraft", "accounts.term", "accounts.instruction", "shares.account", "shares.trade",
-	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection"}
+	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection", "loans.payout"}
 
 // payments go in and out at the counter and in the back office. The order of
 // a court is only for the compliance office.
-var payments = []string{"accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order"}
+var payments = []string{"accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout"}
 
 // atCounter is what tellers do for clients and a supervisor checks.
 var atCounter = []string{"counter.payment", "counter.deposit", "counter.withdrawal", "counter.transfer", "counter.opening", "counter.cheque", "remittances.sending", "remittances.payout", "remittances.return", "remittances.receiver"}
@@ -282,7 +282,7 @@ var startingRoles = []startingRole{
 		check: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "counter.rule", "remittances.rule"}, both: []string{"remittances.release", "limits.national", "watch.", "clients.risk", "clients.rule", "accounts.order", "loans.rule"}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
 		see:  []string{"limits.", "organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "jobs.", "reports.report", "loans.", "counter.", "remittances."},
-		make: []string{"counter.rule", "remittances.rule", "limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order"}},
+		make: []string{"counter.rule", "remittances.rule", "limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout"}},
 	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
 		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "organisation.employee", "cash.vault", "cash.drawer", "reports.report"},
 		make: []string{"ledger.", "matching.", "imports.", "shares.dividend", "reports.schedule", "reports.large"}},

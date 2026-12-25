@@ -26,7 +26,7 @@ export function ApplicationPage({ id }: { id: string }) {
 }
 
 function One({ a, done }: Known) {
-  const { makes } = useRights();
+  const { makes, sees } = useRights();
   const { application: h } = a;
   const decided = h.stage === 'offer' || h.stage === 'ready';
   const actions = ([
@@ -54,6 +54,8 @@ function One({ a, done }: Known) {
     <>
       <PageHead title={h.client.name} crumb={<>{homeLink} / <span className="num">{h.number}</span></>}>
         <Chip tone={stages[h.stage][1]}>{stages[h.stage][0]}</Chip>
+        {h.stage === 'ready' && makes('loans.payout.make') && <ButtonLink look="main" href={`${home}/${h.id}/payout`}>Pay out</ButtonLink>}
+        {h.stage === 'paid' && sees('loans.account.view') && <ButtonLink href={`${home}/${h.id}/payout`}>The loans</ButtonLink>}
         {a.may_change && makes('loans.application.save') && <ButtonLink href={`${home}/${h.id}/edit`}>Change</ButtonLink>}
       </PageHead>
       <Figures items={[

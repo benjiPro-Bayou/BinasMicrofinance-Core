@@ -70,6 +70,7 @@ type App struct {
 	accounts     accounts.Module
 	shares       shares.Module
 	limits       limits.Module
+	loans        loans.Module
 	counter      counter.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
@@ -114,6 +115,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.shares.Accounts = &a.accounts
 	a.shares.Join(&a.clients)
 	a.joinLimits()
+	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
 	a.counter.Join(&a.accounts)
 	collateral.Join(&a.clients)
 	surveys.Join(&a.clients)
