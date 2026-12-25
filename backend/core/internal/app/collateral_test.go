@@ -12,7 +12,7 @@ func (s tester) anew(path, id, name string, content, sample object, expected str
 	s.t.Helper()
 	form := object{"name": name, "status": "active", "content": content, "version": s.read(path + "/" + id)["versions"].([]any)[0].(object)["version"]}
 	if sample != nil {
-		result, _ := s.try(path, content, sample, "")
+		result, _ := s.try(path, content, sample, "", id)
 		form["tested"] = object{"sample": sample, "result": result}
 	}
 	s.put(path+"/"+id, form, expected)

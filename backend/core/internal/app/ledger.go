@@ -9,6 +9,7 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/provisions"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
@@ -208,7 +209,7 @@ func namePeople(ctx context.Context, q database.Querier, list []**string) error 
 }
 
 func (a *App) ListLedgerYears(ctx context.Context, _ coreapi.ListLedgerYearsRequestObject) (coreapi.ListLedgerYearsResponseObject, error) {
-	found, err := ledger.Years(ctx, current(ctx).Pool)
+	found, err := ledger.Years(ctx, current(ctx).Pool, provisions.YearNeeds)
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +247,7 @@ func (a *App) OpenLedgerPeriod(ctx context.Context, r coreapi.OpenLedgerPeriodRe
 
 func (a *App) EndLedgerYear(ctx context.Context, r coreapi.EndLedgerYearRequestObject) (coreapi.EndLedgerYearResponseObject, error) {
 	done, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
-		return ledger.EndYear(ctx, tx, c, *r.Body)
+		return ledger.EndYear(ctx, tx, c, *r.Body, provisions.YearNeeds)
 	})
 	if err != nil {
 		return nil, err

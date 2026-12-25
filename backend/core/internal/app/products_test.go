@@ -26,9 +26,13 @@ func (s tester) item(path, name string) string {
 }
 
 // try works out a sample and gives the facts by their names.
-func (s tester) try(path string, content, sample object, expected string) (object, map[string]string) {
+func (s tester) try(path string, content, sample object, expected string, changes ...string) (object, map[string]string) {
 	s.t.Helper()
-	status, out := s.sendOnly("POST", path+"/try", object{"content": content, "sample": sample}, [16]byte{})
+	body := object{"content": content, "sample": sample}
+	if len(changes) > 0 {
+		body["id"] = changes[0]
+	}
+	status, out := s.sendOnly("POST", path+"/try", body, [16]byte{})
 	facts := map[string]string{}
 	if expected != "" {
 		if got := fmt.Sprint(out["code"]); got != expected {
@@ -253,10 +257,14 @@ func TestPricesAndRisks(t *testing.T) {
 	s.put("/risk-rules/delinquency_range/"+middle, object{"name": "Middle", "status": "active", "content": object{"from": 31, "to": 50}, "version": 1, "tested": object{"sample": object{"days": 45}, "result": result}}, "breaks_other")
 
 	standard := s.read("/risk-rules/provisioning/" + s.item("/risk-rules/provisioning", "Standard criteria"))["versions"].([]any)[0].(object)["content"].(object)
-	s.try("/risk-rules/provisioning", standard, object{"days": 45, "balance": "10000"}, "criteria_twice")
-	if _, facts := s.try("/risk-rules/provisioning", with(standard, object{"counts_for": "own"}), object{"days": 45, "balance": "10000"}, ""); facts["Provision"] != "2000.00" || facts["Debit"] != "53100 Provision expense" {
-		t.Errorf("provision: %v", facts)
+	s.try("/risk-rules/provisioning", standard, object{"days": 100, "balance": "10000"}, "criteria_twice")
+	loans := s.read("/products/loan")["items"].([]any)
+	if len(loans) != 0 {
+		t.Errorf("there are loan products already: %v", loans)
 	}
+	expected := s.read("/risk-rules/provisioning/" + s.item("/risk-rules/provisioning", "Expected loss"))["versions"].([]any)[0].(object)["content"].(object)
+	s.try("/risk-rules/provisioning", with(expected, object{"stage_three": 31}), object{"days": 45, "balance": "10000"}, "order_wrong")
+	s.try("/risk-rules/provisioning", with(expected, object{"chances": nil}), object{"days": 45, "balance": "10000"}, "field_missing")
 	if _, facts := s.try("/risk-rules/collateral_type", object{"quality": "21 carat", "unit": "gram", "currency": "ETB", "price": "9200", "share": "80"}, object{"quantity": "2.5"}, ""); facts["Largest loan"] != "18400.00" {
 		t.Errorf("collateral: %v", facts)
 	}

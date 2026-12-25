@@ -4129,6 +4129,297 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/NamedList" }
         default: { $ref: "#/components/responses/Problem" }
+  /late-loans:
+    get:
+      operationId: listLateLoans
+      summary: Late loans with their next step. What must be done first comes first
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: list, in: query, description: "Which ones: to do now, all that are late, or those that were written off", schema: { type: string, enum: [todo, late, lost], default: todo, x-enum-varnames: [LateToDo, LateAll, LateLost] } }
+        - { name: step, in: query, description: With this step next, schema: { $ref: "#/components/schemas/RecoveryStepWhat" } }
+        - { name: below, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: officer, in: query, description: Of a loan officer, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number of the loan or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Late loans with their next step. What must be done first comes first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/numbers:
+    get:
+      operationId: countLateLoans
+      summary: How many late loans there are and what must be done
+      x-action: recovery.loan.view
+      responses:
+        "200":
+          description: How many late loans there are and what must be done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLoanNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/promises:
+    get:
+      operationId: listPromises
+      summary: What clients with late loans promised to pay. The next day comes first
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: state, in: query, description: How it went, schema: { $ref: "#/components/schemas/PromiseState" } }
+        - { name: below, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: What clients with late loans promised to pay. The next day comes first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PromiseList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/letters:
+    get:
+      operationId: listLateLetters
+      summary: Letters about late loans. The last comes first
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: below, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Letters about late loans. The last comes first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLetterList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/rule:
+    get:
+      operationId: getLateLoanRule
+      summary: What is done with a late loan after how many days
+      x-action: recovery.rule.view
+      responses:
+        "200":
+          description: What is done with a late loan after how many days
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLoanRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveLateLoanRule
+      summary: Set what is done with a late loan after how many days
+      x-action: recovery.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LateLoanRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}:
+    get:
+      operationId: getLateLoan
+      summary: A late loan with everything that was done
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A late loan with everything that was done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLoanFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/files/{file}:
+    get:
+      operationId: getLateLoanFile
+      summary: A paper of a late loan
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of a late loan
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/contacts:
+    post:
+      operationId: addContact
+      summary: Write down a call or a visit because of a late loan. It counts at once, and a second person looks at it afterwards
+      x-action: recovery.contact.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContactInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/letters:
+    post:
+      operationId: makeLateLetter
+      summary: Send a letter about a late loan to the client or a guarantor
+      x-action: recovery.letter.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LateLetterInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/letter-text:
+    get:
+      operationId: getLateLetterText
+      summary: What a letter about a late loan would say
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: letter, in: query, required: true, description: Which letter, schema: { $ref: "#/components/schemas/LateLetterKind" } }
+        - { name: to, in: query, required: true, description: The client or a guarantor, schema: { type: string, format: uuid } }
+        - { name: language, in: query, description: Another language than that of the receiver, schema: { type: string, maxLength: 10 } }
+      responses:
+        "200":
+          description: What a letter about a late loan would say
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LateLetterText" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/court:
+    put:
+      operationId: saveCourtCase
+      summary: Write down a case in court because of a late loan
+      x-action: recovery.court.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourtCaseInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/taking:
+    post:
+      operationId: takeSecurity
+      summary: Take a security because a loan is not paid
+      x-action: recovery.security.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TakeSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/return:
+    post:
+      operationId: returnSecurity
+      summary: Give a security back that was taken
+      x-action: recovery.security.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/sale:
+    get:
+      operationId: previewSecuritySale
+      summary: What the money from a security would pay
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { name: price, in: query, required: true, description: What the buyer pays, schema: { $ref: "#/components/schemas/Amount" } }
+        - { name: costs, in: query, required: true, description: "What the sale and the court cost, or 0", schema: { $ref: "#/components/schemas/Amount" } }
+      responses:
+        "200":
+          description: What the money from a security would pay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecuritySale" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: sellSecurity
+      summary: Sell a security. The money pays the loan, and what is left goes back to the owner
+      x-action: recovery.security.sell
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SellSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/decisions:
+    post:
+      operationId: decideLateLoan
+      summary: Decide what happens with a late loan
+      x-action: recovery.decision.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LateDecisionInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /complaints:
     get:
       operationId: listComplaints
@@ -5934,6 +6225,9 @@ paths:
         - { $ref: "#/components/parameters/Below" }
         - { $ref: "#/components/parameters/LoanStatusIs" }
         - { $ref: "#/components/parameters/LoanIsLate" }
+        - { $ref: "#/components/parameters/LoanDaysFrom" }
+        - { $ref: "#/components/parameters/LoanDaysTo" }
+        - { $ref: "#/components/parameters/LoanCurrency" }
         - { $ref: "#/components/parameters/LoanOfficerIs" }
         - { $ref: "#/components/parameters/OfClient" }
         - { $ref: "#/components/parameters/AccountProduct" }
@@ -5945,6 +6239,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-risk:
+    get:
+      operationId: getLoanRisk
+      summary: How the running loans of the own offices stand, by late days, office, loan officer and month
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LoanOfficerIs" }
+      responses:
+        "200":
+          description: How the running loans of the own offices stand
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanRisk" }
         default: { $ref: "#/components/responses/Problem" }
   /loans/{id}:
     get:
@@ -8438,6 +8748,133 @@ paths:
               schema: { $ref: "#/components/schemas/Done" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /provisions/rule:
+    get:
+      operationId: getProvisionSetting
+      summary: Which provision is booked and when
+      x-action: provisions.rule.view
+      responses:
+        "200":
+          description: Which provision is booked and when
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionSetting" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveProvisionSetting
+      summary: Change which provision is booked and when
+      x-action: provisions.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionSetting" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months:
+    get:
+      operationId: listProvisionMonths
+      summary: The ends of months with their provisions
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The ends of months with their provisions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionMonthList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}:
+    get:
+      operationId: getProvisionMonth
+      summary: The provisions at the end of one month
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: The provisions at the end of one month
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionMonthFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/loans:
+    get:
+      operationId: listProvisionLoans
+      summary: The loans behind a provision
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ProvisionWayIs" }
+        - { $ref: "#/components/parameters/ProvisionGroupIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The loans behind a provision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionLoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/again:
+    post:
+      operationId: workProvisionsOutAgain
+      summary: Work the provisions out again with the rules of today
+      x-action: provisions.month.again
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionVersion" }
+      responses:
+        "200":
+          description: Work the provisions out again with the rules of today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/book:
+    post:
+      operationId: bookProvisions
+      summary: Book the provisions of a month
+      x-action: provisions.entry.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionVersion" }
+      responses:
+        "200":
+          description: Book the provisions of a month
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     WhichFile:
@@ -8685,6 +9122,20 @@ components:
       in: query
       description: Only loans with a late payment
       schema: { type: boolean }
+    LoanDaysFrom:
+      name: days_from
+      in: query
+      description: At least so many days late
+      schema: { type: integer, minimum: 0, maximum: 100000 }
+    LoanDaysTo:
+      name: days_to
+      in: query
+      description: At most so many days late
+      schema: { type: integer, minimum: 0, maximum: 100000 }
+    LoanCurrency:
+      name: currency
+      in: query
+      schema: { type: string, pattern: "^[A-Z]{3}$" }
     LoanOfficerIs:
       name: officer
       in: query
@@ -9044,6 +9495,17 @@ components:
       in: query
       description: Only offices whose books are not closed until this day
       schema: { $ref: "#/components/schemas/Day" }
+    ProvisionWayIs:
+      name: way
+      in: query
+      required: true
+      description: "regulator: by late days. own: expected loss in three stages"
+      schema: { $ref: "#/components/schemas/ProvisionWay" }
+    ProvisionGroupIs:
+      name: group
+      in: query
+      description: Only loans of this category or stage. Empty for loans without a rule
+      schema: { type: string, maxLength: 40 }
     CurrencyIs:
       name: currency
       in: query
@@ -9684,6 +10146,7 @@ components:
       type: object
       required: [content, sample]
       properties:
+        id: { type: string, format: uuid, description: "The record that is changed. It is not compared with itself" }
         content: { $ref: "#/components/schemas/ItemContent" }
         sample: { $ref: "#/components/schemas/ItemContent" }
     ItemFact:
@@ -11546,9 +12009,9 @@ components:
       enum: [waiting, approved, rejected, sent_back, corrected, taken_back, ended]
     ApprovalKind:
       type: string
-      description: What a request is about. Those of the committee are a part of those about loans
-      enum: [clients, loans, committee, other]
-      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindOther]
+      description: What a request is about. Those of the committee are a part of those about loans. Terms are new terms, losses and what a client does not have to pay
+      enum: [clients, loans, committee, payouts, terms, other]
+      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindPayouts, ApprovalKindTerms, ApprovalKindOther]
     ApprovalVotes:
       type: object
       description: Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
@@ -11587,12 +12050,14 @@ components:
         next: { type: string }
     ApprovalNumbers:
       type: object
-      required: [to_check, clients, loans, committee, other, waiting, sent_back]
+      required: [to_check, clients, loans, committee, payouts, terms, other, waiting, sent_back]
       properties:
         to_check: { type: integer, description: 100 stands for 100 or more }
         clients: { type: integer, description: Of those to check }
         loans: { type: integer, description: Of those to check }
         committee: { type: integer, description: Of those about loans }
+        payouts: { type: integer, description: Of those to check }
+        terms: { type: integer, description: Of those to check }
         other: { type: integer, description: Of those to check }
         oldest: { type: string, format: date-time }
         waiting: { type: integer, description: Own requests that wait }
@@ -12081,7 +12546,7 @@ components:
       type: object
       required: [step, done, count, names]
       properties:
-        step: { type: string, enum: [over, account, offices, balanced, between, suspense], x-enum-varnames: [YearOver, YearAccount, YearOffices, YearBalanced, YearBetween, YearSuspense] }
+        step: { type: string, enum: [over, account, offices, balanced, between, suspense, provisions], x-enum-varnames: [YearOver, YearAccount, YearOffices, YearBalanced, YearBetween, YearSuspense, YearProvisions] }
         done: { type: boolean }
         count: { type: integer, description: How many are still in the way }
         names: { type: array, items: { type: string }, description: The first of them }
@@ -12918,6 +13383,288 @@ components:
         answered_on: { $ref: "#/components/schemas/Day" }
         waits: { $ref: "#/components/schemas/Waits" }
         version: { type: integer }
+    RecoveryStepWhat:
+      type: string
+      enum: [message, call, visit, letter, notice, decision]
+      x-enum-varnames: [StepMessage, StepCall, StepVisit, StepLetter, StepNotice, StepDecision]
+      description: "notice: new terms, or the last letter before security is taken"
+    RecoveryStepWho:
+      type: string
+      enum: [system, officer, manager, committee]
+      x-enum-varnames: [ByTheSystem, ByTheOfficer, ByTheManager, ByTheCommittee]
+    RecoveryStep:
+      type: object
+      required: [what, who, from, before]
+      properties:
+        what: { $ref: "#/components/schemas/RecoveryStepWhat" }
+        who: { $ref: "#/components/schemas/RecoveryStepWho" }
+        from: { $ref: "#/components/schemas/Day" }
+        before: { $ref: "#/components/schemas/Day" }
+    LateLoan:
+      type: object
+      required: [loan, version, broken, complaint, lost]
+      properties:
+        loan: { $ref: "#/components/schemas/Loan" }
+        version: { type: integer }
+        step: { $ref: "#/components/schemas/RecoveryStep", description: What comes next }
+        broken: { type: integer, description: Promises that were not kept since the last decision }
+        promise: { $ref: "#/components/schemas/Promise", description: The one that waits }
+        complaint: { type: boolean, description: "A complaint of the client about a loan is open, so no letter goes out" }
+        lost: { type: boolean, description: "It was written off, and the client still owes it" }
+        owes: { type: string, description: What the client still owes after it was written off }
+        waits: { $ref: "#/components/schemas/Waits" }
+    LateLoanList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LateLoan" } }
+        next: { type: string }
+    LateLoanNumbers:
+      type: object
+      required: [late, to_do, over, promises, kept, decisions]
+      properties:
+        late: { type: integer, format: int64 }
+        to_do: { type: integer, format: int64, description: Loans whose next step has come }
+        over: { type: integer, format: int64, description: "Of them, those whose last day is over" }
+        promises: { type: integer, format: int64, description: Promises to pay today }
+        kept: { type: integer, format: int64, description: "Of the promises that ended this month, those that were kept" }
+        broken: { type: integer, format: int64, description: "Of the promises that ended this month, those that were not" }
+        decisions: { type: integer, format: int64, description: Loans that wait for a decision }
+    PromiseState:
+      type: string
+      enum: [waiting, kept, broken, replaced]
+      x-enum-varnames: [PromiseWaits, PromiseKept, PromiseBroken, PromiseReplaced]
+    Promise:
+      type: object
+      required: [id, loan, number, client, currency, amount, made_on, pay_on, state]
+      properties:
+        id: { type: string, format: uuid }
+        loan: { type: string, format: uuid }
+        number: { type: string, description: Of the loan }
+        client: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        amount: { type: string }
+        paid: { type: string, description: What was paid until the day }
+        made_on: { $ref: "#/components/schemas/Day" }
+        pay_on: { $ref: "#/components/schemas/Day" }
+        state: { $ref: "#/components/schemas/PromiseState" }
+    PromiseList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Promise" } }
+        next: { type: string }
+    LateLetterKind:
+      type: string
+      enum: [first, second, guarantor, last]
+      x-enum-varnames: [LetterFirst, LetterSecond, LetterGuarantor, LetterLast]
+    LateLetterWay:
+      type: string
+      enum: [paper, sms]
+      x-enum-varnames: [LetterOnPaper, LetterBySms]
+    LateLetter:
+      type: object
+      required: [id, loan, number, client, to, letter, way, on, by]
+      properties:
+        id: { type: string, format: uuid }
+        loan: { type: string, format: uuid }
+        number: { type: string, description: Of the loan }
+        client: { $ref: "#/components/schemas/Named" }
+        to: { $ref: "#/components/schemas/Named" }
+        letter: { $ref: "#/components/schemas/LateLetterKind" }
+        way: { $ref: "#/components/schemas/LateLetterWay" }
+        on: { $ref: "#/components/schemas/Day" }
+        by: { type: string }
+    LateLetterList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LateLetter" } }
+        next: { type: string }
+    LateLetterText:
+      type: object
+      required: [language, title, body, languages]
+      properties:
+        language: { type: string }
+        title: { type: string }
+        body: { type: string }
+        languages: { type: array, items: { type: string }, description: Languages that have a text }
+    LateStepRule:
+      type: object
+      required: [days, what, who, within]
+      properties:
+        days: { type: integer, minimum: 1, maximum: 3650, description: Days late }
+        what: { $ref: "#/components/schemas/RecoveryStepWhat" }
+        who: { $ref: "#/components/schemas/RecoveryStepWho" }
+        within: { type: integer, minimum: 0, maximum: 90, description: Days that there are for it }
+    LateLoanRule:
+      type: object
+      required: [version, steps, broken, from, until]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        steps: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/LateStepRule" } }
+        broken: { type: integer, minimum: 1, maximum: 10, description: After so many broken promises the branch manager decides }
+        from: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: No call and no visit before }
+        until: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: No call and no visit after }
+    ContactHow:
+      type: string
+      enum: [call, visit, branch]
+      x-enum-varnames: [ContactCall, ContactVisit, ContactBranch]
+    ContactWho:
+      type: string
+      enum: [client, guarantor, family, nobody]
+      x-enum-varnames: [SpokeClient, SpokeGuarantor, SpokeFamily, SpokeNobody]
+      description: "family: hears nothing about the loan"
+    DelayReason:
+      type: string
+      enum: [illness, bad_sales, lost_job, harvest, disagrees, moved, other]
+      x-enum-varnames: [DelayIllness, DelayBadSales, DelayLostJob, DelayHarvest, DelayDisagrees, DelayMoved, DelayOther]
+    ContactInput:
+      type: object
+      required: [version, how, who, on, at]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        how: { $ref: "#/components/schemas/ContactHow" }
+        who: { $ref: "#/components/schemas/ContactWho" }
+        on: { $ref: "#/components/schemas/Day" }
+        at: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: The time of day }
+        said: { type: string, maxLength: 1000, description: What was said }
+        reason: { $ref: "#/components/schemas/DelayReason", description: Why the client pays late }
+        amount: { $ref: "#/components/schemas/Amount", description: What the client promises to pay }
+        pay_on: { $ref: "#/components/schemas/Day" }
+        remind: { type: boolean, description: The client gets a message one day before }
+    LateLetterInput:
+      type: object
+      required: [version, letter, to, way]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        letter: { $ref: "#/components/schemas/LateLetterKind" }
+        to: { type: string, format: uuid, description: The client or a guarantor }
+        way: { $ref: "#/components/schemas/LateLetterWay" }
+        language: { type: string, maxLength: 10, description: "For paper, another language than that of the receiver" }
+    LateDecision:
+      type: string
+      enum: [new_terms, guarantor, security, court, write_off, wait]
+      x-enum-varnames: [DecideNewTerms, DecideGuarantor, DecideSecurity, DecideCourt, DecideWriteOff, DecideWait]
+    LateDecisionInput:
+      type: object
+      required: [version, decision, why, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        decision: { $ref: "#/components/schemas/LateDecision" }
+        why: { type: string, minLength: 1, maxLength: 1000 }
+        until: { $ref: "#/components/schemas/Day", description: "How long to wait, for that decision" }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    LateEvent:
+      type: object
+      required: [what, on, at]
+      properties:
+        what: { type: string, enum: [late, message, contact, letter, decision, promise_kept, promise_broken, over, court, taken, sold, returned], x-enum-varnames: [LateBegan, LateMessage, LateContact, LateLetterSent, LateDecided, LatePromiseKept, LatePromiseBroken, LateOver, LateCourt, LateTaken, LateSold, LateReturned] }
+        on: { $ref: "#/components/schemas/Day" }
+        at: { type: string, format: date-time }
+        by: { type: string, description: "Who did it. Empty: the system" }
+        how: { $ref: "#/components/schemas/ContactHow" }
+        time: { type: string, description: The time of the call or visit }
+        outside: { type: boolean, description: It was before or after the hours that are allowed }
+        who: { $ref: "#/components/schemas/ContactWho" }
+        reason: { $ref: "#/components/schemas/DelayReason" }
+        letter: { $ref: "#/components/schemas/LateLetterKind" }
+        way: { $ref: "#/components/schemas/LateLetterWay" }
+        to: { $ref: "#/components/schemas/Named" }
+        title: { type: string, description: Of a letter on paper }
+        decision: { $ref: "#/components/schemas/LateDecision" }
+        until: { $ref: "#/components/schemas/Day" }
+        text: { type: string, description: "What was said, written or decided" }
+        amount: { type: string, description: What was promised }
+        pay_on: { $ref: "#/components/schemas/Day" }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+    CourtState:
+      type: string
+      enum: [open, won, lost, settled]
+      x-enum-varnames: [CourtOpen, CourtWon, CourtLost, CourtSettled]
+    CourtCase:
+      type: object
+      required: [version, court, number, state, costs]
+      properties:
+        version: { type: integer }
+        court: { type: string }
+        number: { type: string }
+        state: { $ref: "#/components/schemas/CourtState" }
+        next_on: { $ref: "#/components/schemas/Day", description: Next day in court }
+        costs: { type: string, description: What it cost until now }
+    CourtCaseInput:
+      type: object
+      required: [version, court, number, state, costs, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        court: { type: string, minLength: 1, maxLength: 200 }
+        number: { type: string, minLength: 1, maxLength: 60, description: Number of the case }
+        state: { $ref: "#/components/schemas/CourtState" }
+        next_on: { $ref: "#/components/schemas/Day" }
+        costs: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, maxLength: 1000 }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    LateSecurity:
+      type: object
+      required: [item, name, owner, version, state, accounts]
+      properties:
+        item: { type: string, format: uuid }
+        name: { type: string }
+        owner: { $ref: "#/components/schemas/Named" }
+        amount: { type: string, description: For how much it stands }
+        version: { type: integer }
+        state: { type: string, enum: [here, taken, sold, returned], x-enum-varnames: [SecurityHere, SecurityTaken, SecuritySold, SecurityReturned] }
+        taken_on: { $ref: "#/components/schemas/Day" }
+        ended_on: { $ref: "#/components/schemas/Day" }
+        buyer: { type: string }
+        sale: { $ref: "#/components/schemas/SecuritySale" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/LoanMoneyAccount" }, description: Accounts of the owner that can get the money }
+    SecuritySale:
+      type: object
+      required: [price, costs, to_loan, back]
+      properties:
+        price: { type: string }
+        costs: { type: string }
+        to_loan: { type: string }
+        back: { type: string, description: What goes back to the owner }
+    TakeSecurityInput:
+      type: object
+      required: [version, note, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        note: { type: string, minLength: 1, maxLength: 1000, description: Where it is and who saw it }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    ReturnSecurityInput:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    SellSecurityInput:
+      type: object
+      required: [version, buyer, price, costs, account_id, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        buyer: { type: string, minLength: 1, maxLength: 200 }
+        price: { $ref: "#/components/schemas/Amount" }
+        costs: { $ref: "#/components/schemas/Amount" }
+        account_id: { type: string, format: uuid, description: "The account of the owner. All money comes in there, and the loan is paid from it" }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    LateLoanFull:
+      type: object
+      required: [late, history, promises, guarantors, letters, securities, may_take, day, from, until]
+      properties:
+        late: { $ref: "#/components/schemas/LateLoan" }
+        history: { type: array, items: { $ref: "#/components/schemas/LateEvent" }, description: The last comes first }
+        promises: { type: array, items: { $ref: "#/components/schemas/Promise" } }
+        guarantors: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        letters: { type: integer, description: Letters since the loan became late }
+        court: { $ref: "#/components/schemas/CourtCase" }
+        securities: { type: array, items: { $ref: "#/components/schemas/LateSecurity" } }
+        may_take: { type: boolean, description: It was decided to take the security or to go to court }
+        day: { $ref: "#/components/schemas/Day", description: The business date }
+        from: { type: string, description: No call and no visit before }
+        until: { type: string, description: No call and no visit after }
     ComplaintList:
       type: object
       required: [items]
@@ -13214,6 +13961,7 @@ components:
       required: [clients, groups, centers, pending, applications]
       properties:
         staff: { $ref: "#/components/schemas/Named" }
+        loans: { $ref: "#/components/schemas/LoanSums", description: In the currency of the institution }
         clients: { type: integer, format: int64, description: Active persons and companies }
         groups: { type: integer, format: int64 }
         centers: { type: integer, format: int64 }
@@ -13251,7 +13999,7 @@ components:
         numbers: { $ref: "#/components/schemas/BranchSums" }
     BranchSums:
       type: object
-      required: [clients, groups, pending, savings, cash, applications, waiting]
+      required: [clients, groups, pending, savings, cash, applications, loans, waiting]
       properties:
         clients: { type: integer, format: int64, description: Active persons and companies }
         groups: { type: integer, format: int64 }
@@ -13259,6 +14007,7 @@ components:
         savings: { $ref: "#/components/schemas/Amount" }
         cash: { $ref: "#/components/schemas/Amount" }
         applications: { type: integer, format: int64, description: Applications for loans that are not over }
+        loans: { $ref: "#/components/schemas/LoanSums" }
         waiting: { type: integer, format: int64, description: Requests that wait for a checker }
         oldest: { type: string, format: date-time, description: When the oldest of them was made }
     ClientMove:
@@ -14404,6 +15153,48 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Loan" } }
         next: { type: string }
+    LoanSums:
+      type: object
+      required: [loans, balance, late_loans, late_balance, past, share]
+      properties:
+        loans: { type: integer, format: int64 }
+        balance: { type: string, description: Principal that clients still have }
+        late_loans: { type: integer, format: int64 }
+        late_balance: { type: string, description: The whole balance of the loans that are late. This is at risk }
+        past: { type: string, description: What is past its day }
+        share: { type: string, description: "At risk, percent of the balance" }
+    LoanRiskDays:
+      type: object
+      required: [from, sums]
+      properties:
+        from: { type: integer, description: Days late }
+        to: { type: integer }
+        sums: { $ref: "#/components/schemas/LoanSums", description: The share is of the balance of all loans }
+    LoanRiskOf:
+      type: object
+      required: [of, sums]
+      properties:
+        of: { $ref: "#/components/schemas/Named" }
+        sums: { $ref: "#/components/schemas/LoanSums" }
+    LoanRiskMonth:
+      type: object
+      required: [until, sums]
+      properties:
+        until: { $ref: "#/components/schemas/Day" }
+        sums: { $ref: "#/components/schemas/LoanSums" }
+    LoanRisk:
+      type: object
+      required: [currency, day, total, by_days, offices, office_count, officers, officer_count, months]
+      properties:
+        currency: { type: string }
+        day: { $ref: "#/components/schemas/Day" }
+        total: { $ref: "#/components/schemas/LoanSums" }
+        by_days: { type: array, items: { $ref: "#/components/schemas/LoanRiskDays" } }
+        offices: { type: array, items: { $ref: "#/components/schemas/LoanRiskOf" }, description: "200 at most, those with the most at risk first" }
+        office_count: { type: integer }
+        officers: { type: array, items: { $ref: "#/components/schemas/LoanRiskOf" }, description: "200 at most, those with the most at risk first" }
+        officer_count: { type: integer }
+        months: { type: array, items: { $ref: "#/components/schemas/LoanRiskMonth" }, description: The end of each month and today }
     LoanSchedulePayment:
       type: object
       required: [number, due, amounts, open, late_days]
@@ -14729,8 +15520,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment, money_back]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment, MoveMoneyBack]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment, money_back, security_sale]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment, MoveMoneyBack, MoveSecuritySale]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]
@@ -16563,3 +17354,97 @@ components:
       required: [comment]
       properties:
         comment: { type: string, minLength: 1, maxLength: 300 }
+    ProvisionWay: { type: string, enum: [regulator, own], x-enum-varnames: [ProvisionRegulator, ProvisionOwn] }
+    ProvisionAmount: { type: string, description: An amount with the decimals of the currency }
+    ProvisionSetting:
+      type: object
+      required: [version, way, take_back, calendar]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        way: { $ref: "#/components/schemas/ProvisionWay" }
+        take_back: { type: boolean, description: "The entry is taken back on the first day of the next month. Otherwise only the change is booked each month" }
+        calendar: { type: string, enum: [gregorian, ethiopian], x-enum-varnames: [ProvisionGregorian, ProvisionEthiopian], description: Whose months end. The last day of the year counts always }
+    ProvisionVersion:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    ProvisionMonth:
+      type: object
+      required: [id, version, ends_on, state, loans, balance, regulator, own, without]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        state: { type: string, enum: [working, ready, booked], x-enum-varnames: [ProvisionWorking, ProvisionReady, ProvisionBooked] }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        regulator: { $ref: "#/components/schemas/ProvisionAmount" }
+        own: { $ref: "#/components/schemas/ProvisionAmount" }
+        without: { type: integer, description: Loans without a rule for the way that is booked }
+        way: { $ref: "#/components/schemas/ProvisionWay" }
+        taken_back: { type: boolean }
+        booked_on: { $ref: "#/components/schemas/Day" }
+    ProvisionMonthList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ProvisionMonth" } }
+        next: { type: string }
+    ProvisionGroup:
+      type: object
+      required: [name, loans, balance, security, amount, change]
+      properties:
+        name: { type: string, description: The category or the stage. Empty for loans without a rule }
+        from: { type: integer, description: First late day }
+        to: { type: integer, description: Last late day }
+        rate: { type: string, description: Percent }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        security: { $ref: "#/components/schemas/ProvisionAmount" }
+        amount: { $ref: "#/components/schemas/ProvisionAmount" }
+        change: { type: string, description: Against the end of the month before }
+    ProvisionOffice:
+      type: object
+      required: [office, loans, balance, regulator, own]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        regulator: { $ref: "#/components/schemas/ProvisionAmount" }
+        own: { $ref: "#/components/schemas/ProvisionAmount" }
+        entry: { $ref: "#/components/schemas/LedgerBooked" }
+    ProvisionMonthFull:
+      type: object
+      required: [month, setting, by_days, by_stage, offices, before, to_book, problems]
+      properties:
+        month: { $ref: "#/components/schemas/ProvisionMonth" }
+        setting: { $ref: "#/components/schemas/ProvisionSetting" }
+        by_days: { type: array, items: { $ref: "#/components/schemas/ProvisionGroup" } }
+        by_stage: { type: array, items: { $ref: "#/components/schemas/ProvisionGroup" } }
+        offices: { type: array, items: { $ref: "#/components/schemas/ProvisionOffice" }, description: At most 1000 }
+        compared_with: { $ref: "#/components/schemas/Day" }
+        before: { type: string, description: What earlier months left in the books }
+        to_book: { type: string, description: "What the entry adds, or added, to the provisions" }
+        problems: { type: array, items: { type: string, enum: [working, without, later_booked], x-enum-varnames: [ProvisionIsWorking, ProvisionWithout, ProvisionLaterBooked] }, description: Why it cannot be booked now }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ProvisionLoan:
+      type: object
+      required: [id, number, office, product, late_days, balance, security, amount]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        late_days: { type: integer }
+        group: { type: string }
+        rate: { type: string }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        security: { $ref: "#/components/schemas/ProvisionAmount" }
+        amount: { $ref: "#/components/schemas/ProvisionAmount" }
+    ProvisionLoanList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ProvisionLoan" } }
+        next: { type: string }

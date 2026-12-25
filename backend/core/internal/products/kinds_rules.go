@@ -65,11 +65,19 @@ func riskKinds() []kind {
 			check: checkBucket, try: tryBucket},
 
 		{ItemDescription: coreapi.ItemDescription{Kind: provisioning, Group: GroupRisk, Name: "Provisioning criteria", Plural: "Provisioning criteria", Columns: []string{"counts_for", "products"},
+			Note: ptr("The rates that came with the system are samples. The compliance office compares them with the rule of the central bank before real loans are booked."),
 			Sections: []coreapi.ItemSection{
-				section("Criteria", choice("counts_for", "Counts for", []string{"regulator: The rule of the regulator", "own: The own estimate (IFRS 9)"}, must, hint("Both are calculated. The rule of the regulator is booked first")),
+				section("Criteria", choice("counts_for", "Counts for", []string{"regulator: The rule of the regulator", "own: The own estimate (IFRS 9)"}, must, hint("Both are worked out each month. Accounting chooses which one is booked")),
 					items("products", "Loan products", Loan, hint("Empty: all loan products"))),
 				section("Categories", rows("categories", "Categories", 20, []field{text("category", "Category", 40, must), number("from", "From day", 0, 3660, must), number("to", "To day", 0, 3660, hint("Empty: no end")),
-					percent("rate", "Rate", must, between("0", "100")), account("provision_account", "Provision account", ofBalance, must), account("expense_account", "Expense account", expense, must)}, must))},
+					percent("rate", "Rate", must, between("0", "100")), account("provision_account", "Provision account", ofBalance, must), account("expense_account", "Expense account", expense, must)}, must, when("counts_for=regulator")),
+					percent("security", "Part of a security that counts %", between("0", "100"), when("counts_for=regulator"), hint("It is taken off before the rate. Empty: securities do not count"))),
+				section("Expected loss", number("stage_two", "Stage 2 from day", 1, 3660, must, start("31"), when("counts_for=own"), hint("The risk grew: the loss until the end of the loan counts")),
+					number("stage_three", "Stage 3 from day", 1, 3660, must, start("91"), when("counts_for=own"), hint("The loan has failed")),
+					number("new_terms", "Days in stage 2 after new terms", 0, 3660, start("365"), when("counts_for=own")),
+					rows("chances", "Chance that a loan fails", 40, []field{percent("chance", "Chance %", must, between("0", "100"), hint("One row for each year of a loan. The last one goes on"))}, must, when("counts_for=own")),
+					percent("given", "Lost when a loan fails %", must, between("0", "100"), when("counts_for=own")),
+					account("own_account", "Provision account", ofBalance, must, when("counts_for=own")), account("own_expense", "Expense account", expense, must, when("counts_for=own")))},
 			Sample: []field{late, amount("balance", "Balance of the loan", must, start("10000"))}},
 			check: checkProvisioning, try: tryProvisioning},
 

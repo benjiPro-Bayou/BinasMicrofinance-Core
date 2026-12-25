@@ -324,3 +324,15 @@ func (m *Module) Late(ctx context.Context, tx pgx.Tx, k *personal.Keys) (more bo
 	}
 	return len(list) == 20, nil
 }
+
+// About says which of some clients have an open complaint about something.
+func About(ctx context.Context, q database.Querier, who []uuid.UUID, about coreapi.ComplaintAbout) (map[uuid.UUID]bool, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT client_id FROM complaints.complaint WHERE client_id = ANY($1) AND about = $2 AND state = 'open'`, who, about)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]bool{}
+	var id uuid.UUID
+	_, err = pgx.ForEachRow(rows, []any{&id}, func() error { out[id] = true; return nil })
+	return out, err
+}
