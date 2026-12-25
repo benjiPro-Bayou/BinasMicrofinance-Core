@@ -24,6 +24,8 @@ type Start struct {
 		Parent string               `json:"parent"`
 		Tag    string               `json:"tag"`
 		Manual coreapi.LedgerManual `json:"manual"`
+		// CashFlow can be empty: then the kind decides.
+		CashFlow *coreapi.LedgerCashFlow `json:"cash_flow"`
 	} `json:"accounts"`
 	// Activities names the code of the account of each activity.
 	Activities map[Activity]string `json:"activities"`
@@ -40,7 +42,7 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		if err != nil {
 			return err
 		}
-		in := coreapi.LedgerAccountInput{Code: a.Code, Name: a.Name, Kind: a.Kind, Header: a.Header, Manual: a.Manual, Tag: &a.Tag, Status: coreapi.LedgerAccountInputStatusActive}
+		in := coreapi.LedgerAccountInput{Code: a.Code, Name: a.Name, Kind: a.Kind, Header: a.Header, Manual: a.Manual, Tag: &a.Tag, CashFlow: a.CashFlow, Status: coreapi.LedgerAccountInputStatusActive}
 		if a.Parent != "" {
 			parent, known := keys[a.Parent]
 			if !known {

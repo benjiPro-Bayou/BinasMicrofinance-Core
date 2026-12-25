@@ -24,6 +24,7 @@ const (
 	manual   kind = "manual"
 	opening  kind = "opening"
 	reversal kind = "reversal"
+	yearEnd  kind = "year_end"
 )
 
 // Line is one side of an entry. Exactly one of Debit and Credit is set.

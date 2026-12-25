@@ -105,7 +105,7 @@ for (const path of ['back-office', 'administration', 'administration/setup-wizar
   'administration/loans', 'administration/all-products/loan/new', 'administration/deposits', 'administration/all-products', 'administration/all-products/provisioning', 'administration/all-products/provisioning/new',
   'administration/data-tables', 'administration/all-system/lists/code_list', 'administration/all-system/lists/survey/new', 'administration/jobs', 'administration/jobs/day_end',
   'back-office/clients', 'back-office/clients/new', 'back-office/groups', 'back-office/groups/new', 'back-office/centers', 'back-office/centers/new', 'compliance/watch-list', 'compliance/rules', 'administration/all-organization/bulk-import/persons',
-  'accounting', 'accounting/all-reports', 'accounting/trial-balance', 'back-office/reports', 'back-office/reports?tab=kept', 'back-office/reports?tab=by-time', 'back-office/reports/by-time/new', 'back-office/one-report', 'administration/reports', 'administration/reports/new']) {
+  'accounting', 'accounting/all-reports', 'accounting/trial-balance', 'accounting/balance-sheet', 'accounting/income-statement', 'accounting/closures', 'accounting/suspense', 'accounting/partner-matching', 'back-office/reports', 'back-office/reports?tab=kept', 'back-office/reports?tab=by-time', 'back-office/reports/by-time/new', 'back-office/one-report', 'administration/reports', 'administration/reports/new']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

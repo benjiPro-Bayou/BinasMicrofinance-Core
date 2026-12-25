@@ -38,6 +38,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
 
 const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
+  'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
 };
 
 /** Pages of the branch portal. */
@@ -71,6 +72,14 @@ function placeOfLoans(action: string, record: string, fresh?: boolean, address =
   return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
 }
 
+/** Pages of statements of banks and partners. For a match by hand, the kind is the account whose lines were chosen. */
+function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, address = '') {
+  const home = '/accounting/partner-matching';
+  if (action === 'matching.match.add') return `${home}/${kind}`;
+  const [, of, record] = address.match(/\/matching\/(sources|lines|matches)\/([^/?]+)/) ?? [];
+  return !record || fresh && of === 'sources' ? home : `${home}/${of === 'sources' ? '' : `${of}/`}${record}`;
+}
+
 /** Pages of accounts and shares. The address names the account, because a transfer also changes the other one. The page of an account leads on to its own kind. */
 function placeOfMoney(action: string, record: string, address = '') {
   const [module] = action.split('.');
@@ -99,6 +108,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'reports.schedule.save') return `/back-office/reports/by-time/${fresh || !record ? 'new' : record}`;
   if (action === 'reports.large.ask') return `/accounting/all-reports/${address?.match(/\/reports\/([^/?]+)/)?.[1] ?? ''}`;
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
+  if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
   if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
