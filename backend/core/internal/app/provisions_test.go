@@ -232,7 +232,7 @@ func (s tester) provisionSamples() {
 	for _, ends := range []string{"2026-10-31", "2026-11-30"} {
 		s.copy.db.Exec(s.t, `
 			WITH c AS (SELECT id FROM platform.change LIMIT 1), m AS (INSERT INTO provisions.month (ends_on, state, change_id) SELECT $1, 'ready', c.id FROM c RETURNING id),
-				o AS (SELECT id, row_number() OVER (ORDER BY id) AS n FROM organisation.office WHERE external_id IN ('B-1', 'B-2', 'B-3'))
+				o AS (SELECT id, row_number() OVER (ORDER BY id) AS n FROM organisation.office WHERE external_id IN ('BLE', 'B-2', 'B-3'))
 			INSERT INTO provisions.loan (month_id, loan_id, number, office_id, product_id, currency, principal, carried, owed, security, late_days, lost, rate, r_group, r_amount, o_group, o_amount)
 			SELECT m.id, uuidv7(), '1001020' || lpad(k::text, 6, '0'), o.id, $2, 'ETB', x.owed, x.owed * 1.02, ARRAY[x.owed * 1.02, x.owed * 0.4], CASE WHEN k % 3 = 0 THEN x.owed / 2 ELSE 0 END,
 				CASE WHEN k % 40 = 0 THEN 400 WHEN k % 20 = 0 THEN 200 WHEN k % 10 = 0 THEN 100 WHEN k % 7 = 0 THEN 40 ELSE 0 END, false, 24, '', 0, '', 0

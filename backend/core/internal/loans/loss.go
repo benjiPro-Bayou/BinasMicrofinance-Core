@@ -160,21 +160,26 @@ func (m *Module) Recover(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if err != nil {
 		return 0, err
 	}
-	income, err := l.owedStill(amount)
-	if err != nil {
-		return 0, err
-	}
 	if err := l.payer(ctx, tx, in.AccountId); err != nil {
 		return 0, err
 	}
 	if err := worth(ctx, tx, c, l.currency, amount); err != nil {
 		return 0, err
 	}
-	done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: in.AccountId, Money: amount.Neg(), Source: "loan.recovery", SourceID: l.id, Lines: []ledger.Line{income}, Signed: in.SignedBy, What: "loan payment", Note: value2(in.Note)})
+	return m.recovers(ctx, tx, c, l, in.AccountId, amount, value2(in.Note), in.SignedBy, false)
+}
+
+// recovers books what a client paid from an account for a lost loan.
+func (m *Module) recovers(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, account uuid.UUID, amount decimal.Decimal, note string, signed *[]uuid.UUID, agreed bool) (int, error) {
+	income, err := l.owedStill(amount)
+	if err != nil {
+		return 0, err
+	}
+	done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: amount.Neg(), Source: "loan.recovery", SourceID: l.id, Lines: []ledger.Line{income}, Signed: signed, Agreed: agreed, What: "loan payment", Note: note})
 	if err != nil {
 		return 0, onAccount(err, "account_id")
 	}
-	return l.version + 1, l.claims(ctx, tx, c, l.claim.Sub(amount), "Paid after it was written off", movement{entry: done.ID, account: &in.AccountId, kind: coreapi.LoanRecovery, amount: amount, note: value2(in.Note)})
+	return l.version + 1, l.claims(ctx, tx, c, l.claim.Sub(amount), "Paid after it was written off", movement{entry: done.ID, account: &account, kind: coreapi.LoanRecovery, amount: amount, note: note})
 }
 
 // owedStill is the income from a payment of a loan that was written off.

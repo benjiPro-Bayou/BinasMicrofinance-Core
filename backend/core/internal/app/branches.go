@@ -86,17 +86,23 @@ func (a *App) GetBranchOverview(ctx context.Context, r coreapi.GetBranchOverview
 	if err != nil {
 		return nil, err
 	}
+	lent, err := loans.StandAt(ctx, q, offices, home.GroupCurrency)
+	if err != nil {
+		return nil, err
+	}
 	queues, err := approvals.Queues(ctx, q, offices)
 	if err != nil {
 		return nil, err
 	}
 	text := func(d decimal.Decimal) string { return d.StringFixed(int32(currency.Decimals())) }
 	var allSavings, allCash decimal.Decimal
+	var allLent loans.Stand
 	all := &out.Total
 	for _, id := range offices {
 		t, w := totals[id], queues[id]
-		one := coreapi.BranchSums{Clients: t.Clients, Groups: t.Groups, Pending: t.Pending, Savings: text(savings[id]), Cash: text(cash[id].Neg()), Applications: open[id], Waiting: w.Requests, Oldest: w.Oldest}
+		one := coreapi.BranchSums{Clients: t.Clients, Groups: t.Groups, Pending: t.Pending, Savings: text(savings[id]), Cash: text(cash[id].Neg()), Applications: open[id], Loans: lent[id].Sums(currency), Waiting: w.Requests, Oldest: w.Oldest}
 		out.Items = append(out.Items, coreapi.BranchNumbers{Office: coreapi.Named{Id: id, Name: names[id]}, Numbers: one})
+		allLent = allLent.With(lent[id])
 		allSavings, allCash = allSavings.Add(savings[id]), allCash.Sub(cash[id])
 		all.Clients, all.Groups, all.Pending = all.Clients+one.Clients, all.Groups+one.Groups, all.Pending+one.Pending
 		all.Applications, all.Waiting = all.Applications+one.Applications, all.Waiting+one.Waiting
@@ -104,7 +110,7 @@ func (a *App) GetBranchOverview(ctx context.Context, r coreapi.GetBranchOverview
 			all.Oldest = one.Oldest
 		}
 	}
-	all.Savings, all.Cash = text(allSavings), text(allCash)
+	all.Savings, all.Cash, all.Loans = text(allSavings), text(allCash), allLent.Sums(currency)
 	slices.SortFunc(out.Items, func(a, b coreapi.BranchNumbers) int {
 		return cmp.Or(cmp.Compare(b.Numbers.Waiting, a.Numbers.Waiting), cmp.Compare(a.Office.Name, b.Office.Name))
 	})
@@ -122,9 +128,22 @@ func (a *App) ListOfficers(ctx context.Context, r coreapi.ListOfficersRequestObj
 	if err != nil {
 		return nil, err
 	}
+	var lent map[uuid.UUID]loans.Stand
+	home, err := organisation.Institution(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	currency, err := organisation.Currency(ctx, q, home.GroupCurrency)
+	if err != nil {
+		return nil, err
+	}
+	if lent, err = loans.StandWith(ctx, q, r.Params.Office, currency.Code()); err != nil {
+		return nil, err
+	}
 	for n := range list {
 		if list[n].Staff != nil {
-			list[n].Applications = open[list[n].Staff.Id]
+			sums := lent[list[n].Staff.Id].Sums(currency)
+			list[n].Applications, list[n].Loans = open[list[n].Staff.Id], &sums
 		}
 	}
 	return coreapi.ListOfficers200JSONResponse{Items: list}, nil
