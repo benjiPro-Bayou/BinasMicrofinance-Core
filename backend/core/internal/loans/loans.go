@@ -333,6 +333,9 @@ func (a application) inside(ctx context.Context, tx pgx.Tx) error {
 		b.Queue(`DELETE FROM loans.`+table+` WHERE application_id = $1`, a.id)
 	}
 	for n, p := range a.parts {
+		if p.approved == nil {
+			p.contract, p.from = nil, nil // worked out anew each time until somebody says yes
+		}
 		files := p.files
 		if files == nil {
 			files = []uuid.UUID{}
