@@ -117,10 +117,22 @@ function placeOfRemittances(action: string, record: string, address = '') {
   return `/${action === 'remittances.release.save' ? 'back-office/remittances' : 'teller/remittance'}/${id}`;
 }
 
+/** Pages of the compliance office: alerts, cases, ratios and reports for the authority. */
+function placeOfCompliance(action: string, record: string, address = '') {
+  const [module, thing] = action.split('.');
+  if (module === 'authority') return `/compliance/${thing === 'ratio' ? 'limits-and-ratios' : thing === 'form' ? 'reports/forms' : 'reports'}/${record}`;
+  if (thing === 'rule') return '/compliance/rules';
+  if (action === 'monitoring.case.open') return '/compliance/cases/new';
+  if (thing === 'payment') return '/compliance/cases';
+  const id = address.match(/\/(?:alerts|cases|large-cash)\/([^/?]+)/)?.[1] ?? record;
+  return `/compliance/cases/${thing === 'alert' ? 'alerts/' : thing === 'large' ? 'large-cash/' : ''}${id}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
+  if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);
   if (action.startsWith('recovery.')) return `/back-office/late-loans${action === 'recovery.rule.save' ? '' : `/${address?.match(/\/late-loans\/([^/?]+)/)?.[1] ?? record}`}`;
   if (action === 'committee.meeting.save') return '/branch-manager/committee';
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);

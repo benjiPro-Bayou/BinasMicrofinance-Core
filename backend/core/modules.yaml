@@ -62,4 +62,7 @@ loans: [organisation, ledger, numbers, products, calculation, clients, groups, c
 # letter goes out while a complaint about a loan is open.
 recovery: [organisation, messages, access, clients, collateral, loans, complaints, files]
 # What rules find in payments, and the cases of the compliance office.
-monitoring: [organisation, messages, access, ledger, clients, accounts, files]
+monitoring: [organisation, messages, access, ledger, clients, accounts, files, cash, counter, remittances]
+# Ratios and reports that the authority wants. The figures come from the ledger
+# and from ready reports.
+authority: [organisation, messages, access, ledger, loans, reports]

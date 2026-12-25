@@ -8,8 +8,10 @@ import { needs, needsOf, risks, type Need } from '@binas/staff-web/clients/words
 import { core } from '@binas/staff-web/core';
 import { useCorrecting } from '@binas/staff-web/correcting';
 import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
 import { Form, Loaded } from '@binas/staff-web/parts';
 import { firstForCompanies, fromsOf, withFroms, type From, type Froms, type Kind } from './levels';
+import { PaymentRules } from './payments';
 
 const right = 'clients.rule.save';
 type ClientRules = Schemas['ClientRules'];
@@ -18,10 +20,16 @@ type RiskRules = Schemas['RiskRules'];
 export function Rules() {
   const back = useCorrecting()?.address;
   const [open, setOpen] = useState<number>();
+  const { sees } = useRights();
+  const tabs = [
+    ...(sees('clients.rule.view') ? [{ name: 'Risk levels', content: <Risk /> }, { name: 'Client levels', content: <Levels /> }] : []),
+    ...(sees('monitoring.rule.view') ? [{ name: 'Payments', content: <PaymentRules /> }] : []),
+  ];
+  const place = back?.endsWith('/client-rules') ? 'Client levels' : back?.includes('/monitoring/') ? 'Payments' : 'Risk levels';
   return (
     <>
       <PageHead title="Rules" />
-      <Tabs label="Rules" open={open ?? (back?.endsWith('/client-rules') ? 1 : 0)} onOpen={setOpen} items={[{ name: 'Risk levels', content: <Risk /> }, { name: 'Client levels', content: <Levels /> }]} />
+      <Tabs label="Rules" open={open ?? Math.max(0, tabs.findIndex((t) => t.name === place))} onOpen={setOpen} items={tabs} />
     </>
   );
 }
