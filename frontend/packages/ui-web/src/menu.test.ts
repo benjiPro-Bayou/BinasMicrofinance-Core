@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrast, readable } from './color';
-import { findPlace, searchMenu, startOf, type Workspace } from './menu';
+import { findPlace, ownWork, searchMenu, startOf, type Workspace } from './menu';
 
 const icon = null as never;
 const menus: Workspace[] = [
@@ -43,4 +43,13 @@ test('a main color must carry white words', () => {
   assert.ok(readable('#1D4ED8'));
   assert.ok(!readable('#E07B00'));
   assert.ok(!readable('blue'));
+});
+
+test('somebody starts at the work that they do, before what they only look at', () => {
+  const [teller, manager] = ['Teller', 'Manager'].map((name) => ({ id: name, name, color: '', work: name, sections: [] }));
+  const start = (makes: string[], sees: string[]) => ownWork([teller!, manager!], (a) => makes.includes(a), (a) => sees.includes(a))?.id;
+  assert.equal(start(['Teller'], ['Teller', 'Manager']), 'Teller');
+  assert.equal(start(['Manager'], ['Teller', 'Manager']), 'Manager');
+  assert.equal(start([], ['Manager']), 'Manager');
+  assert.equal(start([], []), 'Teller');
 });

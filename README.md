@@ -22,7 +22,10 @@ make generate       # after a change in contracts/
 make images RELEASE=1
 BINAS_TEST_SENDER=on deploy/environments/new-copy.sh test 1    # a complete test copy on this machine
 # then open http://localhost:8080/office or /branch and sign in with the codes it printed
+deploy/environments/try-out.sh                                 # the same, filled with five weeks of work
 ```
+
+To try it without a machine of your own, also from a phone: [docs/guides/try-out.md](docs/guides/try-out.md).
 
 This repository is public. Passwords, keys and data of real people never go in,
 also not in tests. What exists and what does not yet: [docs/status.md](docs/status.md).

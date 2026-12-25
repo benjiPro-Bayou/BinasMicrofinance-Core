@@ -5,7 +5,8 @@
 #   try-out.sh          makes the copy, or starts it again after a stop
 #   try-out.sh again    throws the copy away and makes a new one
 #   try-out.sh behind   does the same as the first without this window
-#   try-out.sh show     shows how far that is, and at the end the addresses
+#   try-out.sh show     shows how far that is, and at the end the addresses; in
+#                       a Codespace it goes on, see below
 # In a GitHub Codespace it also answers on the address that GitHub gives.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -23,6 +24,9 @@ if [ -n "${CODESPACE_NAME:-}" ]; then
 fi
 log=$BINAS_HOME/try-out.log
 mkdir -p "$BINAS_HOME"
+
+in_copy() { docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml" "$@"; }
+
 case ${1:-} in
   behind)
     : > "$log"
@@ -32,12 +36,20 @@ case ${1:-} in
     ;;
   show)
     echo "This takes about ten minutes the first time. You can close this window."
-    tail -n +1 -f "$log" | sed '/^done$/q; /^it stopped with a mistake/q'
+    # When sed has seen the end, tail is stopped by its next line.
+    tail -n +1 -f "$log" | sed '/^done$/q; /^it stopped with a mistake/q' || true
+    # GitHub stops a machine whose terminal is quiet for half an hour. A line
+    # for each time that somebody used the portals keeps it on, and only then.
+    while [ -n "${CODESPACE_NAME:-}" ] && [ -e "$home/filled" ]; do
+      used=$(in_copy logs --since 4m core-a core-b 2> /dev/null | grep '"msg":"request"' | grep -cv '"route":"GET /v1/live"' || true)
+      if [ "$used" -gt 0 ]; then
+        echo "$(TZ=Africa/Addis_Ababa date +%H:%M)  the portals are in use, so this machine stays on"
+      fi
+      sleep 240
+    done
     exit
     ;;
 esac
-
-in_copy() { docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml" "$@"; }
 
 for _ in $(seq 60); do docker info > /dev/null 2>&1 && break; sleep 1; done
 docker info > /dev/null 2>&1 || { echo "Docker does not run here" >&2; exit 1; }

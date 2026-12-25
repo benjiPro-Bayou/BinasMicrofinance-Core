@@ -105,6 +105,8 @@ export async function setUp(password, codes, list, say) {
   await oldBooks(s, abel, say);
 
   say('drawers and the cash of the vaults');
+  // Up to 5,000 a day a client takes out without a second person.
+  await abel.put(`/counter/rules/${newID()}`, { version: 0, alone: '5000', elsewhere: '25000', reason: 'As the board decided' });
   for (const [office, boss, cash, windows] of [['Bole', 'ruth.kebede', 900000, { 'Window 1': 'martha.assefa', 'Window 2': 'biniam.haile' }], ['Merkato', 'mikael.tadesse', 500000, { 'Window 1': 'sara.worku' }]]) {
     const at = s.offices[office];
     for (const [name, teller] of Object.entries(windows)) {
@@ -190,12 +192,4 @@ async function oldBooks(s, abel, say) {
   await loads(helen, 'savings_accounts', 'Number;Client;Product;Currency;Balance;Opened on;Last used on', rows.savings, true);
   await loads(helen, 'deposit_accounts', 'Number;Client;Product;Currency;Balance;Interest;Amount;Began on;Term;Rate;At the end;Money goes to', rows.deposits, true);
   await loads(helen, 'loan_accounts', 'Number;Client;Product;Currency;Loan;Paid out on;Principal;Interest;Next payment;Payments left;Rate;Was due on;Late principal;Late interest;Officer;Savings account;By itself', rows.loans, true);
-
-  // What came in is what the books say, client by client and in sum (A11.8).
-  s.old = {};
-  for (const [office, own] of Object.entries(sums)) {
-    const at = `office_id=${s.offices[office]}`;
-    s.old[office] = own;
-    void at;
-  }
 }

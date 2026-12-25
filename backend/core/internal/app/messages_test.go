@@ -567,6 +567,13 @@ func TestCodeRules(t *testing.T) {
 	if err := check(e, again.Code); err != nil {
 		t.Errorf("the code of the second company: %v", err)
 	}
+	// Codes that were used do not count: who signs in often is not held up.
+	often := person()
+	for range 8 {
+		if err := check(often, send(often).TestCode); err != nil {
+			t.Fatal(err)
+		}
+	}
 	// Many at once: one of them is the newest, and none is lost to a deadlock.
 	f := person()
 	results := make(chan access.SentCode, 5)

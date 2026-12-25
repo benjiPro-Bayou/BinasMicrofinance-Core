@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	codesPerHour = 6 // for one person and kind; each one costs money
+	codesPerHour = 6 // for one person and kind, without those that were used; each one costs money
 	wrongTries   = 5
 )
 
@@ -102,10 +102,11 @@ func add(ctx context.Context, tx pgx.Tx, keys *personal.Keys, who Person, kind s
 	}
 	recent := 0
 	// A code that no company took cost nothing. When SMS is down for a while,
-	// people must not be locked out for an hour as well.
+	// people must not be locked out for an hour as well. A code that was used
+	// went to the right phone, so whoever signs in often is not held up.
 	if err = tx.QueryRow(ctx, `
 		SELECT count(*) FROM access.code WHERE subject_kind = $1 AND subject_id = $2 AND kind = $3
-			AND created_at > clock_timestamp() - interval '1 hour' AND state <> 'not_sent'`,
+			AND created_at > clock_timestamp() - interval '1 hour' AND state NOT IN ('not_sent', 'used')`,
 		who.Kind, who.ID, kind).Scan(&recent); err != nil {
 		return
 	}
