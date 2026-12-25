@@ -1,0 +1,44 @@
+import { newRequestNumber } from '@binas/api-client';
+import type { Locator, Page } from '@playwright/test';
+import { put } from './people';
+import { expect, test } from './quiet';
+
+let count = Date.now() % 1_000_000;
+/** Eight digits that no other test has, also when two of them run at the same time. */
+const digits = () => String(test.info().workerIndex % 100).padStart(2, '0') + String(count++ % 1_000_000).padStart(6, '0');
+export const newMobile = () => `09${digits()}`;
+/** A family name in letters, because a name has no digits. */
+export const newFamily = () => `T${[...digits()].map((d) => 'aeioubcdfg'[Number(d)]).join('')}`;
+export const newBirthday = () => { const d = digits(); return `19${50 + (Number(d.slice(6)) % 50)}-${String(1 + (Number(d.slice(4, 6)) % 12)).padStart(2, '0')}-${String(1 + (Number(d.slice(5, 7)) % 28)).padStart(2, '0')}`; };
+
+/** A small picture: a piece of the page of the moment. */
+export const picture = async (page: Page, name: string) => ({ name, mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 160, height: 200 } }) });
+
+/** Types into a search field and takes the first record that fits. */
+export async function pick(form: Page | Locator, field: string | RegExp, words: string, name: string | RegExp = words) {
+  await form.getByRole('combobox', { name: field }).fill(words);
+  await form.getByRole('option', { name }).first().click();
+}
+
+/** The branch where the clients of the tests are. */
+export async function branch(page: Page) {
+  const answer = await page.request.get('/v1/offices?search=Bole&limit=5');
+  const { items } = await answer.json() as { items: { id: string; name: string }[] };
+  return items.find((o) => o.name === 'Bole')!.id;
+}
+
+/** A client who is there already. */
+export async function addPerson(page: Page, first: string, family = newFamily(), more: { mobile?: string; born_on?: string; citizenship?: string; middle_name?: string } = {}) {
+  const id = newRequestNumber();
+  const { mobile = newMobile(), ...person } = more;
+  await put(page, `/clients/${id}/registration`, { client: { version: 0, office_id: await branch(page), mobile, person: { first_name: first, last_name: family, born_on: newBirthday(), gender: 'Female', ...person } }, papers: [] }, 'POST');
+  return { id, name: [first, person.middle_name, family].filter(Boolean).join(' '), mobile };
+}
+
+/** Opens a page and waits until it shows its data. */
+export async function open(page: Page, path: string, tab?: string) {
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  if (tab) await page.getByRole('tab', { name: tab, exact: true }).click();
+  await expect(page.locator('.loading-line')).toHaveCount(0);
+}

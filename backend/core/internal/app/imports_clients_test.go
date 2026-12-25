@@ -16,7 +16,11 @@ import (
 // loads adds the good rows of a file, as one person asks and another agrees.
 func (s tester) loads(f object) object {
 	s.t.Helper()
-	s.does("/imports/"+idOf(f)+"/load", old("Records", words(f["file"].(object)["records"])), "")
+	said := []string{}
+	for _, sum := range f["file"].(object)["sums"].([]any) {
+		said = append(said, words(sum.(object)["name"]), words(sum.(object)["file"]))
+	}
+	s.does("/imports/"+idOf(f)+"/load", old(said...), "")
 	return s.untilState(idOf(f), "done")
 }
 
@@ -73,13 +77,13 @@ func TestImportOfClients(t *testing.T) {
 	}
 	f = s.loads(f)
 	s.expect("done", counts(f), "15 rows, 15 records, 5 good, 10 wrong, 5 added")
-	s.expect("sums", sums(f), "Records 15 15 5")
+	s.expect("sums", sums(f), "Persons 15 15 5")
 
 	// Everything that the old system knew is there, and what is missing.
 	marta := s.withNumber("A-1")
 	c := marta["client"].(object)
 	if words(c["name"], c["local_name"], c["status"], c["registered_on"], c["born_on"], c["level"], c["staff"].(object)["name"], marta["looked_on"], marta["active_on"], marta["level_until"]) !=
-		"Marta Bekele Tesfaye ማርታ በቀለ active 2015-03-01 1985-02-03 3 Selam Officer 2025-06-01 2015-03-01 2027-12-24" || words(marta["old_numbers"]) != "[A1]" {
+		"Marta Bekele Tesfaye ማርታ በቀለ active 2015-03-01 1985-02-03 3 Selam Officer 2025-06-01 2015-03-01 2027-12-24" || marta["old_numbers"] != nil {
 		t.Errorf("Marta: %v", marta)
 	}
 	s.expect("missing", texts(marta["missing"], "need"), "identity, photo, signature")
@@ -94,6 +98,10 @@ func TestImportOfClients(t *testing.T) {
 	}
 	if n := s.read("/clients/summary")["data_due"]; words(n) != "5" {
 		t.Errorf("%v clients miss something", n)
+	}
+	s.put("/clients/"+marta["client"].(object)["id"].(string), with(form, object{"external_id": "NEW-7"}), "")
+	if marta = s.withNumber("A-1"); words(marta["old_numbers"], marta["details"].(object)["external_id"]) != "[A1] NEW-7" {
+		t.Errorf("Marta with another number: %v", marta)
 	}
 	s.expect("who misses something", texts(any(s.items("/clients?due=data")), "name"), "Abel Kidane, Hiwot Alemayehu, Marta Bekele Tesfaye, Oskar Example Badman, Selam Officer")
 	hits := s.items("/watch-hits")
@@ -180,7 +188,7 @@ func TestImportOfCompaniesAndGroups(t *testing.T) {
 5 Group: there is no group with the number 009
 6 Client: the same is in row 2`)
 	f = s.loads(f)
-	s.expect("one group", counts(f), "5 rows, 3 records, 2 good, 3 wrong, 2 added")
+	s.expect("one group", counts(f)+", "+sums(f), "5 rows, 3 records, 2 good, 3 wrong, 2 added, Groups 3 3 1, Members 5 5 2")
 	var selam object
 	for _, g := range s.items("/groups?kind=group") {
 		if g := g.(object); g["name"] == "Selam" {
@@ -193,6 +201,9 @@ func TestImportOfCompaniesAndGroups(t *testing.T) {
 	}
 	f = s.uploads("members", "again.csv", members+"001;003;;\n001;002;;\n002;C-1;;\n", "")
 	s.expect("a member already", wrongs(f), "2 : row 3 of the same record is wrong\n3 Client: Tigist Two is a member already")
+	// Another file brings the others. Only its own members are compared.
+	f = s.loads(s.uploads("members", "later.csv", members+"001;003;;\n", ""))
+	s.expect("one more", sums(f), "Groups 1 1 1, Members 1 1 1")
 }
 
 // The database can refuse a row that all checks let through. Then only this
@@ -257,7 +268,7 @@ func TestManyOldClients(t *testing.T) {
 	f := s.untilState(s.items("/imports")[0].(object)["id"].(string), "tried")
 	took("tried")
 	s.expect("tried", counts(f), fmt.Sprintf("%d rows, %d records, %d good, 0 wrong, 0 added", count, count, count))
-	s.does("/imports/"+idOf(f)+"/load", old("Records", strconv.Itoa(count)), "")
+	s.does("/imports/"+idOf(f)+"/load", old("Persons", strconv.Itoa(count)), "")
 	at = time.Now()
 	f = s.untilState(idOf(f), "done")
 	took("added")

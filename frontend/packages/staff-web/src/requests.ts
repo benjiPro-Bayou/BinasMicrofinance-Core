@@ -46,9 +46,28 @@ const cash: Record<string, string> = {
   'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
   'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
 };
+/** Pages of clients and of the compliance office. The page of a client leads on to a group or a center when it is one. */
+function placeOfClients(action: string, record: string, fresh?: boolean, kind?: unknown) {
+  const client = `/back-office/clients/${record}`;
+  const watch = '/compliance/watch-list';
+  switch (action) {
+    case 'clients.client.register': return '/back-office/clients/new';
+    case 'clients.client.save': return `${client}/edit`;
+    case 'clients.rule.save': return '/compliance/rules';
+    case 'groups.group.save': return fresh ? `/back-office/${kind === 'center' ? 'centers' : 'groups'}/new` : client;
+    case 'watch.hit.decide': return `${watch}/${record}`;
+    case 'watch.names.use': return `${watch}/files/${record}`;
+    case 'watch.list.save': return record && !fresh ? `${watch}/lists/${record}` : `${watch}?tab=lists`;
+    default: return client;
+  }
+}
 
 /** Where the maker made a request, to correct it there. */
-export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown) {
+export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
+  if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
+    const place = placeOfClients(action, record ?? '', fresh, kind);
+    return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
+  }
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;

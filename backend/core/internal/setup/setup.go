@@ -1,4 +1,4 @@
-// Package setup leads a new institution through its 18 steps. It knows the
+// Package setup leads a new institution through its 19 steps. It knows the
 // steps and their order. What each one has and misses comes from outside, read
 // from the records each time, so the wizard can be left and opened again at
 // any time and never says something old.

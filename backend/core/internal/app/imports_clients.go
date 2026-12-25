@@ -33,7 +33,7 @@ import (
 func (a *App) clientFiles() []imports.Kind {
 	owner := []string{"Owner", "Owner born on", "Owner country", "Owner share", "Owner decides", "Owner client"}
 	return []imports.Kind{
-		{Name: "persons", Text: "Persons", Right: "clients.client.register", Key: []string{"Number"}, Once: samePerson, Many: many(personOf, nil), Found: countClients,
+		{Name: "persons", Text: "Persons", Records: "Persons", Right: "clients.client.register", Key: []string{"Number"}, Once: samePerson, Many: many(personOf, nil), Found: countClients,
 			Columns: func(ctx context.Context, q database.Querier) ([]imports.Column, error) {
 				choice, s, err := clientColumns(ctx, q, false)
 				return slices.Concat(s.first, []imports.Column{
@@ -48,7 +48,7 @@ func (a *App) clientFiles() []imports.Kind {
 					{Name: "Works here", Type: coreapi.ImportText, Hint: "Code of the member of staff who is this person"},
 				}, s.last), err
 			}},
-		{Name: "companies", Text: "Companies", Right: "clients.client.register", Key: []string{"Number"}, Grouped: true, Once: sameCompany, Many: many(companyOf, owner), Found: countClients,
+		{Name: "companies", Text: "Companies", Records: "Companies", Right: "clients.client.register", Key: []string{"Number"}, Grouped: true, Once: sameCompany, Many: many(companyOf, owner), Found: countClients,
 			Columns: func(ctx context.Context, q database.Querier) ([]imports.Column, error) {
 				choice, s, err := clientColumns(ctx, q, true)
 				return slices.Concat(s.first, []imports.Column{
@@ -62,7 +62,7 @@ func (a *App) clientFiles() []imports.Kind {
 					{Name: owner[5], Type: coreapi.ImportText, Hint: "Number of the owner, when that person is a client too"},
 				}), err
 			}},
-		{Name: "groups", Text: "Centers and groups", Right: "groups.group.save", Key: []string{"Number", "Kind"}, Add: a.addGroup, Found: countClients,
+		{Name: "groups", Text: "Centers and groups", Records: "Centers and groups", Right: "groups.group.save", Key: []string{"Number", "Kind"}, Add: a.addGroup, Found: countClients,
 			Columns: fixed(
 				numberColumn, imports.Column{Name: "Kind", Type: coreapi.ImportChoice, Must: true, Choices: []string{string(coreapi.ClientGroupKind), string(coreapi.ClientCenterKind)}},
 				imports.Column{Name: "Name", Type: coreapi.ImportText, Must: true}, officeColumn, officerColumn,
@@ -74,7 +74,10 @@ func (a *App) clientFiles() []imports.Kind {
 				imports.Column{Name: "Every", Type: coreapi.ImportNumber, Hint: "2 with week is every second week. Empty means 1"},
 				imports.Column{Name: "Same weekday", Type: coreapi.ImportYesNo, Hint: "Yes with month: for example every second Wednesday, and not the same date"},
 				imports.Column{Name: "Place", Type: coreapi.ImportText})},
-		{Name: "members", Text: "Members of groups", Right: "groups.member.change", Key: []string{"Group"}, Grouped: true, Add: a.addMembers, Found: countClients,
+		{Name: "members", Text: "Members of groups", Records: "Groups", Right: "groups.member.change", Key: []string{"Group"}, Grouped: true, Add: a.addMembers, Found: countMembers,
+			Sums: func(imports.Row) map[string]decimal.Decimal {
+				return map[string]decimal.Decimal{"Members": decimal.NewFromInt(1)}
+			},
 			Once: func(r imports.Row) map[string]string {
 				return map[string]string{"Client": strings.ToUpper(r.Values["Client"])}
 			},
@@ -517,9 +520,18 @@ func many(read func(oldClients, *cells) clients.Old, differs []string) func() im
 	}
 }
 
-func countClients(ctx context.Context, q database.Querier, ids []uuid.UUID) (int, map[string]decimal.Decimal, error) {
-	n, err := clients.Count(ctx, q, ids)
+func countClients(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+	n, err := clients.Count(ctx, q, a.Records)
 	return n, nil, err
+}
+
+func countMembers(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+	n, _, err := countClients(ctx, q, a)
+	if err != nil {
+		return 0, nil, err
+	}
+	members, err := groups.CountSince(ctx, q, a.Records, a.Began)
+	return n, map[string]decimal.Decimal{"Members": decimal.NewFromInt(int64(members))}, err
 }
 
 // note keeps a problem of a form at its cell, and gives back any other error.

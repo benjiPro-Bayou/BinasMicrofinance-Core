@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { newFamily, newMobile, open } from '../../../tests/clients';
 import { change } from '../../../tests/people';
-import { expect, phone, test } from '../../../tests/quiet';
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 const home = '/office/administration/all-organization/bulk-import';
 const upload = async (page: import('@playwright/test').Page, name: string, text: string) => {
@@ -30,7 +30,7 @@ test('staff from an old system: every row is tried, and the good ones are added'
   await expect(page.getByText('Tried, nothing added yet')).toBeVisible();
   await expect(page.getByText('There is no office with the code NOWHERE')).toBeVisible();
   await expect(page.getByText('Shoes')).toBeVisible();
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await readable(page);
 
   await page.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText('Fill in this field')).toBeVisible();
@@ -66,4 +66,28 @@ test('opening balances show the old system, the file and this system', async ({ 
   await expect(page.getByLabel('Comparison').getByText('Equal', { exact: true })).toHaveCount(3);
   await page.goto(home);
   await expect(page.getByLabel('Uploaded files').getByRole('link', { name: 'balances.csv' })).toBeVisible();
+});
+
+test('old clients, their groups and the members come from files', async ({ page }) => {
+  test.slow();
+  const own = `${phone() ? 'P' : 'C'}${Date.now() % 1_000_000}`, family = newFamily();
+  const load = async (kind: string, text: string, counts: Record<string, string>) => {
+    await page.goto(`${home}/${kind}`);
+    await upload(page, `${kind}.csv`, text);
+    await expect(page.getByText('Tried, nothing added yet')).toBeVisible({ timeout: 15_000 });
+    for (const [name, count] of Object.entries(counts)) await page.getByLabel(`${name} in the old system`).fill(count);
+    await change(page);
+    await expect(page.getByText('Completed')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByLabel('Comparison').getByText('Equal', { exact: true })).toHaveCount(Object.keys(counts).length);
+  };
+  const person = (n: number, first: string) => `O-${own}-${n},BLE,${first},${family},19${60 + n}-04-11,Female,${newMobile()},2019-05-20`;
+  await load('persons', ['Number,Office,First name,Last name,Born on,Gender,Mobile,Since', person(1, 'Zewdu'), person(2, 'Wubit'), person(3, 'Genet')].join('\n'), { Persons: '3' });
+  await load('groups', `Number,Kind,Name,Office,Since\nG-${own},group,Old friends ${family},BLE,2019-06-01\n`, { 'Centers and groups': '1' });
+  await load('members', `Group,Client,Since,Role\nG-${own},O-${own}-1,2019-06-01,Leader\nG-${own},O-${own}-2,2019-06-01,\n`, { Groups: '1', Members: '2' });
+
+  // The number of the old system still finds the client.
+  await open(page, '/office/back-office/clients');
+  await page.getByRole('searchbox', { name: 'Name, number, phone or paper' }).fill(`O-${own}-1`);
+  await page.getByRole('link', { name: `Zewdu ${family}` }).click();
+  await expect(page.getByRole('table', { name: 'Groups' })).toContainText(`Old friends ${family}`);
 });
