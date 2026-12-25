@@ -29,6 +29,7 @@
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
+| 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
 
@@ -212,8 +213,7 @@ Limits:
 
 - **The chart of accounts is a sample.** The institution gives its own before
   the first real entry.
-- Entries by hand go back 31 days at most. Closing a period comes in stage 2 and
-  replaces this.
+- An entry by hand is dated on any day that is not closed (2I).
 - There are no exchange rates yet, so an amount in another currency needs the
   checker for the largest amounts.
 - The trial balance and the reports for the authority come in 1M.
@@ -274,7 +274,8 @@ Limits:
   0.28 seconds. The machine does both the payments and the day end, about 840
   accounts a second. The two hours for 10 million accounts and the 1,700
   payments a second are **not proven**; the load test on real servers is in 2L.
-- The check reads all lines of the ledger. That grows with the years; before 2L
+- The check of the ledger takes frozen sums for closed days (2I). It still reads
+  every line of the client accounts. That grows with the years; before 2L
   it needs sums of closed months.
 - "Run again" was tested through the core, not in a browser.
 - Copies made before 1L must be made again with `deploy/environments/new-copy.sh`.
@@ -319,7 +320,7 @@ Limits:
 - Users are not imported. Each new user gets a code by SMS, so somebody adds
   them when they start.
 - Tables inside a product, for example rates by amount, are filled in on its page.
-- Journal entries go back 31 days, like entries by hand. What is older belongs in
+- Journal entries go back to the first open day, like entries by hand. What is older belongs in
   the opening balances.
 
 ## 1O Door for other systems
@@ -751,6 +752,46 @@ Limits:
   officers no rights for loans. Somebody gives them in the role matrix.
 - The facts sheet has words only in English. For another language somebody writes
   them under "Words of the loan facts sheet".
+
+## 2I Closing and statements, the first half
+
+The decisions are in `docs/decisions/0027-closing-and-statements.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.7 no entry can be dated in a closed period; opening it again needs two people | `TestClosing`, also for another module; `TestClosingWhileBooking`: entries come in while the period closes | |
+| A4.8 the trial balance is equal; all offices together leave out money between branches | `TestStatements` | One currency at a time. The group currency comes with 5A |
+| A4.9 every line that does not match has an age, an owner and a last date | `TestSuspense`; lines of statements: `TestMatching`, `TestMatchingAtNight` | |
+| A4.10 money between branches is zero in total at every day end | `TestOpeningBetweenOffices`: the day end stops when it is not | Opening balances may differ until the last office is in |
+| A4.12 the year end moves the exact profit to retained earnings, and the old year is locked | `TestYearEnd` | |
+| A4.14 the ledger equals the trial balance of the same day; the results of all branches equal the income statement | `TestStatements` | Fees, interest not yet paid, tax and budget come with accounts and loans |
+| A4.15 a comparison shows both times; an open month names the offices; one branch, one district or all | `TestStatements`, `TestClosing` | |
+
+Limits:
+
+- The pages are in the office portal under Accounting: Closures (with the year
+  end), Suspense (with money between branches), Trial balance, Balance sheet (with
+  the cash flow) and Income statement (with the result by branch). Files and
+  printing of a statement still come from the report with the same name, without
+  the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
+- Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
+  statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
+- **Provisions (4.9), possible debts (4.15) and dividends** are not here. They need
+  loans and shares.
+- The cash flow statement goes by a setting of each ledger account: cash, daily
+  work, investing or financing. The institution's accountant must confirm it.
+- Unmatched money moves to ledger accounts only. Moving it to the account of a
+  client comes with 2D.
+- An institution that exists already chooses the accounts for the activities
+  "Money that is not matched yet" and "Result of the years that ended" itself.
+  Its three ready reports about income still count the entry of the year end.
+- **Matching of statements (4.12)**, decisions in `docs/decisions/0028-matching.md`,
+  page Accounting, Partner matching. A statement comes as an Excel or CSV file
+  with the headings of our template. The own forms of the banks, and statements
+  that arrive without a person, come with the partners in stage 3. Matching
+  100,000 lines with 100,000 entries takes 14 seconds on the small test machine;
+  loading a file of that size was not measured. Tests in a browser:
+  `apps/office-portal/tests/matching.spec.ts`.
 
 ## 2J Reports by time and kept reports, the first half
 

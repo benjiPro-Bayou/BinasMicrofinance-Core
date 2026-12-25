@@ -67,10 +67,10 @@ export const office: Workspace[] = [
     ] },
     { name: 'Settlement', icon: GitCompare, pages: [
       { name: 'Prefunded accounts', path: '/accounting/prefunded-accounts', waits: later },
-      { name: 'Partner matching', path: '/accounting/partner-matching', waits: later },
+      { name: 'Partner matching', path: '/accounting/partner-matching', sees: ['matching.line.view'] },
       { name: 'Billers', path: '/accounting/billers', waits: later },
       { name: 'Companies', path: '/accounting/companies', waits: later },
-      { name: 'Suspense', path: '/accounting/suspense', waits: later },
+      { name: 'Suspense', path: '/accounting/suspense', sees: ['ledger.suspense.view', 'ledger.statement.view'] },
     ] },
     { name: 'Currency', icon: Banknote, pages: [
       { name: 'Exchange rates', path: '/accounting/exchange-rates', waits: later },
@@ -81,13 +81,13 @@ export const office: Workspace[] = [
       { name: 'Accruals', path: '/accounting/accruals', waits: later },
       { name: 'Provisioning', path: '/accounting/provisioning', waits: later },
       { name: 'Expected credit loss', path: '/accounting/expected-credit-loss', waits: later },
-      { name: 'Closures', path: '/accounting/closures', waits: later },
+      { name: 'Closures', path: '/accounting/closures', sees: ['ledger.closing.view', 'ledger.year.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
       { name: 'All reports', path: '/accounting/all-reports', sees: ['reports.report.view'] },
-      { name: 'Trial balance', path: '/accounting/trial-balance', sees: ['reports.report.view'] },
-      { name: 'Balance sheet', path: '/accounting/balance-sheet', sees: ['reports.report.view'] },
-      { name: 'Income statement', path: '/accounting/income-statement', sees: ['reports.report.view'] },
+      { name: 'Trial balance', path: '/accounting/trial-balance', sees: ['ledger.statement.view', 'reports.report.view'] },
+      { name: 'Balance sheet', path: '/accounting/balance-sheet', sees: ['ledger.statement.view', 'reports.report.view'] },
+      { name: 'Income statement', path: '/accounting/income-statement', sees: ['ledger.statement.view', 'reports.report.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/accounting/to-check' },

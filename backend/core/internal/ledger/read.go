@@ -163,7 +163,8 @@ func offices(ctx context.Context, q database.Querier, below *uuid.UUID) ([]uuid.
 	if err := reach.Check(ctx, *below); err != nil {
 		return nil, err
 	}
-	return organisation.OfficesBelow(ctx, q, *below)
+	list, err := organisation.OfficesBelow(ctx, q, *below)
+	return reach.Both(list, reach.List(ctx)), err
 }
 
 func List(ctx context.Context, q database.Querier, p coreapi.ListLedgerEntriesParams) (coreapi.LedgerEntryList, error) {

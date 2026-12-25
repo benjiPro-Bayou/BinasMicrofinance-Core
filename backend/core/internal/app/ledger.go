@@ -170,3 +170,164 @@ func nameBookers(ctx context.Context, q database.Querier, list []coreapi.LedgerE
 	}
 	return nil
 }
+
+func (a *App) ListLedgerClosings(ctx context.Context, r coreapi.ListLedgerClosingsRequestObject) (coreapi.ListLedgerClosingsResponseObject, error) {
+	found, err := ledger.Closings(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	var by []**string
+	for n := range found.Items {
+		by = append(by, &found.Items[n].By)
+	}
+	if err := namePeople(ctx, current(ctx).Pool, by); err != nil {
+		return nil, err
+	}
+	return coreapi.ListLedgerClosings200JSONResponse(found), nil
+}
+
+// namePeople puts names in place of the keys of those who did something.
+func namePeople(ctx context.Context, q database.Querier, list []**string) error {
+	var ids []uuid.UUID
+	for _, by := range list {
+		if *by != nil && **by != ledger.BySystem {
+			ids = append(ids, uuid.MustParse(**by))
+		}
+	}
+	names, err := access.Names(ctx, q, ids)
+	if err != nil {
+		return err
+	}
+	for _, by := range list {
+		if *by != nil && **by != ledger.BySystem {
+			name := names[uuid.MustParse(**by)]
+			*by = &name
+		}
+	}
+	return nil
+}
+
+func (a *App) ListLedgerYears(ctx context.Context, _ coreapi.ListLedgerYearsRequestObject) (coreapi.ListLedgerYearsResponseObject, error) {
+	found, err := ledger.Years(ctx, current(ctx).Pool)
+	if err != nil {
+		return nil, err
+	}
+	var by []**string
+	for n := range found.Items {
+		by = append(by, &found.Items[n].By)
+	}
+	if err := namePeople(ctx, current(ctx).Pool, by); err != nil {
+		return nil, err
+	}
+	return coreapi.ListLedgerYears200JSONResponse(found), nil
+}
+
+func (a *App) CloseLedgerPeriod(ctx context.Context, r coreapi.CloseLedgerPeriodRequestObject) (coreapi.CloseLedgerPeriodResponseObject, error) {
+	done, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.LedgerClosingDone, error) {
+		offices, err := ledger.Close(ctx, tx, c, *r.Body)
+		return coreapi.LedgerClosingDone{Offices: offices}, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.CloseLedgerPeriod200JSONResponse(done), nil
+}
+
+func (a *App) OpenLedgerPeriod(ctx context.Context, r coreapi.OpenLedgerPeriodRequestObject) (coreapi.OpenLedgerPeriodResponseObject, error) {
+	done, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.LedgerClosingDone, error) {
+		offices, err := ledger.OpenAgain(ctx, tx, c, *r.Body)
+		return coreapi.LedgerClosingDone{Offices: offices}, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.OpenLedgerPeriod200JSONResponse(done), nil
+}
+
+func (a *App) EndLedgerYear(ctx context.Context, r coreapi.EndLedgerYearRequestObject) (coreapi.EndLedgerYearResponseObject, error) {
+	done, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+		return ledger.EndYear(ctx, tx, c, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.EndLedgerYear200JSONResponse(done), nil
+}
+
+func (a *App) AddSuspense(ctx context.Context, r coreapi.AddSuspenseRequestObject) (coreapi.AddSuspenseResponseObject, error) {
+	done, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.SuspenseBooked, error) {
+		return ledger.PutAside(ctx, tx, c, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.AddSuspense200JSONResponse(done), nil
+}
+
+func (a *App) SaveSuspense(ctx context.Context, r coreapi.SaveSuspenseRequestObject) (coreapi.SaveSuspenseResponseObject, error) {
+	done, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return ledger.SaveSuspense(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveSuspense200JSONResponse{SavedJSONResponse: done}, nil
+}
+
+func (a *App) SolveSuspense(ctx context.Context, r coreapi.SolveSuspenseRequestObject) (coreapi.SolveSuspenseResponseObject, error) {
+	done, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.LedgerBooked, error) {
+		return ledger.Solve(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SolveSuspense200JSONResponse(done), nil
+}
+
+func (a *App) GetTrialBalance(ctx context.Context, r coreapi.GetTrialBalanceRequestObject) (coreapi.GetTrialBalanceResponseObject, error) {
+	found, err := ledger.TrialBalance(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetTrialBalance200JSONResponse(found), nil
+}
+
+func (a *App) GetLedgerStatement(ctx context.Context, r coreapi.GetLedgerStatementRequestObject) (coreapi.GetLedgerStatementResponseObject, error) {
+	found, err := ledger.Statement(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetLedgerStatement200JSONResponse(found), nil
+}
+
+func (a *App) ListLedgerResults(ctx context.Context, r coreapi.ListLedgerResultsRequestObject) (coreapi.ListLedgerResultsResponseObject, error) {
+	found, err := ledger.Results(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListLedgerResults200JSONResponse(found), nil
+}
+
+func (a *App) ListBetweenOffices(ctx context.Context, r coreapi.ListBetweenOfficesRequestObject) (coreapi.ListBetweenOfficesResponseObject, error) {
+	found, err := ledger.Between(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListBetweenOffices200JSONResponse(found), nil
+}
+
+func (a *App) ListSuspense(ctx context.Context, r coreapi.ListSuspenseRequestObject) (coreapi.ListSuspenseResponseObject, error) {
+	found, err := ledger.SuspenseItems(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListSuspense200JSONResponse(found), nil
+}
+
+func (a *App) GetSuspense(ctx context.Context, r coreapi.GetSuspenseRequestObject) (coreapi.GetSuspenseResponseObject, error) {
+	found, err := ledger.ReadSuspense(ctx, current(ctx).Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetSuspense200JSONResponse(found), nil
+}
