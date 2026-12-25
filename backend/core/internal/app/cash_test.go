@@ -15,12 +15,13 @@ import (
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/money"
 )
 
-// counter is a branch with a manager, a supervisor and two tellers. The
+// desks is a branch with a manager, a supervisor and two tellers. The
 // supervisor checks the tellers, and the manager checks the supervisor.
-type counter struct {
+type desks struct {
 	books
 	bole               string
 	manager, boss      *tester
@@ -30,10 +31,10 @@ type counter struct {
 	abelWorks, hanaWks string
 }
 
-func withCounter(t *testing.T) *counter {
+func withCounter(t *testing.T, also ...func(*config.Config)) *desks {
 	t.Helper()
-	s, bole := withStaff(t, "2026-12-24")
-	x := &counter{books: books{tester: s}, bole: bole, window: newID(), second: newID(), abelWorks: newID(), hanaWks: newID(), bank: s.account("10200")}
+	s, bole := withStaff(t, "2026-12-24", also...)
+	x := &desks{books: books{tester: s}, bole: bole, window: newID(), second: newID(), abelWorks: newID(), hanaWks: newID(), bank: s.account("10200")}
 	var err error
 	if x.birr, err = money.NewCurrency("ETB", 2, money.HalfUp); err != nil {
 		t.Fatal(err)
@@ -54,28 +55,28 @@ func withCounter(t *testing.T) *counter {
 	return x
 }
 
-func (x *counter) drawer(name, most string) object {
+func (x *desks) drawer(name, most string) object {
 	return object{"version": 0, "office_id": x.bole, "name": name, "most": []any{object{"currency": "ETB", "most": most}}, "status": "active"}
 }
 
-func (x *counter) works(who tester) object {
+func (x *desks) works(who tester) object {
 	return object{"version": 0, "user_id": who.user.String(), "starts_on": "2026-12-01", "ends_on": "2027-01-31"}
 }
 
 // fill brings cash from the bank to the vault.
-func (x *counter) fill(notes object) {
+func (x *desks) fill(notes object) {
 	x.t.Helper()
 	x.boss.does("/offices/"+x.bole+"/vault/bank", object{"direction": "from_bank", "account_id": x.bank, "currency": "ETB", "notes": notes, "slip": "S-1"}, "")
 }
 
 // open opens the drawer of a teller with cash of the vault.
-func (x *counter) open(who tester, drawer string, notes object, amount string) {
+func (x *desks) open(who tester, drawer string, notes object, amount string) {
 	x.t.Helper()
 	who.does("/my-drawer/open", object{"drawer_id": drawer, "cash": []any{object{"currency": "ETB", "amount": amount}}}, "")
 	x.take(who, notes)
 }
 
-func (x *counter) take(who tester, notes object) {
+func (x *desks) take(who tester, notes object) {
 	x.t.Helper()
 	for _, m := range who.read("/my-drawer")["moves"].([]any) {
 		if m := m.(object); m["to_me"] == true {
@@ -86,7 +87,7 @@ func (x *counter) take(who tester, notes object) {
 	x.t.Error("no cash on its way")
 }
 
-func (x *counter) moves(who tester) []any { return who.read("/my-drawer")["moves"].([]any) }
+func (x *desks) moves(who tester) []any { return who.read("/my-drawer")["moves"].([]any) }
 
 func turnID(who tester) string {
 	who.t.Helper()
@@ -108,12 +109,12 @@ func has(who tester) string {
 	return fmt.Sprint(c["amount"], " ", c["held"], " ", c["in"], " ", c["out"], " ", c["difference"])
 }
 
-func (x *counter) vault() object {
+func (x *desks) vault() object {
 	x.t.Helper()
 	return x.boss.read("/offices/" + x.bole + "/vault")
 }
 
-func (x *counter) inVault() string {
+func (x *desks) inVault() string {
 	x.t.Helper()
 	for _, c := range x.vault()["cash"].([]any) {
 		if c := c.(object); c["currency"] == "ETB" {
@@ -124,7 +125,7 @@ func (x *counter) inVault() string {
 }
 
 // pay is what a deposit or withdrawal will do: cash first, then the entry.
-func (x *counter) pay(who tester, in bool, amount string) (paid cash.Paid, err error) {
+func (x *desks) pay(who tester, in bool, amount string) (paid cash.Paid, err error) {
 	x.t.Helper()
 	err = x.book(func(ctx context.Context, tx pgx.Tx, c change.Record) error {
 		c.Actor = change.Actor{Kind: change.User, ID: who.user}

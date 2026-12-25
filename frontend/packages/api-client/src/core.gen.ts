@@ -5245,6 +5245,313 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/counter/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts for the counter by their number or by the client */
+        get: operations["findCounterAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a teller needs to serve the owner of an account */
+        get: operations["getCounterAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/accounts/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The photo, the signature or the ID paper of a client at the counter */
+        get: operations["getCounterFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/accounts/{id}/possible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much a client can take out at this counter now */
+        get: operations["getCounterPossible"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take cash or a cheque for an account */
+        post: operations["depositAtCounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay cash from an account */
+        post: operations["withdrawAtCounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move money to another account for a client at the counter */
+        post: operations["transferAtCounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/openings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Open an account with its first deposit */
+        put: operations["openAtCounter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments of the counter, the newest first */
+        get: operations["listCounterPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payment of the counter, for its receipt */
+        get: operations["getCounterPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/payments/{id}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a payment of today */
+        post: operations["undoCounterPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to which amounts the counter works on its own */
+        get: operations["listCounterRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say up to which amounts the counter works on its own */
+        put: operations["saveCounterRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/rules/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End the amounts of one office; those of all offices count again */
+        put: operations["endCounterRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/unchecked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The withdrawals of a day that nobody checked */
+        get: operations["getUnchecked"];
+        put?: never;
+        /** Say that this list was read */
+        post: operations["readUnchecked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/unchecked/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The days with withdrawals that nobody checked, and who read each list */
+        get: operations["listUncheckedDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cheques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cheques that clients paid in */
+        get: operations["listCheques"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cheques/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say that a cheque was paid, or came back */
+        put: operations["endCheque"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/office-limits": {
         parameters: {
             query?: never;
@@ -10742,6 +11049,272 @@ export interface components {
         ShareMove: "purchase" | "return" | "opening";
         /** @enum {string} */
         DividendStatus: "declared" | "paying" | "paid" | "ended";
+        /** @enum {string} */
+        CounterKind: "deposit" | "withdrawal" | "transfer";
+        CounterFound: {
+            items: components["schemas"]["CounterChoice"][];
+        };
+        CounterChoice: {
+            account: components["schemas"]["Account"];
+            /** @description The client belongs to another branch */
+            elsewhere: boolean;
+        };
+        CounterAccount: {
+            account: components["schemas"]["Account"];
+            /** @description The client belongs to another branch */
+            elsewhere: boolean;
+            signing: components["schemas"]["SigningRule"];
+            all_above?: components["schemas"]["Amount"];
+            people: components["schemas"]["AccountPerson"][];
+            child?: components["schemas"]["AccountChild"];
+            /** @description The photo, the signature and the ID papers of everybody who can sign */
+            papers: components["schemas"]["CounterPapers"][];
+            /** @description Payments that were prepared and wait for the counter */
+            orders: components["schemas"]["PaymentOrder"][];
+            /** @description Only the end of the number */
+            mobile: string;
+        };
+        CounterPapers: {
+            /** Format: uuid */
+            client: string;
+            items: components["schemas"]["ClientPaper"][];
+        };
+        CounterPossible: {
+            limits: components["schemas"]["LimitAnswer"];
+            /** @description Up to this amount for one client in a day nobody has to check a withdrawal */
+            alone: string;
+            /** @description What is left of it today */
+            alone_left: string;
+            /** @description What a client of another branch can still take out here today */
+            elsewhere_left?: string;
+            /** @description What is in the drawer in this currency */
+            drawer?: string;
+        };
+        CounterCheque: {
+            /** Format: uuid */
+            payment_type_id: string;
+            number: string;
+            bank: string;
+        };
+        CounterDeposit: {
+            /** Format: uuid */
+            account_id: string;
+            amount: components["schemas"]["Amount"];
+            cheque?: components["schemas"]["CounterCheque"];
+            /** @description Who brings it, when it is not the client */
+            person?: string;
+            note?: string;
+        };
+        CounterWithdrawal: {
+            /** Format: uuid */
+            account_id: string;
+            amount: components["schemas"]["Amount"];
+            /** @description The teller compared the ID paper and the signature */
+            seen: boolean;
+            /** @description Who of the owners and signers signed, and takes the money */
+            signed_by?: string[];
+            /**
+             * Format: uuid
+             * @description The prepared payment with its signatures
+             */
+            order_id?: string;
+            note?: string;
+        };
+        CounterTransfer: {
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            to_id: string;
+            amount: components["schemas"]["Amount"];
+            /** @description The teller compared the ID paper and the signature */
+            seen: boolean;
+            signed_by?: string[];
+            /** Format: uuid */
+            order_id?: string;
+            note?: string;
+        };
+        CounterOpening: {
+            account: components["schemas"]["AccountOpening"];
+            /** @description The first deposit in cash */
+            amount: components["schemas"]["Amount"];
+            note?: string;
+        };
+        CounterUndoing: {
+            reason: string;
+        };
+        CounterDone: {
+            /** Format: uuid */
+            id: string;
+            receipt: string;
+            balance: string;
+            /** @description What is in the drawer now */
+            drawer?: string;
+            /** @description More than the most that may be in the drawer */
+            drawer_full?: boolean;
+        };
+        CounterPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            kind: components["schemas"]["CounterKind"];
+            office: components["schemas"]["Named"];
+            teller: components["schemas"]["Named"];
+            drawer?: string;
+            account: components["schemas"]["CounterParty"];
+            to?: components["schemas"]["CounterParty"];
+            currency: string;
+            /** @description Below zero when it takes back another payment */
+            amount: string;
+            charges: string;
+            /** @description On the account after it */
+            balance: string;
+            cash: boolean;
+            /** @description The number of the cheque */
+            cheque?: string;
+            receipt: string;
+            person?: string;
+            note?: string;
+            /** @description No second person looked at it */
+            unchecked: boolean;
+            elsewhere: boolean;
+            undoes?: components["schemas"]["CounterOther"];
+            undone_by?: components["schemas"]["CounterOther"];
+        };
+        CounterOther: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nothing when the back office took it back */
+            receipt?: string;
+        };
+        CounterParty: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            client: string;
+            name: string;
+        };
+        CounterPaymentList: {
+            items: components["schemas"]["CounterPayment"][];
+            next?: string;
+        };
+        CounterRule: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            office?: components["schemas"]["Named"];
+            alone: string;
+            elsewhere: string;
+            reason: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        CounterRuleList: {
+            currency: string;
+            /** @description The one for all offices first */
+            items: components["schemas"]["CounterRule"][];
+        };
+        CounterRuleInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description A branch or a district. Without it the amounts are for all offices
+             */
+            office_id?: string;
+            /** @description Cash that one client can take out in a day without a second person. Zero means always a second person */
+            alone: string;
+            /** @description What a client of another branch can take out here in a day. Zero means nothing */
+            elsewhere: string;
+            reason: string;
+        };
+        CounterRuleEnd: {
+            version: number;
+            reason: string;
+        };
+        UncheckedReading: {
+            by: string;
+            /** Format: date-time */
+            at: string;
+            payments: number;
+        };
+        UncheckedRow: {
+            payment: components["schemas"]["CounterPayment"];
+            /** @description What this client took without a second person until then */
+            client_day: string;
+            /** @description What was left of the amount */
+            left: string;
+        };
+        UncheckedDay: {
+            office: components["schemas"]["Named"];
+            day: components["schemas"]["Day"];
+            currency: string;
+            /** @description The amount that counts now */
+            alone: string;
+            payments: number;
+            total: string;
+            items: components["schemas"]["UncheckedRow"][];
+            /** @description Somebody read the whole list */
+            read: boolean;
+            /** @description One of them is my own, so somebody else reads the list */
+            mine: boolean;
+            readings?: components["schemas"]["UncheckedReading"][];
+        };
+        UncheckedRead: {
+            /** Format: uuid */
+            office_id: string;
+            day: components["schemas"]["Day"];
+            /** @description How many were on the list */
+            payments: number;
+        };
+        UncheckedDays: {
+            items: components["schemas"]["UncheckedOne"][];
+            next?: string;
+        };
+        UncheckedOne: {
+            day: components["schemas"]["Day"];
+            payments: number;
+            total: string;
+            read: boolean;
+            reading?: components["schemas"]["UncheckedReading"];
+        };
+        /** @enum {string} */
+        ChequeState: "waiting" | "paid" | "returned";
+        Cheque: {
+            /**
+             * Format: uuid
+             * @description The payment that brought it
+             */
+            id: string;
+            day: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+            account: components["schemas"]["CounterParty"];
+            currency: string;
+            amount: string;
+            number: string;
+            bank: string;
+            state: components["schemas"]["ChequeState"];
+            receipt: string;
+            ended_on?: components["schemas"]["Day"];
+            reason?: string;
+            charge?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        ChequeList: {
+            items: components["schemas"]["Cheque"][];
+            next?: string;
+        };
+        ChequeEnd: {
+            /** @enum {string} */
+            state: "paid" | "returned";
+            /** @description Why it came back */
+            reason?: string;
+            /**
+             * Format: uuid
+             * @description A charge that the client pays, because the cheque came back
+             */
+            charge_id?: string;
+        };
         /**
          * @description Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
          * @enum {string}
@@ -11529,6 +12102,18 @@ export interface components {
         StoppedBy: string;
         StoppedFrom: components["schemas"]["Day"];
         StoppedUntil: components["schemas"]["Day"];
+        /** @description The number of an account, a client or a receipt, or a name */
+        CounterText: string;
+        CounterOffice: string;
+        CounterOfficeIs: string;
+        CounterFrom: components["schemas"]["Day"];
+        CounterUntil: components["schemas"]["Day"];
+        /** @description Without it the business date */
+        CounterDay: components["schemas"]["Day"];
+        CounterKind: components["schemas"]["CounterKind"];
+        /** @description Only my own payments */
+        CounterMine: boolean;
+        ChequeStateIs: components["schemas"]["ChequeState"];
         /** @description The account the money comes from */
         LimitAccount: string;
         /** @description Where it is paid out. Without it the branch of the client */
@@ -20847,6 +21432,544 @@ export interface operations {
                     "application/json": components["schemas"]["StandingList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    findCounterAccounts: {
+        parameters: {
+            query?: {
+                /** @description The number of an account, a client or a receipt, or a name */
+                text?: components["parameters"]["CounterText"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts for the counter by their number or by the client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterFound"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCounterAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a teller needs to serve the owner of an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterAccount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCounterFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo, the signature or the ID paper of a client at the counter */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCounterPossible: {
+        parameters: {
+            query: {
+                /** @description Cash, or a transfer to somebody else */
+                cash: components["parameters"]["LimitCash"];
+                amount?: components["parameters"]["LimitAmount"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How much a client can take out at this counter now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterPossible"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    depositAtCounter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterDeposit"];
+            };
+        };
+        responses: {
+            /** @description Take cash or a cheque for an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawAtCounter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterWithdrawal"];
+            };
+        };
+        responses: {
+            /** @description Pay cash from an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    transferAtCounter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterTransfer"];
+            };
+        };
+        responses: {
+            /** @description Move money to another account for a client at the counter */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    openAtCounter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterOpening"];
+            };
+        };
+        responses: {
+            /** @description Open an account with its first deposit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCounterPayments: {
+        parameters: {
+            query?: {
+                office?: components["parameters"]["CounterOffice"];
+                from?: components["parameters"]["CounterFrom"];
+                until?: components["parameters"]["CounterUntil"];
+                /** @description The number of an account, a client or a receipt, or a name */
+                text?: components["parameters"]["CounterText"];
+                kind?: components["parameters"]["CounterKind"];
+                /** @description Only my own payments */
+                mine?: components["parameters"]["CounterMine"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payments of the counter, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterPaymentList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCounterPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One payment of the counter, for its receipt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterPayment"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoCounterPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterUndoing"];
+            };
+        };
+        responses: {
+            /** @description Take back a payment of today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCounterRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to which amounts the counter works on its own */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterRuleList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCounterRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterRuleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endCounterRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterRuleEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getUnchecked: {
+        parameters: {
+            query: {
+                office: components["parameters"]["CounterOfficeIs"];
+                /** @description Without it the business date */
+                day?: components["parameters"]["CounterDay"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawals of a day that nobody checked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UncheckedDay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    readUnchecked: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UncheckedRead"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listUncheckedDays: {
+        parameters: {
+            query: {
+                office: components["parameters"]["CounterOfficeIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days with withdrawals that nobody checked, and who read each list */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UncheckedDays"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCheques: {
+        parameters: {
+            query?: {
+                office?: components["parameters"]["CounterOffice"];
+                state?: components["parameters"]["ChequeStateIs"];
+                /** @description The number of an account, a client or a receipt, or a name */
+                text?: components["parameters"]["CounterText"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cheques that clients paid in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChequeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    endCheque: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChequeEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
@@ -28,6 +29,7 @@ type Start struct {
 	Rules   products.Start `json:"rules"`
 	Reports reports.Start  `json:"reports"`
 	Watch   watch.Start    `json:"watch_lists"`
+	Counter counter.Start  `json:"counter"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -66,6 +68,12 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		return err
 	}
 	if err := watch.Install(ctx, tx, c, s.Watch); err != nil {
+		return err
+	}
+	if c, err = change.OnServer(ctx, tx, "counter.rule.save", date, change.Installation); err != nil {
+		return err
+	}
+	if err := counter.Install(ctx, tx, c, s.Counter); err != nil {
 		return err
 	}
 	return reports.Install(ctx, tx, date, s.Reports)

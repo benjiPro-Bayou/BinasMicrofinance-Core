@@ -5877,6 +5877,346 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StandingList" }
         default: { $ref: "#/components/responses/Problem" }
+  /counter/accounts:
+    get:
+      operationId: findCounterAccounts
+      summary: Accounts for the counter by their number or by the client
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterText" }
+      responses:
+        "200":
+          description: Accounts for the counter by their number or by the client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterFound" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/accounts/{id}:
+    get:
+      operationId: getCounterAccount
+      summary: What a teller needs to serve the owner of an account
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: What a teller needs to serve the owner of an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterAccount" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/accounts/{id}/files/{file}:
+    get:
+      operationId: getCounterFile
+      summary: The photo, the signature or the ID paper of a client at the counter
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: The photo, the signature or the ID paper of a client at the counter
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/accounts/{id}/possible:
+    get:
+      operationId: getCounterPossible
+      summary: How much a client can take out at this counter now
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/LimitCash" }
+        - { $ref: "#/components/parameters/LimitAmount" }
+      responses:
+        "200":
+          description: How much a client can take out at this counter now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterPossible" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/deposits:
+    post:
+      operationId: depositAtCounter
+      summary: Take cash or a cheque for an account
+      x-action: counter.deposit.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterDeposit" }
+      responses:
+        "200":
+          description: Take cash or a cheque for an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/withdrawals:
+    post:
+      operationId: withdrawAtCounter
+      summary: Pay cash from an account
+      x-action: counter.withdrawal.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterWithdrawal" }
+      responses:
+        "200":
+          description: Pay cash from an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/transfers:
+    post:
+      operationId: transferAtCounter
+      summary: Move money to another account for a client at the counter
+      x-action: counter.transfer.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterTransfer" }
+      responses:
+        "200":
+          description: Move money to another account for a client at the counter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/openings/{id}:
+    put:
+      operationId: openAtCounter
+      summary: Open an account with its first deposit
+      x-action: counter.opening.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterOpening" }
+      responses:
+        "200":
+          description: Open an account with its first deposit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/payments:
+    get:
+      operationId: listCounterPayments
+      summary: Payments of the counter, the newest first
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterOffice" }
+        - { $ref: "#/components/parameters/CounterFrom" }
+        - { $ref: "#/components/parameters/CounterUntil" }
+        - { $ref: "#/components/parameters/CounterText" }
+        - { $ref: "#/components/parameters/CounterKind" }
+        - { $ref: "#/components/parameters/CounterMine" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Payments of the counter, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterPaymentList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/payments/{id}:
+    get:
+      operationId: getCounterPayment
+      summary: One payment of the counter, for its receipt
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One payment of the counter, for its receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterPayment" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/payments/{id}/undoing:
+    post:
+      operationId: undoCounterPayment
+      summary: Take back a payment of today
+      x-action: counter.payment.undo
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterUndoing" }
+      responses:
+        "200":
+          description: Take back a payment of today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/rules:
+    get:
+      operationId: listCounterRules
+      summary: Up to which amounts the counter works on its own
+      x-action: counter.rule.view
+      responses:
+        "200":
+          description: Up to which amounts the counter works on its own
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterRuleList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/rules/{id}:
+    put:
+      operationId: saveCounterRule
+      summary: Say up to which amounts the counter works on its own
+      x-action: counter.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterRuleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/rules/{id}/end:
+    put:
+      operationId: endCounterRule
+      summary: End the amounts of one office; those of all offices count again
+      x-action: counter.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterRuleEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/unchecked:
+    get:
+      operationId: getUnchecked
+      summary: The withdrawals of a day that nobody checked
+      x-action: counter.unchecked.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterOfficeIs" }
+        - { $ref: "#/components/parameters/CounterDay" }
+      responses:
+        "200":
+          description: The withdrawals of a day that nobody checked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UncheckedDay" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: readUnchecked
+      summary: Say that this list was read
+      x-action: counter.unchecked.read
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UncheckedRead" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/unchecked/days:
+    get:
+      operationId: listUncheckedDays
+      summary: The days with withdrawals that nobody checked, and who read each list
+      x-action: counter.unchecked.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterOfficeIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The days with withdrawals that nobody checked, and who read each list
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UncheckedDays" }
+        default: { $ref: "#/components/responses/Problem" }
+  /cheques:
+    get:
+      operationId: listCheques
+      summary: Cheques that clients paid in
+      x-action: counter.cheque.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterOffice" }
+        - { $ref: "#/components/parameters/ChequeStateIs" }
+        - { $ref: "#/components/parameters/CounterText" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Cheques that clients paid in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChequeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /cheques/{id}/end:
+    put:
+      operationId: endCheque
+      summary: Say that a cheque was paid, or came back
+      x-action: counter.cheque.end
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChequeEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /office-limits:
     get:
       operationId: listOfficeLimits
@@ -6551,6 +6891,46 @@ components:
       name: until
       in: query
       schema: { $ref: "#/components/schemas/Day" }
+    CounterText:
+      name: text
+      in: query
+      description: "The number of an account, a client or a receipt, or a name"
+      schema: { type: string, minLength: 2, maxLength: 60 }
+    CounterOffice:
+      name: office
+      in: query
+      schema: { type: string, format: uuid }
+    CounterOfficeIs:
+      name: office
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+    CounterFrom:
+      name: from
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    CounterUntil:
+      name: until
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    CounterDay:
+      name: day
+      in: query
+      description: Without it the business date
+      schema: { $ref: "#/components/schemas/Day" }
+    CounterKind:
+      name: kind
+      in: query
+      schema: { $ref: "#/components/schemas/CounterKind" }
+    CounterMine:
+      name: mine
+      in: query
+      description: Only my own payments
+      schema: { type: boolean }
+    ChequeStateIs:
+      name: state
+      in: query
+      schema: { $ref: "#/components/schemas/ChequeState" }
     LimitAccount:
       name: account
       in: query
@@ -12003,6 +12383,270 @@ components:
       type: string
       enum: [declared, paying, paid, ended]
       x-enum-varnames: [DividendDeclared, DividendPaying, DividendPaid, DividendEnded]
+    CounterKind:
+      type: string
+      enum: [deposit, withdrawal, transfer]
+      x-enum-varnames: [CounterPaidIn, CounterPaidOut, CounterMoved]
+    CounterFound:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CounterChoice" } }
+    CounterChoice:
+      type: object
+      required: [account, elsewhere]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        elsewhere: { type: boolean, description: The client belongs to another branch }
+    CounterAccount:
+      type: object
+      required: [account, elsewhere, signing, people, papers, orders, mobile]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        elsewhere: { type: boolean, description: The client belongs to another branch }
+        signing: { $ref: "#/components/schemas/SigningRule" }
+        all_above: { $ref: "#/components/schemas/Amount" }
+        people: { type: array, items: { $ref: "#/components/schemas/AccountPerson" } }
+        child: { $ref: "#/components/schemas/AccountChild" }
+        papers: { type: array, description: "The photo, the signature and the ID papers of everybody who can sign", items: { $ref: "#/components/schemas/CounterPapers" } }
+        orders: { type: array, description: Payments that were prepared and wait for the counter, items: { $ref: "#/components/schemas/PaymentOrder" } }
+        mobile: { type: string, description: Only the end of the number }
+    CounterPapers:
+      type: object
+      required: [client, items]
+      properties:
+        client: { type: string, format: uuid }
+        items: { type: array, items: { $ref: "#/components/schemas/ClientPaper" } }
+    CounterPossible:
+      type: object
+      required: [limits, alone, alone_left]
+      properties:
+        limits: { $ref: "#/components/schemas/LimitAnswer" }
+        alone: { type: string, description: Up to this amount for one client in a day nobody has to check a withdrawal }
+        alone_left: { type: string, description: What is left of it today }
+        elsewhere_left: { type: string, description: What a client of another branch can still take out here today }
+        drawer: { type: string, description: What is in the drawer in this currency }
+    CounterCheque:
+      type: object
+      required: [payment_type_id, number, bank]
+      properties:
+        payment_type_id: { type: string, format: uuid }
+        number: { type: string, minLength: 1, maxLength: 30, pattern: "^[0-9A-Za-z -]+$" }
+        bank: { type: string, minLength: 1, maxLength: 80 }
+    CounterDeposit:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        cheque: { $ref: "#/components/schemas/CounterCheque" }
+        person: { type: string, maxLength: 120, description: "Who brings it, when it is not the client" }
+        note: { type: string, maxLength: 300 }
+    CounterWithdrawal:
+      type: object
+      required: [account_id, amount, seen]
+      properties:
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        seen: { type: boolean, description: The teller compared the ID paper and the signature }
+        signed_by: { type: array, maxItems: 40, description: "Who of the owners and signers signed, and takes the money", items: { type: string, format: uuid } }
+        order_id: { type: string, format: uuid, description: The prepared payment with its signatures }
+        note: { type: string, maxLength: 300 }
+    CounterTransfer:
+      type: object
+      required: [account_id, to_id, amount, seen]
+      properties:
+        account_id: { type: string, format: uuid }
+        to_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        seen: { type: boolean, description: The teller compared the ID paper and the signature }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+        order_id: { type: string, format: uuid }
+        note: { type: string, maxLength: 300 }
+    CounterOpening:
+      type: object
+      required: [account, amount]
+      properties:
+        account: { $ref: "#/components/schemas/AccountOpening" }
+        amount: { allOf: [{ $ref: "#/components/schemas/Amount" }], description: The first deposit in cash }
+        note: { type: string, maxLength: 300 }
+    CounterUndoing:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    CounterDone:
+      type: object
+      required: [id, receipt, balance]
+      properties:
+        id: { type: string, format: uuid }
+        receipt: { type: string }
+        balance: { type: string }
+        drawer: { type: string, description: What is in the drawer now }
+        drawer_full: { type: boolean, description: More than the most that may be in the drawer }
+    CounterPayment:
+      type: object
+      required: [id, at, day, kind, office, teller, account, currency, amount, charges, balance, cash, receipt, unchecked, elsewhere]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        kind: { $ref: "#/components/schemas/CounterKind" }
+        office: { $ref: "#/components/schemas/Named" }
+        teller: { $ref: "#/components/schemas/Named" }
+        drawer: { type: string }
+        account: { $ref: "#/components/schemas/CounterParty" }
+        to: { $ref: "#/components/schemas/CounterParty" }
+        currency: { type: string }
+        amount: { type: string, pattern: "^-?[0-9]{1,15}([.][0-9]{1,6})?$", description: Below zero when it takes back another payment }
+        charges: { type: string }
+        balance: { type: string, description: On the account after it }
+        cash: { type: boolean }
+        cheque: { type: string, description: The number of the cheque }
+        receipt: { type: string }
+        person: { type: string }
+        note: { type: string }
+        unchecked: { type: boolean, description: No second person looked at it }
+        elsewhere: { type: boolean }
+        undoes: { $ref: "#/components/schemas/CounterOther" }
+        undone_by: { $ref: "#/components/schemas/CounterOther" }
+    CounterOther:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+        receipt: { type: string, description: Nothing when the back office took it back }
+    CounterParty:
+      type: object
+      required: [id, number, client, name]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        client: { type: string, format: uuid }
+        name: { type: string }
+    CounterPaymentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CounterPayment" } }
+        next: { type: string }
+    CounterRule:
+      type: object
+      required: [id, version, alone, elsewhere, reason]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        office: { $ref: "#/components/schemas/Named" }
+        alone: { type: string }
+        elsewhere: { type: string }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    CounterRuleList:
+      type: object
+      required: [currency, items]
+      properties:
+        currency: { type: string }
+        items: { type: array, description: The one for all offices first, items: { $ref: "#/components/schemas/CounterRule" } }
+    CounterRuleInput:
+      type: object
+      required: [version, alone, elsewhere, reason]
+      properties:
+        version: { type: integer, minimum: 0 }
+        office_id: { type: string, format: uuid, description: "A branch or a district. Without it the amounts are for all offices" }
+        alone: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: "Cash that one client can take out in a day without a second person. Zero means always a second person" }
+        elsewhere: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: "What a client of another branch can take out here in a day. Zero means nothing" }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    CounterRuleEnd:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { type: integer }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    UncheckedReading:
+      type: object
+      required: [by, at, payments]
+      properties:
+        by: { type: string }
+        at: { type: string, format: date-time }
+        payments: { type: integer }
+    UncheckedRow:
+      type: object
+      required: [payment, client_day, left]
+      properties:
+        payment: { $ref: "#/components/schemas/CounterPayment" }
+        client_day: { type: string, description: What this client took without a second person until then }
+        left: { type: string, description: What was left of the amount }
+    UncheckedDay:
+      type: object
+      required: [office, day, currency, alone, payments, total, items, read, mine]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        day: { $ref: "#/components/schemas/Day" }
+        currency: { type: string }
+        alone: { type: string, description: The amount that counts now }
+        payments: { type: integer }
+        total: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/UncheckedRow" } }
+        read: { type: boolean, description: Somebody read the whole list }
+        mine: { type: boolean, description: "One of them is my own, so somebody else reads the list" }
+        readings: { type: array, items: { $ref: "#/components/schemas/UncheckedReading" } }
+    UncheckedRead:
+      type: object
+      required: [office_id, day, payments]
+      properties:
+        office_id: { type: string, format: uuid }
+        day: { $ref: "#/components/schemas/Day" }
+        payments: { type: integer, minimum: 1, description: How many were on the list }
+    UncheckedDays:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/UncheckedOne" } }
+        next: { type: string }
+    UncheckedOne:
+      type: object
+      required: [day, payments, total, read]
+      properties:
+        day: { $ref: "#/components/schemas/Day" }
+        payments: { type: integer }
+        total: { type: string }
+        read: { type: boolean }
+        reading: { $ref: "#/components/schemas/UncheckedReading" }
+    ChequeState:
+      type: string
+      enum: [waiting, paid, returned]
+      x-enum-varnames: [ChequeWaiting, ChequePaid, ChequeReturned]
+    Cheque:
+      type: object
+      required: [id, day, office, account, currency, amount, number, bank, state, receipt]
+      properties:
+        id: { type: string, format: uuid, description: The payment that brought it }
+        day: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+        account: { $ref: "#/components/schemas/CounterParty" }
+        currency: { type: string }
+        amount: { type: string }
+        number: { type: string }
+        bank: { type: string }
+        state: { $ref: "#/components/schemas/ChequeState" }
+        receipt: { type: string }
+        ended_on: { $ref: "#/components/schemas/Day" }
+        reason: { type: string }
+        charge: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ChequeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Cheque" } }
+        next: { type: string }
+    ChequeEnd:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, enum: [paid, returned], x-enum-varnames: [ChequeEndPaid, ChequeEndReturned] }
+        reason: { type: string, maxLength: 300, description: Why it came back }
+        charge_id: { type: string, format: uuid, description: "A charge that the client pays, because the cheque came back" }
     LimitKind:
       type: string
       description: "Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere"
