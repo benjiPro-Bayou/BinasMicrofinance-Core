@@ -929,6 +929,10 @@ Decisions and the source of the sample percentages:
 
 Limits:
 
+- The pages are in the office portal under Accounting, Period end, Provisions. The
+  drawn screen "Expected credit loss" is a part of the same page. Tests in a
+  browser: `apps/office-portal/tests/provisions.spec.ts`; booking after the yes of
+  the second person is proven by `TestProvisions`, not in the browser.
 - **All percentages, chances and losses are samples.** Compliance and the
   accountant must confirm them before real money moves.
 - A booked month cannot be undone. The next month corrects it.

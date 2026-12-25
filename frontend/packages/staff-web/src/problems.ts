@@ -491,6 +491,10 @@ const texts: Record<string, string> = {
   not_written_off: 'This loan is not written off.',
   loan_replaced: 'A new loan paid this one back.',
   ending_changed: 'The loan ends with another amount on this day. Look at it again.',
+  provisions_booked: 'The provisions of this month are booked already.',
+  provisions_working: 'The provisions are being worked out. Look again in some minutes.',
+  provisions_without: 'For some loans no rule says what is put aside. Add them to the provisioning criteria.',
+  provisions_later: 'A later month is booked already.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
