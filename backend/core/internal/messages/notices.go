@@ -17,28 +17,40 @@ import (
 // Notify puts a message into the inbox that a user has in the portal, with
 // the same text as the SMS or email.
 func (m *Module) Notify(ctx context.Context, tx pgx.Tx, user uuid.UUID, language, kind string, values map[string]string) error {
+	t, _, err := m.Text(ctx, tx, kind, language, values)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO messages.notice (user_id, kind, title, text) VALUES ($1, $2, $3, $4)`, user, kind, t.Title, t.Body)
+	return err
+}
+
+// Text gives a message as somebody reads it who speaks a language, or in the
+// main language, and which languages have a text.
+func (m *Module) Text(ctx context.Context, q database.Querier, kind, language string, values map[string]string) (t coreapi.MessageText, languages []string, err error) {
 	k, known := m.find(kind)
 	if !known {
-		return fmt.Errorf("messages: %q does not exist", kind)
+		return t, nil, fmt.Errorf("messages: %q does not exist", kind)
 	}
-	r, err := m.rule(ctx, tx, k)
+	r, err := m.rule(ctx, q, k)
 	if err != nil {
-		return err
+		return t, nil, err
 	}
-	_, main, _, err := organisation.Languages(ctx, tx)
+	_, main, _, err := organisation.Languages(ctx, q)
 	if err != nil {
-		return err
+		return t, nil, err
 	}
-	at := slices.IndexFunc(r.texts, func(t coreapi.MessageText) bool { return t.Language == language })
+	for _, x := range r.texts {
+		languages = append(languages, x.Language)
+	}
+	at := slices.Index(languages, language)
 	if at < 0 {
-		at = max(0, slices.IndexFunc(r.texts, func(t coreapi.MessageText) bool { return t.Language == main }))
+		at = max(0, slices.Index(languages, main))
 	}
 	fill := func(text string) string {
 		return inBrackets.ReplaceAllStringFunc(text, func(f string) string { return values[f[1:len(f)-1]] })
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO messages.notice (user_id, kind, title, text) VALUES ($1, $2, $3, $4)`,
-		user, kind, fill(r.texts[at].Title), fill(r.texts[at].Body))
-	return err
+	return coreapi.MessageText{Language: languages[at], Title: fill(r.texts[at].Title), Body: fill(r.texts[at].Body)}, languages, nil
 }
 
 const noticesPerPage = 25

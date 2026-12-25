@@ -25,12 +25,12 @@
 | 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
-| 2E Loan accounts | Paying out and the day end of loans are ready; payments, changes and the import are next |
+| 2E Loan accounts | Ready; charges added by hand are missing |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings, loan payments and money sent by name |
-| 2G Branch manager, the first part | Ready; payouts, new terms and the portfolio at risk come with the loan accounts |
+| 2G Branch manager | Ready |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
@@ -254,8 +254,8 @@ Limits:
   payment and charges that come later, such as a late fee.
 - Not in the forms: interest refund, income that is added to the loan, and buy
   down fees. Loan types (2E) and account types (2C) keep their place in the menu.
-- The percentages of the standard provisioning criteria are samples. Compliance
-  must confirm them.
+- The percentages of the provisioning criteria are samples (2I). Compliance must
+  confirm them.
 - The connection to a credit bureau and its password are not on this page.
 - Copies made before 1K must be made again with `deploy/environments/new-copy.sh`.
 
@@ -736,8 +736,28 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- **Late loans, collection sheets, the death of a client and social results are not built** (A1.12,
-  A16.4, A16.6, A16.7). They need the loan accounts.
+- Collection sheets, the death of a client and social results are not built (A1.12, A16.6, A16.7).
+
+## 2H Late loans
+
+The next step by days late, contacts, promises, letters, decisions, court, and the sale of a security. The
+pages are in the office portal under Back office, Loans, Late loans. Decisions:
+`docs/decisions/0035-late-loans.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.4 the next step appears by days late | `TestLateLoans`, `TestStepsForLateLoans`, `late-loans.spec.ts` | |
+| A16.4 money left after a sale goes back to the client | `TestSellingASecurity`, `late-loans.spec.ts` | It goes to a savings account of the owner in the currency of the loan. Without one, somebody must open it first |
+
+Limits:
+
+- Days, hours, two broken promises and the words of the letters are samples. A lawyer must read the letters
+  before a real client gets one.
+- Reminders and letters by SMS go to the test provider only. A letter on paper is printed from the history
+  and signed by hand.
+- A visit has no place on a map and no photo of the house. That comes with the app for loan officers.
+- The night with a million loans was not measured. That is part of 2L.
+- An institution that exists already must give its roles the rights for "Late loans".
 
 ## 2H Accounts that nobody uses, and unclaimed money
 
@@ -759,25 +779,30 @@ Limits:
   rule and the page, the backend tests cover the payment.
 - An institution that exists already must give its roles the rights for the rule and the payment.
 
-## 2G Branch manager, the first part
+## 2G Branch manager
 
-The overview, clients and loans to approve, the credit committee with votes and
-meetings, the loan officers and moving many clients. The pages are in the branch portal under Branch
+The overview, clients and loans to approve, loans to pay out, new terms and losses, the credit
+committee with votes and meetings, the portfolio at risk, the loan officers and moving many clients. The pages are in the branch portal under Branch
 manager. Decisions: `docs/decisions/0032-branch-manager.md`. `manager.spec.ts` goes through the
 pages in a real browser at both sizes.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A2.1 (part) a district manager sees only the own branches, and the figures are those of the lists | `TestNumbersOfTheBranches` | The risk figures come with the loan accounts |
+| A2.1 a district manager sees only the own branches; the figures of late loans are those of the list of the same day, and each group of late days opens its loans | `TestNumbersOfTheBranches`, `TestLoansAtRisk`, `manager.spec.ts` | |
 | A2.2 values before and after; many requests at once only within the own limit | `TestMakerAndChecker`, `TestRulesForCheckers`, `approvals.spec.ts` | |
+| A2.3 only approved loans with a valid approval are shown; who asked for the approval cannot pay out | `TestPayingALoanOut`, `manager.spec.ts` | |
+| A2.4 the new plan stands beside the old one before the decision, with what it costs the client | `TestNewTermsOfALoan`, `manager.spec.ts` | |
 | A2.5 every vote is kept with name, time and reason; nobody votes about an own client | `TestWhatALoanNeeds`, `TestCommitteeSaysNo`, `manager.spec.ts` | |
 | A2.7 the new officer has the moved clients at once, the history keeps the old one | `TestClientsOfAnOfficer`, `manager.spec.ts` | |
 | A2.8 the cash of a branch is that of its cash accounts | `TestNumbersOfTheBranches` | |
 
 Limits:
 
-- **Payouts, new terms and the portfolio at risk are in the menu but not built** (A2.3, A2.4). They
-  need the loan accounts.
+- How much of what was due each loan officer collected in a month is not shown yet.
+- The months of the portfolio at risk begin with the first day end after this version.
+- The overview counts loans in the currency of the institution only. The portfolio at risk
+  can show each currency.
+- Loans, applications and clients open in the office portal.
 - One request moves at most 300 lines, with the members of the groups 1,000 clients.
 - The overview shows 200 branches at most, those where something waits first. Its sums hold all.
 - An institution that exists already must give its roles the rights to move
@@ -898,8 +923,8 @@ Limits:
   the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
 - Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
   statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
-- **Provisions (4.9), possible debts (4.15) and dividends** are not here. They need
-  loans and shares.
+- **Provisions (4.9)** have their own section below. **Possible debts (4.15)** and
+  dividends are not here yet.
 - The cash flow statement goes by a setting of each ledger account: cash, daily
   work, investing or financing. The institution's accountant must confirm it.
 - Unmatched money moves to ledger accounts only. Moving it to the account of a
@@ -914,6 +939,34 @@ Limits:
   100,000 lines with 100,000 entries takes 14 seconds on the small test machine;
   loading a file of that size was not measured. Tests in a browser:
   `apps/office-portal/tests/matching.spec.ts`.
+
+## 2I Provisions for loans
+
+Decisions and the source of the sample percentages:
+`docs/decisions/0036-provisions.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.6 the provisions of all loans are exactly the account in the ledger at a month end; taken back on the first day of the next month when the rule says so | `TestProvisions` | |
+| 4.9 both ways, by days late and in three stages; one is booked, the other only shown | `TestProvisions`, `TestProvisionsWithOtherRules` | The figures of the own way are not checked by an accountant yet |
+| 14.27 a loan that was written off leaves the provision | `TestProvisions` | At the next month end |
+| The year cannot end before its provisions are booked | `TestProvisions`, `TestYearEnd` | |
+
+Limits:
+
+- The pages are in the office portal under Accounting, Period end, Provisions. The
+  drawn screen "Expected credit loss" is a part of the same page. Tests in a
+  browser: `apps/office-portal/tests/provisions.spec.ts`; booking after the yes of
+  the second person is proven by `TestProvisions`, not in the browser.
+- **All percentages, chances and losses are samples.** Compliance and the
+  accountant must confirm them before real money moves.
+- A booked month cannot be undone. The next month corrects it.
+- An institution that exists already gives the new rights to its roles, adds the
+  criteria for the expected loss, and turns the job "Provisions" on itself. Own
+  criteria that were made before this need the new fields.
+- The facts of all month ends stay in one table that is not divided by time yet.
+- Changing active criteria was impossible before, because the test compared them
+  with themselves. That is repaired.
 
 ## 2J Reports by time and kept reports, the first half
 

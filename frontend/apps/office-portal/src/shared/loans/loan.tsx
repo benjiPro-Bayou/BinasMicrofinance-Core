@@ -32,7 +32,7 @@ export function LoanPage({ id }: { id: string }) {
 }
 
 function One({ a, done }: Known) {
-  const { makes } = useRights();
+  const { makes, sees } = useRights();
   const { loan: l } = a;
   const known = { a, done };
   const waits = a.parts.some((p) => p.status === 'waiting');
@@ -68,6 +68,7 @@ function One({ a, done }: Known) {
         ...(l.next_on ? [{ name: 'Next payment', value: amount(l.next_amount ?? '0'), note: fullDay(l.next_on) }] : []),
         { name: 'Payments made', value: `${a.paid_payments} of ${a.payments}` },
       ]} />
+      {l.late_days > 0 && l.status === 'active' && sees('recovery.loan.view') && <Note tone="wait">This loan is late. <Link href={`/back-office/late-loans/${l.id}`}>Next step, contacts and letters</Link></Note>}
       {a.waits.map((w) => <Note key={w.request_id} tone="wait"><SentForApproval of={w} /></Note>)}
       {a.reason && <Note tone="wait">{a.reason}</Note>}
       {a.claim && <Note tone="bad">This loan is written off. The client still owes {l.currency} {amount(a.claim)}.</Note>}

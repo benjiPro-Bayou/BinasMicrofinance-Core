@@ -27,6 +27,8 @@ export const limitNames: Record<Schemas['LoanLimitUse']['what'], string> = { one
 export const loanHome = '/back-office/loans';
 export const placeOfLoan = (id: string) => `${loanHome}/${id}`;
 export const loanStates: Record<Schemas['LoanStatus'], [name: string, tone: Tone]> = { active: ['Running', 'good'], closed: ['Paid back', 'off'], cancelled: ['Given back', 'off'], written_off: ['Written off', 'bad'], sold: ['Sold', 'off'] };
+/** How late a loan is, in the groups of the portfolio at risk. */
+export const daysLate = (from: number, to?: number) => (to === undefined ? `Over ${from - 1} days` : `${from} to ${to} days`);
 export const partStates: Record<Schemas['LoanPart']['status'], [name: string, tone: Tone]> = { waiting: ['Waits', 'wait'], paid: ['Paid out', 'good'], dropped: ['Not needed', 'off'] };
 export const loanMoves: Record<Schemas['LoanMovementKind'], string> = { payout: 'Paid out into', part: 'Next part paid out into', cancelled: 'Given back from', applied: 'Money paid ahead was used',
   payment: 'Payment from', closing: 'Last payment, before the end, from', goodwill: 'Paid by the institution as goodwill', waiver: 'Not asked any more', refund: 'Given back into', undoing: 'Taken back',

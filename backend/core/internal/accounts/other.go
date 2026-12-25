@@ -26,6 +26,7 @@ type Other struct {
 	SourceID uuid.UUID
 	Lines    []ledger.Line
 	Signed   *[]uuid.UUID // who signed, when money goes out
+	Owed     bool         // the institution must hand it over, so the account may hold more than its rules allow
 	What     string       // for the audit trail
 	Note     string
 }
@@ -42,8 +43,13 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 	v := move{h: h, kind: o.Kind, amount: o.Amount}
 	if o.Amount.IsNegative() {
 		err = h.leaves(ctx, tx, c, &b, v, o.Signed)
-	} else if err = h.takes(ctx, tx, c.BusinessDate, o.Amount); err == nil {
-		err = h.arrives(ctx, tx, c, &b, v)
+	} else {
+		if err = h.open(ctx, tx, c.BusinessDate, o.Amount); err == nil && !o.Owed {
+			err = h.fits(ctx, tx, o.Amount)
+		}
+		if err == nil {
+			err = h.arrives(ctx, tx, c, &b, v)
+		}
 	}
 	if err != nil {
 		return done, err

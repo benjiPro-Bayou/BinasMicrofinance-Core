@@ -17,12 +17,13 @@ type Request = Schemas['Approval'];
 type Kind = Schemas['ApprovalKind'];
 
 /** One kind of requests, such as those about loans: what waits, and what this person answered. */
-export function KindToCheck({ kind, title, children }: { kind: Kind; title: string; children?: ReactNode }) {
+export function KindToCheck({ kind, title, more = [], children }: { kind: Kind; title: string; more?: { name: string; content: ReactNode }[]; children?: ReactNode }) {
   return (
     <>
       <PageHead title={title}>{children}</PageHead>
       <Tabs label={title} items={[
         { name: 'To check', content: <List key="to_check" list="to_check" kind={kind} /> },
+        ...more,
         { name: 'Done', content: <List key="done" list="done" kind={kind} /> },
       ]} />
     </>

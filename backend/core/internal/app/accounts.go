@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
@@ -448,7 +449,7 @@ func (a *App) tellClients(ctx context.Context, i *program.Institution, until tim
 	if err != nil {
 		return err
 	}
-	for _, left := range []func(context.Context, pgx.Tx, int, func(uuid.UUID, string, map[string]string) error) (int, error){accounts.Tell, loans.Tell} {
+	for _, left := range []func(context.Context, pgx.Tx, int, func(uuid.UUID, string, map[string]string) error) (int, error){accounts.Tell, loans.Tell, recovery.Tell} {
 		if err := a.tellThose(ctx, i, keys, left, until); err != nil {
 			return err
 		}

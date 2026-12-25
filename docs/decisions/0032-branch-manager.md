@@ -33,5 +33,13 @@ of a branch is its cash accounts in the ledger, so it is always the same as vaul
 drawers together. A manager sees the own office and what is below it, with branches where something
 waits first. The answer holds 200 branches at most, and the sums hold all of them.
 
-**What waits for the loans.** Payouts, new terms and the portfolio at risk are in
-the menu but not built. They come with the loan accounts.
+**Late loans are counted from the loans themselves.** The portfolio at risk adds up the
+same rows with the same condition as the list of late loans, at the moment somebody looks. So a figure and
+its list cannot differ. The whole balance of a loan is at risk as soon as one payment
+is late, as it is usual in microfinance. For the months before, the day end keeps one row for each
+office, loan officer and currency. It writes the row of the running month again each night, so
+a month needs about 10,000 rows and not 300,000.
+
+**New terms are worked out again for the second person.** The request keeps what was asked. When the checker
+opens it, the program works the plan out as the loan stands at that moment and shows both
+plans and the difference for the client. A payment that came in between is in it.

@@ -692,13 +692,15 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := withMessages(t, "2026-12-23", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
+	s := withMessages(t, "2026-12-20", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
 	testSenders(s)
 	fill(t, s, 800, 200)
 	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
 		t.Fatal(err)
 	}
 	s.useNames(sanctionsList, watched())
+	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
+	s.lateLoans(map[string]string{"Birke": "Chaltu", "Lomi": "Genet"})
 	// One night, so that the screens of the jobs show something.
 	if err := (books{tester: s}).engine("2026-12-23T21:31:00Z", jobs.Step{}).Work(ctx, s.in().Pool); err != nil {
 		t.Fatal(err)
@@ -713,7 +715,7 @@ func TestScreens(t *testing.T) {
 	s.copy.db.Exec(t, `UPDATE monitoring.rule SET amount = 40000, active = true WHERE rule = 'hold_fast'`)
 	looksEvery = time.Second
 	go s.app.runMonitoring(t.Context(), s.in())
-	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
+	s.provisionSamples()
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())

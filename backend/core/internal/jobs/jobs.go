@@ -28,6 +28,8 @@ import (
 const (
 	DayEnd  = "day_end"
 	CleanUp = "clean_up"
+	// Provisions only runs when somebody asks for it.
+	Provisions = "provisions"
 )
 
 func Actions() []action.Definition {

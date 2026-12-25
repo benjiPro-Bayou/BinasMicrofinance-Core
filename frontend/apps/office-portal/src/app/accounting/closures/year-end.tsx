@@ -20,6 +20,7 @@ const steps: Record<Step['step'], { name: string; todo: (y: Year) => ReactNode }
   offices: { name: 'Every office is closed until the last day', todo: (y) => <Link href={`/accounting/closures?before=${y.ends_on}`}>Show the open offices</Link> },
   balanced: { name: 'Debit and credit are equal in every office', todo: () => 'An administrator must look at the check of the ledger.' },
   between: { name: 'Money between branches is zero over all', todo: () => <Link href="/accounting/suspense?tab=between">Look at the money between branches</Link> },
+  provisions: { name: 'The provisions of the last day are booked', todo: () => <Link href="/accounting/provisions">Look at the provisions</Link> },
   suspense: { name: 'No money waits to be matched', todo: () => <Link href="/accounting/suspense">Look at the suspense items</Link> },
 };
 const sums = (y: Year) => y.results.map(money).join(', ') || 'Nothing was earned or spent';
