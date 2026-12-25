@@ -46,7 +46,7 @@ func Actions() []action.Definition {
 		{Name: "loans.decision.approve", Kind: action.Money, Text: "Approve a loan", Needs: see2},
 		{Name: "loans.committee.approve", Kind: action.Money, Text: "Approve a loan in the credit committee", Needs: see2, People: 2, Votes: true},
 		{Name: "loans.answer.record", Kind: action.Change, Text: "Record what the client said to the facts sheet of a loan", Needs: see2},
-		{Name: "loans.account.view", Kind: action.View, Text: "See loans", Needs: see},
+		{Name: "loans.account.view", Kind: action.View, Text: "See loans", Needs: append(slices.Clone(see), "organisation.currency.view")},
 		{Name: "loans.payout.make", Kind: action.Money, Text: "Pay a loan out", Needs: append(slices.Clone(see2), "loans.account.view")},
 		{Name: "loans.payout.cancel", Kind: action.Money, Text: "Take a loan back in the first days", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.payment.make", Kind: action.Money, Text: "Pay a loan from a savings account", Needs: append(slices.Clone(see), "loans.account.view")},

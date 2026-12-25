@@ -5,6 +5,7 @@ import { FindField, SelectField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from './core';
 import { useLoad } from './data';
+import { useRights } from './me';
 
 export type Account = Schemas['LedgerAccount'];
 export type Kind = Schemas['LedgerKind'];
@@ -13,7 +14,11 @@ export const manuals: Record<Account['manual'], string> = { both: 'Debit and cre
 export const entryKinds: Record<Schemas['LedgerEntryKind'], [string, Tone]> = { manual: ['By hand', 'info'], system: ['System', 'off'], opening: ['Opening', 'info'], reversal: ['Reversal', 'wait'], year_end: ['Year end', 'off'] };
 export const cashFlows: Record<Account['cash_flow'], string> = { cash: 'Cash itself', operating: 'Daily work', investing: 'Things bought to keep', financing: 'Own capital and borrowing' };
 
-export const useChart = () => useLoad('chart', (signal) => core.GET('/ledger/accounts', { signal }));
+/** The chart, for those who may see it. For everybody else it is empty. */
+export function useChart() {
+  const here = useRights().sees('ledger.account.view');
+  return useLoad(here ? 'chart' : 'no chart', async (signal) => (here ? core.GET('/ledger/accounts', { signal }) : { data: { items: [] } }));
+}
 export const accountName = (a?: { code: string; name: string }) => (a ? `${a.code} ${a.name}` : '');
 /** Accounts that take this side by hand. */
 export const takes = (side: 'debit' | 'credit') => (a: Account) => !a.header && a.status === 'active' && (a.manual === 'both' || a.manual === side);
@@ -34,8 +39,7 @@ export function AccountField({ accounts, value, onChange, ...rest }: {
 /** Active currencies, the base one first. */
 export function useCurrencies() {
   const list = useLoad('currencies', (signal) => core.GET('/currencies', { signal }));
-  const institution = useLoad('institution', (signal) => core.GET('/institution', { signal }));
-  const base = institution.data?.group_currency;
+  const base = list.data?.base;
   const items = (list.data?.items ?? []).filter((c) => c.status === 'active').sort((a, b) => Number(b.code === base) - Number(a.code === base));
   return { items, base, decimals: (code: string) => items.find((c) => c.code === code)?.decimals ?? 2 };
 }
