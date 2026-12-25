@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/reach"
@@ -58,11 +59,13 @@ func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p
 	case !types[n].IsCash:
 		return h.terms.Books.Reference, nil
 	case m.Cash == nil:
-		return uuid.Nil, httpapi.Wrong("payment_type_id", "cash_at_counter", "cash is taken and given at the counter, with a drawer")
+		return uuid.Nil, errAtCounter
 	}
 	p.Cash = true
 	return m.Cash(ctx, tx, c, p)
 }
+
+var errAtCounter = httpapi.Wrong("payment_type_id", "cash_at_counter", "cash is taken and given at the counter, with a drawer")
 
 // checks asks the other modules whether a payment is possible.
 func (m *Module) checks(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, p Payment) error {
@@ -404,9 +407,9 @@ func (b *booking) answer(h *held, done ledger.Booked) coreapi.AccountBooked {
 	return out
 }
 
-func officeOf(ctx context.Context, tx pgx.Tx, h *held, wanted *uuid.UUID) (uuid.UUID, error) {
+func (m *Module) officeOf(ctx context.Context, tx pgx.Tx, h *held, wanted *uuid.UUID) (uuid.UUID, error) {
 	if wanted == nil || *wanted == h.office {
-		return h.office, nil
+		return m.place(h), nil
 	}
 	if err := reach.Check(ctx, *wanted); err != nil {
 		return uuid.Nil, err
@@ -447,7 +450,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if b.reference, b.note, err = texts(in.Reference, in.Note); err != nil {
 		return out, err
 	}
-	if b.office, err = officeOf(ctx, tx, h, in.OfficeId); err != nil {
+	if b.office, err = m.officeOf(ctx, tx, h, in.OfficeId); err != nil {
 		return out, err
 	}
 	p := h.payment(coreapi.MoveDeposit, amount, in.PaymentTypeId)
@@ -498,7 +501,7 @@ func (m *Module) Withdraw(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if b.reference, b.note, err = texts(in.Reference, in.Note); err != nil {
 		return out, err
 	}
-	if b.office, err = officeOf(ctx, tx, h, in.OfficeId); err != nil {
+	if b.office, err = m.officeOf(ctx, tx, h, in.OfficeId); err != nil {
 		return out, err
 	}
 	p := h.payment(coreapi.MoveWithdrawal, amount.Neg(), in.PaymentTypeId)
@@ -538,7 +541,7 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if err != nil {
 		return out, err
 	}
-	b := booking{source: "accounts.transfer", about: id, office: from.office}
+	b := booking{source: "accounts.transfer", about: id, office: m.place(from)}
 	if b.reference, b.note, err = texts(in.Reference, in.Note); err != nil {
 		return out, err
 	}
@@ -553,7 +556,9 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		return out, err
 	}
 	// Who works in one office can send money to every other one.
-	return m.pay(reach.Without(ctx), tx, c, &b, from, from.sends(to, amount), "transfer")
+	p := from.sends(to, amount)
+	p.Office = b.office
+	return m.pay(reach.Without(ctx), tx, c, &b, from, p, "transfer")
 }
 
 // enters lets a transfer come in.
@@ -565,6 +570,19 @@ func (m *Module) enters(ctx context.Context, tx pgx.Tx, c change.Record, b *book
 		return err
 	}
 	return to.arrives(ctx, tx, c, b, move{h: to, kind: coreapi.MoveTransfer, amount: amount})
+}
+
+// cashBack refuses to take back cash away from the counter, because then the
+// books would say that it lies in a drawer where it does not.
+func (m *Module) cashBack(ctx context.Context, q database.Querier, way *uuid.UUID) error {
+	if way == nil || m.Cash != nil {
+		return nil
+	}
+	types, err := organisation.PaymentTypes(ctx, q)
+	if err == nil && slices.ContainsFunc(types, func(t coreapi.PaymentType) bool { return t.Id == *way && t.IsCash }) {
+		err = errAtCounter
+	}
+	return err
 }
 
 var errUndone = problem("already_undone", "this was taken back already")
@@ -626,6 +644,9 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := reach.Check(ctx, first.office); err != nil {
 		return out, err
 	}
+	if err := m.cashBack(ctx, tx, list[0].way); err != nil {
+		return out, err
+	}
 	b := booking{source: "accounts.undoing", about: entry, undoes: &entry, note: reason, way: list[0].way}
 	largest := decimal.Zero
 	for _, o := range list {
@@ -651,6 +672,11 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := ledger.Moves(ctx, tx, c, first.currency, largest); err != nil {
 		return out, err
 	}
+	if m.Counter != uuid.Nil {
+		if b.receipt, err = receipt(ctx, tx, c, m.Counter); err != nil {
+			return out, err
+		}
+	}
 	done, err := b.write(ctx, tx, c, func() (ledger.Booked, error) { return ledger.Undo(ctx, tx, c, entry, reason) })
 	if err != nil {
 		return out, err
@@ -660,6 +686,11 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	}
 	if _, err := tx.Exec(ctx, `UPDATE accounts.due SET status = 'open', ended_on = NULL, entry_id = NULL, note = $2 WHERE entry_id = $1`, entry, reason); err != nil {
 		return out, err
+	}
+	for _, hear := range m.Undone {
+		if err := hear(ctx, tx, c, entry, done.ID); err != nil {
+			return out, err
+		}
 	}
 	return b.answer(first, done), b.told(reach.Without(ctx), tx, c, "taken back")
 }

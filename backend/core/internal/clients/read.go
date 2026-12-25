@@ -635,6 +635,13 @@ func HasFile(ctx context.Context, q database.Querier, id, file uuid.UUID) (note 
 	return note, name, office, err
 }
 
+// PaperOf says what kind of paper of a client holds a file. It is empty when
+// none does.
+func PaperOf(ctx context.Context, q database.Querier, id, file uuid.UUID) (kind coreapi.ClientPaperKind, name string, err error) {
+	err = q.QueryRow(ctx, `SELECT coalesce((SELECT p.kind FROM clients.paper p WHERE p.client_id = c.id AND $2 = ANY(p.files) LIMIT 1), ''), c.name FROM clients.client c WHERE c.id = $1`, id, file).Scan(&kind, &name)
+	return kind, name, err
+}
+
 // Notes gives the notes about a client, the newest first. By is the key of a
 // user; the caller names the person.
 func Notes(ctx context.Context, q database.Querier, id uuid.UUID, cursor *string, most *int) (out coreapi.ClientNoteList, err error) {

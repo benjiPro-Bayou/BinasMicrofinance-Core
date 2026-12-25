@@ -74,13 +74,13 @@ func TestWhatNeedsNoApprovalBefore(t *testing.T) {
 		if (d.Kind == action.Change || d.Kind == action.Money) && d.Check != action.Before {
 			list = append(list, string(d.Name)+" "+string(d.Check))
 		}
-		if d.Kind == action.Money && d.Check != action.Before {
+		if d.Kind == action.Money && d.Check != action.Before && d.Name != "counter.withdrawal.make" { // up to a small amount
 			t.Errorf("%s moves money without a second person", d.Name)
 		}
 	}
 	slices.Sort(list)
 	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards", "access.system.stop_key afterwards",
-		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "limits.block.start afterwards",
+		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "counter.unchecked.read apart", "counter.withdrawal.make small", "limits.block.start afterwards",
 		"limits.special.stop afterwards", "messages.connection.test apart"}; !slices.Equal(list, want) {
 		t.Errorf("without a check before: %v", list)
 	}
@@ -108,7 +108,7 @@ func TestEveryChangeCanWait(t *testing.T) {
 		for method, o := range methods {
 			d, _ := catalogue.Find(o.Action)
 			_, waits := o.Responses["202"]
-			if must := (d.Kind == action.Change || d.Kind == action.Money) && d.Check == action.Before; must != waits {
+			if must := (d.Kind == action.Change || d.Kind == action.Money) && (d.Check == action.Before || d.Check == action.Small); must != waits {
 				t.Errorf("%s %s (%s): waits %v", method, path, o.Action, waits)
 			} else if must {
 				n++

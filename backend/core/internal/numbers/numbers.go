@@ -268,17 +268,19 @@ func (g *giver) fill(ctx context.Context, tx pgx.Tx, kind coreapi.NumberKind, v 
 			n := g.left[len(numbers)]
 			numbers, records, places[number] = append(numbers, number), append(records, g.list[n].Record), n
 		}
-		if kind != coreapi.NumberReceipt {
-			// An old number, or one from an earlier format, can look the same.
-			// Then the record takes another one.
-			rows, err := tx.Query(ctx, `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id)
-				SELECT $1, x.number, $2, x.record, false, $3 FROM unnest($4::text[], $5::uuid[]) x(number, record) ON CONFLICT DO NOTHING RETURNING number`, family(kind), kind, g.c.ID, numbers, records)
-			if err != nil {
-				return err
-			}
-			if numbers, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
-				return err
-			}
+		// An old number, or one from an earlier format, can look the same. Then
+		// the record takes another one.
+		sql, args := `INSERT INTO numbers.given (family, number, kind, record_id, old, change_id)
+			SELECT $1, x.number, $2, x.record, false, $3 FROM unnest($4::text[], $5::uuid[]) x(number, record) ON CONFLICT DO NOTHING RETURNING number`, []any{family(kind), kind, g.c.ID, numbers, records}
+		if kind == coreapi.NumberReceipt {
+			sql, args = `INSERT INTO numbers.receipt (number, change_id) SELECT unnest($1::text[]), $2 ON CONFLICT DO NOTHING RETURNING number`, []any{numbers, g.c.ID}
+		}
+		rows, err := tx.Query(ctx, sql, args...)
+		if err != nil {
+			return err
+		}
+		if numbers, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
+			return err
 		}
 		for _, number := range numbers {
 			g.out[places[number]] = number
