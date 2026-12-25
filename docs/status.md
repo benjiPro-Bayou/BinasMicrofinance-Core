@@ -25,7 +25,7 @@
 | 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
-| 2J Reports by time and kept reports | The core is ready, the pages follow; the ready reports of accounts and loans come later |
+| 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
 
@@ -723,7 +723,7 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.22 a planned report reaches the chosen people at its time; after three tries the administrators hear it | `TestReportsByTime`: with a day that is still open, and with the report program switched off; `TestTimes` | The message goes to the portal and by e-mail |
+| A1.22 a planned report reaches the chosen people at its time; after three tries the administrators hear it | `TestReportsByTime`: with a day that is still open, and with the report program switched off; `TestTimes`; the pages in `apps/office-portal/tests/reports.spec.ts`, also a request that was sent back and corrected | The message goes to the portal and by e-mail |
 | A1.23 no line of another branch, also in a file; every opened or taken report is in the list | `TestReportsByTime`: one sending to a manager and an accountant, and a manager who moves to another branch | |
 | Large files need a second person; hidden digits; a number on each file | `TestKeptReports`: 30,000 rows; `TestHide` | At most 200,000 rows and about 24 MB of text |
 
