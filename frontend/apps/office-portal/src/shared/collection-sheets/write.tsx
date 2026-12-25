@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Printer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Button, Card, Fields, Figures, FindField, Note, PageHead, SelectField, Table, Tabs, TextArea, TextField, type Choice } from '@binas/ui-web';
+import { Button, Card, CheckField, Fields, Figures, FindField, Note, PageHead, SelectField, Table, TextArea, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { amount, isNothing, plus, typed } from '@binas/staff-web/amounts';
 import { clientsOf, findGroups } from '@binas/staff-web/clients/find';
@@ -36,16 +36,19 @@ function Choose({ today, choice }: { today: string; choice?: Choice }) {
   const [kind, setKind] = useState<Kind>('group');
   const [of, setOf] = useState(choice);
   const [day, setDay] = useState(today);
+  const [empty, setEmpty] = useState(false);
+  const later = day > today;
   return (
     <div className="stack">
       <Card title="From whom">
         <Fields>
           <SelectField label="Collect from" value={kind} onChange={(e) => { setKind(e.target.value as Kind); setOf(undefined); }} options={Object.entries(kinds).map(([value, name]) => ({ value, name }))} />
           <FindField key={kind} label={kind === 'group' ? 'Group' : kind === 'center' ? 'Center' : 'Loan officer'} required value={of} onChange={setOf} find={kind === 'officer' ? findStaff : findGroups(kind)} />
-          <TextField label="Day" type="date" required value={day} onChange={(e) => setDay(e.target.value)} hint="Take a later day to print an empty sheet for it" />
+          <TextField label="Day" type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
         </Fields>
+        <CheckField label="Empty sheet to print, for the meeting" checked={empty || later} disabled={later} onChange={(e) => setEmpty(e.target.checked)} />
       </Card>
-      {of && day && <Start key={`${of.id} ${day}`} from={kind === 'officer' ? { officer: of.id } : { group: of.id }} name={kind === 'officer' ? `Clients of ${of.name}` : of.name} day={day} today={today} />}
+      {of && day && <Start key={`${of.id} ${day}`} from={kind === 'officer' ? { officer: of.id } : { group: of.id }} name={kind === 'officer' ? `Clients of ${of.name}` : of.name} day={day} empty={empty || later} />}
     </div>
   );
 }
@@ -53,13 +56,12 @@ function Choose({ today, choice }: { today: string; choice?: Choice }) {
 type From = { group?: string; officer?: string };
 type Known = { from: From; day: string; start: Schemas['CollectionStart'] };
 
-function Start({ from, name, day, today }: { from: From; name: string; day: string; today: string }) {
+function Start({ from, name, day, empty }: { from: From; name: string; day: string; empty: boolean }) {
   const start = useLoad(`start ${JSON.stringify(from)} ${day}`, (signal) => core.GET('/collection-sheets/start', { params: { query: { ...from, day } }, signal }));
   return (
     <Loaded from={start}>{(s) => {
       if (s.clients.length === 0) return <Note>Nobody has to pay something until this day.</Note>;
-      const paper = <Paper name={name} start={s} />;
-      return day > today ? paper : <Tabs label="Collection sheet" items={[{ name: 'Write down', content: <Fill from={from} day={day} start={s} /> }, { name: 'Empty sheet to print', content: paper }]} />;
+      return empty ? <Paper name={name} start={s} /> : <Fill from={from} day={day} start={s} />;
     }}</Loaded>
   );
 }
