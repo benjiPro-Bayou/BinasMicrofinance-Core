@@ -31,6 +31,8 @@ export const partStates: Record<Schemas['LoanPart']['status'], [name: string, to
 export const loanMoves: Record<Schemas['LoanMovementKind'], string> = { payout: 'Paid out into', part: 'Next part paid out into', cancelled: 'Given back from', applied: 'Money paid ahead was used',
   payment: 'Payment from', closing: 'Last payment, before the end, from', goodwill: 'Paid by the institution as goodwill', waiver: 'Not asked any more', refund: 'Given back into', undoing: 'Taken back',
   terms: 'New terms', written_off: 'Written off', sold: 'Sold', recovery: 'Paid after the loss, from', brought: 'From the old system' };
+/** Cash has no account that it came from, but a receipt. */
+export const moveName = (m: Schemas['LoanMovement']) => (m.receipt ? `${loanMoves[m.kind].replace(/,? from$/, '')}${m.kind === 'undoing' ? '' : ' in cash'}, receipt ${m.receipt}` : loanMoves[m.kind]);
 export const extras: Record<Schemas['LoanExtra'], string> = { next: 'Pays the next payments', last: 'Ends the loan sooner', all: 'Makes the payments smaller', hold: 'Waits for the next days', refund: 'Is not taken' };
 export const loanUnits: Record<Schemas['LoanUnit'], [one: string, many: string]> = { days: ['day', 'days'], weeks: ['week', 'weeks'], months: ['month', 'months'] };
 
