@@ -36,6 +36,7 @@ const (
 	codeList         = "code_list"
 	dataTable        = "data_table"
 	survey           = "survey"
+	loanFacts        = "loan_facts"
 )
 
 // kind describes one kind of record. check looks at rules between fields and
@@ -92,6 +93,8 @@ func init() {
 			Columns: []string{"amount_least", "amount_usual", "amount_most", "rate_usual", "close_date"},
 			Sections: []coreapi.ItemSection{
 				section("Details",
+					choice("loan_type", "Kind of loan", []string{"other: Any", "micro: Microloan", "group: Group loan", "business: Business loan", "agriculture: Agriculture loan", "personal: Personal loan", "salary: Salary loan",
+						"education: Education loan", "housing: Housing loan", "vehicle: Vehicle or machine", "secured: Loan with security", "staff: Staff or member loan"}, hint("A group loan goes only to groups, a staff loan only to people who work here")),
 					with("fund_id", "Fund", coreapi.FieldFund, nil),
 					dated("close_date", "No new loans after"),
 					text("external_id", "External ID", 40),
@@ -146,6 +149,10 @@ func init() {
 					account("overpayment", "Overpayment", liability, must),
 					rows("payment_funds", "Other fund source for a payment type", 50, []field{with("payment_type_id", "Payment type", coreapi.FieldPaymentType, []option{must}), account("account_id", "Account", asset, must)}),
 					rows("charge_incomes", "Other income account for a charge", 50, []field{item("charge", "Charge", charge, must, only("applies_to=loan")), account("account_id", "Account", income, must)})),
+				section("Who can get it",
+					yesNo("women_only", "Only women"), number("age_least", "Lowest age", 14, 120), number("age_now_most", "Highest age today", 14, 120, hint("For youth loans")),
+					yesNo("from_pay", "Paid back from the pay", hint("The application names the employer or cooperative")),
+					percent("security_percent", "Smallest security, % of the loan", between("0", "1000"), hint("Its lending value, not its price"))),
 				section("Credit policy",
 					number("score_least", "Lowest score to approve", 0, 1000), amount("committee_above", "Committee needed above"), number("active_most", "Most active loans for one client", 1, 100),
 					number("age_most", "Highest age at the last payment", 18, 120), yesNo("bureau_check", "Credit bureau check needed")),
