@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
+import { newRequestNumber } from '@binas/api-client';
 import type { Page } from '@playwright/test';
-import { change, send } from '../../../tests/people';
+import { change, send, sendBack } from '../../../tests/people';
 import { expect, phone, test } from '../../../tests/quiet';
 
 const run = (page: Page) => page.getByRole('button', { name: 'Run report' }).click();
@@ -88,4 +89,53 @@ test('a report that is changed waits for a second person', async ({ page }) => {
   await send(page);
   await page.goto('/office/back-office/reports');
   await expect(page.getByText('Says that somebody works here')).toBeVisible();
+});
+
+test('a report is made in the background, kept, and opened again', async ({ page }) => {
+  await page.goto('/office/back-office/reports');
+  await page.getByLabel('Report name').fill('offices and');
+  await page.getByRole('link', { name: 'Offices and staff' }).click();
+  await page.getByRole('button', { name: 'Make it in the background' }).click();
+  await expect(page.getByRole('link', { name: 'Made for me' })).toBeVisible();
+  // The same report to read in the portal, as those get it who may not take files out.
+  const id = new URL(page.url()).searchParams.get('report');
+  const asked = await page.request.post(`/v1/reports/${id}/kept`, { data: { choices: {}, form: 'screen' }, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  expect(asked.ok(), await asked.text()).toBe(true);
+  await page.goto('/office/back-office/reports?tab=kept');
+  const rows = page.getByLabel('Made for me', { exact: true }).locator('tbody tr').filter({ hasText: /Offices and staff RP-\d+/ });
+  const toRead = rows.nth(0).getByRole('link', { name: 'Open' });
+  const asFile = rows.nth(1).getByRole('button', { name: /^Take the file/ });
+  await expect(toRead).toBeVisible({ timeout: 30_000 });
+  await expect(asFile).toBeVisible({ timeout: 30_000 });
+  const [file] = await Promise.all([page.waitForEvent('download'), asFile.click()]);
+  expect((await readFile(await file.path())).subarray(0, 2).toString()).toBe('PK');
+  await toRead.click();
+  await expect(page.getByRole('heading', { name: 'Offices and staff' })).toBeVisible();
+  await expect(page.getByLabel('Offices and staff', { exact: true })).toBeVisible();
+});
+
+test('a report is sent by time once a second person says yes, and a correction keeps the choices', async ({ page }) => {
+  await page.goto('/office/back-office/reports?tab=by-time');
+  await page.getByRole('link', { name: 'Send a report by time' }).click();
+  await page.getByRole('combobox', { name: /^Report/ }).selectOption({ label: 'Offices and staff' });
+  await page.getByLabel('How often').selectOption('Every week');
+  await page.getByLabel('Day of the week').selectOption('Friday');
+  await page.getByLabel(/^Hour/).fill('06:30');
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Accountant' }).check();
+  const id = await send(page);
+  await sendBack(id, 'Please send it on Monday.');
+  await page.goto(`/office/back-office/to-check/${id}`);
+  await page.getByRole('button', { name: 'Correct it' }).click();
+  await expect(page.getByLabel('Day of the week')).toHaveValue('5');
+  await expect(page.getByLabel(/^Hour/)).toHaveValue('06:30');
+  await expect(page.getByRole('checkbox', { name: 'Accountant' })).toBeChecked();
+  await page.getByLabel('Day of the week').selectOption('Monday');
+  await change(page);
+  await page.goto('/office/back-office/reports?tab=by-time');
+  const row = page.getByLabel('Sent by time', { exact: true }).locator('tbody tr').filter({ hasText: 'Every Monday, 06:30' }).first();
+  await expect(row).toContainText('Accountant');
+  await row.getByRole('link', { name: 'Offices and staff' }).click();
+  await expect(page.getByText('It was not sent yet.')).toBeVisible();
 });

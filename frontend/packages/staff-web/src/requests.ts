@@ -86,6 +86,8 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
     const place = placeOfClients(action, record ?? '', fresh, kind);
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
   }
+  if (action === 'reports.schedule.save') return `/back-office/reports/by-time/${fresh || !record ? 'new' : record}`;
+  if (action === 'reports.large.ask') return `/accounting/all-reports/${address?.match(/\/reports\/([^/?]+)/)?.[1] ?? ''}`;
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
   if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
