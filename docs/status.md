@@ -714,6 +714,30 @@ Limits:
 - An institution that exists already must give its roles the rights "Clients at the counter"
   and set the two amounts. Until then every withdrawal waits for a second person.
 
+## 2H Complaints of clients, the first part
+
+Complaints with number, owner, last day, answer and money back. The pages are in the
+office portal under Back office, Clients, Complaints. Decisions:
+`docs/decisions/0033-complaints.md`. `complaints.spec.ts` goes through the pages in a real
+browser at both sizes.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.3 a complaint gets a number, an owner and a last day, and the client hears the answer | `TestComplaints`, `complaints.spec.ts` | SMS go to the test provider only. Clients cannot write one themselves before their app is there |
+
+Limits:
+
+- Only registered clients can complain. Somebody without an account cannot be written down.
+- When the client wants the answer by phone or letter, a member of staff tells it. The page says so,
+  but does not check that it happened.
+- Asking the receiver of a wrong payment to give it back comes with the payments in the client app.
+- The page shows the days of the month and the late ones. The report by kind comes with the other reports.
+- Before money can go back, somebody must choose the cost account under Accounting,
+  Activity mappings, "Money given back after a complaint".
+- An institution that exists already must give its roles the rights for "Complaints of clients".
+- **Late loans, collection sheets, the death of a client and social results are not built** (A1.12,
+  A16.4, A16.6, A16.7). They need the loan accounts.
+
 ## 2G Branch manager, the first part
 
 The overview, clients and loans to approve, the credit committee with votes and

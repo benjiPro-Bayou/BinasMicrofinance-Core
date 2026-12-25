@@ -15,7 +15,7 @@ export const office: Workspace[] = [
       { name: 'Clients', path: '/back-office/clients', sees: ['clients.client.view'] },
       { name: 'Groups', path: '/back-office/groups', sees: ['groups.group.view'] },
       { name: 'Centers', path: '/back-office/centers', sees: ['groups.group.view'] },
-      { name: 'Complaints', path: '/back-office/complaints', waits: later },
+      { name: 'Complaints', path: '/back-office/complaints', sees: ['complaints.complaint.view'] },
       { name: 'Bulk notifications', path: '/back-office/bulk-notifications', waits: later },
     ] },
     { name: 'Loans', icon: HandCoins, pages: [

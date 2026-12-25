@@ -4129,6 +4129,166 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/NamedList" }
         default: { $ref: "#/components/responses/Problem" }
+  /complaints:
+    get:
+      operationId: listComplaints
+      summary: Complaints of clients. Those to answer first come first
+      x-action: complaints.complaint.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, mine, late, answered], default: open, x-enum-varnames: [ComplaintsOpen, ComplaintsMine, ComplaintsLate, ComplaintsAnswered] } }
+        - { name: about, in: query, description: What they are about, schema: { $ref: "#/components/schemas/ComplaintAbout" } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number of the complaint or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Complaints of clients. Those to answer first come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/numbers:
+    get:
+      operationId: countComplaints
+      summary: How many complaints wait, are late and were answered
+      x-action: complaints.complaint.view
+      responses:
+        "200":
+          description: How many complaints wait, are late and were answered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/people:
+    get:
+      operationId: listComplaintPeople
+      summary: Who can answer the complaints of an office
+      x-action: complaints.complaint.view
+      parameters:
+        - { $ref: "#/components/parameters/FormOffice" }
+        - { name: about, in: query, description: The member of staff whom the complaint is about, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Who can answer the complaints of an office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NamedList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/rule:
+    get:
+      operationId: getComplaintRule
+      summary: In how many working days a complaint is answered
+      x-action: complaints.rule.view
+      responses:
+        "200":
+          description: In how many working days a complaint is answered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveComplaintRule
+      summary: Set in how many working days a complaint is answered
+      x-action: complaints.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComplaintRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/{id}:
+    get:
+      operationId: getComplaint
+      summary: A complaint with its history
+      x-action: complaints.complaint.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A complaint with its history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: takeComplaint
+      summary: Write down a complaint of a client. It counts at once, and a second person looks at it afterwards
+      x-action: complaints.complaint.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComplaintInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/{id}/files/{file}:
+    get:
+      operationId: getComplaintFile
+      summary: A paper of a complaint
+      x-action: complaints.complaint.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of a complaint
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/{id}/owner:
+    post:
+      operationId: passComplaint
+      summary: Give a complaint to somebody else
+      x-action: complaints.complaint.pass
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComplaintPass" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /complaints/{id}/answer:
+    post:
+      operationId: answerComplaint
+      summary: Answer a complaint, and give money back if it is right
+      x-action: complaints.complaint.answer
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ComplaintAnswer" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /officers:
     get:
       operationId: listOfficers
@@ -12274,6 +12434,122 @@ components:
         members: { type: array, minItems: 2, maxItems: 20, items: { type: string, format: uuid }, description: Users who may vote }
         note: { type: string, maxLength: 2000 }
         state: { $ref: "#/components/schemas/CommitteeMeetingState" }
+    ComplaintAbout:
+      type: string
+      enum: [payment, loan, fee, account, person, other]
+      x-enum-varnames: [ComplaintPayment, ComplaintLoan, ComplaintFee, ComplaintAccount, ComplaintPerson, ComplaintOther]
+    ComplaintCame:
+      type: string
+      enum: [branch, phone, letter, other_person]
+      x-enum-varnames: [CameToBranch, CameByPhone, CameByLetter, CameByOther]
+      description: "How it came. other_person: somebody else said it for the client"
+    ComplaintWay:
+      type: string
+      enum: [sms, phone, letter]
+      x-enum-varnames: [AnswerBySms, AnswerByPhone, AnswerByLetter]
+      description: How the client wants the answer
+    ComplaintResult:
+      type: string
+      enum: [right, partly, not_right]
+      x-enum-varnames: [ClientIsRight, ClientIsPartlyRight, ClientIsNotRight]
+    ComplaintState:
+      type: string
+      enum: [open, answered]
+      x-enum-varnames: [ComplaintIsOpen, ComplaintIsAnswered]
+    Complaint:
+      type: object
+      required: [id, number, client, office, came, about, way, owner, taken_at, due_on, late, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "Such as C-2041" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        came: { $ref: "#/components/schemas/ComplaintCame" }
+        about: { $ref: "#/components/schemas/ComplaintAbout" }
+        person: { $ref: "#/components/schemas/Named" }
+        way: { $ref: "#/components/schemas/ComplaintWay" }
+        owner: { $ref: "#/components/schemas/Named" }
+        taken_at: { type: string, format: date-time }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        state: { $ref: "#/components/schemas/ComplaintState" }
+        result: { $ref: "#/components/schemas/ComplaintResult" }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        waits: { $ref: "#/components/schemas/Waits" }
+        version: { type: integer }
+    ComplaintList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Complaint" } }
+        next: { type: string }
+    ComplaintFull:
+      type: object
+      required: [complaint, said, files, history, may_answer]
+      properties:
+        complaint: { $ref: "#/components/schemas/Complaint" }
+        said: { type: string, description: In the words of the client }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        answer: { type: string }
+        lesson: { type: string, description: "What changes, so that it does not happen again" }
+        money_back: { $ref: "#/components/schemas/Amount" }
+        currency: { type: string }
+        account: { type: string, description: The account that got the money }
+        history: { type: array, items: { $ref: "#/components/schemas/ComplaintEvent" } }
+        may_answer: { type: boolean, description: The person who asks is the one who answers it }
+    ComplaintEvent:
+      type: object
+      required: [what, at, by]
+      properties:
+        what: { type: string, enum: [taken, passed, answered], x-enum-varnames: [ComplaintTaken, ComplaintPassed, ComplaintAnswered] }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        to: { type: string, description: Who answers it from then on }
+        note: { type: string }
+    ComplaintNumbers:
+      type: object
+      required: [open, mine, late, answered]
+      properties:
+        open: { type: integer, format: int64 }
+        mine: { type: integer, format: int64 }
+        late: { type: integer, format: int64 }
+        answered: { type: integer, format: int64, description: In this month }
+        days: { type: integer, format: int64, description: How many days an answer took this month }
+    ComplaintRule:
+      type: object
+      required: [version, days]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        days: { type: integer, minimum: 1, maximum: 60, description: Working days }
+    ComplaintInput:
+      type: object
+      required: [client_id, came, about, way, said, owner_id, files]
+      properties:
+        client_id: { type: string, format: uuid }
+        came: { $ref: "#/components/schemas/ComplaintCame" }
+        about: { $ref: "#/components/schemas/ComplaintAbout" }
+        person_id: { type: string, format: uuid, description: The member of staff whom it is about }
+        way: { $ref: "#/components/schemas/ComplaintWay" }
+        said: { type: string, minLength: 1, maxLength: 2000, description: In the words of the client }
+        owner_id: { type: string, format: uuid, description: The user who answers it }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    ComplaintPass:
+      type: object
+      required: [version, owner_id, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        owner_id: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    ComplaintAnswer:
+      type: object
+      required: [version, result, answer]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        result: { $ref: "#/components/schemas/ComplaintResult" }
+        answer: { type: string, minLength: 1, maxLength: 500, description: In words for the client }
+        lesson: { type: string, maxLength: 500, description: "What changes, so that it does not happen again" }
+        money_back: { $ref: "#/components/schemas/Amount" }
+        account_id: { type: string, format: uuid, description: The account of the client that gets the money }
     Officer:
       type: object
       required: [clients, groups, centers, pending, applications]
@@ -13792,8 +14068,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment, money_back]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment, MoveMoneyBack]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]
