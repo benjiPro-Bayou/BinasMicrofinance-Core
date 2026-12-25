@@ -99,7 +99,7 @@ func kindOf(name action.Name) coreapi.ApprovalKind {
 		switch {
 		case strings.HasPrefix(string(name), "loans.payout."):
 			return coreapi.ApprovalKindPayouts
-		case strings.HasPrefix(string(name), "loans.change."), strings.HasPrefix(string(name), "loans.loss."), name == "loans.payment.relieve":
+		case strings.HasPrefix(string(name), "loans.change."), strings.HasPrefix(string(name), "loans.loss."), name == "loans.payment.relieve", name == "loans.payment.charge":
 			return coreapi.ApprovalKindTerms
 		case strings.HasPrefix(string(name), "loans.payment."):
 			return coreapi.ApprovalKindOther

@@ -57,6 +57,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			own["unused"],
 			own["provisions"],
 			own["provisions_sums"],
+			{Name: "savings_sums", Text: "Add up what came and went in savings and deposits", Whole: accounts.AddUpDay},
 			{Name: "month", Text: "Revaluation of foreign currencies at the end of a month", Later: "Exchange of currencies"},
 			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},

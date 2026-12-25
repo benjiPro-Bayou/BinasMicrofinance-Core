@@ -23,7 +23,7 @@ export const records: Record<string, string> = {
   'monitoring.alert': 'Alert', 'monitoring.case': 'Case', 'monitoring.rule': 'Rule that looks at payments', 'monitoring.payment': 'Payment that waited', 'monitoring.large': 'Large cash',
   'authority.ratio': 'Ratio', 'authority.form': 'What the authority wants', 'authority.report': 'Report for the authority',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
-  'provisions.month': 'Provisions of a month', 'provisions.rule': 'Rule for provisions',
+  'provisions.month': 'Provisions of a month', 'provisions.rule': 'Rule for provisions', 'possible.debt': 'Possible debt',
 };
 /** Groups and centers are kept like clients, so only the action tells them apart. */
 export const recordName = (record: string, action = '') => (record === 'clients.client' && action.startsWith('groups.') ? 'Group or center' : records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' '));

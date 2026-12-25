@@ -6020,6 +6020,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loans/{id}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a fee or a penalty by hand */
+        post: operations["chargeLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loans/{id}/refunds": {
         parameters: {
             query?: never;
@@ -8130,6 +8147,92 @@ export interface paths {
         put?: never;
         /** Book the provisions of a month */
         post: operations["bookProvisions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/possible-debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first */
+        get: operations["listPossibleDebts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/possible-debts/sums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Possible debts at the end of a day, for the balance sheet */
+        get: operations["sumPossibleDebts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/possible-debts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A possible debt with its history */
+        get: operations["getPossibleDebt"];
+        /** Write down or change a possible debt */
+        put: operations["savePossibleDebt"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/possible-debts/{id}/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that a part became a real debt */
+        post: operations["usePossibleDebt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/possible-debts/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that nothing can come of it any more */
+        post: operations["endPossibleDebt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14210,7 +14313,7 @@ export interface components {
          * @description applied: money that waited for its day paid what was due
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought" | "charge";
         LoanMovement: {
             /** Format: uuid */
             id: string;
@@ -14283,6 +14386,14 @@ export interface components {
             fees?: components["schemas"]["Amount"];
             penalties?: components["schemas"]["Amount"];
             tax?: components["schemas"]["Amount"];
+            reason: string;
+        };
+        LoanChargeInput: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            what: "fee" | "penalty";
+            /** @description What the client owes more from today on. No tax comes on top. */
+            amount: components["schemas"]["Amount"];
             reason: string;
         };
         LoanRefundInput: {
@@ -16438,6 +16549,98 @@ export interface components {
         ProvisionLoanList: {
             items: components["schemas"]["ProvisionLoan"][];
             next?: string;
+        };
+        /** @enum {string} */
+        PossibleDebtKind: "guarantee" | "letter_of_credit" | "credit_line";
+        /**
+         * @description over: the last day passed, and nobody ended it yet
+         * @enum {string}
+         */
+        PossibleDebtState: "open" | "over" | "used" | "ended";
+        PossibleDebt: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            /** @description Such as P-1001 */
+            number: string;
+            kind: components["schemas"]["PossibleDebtKind"];
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            /** @description Who can ask for the money. For a credit line the client */
+            beneficiary: string;
+            currency: string;
+            amount: string;
+            /** @description What became a real debt */
+            used: string;
+            /** @description What can still become a debt */
+            left: string;
+            security: string;
+            security_is?: string;
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            state: components["schemas"]["PossibleDebtState"];
+            closed_on?: components["schemas"]["Day"];
+            note?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        PossibleDebtList: {
+            items: components["schemas"]["PossibleDebt"][];
+            next?: string;
+        };
+        PossibleDebtStep: {
+            /** @enum {string} */
+            what: "written" | "changed" | "used" | "ended";
+            on: components["schemas"]["Day"];
+            /** @description What was used */
+            amount?: string;
+            /** @description What could still become a debt after it */
+            left: string;
+            ends_on: components["schemas"]["Day"];
+            note?: string;
+        };
+        PossibleDebtFull: {
+            debt: components["schemas"]["PossibleDebt"];
+            steps: components["schemas"]["PossibleDebtStep"][];
+        };
+        PossibleDebtInput: {
+            version: components["schemas"]["Version"];
+            kind: components["schemas"]["PossibleDebtKind"];
+            /** Format: uuid */
+            client_id: string;
+            beneficiary: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            /** @description What the security is worth, or 0 */
+            security: string;
+            security_is?: string;
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            note?: string;
+        };
+        PossibleDebtUse: {
+            version: components["schemas"]["Version"];
+            amount: components["schemas"]["Amount"];
+            note: string;
+        };
+        PossibleDebtEnd: {
+            version: components["schemas"]["Version"];
+            note: string;
+        };
+        PossibleDebtSum: {
+            /**
+             * @description loan_parts: parts of running loans that are not paid out yet
+             * @enum {string}
+             */
+            kind: "guarantee" | "letter_of_credit" | "credit_line" | "loan_parts";
+            count: number;
+            amount: string;
+            security?: string;
+            before?: string;
+        };
+        PossibleDebtSums: {
+            items: components["schemas"]["PossibleDebtSum"][];
+            total: string;
+            before?: string;
         };
     };
     responses: {
@@ -27269,6 +27472,34 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    chargeLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanChargeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
     refundLoan: {
         parameters: {
             query?: never;
@@ -31129,6 +31360,178 @@ export interface operations {
                     "application/json": components["schemas"]["Done"];
                 };
             };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPossibleDebts: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description Which ones */
+                list?: "open" | "over" | "closed";
+                /** @description Of one kind */
+                kind?: components["schemas"]["PossibleDebtKind"];
+                /** @description Of one client */
+                client?: string;
+                /** @description The number or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PossibleDebtList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sumPossibleDebts: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description At the end of this day */
+                until: components["schemas"]["Day"];
+                /** @description The same sums of another day beside them */
+                compare_until?: components["schemas"]["Day"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Possible debts at the end of a day, for the balance sheet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PossibleDebtSums"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPossibleDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A possible debt with its history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PossibleDebtFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePossibleDebt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PossibleDebtInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    usePossibleDebt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PossibleDebtUse"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endPossibleDebt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PossibleDebtEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };

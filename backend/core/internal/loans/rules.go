@@ -127,15 +127,19 @@ func Limits(ctx context.Context, q database.Querier) (out coreapi.LoanLimits, er
 		out.Items = append(out.Items, x)
 	}
 	// most gives the client or the sector with the largest sum.
-	largest := func(sql string, to any) error {
-		err := q.QueryRow(ctx, sql, out.Currency).Scan(to, &most)
+	largest := func(sql string, to any, more ...any) error {
+		err := q.QueryRow(ctx, sql, append([]any{out.Currency}, more...)...).Scan(to, &most)
 		if errors.Is(err, pgx.ErrNoRows) {
 			most, err = decimal.Zero, nil
 		}
 		return err
 	}
+	who, aside, err := asides(ctx, q, out.Currency)
+	if err != nil {
+		return out, err
+	}
 	var client uuid.UUID
-	if err := largest(`SELECT client_id, sum(amount) AS s FROM loans.promised WHERE currency = $1 GROUP BY client_id ORDER BY s DESC, client_id LIMIT 1`, &client); err != nil {
+	if err := largest(`SELECT client_id, sum(amount) AS s FROM (SELECT client_id, amount FROM loans.promised WHERE currency = $1 UNION ALL SELECT * FROM unnest($2::uuid[], $3::numeric[])) p GROUP BY client_id ORDER BY s DESC, client_id LIMIT 1`, &client, who, aside); err != nil {
 		return out, err
 	}
 	names, err := clients.Names(ctx, q, []uuid.UUID{client})
@@ -149,10 +153,12 @@ func Limits(ctx context.Context, q database.Querier) (out coreapi.LoanLimits, er
 		WITH RECURSIVE pair AS (SELECT client_id AS a, with_id AS b FROM loans.connection WHERE until IS NULL AND with_id IS NOT NULL UNION ALL SELECT with_id, client_id FROM loans.connection WHERE until IS NULL AND with_id IS NOT NULL),
 			way AS (SELECT a, a AS b FROM pair UNION SELECT w.a, p.b FROM way w JOIN pair p ON p.a = w.b),
 			circle AS (SELECT a AS client_id, min(b::text) AS first FROM way GROUP BY a)
-		SELECT c.first::uuid, sum(p.amount) AS s FROM circle c JOIN loans.promised p USING (client_id)
-		WHERE p.currency = $1 AND (NOT p.guarantee OR NOT EXISTS (
-			SELECT FROM loans.promised o JOIN circle d ON d.client_id = o.client_id WHERE o.application_id = p.application_id AND NOT o.guarantee AND d.first = c.first))
-		GROUP BY c.first ORDER BY s DESC, c.first LIMIT 1`, &client); err != nil {
+		SELECT x.first::uuid, sum(x.amount) AS s FROM (
+			SELECT c.first, p.amount FROM circle c JOIN loans.promised p USING (client_id)
+			WHERE p.currency = $1 AND (NOT p.guarantee OR NOT EXISTS (
+				SELECT FROM loans.promised o JOIN circle d ON d.client_id = o.client_id WHERE o.application_id = p.application_id AND NOT o.guarantee AND d.first = c.first))
+			UNION ALL SELECT c.first, a.amount FROM circle c JOIN unnest($2::uuid[], $3::numeric[]) a (client_id, amount) USING (client_id)) x
+		GROUP BY x.first ORDER BY s DESC, x.first LIMIT 1`, &client, who, aside); err != nil {
 		return out, err
 	}
 	if names, err = clients.Names(ctx, q, []uuid.UUID{client}); err != nil {

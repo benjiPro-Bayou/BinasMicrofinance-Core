@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"binascore.local/backend/platform/config"
 	"github.com/google/uuid"
 )
 
@@ -21,10 +22,10 @@ type lending struct {
 func lends(t *testing.T) lending { return lendsSince(t, "2026-12-24", "2026-12-28", "2026-07-07") }
 
 // lendsSince begins on another day, so that the day end has room to run.
-func lendsSince(t *testing.T, today, payout, opened string) lending {
+func lendsSince(t *testing.T, today, payout, opened string, also ...func(*config.Config)) lending {
 	t.Helper()
 	l := lending{payout: payout}
-	l.tester, l.bole = withStaff(t, today)
+	l.tester, l.bole = withStaff(t, today, also...)
 	l.officer, l.manager, l.employee = l.staffOf(l.bole, "bole")
 	l.does("/ledger/opening-balances", object{"office_id": l.bole, "currency": "ETB", "date": opened,
 		"debit": []object{part(l.account("10200"), "2000000")}, "credit": []object{part(l.account("31100"), "2000000")}}, "")

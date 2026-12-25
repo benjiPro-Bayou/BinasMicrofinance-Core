@@ -447,7 +447,7 @@ func (l *looker) persons(capital decimal.Decimal, one, joint, staff *decimal.Dec
 	}
 	for _, id := range takes {
 		if one != nil {
-			others, err := l.others(id)
+			others, err := l.owes(id)
 			if err != nil {
 				return err
 			}
@@ -473,7 +473,7 @@ func (l *looker) persons(capital decimal.Decimal, one, joint, staff *decimal.Dec
 			if len(all) < 2 {
 				continue
 			}
-			others, err := l.others(all...)
+			others, err := l.owes(all...)
 			if err != nil {
 				return err
 			}
