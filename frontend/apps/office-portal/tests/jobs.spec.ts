@@ -7,7 +7,7 @@ test('somebody looks at the last night and at the order of the day end', async (
   await page.getByRole('tab', { name: 'Last night' }).click();
   await expect(page.getByText('Business date 23 Dec 2026')).toBeVisible();
   await expect(page.getByText(/^(\d+) of \1$/)).toBeVisible(); // every office is a part of its own
-  await expect(page.getByLabel('Steps and parts').getByRole('row', { name: /7\. Calculate and book interest with tax Bole/ })).toBeVisible();
+  await expect(page.getByLabel('Steps and parts').getByRole('row', { name: /7\. Calculate and book interest with tax Head office/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Order' }).click();
   await expect(page.getByText('11. Move to the next business date')).toBeVisible();
   await page.getByRole('tab', { name: 'Catch up' }).click();
