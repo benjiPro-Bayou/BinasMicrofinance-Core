@@ -18,10 +18,13 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
+// looksEvery is the time between two looks at new payments.
+var looksEvery = 20 * time.Second
+
 // runMonitoring looks at new payments a few seconds after they were booked.
 // It is apart, so that a payment never waits for it.
 func (a *App) runMonitoring(ctx context.Context, i *program.Institution) {
-	every := time.NewTicker(20 * time.Second)
+	every := time.NewTicker(looksEvery)
 	defer every.Stop()
 	for {
 		select {

@@ -507,7 +507,7 @@ const texts: Record<string, string> = {
   warning_side: 'The warning must come before the limit is reached.',
   report_or_lines: 'Choose a ready report, or write the lines.',
   report_not_fit: 'This report needs an account or a person, or is a letter, or is switched off.',
-  report_not_yours: 'The ready report behind it is switched off, or your role may not see it.',
+  ready_report_not_yours: 'The ready report behind it is switched off, or your role may not see it.',
   report_only_part: 'Your role sees this report only for some offices. This needs all of them.',
   line_unknown: 'Choose two different lines of this report.',
   source_wrong: 'This part does not fit here. A ratio stands alone, and the past of loans is not kept.',

@@ -705,9 +705,14 @@ func TestScreens(t *testing.T) {
 	}
 	// Two for each kind of screen, because one of them approves what the other one asks. The tests sign in through the portal.
 	for _, name := range []string{"computer.screen", "phone.screen", "computer.second", "phone.second"} {
-		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
+		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator"), s.as("Compliance officer")}})
 		s.begin(name, code)
 	}
+	// Amounts that the limits of a client allow. The second rule waits only for the client of one test.
+	s.copy.db.Exec(t, `UPDATE monitoring.rule SET amount = 40000 WHERE rule IN ('in_and_out', 'large_cash')`)
+	s.copy.db.Exec(t, `UPDATE monitoring.rule SET amount = 40000, active = true WHERE rule = 'hold_fast'`)
+	looksEvery = time.Second
+	go s.app.runMonitoring(t.Context(), s.in())
 	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())

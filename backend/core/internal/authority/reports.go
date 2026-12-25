@@ -216,7 +216,7 @@ func (m Module) Prepare(ctx context.Context, i *program.Institution, id uuid.UUI
 	if f.ReportId != nil {
 		made, err := m.Reports.Whole(ctx, i, *f.ReportId, x.From, x.Until, currency.Code(), coreapi.ReportFileInputForm(f.File))
 		if errors.Is(err, record.NotFound) {
-			err = problem("report_not_yours", "the ready report behind it is switched off, or your role may not see it")
+			err = problem("ready_report_not_yours", "the ready report behind it is switched off, or your role may not see it")
 		}
 		if err != nil {
 			return out, err
