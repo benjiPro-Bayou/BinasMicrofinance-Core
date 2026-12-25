@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/calculation"
@@ -18,10 +19,22 @@ import (
 	"binascore.local/backend/platform/reach"
 )
 
-// loanNumber: no loan has been paid back here yet, so each one counts as the
-// first. The loans that were paid back count here as soon as there are
-// accounts.
-const loanNumber = 1
+// loanNumbers says which loan the next one of each client is. Only loans that
+// were paid back well count, and only of products that say so.
+func loanNumbers(ctx context.Context, q database.Querier, clients []uuid.UUID) (map[uuid.UUID]int, error) {
+	out := map[uuid.UUID]int{}
+	for _, id := range clients {
+		out[id] = 1
+	}
+	rows, err := q.Query(ctx, `SELECT client_id, count(*) FROM loans.account WHERE client_id = ANY($1) AND status = 'closed' AND counts AND well_paid GROUP BY client_id`, clients)
+	if err != nil {
+		return nil, err
+	}
+	var id uuid.UUID
+	var count int
+	_, err = pgx.ForEachRow(rows, []any{&id, &count}, func() error { out[id] += count; return nil })
+	return out, err
+}
 
 // factsOf reads what the product and the rules say today.
 func factsOf(ctx context.Context, q database.Querier, today day.Date, a application) (f facts, err error) {
@@ -54,6 +67,10 @@ func (f *facts) look(ctx context.Context, q database.Querier, k *personal.Keys, 
 		}
 		ids = append(ids, p.client)
 	}
+	var err error
+	if f.numbers, err = loanNumbers(ctx, q, ids); err != nil {
+		return err
+	}
 	for _, g := range a.guarantors {
 		ids = append(ids, g.client)
 	}
@@ -67,7 +84,6 @@ func (f *facts) look(ctx context.Context, q database.Querier, k *personal.Keys, 
 			f.things[s.item] = *thing
 		}
 	}
-	var err error
 	f.who, err = clients.Shorts(ctx, q, ids)
 	f.kind = f.who[a.client].Kind
 	return err
@@ -96,18 +112,18 @@ func (f *facts) work(ctx context.Context, q database.Querier, a *application, fi
 		}
 		return httpapi.Wrong(name, "terms_stay", "this product does not allow other terms for one loan")
 	}
-	if c := f.policy.Cycle(loanNumber); c != nil {
-		if ask.Rate == nil {
-			ask.Rate = c.Rate
-		}
-		if ask.Count == 0 && c.CountMost > 0 {
-			ask.Count = min(f.policy.CountUsual, c.CountMost)
-		}
-	}
 	f.terms, f.place = make([]coreapi.LoanAnswer, len(a.parts)), map[uuid.UUID]int{}
 	for n := range a.parts {
-		p := &a.parts[n]
+		p, ask := &a.parts[n], ask
 		f.place[p.client] = n
+		if c := f.policy.Cycle(f.numbers[p.client]); c != nil {
+			if ask.Rate == nil {
+				ask.Rate = c.Rate
+			}
+			if ask.Count == 0 && c.CountMost > 0 {
+				ask.Count = min(f.policy.CountUsual, c.CountMost)
+			}
+		}
 		ask.Amount = p.amount()
 		contract, from, err := products.LoanContract(ctx, q, a.product, 0, f.today, ask)
 		if err != nil {

@@ -3,6 +3,7 @@ package loans
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -115,21 +116,39 @@ func (l *looker) clients() error {
 // product looks at what the product asks for.
 func (l *looker) product() error {
 	a, p := l.a, l.f.policy
-	if c := p.Cycle(loanNumber); c != nil {
-		fine := true
-		for n, x := range a.parts {
-			if c.AmountMost != nil && x.amount().GreaterThan(*c.AmountMost) {
-				fine = false
-				l.say(coreapi.CheckCycle, coreapi.CheckStops, x.client, "above_cycle", "A first loan of this product is at most "+l.money(*c.AmountMost))
+	some, fine := false, true
+	for _, x := range a.parts {
+		number := l.f.numbers[x.client]
+		c := p.Cycle(number)
+		if c == nil {
+			continue
+		}
+		some = true
+		says := fmt.Sprintf("This is loan number %d of the client. ", number)
+		if c.AmountMost != nil && x.amount().GreaterThan(*c.AmountMost) {
+			fine = false
+			l.say(coreapi.CheckCycle, coreapi.CheckStops, x.client, "above_cycle", says+"The product allows at most "+l.money(*c.AmountMost))
+		}
+		if c.CountMost > 0 && x.contract.Terms.Loan.Count > c.CountMost {
+			fine = false
+			l.say(coreapi.CheckCycle, coreapi.CheckStops, x.client, "above_cycle", says+fmt.Sprintf("The product allows at most %d payments", c.CountMost))
+		}
+		if fine && len(a.parts) == 1 {
+			most := []string{}
+			if c.AmountMost != nil {
+				most = append(most, l.money(*c.AmountMost))
 			}
-			if c.CountMost > 0 && x.contract.Terms.Loan.Count > c.CountMost && n == 0 {
-				fine = false
-				l.say(coreapi.CheckCycle, coreapi.CheckStops, uuid.Nil, "above_cycle", "A first loan of this product has at most "+decimal.NewFromInt(int64(c.CountMost)).String()+" payments")
+			if c.CountMost > 0 {
+				most = append(most, fmt.Sprintf("%d payments", c.CountMost))
+			}
+			if len(most) > 0 {
+				l.say(coreapi.CheckCycle, coreapi.CheckFine, x.client, "", says+"The product allows "+strings.Join(most, " and "))
+				some = false
 			}
 		}
-		if fine {
-			l.say(coreapi.CheckCycle, coreapi.CheckFine, uuid.Nil, "", "Within what a first loan of this product allows")
-		}
+	}
+	if some && fine {
+		l.say(coreapi.CheckCycle, coreapi.CheckFine, uuid.Nil, "", "Within what the product allows for the number of loans that each client had")
 	}
 	for _, x := range a.parts {
 		here, err := l.others(x.client)
@@ -239,7 +258,7 @@ func (l *looker) taken() error {
 	}
 	rows, err := l.q.Query(l.ctx, `
 		SELECT s.item_id, sum(s.amount) FROM loans.security s JOIN loans.application a ON a.id = s.application_id
-		WHERE s.item_id = ANY($1) AND a.id <> $2 AND a.stage IN ('offer', 'ready') GROUP BY s.item_id`, ids, l.a.id)
+		WHERE s.item_id = ANY($1) AND a.id <> $2 AND a.id IN (SELECT application_id FROM loans.binding) GROUP BY s.item_id`, ids, l.a.id)
 	if err != nil {
 		return err
 	}

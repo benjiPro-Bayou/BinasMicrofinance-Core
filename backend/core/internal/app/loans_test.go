@@ -15,17 +15,21 @@ type lending struct {
 	officer, manager      tester
 	employee              string
 	simple, strict, terms string
+	payout                string // the day on which loans are paid out
 }
 
-func lends(t *testing.T) lending {
+func lends(t *testing.T) lending { return lendsSince(t, "2026-12-24", "2026-12-28", "2026-07-07") }
+
+// lendsSince begins on another day, so that the day end has room to run.
+func lendsSince(t *testing.T, today, payout, opened string) lending {
 	t.Helper()
-	l := lending{}
-	l.tester, l.bole = withStaff(t, "2026-12-24")
+	l := lending{payout: payout}
+	l.tester, l.bole = withStaff(t, today)
 	l.officer, l.manager, l.employee = l.staffOf(l.bole, "bole")
-	l.does("/ledger/opening-balances", object{"office_id": l.bole, "currency": "ETB", "date": "2026-07-07",
+	l.does("/ledger/opening-balances", object{"office_id": l.bole, "currency": "ETB", "date": opened,
 		"debit": []object{part(l.account("10200"), "2000000")}, "credit": []object{part(l.account("31100"), "2000000")}}, "")
 	terms := with(l.loanTerms(), object{"changeable": true, "loan_type": "business", "amount_most": "900000"})
-	sample := object{"date": "2026-12-24", "amount": "40000"}
+	sample := object{"date": today, "amount": "40000"}
 	l.simple = l.add("/products/loan", "Business loan", terms, sample)
 	l.strict = l.add("/products/loan", "Women loan", with(terms, object{"women_only": true, "age_least": 18, "age_most": 60, "guarantee": true, "guarantee_percent": "20", "security_percent": "50", "committee_above": "50000",
 		"active_most": 1, "from_pay": true, "bureau_check": true, "score_least": 500, "changeable": false}), sample)
@@ -34,7 +38,7 @@ func lends(t *testing.T) lending {
 
 // ask is the form for one person.
 func (l lending) form(client, amount string, more object) object {
-	return with(object{"version": 0, "client_id": client, "product_id": l.simple, "officer_id": l.employee, "payout_on": "2026-12-28",
+	return with(object{"version": 0, "client_id": client, "product_id": l.simple, "officer_id": l.employee, "payout_on": l.payout,
 		"members": []object{{"client_id": client, "amount": amount, "income": "30000"}}, "guarantors": []any{}, "security": []any{}, "files": []any{}}, more)
 }
 
@@ -66,7 +70,7 @@ func (l lending) approval(id string, more object) object {
 	for _, m := range a["members"].([]any) {
 		amounts = append(amounts, object{"client_id": m.(object)["client"].(object)["id"], "amount": m.(object)["asked"]})
 	}
-	return with(object{"version": a["version"], "amounts": amounts, "payout_on": "2026-12-28"}, more)
+	return with(object{"version": a["version"], "amounts": amounts, "payout_on": l.payout}, more)
 }
 
 func (l lending) approves(id, expected string) {
