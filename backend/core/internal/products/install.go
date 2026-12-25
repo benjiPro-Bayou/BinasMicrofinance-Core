@@ -18,11 +18,10 @@ import (
 // Start lists what a new institution begins with. In the content, "@name"
 // points to an earlier record of the list and "#code" to a ledger account.
 type Start []struct {
-	Key       string         `json:"key"`
-	Kind      string         `json:"kind"`
-	Name      string         `json:"name"`
-	ShortName *string        `json:"short_name"`
-	Content   map[string]any `json:"content"`
+	Key     string         `json:"key"`
+	Kind    string         `json:"kind"`
+	Name    string         `json:"name"`
+	Content map[string]any `json:"content"`
 }
 
 var pointer = regexp.MustCompile(`"(@[a-z0-9_]+|#[0-9A-Z.-]+)"`)
@@ -60,7 +59,7 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		if missing != "" {
 			return fmt.Errorf("start file: %s points to %s, which is not there", i.Name, missing)
 		}
-		in := coreapi.ItemInput{Name: i.Name, ShortName: i.ShortName, Status: coreapi.ItemActive}
+		in := coreapi.ItemInput{Name: i.Name, Status: coreapi.ItemActive}
 		if in.Content, err = plainText([]byte(text)); err != nil {
 			return err
 		}

@@ -21,7 +21,7 @@ const accountType = "account_type"
 
 func accountTypeKind() kind {
 	people := when("person=true")
-	return kind{ItemDescription: coreapi.ItemDescription{Kind: accountType, Group: GroupProduct, Name: "Account type", Plural: "Account types", ShortName: true,
+	return kind{ItemDescription: coreapi.ItemDescription{Kind: accountType, Group: GroupProduct, Name: "Account type", Plural: "Account types",
 		Columns: []string{"family", "withdraw", "owners_most", "signing"},
 		Note:    ptr("A savings or deposit product points to one type. A change counts for new accounts at once; accounts that are open keep their owners and signers."),
 		Sections: []coreapi.ItemSection{
