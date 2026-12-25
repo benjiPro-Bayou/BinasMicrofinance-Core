@@ -555,9 +555,14 @@ Limits:
 - Copies made before must be made again with `new-copy.sh`. A live plan needs
   the line `branch_portal` under `[release]`.
 
-## 2E Loan applications, the first half in the backend
+## 2E Loan applications, the first half
 
 From the first talk to the yes of the client, for a person, a company or a group.
+The pages are in the office portal under Back office, Loan applications: the list
+with the stages, a form in five steps that checks before it sends, one page for
+each application, the facts sheet to print and sign, the lending limits and the
+connected clients. `loan-applications.spec.ts` goes through them at both sizes, also
+with a request that is sent back.
 The decisions are in `docs/decisions/0022-loan-applications.md`.
 
 | Criterion | Proven by | Limits |
@@ -573,6 +578,8 @@ The decisions are in `docs/decisions/0022-loan-applications.md`.
 
 Limits:
 
+- The credit committee has its action, but its own page comes with the branch portal
+  (2G). Until then its members answer under "To check".
 - **Not built:** paying out, payments, changes of a loan, and the report of the
   loans to come. They need accounts (2C). Until then every loan of a client counts
   as the first one, and only approved applications count as loans here.

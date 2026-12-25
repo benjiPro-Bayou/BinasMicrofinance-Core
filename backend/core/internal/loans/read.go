@@ -145,6 +145,18 @@ func show(ctx context.Context, q database.Querier, list []application) ([]coreap
 	return out, nil
 }
 
+// Form gives the lists that somebody chooses from in an application.
+func Form(ctx context.Context, q database.Querier) (out coreapi.LoanApplicationForm, err error) {
+	all, err := products.Choices(ctx, q)
+	out.Lists = map[string][]string{}
+	for _, name := range []string{"purpose", "guarantor", "business_line"} {
+		if values, known := all[name]; known {
+			out.Lists[name] = values
+		}
+	}
+	return out, err
+}
+
 // Summary counts the applications in each stage that is not over.
 func Summary(ctx context.Context, q database.Querier, below *uuid.UUID) (out coreapi.LoanApplicationSummary, err error) {
 	out.Stages = []coreapi.LoanStageCount{}

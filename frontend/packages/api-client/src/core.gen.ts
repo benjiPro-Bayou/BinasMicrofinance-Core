@@ -3794,6 +3794,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loan-applications/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lists that the form of an application uses */
+        get: operations["getLoanApplicationForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loan-applications/check": {
         parameters: {
             query?: never;
@@ -7824,6 +7841,12 @@ export interface components {
             count: components["schemas"]["Count"];
             /** @description Days of the one that is there longest */
             longest: number;
+        };
+        LoanApplicationForm: {
+            /** @description The lists purpose, guarantor and business_line. One that is missing takes any text */
+            lists: {
+                [key: string]: string[];
+            };
         };
         LoanApplicationSummary: {
             /** @description Those that are not over */
@@ -14770,6 +14793,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoanApplicationSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanApplicationForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lists that the form of an application uses */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationForm"];
                 };
             };
             default: components["responses"]["Problem"];

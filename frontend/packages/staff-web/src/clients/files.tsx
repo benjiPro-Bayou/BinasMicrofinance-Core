@@ -8,13 +8,14 @@ import { problemOf, type Problem } from '../problems';
 import { uploading } from '../uploading';
 
 export type FileFacts = Pick<Schemas['File'], 'id' | 'name' | 'type' | 'size'>;
-/** Who has the file: a client, a request, or only the person who uploaded it. */
-export type From = { client: string } | { request: string } | 'own';
+/** Who has the file: a client, a request, an application for a loan, or only the person who uploaded it. */
+export type From = { client: string } | { request: string } | { application: string } | 'own';
 
 const read = (from: From, file: string, signal?: AbortSignal) => {
   const more = { parseAs: 'blob', signal } as const;
   if (from === 'own') return core.GET('/files/{id}', { params: { path: { id: file } }, ...more });
   if ('client' in from) return core.GET('/clients/{id}/files/{file}', { params: { path: { id: from.client, file } }, ...more });
+  if ('application' in from) return core.GET('/loan-applications/{id}/files/{file}', { params: { path: { id: from.application, file } }, ...more });
   return core.GET('/requests/{id}/files/{file}', { params: { path: { id: from.request, file } }, ...more });
 };
 

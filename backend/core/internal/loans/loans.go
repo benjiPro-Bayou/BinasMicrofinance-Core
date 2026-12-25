@@ -214,10 +214,14 @@ func lock(ctx context.Context, tx pgx.Tx) error {
 	return err
 }
 
+// stageNames are the stages as the pages call them.
+var stageNames = map[coreapi.LoanStage]string{coreapi.StageContact: "First talk", coreapi.StageDocuments: "Papers", coreapi.StageChecks: "Checks and decision", coreapi.StageOffer: "Client reads the facts",
+	coreapi.StageReady: "Ready to pay out", coreapi.StageRejected: "Rejected", coreapi.StageWithdrawn: "Withdrawn"}
+
 // kept is an application as the second person and the audit trail read it.
 func (a application) kept(name string, places int32, trial bool) map[string]any {
 	money := func(d decimal.Decimal) string { return a.currency + " " + d.StringFixed(places) }
-	out := map[string]any{"name": name, "client": a.client, "office": a.office, "officer": a.officer, "works on it": a.owner, "product": a.product, "stage": a.stage, "paid out on": a.payoutOn, "asked on": a.askedOn, "total": money(a.total())}
+	out := map[string]any{"name": name, "client": a.client, "office": a.office, "officer": a.officer, "works on it": a.owner, "product": a.product, "stage": stageNames[a.stage], "paid out on": a.payoutOn, "asked on": a.askedOn, "total": money(a.total())}
 	if !trial {
 		out["number"] = a.number
 	}

@@ -6537,6 +6537,12 @@ type LoanApplicationEnd struct {
 // LoanApplicationEndHow defines model for LoanApplicationEnd.How.
 type LoanApplicationEndHow string
 
+// LoanApplicationForm defines model for LoanApplicationForm.
+type LoanApplicationForm struct {
+	// Lists The lists purpose, guarantor and business_line. One that is missing takes any text
+	Lists map[string][]string `json:"lists"`
+}
+
 // LoanApplicationFull defines model for LoanApplicationFull.
 type LoanApplicationFull struct {
 	Application LoanApplication `json:"application"`
@@ -11796,6 +11802,9 @@ type ServerInterface interface {
 	// CheckLoanApplication The payments of a loan before it is sent, and what speaks against it
 	// (POST /loan-applications/check)
 	CheckLoanApplication(w http.ResponseWriter, r *http.Request)
+	// GetLoanApplicationForm The lists that the form of an application uses
+	// (GET /loan-applications/form)
+	GetLoanApplicationForm(w http.ResponseWriter, r *http.Request)
 	// GetLoanApplicationSummary How many applications are in each stage
 	// (GET /loan-applications/summary)
 	GetLoanApplicationSummary(w http.ResponseWriter, r *http.Request, params GetLoanApplicationSummaryParams)
@@ -20277,6 +20286,20 @@ func (siw *ServerInterfaceWrapper) CheckLoanApplication(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// GetLoanApplicationForm operation middleware
+func (siw *ServerInterfaceWrapper) GetLoanApplicationForm(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLoanApplicationForm(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLoanApplicationSummary operation middleware
 func (siw *ServerInterfaceWrapper) GetLoanApplicationSummary(w http.ResponseWriter, r *http.Request) {
 
@@ -27345,6 +27368,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/search", wrapper.Search)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-applications", wrapper.ListLoanApplications)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-applications/summary", wrapper.GetLoanApplicationSummary)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-applications/form", wrapper.GetLoanApplicationForm)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-applications/check", wrapper.CheckLoanApplication)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-applications/{id}", wrapper.GetLoanApplication)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/loan-applications/{id}", wrapper.SaveLoanApplication)
@@ -33229,6 +33253,44 @@ type CheckLoanApplicationdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response CheckLoanApplicationdefaultApplicationProblemPlusJSONResponse) VisitCheckLoanApplicationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLoanApplicationFormRequestObject struct {
+}
+
+type GetLoanApplicationFormResponseObject interface {
+	VisitGetLoanApplicationFormResponse(w http.ResponseWriter) error
+}
+
+type GetLoanApplicationForm200JSONResponse LoanApplicationForm
+
+func (response GetLoanApplicationForm200JSONResponse) VisitGetLoanApplicationFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLoanApplicationFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLoanApplicationFormdefaultApplicationProblemPlusJSONResponse) VisitGetLoanApplicationFormResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -39548,6 +39610,9 @@ type StrictServerInterface interface {
 	// CheckLoanApplication The payments of a loan before it is sent, and what speaks against it
 	// (POST /loan-applications/check)
 	CheckLoanApplication(ctx context.Context, request CheckLoanApplicationRequestObject) (CheckLoanApplicationResponseObject, error)
+	// GetLoanApplicationForm The lists that the form of an application uses
+	// (GET /loan-applications/form)
+	GetLoanApplicationForm(ctx context.Context, request GetLoanApplicationFormRequestObject) (GetLoanApplicationFormResponseObject, error)
 	// GetLoanApplicationSummary How many applications are in each stage
 	// (GET /loan-applications/summary)
 	GetLoanApplicationSummary(ctx context.Context, request GetLoanApplicationSummaryRequestObject) (GetLoanApplicationSummaryResponseObject, error)
@@ -43756,6 +43821,30 @@ func (sh *strictHandler) CheckLoanApplication(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CheckLoanApplicationResponseObject); ok {
 		if err := validResponse.VisitCheckLoanApplicationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLoanApplicationForm operation middleware
+func (sh *strictHandler) GetLoanApplicationForm(w http.ResponseWriter, r *http.Request) {
+	var request GetLoanApplicationFormRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLoanApplicationForm(ctx, request.(GetLoanApplicationFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLoanApplicationForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLoanApplicationFormResponseObject); ok {
+		if err := validResponse.VisitGetLoanApplicationFormResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
