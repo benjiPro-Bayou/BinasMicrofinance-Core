@@ -275,6 +275,14 @@ func (m *Module) Status(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 		return 0, httpapi.Wrong("what", "status_wrong", "this does not fit the state of the account")
 	}
 	h.reason = &in.Reason
+	if in.What != coreapi.WithdrawAccount {
+		paper, err := h.shown(ctx, tx, c.BusinessDate, in)
+		if err != nil {
+			return 0, err
+		}
+		text := in.Reason + " (" + paper + ")"
+		h.reason = &text
+	}
 	if in.What == coreapi.WithdrawAccount {
 		h.status, h.closedOn = coreapi.AccountWithdrawn, &c.BusinessDate
 		return h.save(ctx, tx, c, func() error {

@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/collateral"
 	"binascore.local/backend/core/internal/committee"
+	"binascore.local/backend/core/internal/complaints"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/groups"
@@ -76,6 +77,7 @@ type App struct {
 	loans        loans.Module
 	counter      counter.Module
 	committee    *committee.Module
+	complaints   complaints.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -85,7 +87,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -96,7 +98,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -108,6 +110,14 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.approvals = approvals.New(a.access, catalogue)
 	a.committee = committee.New(a.access)
 	a.approvals.Answered = a.limits.Answered
+	a.approvals.Hidden = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
+		if record != complaints.Record {
+			return uuid.Nil, nil
+		}
+		return complaints.Hidden(ctx, q, id)
+	}
+	a.complaints = complaints.Module{Accounts: &a.accounts, Tell: a.tellClient, Staff: a.access.TellUsers, Those: a.access.TellAt}
+	a.complaints.Join(&a.clients)
 	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
 		if record != loans.Record {
 			return uuid.Nil, nil

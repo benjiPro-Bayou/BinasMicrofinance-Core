@@ -420,57 +420,6 @@ func Watched(ctx context.Context, tx pgx.Tx, date day.Date) (out []products.Acco
 	return out, err
 }
 
-// Unused gives the accounts of a product that nobody used for too long.
-func Unused(ctx context.Context, tx pgx.Tx, date day.Date, product, after uuid.UUID, limit int) ([]uuid.UUID, error) {
-	t, _, err := products.TermsOf(ctx, tx, product, date)
-	if err != nil {
-		return nil, err
-	}
-	return ids(ctx, tx, `SELECT id FROM accounts.account WHERE product_id = $1 AND id > $2 AND (status = 'active' AND used_on <= $3 OR status = 'dormant' AND used_on <= $4) ORDER BY id LIMIT $5`,
-		product, after, date.Add(-t.Dormant), date.Add(-t.Unclaimed), limit)
-}
-
-// Rest marks accounts that nobody uses, and in the end moves their money to
-// the unclaimed money.
-func Rest(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) error {
-	all, err := hold(ctx, tx, c.BusinessDate, terms{}, ids...)
-	if err != nil {
-		return err
-	}
-	for _, id := range ids {
-		h := all[id]
-		if h.status == coreapi.AccountActive {
-			h.status = coreapi.AccountDormant
-			if _, err := h.save(ctx, tx, c, nil); err != nil {
-				return err
-			}
-			continue
-		}
-		if len(h.stops) > 0 || !h.Balance.IsPositive() || h.terms.Books.Unclaimed == uuid.Nil {
-			continue
-		}
-		if err := h.settleInterest(ctx, tx, c, false); err != nil {
-			return err
-		}
-		all := h.Balance
-		h.terms.BalanceLeast = decimal.Zero
-		b := booking{source: "accounts.unclaimed", about: id, office: h.office}
-		b.move(move{h: h, kind: coreapi.MoveUnclaimed, amount: all.Neg()})
-		b.put(h.terms.Currency, h.office, h.terms.Books.Unclaimed, all)
-		if _, err := b.book(ctx, tx, c); err != nil {
-			return err
-		}
-		h.status, h.unclaimed = coreapi.AccountUnclaimed, all
-		if _, err := h.save(ctx, tx, c, func() error {
-			_, err := tx.Exec(ctx, `DELETE FROM accounts.interest WHERE account_id = $1`, id)
-			return err
-		}); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // Ending gives the stops whose last day is over tonight.
 func Ending(ctx context.Context, tx pgx.Tx, date day.Date, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 	return ids(ctx, tx, `SELECT id FROM accounts.stop WHERE until_on <= $1 AND ended_on IS NULL AND until_on IS NOT NULL AND id > $2 ORDER BY id LIMIT $3`, date, after, limit)

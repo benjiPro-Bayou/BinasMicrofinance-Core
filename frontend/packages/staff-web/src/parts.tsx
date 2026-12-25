@@ -88,9 +88,9 @@ export function Form({ title, right, action, atOnce, wrong, hideSend, saving, fi
 }
 
 /** For lists by time, which are never counted. */
-export const NewestFirst = ({ pages, next }: { pages: ReturnType<typeof usePages>; next?: string }) => (
+export const NewestFirst = ({ pages, next, order = 'The newest first' }: { pages: ReturnType<typeof usePages>; next?: string; order?: string }) => (
   <div className="pager">
-    <span>The newest first</span>
+    <span>{order}</span>
     <div className="row">
       <Button disabled={!pages.previous} onClick={pages.previous}>Previous</Button>
       <Button disabled={!next} onClick={pages.next(next)}>Next</Button>

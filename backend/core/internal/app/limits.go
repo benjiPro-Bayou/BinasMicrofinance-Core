@@ -35,16 +35,20 @@ func (a *App) joinLimits() {
 		}
 		return out, err
 	}
-	a.limits.TellClient = func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, client uuid.UUID, kind string, values func(string) map[string]string) (bool, error) {
-		phone, email, language, err := clients.Contact(ctx, tx, keys, client)
-		if err != nil || phone.Reveal() == "" {
-			return false, err // who has no phone hears it at the branch
-		}
-		_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Email: email, Language: language}, values(language))
-		return true, err
-	}
+	a.limits.TellClient = a.tellClient
 	a.limits.TellStaff = a.access.TellAt
 	a.limits.Join(&a.clients, &a.accounts)
+}
+
+// tellClient sends a message to a client in the own language. Who has no phone
+// hears it at the branch.
+func (a *App) tellClient(ctx context.Context, tx pgx.Tx, keys *personal.Keys, client uuid.UUID, kind string, values func(string) map[string]string) (bool, error) {
+	phone, email, language, err := clients.Contact(ctx, tx, keys, client)
+	if err != nil || phone.Reveal() == "" {
+		return false, err
+	}
+	_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Email: email, Language: language}, values(language))
+	return true, err
 }
 
 // stopped keeps a payment that a limit or a block stopped. Its own transaction
@@ -60,7 +64,8 @@ func (a *App) stopped(ctx context.Context, i *program.Institution, why error) er
 	return why
 }
 
-// runLimits sends what clients and branches hear about limits and blocks.
+// runLimits sends what clients and branches hear about limits and blocks, and
+// reminds of late complaints.
 func (a *App) runLimits(ctx context.Context, i *program.Institution) {
 	every := time.NewTicker(3 * time.Second)
 	defer every.Stop()
@@ -73,12 +78,12 @@ func (a *App) runLimits(ctx context.Context, i *program.Institution) {
 		}
 		err := a.tellLimits(ctx, i, time.Now().Add(10*time.Second))
 		if err == nil && time.Since(reminded) > time.Minute {
-			if err = a.remindLimits(ctx, i); err == nil {
+			if err = errors.Join(a.remindLimits(ctx, i), a.tellComplaints(ctx, i, time.Now().Add(10*time.Second))); err == nil {
 				reminded = time.Now()
 			}
 		}
 		if err != nil && ctx.Err() == nil {
-			a.log.Error("the messages about limits did not go on", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+			a.log.Error("the messages about limits and complaints did not go on", "alert", "work_failed", "institution", i.Code, "error", err.Error())
 			select {
 			case <-ctx.Done():
 			case <-time.After(20 * time.Second):
