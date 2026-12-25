@@ -10,6 +10,7 @@ import { useForm, useSaving } from '@binas/staff-web/data';
 import { ExceptionForm, SpecialForm } from '@binas/staff-web/limits/forms';
 import { Form, fullDay } from '@binas/staff-web/parts';
 import type { Action } from '../../../../shared/clients/actions';
+import { ToNewDeath } from '../../../../shared/deaths/form';
 import type { Known } from './client';
 
 /** What is done only with persons and companies. */
@@ -23,6 +24,7 @@ export function useOwnActions(known: Known): Action[] {
       ['limits.exception.save', 'Ask for an exception', <ExceptionForm key="exception" client={client} done={known.again} />],
     ] as Action[] : []),
     ...(open ? [['clients.risk.set', 'Set the risk', <Risk key="risk" {...known} />], ['clients.record.merge', 'Join two records', <Join key="join" {...known} />]] as Action[] : []),
+    ...(status === 'active' && known.c.client.kind === 'person' ? [['deaths.case.record', 'The client died', <ToNewDeath key="death" id={id} />]] as Action[] : []),
   ];
 }
 

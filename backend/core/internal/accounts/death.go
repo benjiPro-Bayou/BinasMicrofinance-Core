@@ -171,8 +171,8 @@ func (m *Module) Inherit(ctx context.Context, tx pgx.Tx, c change.Record, client
 		return problem("account_held", "something still holds this account; end that first")
 	case h.status == coreapi.AccountPending:
 		return errPending
-	case heir.client == client || heir.kind != coreapi.AccountSavings || heir.status != coreapi.AccountActive:
-		return small("to_id", "choose an active savings account of somebody who inherits")
+	case heir.client == client || heir.kind != coreapi.AccountSavings || heir.status != coreapi.AccountActive && heir.status != coreapi.AccountPending: // a new one begins with this money
+		return small("to_id", "choose a savings account of somebody who inherits that is in use")
 	case heir.currency != h.currency:
 		return small("to_id", "this account has another currency")
 	}

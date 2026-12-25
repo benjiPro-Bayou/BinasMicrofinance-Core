@@ -35,7 +35,7 @@ export function useActions({ of, done }: Props, more: Action[] = []): Action[] {
       ['clients.staff.assign', 'Who looks after', <Assign key="staff" of={of} done={done} />], ['clients.office.move', 'Move to another office', <Move key="office" of={of} done={done} />],
     ] as Action[] : []),
     ...more,
-    ...(status === 'active' ? [to('closed')] : status === 'pending' ? [to('rejected'), to('withdrawn')] : status === 'merged' ? [] : [to('active')]),
+    ...(status === 'active' ? [to('closed')] : status === 'pending' ? [to('rejected'), to('withdrawn')] : status === 'merged' || status === 'deceased' ? [] : [to('active')]),
   ];
   return all.filter(([right]) => makes(right));
 }

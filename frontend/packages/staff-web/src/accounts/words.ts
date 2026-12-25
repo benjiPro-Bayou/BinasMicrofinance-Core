@@ -24,7 +24,7 @@ export const moves: Record<Schemas['MovementKind'], string> = {
 export const signings: Record<Schemas['SigningRule'], string> = { any: 'Any one of them', two: 'Any two of them', all: 'All of them' };
 export const roles: Record<Schemas['AccountRole'], string> = { owner: 'Owner', signer: 'May sign' };
 export const stopWhats: Record<Schemas['StopWhat'], string> = { debit: 'No money out', credit: 'No money in', all: 'No money in or out', amount: 'An amount is held' };
-export const stopSources: Record<Schemas['StopSource'], string> = { client: 'Branch or client', order: 'Court or authority', payment: 'A payment', loan: 'A loan', system: 'The day end' };
+export const stopSources: Record<Schemas['StopSource'], string> = { client: 'Branch or client', order: 'Court or authority', payment: 'A payment', loan: 'A loan', system: 'The day end', death: 'The client died' };
 export const takeRules: Record<Schemas['AccountRules']['withdraw'], string> = { any: 'At any time', notice: 'After a notice', loan: 'When no loan is open', goal: 'When the goal is reached' };
 export const chargeTimes: Record<string, string> = {
   opening: 'On opening', monthly: 'Each month', yearly: 'Each year', withdrawal: 'Each withdrawal', overdraft: 'Overdraft', missed: 'Missed deposit', closing: 'On closing',

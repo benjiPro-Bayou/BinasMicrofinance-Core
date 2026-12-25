@@ -7,7 +7,7 @@ export type Need = Schemas['ClientNeed'];
 type Status = Schemas['ClientStatus'];
 
 export const statuses: Record<Status, [string, Tone]> = {
-  pending: ['Pending', 'wait'], active: ['Active', 'good'], closed: ['Closed', 'off'], rejected: ['Rejected', 'bad'], withdrawn: ['Withdrawn', 'off'], merged: ['Joined', 'off'],
+  pending: ['Pending', 'wait'], active: ['Active', 'good'], closed: ['Closed', 'off'], rejected: ['Rejected', 'bad'], withdrawn: ['Withdrawn', 'off'], merged: ['Joined', 'off'], deceased: ['Deceased', 'off'],
 };
 export const kindNames: Record<Schemas['ClientKind'], string> = { person: 'Person', company: 'Company', group: 'Group', center: 'Center' };
 export const risks: Record<Schemas['RiskLevel'], [string, Tone]> = { low: ['Low', 'good'], medium: ['Medium', 'wait'], high: ['High', 'bad'] };
