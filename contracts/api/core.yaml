@@ -4306,6 +4306,101 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LateLetterText" }
         default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/court:
+    put:
+      operationId: saveCourtCase
+      summary: Write down a case in court because of a late loan
+      x-action: recovery.court.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CourtCaseInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/taking:
+    post:
+      operationId: takeSecurity
+      summary: Take a security because a loan is not paid
+      x-action: recovery.security.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TakeSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/return:
+    post:
+      operationId: returnSecurity
+      summary: Give a security back that was taken
+      x-action: recovery.security.take
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /late-loans/{id}/securities/{item}/sale:
+    get:
+      operationId: previewSecuritySale
+      summary: What the money from a security would pay
+      x-action: recovery.loan.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { name: price, in: query, required: true, description: What the buyer pays, schema: { $ref: "#/components/schemas/Amount" } }
+        - { name: costs, in: query, required: true, description: "What the sale and the court cost, or 0", schema: { $ref: "#/components/schemas/Amount" } }
+      responses:
+        "200":
+          description: What the money from a security would pay
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SecuritySale" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: sellSecurity
+      summary: Sell a security. The money pays the loan, and what is left goes back to the owner
+      x-action: recovery.security.sell
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: item, in: path, required: true, description: The security, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SellSecurityInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /late-loans/{id}/decisions:
     post:
       operationId: decideLateLoan
@@ -13026,7 +13121,7 @@ components:
       type: object
       required: [what, on, at]
       properties:
-        what: { type: string, enum: [late, message, contact, letter, decision, promise_kept, promise_broken, over], x-enum-varnames: [LateBegan, LateMessage, LateContact, LateLetterSent, LateDecided, LatePromiseKept, LatePromiseBroken, LateOver] }
+        what: { type: string, enum: [late, message, contact, letter, decision, promise_kept, promise_broken, over, court, taken, sold, returned], x-enum-varnames: [LateBegan, LateMessage, LateContact, LateLetterSent, LateDecided, LatePromiseKept, LatePromiseBroken, LateOver, LateCourt, LateTaken, LateSold, LateReturned] }
         on: { $ref: "#/components/schemas/Day" }
         at: { type: string, format: date-time }
         by: { type: string, description: "Who did it. Empty: the system" }
@@ -13045,15 +13140,90 @@ components:
         amount: { type: string, description: What was promised }
         pay_on: { $ref: "#/components/schemas/Day" }
         files: { type: array, items: { $ref: "#/components/schemas/File" } }
+    CourtState:
+      type: string
+      enum: [open, won, lost, settled]
+      x-enum-varnames: [CourtOpen, CourtWon, CourtLost, CourtSettled]
+    CourtCase:
+      type: object
+      required: [version, court, number, state, costs]
+      properties:
+        version: { type: integer }
+        court: { type: string }
+        number: { type: string }
+        state: { $ref: "#/components/schemas/CourtState" }
+        next_on: { $ref: "#/components/schemas/Day", description: Next day in court }
+        costs: { type: string, description: What it cost until now }
+    CourtCaseInput:
+      type: object
+      required: [version, court, number, state, costs, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        court: { type: string, minLength: 1, maxLength: 200 }
+        number: { type: string, minLength: 1, maxLength: 60, description: Number of the case }
+        state: { $ref: "#/components/schemas/CourtState" }
+        next_on: { $ref: "#/components/schemas/Day" }
+        costs: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, maxLength: 1000 }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    LateSecurity:
+      type: object
+      required: [item, name, owner, version, state, accounts]
+      properties:
+        item: { type: string, format: uuid }
+        name: { type: string }
+        owner: { $ref: "#/components/schemas/Named" }
+        amount: { type: string, description: For how much it stands }
+        version: { type: integer }
+        state: { type: string, enum: [here, taken, sold, returned], x-enum-varnames: [SecurityHere, SecurityTaken, SecuritySold, SecurityReturned] }
+        taken_on: { $ref: "#/components/schemas/Day" }
+        ended_on: { $ref: "#/components/schemas/Day" }
+        buyer: { type: string }
+        sale: { $ref: "#/components/schemas/SecuritySale" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/LoanMoneyAccount" }, description: Accounts of the owner that can get the money }
+    SecuritySale:
+      type: object
+      required: [price, costs, to_loan, back]
+      properties:
+        price: { type: string }
+        costs: { type: string }
+        to_loan: { type: string }
+        back: { type: string, description: What goes back to the owner }
+    TakeSecurityInput:
+      type: object
+      required: [version, note, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        note: { type: string, minLength: 1, maxLength: 1000, description: Where it is and who saw it }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    ReturnSecurityInput:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    SellSecurityInput:
+      type: object
+      required: [version, buyer, price, costs, account_id, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        buyer: { type: string, minLength: 1, maxLength: 200 }
+        price: { $ref: "#/components/schemas/Amount" }
+        costs: { $ref: "#/components/schemas/Amount" }
+        account_id: { type: string, format: uuid, description: "The account of the owner. All money comes in there, and the loan is paid from it" }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
     LateLoanFull:
       type: object
-      required: [late, history, promises, guarantors, letters, from, until]
+      required: [late, history, promises, guarantors, letters, securities, may_take, from, until]
       properties:
         late: { $ref: "#/components/schemas/LateLoan" }
         history: { type: array, items: { $ref: "#/components/schemas/LateEvent" }, description: The last comes first }
         promises: { type: array, items: { $ref: "#/components/schemas/Promise" } }
         guarantors: { type: array, items: { $ref: "#/components/schemas/Named" } }
         letters: { type: integer, description: Letters since the loan became late }
+        court: { $ref: "#/components/schemas/CourtCase" }
+        securities: { type: array, items: { $ref: "#/components/schemas/LateSecurity" } }
+        may_take: { type: boolean, description: It was decided to take the security or to go to court }
         from: { type: string, description: No call and no visit before }
         until: { type: string, description: No call and no visit after }
     ComplaintList:
@@ -14693,8 +14863,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment, money_back]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment, MoveMoneyBack]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment, money_back, security_sale]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment, MoveMoneyBack, MoveSecuritySale]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]

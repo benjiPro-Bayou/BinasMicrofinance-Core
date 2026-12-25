@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 // The next step of a late loan comes by its late days, a promise is checked in
@@ -164,4 +166,110 @@ func TestStepsForLateLoans(t *testing.T) {
 	if got := s.read(at); words(got["version"], len(got["steps"].([]any))) != "1 2" {
 		t.Errorf("the new rule: %v", got)
 	}
+}
+
+// The money from a security pays the costs, then the loan, and what is left
+// goes back to the owner (A16.4).
+func TestSellingASecurity(t *testing.T) {
+	t.Parallel()
+	l := pays(t)
+	gold := l.add("/risk-rules/collateral_type", "Gold", object{"quality": "21 carat", "unit": "gram", "currency": "ETB", "price": "1000", "share": "80"}, object{"quantity": "10"})
+	pledges := func(client string) (item, application string) {
+		t.Helper()
+		item = newID()
+		l.officer.put("/clients/"+client+"/collateral/"+item, object{"version": 0, "type_id": gold, "name": "Gold chain", "quantity": "70", "files": []any{}, "status": "here"}, "")
+		return item, l.ready(client, "40000", object{"security": []object{{"client_id": client, "item_id": item, "amount": "40000"}}})
+	}
+	almaz, account := l.saver("Almaz")
+	tigist, hers := l.saver("Tigist")
+	chain, first := pledges(almaz)
+	ring, second := pledges(tigist)
+	l.nights("2025-12-29")
+	loan := l.paysOut(first, almaz, account, nil, "")
+	other := l.paysOut(second, tigist, hers, nil, "")
+	l.nights("2026-02-02")
+
+	about := func(loan, path string) string { return "/late-loans/" + loan + path }
+	late := func(loan string) object { t.Helper(); return l.read(about(loan, "")) }
+	thing := func(loan string) object { t.Helper(); return late(loan)["securities"].([]any)[0].(object) }
+	takes := func(loan, item, expected string) {
+		t.Helper()
+		l.does(about(loan, "/securities/"+item+"/taking"), object{"version": thing(loan)["version"], "note": "In the safe, seen by two", "files": []any{}}, expected)
+	}
+	decides := func(loan, what string) {
+		t.Helper()
+		l.does(about(loan, "/decisions"), object{"version": late(loan)["late"].(object)["version"], "decision": what, "why": "She does not answer", "files": []any{}}, "")
+	}
+	takes(loan, chain, "security_not_decided")
+	decides(loan, "security")
+	takes(loan, ring, "not_found")
+	takes(loan, chain, "")
+	takes(loan, chain, "security_state")
+	l.does(about(loan, "/securities/"+chain+"/return"), object{"version": 1, "reason": "She promised to pay"}, "")
+	takes(loan, chain, "")
+	x := thing(loan)
+	if words(x["state"], x["version"], x["name"], x["amount"], len(x["accounts"].([]any))) != "taken 3 Gold chain 40000.00 1" {
+		t.Fatalf("the security: %v", x)
+	}
+
+	// The court.
+	court := func(more object, expected string) {
+		t.Helper()
+		l.put(about(loan, "/court"), with(object{"version": 0, "court": "Bole first instance court", "number": "221/2018", "state": "open", "next_on": "2026-02-20", "costs": "350", "files": []any{}}, more), expected)
+	}
+	court(object{"next_on": "2026-02-01"}, "date_wrong")
+	court(object{"costs": "1.005"}, "amount_wrong")
+	court(nil, "")
+	court(nil, "changed_meanwhile")
+	court(object{"version": 1, "state": "won", "note": "The chain is sold"}, "")
+	if c := late(loan)["court"].(object); words(c["state"], c["version"], c["next_on"], c["number"]) != words("won", 2, nil, "221/2018") {
+		t.Errorf("the court: %v", c)
+	}
+
+	// More money than the loan needs.
+	sale := "/securities/" + chain + "/sale"
+	sells := func(more object, expected string) {
+		t.Helper()
+		l.does(about(loan, sale), with(object{"version": 3, "buyer": "Abebe Gold Shop", "price": "60000", "costs": "2000", "account_id": account, "files": []any{}}, more), expected)
+	}
+	before := l.balance("10200")
+	p := l.read(about(loan, sale+"?price=60000&costs=2000"))
+	sells(object{"costs": "60000"}, "costs_too_high")
+	sells(object{"price": "0"}, "amount_wrong")
+	sells(object{"account_id": hers}, "account_of_other")
+	sells(object{"version": 1}, "changed_meanwhile")
+	sells(nil, "")
+	sells(object{"version": 4}, "not_late")
+	got := thing(loan)["sale"].(object)
+	if words(got) != words(p) || got["price"] != "60000.00" || got["back"] == "0.00" {
+		t.Errorf("the sale %v is not what the page showed: %v", got, p)
+	}
+	if s := l.read("/loans/" + loan)["loan"].(object); s["status"] != "closed" {
+		t.Errorf("the loan: %v", s)
+	}
+	moves := l.items("/accounts/" + account + "/movements")
+	if a, b := moves[0].(object), moves[1].(object); words(a["kind"], a["amount"], b["kind"], b["amount"]) != words("loan_payment", "-"+got["to_loan"].(string), "security_sale", "58000.00") || a["balance"] != decimal.RequireFromString("40100").Add(decimal.RequireFromString(got["back"].(string))).StringFixed(2) {
+		t.Errorf("the account: %v %v", a, b)
+	}
+	if l.balance("10200") == before {
+		t.Error("the bank did not get the money")
+	}
+	if item := l.items("/clients/" + almaz + "/collateral")[0].(object); item["status"] != "gone" {
+		t.Errorf("the chain: %v", item)
+	}
+
+	// Less than the loan needs: all of it pays, and the loan is late still.
+	decides(other, "court")
+	takes(other, ring, "")
+	l.does(about(other, "/securities/"+ring+"/sale"), object{"version": 1, "buyer": "Abebe Gold Shop", "price": "3000", "costs": "0", "account_id": hers, "files": []any{}}, "")
+	if s := thing(other)["sale"].(object); words(s["to_loan"], s["back"]) != "3000.00 0.00" {
+		t.Errorf("a small sale: %v", s)
+	}
+	l.expect("her money", l.money(hers), "40100.00 40100.00")
+	l.nights("2026-02-03")
+	if len(l.items("/late-loans?list=late")) != 1 {
+		t.Error("the loan that is not paid back is not late")
+	}
+	l.balanced()
+	l.troubles(0)
 }

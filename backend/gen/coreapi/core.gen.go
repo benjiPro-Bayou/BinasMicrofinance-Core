@@ -1591,6 +1591,30 @@ func (e CountryRulesWeekStart) Valid() bool {
 	}
 }
 
+// Defines values for CourtState.
+const (
+	CourtLost    CourtState = "lost"
+	CourtOpen    CourtState = "open"
+	CourtSettled CourtState = "settled"
+	CourtWon     CourtState = "won"
+)
+
+// Valid indicates whether the value is a known member of the CourtState enum.
+func (e CourtState) Valid() bool {
+	switch e {
+	case CourtLost:
+		return true
+	case CourtOpen:
+		return true
+	case CourtSettled:
+		return true
+	case CourtWon:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CurrencyRounding.
 const (
 	CurrencyRoundingHalfEven CurrencyRounding = "half_even"
@@ -2303,12 +2327,16 @@ func (e LateDecision) Valid() bool {
 const (
 	LateBegan         LateEventWhat = "late"
 	LateContact       LateEventWhat = "contact"
+	LateCourt         LateEventWhat = "court"
 	LateDecided       LateEventWhat = "decision"
 	LateLetterSent    LateEventWhat = "letter"
 	LateMessage       LateEventWhat = "message"
 	LateOver          LateEventWhat = "over"
 	LatePromiseBroken LateEventWhat = "promise_broken"
 	LatePromiseKept   LateEventWhat = "promise_kept"
+	LateReturned      LateEventWhat = "returned"
+	LateSold          LateEventWhat = "sold"
+	LateTaken         LateEventWhat = "taken"
 )
 
 // Valid indicates whether the value is a known member of the LateEventWhat enum.
@@ -2317,6 +2345,8 @@ func (e LateEventWhat) Valid() bool {
 	case LateBegan:
 		return true
 	case LateContact:
+		return true
+	case LateCourt:
 		return true
 	case LateDecided:
 		return true
@@ -2329,6 +2359,12 @@ func (e LateEventWhat) Valid() bool {
 	case LatePromiseBroken:
 		return true
 	case LatePromiseKept:
+		return true
+	case LateReturned:
+		return true
+	case LateSold:
+		return true
+	case LateTaken:
 		return true
 	default:
 		return false
@@ -2371,6 +2407,30 @@ func (e LateLetterWay) Valid() bool {
 	case LetterBySms:
 		return true
 	case LetterOnPaper:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LateSecurityState.
+const (
+	SecurityHere     LateSecurityState = "here"
+	SecurityReturned LateSecurityState = "returned"
+	SecuritySold     LateSecurityState = "sold"
+	SecurityTaken    LateSecurityState = "taken"
+)
+
+// Valid indicates whether the value is a known member of the LateSecurityState enum.
+func (e LateSecurityState) Valid() bool {
+	switch e {
+	case SecurityHere:
+		return true
+	case SecurityReturned:
+		return true
+	case SecuritySold:
+		return true
+	case SecurityTaken:
 		return true
 	default:
 		return false
@@ -3534,21 +3594,22 @@ func (e MessageKindClass) Valid() bool {
 
 // Defines values for MovementKind.
 const (
-	MoveCharge      MovementKind = "charge"
-	MoveChargeTax   MovementKind = "charge_tax"
-	MoveDeposit     MovementKind = "deposit"
-	MoveDividend    MovementKind = "dividend"
-	MoveInterest    MovementKind = "interest"
-	MoveLoan        MovementKind = "loan"
-	MoveLoanPayment MovementKind = "loan_payment"
-	MoveMoneyBack   MovementKind = "money_back"
-	MoveOpening     MovementKind = "opening"
-	MoveOverdraft   MovementKind = "overdraft"
-	MoveShares      MovementKind = "shares"
-	MoveTax         MovementKind = "tax"
-	MoveTransfer    MovementKind = "transfer"
-	MoveUnclaimed   MovementKind = "unclaimed"
-	MoveWithdrawal  MovementKind = "withdrawal"
+	MoveCharge       MovementKind = "charge"
+	MoveChargeTax    MovementKind = "charge_tax"
+	MoveDeposit      MovementKind = "deposit"
+	MoveDividend     MovementKind = "dividend"
+	MoveInterest     MovementKind = "interest"
+	MoveLoan         MovementKind = "loan"
+	MoveLoanPayment  MovementKind = "loan_payment"
+	MoveMoneyBack    MovementKind = "money_back"
+	MoveOpening      MovementKind = "opening"
+	MoveOverdraft    MovementKind = "overdraft"
+	MoveSecuritySale MovementKind = "security_sale"
+	MoveShares       MovementKind = "shares"
+	MoveTax          MovementKind = "tax"
+	MoveTransfer     MovementKind = "transfer"
+	MoveUnclaimed    MovementKind = "unclaimed"
+	MoveWithdrawal   MovementKind = "withdrawal"
 )
 
 // Valid indicates whether the value is a known member of the MovementKind enum.
@@ -3573,6 +3634,8 @@ func (e MovementKind) Valid() bool {
 	case MoveOpening:
 		return true
 	case MoveOverdraft:
+		return true
+	case MoveSecuritySale:
 		return true
 	case MoveShares:
 		return true
@@ -8812,6 +8875,41 @@ type CountryRulesNumberFormat string
 // CountryRulesWeekStart defines model for CountryRules.WeekStart.
 type CountryRulesWeekStart string
 
+// CourtCase defines model for CourtCase.
+type CourtCase struct {
+	// Costs What it cost until now
+	Costs string `json:"costs"`
+	Court string `json:"court"`
+
+	// NextOn A day without a time, always in the Gregorian calendar
+	NextOn  *Day       `json:"next_on,omitempty"`
+	Number  string     `json:"number"`
+	State   CourtState `json:"state"`
+	Version int        `json:"version"`
+}
+
+// CourtCaseInput defines model for CourtCaseInput.
+type CourtCaseInput struct {
+	Costs Amount               `json:"costs"`
+	Court string               `json:"court"`
+	Files []openapi_types.UUID `json:"files"`
+
+	// NextOn A day without a time, always in the Gregorian calendar
+	NextOn *Day    `json:"next_on,omitempty"`
+	Note   *string `json:"note,omitempty"`
+
+	// Number Number of the case
+	Number string     `json:"number"`
+	State  CourtState `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CourtState defines model for CourtState.
+type CourtState string
+
 // Currency defines model for Currency.
 type Currency struct {
 	// BaseOf Countries with this base currency
@@ -10265,6 +10363,8 @@ type LateLoan struct {
 
 // LateLoanFull defines model for LateLoanFull.
 type LateLoanFull struct {
+	Court *CourtCase `json:"court,omitempty"`
+
 	// From No call and no visit before
 	From       string  `json:"from"`
 	Guarantors []Named `json:"guarantors"`
@@ -10274,8 +10374,12 @@ type LateLoanFull struct {
 	Late    LateLoan    `json:"late"`
 
 	// Letters Letters since the loan became late
-	Letters  int       `json:"letters"`
-	Promises []Promise `json:"promises"`
+	Letters int `json:"letters"`
+
+	// MayTake It was decided to take the security or to go to court
+	MayTake    bool           `json:"may_take"`
+	Promises   []Promise      `json:"promises"`
+	Securities []LateSecurity `json:"securities"`
 
 	// Until No call and no visit after
 	Until string `json:"until"`
@@ -10325,6 +10429,31 @@ type LateLoanRule struct {
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
 }
+
+// LateSecurity defines model for LateSecurity.
+type LateSecurity struct {
+	// Accounts Accounts of the owner that can get the money
+	Accounts []LoanMoneyAccount `json:"accounts"`
+
+	// Amount For how much it stands
+	Amount *string `json:"amount,omitempty"`
+	Buyer  *string `json:"buyer,omitempty"`
+
+	// EndedOn A day without a time, always in the Gregorian calendar
+	EndedOn *Day               `json:"ended_on,omitempty"`
+	Item    openapi_types.UUID `json:"item"`
+	Name    string             `json:"name"`
+	Owner   Named              `json:"owner"`
+	Sale    *SecuritySale      `json:"sale,omitempty"`
+	State   LateSecurityState  `json:"state"`
+
+	// TakenOn A day without a time, always in the Gregorian calendar
+	TakenOn *Day `json:"taken_on,omitempty"`
+	Version int  `json:"version"`
+}
+
+// LateSecurityState defines model for LateSecurity.State.
+type LateSecurityState string
 
 // LateStepRule defines model for LateStepRule.
 type LateStepRule struct {
@@ -14095,6 +14224,15 @@ type ReportTryInput struct {
 // ReportWhat made: in the background, for the person who is named
 type ReportWhat string
 
+// ReturnSecurityInput defines model for ReturnSecurityInput.
+type ReturnSecurityInput struct {
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
 // ReviewAnswerInput defines model for ReviewAnswerInput.
 type ReviewAnswerInput struct {
 	Note *string `json:"note,omitempty"`
@@ -14394,6 +14532,15 @@ type SecurityRulesAppNeededFor string
 // SecurityRulesNetworksFor Who may use the portals only from these networks. roles - only those whose role says so
 type SecurityRulesNetworksFor string
 
+// SecuritySale defines model for SecuritySale.
+type SecuritySale struct {
+	// Back What goes back to the owner
+	Back   string `json:"back"`
+	Costs  string `json:"costs"`
+	Price  string `json:"price"`
+	ToLoan string `json:"to_loan"`
+}
+
 // SecuritySettings defines model for SecuritySettings.
 type SecuritySettings struct {
 	Numbers struct {
@@ -14410,6 +14557,20 @@ type SecuritySettings struct {
 // SecuritySettingsInput defines model for SecuritySettingsInput.
 type SecuritySettingsInput struct {
 	Rules SecurityRules `json:"rules"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// SellSecurityInput defines model for SellSecurityInput.
+type SellSecurityInput struct {
+	// AccountId The account of the owner. All money comes in there, and the loan is paid from it
+	AccountId openapi_types.UUID   `json:"account_id"`
+	Buyer     string               `json:"buyer"`
+	Costs     Amount               `json:"costs"`
+	Files     []openapi_types.UUID `json:"files"`
+	Price     Amount               `json:"price"`
 
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
@@ -15150,6 +15311,18 @@ type SystemKeyInput struct {
 
 // SystemState new - no key works
 type SystemState string
+
+// TakeSecurityInput defines model for TakeSecurityInput.
+type TakeSecurityInput struct {
+	Files []openapi_types.UUID `json:"files"`
+
+	// Note Where it is and who saw it
+	Note string `json:"note"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
 
 // Tax defines model for Tax.
 type Tax struct {
@@ -18057,6 +18230,18 @@ type AddContactParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveCourtCaseParams defines parameters for SaveCourtCase.
+type SaveCourtCaseParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // DecideLateLoanParams defines parameters for DecideLateLoan.
 type DecideLateLoanParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -18083,6 +18268,51 @@ type GetLateLetterTextParams struct {
 
 // MakeLateLetterParams defines parameters for MakeLateLetter.
 type MakeLateLetterParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ReturnSecurityParams defines parameters for ReturnSecurity.
+type ReturnSecurityParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// PreviewSecuritySaleParams defines parameters for PreviewSecuritySale.
+type PreviewSecuritySaleParams struct {
+	// Price What the buyer pays
+	Price Amount `form:"price" json:"price"`
+
+	// Costs What the sale and the court cost, or 0
+	Costs Amount `form:"costs" json:"costs"`
+}
+
+// SellSecurityParams defines parameters for SellSecurity.
+type SellSecurityParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// TakeSecurityParams defines parameters for TakeSecurity.
+type TakeSecurityParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -20294,11 +20524,23 @@ type SaveLateLoanRuleJSONRequestBody = LateLoanRule
 // AddContactJSONRequestBody defines body for AddContact for application/json ContentType.
 type AddContactJSONRequestBody = ContactInput
 
+// SaveCourtCaseJSONRequestBody defines body for SaveCourtCase for application/json ContentType.
+type SaveCourtCaseJSONRequestBody = CourtCaseInput
+
 // DecideLateLoanJSONRequestBody defines body for DecideLateLoan for application/json ContentType.
 type DecideLateLoanJSONRequestBody = LateDecisionInput
 
 // MakeLateLetterJSONRequestBody defines body for MakeLateLetter for application/json ContentType.
 type MakeLateLetterJSONRequestBody = LateLetterInput
+
+// ReturnSecurityJSONRequestBody defines body for ReturnSecurity for application/json ContentType.
+type ReturnSecurityJSONRequestBody = ReturnSecurityInput
+
+// SellSecurityJSONRequestBody defines body for SellSecurity for application/json ContentType.
+type SellSecurityJSONRequestBody = SellSecurityInput
+
+// TakeSecurityJSONRequestBody defines body for TakeSecurity for application/json ContentType.
+type TakeSecurityJSONRequestBody = TakeSecurityInput
 
 // SaveLedgerAccountJSONRequestBody defines body for SaveLedgerAccount for application/json ContentType.
 type SaveLedgerAccountJSONRequestBody = LedgerAccountInput
@@ -21310,6 +21552,9 @@ type ServerInterface interface {
 	// AddContact Write down a call or a visit because of a late loan. It counts at once, and a second person looks at it afterwards
 	// (POST /late-loans/{id}/contacts)
 	AddContact(w http.ResponseWriter, r *http.Request, id Id, params AddContactParams)
+	// SaveCourtCase Write down a case in court because of a late loan
+	// (PUT /late-loans/{id}/court)
+	SaveCourtCase(w http.ResponseWriter, r *http.Request, id Id, params SaveCourtCaseParams)
 	// DecideLateLoan Decide what happens with a late loan
 	// (POST /late-loans/{id}/decisions)
 	DecideLateLoan(w http.ResponseWriter, r *http.Request, id Id, params DecideLateLoanParams)
@@ -21322,6 +21567,18 @@ type ServerInterface interface {
 	// MakeLateLetter Send a letter about a late loan to the client or a guarantor
 	// (POST /late-loans/{id}/letters)
 	MakeLateLetter(w http.ResponseWriter, r *http.Request, id Id, params MakeLateLetterParams)
+	// ReturnSecurity Give a security back that was taken
+	// (POST /late-loans/{id}/securities/{item}/return)
+	ReturnSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params ReturnSecurityParams)
+	// PreviewSecuritySale What the money from a security would pay
+	// (GET /late-loans/{id}/securities/{item}/sale)
+	PreviewSecuritySale(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params PreviewSecuritySaleParams)
+	// SellSecurity Sell a security. The money pays the loan, and what is left goes back to the owner
+	// (POST /late-loans/{id}/securities/{item}/sale)
+	SellSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params SellSecurityParams)
+	// TakeSecurity Take a security because a loan is not paid
+	// (POST /late-loans/{id}/securities/{item}/taking)
+	TakeSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params TakeSecurityParams)
 	// ListLedgerAccounts The chart of accounts
 	// (GET /ledger/accounts)
 	ListLedgerAccounts(w http.ResponseWriter, r *http.Request)
@@ -36098,6 +36355,98 @@ func (siw *ServerInterfaceWrapper) AddContact(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// SaveCourtCase operation middleware
+func (siw *ServerInterfaceWrapper) SaveCourtCase(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveCourtCaseParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveCourtCase(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DecideLateLoan operation middleware
 func (siw *ServerInterfaceWrapper) DecideLateLoan(w http.ResponseWriter, r *http.Request) {
 
@@ -36376,6 +36725,373 @@ func (siw *ServerInterfaceWrapper) MakeLateLetter(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.MakeLateLetter(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReturnSecurity operation middleware
+func (siw *ServerInterfaceWrapper) ReturnSecurity(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReturnSecurityParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReturnSecurity(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewSecuritySale operation middleware
+func (siw *ServerInterfaceWrapper) PreviewSecuritySale(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PreviewSecuritySaleParams
+
+	// ------------- Required query parameter "price" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "price", r.URL.Query(), &params.Price, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "price"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "price", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "costs" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "costs", r.URL.Query(), &params.Costs, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "costs"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "costs", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewSecuritySale(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SellSecurity operation middleware
+func (siw *ServerInterfaceWrapper) SellSecurity(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SellSecurityParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SellSecurity(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TakeSecurity operation middleware
+func (siw *ServerInterfaceWrapper) TakeSecurity(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params TakeSecurityParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TakeSecurity(w, r, id, item, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52616,6 +53332,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/contacts", wrapper.AddContact)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/letters", wrapper.MakeLateLetter)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/{id}/letter-text", wrapper.GetLateLetterText)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/late-loans/{id}/court", wrapper.SaveCourtCase)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/taking", wrapper.TakeSecurity)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/return", wrapper.ReturnSecurity)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/sale", wrapper.PreviewSecuritySale)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/sale", wrapper.SellSecurity)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/decisions", wrapper.DecideLateLoan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints", wrapper.ListComplaints)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints/numbers", wrapper.CountComplaints)
@@ -62572,6 +63293,61 @@ func (response AddContactdefaultApplicationProblemPlusJSONResponse) VisitAddCont
 	return err
 }
 
+type SaveCourtCaseRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveCourtCaseParams
+	Body   *SaveCourtCaseJSONRequestBody
+}
+
+type SaveCourtCaseResponseObject interface {
+	VisitSaveCourtCaseResponse(w http.ResponseWriter) error
+}
+
+type SaveCourtCase200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveCourtCase200JSONResponse) VisitSaveCourtCaseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCourtCase202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveCourtCase202JSONResponse) VisitSaveCourtCaseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCourtCasedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveCourtCasedefaultApplicationProblemPlusJSONResponse) VisitSaveCourtCaseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DecideLateLoanRequestObject struct {
 	Id     Id `json:"id"`
 	Params DecideLateLoanParams
@@ -62757,6 +63533,215 @@ type MakeLateLetterdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response MakeLateLetterdefaultApplicationProblemPlusJSONResponse) VisitMakeLateLetterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnSecurityRequestObject struct {
+	Id     Id                 `json:"id"`
+	Item   openapi_types.UUID `json:"item"`
+	Params ReturnSecurityParams
+	Body   *ReturnSecurityJSONRequestBody
+}
+
+type ReturnSecurityResponseObject interface {
+	VisitReturnSecurityResponse(w http.ResponseWriter) error
+}
+
+type ReturnSecurity200JSONResponse struct{ SavedJSONResponse }
+
+func (response ReturnSecurity200JSONResponse) VisitReturnSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnSecurity202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ReturnSecurity202JSONResponse) VisitReturnSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnSecuritydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReturnSecuritydefaultApplicationProblemPlusJSONResponse) VisitReturnSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewSecuritySaleRequestObject struct {
+	Id     Id                 `json:"id"`
+	Item   openapi_types.UUID `json:"item"`
+	Params PreviewSecuritySaleParams
+}
+
+type PreviewSecuritySaleResponseObject interface {
+	VisitPreviewSecuritySaleResponse(w http.ResponseWriter) error
+}
+
+type PreviewSecuritySale200JSONResponse SecuritySale
+
+func (response PreviewSecuritySale200JSONResponse) VisitPreviewSecuritySaleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewSecuritySaledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PreviewSecuritySaledefaultApplicationProblemPlusJSONResponse) VisitPreviewSecuritySaleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellSecurityRequestObject struct {
+	Id     Id                 `json:"id"`
+	Item   openapi_types.UUID `json:"item"`
+	Params SellSecurityParams
+	Body   *SellSecurityJSONRequestBody
+}
+
+type SellSecurityResponseObject interface {
+	VisitSellSecurityResponse(w http.ResponseWriter) error
+}
+
+type SellSecurity200JSONResponse struct{ SavedJSONResponse }
+
+func (response SellSecurity200JSONResponse) VisitSellSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellSecurity202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SellSecurity202JSONResponse) VisitSellSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellSecuritydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SellSecuritydefaultApplicationProblemPlusJSONResponse) VisitSellSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecurityRequestObject struct {
+	Id     Id                 `json:"id"`
+	Item   openapi_types.UUID `json:"item"`
+	Params TakeSecurityParams
+	Body   *TakeSecurityJSONRequestBody
+}
+
+type TakeSecurityResponseObject interface {
+	VisitTakeSecurityResponse(w http.ResponseWriter) error
+}
+
+type TakeSecurity200JSONResponse struct{ SavedJSONResponse }
+
+func (response TakeSecurity200JSONResponse) VisitTakeSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecurity202JSONResponse struct{ WaitsJSONResponse }
+
+func (response TakeSecurity202JSONResponse) VisitTakeSecurityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakeSecuritydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TakeSecuritydefaultApplicationProblemPlusJSONResponse) VisitTakeSecurityResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -75392,6 +76377,9 @@ type StrictServerInterface interface {
 	// AddContact Write down a call or a visit because of a late loan. It counts at once, and a second person looks at it afterwards
 	// (POST /late-loans/{id}/contacts)
 	AddContact(ctx context.Context, request AddContactRequestObject) (AddContactResponseObject, error)
+	// SaveCourtCase Write down a case in court because of a late loan
+	// (PUT /late-loans/{id}/court)
+	SaveCourtCase(ctx context.Context, request SaveCourtCaseRequestObject) (SaveCourtCaseResponseObject, error)
 	// DecideLateLoan Decide what happens with a late loan
 	// (POST /late-loans/{id}/decisions)
 	DecideLateLoan(ctx context.Context, request DecideLateLoanRequestObject) (DecideLateLoanResponseObject, error)
@@ -75404,6 +76392,18 @@ type StrictServerInterface interface {
 	// MakeLateLetter Send a letter about a late loan to the client or a guarantor
 	// (POST /late-loans/{id}/letters)
 	MakeLateLetter(ctx context.Context, request MakeLateLetterRequestObject) (MakeLateLetterResponseObject, error)
+	// ReturnSecurity Give a security back that was taken
+	// (POST /late-loans/{id}/securities/{item}/return)
+	ReturnSecurity(ctx context.Context, request ReturnSecurityRequestObject) (ReturnSecurityResponseObject, error)
+	// PreviewSecuritySale What the money from a security would pay
+	// (GET /late-loans/{id}/securities/{item}/sale)
+	PreviewSecuritySale(ctx context.Context, request PreviewSecuritySaleRequestObject) (PreviewSecuritySaleResponseObject, error)
+	// SellSecurity Sell a security. The money pays the loan, and what is left goes back to the owner
+	// (POST /late-loans/{id}/securities/{item}/sale)
+	SellSecurity(ctx context.Context, request SellSecurityRequestObject) (SellSecurityResponseObject, error)
+	// TakeSecurity Take a security because a loan is not paid
+	// (POST /late-loans/{id}/securities/{item}/taking)
+	TakeSecurity(ctx context.Context, request TakeSecurityRequestObject) (TakeSecurityResponseObject, error)
 	// ListLedgerAccounts The chart of accounts
 	// (GET /ledger/accounts)
 	ListLedgerAccounts(ctx context.Context, request ListLedgerAccountsRequestObject) (ListLedgerAccountsResponseObject, error)
@@ -82507,6 +83507,40 @@ func (sh *strictHandler) AddContact(w http.ResponseWriter, r *http.Request, id I
 	}
 }
 
+// SaveCourtCase operation middleware
+func (sh *strictHandler) SaveCourtCase(w http.ResponseWriter, r *http.Request, id Id, params SaveCourtCaseParams) {
+	var request SaveCourtCaseRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveCourtCaseJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveCourtCase(ctx, request.(SaveCourtCaseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCourtCase")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveCourtCaseResponseObject); ok {
+		if err := validResponse.VisitSaveCourtCaseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // DecideLateLoan operation middleware
 func (sh *strictHandler) DecideLateLoan(w http.ResponseWriter, r *http.Request, id Id, params DecideLateLoanParams) {
 	var request DecideLateLoanRequestObject
@@ -82622,6 +83656,139 @@ func (sh *strictHandler) MakeLateLetter(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(MakeLateLetterResponseObject); ok {
 		if err := validResponse.VisitMakeLateLetterResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReturnSecurity operation middleware
+func (sh *strictHandler) ReturnSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params ReturnSecurityParams) {
+	var request ReturnSecurityRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body ReturnSecurityJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReturnSecurity(ctx, request.(ReturnSecurityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReturnSecurity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReturnSecurityResponseObject); ok {
+		if err := validResponse.VisitReturnSecurityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PreviewSecuritySale operation middleware
+func (sh *strictHandler) PreviewSecuritySale(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params PreviewSecuritySaleParams) {
+	var request PreviewSecuritySaleRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PreviewSecuritySale(ctx, request.(PreviewSecuritySaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PreviewSecuritySale")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PreviewSecuritySaleResponseObject); ok {
+		if err := validResponse.VisitPreviewSecuritySaleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SellSecurity operation middleware
+func (sh *strictHandler) SellSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params SellSecurityParams) {
+	var request SellSecurityRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body SellSecurityJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SellSecurity(ctx, request.(SellSecurityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SellSecurity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SellSecurityResponseObject); ok {
+		if err := validResponse.VisitSellSecurityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TakeSecurity operation middleware
+func (sh *strictHandler) TakeSecurity(w http.ResponseWriter, r *http.Request, id Id, item openapi_types.UUID, params TakeSecurityParams) {
+	var request TakeSecurityRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body TakeSecurityJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TakeSecurity(ctx, request.(TakeSecurityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TakeSecurity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TakeSecurityResponseObject); ok {
+		if err := validResponse.VisitTakeSecurityResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

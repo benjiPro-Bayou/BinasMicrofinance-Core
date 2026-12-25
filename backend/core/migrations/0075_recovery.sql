@@ -55,7 +55,7 @@ CREATE TABLE recovery.event (
     late_id   uuid NOT NULL REFERENCES recovery.late,
     loan_id   uuid NOT NULL,
     office_id uuid NOT NULL,
-    what      text NOT NULL CHECK (what IN ('late', 'message', 'contact', 'letter', 'decision', 'promise_kept', 'promise_broken', 'over')),
+    what      text NOT NULL CHECK (what IN ('late', 'message', 'contact', 'letter', 'decision', 'promise_kept', 'promise_broken', 'over', 'court', 'taken', 'sold', 'returned')),
     on_day    date NOT NULL,
     at        timestamptz NOT NULL DEFAULT now(),
     user_id   uuid,                -- nobody: the system
@@ -108,6 +108,52 @@ CREATE INDEX promise_ended ON recovery.promise (ended_on) WHERE state IN ('kept'
 CREATE INDEX promise_client ON recovery.promise (client_id);
 GRANT SELECT, INSERT, UPDATE (client_id, reminded, state, paid, ended_on) ON recovery.promise TO binas_app;
 CREATE TRIGGER refuse_delete BEFORE DELETE ON recovery.promise FOR EACH ROW EXECUTE FUNCTION platform.refuse_rewrite();
+
+-- A loan has at most one case in court. Each step of it is in the history.
+CREATE TABLE recovery.court (
+    loan_id   uuid PRIMARY KEY,
+    office_id uuid NOT NULL,
+    court     text NOT NULL CHECK (length(court) BETWEEN 1 AND 200),
+    number    text NOT NULL CHECK (length(number) BETWEEN 1 AND 60),
+    state     text NOT NULL CHECK (state IN ('open', 'won', 'lost', 'settled')),
+    next_on   date,
+    costs     platform.amount NOT NULL CHECK (costs >= 0),
+    version   integer NOT NULL CHECK (version > 0),
+    change_id uuid NOT NULL REFERENCES platform.change,
+    CHECK (next_on IS NULL OR state = 'open')
+);
+CREATE INDEX court_next ON recovery.court (next_on, loan_id) WHERE state = 'open';
+GRANT SELECT, INSERT, UPDATE (office_id, court, number, state, next_on, costs, version, change_id) ON recovery.court TO binas_app;
+
+-- Security that was taken because a loan is not paid.
+CREATE TABLE recovery.security (
+    loan_id     uuid NOT NULL,
+    item_id     uuid NOT NULL,       -- of collateral.item
+    client_id   uuid NOT NULL,       -- its owner
+    office_id   uuid NOT NULL,
+    name        text NOT NULL,
+    currency    text NOT NULL,
+    state       text NOT NULL CHECK (state IN ('taken', 'sold', 'returned')),
+    taken_on    date NOT NULL,
+    ended_on    date,
+    buyer       text CHECK (length(buyer) BETWEEN 1 AND 200),
+    price       platform.amount CHECK (price > 0),
+    costs       platform.amount CHECK (costs >= 0),
+    to_loan     platform.amount CHECK (to_loan >= 0),
+    back        platform.amount CHECK (back >= 0),
+    account_id  uuid,
+    version     integer NOT NULL CHECK (version > 0),
+    change_id   uuid NOT NULL REFERENCES platform.change,
+    PRIMARY KEY (loan_id, item_id),
+    CHECK ((state = 'taken') = (ended_on IS NULL)),
+    CHECK ((state = 'sold') = (price IS NOT NULL AND costs IS NOT NULL AND to_loan IS NOT NULL AND back IS NOT NULL AND account_id IS NOT NULL AND buyer IS NOT NULL)),
+    -- What is left goes back to the owner, all of it.
+    CHECK (state <> 'sold' OR price = costs + to_loan + back)
+);
+CREATE INDEX security_client ON recovery.security (client_id);
+CREATE UNIQUE INDEX security_item ON recovery.security (item_id) WHERE state <> 'returned';
+GRANT SELECT, INSERT, UPDATE (client_id, state, taken_on, ended_on, buyer, price, costs, to_loan, back, account_id, version, change_id) ON recovery.security TO binas_app;
+CREATE TRIGGER refuse_delete BEFORE DELETE ON recovery.security FOR EACH ROW EXECUTE FUNCTION platform.refuse_rewrite();
 
 -- What clients must hear. It is sent soon after the night.
 CREATE TABLE recovery.tell (
