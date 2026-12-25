@@ -82,6 +82,23 @@ export function Figures({ items }: { items: Figure[] }) {
   );
 }
 
+export type Bar = { name: ReactNode; value: number; text: string };
+/** Values side by side as bars, each with its number. A table with every value stands near them. */
+export function Bars({ items, most }: { items: Bar[]; most?: number }) {
+  const largest = (most ?? Math.max(...items.map((b) => Math.abs(b.value)), 0)) || 1;
+  return (
+    <ul className="bars">
+      {items.map((b, n) => (
+        <li key={n}>
+          <span>{b.name}</span>
+          <span className="bar-line"><span className="bar" style={{ width: `${Math.min(Math.abs(b.value) / largest, 1) * 100}%` }} /></span>
+          <span className="num">{b.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export type Tile = { icon: LucideIcon; name: string; note?: string; href: string };
 export function Tiles({ items }: { items: Tile[] }) {
   return (

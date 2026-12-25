@@ -47,6 +47,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			own["automatic"],
 			own["charges"],
 			own["late"],
+			own["portfolio"],
 			own["missed"],
 			own["interest"],
 			own["interest_out"],

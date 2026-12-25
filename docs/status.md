@@ -25,12 +25,12 @@
 | 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
-| 2E Loan accounts | Paying out and the day end of loans are ready; payments, changes and the import are next |
+| 2E Loan accounts | Ready; charges added by hand are missing |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings, loan payments and money sent by name |
-| 2G Branch manager, the first part | Ready; payouts, new terms and the portfolio at risk come with the loan accounts |
+| 2G Branch manager | Ready |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
@@ -759,25 +759,30 @@ Limits:
   rule and the page, the backend tests cover the payment.
 - An institution that exists already must give its roles the rights for the rule and the payment.
 
-## 2G Branch manager, the first part
+## 2G Branch manager
 
-The overview, clients and loans to approve, the credit committee with votes and
-meetings, the loan officers and moving many clients. The pages are in the branch portal under Branch
+The overview, clients and loans to approve, loans to pay out, new terms and losses, the credit
+committee with votes and meetings, the portfolio at risk, the loan officers and moving many clients. The pages are in the branch portal under Branch
 manager. Decisions: `docs/decisions/0032-branch-manager.md`. `manager.spec.ts` goes through the
 pages in a real browser at both sizes.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A2.1 (part) a district manager sees only the own branches, and the figures are those of the lists | `TestNumbersOfTheBranches` | The risk figures come with the loan accounts |
+| A2.1 a district manager sees only the own branches; the figures of late loans are those of the list of the same day, and each group of late days opens its loans | `TestNumbersOfTheBranches`, `TestLoansAtRisk`, `manager.spec.ts` | |
 | A2.2 values before and after; many requests at once only within the own limit | `TestMakerAndChecker`, `TestRulesForCheckers`, `approvals.spec.ts` | |
+| A2.3 only approved loans with a valid approval are shown; who asked for the approval cannot pay out | `TestPayingALoanOut`, `manager.spec.ts` | |
+| A2.4 the new plan stands beside the old one before the decision, with what it costs the client | `TestNewTermsOfALoan`, `manager.spec.ts` | |
 | A2.5 every vote is kept with name, time and reason; nobody votes about an own client | `TestWhatALoanNeeds`, `TestCommitteeSaysNo`, `manager.spec.ts` | |
 | A2.7 the new officer has the moved clients at once, the history keeps the old one | `TestClientsOfAnOfficer`, `manager.spec.ts` | |
 | A2.8 the cash of a branch is that of its cash accounts | `TestNumbersOfTheBranches` | |
 
 Limits:
 
-- **Payouts, new terms and the portfolio at risk are in the menu but not built** (A2.3, A2.4). They
-  need the loan accounts.
+- How much of what was due each loan officer collected in a month is not shown yet.
+- The months of the portfolio at risk begin with the first day end after this version.
+- The overview counts loans in the currency of the institution only. The portfolio at risk
+  can show each currency.
+- Loans, applications and clients open in the office portal.
 - One request moves at most 300 lines, with the members of the groups 1,000 clients.
 - The overview shows 200 branches at most, those where something waits first. Its sums hold all.
 - An institution that exists already must give its roles the rights to move

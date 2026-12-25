@@ -5635,6 +5635,9 @@ paths:
         - { $ref: "#/components/parameters/Below" }
         - { $ref: "#/components/parameters/LoanStatusIs" }
         - { $ref: "#/components/parameters/LoanIsLate" }
+        - { $ref: "#/components/parameters/LoanDaysFrom" }
+        - { $ref: "#/components/parameters/LoanDaysTo" }
+        - { $ref: "#/components/parameters/LoanCurrency" }
         - { $ref: "#/components/parameters/LoanOfficerIs" }
         - { $ref: "#/components/parameters/OfClient" }
         - { $ref: "#/components/parameters/AccountProduct" }
@@ -5646,6 +5649,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-risk:
+    get:
+      operationId: getLoanRisk
+      summary: How the running loans of the own offices stand, by late days, office, loan officer and month
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LoanOfficerIs" }
+      responses:
+        "200":
+          description: How the running loans of the own offices stand
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanRisk" }
         default: { $ref: "#/components/responses/Problem" }
   /loans/{id}:
     get:
@@ -8386,6 +8405,20 @@ components:
       in: query
       description: Only loans with a late payment
       schema: { type: boolean }
+    LoanDaysFrom:
+      name: days_from
+      in: query
+      description: At least so many days late
+      schema: { type: integer, minimum: 0, maximum: 100000 }
+    LoanDaysTo:
+      name: days_to
+      in: query
+      description: At most so many days late
+      schema: { type: integer, minimum: 0, maximum: 100000 }
+    LoanCurrency:
+      name: currency
+      in: query
+      schema: { type: string, pattern: "^[A-Z]{3}$" }
     LoanOfficerIs:
       name: officer
       in: query
@@ -11247,9 +11280,9 @@ components:
       enum: [waiting, approved, rejected, sent_back, corrected, taken_back, ended]
     ApprovalKind:
       type: string
-      description: What a request is about. Those of the committee are a part of those about loans
-      enum: [clients, loans, committee, other]
-      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindOther]
+      description: What a request is about. Those of the committee are a part of those about loans. Terms are new terms, losses and what a client does not have to pay
+      enum: [clients, loans, committee, payouts, terms, other]
+      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindPayouts, ApprovalKindTerms, ApprovalKindOther]
     ApprovalVotes:
       type: object
       description: Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
@@ -11288,12 +11321,14 @@ components:
         next: { type: string }
     ApprovalNumbers:
       type: object
-      required: [to_check, clients, loans, committee, other, waiting, sent_back]
+      required: [to_check, clients, loans, committee, payouts, terms, other, waiting, sent_back]
       properties:
         to_check: { type: integer, description: 100 stands for 100 or more }
         clients: { type: integer, description: Of those to check }
         loans: { type: integer, description: Of those to check }
         committee: { type: integer, description: Of those about loans }
+        payouts: { type: integer, description: Of those to check }
+        terms: { type: integer, description: Of those to check }
         other: { type: integer, description: Of those to check }
         oldest: { type: string, format: date-time }
         waiting: { type: integer, description: Own requests that wait }
@@ -12697,6 +12732,7 @@ components:
       required: [clients, groups, centers, pending, applications]
       properties:
         staff: { $ref: "#/components/schemas/Named" }
+        loans: { $ref: "#/components/schemas/LoanSums", description: In the currency of the institution }
         clients: { type: integer, format: int64, description: Active persons and companies }
         groups: { type: integer, format: int64 }
         centers: { type: integer, format: int64 }
@@ -12734,7 +12770,7 @@ components:
         numbers: { $ref: "#/components/schemas/BranchSums" }
     BranchSums:
       type: object
-      required: [clients, groups, pending, savings, cash, applications, waiting]
+      required: [clients, groups, pending, savings, cash, applications, loans, waiting]
       properties:
         clients: { type: integer, format: int64, description: Active persons and companies }
         groups: { type: integer, format: int64 }
@@ -12742,6 +12778,7 @@ components:
         savings: { $ref: "#/components/schemas/Amount" }
         cash: { $ref: "#/components/schemas/Amount" }
         applications: { type: integer, format: int64, description: Applications for loans that are not over }
+        loans: { $ref: "#/components/schemas/LoanSums" }
         waiting: { type: integer, format: int64, description: Requests that wait for a checker }
         oldest: { type: string, format: date-time, description: When the oldest of them was made }
     ClientMove:
@@ -13887,6 +13924,48 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Loan" } }
         next: { type: string }
+    LoanSums:
+      type: object
+      required: [loans, balance, late_loans, late_balance, past, share]
+      properties:
+        loans: { type: integer, format: int64 }
+        balance: { type: string, description: Principal that clients still have }
+        late_loans: { type: integer, format: int64 }
+        late_balance: { type: string, description: The whole balance of the loans that are late. This is at risk }
+        past: { type: string, description: What is past its day }
+        share: { type: string, description: "At risk, percent of the balance" }
+    LoanRiskDays:
+      type: object
+      required: [from, sums]
+      properties:
+        from: { type: integer, description: Days late }
+        to: { type: integer }
+        sums: { $ref: "#/components/schemas/LoanSums", description: The share is of the balance of all loans }
+    LoanRiskOf:
+      type: object
+      required: [of, sums]
+      properties:
+        of: { $ref: "#/components/schemas/Named" }
+        sums: { $ref: "#/components/schemas/LoanSums" }
+    LoanRiskMonth:
+      type: object
+      required: [until, sums]
+      properties:
+        until: { $ref: "#/components/schemas/Day" }
+        sums: { $ref: "#/components/schemas/LoanSums" }
+    LoanRisk:
+      type: object
+      required: [currency, day, total, by_days, offices, office_count, officers, officer_count, months]
+      properties:
+        currency: { type: string }
+        day: { $ref: "#/components/schemas/Day" }
+        total: { $ref: "#/components/schemas/LoanSums" }
+        by_days: { type: array, items: { $ref: "#/components/schemas/LoanRiskDays" } }
+        offices: { type: array, items: { $ref: "#/components/schemas/LoanRiskOf" }, description: "200 at most, those with the most at risk first" }
+        office_count: { type: integer }
+        officers: { type: array, items: { $ref: "#/components/schemas/LoanRiskOf" }, description: "200 at most, those with the most at risk first" }
+        officer_count: { type: integer }
+        months: { type: array, items: { $ref: "#/components/schemas/LoanRiskMonth" }, description: The end of each month and today }
     LoanSchedulePayment:
       type: object
       required: [number, due, amounts, open, late_days]

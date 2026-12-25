@@ -319,6 +319,8 @@ const (
 	ApprovalKindCommittee ApprovalKind = "committee"
 	ApprovalKindLoans     ApprovalKind = "loans"
 	ApprovalKindOther     ApprovalKind = "other"
+	ApprovalKindPayouts   ApprovalKind = "payouts"
+	ApprovalKindTerms     ApprovalKind = "terms"
 )
 
 // Valid indicates whether the value is a known member of the ApprovalKind enum.
@@ -331,6 +333,10 @@ func (e ApprovalKind) Valid() bool {
 	case ApprovalKindLoans:
 		return true
 	case ApprovalKindOther:
+		return true
+	case ApprovalKindPayouts:
+		return true
+	case ApprovalKindTerms:
 		return true
 	default:
 		return false
@@ -6115,7 +6121,7 @@ type ApprovalFull struct {
 	WhyNot *string `json:"why_not,omitempty"`
 }
 
-// ApprovalKind What a request is about. Those of the committee are a part of those about loans
+// ApprovalKind What a request is about. Those of the committee are a part of those about loans. Terms are new terms, losses and what a client does not have to pay
 type ApprovalKind string
 
 // ApprovalLine defines model for ApprovalLine.
@@ -6148,8 +6154,14 @@ type ApprovalNumbers struct {
 	// Other Of those to check
 	Other int `json:"other"`
 
+	// Payouts Of those to check
+	Payouts int `json:"payouts"`
+
 	// SentBack Own requests to correct
 	SentBack int `json:"sent_back"`
+
+	// Terms Of those to check
+	Terms int `json:"terms"`
 
 	// ToCheck 100 stands for 100 or more
 	ToCheck int `json:"to_check"`
@@ -6395,8 +6407,9 @@ type BranchSums struct {
 	Cash         Amount `json:"cash"`
 
 	// Clients Active persons and companies
-	Clients int64 `json:"clients"`
-	Groups  int64 `json:"groups"`
+	Clients int64    `json:"clients"`
+	Groups  int64    `json:"groups"`
+	Loans   LoanSums `json:"loans"`
 
 	// Oldest When the oldest of them was made
 	Oldest *time.Time `json:"oldest,omitempty"`
@@ -11523,6 +11536,49 @@ type LoanReplaced struct {
 	Status LoanStatus `json:"status"`
 }
 
+// LoanRisk defines model for LoanRisk.
+type LoanRisk struct {
+	ByDays   []LoanRiskDays `json:"by_days"`
+	Currency string         `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// Months The end of each month and today
+	Months       []LoanRiskMonth `json:"months"`
+	OfficeCount  int             `json:"office_count"`
+	OfficerCount int             `json:"officer_count"`
+
+	// Officers 200 at most, those with the most at risk first
+	Officers []LoanRiskOf `json:"officers"`
+
+	// Offices 200 at most, those with the most at risk first
+	Offices []LoanRiskOf `json:"offices"`
+	Total   LoanSums     `json:"total"`
+}
+
+// LoanRiskDays defines model for LoanRiskDays.
+type LoanRiskDays struct {
+	// From Days late
+	From int      `json:"from"`
+	Sums LoanSums `json:"sums"`
+	To   *int     `json:"to,omitempty"`
+}
+
+// LoanRiskMonth defines model for LoanRiskMonth.
+type LoanRiskMonth struct {
+	Sums LoanSums `json:"sums"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until Day `json:"until"`
+}
+
+// LoanRiskOf defines model for LoanRiskOf.
+type LoanRiskOf struct {
+	Of   Named    `json:"of"`
+	Sums LoanSums `json:"sums"`
+}
+
 // LoanRules defines model for LoanRules.
 type LoanRules struct {
 	Connected *Amount `json:"connected,omitempty"`
@@ -11654,6 +11710,23 @@ type LoanStep struct {
 
 	// Stage contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out; paid: paid out, the rest is on the loan account
 	Stage LoanStage `json:"stage"`
+}
+
+// LoanSums defines model for LoanSums.
+type LoanSums struct {
+	// Balance Principal that clients still have
+	Balance string `json:"balance"`
+
+	// LateBalance The whole balance of the loans that are late. This is at risk
+	LateBalance string `json:"late_balance"`
+	LateLoans   int64  `json:"late_loans"`
+	Loans       int64  `json:"loans"`
+
+	// Past What is past its day
+	Past string `json:"past"`
+
+	// Share At risk, percent of the balance
+	Share string `json:"share"`
 }
 
 // LoanTermsInput defines model for LoanTermsInput.
@@ -12583,8 +12656,9 @@ type Officer struct {
 	Centers      int64 `json:"centers"`
 
 	// Clients Active persons and companies
-	Clients int64 `json:"clients"`
-	Groups  int64 `json:"groups"`
+	Clients int64     `json:"clients"`
+	Groups  int64     `json:"groups"`
+	Loans   *LoanSums `json:"loans,omitempty"`
 
 	// Pending Not active yet
 	Pending int64  `json:"pending"`
@@ -15496,6 +15570,15 @@ type LimitKindIs = LimitKind
 // LimitOffice defines model for LimitOffice.
 type LimitOffice = openapi_types.UUID
 
+// LoanCurrency defines model for LoanCurrency.
+type LoanCurrency = string
+
+// LoanDaysFrom defines model for LoanDaysFrom.
+type LoanDaysFrom = int
+
+// LoanDaysTo defines model for LoanDaysTo.
+type LoanDaysTo = int
+
 // LoanIsLate defines model for LoanIsLate.
 type LoanIsLate = bool
 
@@ -15577,7 +15660,7 @@ type RemittanceStateIs = RemittanceState
 // RequestCorrects defines model for RequestCorrects.
 type RequestCorrects = openapi_types.UUID
 
-// RequestKind What a request is about. Those of the committee are a part of those about loans
+// RequestKind What a request is about. Those of the committee are a part of those about loans. Terms are new terms, losses and what a client does not have to pay
 type RequestKind = ApprovalKind
 
 // RequestList defines model for RequestList.
@@ -17751,6 +17834,15 @@ type MoveLoanApplicationParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// GetLoanRiskParams defines parameters for GetLoanRisk.
+type GetLoanRiskParams struct {
+	Currency CurrencyIs `form:"currency" json:"currency"`
+
+	// Below Only this office and all offices below it
+	Below   *Below         `form:"below,omitempty" json:"below,omitempty"`
+	Officer *LoanOfficerIs `form:"officer,omitempty" json:"officer,omitempty"`
+}
+
 // SaveLoanRulesParams defines parameters for SaveLoanRules.
 type SaveLoanRulesParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -17773,8 +17865,15 @@ type ListLoansParams struct {
 	Status *LoanStatusIs `form:"status,omitempty" json:"status,omitempty"`
 
 	// Late Only loans with a late payment
-	Late    *LoanIsLate    `form:"late,omitempty" json:"late,omitempty"`
-	Officer *LoanOfficerIs `form:"officer,omitempty" json:"officer,omitempty"`
+	Late *LoanIsLate `form:"late,omitempty" json:"late,omitempty"`
+
+	// DaysFrom At least so many days late
+	DaysFrom *LoanDaysFrom `form:"days_from,omitempty" json:"days_from,omitempty"`
+
+	// DaysTo At most so many days late
+	DaysTo   *LoanDaysTo    `form:"days_to,omitempty" json:"days_to,omitempty"`
+	Currency *LoanCurrency  `form:"currency,omitempty" json:"currency,omitempty"`
+	Officer  *LoanOfficerIs `form:"officer,omitempty" json:"officer,omitempty"`
 
 	// Client Where this client is the borrower, a member or a guarantor
 	Client  *OfClient       `form:"client,omitempty" json:"client,omitempty"`
@@ -20644,6 +20743,9 @@ type ServerInterface interface {
 	// GetLoanLimits The lending limits in money, and how much of them is used
 	// (GET /loan-limits)
 	GetLoanLimits(w http.ResponseWriter, r *http.Request)
+	// GetLoanRisk How the running loans of the own offices stand, by late days, office, loan officer and month
+	// (GET /loan-risk)
+	GetLoanRisk(w http.ResponseWriter, r *http.Request, params GetLoanRiskParams)
 	// GetLoanRules Lending limits, and how much debt a client can have
 	// (GET /loan-rules)
 	GetLoanRules(w http.ResponseWriter, r *http.Request)
@@ -38192,6 +38294,65 @@ func (siw *ServerInterfaceWrapper) GetLoanLimits(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetLoanRisk operation middleware
+func (siw *ServerInterfaceWrapper) GetLoanRisk(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetLoanRiskParams
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "officer" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "officer", r.URL.Query(), &params.Officer, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "officer"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "officer", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLoanRisk(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLoanRules operation middleware
 func (siw *ServerInterfaceWrapper) GetLoanRules(w http.ResponseWriter, r *http.Request) {
 
@@ -38346,6 +38507,45 @@ func (siw *ServerInterfaceWrapper) ListLoans(w http.ResponseWriter, r *http.Requ
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "late"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "late", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "days_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days_from", r.URL.Query(), &params.DaysFrom, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days_from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days_from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "days_to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days_to", r.URL.Query(), &params.DaysTo, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days_to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days_to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
 		}
 		return
 	}
@@ -50994,6 +51194,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-applications/{id}/payout", wrapper.GetLoanPayout)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loan-applications/{id}/payout", wrapper.PayOutLoans)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans", wrapper.ListLoans)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loan-risk", wrapper.GetLoanRisk)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}", wrapper.GetLoan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}/movements", wrapper.ListLoanMovements)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}/files/{file}", wrapper.GetLoanFile)
@@ -62995,6 +63196,45 @@ func (response GetLoanLimitsdefaultApplicationProblemPlusJSONResponse) VisitGetL
 	return err
 }
 
+type GetLoanRiskRequestObject struct {
+	Params GetLoanRiskParams
+}
+
+type GetLoanRiskResponseObject interface {
+	VisitGetLoanRiskResponse(w http.ResponseWriter) error
+}
+
+type GetLoanRisk200JSONResponse LoanRisk
+
+func (response GetLoanRisk200JSONResponse) VisitGetLoanRiskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLoanRiskdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLoanRiskdefaultApplicationProblemPlusJSONResponse) VisitGetLoanRiskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetLoanRulesRequestObject struct {
 }
 
@@ -73256,6 +73496,9 @@ type StrictServerInterface interface {
 	// GetLoanLimits The lending limits in money, and how much of them is used
 	// (GET /loan-limits)
 	GetLoanLimits(ctx context.Context, request GetLoanLimitsRequestObject) (GetLoanLimitsResponseObject, error)
+	// GetLoanRisk How the running loans of the own offices stand, by late days, office, loan officer and month
+	// (GET /loan-risk)
+	GetLoanRisk(ctx context.Context, request GetLoanRiskRequestObject) (GetLoanRiskResponseObject, error)
 	// GetLoanRules Lending limits, and how much debt a client can have
 	// (GET /loan-rules)
 	GetLoanRules(ctx context.Context, request GetLoanRulesRequestObject) (GetLoanRulesResponseObject, error)
@@ -81557,6 +81800,32 @@ func (sh *strictHandler) GetLoanLimits(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetLoanLimitsResponseObject); ok {
 		if err := validResponse.VisitGetLoanLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLoanRisk operation middleware
+func (sh *strictHandler) GetLoanRisk(w http.ResponseWriter, r *http.Request, params GetLoanRiskParams) {
+	var request GetLoanRiskRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLoanRisk(ctx, request.(GetLoanRiskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLoanRisk")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLoanRiskResponseObject); ok {
+		if err := validResponse.VisitGetLoanRiskResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
