@@ -39,6 +39,7 @@
     "./pages/notifications": "./src/pages/notifications.tsx",
     "./pages/profile": "./src/pages/profile.tsx",
     "./pages/reports": "./src/pages/reports.tsx",
+    "./pages/reports-kept": "./src/pages/reports-kept.tsx",
     "./pages/request": "./src/pages/request.tsx",
     "./pages/sign-in": "./src/pages/sign-in.tsx",
     "./pages/start": "./src/pages/start.tsx",

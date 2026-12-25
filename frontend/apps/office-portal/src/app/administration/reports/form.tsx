@@ -16,6 +16,7 @@ import { areas, Choices, choicesOf, kinds, Shown, start, useReports, type Result
 type Definition = Schemas['ReportDefinition'];
 const right = 'reports.definition.save';
 const options = (names: Record<string, string>) => Object.entries(names).map(([value, name]) => ({ value, name }));
+const listed = (text: string) => text.split(',').map((t) => t.trim()).filter(Boolean);
 const dates = { none: 'No day', day: 'One day', period: 'A first and a last day' };
 const columnTypes: Record<Schemas['ReportColumn']['type'], string> = { text: 'text', whole: 'whole number', number: 'number', date: 'day', time: 'day and time', yes_no: 'yes or no' };
 
@@ -35,18 +36,19 @@ export function ReportForm({ id, report, roles, done }: { id: string; report?: D
   const { f, set } = useForm({
     name: report?.name ?? '', description: report?.description ?? '', area: report?.area ?? ('offices' as const), kind: report?.kind ?? ('table' as const), on_home: report?.on_home ?? false,
     dates: report?.dates ?? ('none' as const), by_currency: report?.by_currency ?? false, by_account: report?.by_account ?? false, by_staff: report?.by_staff ?? false,
-    totals: report?.totals ?? [], query: report?.query ?? '', letter: report?.letter ?? '', roles: report?.roles.map((r) => r.id) ?? [], status: report?.status ?? ('active' as const),
+    totals: report?.totals ?? [], hidden: report?.hidden ?? [], query: report?.query ?? '', letter: report?.letter ?? '', roles: report?.roles.map((r) => r.id) ?? [], status: report?.status ?? ('active' as const),
   }, right);
   // Typed text stays as it is until it is sent, or a comma could not be typed.
   const [totals, setTotals] = useState(() => f.totals.join(', '));
+  const [hidden, setHidden] = useState(() => f.hidden.join(', '));
   const saving = useSaving(right);
   const { at } = saving;
   const { sees } = useRights();
   const letter = f.kind === 'letter' ? f.letter : undefined;
-  const content = { ...f, letter, totals: totals.split(',').map((t) => t.trim()).filter(Boolean) };
+  const content = { ...f, letter, totals: listed(totals), hidden: listed(hidden) };
   return (
     <div className="stack">
-      <Form right={right} title={report ? 'Change the report' : 'The report'} saving={saving} fields={['name', 'description', 'area', 'kind', 'dates', 'totals', 'query', 'letter', 'roles', 'status']} onSave={async () => {
+      <Form right={right} title={report ? 'Change the report' : 'The report'} saving={saving} fields={['name', 'description', 'area', 'kind', 'dates', 'totals', 'hidden', 'query', 'letter', 'roles', 'status']} onSave={async () => {
         const body = { ...content, version: report?.version ?? 0 };
         if (await saving.save({ id, ...body }, (header) => core.PUT('/report-definitions/{id}', { params: { path: { id }, header }, body }))) done();
       }}>
@@ -58,6 +60,7 @@ export function ReportForm({ id, report, roles, done }: { id: string; report?: D
           <TextField label="What it shows" wide required maxLength={300} value={f.description} onChange={(e) => set('description', e.target.value)} problem={at('description')} />
           <SelectField label="It asks for" required value={f.dates} onChange={(e) => set('dates', e.target.value as Definition['dates'])} problem={at('dates')} options={options(dates)} />
           <TextField label="Columns with a total" value={totals} onChange={(e) => setTotals(e.target.value)} hint="Names with a comma between them" problem={at('totals')} />
+          <TextField label="Columns with hidden digits" value={hidden} onChange={(e) => setHidden(e.target.value)} hint="Such as account numbers. Only the last four digits show, unless a role may see whole numbers." problem={at('hidden')} />
         </Fields>
         <div className="choices">
           <CheckField label="Asks for a currency" checked={f.by_currency} onChange={(e) => set('by_currency', e.target.checked)} />
