@@ -48,7 +48,7 @@ test('the menu of a teller shows what is still to come', async ({ page }) => {
   await tabs.getByRole('link', { name: 'Bills' }).click();
   await expect(page).toHaveURL(/\/branch\/teller\/bills$/);
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
   await box.fill('late');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('portfolio risk');

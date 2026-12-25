@@ -428,8 +428,8 @@ function Close({ a, done }: Known) {
         </>
       )}</Loaded>
       <Fields>
-        {!nothing && <SelectField label="The money goes to the account" value={f.to_id} onChange={(e) => set('to_id', e.target.value)} problem={at('to_id')} options={own} />}
-        {!nothing && !f.to_id && <SelectField label="Or it is paid out by" value={f.payment_type_id} onChange={(e) => set('payment_type_id', e.target.value)} problem={at('payment_type_id')} options={options} hint="Cash is paid by a teller at the counter" />}
+        {!nothing && own.length > 1 && <SelectField label="The money goes to the account" value={f.to_id} onChange={(e) => set('to_id', e.target.value)} problem={at('to_id')} options={own} />}
+        {!nothing && !f.to_id && <SelectField label={own.length > 1 ? 'Or it is paid out by' : 'It is paid out by'} value={f.payment_type_id} onChange={(e) => set('payment_type_id', e.target.value)} problem={at('payment_type_id')} options={options} hint="Cash is paid by a teller at the counter" />}
         <TextField label="Reason" required maxLength={300} value={f.reason} onChange={(e) => set('reason', e.target.value)} problem={at('reason')} />
       </Fields>
       {signed.field}
