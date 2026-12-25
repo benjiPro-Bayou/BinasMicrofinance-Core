@@ -4996,6 +4996,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loan-risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the running loans of the own offices stand, by late days, office, loan officer and month */
+        get: operations["getLoanRisk"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loans/{id}": {
         parameters: {
             query?: never;
@@ -9542,10 +9559,10 @@ export interface components {
         /** @enum {string} */
         ApprovalState: "waiting" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "ended";
         /**
-         * @description What a request is about. Those of the committee are a part of those about loans
+         * @description What a request is about. Those of the committee are a part of those about loans. Terms are new terms, losses and what a client does not have to pay
          * @enum {string}
          */
-        ApprovalKind: "clients" | "loans" | "committee" | "other";
+        ApprovalKind: "clients" | "loans" | "committee" | "payouts" | "terms" | "other";
         /** @description Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes */
         ApprovalVotes: {
             no: string[];
@@ -9595,6 +9612,10 @@ export interface components {
             loans: number;
             /** @description Of those about loans */
             committee: number;
+            /** @description Of those to check */
+            payouts: number;
+            /** @description Of those to check */
+            terms: number;
             /** @description Of those to check */
             other: number;
             /** Format: date-time */
@@ -10991,6 +11012,8 @@ export interface components {
         };
         Officer: {
             staff?: components["schemas"]["Named"];
+            /** @description In the currency of the institution */
+            loans?: components["schemas"]["LoanSums"];
             /**
              * Format: int64
              * @description Active persons and companies
@@ -11058,6 +11081,7 @@ export interface components {
              * @description Applications for loans that are not over
              */
             applications: number;
+            loans: components["schemas"]["LoanSums"];
             /**
              * Format: int64
              * @description Requests that wait for a checker
@@ -12213,6 +12237,49 @@ export interface components {
         LoanList: {
             items: components["schemas"]["Loan"][];
             next?: string;
+        };
+        LoanSums: {
+            /** Format: int64 */
+            loans: number;
+            /** @description Principal that clients still have */
+            balance: string;
+            /** Format: int64 */
+            late_loans: number;
+            /** @description The whole balance of the loans that are late. This is at risk */
+            late_balance: string;
+            /** @description What is past its day */
+            past: string;
+            /** @description At risk, percent of the balance */
+            share: string;
+        };
+        LoanRiskDays: {
+            /** @description Days late */
+            from: number;
+            to?: number;
+            /** @description The share is of the balance of all loans */
+            sums: components["schemas"]["LoanSums"];
+        };
+        LoanRiskOf: {
+            of: components["schemas"]["Named"];
+            sums: components["schemas"]["LoanSums"];
+        };
+        LoanRiskMonth: {
+            until: components["schemas"]["Day"];
+            sums: components["schemas"]["LoanSums"];
+        };
+        LoanRisk: {
+            currency: string;
+            day: components["schemas"]["Day"];
+            total: components["schemas"]["LoanSums"];
+            by_days: components["schemas"]["LoanRiskDays"][];
+            /** @description 200 at most, those with the most at risk first */
+            offices: components["schemas"]["LoanRiskOf"][];
+            office_count: number;
+            /** @description 200 at most, those with the most at risk first */
+            officers: components["schemas"]["LoanRiskOf"][];
+            officer_count: number;
+            /** @description The end of each month and today */
+            months: components["schemas"]["LoanRiskMonth"][];
         };
         LoanSchedulePayment: {
             /** @description Zero is a charge by hand, a down payment or the end of the loan */
@@ -14535,6 +14602,11 @@ export interface components {
         LoanStatusIs: components["schemas"]["LoanStatus"];
         /** @description Only loans with a late payment */
         LoanIsLate: boolean;
+        /** @description At least so many days late */
+        LoanDaysFrom: number;
+        /** @description At most so many days late */
+        LoanDaysTo: number;
+        LoanCurrency: string;
         LoanOfficerIs: string;
         AccountFor: string;
         AccountKindWanted: components["schemas"]["AccountKind"];
@@ -23509,6 +23581,11 @@ export interface operations {
                 status?: components["parameters"]["LoanStatusIs"];
                 /** @description Only loans with a late payment */
                 late?: components["parameters"]["LoanIsLate"];
+                /** @description At least so many days late */
+                days_from?: components["parameters"]["LoanDaysFrom"];
+                /** @description At most so many days late */
+                days_to?: components["parameters"]["LoanDaysTo"];
+                currency?: components["parameters"]["LoanCurrency"];
                 officer?: components["parameters"]["LoanOfficerIs"];
                 /** @description Where this client is the borrower, a member or a guarantor */
                 client?: components["parameters"]["OfClient"];
@@ -23530,6 +23607,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoanList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanRisk: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                officer?: components["parameters"]["LoanOfficerIs"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How the running loans of the own offices stand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanRisk"];
                 };
             };
             default: components["responses"]["Problem"];
