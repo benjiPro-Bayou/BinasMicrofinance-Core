@@ -5,9 +5,14 @@ import { test } from './quiet';
 
 type Office = { id: string; name: string; version: number };
 
-/** A branch that no other test limits or blocks, because their clients would be stopped too. */
+/**
+ * A branch that no other test limits or blocks, because their clients would be stopped too.
+ * Each number has 21 branches of its own at each size, so that a second run finds another one.
+ */
 export async function ownBranch(page: Page, nth: number) {
-  const at = 40 + ((nth * 97 + (test.info().project.name === 'phone' ? 41 : 0) + Math.floor(Date.now() / 1000)) % 700);
+  if (nth > 16) throw new Error('there are only 16 numbers');
+  const own = 2 * (nth - 1) + (test.info().project.name === 'phone' ? 1 : 0);
+  const at = 40 + own * 21 + (Math.floor(Date.now() / 1000) % 21);
   const { items } = await get<{ items: Office[] }>(page, `/offices?search=B-${at}&limit=1`);
   return items[0]!;
 }
