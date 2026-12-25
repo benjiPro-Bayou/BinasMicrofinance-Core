@@ -163,6 +163,7 @@ const (
 	RemittancesToPay  Activity = "remittances_to_pay"
 	RemittanceFees    Activity = "remittance_fees"
 	MoneyBack         Activity = "money_back"
+	CashRounding      Activity = "cash_rounding"
 	Suspense          Activity = "suspense"
 	RetainedEarnings  Activity = "retained_earnings"
 )
@@ -191,6 +192,7 @@ var activities = []activity{
 	{RemittancesToPay, "Money sent by name that nobody fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
 	{RemittanceFees, "Fees for money sent by name", []coreapi.LedgerKind{coreapi.Income}},
 	{MoneyBack, "Money given back after a complaint", []coreapi.LedgerKind{coreapi.Expense, coreapi.Income}},
+	{CashRounding, "Cents that no coin pays, at the end of a loan", []coreapi.LedgerKind{coreapi.Income, coreapi.Expense}},
 	{Suspense, "Money that is not matched yet", []coreapi.LedgerKind{coreapi.Liability, coreapi.Asset}},
 	{RetainedEarnings, "Result of the years that ended", []coreapi.LedgerKind{coreapi.Equity}},
 }

@@ -19,9 +19,11 @@ import (
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/collateral"
+	"binascore.local/backend/core/internal/collections"
 	"binascore.local/backend/core/internal/committee"
 	"binascore.local/backend/core/internal/complaints"
 	"binascore.local/backend/core/internal/counter"
+	"binascore.local/backend/core/internal/deaths"
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/imports"
@@ -84,6 +86,8 @@ type App struct {
 	committee    *committee.Module
 	complaints   complaints.Module
 	recovery     recovery.Module
+	collections  collections.Module
+	deaths       deaths.Module
 	monitoring   monitoring.Module
 	authority    authority.Module
 	catalogue    *action.Catalogue
@@ -95,7 +99,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -106,7 +110,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -128,6 +132,10 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.complaints.Join(&a.clients)
 	a.recovery = recovery.Module{Loans: &a.loans, Messages: a.messages, Tell: a.tellClient}
 	recovery.Join(&a.clients)
+	a.collections = collections.Module{Counter: &a.counter, Groups: &a.groups}
+	collections.Join(&a.clients)
+	a.deaths = deaths.Module{Clients: &a.clients, Accounts: &a.accounts, Loans: &a.loans}
+	deaths.Join(&a.clients)
 	a.monitoring = monitoring.Module{Staff: a.access.TellUsers, Made: approvals.Made}
 	a.authority = authority.Module{Reports: &a.reports, Staff: a.access.TellUsers, Made: approvals.Made, Clock: access.Clock}
 	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
@@ -136,7 +144,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		}
 		return loans.OfficerOf(ctx, q, id)
 	}
-	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live"}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live", ByHand: cfg.NightsByHand}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)

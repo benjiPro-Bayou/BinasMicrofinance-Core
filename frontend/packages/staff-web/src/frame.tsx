@@ -16,6 +16,7 @@ import { useLook } from './look';
 import { MeProvider, useSignedIn } from './me';
 import { keepWork, PortalProvider } from './portal';
 import { ownRequests } from './requests';
+import { useLargeText } from './text-size';
 
 const copies: Record<Environment, string | undefined> = {
   dev: 'Copy for building. Samples only.',
@@ -51,6 +52,7 @@ const findRecords = (portal: PortalId, may: { clients: boolean; accounts: boolea
 };
 
 export function Frame({ portal, environment, children }: { portal: PortalId; environment: Environment; children: ReactNode }) {
+  useLargeText();
   const [system, setSystem] = useState<Schemas['System']>();
   useEffect(() => {
     let stop = false;

@@ -154,6 +154,57 @@ func TestLateDaysStay(t *testing.T) {
 	same(t, "still", s.GroupDays(), "60")
 }
 
+// Criterion A16.6: from the day on which the client died nothing is added, and
+// what was added until somebody told us is taken back.
+func TestDeathOfAClient(t *testing.T) {
+	for _, recount := range []Recount{Never, ByDay, ByPayments} {
+		c := sample(recount)
+		c.Early = EarlyEnd{Amount: d("500"), Percent: d("2"), AllInterest: true}
+		paid := []Event{pay("2026-02-15", "3667.20")}
+		died := append(slices.Clone(paid), Event{Date: date("2026-04-02"), Kind: Stop})
+		before, then, now := look(t, c, paid, "2026-04-02"), look(t, c, died, "2026-04-02"), look(t, c, died, "2026-09-30")
+		for _, s := range []State{then, now} {
+			same(t, "left", s.Left, before.Left.String())
+			same(t, "earned until the day", s.Earned.Total(), before.Earned.Total().String())
+			same(t, "all is due", s.Owed().Total(), before.Left.Add(before.Earned.Total()).Sub(before.Payments[0].Paid.Interest).String())
+			if len(s.Future) > 0 || !s.Accrued.IsZero() || s.Late != before.Late || s.GroupDays() != before.GroupDays() || !s.Ended.IsZero() {
+				t.Errorf("%s: %d to come, %s of interest, late %d and not %d, ended %s", recount, len(s.Future), s.Accrued, s.Late, before.Late, s.Ended)
+			}
+		}
+		if without := look(t, c, paid, "2026-09-30"); !without.Earned.Total().GreaterThan(now.Earned.Total()) {
+			t.Error("nothing would have been added")
+		}
+
+		// What the insurer pays ends the loan, at no cost.
+		end, err := c.Settle(died, date("2026-09-30"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		same(t, "to end it", end.Total, now.Owed().Total().String())
+		all := append(slices.Clone(died), pay("2026-08-01", "10000"), Event{Date: date("2026-09-30"), Kind: Close, Amount: end.Total.Sub(d("10000"))})
+		over := look(t, c, all, "2026-10-15")
+		if !over.Left.IsZero() || !over.Owed().Total().IsZero() || over.Ended.String() != "2026-09-30" || !over.Back.IsZero() {
+			t.Errorf("%s: %s left, %s owed, ended %s", recount, over.Left, over.Owed().Total(), over.Ended)
+		}
+		allMoney(t, all, over)
+		same(t, "too much comes back", look(t, c, append(slices.Clone(died), pay("2026-08-01", "90000")), "2026-08-01").Back, d("90000").Sub(now.Owed().Total()).String())
+
+		// The family goes on with new terms: only then interest runs again.
+		loan := c.Terms.Loan
+		loan.Count = 6
+		if _, err := c.State(append(slices.Clone(died), Event{Date: date("2026-06-01"), Kind: Change, New: &NewTerms{Loan: loan}}), date("2026-06-01")); err == nil {
+			t.Error("new terms without what is due")
+		}
+		goes := append(slices.Clone(died), Event{Date: date("2026-06-01"), Kind: Change, New: &NewTerms{Loan: loan, Everything: true}})
+		first, later := look(t, c, goes, "2026-06-01"), look(t, c, goes, "2026-08-20")
+		same(t, "the new principal", first.Left, now.Owed().Total().String())
+		same(t, "installments", first.Outlook().Count, "6")
+		if !later.Earned.Interest.GreaterThan(first.Earned.Interest) || later.Late != 50 {
+			t.Errorf("%s: with new terms %s of interest, late %d", recount, later.Earned.Interest, later.Late)
+		}
+	}
+}
+
 func TestIncomeOfABadLoan(t *testing.T) {
 	c := sample(ByDay)
 	events := []Event{pay("2026-02-15", "3000")}

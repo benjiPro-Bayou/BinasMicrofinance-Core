@@ -130,3 +130,14 @@ for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profi
     await readable(page);
   });
 }
+
+test('the counter can be used with very large letters', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('binas-text-size', '150'));
+  for (const path of ['teller', 'teller/deposit', 'teller/withdrawal', 'teller/remittance', 'supervisor/vault']) {
+    await page.goto(`/branch/${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.loading-line')).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('24px');
+    await readable(page);
+  }
+});

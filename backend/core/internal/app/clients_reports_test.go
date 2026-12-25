@@ -72,3 +72,52 @@ func TestReportsOnClients(t *testing.T) {
 		s.ask("POST", "/report-tries", object{"name": "Try", "kind": "table", "totals": []string{}, "query": query, "choices": object{}}, "query_wrong")
 	}
 }
+
+// Whom the institution reaches, by year and by office, and how a poverty score
+// changes (A16.7).
+func TestSocialResults(t *testing.T) {
+	t.Parallel()
+	s := withMessages(t, "2026-12-24", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
+	testSenders(s)
+	bole := s.branchForClients()
+	piassa := s.office("Piassa", "PI", "Branch", s.top())
+	_, manager, _ := s.staffOf(bole, "bole")
+	joins := func(office, name, gender, born, place string) string {
+		form := person(office, name, "Of "+name, "09"+name4(name), nil)
+		who := form["client"].(object)
+		who["person"] = with(who["person"].(object), object{"gender": gender, "born_on": born})
+		if place != "" {
+			who["addresses"] = []any{object{"type": "business", "city": "Adama", "settlement": "town", "current": true}, object{"type": "home", "city": "Sebeta", "settlement": place, "current": true}}
+		}
+		return s.registers(form)
+	}
+	marta := joins(bole, "Marta", "Female", "1990-05-14", "countryside")
+	abel := joins(bole, "Abel", "Male", "1996-12-31", "town") // 30 on the last day of the year
+	lemlem := joins(piassa, "Lemlem", "Female", "2001-01-01", "")
+	form := person(bole, "Wrong", "Place", "0911222333", nil)
+	form["client"].(object)["addresses"] = []any{object{"type": "home", "city": "Sebeta", "settlement": "sea", "current": true}}
+	s.does("/clients/"+newID()+"/registration", form, "field_wrong")
+
+	survey := s.add("/forms/survey", "Card", object{"key": "card", "questions": []any{object{"question": "Rent or own?", "answers": []any{object{"answer": "Rent", "score": 3}, object{"answer": "Own", "score": 9}}}},
+		"readings": []any{object{"from": 0, "reading": "Poor"}, object{"from": 5, "reading": "Better off"}}}, nil)
+	answers := func(client, day string, answer int) {
+		s.put("/clients/"+client+"/surveys/"+newID(), object{"survey_id": survey, "survey_version": 1, "taken_on": day, "answers": []any{answer}}, "")
+	}
+	answers(marta, "2025-03-01", 1)
+	answers(marta, "2025-06-01", 0) // the newest of its year counts
+	answers(marta, "2026-06-01", 1)
+	answers(abel, "2026-06-01", 0)
+	answers(lemlem, "2025-06-01", 1)
+	answers(lemlem, "2026-06-01", 0)
+
+	s.nights("2027-01-02")
+	s.does("/clients/"+abel+"/status", object{"version": s.version(abel), "status": "closed", "reason": "Moved away"}, "")
+	joins(bole, "Hanna", "Female", "2000-01-01", "countryside")
+	day := object{"day": "2027-01-02"}
+	s.expects("Social results by year", day, "2027-01-02 | 3 | 3 | 2 | 2 | 100.00 | 66.70 | 66.70 | 1\n2026-12-31 | 3 | 2 | 1 | 1 | 66.70 | 33.30 | 33.30 | 1")
+	manager.expects("Social results by year", day, "2027-01-02 | 2 | 2 | 1 | 2 | 100.00 | 50.00 | 100.00 | 0\n2026-12-31 | 2 | 1 | 0 | 1 | 50.00 | 0.00 | 50.00 | 0")
+	s.expects("Social results by office", object{"day": "2026-12-31"}, "East district | Bole | 2 | 1 | 0 | 1 | 50.00 | 0.00 | 50.00 | 0\nPiassa | Piassa | 1 | 1 | 1 | 0 | 100.00 | 100.00 | 0.00 | 1\n- | - | 3 | 2 | 1 | 1 | - | - | - | 1")
+	s.expects("Poverty level by year", day, "2026 | Card | Poor | 2 | 66.70 | 3.00\n2026 | Card | Better off | 1 | 33.30 | 9.00\n2025 | Card | Poor | 1 | 50.00 | 3.00\n2025 | Card | Better off | 1 | 50.00 | 9.00")
+	s.expects("Change of the poverty score", day, "Bole | Card | 1 | 0 | 1 | 0 | 9.00 | 9.00\nPiassa | Card | 1 | 0 | 0 | 1 | 9.00 | 3.00\n- | - | 2 | 0 | 1 | 1 | - | -")
+	manager.expects("Change of the poverty score", object{"day": "2025-12-31"}, "Bole | Card | 1 | 0 | 0 | 1 | 9.00 | 3.00\n- | - | 1 | 0 | 0 | 1 | - | -")
+}

@@ -42,7 +42,7 @@ function One({ a, done }: Known) {
     ...(waits ? [['loans.payout.make', 'Next part of the loan', <NextPart key="part" {...known} />]] : []),
     ...(a.cancel_until ? [['loans.payout.cancel', 'Give the loan back', <GiveBack key="back" {...known} />]] : []),
     ...(runs ? [['loans.payment.relieve', 'Help the client', <Relieve key="help" {...known} />]] : []),
-    ...(runs ? [['loans.payment.charge', 'Add a charge', <Charge key="charge" {...known} />]] : []),
+    ...(runs && !a.stopped_on ? [['loans.payment.charge', 'Add a charge', <Charge key="charge" {...known} />]] : []),
     ...(zero(a.held) ? [] : [['loans.payment.refund', 'Give money back', <Refund key="refund" {...known} />]]),
     ...(runs ? [['loans.change.make', 'New terms', <NewTerms key="terms" {...known} />]] : []),
     ...(l.status === 'written_off' && !zero(a.claim ?? '0') ? [['loans.payment.make', 'Money for a lost loan', <Recover key="recover" {...known} />]] : []),
@@ -69,8 +69,9 @@ function One({ a, done }: Known) {
         ...(l.next_on ? [{ name: 'Next payment', value: amount(l.next_amount ?? '0'), note: fullDay(l.next_on) }] : []),
         { name: 'Payments made', value: `${a.paid_payments} of ${a.payments}` },
       ]} />
-      {l.late_days > 0 && l.status === 'active' && sees('recovery.loan.view') && <Note tone="wait">This loan is late. <Link href={`/back-office/late-loans/${l.id}`}>Next step, contacts and letters</Link></Note>}
+      {l.late_days > 0 && l.status === 'active' && !a.stopped_on && sees('recovery.loan.view') && <Note tone="wait">This loan is late. <Link href={`/back-office/late-loans/${l.id}`}>Next step, contacts and letters</Link></Note>}
       {a.waits.map((w) => <Note key={w.request_id} tone="wait"><SentForApproval of={w} /></Note>)}
+      {a.stopped_on && <Note tone="wait">The client died. Nothing is added since {fullDay(a.stopped_on)}.</Note>}
       {a.reason && <Note tone="wait">{a.reason}</Note>}
       {a.claim && <Note tone="bad">This loan is written off. The client still owes {l.currency} {amount(a.claim)}.</Note>}
       {a.replaced_by && <Note>This loan was paid back with the loan <Link className="num" href={placeOfLoan(a.replaced_by.id)}>{a.replaced_by.name}</Link>.</Note>}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -17,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -32,6 +34,7 @@ import (
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/core/internal/recovery"
+	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/platform/change"
@@ -75,15 +78,27 @@ var buildMessages = sync.OnceValues(func() (string, error) {
 	return file, nil
 })
 
-// free gives an address that nobody uses.
+// freePort is the last port that free gave.
+var freePort = func() *atomic.Int32 {
+	var n atomic.Int32
+	n.Store(20000 + rand.Int32N(10000))
+	return &n
+}()
+
+// free gives an address for another program that starts a moment later. The
+// ports are below those that the system gives to test servers and connections,
+// so nobody takes one in between.
 func free(t testing.TB) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	for range 1000 {
+		address := fmt.Sprintf("127.0.0.1:%d", 20000+freePort.Add(1)%12000)
+		if l, err := net.Listen("tcp", address); err == nil {
+			l.Close()
+			return address
+		}
 	}
-	defer l.Close()
-	return l.Addr().String()
+	t.Fatal("no port is free")
+	return ""
 }
 
 // withMessages starts the real message program next to the core, the way a
@@ -417,7 +432,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages())+len(committee.Messages())+len(complaints.Messages())+len(recovery.Messages())+len(accountMessages())+len(loanMessages())+len(limits.Messages())+len(reports.Messages())+len(monitoring.Messages())+len(authority.Messages()) {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages())+len(committee.Messages())+len(complaints.Messages())+len(recovery.Messages())+len(remittances.Messages())+len(accountMessages())+len(loanMessages())+len(limits.Messages())+len(reports.Messages())+len(monitoring.Messages())+len(authority.Messages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }

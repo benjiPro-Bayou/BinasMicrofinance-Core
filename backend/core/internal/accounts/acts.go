@@ -118,8 +118,8 @@ func (m *Module) EndStop(ctx context.Context, tx pgx.Tx, c change.Record, id, it
 	switch source := h.stops[n].source; {
 	case order != (source == coreapi.StopOrder):
 		return 0, problem("other_source", "who blocked this account also ends the block")
-	case source == coreapi.StopLoan || source == coreapi.StopPayment:
-		return 0, problem("ends_by_itself", "this ends with the loan or the payment that it is for")
+	case source == coreapi.StopLoan || source == coreapi.StopPayment || source == coreapi.StopDeath:
+		return 0, problem("ends_by_itself", "this ends with the loan, the payment or the death that it is for")
 	}
 	return 2, h.endStop(ctx, tx, c, item, in.Reason)
 }
@@ -295,28 +295,36 @@ func (m *Module) Status(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 			return h.ends(ctx, tx, c)
 		})
 	}
-	h.status, h.usedOn = coreapi.AccountActive, c.BusinessDate
-	if in.What == coreapi.WakeAccount {
-		return h.save(ctx, tx, c, nil)
+	if in.What == coreapi.ClaimAccount {
+		err := h.claimed(ctx, tx, c, in.Reason)
+		return h.version, err
 	}
+	h.status, h.usedOn = coreapi.AccountActive, c.BusinessDate
+	return h.save(ctx, tx, c, nil)
+}
+
+// claimed brings the money back that nobody wanted for years.
+func (h *held) claimed(ctx context.Context, tx pgx.Tx, c change.Record, note string) error {
+	h.status, h.usedOn = coreapi.AccountActive, c.BusinessDate
 	back := h.unclaimed
 	h.unclaimed = decimal.Zero
 	if err := ledger.Moves(ctx, tx, c, h.currency, back); err != nil {
-		return 0, err
+		return err
 	}
 	if h.terms.Books.Unclaimed == uuid.Nil {
-		return 0, problem("no_unclaimed", "the product has no account for unclaimed money any more")
+		return problem("no_unclaimed", "the product has no account for unclaimed money any more")
 	}
-	return h.save(ctx, tx, c, func() error {
-		if _, err := tx.Exec(ctx, `INSERT INTO accounts.interest (account_id, began, through) VALUES ($1, $2, $2)`, id, c.BusinessDate); err != nil {
+	_, err := h.save(ctx, tx, c, func() error {
+		if _, err := tx.Exec(ctx, `INSERT INTO accounts.interest (account_id, began, through) VALUES ($1, $2, $2)`, h.id, c.BusinessDate); err != nil {
 			return err
 		}
-		b := booking{source: "accounts.claimed", about: id, office: h.office, note: in.Reason}
+		b := booking{source: "accounts.claimed", about: h.id, office: h.office, note: note}
 		b.move(move{h: h, kind: coreapi.MoveUnclaimed, amount: back})
 		b.put(h.terms.Currency, h.office, h.terms.Books.Unclaimed, back.Neg())
 		_, err := b.book(ctx, tx, c)
 		return err
 	})
+	return err
 }
 
 // ends is what goes with an account that is over.

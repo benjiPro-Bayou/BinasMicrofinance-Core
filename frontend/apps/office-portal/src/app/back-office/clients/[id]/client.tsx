@@ -100,9 +100,17 @@ function State({ c }: { c: Full }) {
     <>
       {c.waits && <Note tone="wait"><SentForApproval of={c.waits} /></Note>}
       {status === 'pending' && <Note tone="wait">The compliance office looks at this client first. Until it agrees there are no accounts.</Note>}
+      {c.died_on && <Death id={c.client.id} on={c.died_on} />}
       {c.merged_into && <Note tone="wait">This record was joined with <Link href={`/back-office/clients/${c.merged_into.id}`}>{c.merged_into.name}</Link>. Everything is there now.</Note>}
-      {!c.merged_into && c.closed_on && <Note tone="wait">{statuses[status][0]} on {fullDay(c.closed_on)}. {c.reason}</Note>}
-      {c.missing.length > 0 && !c.closed_on && <Note tone="bad">Something is missing: {c.missing.map((m) => m.text).join(', ')}.{c.level_until && ` The present level ends on ${fullDay(c.level_until)}.`}</Note>}
+      {!c.merged_into && !c.died_on && c.closed_on && <Note tone="wait">{statuses[status][0]} on {fullDay(c.closed_on)}. {c.reason}</Note>}
+      {c.missing.length > 0 && !c.closed_on && !c.died_on && <Note tone="bad">Something is missing: {c.missing.map((m) => m.text).join(', ')}.{c.level_until && ` The present level ends on ${fullDay(c.level_until)}.`}</Note>}
     </>
   );
+}
+
+function Death({ id, on }: { id: string; on: string }) {
+  const { sees } = useRights();
+  const list = useLoad<Schemas['DeathList']>(`death of ${id}`, async (signal) => (sees('deaths.case.view') ? core.GET('/deaths', { params: { query: { client: id, limit: 5 } }, signal }) : {}));
+  const one = list.data?.items.find((d) => d.state !== 'withdrawn');
+  return <Note tone="wait">This client died on {fullDay(on)}. {one && <Link href={`/back-office/deaths/${one.id}`}>What is left to do</Link>}</Note>;
 }

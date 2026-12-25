@@ -374,18 +374,34 @@ func some(ctx context.Context, q database.Querier, at, code, text string) (money
 	return a, payable(ctx, q, at+"amount", a)
 }
 
-// payable refuses what cannot be paid with notes and coins.
-func payable(ctx context.Context, q database.Querier, field string, a money.Amount) error {
+// Step gives the smallest amount that notes and coins of a currency can pay, or
+// nothing.
+func Step(ctx context.Context, q database.Querier, code string) (*decimal.Decimal, error) {
 	list, err := organisation.Currencies(ctx, q)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, c := range list {
-		if c.Code == a.Currency().Code() && c.CashStep != nil && !a.Decimal().Mod(decimal.RequireFromString(*c.CashStep)).IsZero() {
-			return httpapi.Wrong(field, "cash_step", "cash in "+c.Code+" goes in steps of "+*c.CashStep)
+		if c.Code == code && c.CashStep != nil {
+			step, err := decimal.NewFromString(*c.CashStep)
+			return &step, err
 		}
 	}
-	return nil
+	return nil, nil
+}
+
+// NotPayable is the problem of an amount for which there are no coins.
+func NotPayable(field, code string, step decimal.Decimal) error {
+	return httpapi.Wrong(field, "cash_step", "cash in "+code+" goes in steps of "+step.String())
+}
+
+// payable refuses what cannot be paid with notes and coins.
+func payable(ctx context.Context, q database.Querier, field string, a money.Amount) error {
+	step, err := Step(ctx, q, a.Currency().Code())
+	if err == nil && step != nil && !a.Decimal().Mod(*step).IsZero() {
+		err = NotPayable(field, a.Currency().Code(), *step)
+	}
+	return err
 }
 
 // told is an amount for the second person and the audit trail.

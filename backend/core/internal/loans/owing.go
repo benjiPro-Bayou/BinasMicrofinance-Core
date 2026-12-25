@@ -13,6 +13,7 @@ import (
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/money"
 )
 
@@ -33,11 +34,11 @@ func (o Owing) Words(d decimal.Decimal) string {
 }
 
 // Owed gives those of some loans that are late, or are written off and still
-// owed.
+// owed. The loan of a client who died is not among them.
 func Owed(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Owing, error) {
 	rows, err := q.Query(ctx, `
 		SELECT id, client_id, office_id, officer_id, application_id, number, currency, late_days, CASE WHEN status = 'active' THEN past ELSE claim END, status <> 'active'
-		FROM loans.account WHERE id = ANY($1) AND (status = 'active' AND past > 0 OR status = 'written_off' AND claim > 0)`, ids)
+		FROM loans.account WHERE id = ANY($1) AND (status = 'active' AND past > 0 AND stopped_on IS NULL OR status = 'written_off' AND claim > 0)`, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +69,7 @@ func Owed(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UU
 
 // LateAt gives the late loans of an office, after one.
 func LateAt(ctx context.Context, q database.Querier, office, after uuid.UUID, limit int) ([]uuid.UUID, error) {
-	rows, err := q.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND status = 'active' AND past > 0 AND id > $2 ORDER BY id LIMIT $3`, office, after, limit)
+	rows, err := q.Query(ctx, `SELECT id FROM loans.account WHERE office_id = $1 AND status = 'active' AND past > 0 AND stopped_on IS NULL AND id > $2 ORDER BY id LIMIT $3`, office, after, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -142,4 +143,56 @@ func Guarantors(ctx context.Context, q database.Querier, o Owing) ([]coreapi.Nam
 // Numbers gives the numbers of some loans.
 func Numbers(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return database.Names(ctx, q, `SELECT id, number FROM loans.account WHERE id = ANY($1)`, ids)
+}
+
+// ToCollect is what a client pays for a running loan until a day.
+type ToCollect struct {
+	ID, Client uuid.UUID
+	Number     string
+	Due        decimal.Decimal // what is open already, and the next payment if its day has come
+	Balance    decimal.Decimal // of the principal
+	LateDays   int
+}
+
+const toCollect = `SELECT id, client_id, number, owed + CASE WHEN next_on <= $2 THEN next_amount ELSE 0 END AS due, principal, late_days FROM loans.account WHERE status = 'active' AND stopped_on IS NULL AND currency = $3`
+
+func collecting(ctx context.Context, q database.Querier, sql string, args ...any) ([]ToCollect, error) {
+	rows, err := q.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[ToCollect])
+}
+
+// CollectFrom gives the running loans of some clients.
+func CollectFrom(ctx context.Context, q database.Querier, who []uuid.UUID, until day.Date, currency string) ([]ToCollect, error) {
+	return collecting(ctx, q, toCollect+` AND client_id = ANY($1) ORDER BY id`, who, until, currency)
+}
+
+// CollectFor gives the loans of an officer for which something is due.
+func CollectFor(ctx context.Context, q database.Querier, officer uuid.UUID, until day.Date, currency string, limit int) ([]ToCollect, error) {
+	return collecting(ctx, q, `SELECT * FROM (`+toCollect+` AND officer_id = $1 AND (owed > 0 OR next_on <= $2)) l WHERE due > 0 ORDER BY id LIMIT $4`, officer, until, currency, limit)
+}
+
+// CanPay checks what cash a client gives for a loan, without booking it.
+func CanPay(ctx context.Context, q database.Querier, id uuid.UUID, text string, step *decimal.Decimal) (decimal.Decimal, error) {
+	l, err := one(ctx, q, id)
+	if err != nil {
+		return decimal.Zero, err
+	}
+	if err := whole(ctx, q, []*loan{l}); err != nil {
+		return decimal.Zero, err
+	}
+	if l.status != coreapi.LoanRuns {
+		return decimal.Zero, errOver
+	}
+	today, err := organisation.BusinessDate(ctx, q)
+	if err != nil {
+		return decimal.Zero, err
+	}
+	amount, err := l.asked(text, "amount")
+	if err == nil {
+		_, _, err = l.triesCash(coreapi.LoanPays, today, today, amount, "", step)
+	}
+	return amount, err
 }

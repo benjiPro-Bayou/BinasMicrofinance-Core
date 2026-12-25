@@ -181,6 +181,10 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, in cor
 	if err != nil {
 		return out, err
 	}
+	return d.deposit(ctx, tx, c, in)
+}
+
+func (d at) deposit(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.CounterDeposit) (out coreapi.CounterDone, err error) {
 	if err := words(map[string]**string{"person": &in.Person, "note": &in.Note}); err != nil {
 		return out, err
 	}

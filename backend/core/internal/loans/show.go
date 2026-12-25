@@ -199,7 +199,7 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		}
 	}
 	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(x, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(l.held), Automatic: l.automatic,
-		ToCome: l.text(l.toCome), IncomeStopped: l.status == coreapi.LoanRuns && l.stopped(s), Reason: l.reason, FirstPlan: first.Installments, Plan: []coreapi.LoanSchedulePayment{}, StartFees: []coreapi.LoanStartFee{}, Parts: []coreapi.LoanPart{},
+		ToCome: l.text(l.toCome), StoppedOn: l.stopped, IncomeStopped: l.status == coreapi.LoanRuns && l.lateIncome(s), Reason: l.reason, FirstPlan: first.Installments, Plan: []coreapi.LoanSchedulePayment{}, StartFees: []coreapi.LoanStartFee{}, Parts: []coreapi.LoanPart{},
 		Guarantors: []coreapi.LoanGuarantor{}, Security: []coreapi.LoanCover{}, Waits: []coreapi.Waits{}}
 	if until := l.cancelUntil(rules); until != nil && !until.Before(today) && len(l.happened()) == 0 {
 		out.CancelUntil = until

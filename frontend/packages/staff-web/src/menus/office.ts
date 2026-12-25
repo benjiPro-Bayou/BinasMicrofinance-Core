@@ -16,11 +16,12 @@ export const office: Workspace[] = [
       { name: 'Groups', path: '/back-office/groups', sees: ['groups.group.view'] },
       { name: 'Centers', path: '/back-office/centers', sees: ['groups.group.view'] },
       { name: 'Complaints', path: '/back-office/complaints', sees: ['complaints.complaint.view'] },
+      { name: 'Deaths', path: '/back-office/deaths', sees: ['deaths.case.view'] },
       { name: 'Bulk notifications', path: '/back-office/bulk-notifications', waits: later },
     ] },
     { name: 'Loans', icon: HandCoins, pages: [
       { name: 'Loans', path: '/back-office/loans', sees: ['loans.account.view'] },
-      { name: 'Collection sheets', path: '/back-office/collection-sheets', waits: later },
+      { name: 'Collection sheets', path: '/back-office/collection-sheets', sees: ['collections.sheet.view'] },
       { name: 'Late loans', path: '/back-office/late-loans', sees: ['recovery.loan.view'] },
       { name: 'Loan applications', path: '/back-office/loan-applications', sees: ['loans.application.view'] },
       { name: 'Loan calculator', path: '/back-office/loan-calculator', sees: ['products.calculator.use'] },

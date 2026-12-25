@@ -703,12 +703,12 @@ Limits:
 
 - **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
   clients of other branches.
-- Not there yet: closing an account with its last cash, and the
-  receipt by SMS (2H).
+- Not there yet: closing an account with its last cash. Receipts by SMS: see
+  "2H Messages about payments".
 - **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
   a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
   The sender must have an account. A payout to the wrong person cannot be taken back in the
-  program. The receiver gets no SMS yet (2H), and partners outside come in stage 3.
+  program. Partners outside come in stage 3.
 - Bills, exchange and salaries in cash say on their pages that they come later.
 - A payment that was made yesterday is corrected in the back office, not at the counter.
 - An institution that exists already must give its roles the rights "Clients at the counter"
@@ -736,7 +736,6 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- Collection sheets, the death of a client and social results are not built (A1.12, A16.6, A16.7).
 
 ## 2H Late loans
 
@@ -759,6 +758,89 @@ Limits:
 - The night with a million loans was not measured. That is part of 2L.
 - An institution that exists already must give its roles the rights for "Late loans".
 
+## 2H Collection sheets
+
+Write down what a group, a center or the clients of a loan officer gave, print an empty sheet for the
+meeting, and count the cash at the counter. The pages are in the office portal under Back office, Loans,
+Collection sheets, and in the branch portal under Teller, Collection sheets. The last payment of a
+loan in cash is rounded up to the next coin. Decisions: `docs/decisions/0038-collection-sheets.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.12 the sheet has everybody with what is due, and nothing is booked before the cash is counted | `TestCollectionSheets`, `cash.spec.ts` | |
+
+Limits:
+
+- The sheet of an officer has only clients with something due. Others pay at the counter.
+- Payments count from the day the teller counted the cash, not from the day of the meeting.
+- One currency for each sheet. A center with more than 300 clients needs a sheet for each group.
+- Writing a sheet without a connection comes with the app for loan officers.
+- An institution that exists already must give its roles the rights for "Collection sheets", and must choose
+  an account under Accounting, Activity mappings, "Cents that no coin pays, at the end of a loan".
+  Without it a last payment with such cents is refused with that message.
+
+## 2H Death of a client
+
+Write down that a client died, stop the loans and the accounts from that day, keep the answer of the
+insurer, pay loans with the savings, give the rest to the family and close the client. The pages are in the
+office portal under Back office, Clients, Deaths. Decisions: `docs/decisions/0039-death-of-a-client.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.6 charges stop from the date of death | `TestDeathOfAClient`, `deaths.spec.ts` | |
+| A16.6 a mistake leaves nothing behind | `TestTheClientLives`, `deaths.spec.ts` | Standing orders are written again by hand |
+
+Limits:
+
+- Nobody writes to the insurer. The system only keeps the question and the answer.
+- What the insurer pays is booked on the account "Money that came to the bank" of the loan product. Matching it with
+  the statement of the bank is done under Accounting.
+- A loan with a part that is not paid out yet must drop that part first.
+- Loans that were written off are not in the case. The rest of such a debt stays where it was.
+- Shares are sold back on the page of the share account before the client is closed.
+- What cash the family gives for a loan is taken at the counter as any payment.
+- An institution that exists already must give its roles the rights for "Death of a client".
+
+## 2H Social results
+
+Four ready reports about clients: Social results by year, Social results by office, Poverty level by year and
+Change of the poverty score. The address of a client has a new field, Town or countryside, also in the file
+for old clients. Decisions: `docs/decisions/0040-social-results.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.7 social results by year and branch | `TestSocialResults` | Past years show the office where the client is today |
+| A16.7 pages about clients work with a screen reader and very large letters | `portal.spec.ts` of both portals, `readable` in every browser test | Voice and pictures for people who do not read belong to the app for clients (stage 3) |
+
+Limits:
+
+- The questions of a poverty survey are the choice of the institution. None is loaded at the start.
+- "Not known" stays high until somebody asked the clients who are there already.
+- First loans of a year and clients with a disability, which the design shows, are not counted.
+- An institution that exists already must add the four reports by hand from `deploy/start/ethiopia.json`.
+
+## 2H Messages about payments
+
+After each payment on an account the client gets an SMS with the amount, the last digits of the account,
+the balance and the number of the receipt. Loans paid in cash, loans that are paid out or paid back, and money
+sent by name have their own messages. Days and amounts look the same in all messages and letters:
+27 Jan 2027, ETB 1,500.00. An administrator can change each text and switch each of these messages off.
+Design: [0041](decisions/0041-messages-about-payments.md).
+
+| Criterion | Proof | Limit |
+|---|---|---|
+| A3.1 the client gets a receipt with the number, now also on the phone | `TestReceiptsByMessage`, `TestReceiptsOfLoans` | Only to the test provider, because there is no SMS company yet |
+| 1.18 sender and receiver of money sent by name hear of it | `TestMessagesAboutMoneyByName` | In the language of the sender |
+| A message can be switched off | `TestReceiptsByMessage`, `messages.spec.ts` | Only messages about payments |
+
+Limits:
+
+- **Each SMS costs money.** All these messages are on at the start. An institution that does not want to
+  pay for them switches them off under Message texts.
+- For a joint account only the first owner gets the message.
+- Interest, monthly charges and tax come without a message.
+- The texts are in English until somebody writes them in other languages. The name of the month stays English.
+
 ## 2H Accounts that nobody uses, and unclaimed money
 
 Warnings before an account sleeps and before its money is moved, waking up with an ID, the rule and the payment to
@@ -767,7 +849,7 @@ Decisions: `docs/decisions/0034-unclaimed-money.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A16.6 (part) a dormant account opens again only with an ID | `TestWhatStopsAnAccount`, `TestUnclaimedMoney` | "Charges stop from the date of death" comes with the death of a client |
+| A16.6 (part) a dormant account opens again only with an ID | `TestWhatStopsAnAccount`, `TestUnclaimedMoney` | "Charges stop from the date of death": see Death of a client |
 
 Limits:
 
