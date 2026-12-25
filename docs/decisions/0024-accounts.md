@@ -117,3 +117,30 @@ in one entry for each office. Then it pays account by account. When an account c
 that part waits as a debt until somebody chooses another account.
 
 **A mistake is taken back only as the newest movement**, and not after a dividend counted it.
+
+## Accounts of an old system (fourth part)
+
+**The ledger is opened first.** The opening balances of an office hold the money of all its clients in
+one sum on the control account. Each account that comes from a file takes its part out of this sum:
+the entry debits the control account without a client and credits it for the client. So the ledger stays the
+same, and what is left without a client is money that nobody got yet. The report "Client money and the
+ledger" shows it for each office. Only when it is zero, the move is complete.
+
+**The rules of today do not judge yesterday.** Age, level, least balance and the interest chart are not asked
+again for an old account. What the system needs to go on must fit: the client, the product, the currency and
+the signing rule.
+
+**Interest earned before comes as an amount**, for the days until yesterday. It is paid with the next posting,
+and begins to earn interest with the next compounding period. Days before the account came are never counted
+here again, so no later payment can have a value day before it.
+
+**An old deposit goes on in the middle of its term** with the rate that was agreed. When it ends early, the
+interest brought along becomes less in proportion to the lower rate. Parts that were late before
+bring no second fee.
+
+**Old shares keep the days on which they were bought**, for the lock in period and for dividends.
+
+## Reports
+
+**Reports read views, never the tables.** A person sees the accounts of the own offices only. The reason of an
+order that stops an account stays with the compliance office and is not in any view.

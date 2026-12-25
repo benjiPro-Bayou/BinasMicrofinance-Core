@@ -495,6 +495,125 @@
         "FROM report.groups_meetings m JOIN report.organisation_offices o ON o.office_id = m.office_id",
         "WHERE m.held_on BETWEEN :from AND :to GROUP BY o.office_id, o.office, m.group_id, m.group_number, m.group_name ORDER BY 1, 3"
       ]
+    },
+    {
+      "name": "Savings and deposits by product",
+      "description": "How many accounts each product has, and how much money is in them now.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Accounts",
+        "Balance"
+      ],
+      "query": [
+        "SELECT p.item AS \"Product\", CASE a.kind WHEN 'savings' THEN 'Savings' WHEN 'fixed_deposit' THEN 'Fixed deposit' ELSE 'Recurring deposit' END AS \"Kind\",",
+        "  count(*) AS \"Accounts\", sum(a.balance) AS \"Balance\"",
+        "FROM report.accounts_accounts a JOIN report.products_items p ON p.item_id = a.product_id",
+        "WHERE a.currency = :currency AND a.status NOT IN ('closed', 'withdrawn', 'pending') GROUP BY 1, 2 ORDER BY 2 DESC, 1"
+      ]
+    },
+    {
+      "name": "Savings and deposits by district",
+      "description": "The money of the clients in each district now.",
+      "area": "savings",
+      "kind": "chart",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Balance"
+      ],
+      "query": [
+        "SELECT coalesce(o.district, o.office) AS \"District\", sum(a.balance) AS \"Balance\"",
+        "FROM report.accounts_accounts a JOIN report.organisation_offices o ON o.office_id = a.office_id",
+        "WHERE a.currency = :currency GROUP BY 1 HAVING sum(a.balance) <> 0 ORDER BY 2 DESC, 1"
+      ]
+    },
+    {
+      "name": "Deposits that end soon",
+      "description": "Deposits that end from the first to the last day, with what the client chose, so that you can ask in time.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Balance"
+      ],
+      "query": [
+        "SELECT t.until_on AS \"Ends on\", o.office AS \"Office\", a.number AS \"Account\", c.client AS \"Client\", a.balance AS \"Balance\", t.rate AS \"Rate %\",",
+        "  CASE t.on_end WHEN 'pay_out' THEN 'Pay back' WHEN 'renew_amount' THEN 'Renew without the interest' ELSE 'Renew with the interest' END AS \"The client chose\"",
+        "FROM report.accounts_terms t JOIN report.accounts_accounts a ON a.account_id = t.account_id JOIN report.clients_clients c ON c.client_id = a.client_id",
+        "  JOIN report.organisation_offices o ON o.office_id = a.office_id",
+        "WHERE t.status = 'open' AND t.until_on BETWEEN :from AND :to AND a.currency = :currency ORDER BY 1, 2, 3"
+      ]
+    },
+    {
+      "name": "Dormant and unclaimed money",
+      "description": "Accounts that no client used for a long time, by office.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Dormant",
+        "Unclaimed",
+        "Money"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\", count(*) FILTER (WHERE a.status = 'dormant') AS \"Dormant\", count(*) FILTER (WHERE a.status = 'unclaimed') AS \"Unclaimed\",",
+        "  sum(a.balance + a.unclaimed) AS \"Money\", min(a.used_on) AS \"Not used since\"",
+        "FROM report.accounts_accounts a JOIN report.organisation_offices o ON o.office_id = a.office_id",
+        "WHERE a.status IN ('dormant', 'unclaimed') AND a.currency = :currency GROUP BY o.office_id, o.district, o.office ORDER BY o.district NULLS FIRST, o.office"
+      ]
+    },
+    {
+      "name": "Member shares",
+      "description": "How many members each office has, their shares, and what they paid for them.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Members",
+        "Shares",
+        "Paid"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", p.item AS \"Product\", count(*) AS \"Members\", sum(s.shares)::bigint AS \"Shares\", sum(s.paid) AS \"Paid\"",
+        "FROM report.shares_accounts s JOIN report.organisation_offices o ON o.office_id = s.office_id JOIN report.products_items p ON p.item_id = s.product_id",
+        "WHERE s.status = 'active' AND s.currency = :currency GROUP BY o.office_id, o.office, p.item ORDER BY 1, 2"
+      ]
+    },
+    {
+      "name": "Client money and the ledger",
+      "description": "What the ledger holds for clients, against the sum of their accounts. A difference belongs to no client yet, such as old accounts that are not loaded.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Ledger",
+        "Clients",
+        "Difference"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", m.code AS \"Code\", m.account AS \"Account\", m.client_accounts AS \"Client accounts\", m.in_ledger AS \"Ledger\", m.with_clients AS \"Clients\",",
+        "  m.in_ledger - m.with_clients AS \"Difference\"",
+        "FROM report.ledger_client_money m JOIN report.organisation_offices o ON o.office_id = m.office_id WHERE m.currency = :currency ORDER BY 1, 2"
+      ]
     }
   ]
 }
