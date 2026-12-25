@@ -178,7 +178,12 @@
       {"rule": "unusual", "amount": "100000", "times": 5, "days": 60},
       {"rule": "many_small", "amount": "300000", "percent": 10, "times": 3, "days": 7},
       {"rule": "in_and_out", "amount": "100000", "percent": 80, "days": 2},
-      {"rule": "slept", "amount": "0", "days": 30}
+      {"rule": "slept", "amount": "0", "days": 30},
+      {"rule": "large_cash", "amount": "300000", "days": 1},
+      {"rule": "hold_new", "amount": "50000", "days": 7, "off": true},
+      {"rule": "hold_fast", "amount": "100000", "percent": 80, "days": 1, "off": true},
+      {"rule": "hold_slept", "amount": "10000", "days": 7, "off": true},
+      {"rule": "hold_sent", "amount": "15000", "days": 1, "off": true}
     ],
     "alert_days": 2, "case_days": 10
   },

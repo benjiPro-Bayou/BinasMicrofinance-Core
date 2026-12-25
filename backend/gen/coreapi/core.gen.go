@@ -2029,6 +2029,54 @@ func (e GroupScheduleRepeats) Valid() bool {
 	}
 }
 
+// Defines values for HeldPaymentKind.
+const (
+	HeldRemittance HeldPaymentKind = "remittance"
+	HeldTransfer   HeldPaymentKind = "transfer"
+	HeldWithdrawal HeldPaymentKind = "withdrawal"
+)
+
+// Valid indicates whether the value is a known member of the HeldPaymentKind enum.
+func (e HeldPaymentKind) Valid() bool {
+	switch e {
+	case HeldRemittance:
+		return true
+	case HeldTransfer:
+		return true
+	case HeldWithdrawal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeldPaymentState.
+const (
+	HeldIsWaiting HeldPaymentState = "waiting"
+	HeldLetGo     HeldPaymentState = "let_go"
+	HeldOver      HeldPaymentState = "over"
+	HeldRefused   HeldPaymentState = "refused"
+	HeldUsed      HeldPaymentState = "used"
+)
+
+// Valid indicates whether the value is a known member of the HeldPaymentState enum.
+func (e HeldPaymentState) Valid() bool {
+	switch e {
+	case HeldIsWaiting:
+		return true
+	case HeldLetGo:
+		return true
+	case HeldOver:
+		return true
+	case HeldRefused:
+		return true
+	case HeldUsed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HolidayStatus.
 const (
 	HolidayStatusActive   HolidayStatus = "active"
@@ -2296,6 +2344,51 @@ func (e KeptState) Valid() bool {
 	case KeptStopped:
 		return true
 	case KeptWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LargeCashState.
+const (
+	LargeDropped LargeCashState = "dropped"
+	LargeOpen    LargeCashState = "open"
+	LargeReady   LargeCashState = "ready"
+	LargeSent    LargeCashState = "sent"
+)
+
+// Valid indicates whether the value is a known member of the LargeCashState enum.
+func (e LargeCashState) Valid() bool {
+	switch e {
+	case LargeDropped:
+		return true
+	case LargeOpen:
+		return true
+	case LargeReady:
+		return true
+	case LargeSent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LargeCashFullMissing.
+const (
+	LacksAddress  LargeCashFullMissing = "address"
+	LacksIdentity LargeCashFullMissing = "identity"
+	LacksPhone    LargeCashFullMissing = "phone"
+)
+
+// Valid indicates whether the value is a known member of the LargeCashFullMissing enum.
+func (e LargeCashFullMissing) Valid() bool {
+	switch e {
+	case LacksAddress:
+		return true
+	case LacksIdentity:
+		return true
+	case LacksPhone:
 		return true
 	default:
 		return false
@@ -3459,7 +3552,12 @@ func (e MessageKindClass) Valid() bool {
 
 // Defines values for MonitoringRuleKind.
 const (
+	RuleHoldFast  MonitoringRuleKind = "hold_fast"
+	RuleHoldNew   MonitoringRuleKind = "hold_new"
+	RuleHoldSent  MonitoringRuleKind = "hold_sent"
+	RuleHoldSlept MonitoringRuleKind = "hold_slept"
 	RuleInAndOut  MonitoringRuleKind = "in_and_out"
+	RuleLargeCash MonitoringRuleKind = "large_cash"
 	RuleManySmall MonitoringRuleKind = "many_small"
 	RuleSlept     MonitoringRuleKind = "slept"
 	RuleUnusual   MonitoringRuleKind = "unusual"
@@ -3468,7 +3566,17 @@ const (
 // Valid indicates whether the value is a known member of the MonitoringRuleKind enum.
 func (e MonitoringRuleKind) Valid() bool {
 	switch e {
+	case RuleHoldFast:
+		return true
+	case RuleHoldNew:
+		return true
+	case RuleHoldSent:
+		return true
+	case RuleHoldSlept:
+		return true
 	case RuleInAndOut:
+		return true
+	case RuleLargeCash:
 		return true
 	case RuleManySmall:
 		return true
@@ -5617,6 +5725,45 @@ func (e ListCasesParamsList) Valid() bool {
 	}
 }
 
+// Defines values for ListLargeCashParamsList.
+const (
+	LargeListOpen  ListLargeCashParamsList = "open"
+	LargeListReady ListLargeCashParamsList = "ready"
+	LargeListSent  ListLargeCashParamsList = "sent"
+)
+
+// Valid indicates whether the value is a known member of the ListLargeCashParamsList enum.
+func (e ListLargeCashParamsList) Valid() bool {
+	switch e {
+	case LargeListOpen:
+		return true
+	case LargeListReady:
+		return true
+	case LargeListSent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListHeldPaymentsParamsList.
+const (
+	HeldDecided ListHeldPaymentsParamsList = "decided"
+	HeldWaiting ListHeldPaymentsParamsList = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the ListHeldPaymentsParamsList enum.
+func (e ListHeldPaymentsParamsList) Valid() bool {
+	switch e {
+	case HeldDecided:
+		return true
+	case HeldWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListOfficesParamsStatus.
 const (
 	ListOfficesParamsStatusClosed ListOfficesParamsStatus = "closed"
@@ -6180,6 +6327,9 @@ type Alert struct {
 
 	// Rule unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
 	// amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+	// large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+	// done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+	// money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
 	Rule MonitoringRuleKind `json:"rule"`
 
 	// State nothing: nothing was wrong. case: it belongs to a case
@@ -9656,6 +9806,62 @@ type HandoverList struct {
 	Next  *string    `json:"next,omitempty"`
 }
 
+// HeldDecision defines model for HeldDecision.
+type HeldDecision struct {
+	LetGo  bool   `json:"let_go"`
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// HeldPayment defines model for HeldPayment.
+type HeldPayment struct {
+	// Account The number of the account
+	Account *string `json:"account,omitempty"`
+	Amount  Amount  `json:"amount"`
+
+	// AskedBy Not there for a payment order at night
+	AskedBy   *string            `json:"asked_by,omitempty"`
+	Client    Named              `json:"client"`
+	Currency  string             `json:"currency"`
+	DecidedBy *string            `json:"decided_by,omitempty"`
+	HeldAt    time.Time          `json:"held_at"`
+	Id        openapi_types.UUID `json:"id"`
+	Kind      HeldPaymentKind    `json:"kind"`
+	Office    Named              `json:"office"`
+	Reason    *string            `json:"reason,omitempty"`
+
+	// Rule unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
+	// amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+	// large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+	// done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+	// money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
+	Rule MonitoringRuleKind `json:"rule"`
+
+	// State let_go: it can be done now. used: it was done. over: nobody answered in time
+	State HeldPaymentState `json:"state"`
+	To    *Named           `json:"to,omitempty"`
+
+	// Until Without an answer until then it is refused
+	Until   time.Time `json:"until"`
+	Version int       `json:"version"`
+	Waits   *Waits    `json:"waits,omitempty"`
+}
+
+// HeldPaymentKind defines model for HeldPayment.Kind.
+type HeldPaymentKind string
+
+// HeldPaymentState let_go: it can be done now. used: it was done. over: nobody answered in time
+type HeldPaymentState string
+
+// HeldPaymentList defines model for HeldPaymentList.
+type HeldPaymentList struct {
+	Items []HeldPayment `json:"items"`
+	Next  *string       `json:"next,omitempty"`
+}
+
 // Holiday defines model for Holiday.
 type Holiday struct {
 	// ChosenDate A day without a time, always in the Gregorian calendar
@@ -10210,6 +10416,100 @@ type Language struct {
 	Name    string `json:"name"`
 	OwnName string `json:"own_name"`
 	Staff   bool   `json:"staff"`
+}
+
+// LargeCash defines model for LargeCash.
+type LargeCash struct {
+	CashIn   Amount `json:"cash_in"`
+	CashOut  Amount `json:"cash_out"`
+	Client   Named  `json:"client"`
+	Currency string `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn  Day                `json:"due_on"`
+	Id     openapi_types.UUID `json:"id"`
+	Late   bool               `json:"late"`
+	Office Named              `json:"office"`
+
+	// State open: facts are missing, or payments came after the last file. ready: the file can be sent. dropped: a payment was taken back and the day is below the amount
+	State   LargeCashState `json:"state"`
+	Version int            `json:"version"`
+	Waits   *Waits         `json:"waits,omitempty"`
+}
+
+// LargeCashState open: facts are missing, or payments came after the last file. ready: the file can be sent. dropped: a payment was taken back and the day is below the amount
+type LargeCashState string
+
+// LargeCashFull defines model for LargeCashFull.
+type LargeCashFull struct {
+	ClientNumber string `json:"client_number"`
+
+	// Files The newest first
+	Files []LargeFile `json:"files"`
+	Large LargeCash   `json:"large"`
+
+	// Missing What the authority wants to know of the client and nobody wrote down
+	Missing  []LargeCashFullMissing `json:"missing"`
+	Payments []LargePayment         `json:"payments"`
+}
+
+// LargeCashFullMissing defines model for LargeCashFull.Missing.
+type LargeCashFullMissing string
+
+// LargeCashList defines model for LargeCashList.
+type LargeCashList struct {
+	Items []LargeCash `json:"items"`
+	Next  *string     `json:"next,omitempty"`
+}
+
+// LargeFacts defines model for LargeFacts.
+type LargeFacts struct {
+	Origin string `json:"origin"`
+
+	// Person Who came, if it was not the client
+	Person  *string `json:"person,omitempty"`
+	Purpose string  `json:"purpose"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// LargeFile defines model for LargeFile.
+type LargeFile struct {
+	ApprovedBy *string `json:"approved_by,omitempty"`
+	CashIn     Amount  `json:"cash_in"`
+	CashOut    Amount  `json:"cash_out"`
+	MadeBy     string  `json:"made_by"`
+	Number     int     `json:"number"`
+
+	// Origin Where the money comes from
+	Origin  string  `json:"origin"`
+	Person  *string `json:"person,omitempty"`
+	Purpose string  `json:"purpose"`
+	Receipt *string `json:"receipt,omitempty"`
+
+	// SentOn A day without a time, always in the Gregorian calendar
+	SentOn *Day `json:"sent_on,omitempty"`
+}
+
+// LargePayment defines model for LargePayment.
+type LargePayment struct {
+	Account *string   `json:"account,omitempty"`
+	Amount  Amount    `json:"amount"`
+	At      time.Time `json:"at"`
+
+	// In The client brought the money
+	In     bool   `json:"in"`
+	Office string `json:"office"`
+
+	// Person Who came instead of the client
+	Person  *string `json:"person,omitempty"`
+	Receipt string  `json:"receipt"`
+	What    string  `json:"what"`
 }
 
 // LedgerAccount defines model for LedgerAccount.
@@ -12546,6 +12846,13 @@ type MonitoringNumbers struct {
 	CasesLate int64 `json:"cases_late"`
 	CasesMine int64 `json:"cases_mine"`
 
+	// Large Days with large cash that the authority does not know yet
+	Large     int64 `json:"large"`
+	LargeLate int64 `json:"large_late"`
+
+	// Payments Payments that wait
+	Payments int64 `json:"payments"`
+
 	// Reported Reports that the authority got this month
 	Reported int64 `json:"reported"`
 }
@@ -12574,6 +12881,9 @@ type MonitoringRule struct {
 
 	// Rule unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
 	// amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+	// large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+	// done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+	// money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
 	Rule    MonitoringRuleKind `json:"rule"`
 	Times   *int               `json:"times,omitempty"`
 	Version int                `json:"version"`
@@ -12602,6 +12912,9 @@ type MonitoringRuleInput struct {
 
 // MonitoringRuleKind unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
 // amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+// large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+// done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+// money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
 type MonitoringRuleKind string
 
 // MonitoringRuleList defines model for MonitoringRuleList.
@@ -18708,6 +19021,86 @@ type SaveMonitoringDaysParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListLargeCashParams defines parameters for ListLargeCash.
+type ListLargeCashParams struct {
+	// List Which ones
+	List *ListLargeCashParamsList `form:"list,omitempty" json:"list,omitempty"`
+
+	// Client Of one client
+	Client *openapi_types.UUID `form:"client,omitempty" json:"client,omitempty"`
+
+	// Office Of an office and those below it
+	Office *openapi_types.UUID `form:"office,omitempty" json:"office,omitempty"`
+
+	// Search The name of the client
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListLargeCashParamsList defines parameters for ListLargeCash.
+type ListLargeCashParamsList string
+
+// SaveLargeFactsParams defines parameters for SaveLargeFacts.
+type SaveLargeFactsParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// KeepLargeReceiptParams defines parameters for KeepLargeReceipt.
+type KeepLargeReceiptParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListHeldPaymentsParams defines parameters for ListHeldPayments.
+type ListHeldPaymentsParams struct {
+	// List Which ones
+	List *ListHeldPaymentsParamsList `form:"list,omitempty" json:"list,omitempty"`
+
+	// Client Of one client
+	Client *openapi_types.UUID `form:"client,omitempty" json:"client,omitempty"`
+
+	// Office Of an office and those below it
+	Office *openapi_types.UUID `form:"office,omitempty" json:"office,omitempty"`
+
+	// Search The name of the client
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListHeldPaymentsParamsList defines parameters for ListHeldPayments.
+type ListHeldPaymentsParamsList string
+
+// DecideHeldPaymentParams defines parameters for DecideHeldPayment.
+type DecideHeldPaymentParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListMonitoringPeopleParams defines parameters for ListMonitoringPeople.
 type ListMonitoringPeopleParams struct {
 	Office FormOffice `form:"office" json:"office"`
@@ -20330,6 +20723,15 @@ type KeepCaseReceiptJSONRequestBody = CaseReceipt
 // SaveMonitoringDaysJSONRequestBody defines body for SaveMonitoringDays for application/json ContentType.
 type SaveMonitoringDaysJSONRequestBody = MonitoringDays
 
+// SaveLargeFactsJSONRequestBody defines body for SaveLargeFacts for application/json ContentType.
+type SaveLargeFactsJSONRequestBody = LargeFacts
+
+// KeepLargeReceiptJSONRequestBody defines body for KeepLargeReceipt for application/json ContentType.
+type KeepLargeReceiptJSONRequestBody = CaseReceipt
+
+// DecideHeldPaymentJSONRequestBody defines body for DecideHeldPayment for application/json ContentType.
+type DecideHeldPaymentJSONRequestBody = HeldDecision
+
 // SaveMonitoringRuleJSONRequestBody defines body for SaveMonitoringRule for application/json ContentType.
 type SaveMonitoringRuleJSONRequestBody = MonitoringRuleInput
 
@@ -21511,9 +21913,30 @@ type ServerInterface interface {
 	// SaveMonitoringDays Set in how many working days alerts and cases are answered
 	// (PUT /monitoring/days)
 	SaveMonitoringDays(w http.ResponseWriter, r *http.Request, params SaveMonitoringDaysParams)
+	// ListLargeCash Days on which a client paid or got much cash
+	// (GET /monitoring/large-cash)
+	ListLargeCash(w http.ResponseWriter, r *http.Request, params ListLargeCashParams)
+	// GetLargeCash One such day with its payments and files
+	// (GET /monitoring/large-cash/{id})
+	GetLargeCash(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveLargeFacts Write what the authority wants to know, and make the file
+	// (POST /monitoring/large-cash/{id}/facts)
+	SaveLargeFacts(w http.ResponseWriter, r *http.Request, id Id, params SaveLargeFactsParams)
+	// GetLargeFile A file for the authority, as it was made
+	// (GET /monitoring/large-cash/{id}/files/{number})
+	GetLargeFile(w http.ResponseWriter, r *http.Request, id Id, number int)
+	// KeepLargeReceipt Write down that the authority has the newest file
+	// (POST /monitoring/large-cash/{id}/receipt)
+	KeepLargeReceipt(w http.ResponseWriter, r *http.Request, id Id, params KeepLargeReceiptParams)
 	// CountMonitoring How many alerts and cases wait and are late
 	// (GET /monitoring/numbers)
 	CountMonitoring(w http.ResponseWriter, r *http.Request)
+	// ListHeldPayments Payments that wait because a rule calls them risky
+	// (GET /monitoring/payments)
+	ListHeldPayments(w http.ResponseWriter, r *http.Request, params ListHeldPaymentsParams)
+	// DecideHeldPayment Let a payment go, or refuse it
+	// (POST /monitoring/payments/{id}/decision)
+	DecideHeldPayment(w http.ResponseWriter, r *http.Request, id Id, params DecideHeldPaymentParams)
 	// ListMonitoringPeople Who can look at the alerts and cases of an office
 	// (GET /monitoring/people)
 	ListMonitoringPeople(w http.ResponseWriter, r *http.Request, params ListMonitoringPeopleParams)
@@ -42573,11 +42996,544 @@ func (siw *ServerInterfaceWrapper) SaveMonitoringDays(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// ListLargeCash operation middleware
+func (siw *ServerInterfaceWrapper) ListLargeCash(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLargeCashParams
+
+	// ------------- Optional query parameter "list" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "list", r.URL.Query(), &params.List, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "list"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "list", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLargeCash(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLargeCash operation middleware
+func (siw *ServerInterfaceWrapper) GetLargeCash(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLargeCash(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveLargeFacts operation middleware
+func (siw *ServerInterfaceWrapper) SaveLargeFacts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveLargeFactsParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveLargeFacts(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLargeFile operation middleware
+func (siw *ServerInterfaceWrapper) GetLargeFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "number" -------------
+	var number int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLargeFile(w, r, id, number)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// KeepLargeReceipt operation middleware
+func (siw *ServerInterfaceWrapper) KeepLargeReceipt(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params KeepLargeReceiptParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.KeepLargeReceipt(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CountMonitoring operation middleware
 func (siw *ServerInterfaceWrapper) CountMonitoring(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CountMonitoring(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHeldPayments operation middleware
+func (siw *ServerInterfaceWrapper) ListHeldPayments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListHeldPaymentsParams
+
+	// ------------- Optional query parameter "list" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "list", r.URL.Query(), &params.List, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "list"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "list", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHeldPayments(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DecideHeldPayment operation middleware
+func (siw *ServerInterfaceWrapper) DecideHeldPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DecideHeldPaymentParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecideHeldPayment(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52874,6 +53830,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/cases/{id}/owner", wrapper.PassCase)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/cases/{id}/decision", wrapper.DecideCase)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/cases/{id}/receipt", wrapper.KeepCaseReceipt)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/monitoring/payments", wrapper.ListHeldPayments)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/payments/{id}/decision", wrapper.DecideHeldPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/monitoring/large-cash", wrapper.ListLargeCash)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/monitoring/large-cash/{id}", wrapper.GetLargeCash)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/large-cash/{id}/facts", wrapper.SaveLargeFacts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/large-cash/{id}/receipt", wrapper.KeepLargeReceipt)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/monitoring/large-cash/{id}/files/{number}", wrapper.GetLargeFile)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/officers", wrapper.ListOfficers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/officers/clients", wrapper.ChangeOfficer)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/branches/overview", wrapper.GetBranchOverview)
@@ -67569,6 +68532,240 @@ func (response SaveMonitoringDaysdefaultApplicationProblemPlusJSONResponse) Visi
 	return err
 }
 
+type ListLargeCashRequestObject struct {
+	Params ListLargeCashParams
+}
+
+type ListLargeCashResponseObject interface {
+	VisitListLargeCashResponse(w http.ResponseWriter) error
+}
+
+type ListLargeCash200JSONResponse LargeCashList
+
+func (response ListLargeCash200JSONResponse) VisitListLargeCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLargeCashdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListLargeCashdefaultApplicationProblemPlusJSONResponse) VisitListLargeCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLargeCashRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetLargeCashResponseObject interface {
+	VisitGetLargeCashResponse(w http.ResponseWriter) error
+}
+
+type GetLargeCash200JSONResponse LargeCashFull
+
+func (response GetLargeCash200JSONResponse) VisitGetLargeCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLargeCashdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLargeCashdefaultApplicationProblemPlusJSONResponse) VisitGetLargeCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLargeFactsRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveLargeFactsParams
+	Body   *SaveLargeFactsJSONRequestBody
+}
+
+type SaveLargeFactsResponseObject interface {
+	VisitSaveLargeFactsResponse(w http.ResponseWriter) error
+}
+
+type SaveLargeFacts200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveLargeFacts200JSONResponse) VisitSaveLargeFactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLargeFacts202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveLargeFacts202JSONResponse) VisitSaveLargeFactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLargeFactsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveLargeFactsdefaultApplicationProblemPlusJSONResponse) VisitSaveLargeFactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLargeFileRequestObject struct {
+	Id     Id  `json:"id"`
+	Number int `json:"number"`
+}
+
+type GetLargeFileResponseObject interface {
+	VisitGetLargeFileResponse(w http.ResponseWriter) error
+}
+
+type GetLargeFile200TextcsvResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetLargeFile200TextcsvResponse) VisitGetLargeFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "text/csv")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetLargeFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLargeFiledefaultApplicationProblemPlusJSONResponse) VisitGetLargeFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepLargeReceiptRequestObject struct {
+	Id     Id `json:"id"`
+	Params KeepLargeReceiptParams
+	Body   *KeepLargeReceiptJSONRequestBody
+}
+
+type KeepLargeReceiptResponseObject interface {
+	VisitKeepLargeReceiptResponse(w http.ResponseWriter) error
+}
+
+type KeepLargeReceipt200JSONResponse struct{ SavedJSONResponse }
+
+func (response KeepLargeReceipt200JSONResponse) VisitKeepLargeReceiptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepLargeReceipt202JSONResponse struct{ WaitsJSONResponse }
+
+func (response KeepLargeReceipt202JSONResponse) VisitKeepLargeReceiptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepLargeReceiptdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response KeepLargeReceiptdefaultApplicationProblemPlusJSONResponse) VisitKeepLargeReceiptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CountMonitoringRequestObject struct {
 }
 
@@ -67596,6 +68793,100 @@ type CountMonitoringdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response CountMonitoringdefaultApplicationProblemPlusJSONResponse) VisitCountMonitoringResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHeldPaymentsRequestObject struct {
+	Params ListHeldPaymentsParams
+}
+
+type ListHeldPaymentsResponseObject interface {
+	VisitListHeldPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListHeldPayments200JSONResponse HeldPaymentList
+
+func (response ListHeldPayments200JSONResponse) VisitListHeldPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHeldPaymentsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListHeldPaymentsdefaultApplicationProblemPlusJSONResponse) VisitListHeldPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideHeldPaymentRequestObject struct {
+	Id     Id `json:"id"`
+	Params DecideHeldPaymentParams
+	Body   *DecideHeldPaymentJSONRequestBody
+}
+
+type DecideHeldPaymentResponseObject interface {
+	VisitDecideHeldPaymentResponse(w http.ResponseWriter) error
+}
+
+type DecideHeldPayment200JSONResponse struct{ SavedJSONResponse }
+
+func (response DecideHeldPayment200JSONResponse) VisitDecideHeldPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideHeldPayment202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DecideHeldPayment202JSONResponse) VisitDecideHeldPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideHeldPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DecideHeldPaymentdefaultApplicationProblemPlusJSONResponse) VisitDecideHeldPaymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -76220,9 +77511,30 @@ type StrictServerInterface interface {
 	// SaveMonitoringDays Set in how many working days alerts and cases are answered
 	// (PUT /monitoring/days)
 	SaveMonitoringDays(ctx context.Context, request SaveMonitoringDaysRequestObject) (SaveMonitoringDaysResponseObject, error)
+	// ListLargeCash Days on which a client paid or got much cash
+	// (GET /monitoring/large-cash)
+	ListLargeCash(ctx context.Context, request ListLargeCashRequestObject) (ListLargeCashResponseObject, error)
+	// GetLargeCash One such day with its payments and files
+	// (GET /monitoring/large-cash/{id})
+	GetLargeCash(ctx context.Context, request GetLargeCashRequestObject) (GetLargeCashResponseObject, error)
+	// SaveLargeFacts Write what the authority wants to know, and make the file
+	// (POST /monitoring/large-cash/{id}/facts)
+	SaveLargeFacts(ctx context.Context, request SaveLargeFactsRequestObject) (SaveLargeFactsResponseObject, error)
+	// GetLargeFile A file for the authority, as it was made
+	// (GET /monitoring/large-cash/{id}/files/{number})
+	GetLargeFile(ctx context.Context, request GetLargeFileRequestObject) (GetLargeFileResponseObject, error)
+	// KeepLargeReceipt Write down that the authority has the newest file
+	// (POST /monitoring/large-cash/{id}/receipt)
+	KeepLargeReceipt(ctx context.Context, request KeepLargeReceiptRequestObject) (KeepLargeReceiptResponseObject, error)
 	// CountMonitoring How many alerts and cases wait and are late
 	// (GET /monitoring/numbers)
 	CountMonitoring(ctx context.Context, request CountMonitoringRequestObject) (CountMonitoringResponseObject, error)
+	// ListHeldPayments Payments that wait because a rule calls them risky
+	// (GET /monitoring/payments)
+	ListHeldPayments(ctx context.Context, request ListHeldPaymentsRequestObject) (ListHeldPaymentsResponseObject, error)
+	// DecideHeldPayment Let a payment go, or refuse it
+	// (POST /monitoring/payments/{id}/decision)
+	DecideHeldPayment(ctx context.Context, request DecideHeldPaymentRequestObject) (DecideHeldPaymentResponseObject, error)
 	// ListMonitoringPeople Who can look at the alerts and cases of an office
 	// (GET /monitoring/people)
 	ListMonitoringPeople(ctx context.Context, request ListMonitoringPeopleRequestObject) (ListMonitoringPeopleResponseObject, error)
@@ -86094,6 +87406,153 @@ func (sh *strictHandler) SaveMonitoringDays(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// ListLargeCash operation middleware
+func (sh *strictHandler) ListLargeCash(w http.ResponseWriter, r *http.Request, params ListLargeCashParams) {
+	var request ListLargeCashRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListLargeCash(ctx, request.(ListLargeCashRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLargeCash")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLargeCashResponseObject); ok {
+		if err := validResponse.VisitListLargeCashResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLargeCash operation middleware
+func (sh *strictHandler) GetLargeCash(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetLargeCashRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLargeCash(ctx, request.(GetLargeCashRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLargeCash")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLargeCashResponseObject); ok {
+		if err := validResponse.VisitGetLargeCashResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveLargeFacts operation middleware
+func (sh *strictHandler) SaveLargeFacts(w http.ResponseWriter, r *http.Request, id Id, params SaveLargeFactsParams) {
+	var request SaveLargeFactsRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveLargeFactsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveLargeFacts(ctx, request.(SaveLargeFactsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveLargeFacts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveLargeFactsResponseObject); ok {
+		if err := validResponse.VisitSaveLargeFactsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLargeFile operation middleware
+func (sh *strictHandler) GetLargeFile(w http.ResponseWriter, r *http.Request, id Id, number int) {
+	var request GetLargeFileRequestObject
+
+	request.Id = id
+	request.Number = number
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLargeFile(ctx, request.(GetLargeFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLargeFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLargeFileResponseObject); ok {
+		if err := validResponse.VisitGetLargeFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// KeepLargeReceipt operation middleware
+func (sh *strictHandler) KeepLargeReceipt(w http.ResponseWriter, r *http.Request, id Id, params KeepLargeReceiptParams) {
+	var request KeepLargeReceiptRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body KeepLargeReceiptJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.KeepLargeReceipt(ctx, request.(KeepLargeReceiptRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "KeepLargeReceipt")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(KeepLargeReceiptResponseObject); ok {
+		if err := validResponse.VisitKeepLargeReceiptResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // CountMonitoring operation middleware
 func (sh *strictHandler) CountMonitoring(w http.ResponseWriter, r *http.Request) {
 	var request CountMonitoringRequestObject
@@ -86111,6 +87570,66 @@ func (sh *strictHandler) CountMonitoring(w http.ResponseWriter, r *http.Request)
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CountMonitoringResponseObject); ok {
 		if err := validResponse.VisitCountMonitoringResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHeldPayments operation middleware
+func (sh *strictHandler) ListHeldPayments(w http.ResponseWriter, r *http.Request, params ListHeldPaymentsParams) {
+	var request ListHeldPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHeldPayments(ctx, request.(ListHeldPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHeldPayments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHeldPaymentsResponseObject); ok {
+		if err := validResponse.VisitListHeldPaymentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecideHeldPayment operation middleware
+func (sh *strictHandler) DecideHeldPayment(w http.ResponseWriter, r *http.Request, id Id, params DecideHeldPaymentParams) {
+	var request DecideHeldPaymentRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body DecideHeldPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecideHeldPayment(ctx, request.(DecideHeldPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecideHeldPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecideHeldPaymentResponseObject); ok {
+		if err := validResponse.VisitDecideHeldPaymentResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

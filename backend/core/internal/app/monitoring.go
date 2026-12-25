@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"time"
@@ -272,4 +273,114 @@ func (a *App) KeepCaseReceipt(ctx context.Context, r coreapi.KeepCaseReceiptRequ
 		return nil, err
 	}
 	return coreapi.KeepCaseReceipt200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) ListHeldPayments(ctx context.Context, r coreapi.ListHeldPaymentsRequestObject) (coreapi.ListHeldPaymentsResponseObject, error) {
+	q := current(ctx).Pool
+	out, err := a.monitoring.Held(ctx, q, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]uuid.UUID, len(out.Items))
+	for n, x := range out.Items {
+		ids[n] = x.Id
+	}
+	waits, err := approvals.Waiting(ctx, q, monitoring.HeldRecord, ids)
+	if err != nil {
+		return nil, err
+	}
+	for n := range out.Items {
+		if w, there := waits[out.Items[n].Id]; there {
+			out.Items[n].Waits = &w
+		}
+	}
+	return coreapi.ListHeldPayments200JSONResponse(out), nil
+}
+
+func (a *App) DecideHeldPayment(ctx context.Context, r coreapi.DecideHeldPaymentRequestObject) (coreapi.DecideHeldPaymentResponseObject, error) {
+	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
+		return a.monitoring.DecideHeld(ctx, tx, k, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.DecideHeldPayment200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) ListLargeCash(ctx context.Context, r coreapi.ListLargeCashRequestObject) (coreapi.ListLargeCashResponseObject, error) {
+	q := current(ctx).Pool
+	out, err := monitoring.Larges(ctx, q, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]uuid.UUID, len(out.Items))
+	for n, x := range out.Items {
+		ids[n] = x.Id
+	}
+	waits, err := approvals.Waiting(ctx, q, monitoring.LargeRecord, ids)
+	if err != nil {
+		return nil, err
+	}
+	for n := range out.Items {
+		if w, there := waits[out.Items[n].Id]; there {
+			out.Items[n].Waits = &w
+		}
+	}
+	return coreapi.ListLargeCash200JSONResponse(out), nil
+}
+
+func (a *App) GetLargeCash(ctx context.Context, r coreapi.GetLargeCashRequestObject) (coreapi.GetLargeCashResponseObject, error) {
+	i := current(ctx)
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out, err := a.monitoring.Large(ctx, i.Pool, keys, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	waits, err := approvals.Waiting(ctx, i.Pool, monitoring.LargeRecord, []uuid.UUID{r.Id})
+	if err != nil {
+		return nil, err
+	}
+	if w, there := waits[r.Id]; there {
+		out.Large.Waits = &w
+	}
+	return coreapi.GetLargeCash200JSONResponse(out), nil
+}
+
+func (a *App) SaveLargeFacts(ctx context.Context, r coreapi.SaveLargeFactsRequestObject) (coreapi.SaveLargeFactsResponseObject, error) {
+	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
+		return monitoring.SaveFacts(ctx, tx, k, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveLargeFacts200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) KeepLargeReceipt(ctx context.Context, r coreapi.KeepLargeReceiptRequestObject) (coreapi.KeepLargeReceiptResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return monitoring.KeepLargeReceipt(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.KeepLargeReceipt200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) GetLargeFile(ctx context.Context, r coreapi.GetLargeFileRequestObject) (coreapi.GetLargeFileResponseObject, error) {
+	i := current(ctx)
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return nil, err
+	}
+	content, about, err := monitoring.LargeFile(ctx, i.Pool, keys, r.Id, r.Number)
+	if err != nil {
+		return nil, err
+	}
+	if err := noted(ctx, i, "monitoring.large.file", about); err != nil {
+		return nil, err
+	}
+	return coreapi.GetLargeFile200TextcsvResponse{Body: bytes.NewReader(content), ContentLength: int64(len(content))}, nil
 }

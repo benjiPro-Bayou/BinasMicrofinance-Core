@@ -498,6 +498,12 @@ const texts: Record<string, string> = {
   owner_cannot_decide: 'This person has no right to decide about it.',
   case_of_other: 'This case is about another client.',
   no_report: 'There is no report about this case yet.',
+  payment_waits: 'Head office looks at this payment first. No money has left. You get a message when it can be done.',
+  payment_refused: 'Head office refused this payment today.',
+  payment_decided: 'Somebody answered already, or the time is over.',
+  large_done: 'Nothing has to be told about this day now.',
+  client_facts_missing: 'The ID paper or the address of the client is missing. Write it down on the page of the client first.',
+  no_file: 'Write the facts and make the file first.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',

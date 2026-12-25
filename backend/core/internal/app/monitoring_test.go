@@ -58,7 +58,7 @@ func TestRulesThatLookAtPayments(t *testing.T) {
 
 	// A rule changes in the portal with a second person (A15.4).
 	list := rahel.items("/monitoring/rules")
-	if texts(list, "rule") != "unusual, many_small, in_and_out, slept" || texts(list, "active") != "true, true, true, true" {
+	if texts(list, "rule") != "unusual, many_small, in_and_out, slept, large_cash, hold_new, hold_fast, hold_slept, hold_sent" || texts(list, "active") != "true, true, true, true, true, false, false, false, false" {
 		t.Fatalf("the samples: %v", list)
 	}
 	rule := func(kind string, version int, more object, expected string) {
@@ -322,4 +322,195 @@ func TestCasesThatNobodyElseSees(t *testing.T) {
 	if text := string(jsonOf(t, owner.read("/me/notices"))); !strings.Contains(text, "Something new for you") || strings.Contains(text, "K-1") || strings.Contains(text, "Marta") {
 		t.Errorf("the messages of the owner: %s", text)
 	}
+}
+
+// monitors sets one of the rules with the version of now.
+func (s tester) monitors(kind string, more object) {
+	s.t.Helper()
+	for _, r := range s.items("/monitoring/rules") {
+		if r := r.(object); r["rule"] == kind {
+			s.put("/monitoring/rules/"+kind, with(object{"version": r["version"], "active": true, "days": 1, "reason": "A test"}, more), "")
+		}
+	}
+}
+
+// Cash above the legal amount on one day, over all branches and ways, gives
+// one report with the facts (15.7). The first and the corrected file both stay
+// (A15.8).
+func TestLargeCash(t *testing.T) {
+	t.Parallel()
+	x := withServed(t)
+	_, _, loan, _ := x.borrows()
+	rahel, dawit := x.staff("rahel.watch", "Compliance officer", nil), x.staff("dawit.watch", "Compliance officer", nil)
+	rahel.second, dawit.second = &dawit, &rahel
+	rahel.monitors("large_cash", object{"amount": "10000"})
+	yared := x.teller(x.merkato, "yared.teller")
+
+	x.looks()
+	x.expect("a transfer from a bank is no cash", rahel.sees("/monitoring/large-cash", "cash_in"), "")
+	x.abel.does("/counter/deposits", object{"account_id": x.savings, "amount": "3000", "person": "Her brother Dawit"}, "")
+	yared.does("/counter/deposits", object{"account_id": x.savings, "amount": "2500"}, "")
+	x.abel.does("/counter/loans", object{"loan_id": loan, "what": "pay", "amount": "4000"}, "")
+	x.looks()
+	x.expect("9,500 is below", rahel.sees("/monitoring/large-cash", "cash_in"), "")
+	x.remits(x.abel, "1000", object{"name": "Lulit Abera"}, "")
+	x.out(x.abel, x.savings, "700", nil, "")
+	x.looks()
+	list := rahel.items("/monitoring/large-cash")
+	if len(list) != 1 {
+		t.Fatalf("large cash: %v", list)
+	}
+	first := list[0].(object)
+	path := "/monitoring/large-cash/" + first["id"].(string)
+	x.expect("the day", words(first["client"].(object)["name"], first["cash_in"], first["cash_out"], first["day"], first["state"], first["late"]), "Marta Of Marta 10515.00 700.00 2026-12-24 open false")
+	full := rahel.read(path)
+	x.expect("the payments", texts(full["payments"], "what")+" / "+texts(full["payments"], "office"), "deposit, deposit, loan_payment, remittance, withdrawal / Bole, Merkato, Bole, Bole, Bole")
+	x.expect("what is missing", strings.Join(strings.Fields(words(full["missing"])), " "), "[address identity]")
+
+	// The file needs the ID and the address, and a second person.
+	facts := object{"version": 1, "origin": "She sold a cow", "purpose": "To pay back her loan", "person": ""}
+	rahel.does(path+"/facts", facts, "client_facts_missing")
+	x.put("/clients/"+x.marta+"/papers/"+newID(), x.idCard("AA-7001"), "")
+	form := x.client(x.marta)
+	details := form["details"].(object)
+	details["version"], details["addresses"] = form["version"], []any{object{"type": "home", "current": true, "city": "Addis Ababa", "street": "Bole road"}}
+	x.put("/clients/"+x.marta, details, "")
+	receipt := func(version int, on, expected string) {
+		t.Helper()
+		rahel.does(path+"/receipt", object{"version": version, "sent_on": on, "receipt": "FIS-" + on}, expected)
+	}
+	receipt(1, "2026-12-24", "no_file")
+	alone := rahel.alone()
+	asked := alone.waits("POST", path+"/facts", facts)
+	alone.says(asked, "approve", "", 409, "own_request")
+	dawit.says(asked, "approve", "", 200, "approved")
+	receipt(2, "2026-12-23", "date_wrong")
+	receipt(2, "2026-12-24", "")
+	code, one := rahel.file("GET", path+"/files/1", "")
+	for _, want := range []string{"Marta Of Marta", "AA-7001", "Bole road", "She sold a cow", "10515.00", "Her brother Dawit", "Merkato", "loan payment"} {
+		if code != 200 || !strings.Contains(one, want) {
+			t.Errorf("%d: the file does not say %s: %s", code, want, one)
+		}
+	}
+	rahel.does(path+"/facts", with(facts, object{"version": 3}), "large_done")
+
+	// More cash on the same day: a new file, and the old one stays.
+	last := x.abel.does("/counter/deposits", object{"account_id": x.savings, "amount": "500"}, "")
+	x.looks()
+	again := rahel.read(path)["large"].(object)
+	x.expect("after one more payment", words(again["state"], again["cash_in"], again["version"]), "open 11015.00 4")
+	rahel.does(path+"/facts", with(facts, object{"version": 4, "person": "Her brother"}), "")
+	receipt(5, "2026-12-24", "")
+	full = rahel.read(path)
+	x.expect("both files", texts(full["files"], "cash_in")+" / "+texts(full["files"], "made_by")+" / "+texts(full["files"], "approved_by")+" / "+texts(full["files"], "receipt"),
+		"11015.00, 10515.00 / rahel watch, rahel watch / dawit watch, dawit watch / FIS-2026-12-24, FIS-2026-12-24")
+	if _, old := rahel.file("GET", path+"/files/1", ""); old != one {
+		t.Error("the first file changed")
+	}
+	rahel.ask("GET", path+"/files/3", nil, "not_found")
+	x.abel.does("/counter/payments/"+last["id"].(string)+"/undoing", object{"reason": "The wrong client"}, "")
+	x.looks()
+	x.expect("taken back after it was sent", rahel.sees("/monitoring/large-cash", "cash_in"), "10515.00")
+
+	// Late ones are told, and nobody else sees any of it.
+	x.moveBusinessDate("2026-12-31")
+	x.looks()
+	if !strings.Contains(rahel.notices(), "A report about large cash is late") || !strings.Contains(dawit.notices(), "A report about large cash is late") {
+		t.Errorf("not told: %s", rahel.notices())
+	}
+	for _, who := range []tester{x.tester, *x.manager, x.abel} {
+		for _, p := range []string{"/monitoring/large-cash", path, path + "/files/1", "/monitoring/payments", "/monitoring/rules"} {
+			if p != "/monitoring/rules" || who.user != x.user {
+				who.refused(p, "not_allowed")
+			}
+		}
+	}
+	if text := string(jsonOf(t, x.read("/audit-trail?limit=200"))); strings.Contains(text, "monitoring.large") {
+		t.Error("the administrator reads of large cash in the trail")
+	}
+}
+
+// A risky payment waits before any money leaves (A15.5), and the teller does
+// not hear why.
+func TestRiskyPaymentsWait(t *testing.T) {
+	t.Parallel()
+	x := withServed(t)
+	rahel, dawit := x.staff("rahel.watch", "Compliance officer", nil), x.staff("dawit.watch", "Compliance officer", nil)
+	rahel.second, dawit.second = &dawit, &rahel
+	x.out(x.abel, x.savings, "2000", nil, "") // a sample stops nothing by itself
+	rahel.monitors("hold_new", object{"amount": "5000", "days": 7})
+
+	before, cash := x.money(x.savings), cashAt(x.abel)
+	refused := x.out(x.abel, x.savings, "3000", nil, "payment_waits") // with the 2,000 of today
+	if text := string(jsonOf(t, refused)); strings.Contains(text, "new") || strings.Contains(text, "rule") {
+		t.Errorf("the teller hears why: %s", text)
+	}
+	x.out(x.abel, x.savings, "3000", nil, "payment_waits")
+	if x.money(x.savings) != before || cashAt(x.abel) != cash {
+		t.Error("money left")
+	}
+	x.out(x.abel, x.savings, "100", nil, "")
+	x.looks()
+	list := rahel.items("/monitoring/payments")
+	if len(list) != 1 || !strings.Contains(dawit.notices(), "A payment waits for you") {
+		t.Fatalf("what waits: %v, %s", list, dawit.notices())
+	}
+	h := list[0].(object)
+	x.expect("the payment", words(h["rule"], h["kind"], h["amount"], h["asked_by"], h["office"].(object)["name"], h["client"].(object)["name"], h["state"]), "hold_new withdrawal 3000.00 abel teller Bole Marta Of Marta waiting")
+	answer := func(id any, free bool, expected string) {
+		t.Helper()
+		rahel.does("/monitoring/payments/"+id.(string)+"/decision", object{"version": 1, "let_go": free, "reason": "She called us"}, expected)
+	}
+	answer(h["id"], true, "")
+	answer(h["id"], false, "payment_decided")
+	if !strings.Contains(x.abel.notices(), "The payment can be done now") {
+		t.Errorf("the teller: %s", x.abel.notices())
+	}
+	x.out(x.abel, x.savings, "3001", nil, "payment_waits") // only this amount
+	x.out(x.abel, x.savings, "3000", nil, "")
+	x.out(x.abel, x.savings, "3000", nil, "payment_waits") // only once
+	for _, h := range rahel.items("/monitoring/payments") {
+		answer(h.(object)["id"], false, "")
+	}
+	x.out(x.abel, x.savings, "3000", nil, "payment_refused")
+	x.expect("the answers", rahel.sees("/monitoring/payments?list=decided", "state"), "refused, refused, used")
+
+	// Without an answer the time is over, and the next try asks again.
+	x.out(x.abel, x.savings, "3500", nil, "payment_waits")
+	x.copy.db.Exec(t, `UPDATE monitoring.held SET held_at = held_at - interval '5 hours' WHERE state = 'waiting'`)
+	x.expect("nothing waits", rahel.sees("/monitoring/payments", "amount"), "")
+	x.out(x.abel, x.savings, "3500", nil, "payment_waits")
+	x.expect("it waits again", rahel.sees("/monitoring/payments", "amount"), "3500.00")
+
+	// To another client, and between the own accounts.
+	x.copy.db.Exec(t, `UPDATE accounts.account SET active_on = '2026-01-01'`)
+	rahel.monitors("hold_fast", object{"amount": "50000", "percent": 60, "days": 1})
+	x.abel.does("/counter/transfers", object{"account_id": x.savings, "to_id": x.other, "amount": "60000", "seen": true}, "payment_waits")
+	own := x.opens(x.marta, x.product, nil, "")
+	x.abel.does("/counter/transfers", object{"account_id": x.savings, "to_id": own, "amount": "60000", "seen": true}, "")
+
+	// An account that was just woken.
+	card := newID()
+	x.put("/clients/"+x.marta+"/papers/"+card, x.idCard("AA-7001"), "")
+	x.copy.db.Exec(t, `UPDATE accounts.account SET status = 'dormant' WHERE id = $1`, x.savings)
+	x.about(x.savings, "status", object{"what": "wake", "reason": "The client came", "paper_id": card, "seen": true}, "")
+	x.out(x.abel, x.savings, "150", nil, "")
+	rahel.monitors("hold_slept", object{"amount": "0", "days": 7})
+	x.out(x.abel, x.savings, "150", nil, "payment_waits")
+	x.expect("the rules", rahel.sees("/monitoring/payments", "rule"), "hold_new, hold_fast, hold_slept")
+
+	// Money sent by name that is fetched on the same day.
+	yared := x.teller(x.merkato, "yared.teller")
+	id := x.remits(x.abel, "7850", object{"name": "Lulit Abera"}, "")
+	reference := x.abel.read("/remittances/" + id)["reference"]
+	rahel.monitors("hold_sent", object{"amount": "5000"})
+	had := cashAt(yared)
+	yared.does("/remittances/"+id+"/payout", paper(reference, "Lulit Abera", "AA-1"), "payment_waits")
+	if cashAt(yared) != had || x.abel.read("/remittances/" + id)["state"] != "ready" {
+		t.Error("the money left")
+	}
+	waits := rahel.items("/monitoring/payments")
+	answer(waits[len(waits)-1].(object)["id"], true, "")
+	yared.does("/remittances/"+id+"/payout", paper(reference, "Lulit Abera", "AA-1"), "")
+	x.booksFit()
 }
