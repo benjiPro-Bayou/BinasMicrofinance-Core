@@ -993,19 +993,33 @@ Limits:
   reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".
 - A copy without a storage for files cannot keep reports. Sendings fail there.
 
-## 2K Unusual payments and cases, the first part
+## 2K Compliance: cases, ratios and reports for the authority
 
-Rules look at payments, find what is unusual, and the compliance office decides about it. Only the core so
-far. Decisions: `docs/decisions/0037-compliance.md`.
+Rules look at payments, find what is unusual, and the compliance office decides about it. The office portal
+has the pages Cases, Limits and ratios, Reports and, under Rules, Payments. Decisions: `docs/decisions/0037-compliance.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A15.4 a rule is changed in the portal; each alert has an owner, a decision and a reason; other staff do not see the case | `TestRulesThatLookAtPayments`, `TestCasesThatNobodyElseSees`: with a teller, a loan officer, a branch manager, an administrator and an auditor | No pages yet |
+| A15.4 a rule is changed in the portal; each alert has an owner, a decision and a reason; other staff do not see the case | `TestRulesThatLookAtPayments`, `TestCasesThatNobodyElseSees`: with a teller, a loan officer, a branch manager, an administrator and an auditor; `compliance.spec.ts` | |
+| A15.5 a risky payment waits before money leaves | `TestRiskyPaymentsWait`: cash, a transfer, a woken account and money sent by name | The four rules are off until compliance turns them on. Cards and apps come in stages 3 and 4 |
+| A15.6 the ratios equal the ledger, with a warning before the limit | `TestRatios` | The bad loans are not less provisions yet. Only the currency of the institution |
+| A15.7 the maker cannot approve; not while a check says no; reminder before the last day and every day after | `TestAuthorityReports` | The three forms are samples made of ready reports |
+| A15.8 for all reports | `TestAuthorityReports` | |
+| A15.8 the first and the corrected file both stay, with receipt and both names (large cash) | `TestLargeCash` | |
 
 Limits:
 
 - **The amounts are samples** until somebody from compliance confirms them.
-- Not built yet: large cash, payments that wait for a risk, ratios, and reports for the authority.
+- Limits, last days and forms are samples until compliance confirms them.
+- A quarter and a year begin with the first day of the business year (8 July), a month with the first of the Gregorian month.
+  The last day does not move when it is a day off.
+- "Higher risk" and "block" at the end of a case are written down only. They are done on the pages of the client.
+- Nothing is sent to an authority. Somebody sends the file and writes down the receipt.
+- Large cash counts only in the currency of the institution. Cash that is paid to the receiver of money
+  sent by name does not count, because the receiver is no client.
+- The legal amount for large cash (300,000 ETB) is a sample from a letter of 2017. The days to answer are the same as
+  for alerts.
+- The time of the question inside a payment was not measured under load. That is part of 2L.
 - The rules count only in the currency of the institution. Money sent by name does not go through an
   account, so these rules do not see it.
 - The rules look at payments since the installation of this version, and at 90 days before it as history.

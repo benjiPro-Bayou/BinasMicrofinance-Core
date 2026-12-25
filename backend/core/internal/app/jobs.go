@@ -10,6 +10,7 @@ import (
 
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/authority"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
@@ -59,6 +60,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			{Name: "month", Text: "Revaluation of foreign currencies at the end of a month", Later: "Exchange of currencies"},
 			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
+			{Name: "ratios", Text: "Keep the ratios that the authority limits", Whole: authority.KeepRatios},
 			{Name: "date", Text: "Move to the next business date", Moves: true, Whole: organisation.NextBusinessDate},
 		}},
 		{Name: jobs.CleanUp, Text: "Make room and remove old records", Steps: []jobs.Step{

@@ -153,19 +153,19 @@ export const office: Workspace[] = [
   ] },
   { id: 'compliance', name: 'Compliance', color: '#2B5C9E', sections: [
     { name: 'Cases', icon: Inbox, pages: [
-      { name: 'Cases', path: '/compliance/cases', waits: later },
+      { name: 'Cases', path: '/compliance/cases', sees: ['monitoring.alert.view', 'monitoring.case.view', 'monitoring.payment.view', 'monitoring.large.view'] },
     ] },
     { name: 'Watch list', icon: ShieldAlert, pages: [
       { name: 'Watch list', path: '/compliance/watch-list', sees: ['watch.list.view', 'watch.hit.view'] },
     ] },
     { name: 'Limits', icon: Gauge, pages: [
-      { name: 'Limits and ratios', path: '/compliance/limits-and-ratios', waits: later },
+      { name: 'Limits and ratios', path: '/compliance/limits-and-ratios', sees: ['authority.ratio.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
-      { name: 'Reports', path: '/compliance/reports', waits: later },
+      { name: 'Reports', path: '/compliance/reports', sees: ['authority.report.view'] },
     ] },
     { name: 'Rules', icon: Settings, pages: [
-      { name: 'Rules', path: '/compliance/rules', sees: ['clients.rule.view'] },
+      { name: 'Rules', path: '/compliance/rules', sees: ['clients.rule.view', 'monitoring.rule.view'] },
     ] },
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/compliance/to-check' },

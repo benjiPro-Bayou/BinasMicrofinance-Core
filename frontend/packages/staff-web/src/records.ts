@@ -20,6 +20,8 @@ export const records: Record<string, string> = {
   'matching.source': 'Account at a bank or company', 'matching.line': 'Line of a statement', 'matching.match': 'Matched lines',
   'accounts.account': 'Account', 'accounts.handover': 'Unclaimed money for the authority', 'accounts.unclaimed_rule': 'Rule for unclaimed money', 'shares.account': 'Share account', 'shares.dividend': 'Dividend',
   'limits.limit': 'Limit of an office', 'limits.national': 'Limits of the National Bank', 'limits.special': 'Special limit', 'limits.exception': 'Exception', 'limits.block': 'Client block', 'limits.rule': 'Rules for blocks',
+  'monitoring.alert': 'Alert', 'monitoring.case': 'Case', 'monitoring.rule': 'Rule that looks at payments', 'monitoring.payment': 'Payment that waited', 'monitoring.large': 'Large cash',
+  'authority.ratio': 'Ratio', 'authority.form': 'What the authority wants', 'authority.report': 'Report for the authority',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
   'provisions.month': 'Provisions of a month', 'provisions.rule': 'Rule for provisions',
 };

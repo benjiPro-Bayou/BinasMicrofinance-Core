@@ -4879,6 +4879,334 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /monitoring/payments:
+    get:
+      operationId: listHeldPayments
+      summary: Payments that wait because a rule calls them risky
+      x-action: monitoring.payment.view
+      parameters:
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [waiting, decided], default: waiting, x-enum-varnames: [HeldWaiting, HeldDecided] } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The name of the client, schema: { type: string, maxLength: 100 } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Payments that wait because a rule calls them risky
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HeldPaymentList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/payments/{id}/decision:
+    post:
+      operationId: decideHeldPayment
+      summary: Let a payment go, or refuse it
+      x-action: monitoring.payment.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HeldDecision" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/large-cash:
+    get:
+      operationId: listLargeCash
+      summary: Days on which a client paid or got much cash
+      x-action: monitoring.large.view
+      parameters:
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, ready, sent], default: open, x-enum-varnames: [LargeListOpen, LargeListReady, LargeListSent] } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The name of the client, schema: { type: string, maxLength: 100 } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Days on which a client paid or got much cash
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LargeCashList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/large-cash/{id}:
+    get:
+      operationId: getLargeCash
+      summary: One such day with its payments and files
+      x-action: monitoring.large.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One such day with its payments and files
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LargeCashFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/large-cash/{id}/facts:
+    post:
+      operationId: saveLargeFacts
+      summary: Write what the authority wants to know, and make the file
+      x-action: monitoring.large.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LargeFacts" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/large-cash/{id}/receipt:
+    post:
+      operationId: keepLargeReceipt
+      summary: Write down that the authority has the newest file
+      x-action: monitoring.large.receipt
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseReceipt" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/large-cash/{id}/files/{number}:
+    get:
+      operationId: getLargeFile
+      summary: A file for the authority, as it was made
+      x-action: monitoring.large.file
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: A file for the authority, as it was made
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/numbers:
+    get:
+      operationId: countAuthority
+      summary: What waits about ratios and reports for the authority
+      x-action: authority.report.view
+      responses:
+        "200":
+          description: What waits about ratios and reports for the authority
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorityNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/ratios:
+    get:
+      operationId: listRatios
+      summary: The ratios that the authority limits, with their last day
+      x-action: authority.ratio.view
+      responses:
+        "200":
+          description: The ratios that the authority limits, with their last day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RatioList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/ratios/now:
+    get:
+      operationId: getRatiosNow
+      summary: The ratios as the books have them now
+      x-action: authority.ratio.view
+      responses:
+        "200":
+          description: The ratios as the books have them now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RatioFigureList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/ratios/{id}:
+    put:
+      operationId: saveRatio
+      summary: Add or change a ratio
+      x-action: authority.ratio.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RatioInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/ratios/{id}/days:
+    get:
+      operationId: listRatioDays
+      summary: The last 400 days of a ratio, the newest first
+      x-action: authority.ratio.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The last 400 days of a ratio, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RatioFigureList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/forms:
+    get:
+      operationId: listAuthorityForms
+      summary: The reports that the authority wants, and how they are made
+      x-action: authority.form.view
+      responses:
+        "200":
+          description: The reports that the authority wants, and how they are made
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorityFormList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/forms/{id}:
+    put:
+      operationId: saveAuthorityForm
+      summary: Add or change a report for the authority
+      x-action: authority.form.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthorityFormInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports:
+    get:
+      operationId: listAuthorityReports
+      summary: Reports for the authority with their last days
+      x-action: authority.report.view
+      parameters:
+        - { name: list, in: query, description: "open: the authority does not have them yet, the first last day first. sent: the newest first", schema: { type: string, enum: [open, sent], default: open, x-enum-varnames: [DueListOpen, DueListSent] } }
+        - { name: form, in: query, description: Of one form, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Reports for the authority with their last days
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorityReportList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports/{id}:
+    get:
+      operationId: getAuthorityReport
+      summary: One report with every version
+      x-action: authority.report.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One report with every version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorityReportFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports/{id}/versions:
+    post:
+      operationId: makeAuthorityReport
+      summary: Make the file of a report from the books, to look at it
+      x-action: authority.report.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthorityReportInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports/{id}/versions/{number}/approval:
+    post:
+      operationId: approveAuthorityReport
+      summary: Ask a second person to approve the version one made
+      x-action: authority.report.approve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthorityReportApproval" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports/{id}/versions/{number}/receipt:
+    post:
+      operationId: keepAuthorityReceipt
+      summary: Write down that the authority has this version
+      x-action: authority.report.receipt
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseReceipt" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /authority/reports/{id}/versions/{number}/file:
+    get:
+      operationId: getAuthorityFile
+      summary: The file of a version, as it was made
+      x-action: authority.report.file
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: The file of a version, as it was made
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
   /officers:
     get:
       operationId: listOfficers
@@ -13740,11 +14068,14 @@ components:
         account_id: { type: string, format: uuid, description: The account of the client that gets the money }
     MonitoringRuleKind:
       type: string
-      enum: [unusual, many_small, in_and_out, slept]
-      x-enum-varnames: [RuleUnusual, RuleManySmall, RuleInAndOut, RuleSlept]
+      enum: [unusual, many_small, in_and_out, slept, large_cash, hold_new, hold_fast, hold_slept, hold_sent]
+      x-enum-varnames: [RuleUnusual, RuleManySmall, RuleInAndOut, RuleSlept, RuleLargeCash, RuleHoldNew, RuleHoldFast, RuleHoldSlept, RuleHoldSent]
       description: |
         unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
         amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+        large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+        done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+        money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
     MonitoringRule:
       type: object
       required: [rule, active, currency, amount, days, reason, version, found]
@@ -13785,7 +14116,7 @@ components:
         cases: { type: integer, minimum: 1, maximum: 90, description: Working days }
     MonitoringNumbers:
       type: object
-      required: [alerts, alerts_mine, alerts_late, cases, cases_mine, cases_late, reported]
+      required: [alerts, alerts_mine, alerts_late, cases, cases_mine, cases_late, reported, payments, large, large_late]
       properties:
         alerts: { type: integer, format: int64, description: Not decided yet }
         alerts_mine: { type: integer, format: int64 }
@@ -13794,6 +14125,9 @@ components:
         cases_mine: { type: integer, format: int64 }
         cases_late: { type: integer, format: int64 }
         reported: { type: integer, format: int64, description: Reports that the authority got this month }
+        payments: { type: integer, format: int64, description: Payments that wait }
+        large: { type: integer, format: int64, description: Days with large cash that the authority does not know yet }
+        large_late: { type: integer, format: int64 }
     MonitoringPass:
       type: object
       required: [version, owner_id, note]
@@ -13956,6 +14290,302 @@ components:
         version: { $ref: "#/components/schemas/Version" }
         sent_on: { $ref: "#/components/schemas/Day" }
         receipt: { type: string, minLength: 1, maxLength: 60 }
+    HeldPayment:
+      type: object
+      required: [id, rule, kind, client, office, currency, amount, held_at, until, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        rule: { $ref: "#/components/schemas/MonitoringRuleKind" }
+        kind: { type: string, enum: [withdrawal, transfer, remittance], x-enum-varnames: [HeldWithdrawal, HeldTransfer, HeldRemittance] }
+        client: { $ref: "#/components/schemas/Named" }
+        to: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        account: { type: string, description: The number of the account }
+        currency: { type: string }
+        amount: { $ref: "#/components/schemas/Amount" }
+        asked_by: { type: string, description: Not there for a payment order at night }
+        held_at: { type: string, format: date-time }
+        until: { type: string, format: date-time, description: Without an answer until then it is refused }
+        state:
+          type: string
+          enum: [waiting, let_go, used, refused, over]
+          x-enum-varnames: [HeldIsWaiting, HeldLetGo, HeldUsed, HeldRefused, HeldOver]
+          description: "let_go: it can be done now. used: it was done. over: nobody answered in time"
+        reason: { type: string }
+        decided_by: { type: string }
+        version: { type: integer }
+        waits: { $ref: "#/components/schemas/Waits" }
+    HeldPaymentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/HeldPayment" } }
+        next: { type: string }
+    HeldDecision:
+      type: object
+      required: [version, let_go, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        let_go: { type: boolean }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    LargeCash:
+      type: object
+      required: [id, client, office, currency, day, cash_in, cash_out, due_on, late, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        day: { $ref: "#/components/schemas/Day" }
+        cash_in: { $ref: "#/components/schemas/Amount" }
+        cash_out: { $ref: "#/components/schemas/Amount" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        state:
+          type: string
+          enum: [open, ready, sent, dropped]
+          x-enum-varnames: [LargeOpen, LargeReady, LargeSent, LargeDropped]
+          description: "open: facts are missing, or payments came after the last file. ready: the file can be sent. dropped: a payment was taken back and the day is below the amount"
+        version: { type: integer }
+        waits: { $ref: "#/components/schemas/Waits" }
+    LargeCashList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LargeCash" } }
+        next: { type: string }
+    LargePayment:
+      type: object
+      required: [at, office, what, in, amount, receipt]
+      properties:
+        at: { type: string, format: date-time }
+        office: { type: string }
+        what: { type: string }
+        in: { type: boolean, description: The client brought the money }
+        amount: { $ref: "#/components/schemas/Amount" }
+        receipt: { type: string }
+        account: { type: string }
+        person: { type: string, description: Who came instead of the client }
+    LargeFile:
+      type: object
+      required: [number, origin, purpose, cash_in, cash_out, made_by]
+      properties:
+        number: { type: integer }
+        origin: { type: string, description: Where the money comes from }
+        purpose: { type: string }
+        person: { type: string }
+        cash_in: { $ref: "#/components/schemas/Amount" }
+        cash_out: { $ref: "#/components/schemas/Amount" }
+        made_by: { type: string }
+        approved_by: { type: string }
+        sent_on: { $ref: "#/components/schemas/Day" }
+        receipt: { type: string }
+    LargeCashFull:
+      type: object
+      required: [large, client_number, missing, payments, files]
+      properties:
+        large: { $ref: "#/components/schemas/LargeCash" }
+        client_number: { type: string }
+        missing: { type: array, description: What the authority wants to know of the client and nobody wrote down, items: { type: string, enum: [identity, address, phone], x-enum-varnames: [LacksIdentity, LacksAddress, LacksPhone] } }
+        payments: { type: array, items: { $ref: "#/components/schemas/LargePayment" } }
+        files: { type: array, description: The newest first, items: { $ref: "#/components/schemas/LargeFile" } }
+    LargeFacts:
+      type: object
+      required: [version, origin, purpose]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        origin: { type: string, minLength: 1, maxLength: 500 }
+        purpose: { type: string, minLength: 1, maxLength: 500 }
+        person: { type: string, maxLength: 200, description: "Who came, if it was not the client" }
+    AuthorityPart:
+      type: object
+      required: [source]
+      description: One sum. All parts together are added, or taken away with minus
+      properties:
+        source:
+          type: string
+          enum: [account, equity, loans, late_loans, largest_client, ratio]
+          x-enum-varnames: [FromAccount, FromEquity, FromLoans, FromLateLoans, FromLargestClient, FromRatio]
+          description: |
+            account: a ledger account with all below it; income and expenses only of the period. equity: own capital with the result that
+            is not closed yet. loans: what clients owe of the loans that were paid out. late_loans: of it, the loans that are late for more
+            than so many days. largest_client: what the client with the largest debt owes. ratio: a ratio as it was kept on
+            the last day, only for lines of a report. The sources with loans are only for ratios, because the past of a loan is not kept.
+        account_id: { type: string, format: uuid }
+        ratio_id: { type: string, format: uuid }
+        days: { type: integer, minimum: 0, maximum: 3650 }
+        percent: { type: integer, minimum: 1, maximum: 1000, description: "How much of it counts, as with risk weights. Without it all" }
+        minus: { type: boolean }
+    RatioInput:
+      type: object
+      required: [version, name, active, at_least, limit, warning, top, bottom, basis]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        active: { type: boolean }
+        at_least: { type: boolean, description: "true: it may not fall below the limit. false: it may not rise above it" }
+        limit: { type: string, pattern: "^[0-9]{1,4}([.][0-9]{1,2})?$", description: Percent }
+        warning: { type: string, pattern: "^[0-9]{1,4}([.][0-9]{1,2})?$", description: "Percent, on the safe side of the limit" }
+        top: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/AuthorityPart" } }
+        bottom: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/AuthorityPart" } }
+        basis: { type: string, minLength: 1, maxLength: 300, description: "Where the limit stands, such as the number of a directive" }
+    RatioState:
+      type: string
+      enum: [fine, warning, broken, unknown]
+      x-enum-varnames: [RatioFine, RatioWarning, RatioBroken, RatioUnknown]
+      description: "unknown: the lower part is not above zero, so there is no percentage"
+    RatioFigure:
+      type: object
+      required: [ratio_id, day, top, bottom, limit, warning, state]
+      properties:
+        ratio_id: { type: string, format: uuid }
+        day: { $ref: "#/components/schemas/Day" }
+        top: { type: string }
+        bottom: { type: string }
+        percent: { type: string }
+        limit: { type: string, description: The limit of that day }
+        warning: { type: string }
+        state: { $ref: "#/components/schemas/RatioState" }
+    RatioFigureList:
+      type: object
+      required: [currency, items]
+      properties:
+        currency: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/RatioFigure" } }
+    Ratio:
+      type: object
+      required: [id, content]
+      properties:
+        id: { type: string, format: uuid }
+        content: { $ref: "#/components/schemas/RatioInput" }
+        last: { $ref: "#/components/schemas/RatioFigure" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    RatioList:
+      type: object
+      required: [currency, items]
+      properties:
+        currency: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/Ratio" } }
+    AuthorityLine:
+      type: object
+      required: [text, parts]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 200 }
+        parts: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/AuthorityPart" } }
+    AuthorityFormInput:
+      type: object
+      required: [version, name, goes_to, active, every, days, remind_days, first_on, file, lines, closed, equal, questions, basis]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        goes_to: { type: string, minLength: 1, maxLength: 100, description: Which authority wants it }
+        active: { type: boolean }
+        every: { type: string, enum: [week, month, quarter, year], x-enum-varnames: [OfWeek, OfMonth, OfQuarter, OfYear], description: Quarters and years begin with the first day of the business year }
+        days: { type: integer, minimum: 0, maximum: 366, description: So many days after the period the authority must have it }
+        remind_days: { type: integer, minimum: 0, maximum: 60, description: So many days before the last one people hear about it every day }
+        first_on: { $ref: "#/components/schemas/Day" }
+        report_id: { type: string, format: uuid, description: "A ready report that gives the figures. Without it the lines do" }
+        file: { type: string, enum: [excel, csv], x-enum-varnames: [AuthorityExcel, AuthorityCsv] }
+        lines: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/AuthorityLine" } }
+        closed: { type: boolean, description: The books of the period must be closed in all offices }
+        equal:
+          type: array
+          maxItems: 40
+          description: Two lines that must be equal, counted from 1
+          items:
+            type: object
+            required: [first, second]
+            x-go-name: AuthorityEqual
+            properties:
+              first: { type: integer, minimum: 1, maximum: 200 }
+              second: { type: integer, minimum: 1, maximum: 200 }
+        questions: { type: array, maxItems: 20, description: What the maker must answer with yes, items: { type: string, minLength: 1, maxLength: 200 } }
+        basis: { type: string, minLength: 1, maxLength: 300, description: "Where the duty stands, such as the number of a directive" }
+    AuthorityForm:
+      type: object
+      required: [id, content]
+      properties:
+        id: { type: string, format: uuid }
+        content: { $ref: "#/components/schemas/AuthorityFormInput" }
+        report: { type: string, description: The name of the ready report }
+        waits: { $ref: "#/components/schemas/Waits" }
+    AuthorityFormList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuthorityForm" } }
+    AuthorityReport:
+      type: object
+      required: [id, form, goes_to, from, until, due_on, late, state, versions, correcting, version]
+      properties:
+        id: { type: string, format: uuid }
+        form: { $ref: "#/components/schemas/Named" }
+        goes_to: { type: string }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        state: { type: string, enum: [open, ready, sent], x-enum-varnames: [DueOpen, DueReady, DueSent], description: "ready: approved, and somebody must send it" }
+        versions: { type: integer }
+        correcting: { type: boolean, description: "The authority has one version, and a newer one is not sent yet" }
+        version: { type: integer }
+        waits: { $ref: "#/components/schemas/Waits" }
+    AuthorityReportList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AuthorityReport" } }
+        next: { type: string }
+    AuthorityCheck:
+      type: object
+      required: [kind, ok]
+      properties:
+        kind: { type: string, enum: [period_over, books_closed, lines_equal, question], x-enum-varnames: [CheckPeriodOver, CheckBooksClosed, CheckLinesEqual, CheckQuestion] }
+        text: { type: string, description: "The question, or the two lines with their amounts" }
+        ok: { type: boolean }
+    AuthorityVersion:
+      type: object
+      required: [number, state, made_by, made_at, file, checks, mine]
+      properties:
+        number: { type: integer }
+        state: { type: string, enum: [draft, approved, sent, replaced], x-enum-varnames: [VersionDraft, VersionApproved, VersionSent, VersionReplaced], description: "replaced: a newer one was made before this one was sent" }
+        reason: { type: string, description: Why a report that was sent is corrected }
+        made_by: { type: string }
+        made_at: { type: string, format: date-time }
+        approved_by: { type: string }
+        file: { type: string, description: Its name }
+        checks: { type: array, items: { $ref: "#/components/schemas/AuthorityCheck" } }
+        mine: { type: boolean, description: "The one who asks made it, and only that person asks for the approval" }
+        sent_on: { $ref: "#/components/schemas/Day" }
+        receipt: { type: string }
+    AuthorityReportFull:
+      type: object
+      required: [report, questions, versions]
+      properties:
+        report: { $ref: "#/components/schemas/AuthorityReport" }
+        questions: { type: array, items: { type: string } }
+        versions: { type: array, description: The newest first, items: { $ref: "#/components/schemas/AuthorityVersion" } }
+    AuthorityReportInput:
+      type: object
+      required: [version, answers]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        answers: { type: array, maxItems: 20, description: One answer for each question, items: { type: boolean } }
+        reason: { type: string, maxLength: 300, description: Needed when the authority has a version already }
+    AuthorityReportApproval:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    AuthorityNumbers:
+      type: object
+      required: [open, late, sent, warnings, broken]
+      properties:
+        open: { type: integer, format: int64, description: The period is over and the authority has no report }
+        late: { type: integer, format: int64 }
+        sent: { type: integer, format: int64, description: Sent in the last 90 days }
+        warnings: { type: integer, format: int64, description: Ratios close to their limit on the last day }
+        broken: { type: integer, format: int64, description: Ratios past their limit on the last day }
     Officer:
       type: object
       required: [clients, groups, centers, pending, applications]
