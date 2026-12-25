@@ -254,8 +254,8 @@ Limits:
   payment and charges that come later, such as a late fee.
 - Not in the forms: interest refund, income that is added to the loan, and buy
   down fees. Loan types (2E) and account types (2C) keep their place in the menu.
-- The percentages of the standard provisioning criteria are samples. Compliance
-  must confirm them.
+- The percentages of the provisioning criteria are samples (2I). Compliance must
+  confirm them.
 - The connection to a credit bureau and its password are not on this page.
 - Copies made before 1K must be made again with `deploy/environments/new-copy.sh`.
 
@@ -898,8 +898,8 @@ Limits:
   the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
 - Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
   statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
-- **Provisions (4.9), possible debts (4.15) and dividends** are not here. They need
-  loans and shares.
+- **Provisions (4.9)** have their own section below. **Possible debts (4.15)** and
+  dividends are not here yet.
 - The cash flow statement goes by a setting of each ledger account: cash, daily
   work, investing or financing. The institution's accountant must confirm it.
 - Unmatched money moves to ledger accounts only. Moving it to the account of a
@@ -914,6 +914,30 @@ Limits:
   100,000 lines with 100,000 entries takes 14 seconds on the small test machine;
   loading a file of that size was not measured. Tests in a browser:
   `apps/office-portal/tests/matching.spec.ts`.
+
+## 2I Provisions for loans
+
+Decisions and the source of the sample percentages:
+`docs/decisions/0036-provisions.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.6 the provisions of all loans are exactly the account in the ledger at a month end; taken back on the first day of the next month when the rule says so | `TestProvisions` | |
+| 4.9 both ways, by days late and in three stages; one is booked, the other only shown | `TestProvisions`, `TestProvisionsWithOtherRules` | The figures of the own way are not checked by an accountant yet |
+| 14.27 a loan that was written off leaves the provision | `TestProvisions` | At the next month end |
+| The year cannot end before its provisions are booked | `TestProvisions`, `TestYearEnd` | |
+
+Limits:
+
+- **All percentages, chances and losses are samples.** Compliance and the
+  accountant must confirm them before real money moves.
+- A booked month cannot be undone. The next month corrects it.
+- An institution that exists already gives the new rights to its roles, adds the
+  criteria for the expected loss, and turns the job "Provisions" on itself. Own
+  criteria that were made before this need the new fields.
+- The facts of all month ends stay in one table that is not divided by time yet.
+- Changing active criteria was impossible before, because the test compared them
+  with themselves. That is repaired.
 
 ## 2J Reports by time and kept reports, the first half
 

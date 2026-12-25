@@ -8139,6 +8139,133 @@ paths:
               schema: { $ref: "#/components/schemas/Done" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /provisions/rule:
+    get:
+      operationId: getProvisionSetting
+      summary: Which provision is booked and when
+      x-action: provisions.rule.view
+      responses:
+        "200":
+          description: Which provision is booked and when
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionSetting" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveProvisionSetting
+      summary: Change which provision is booked and when
+      x-action: provisions.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionSetting" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months:
+    get:
+      operationId: listProvisionMonths
+      summary: The ends of months with their provisions
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The ends of months with their provisions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionMonthList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}:
+    get:
+      operationId: getProvisionMonth
+      summary: The provisions at the end of one month
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: The provisions at the end of one month
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionMonthFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/loans:
+    get:
+      operationId: listProvisionLoans
+      summary: The loans behind a provision
+      x-action: provisions.month.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ProvisionWayIs" }
+        - { $ref: "#/components/parameters/ProvisionGroupIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The loans behind a provision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisionLoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/again:
+    post:
+      operationId: workProvisionsOutAgain
+      summary: Work the provisions out again with the rules of today
+      x-action: provisions.month.again
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionVersion" }
+      responses:
+        "200":
+          description: Work the provisions out again with the rules of today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /provisions/months/{id}/book:
+    post:
+      operationId: bookProvisions
+      summary: Book the provisions of a month
+      x-action: provisions.entry.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisionVersion" }
+      responses:
+        "200":
+          description: Book the provisions of a month
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     WhichFile:
@@ -8745,6 +8872,17 @@ components:
       in: query
       description: Only offices whose books are not closed until this day
       schema: { $ref: "#/components/schemas/Day" }
+    ProvisionWayIs:
+      name: way
+      in: query
+      required: true
+      description: "regulator: by late days. own: expected loss in three stages"
+      schema: { $ref: "#/components/schemas/ProvisionWay" }
+    ProvisionGroupIs:
+      name: group
+      in: query
+      description: Only loans of this category or stage. Empty for loans without a rule
+      schema: { type: string, maxLength: 40 }
     CurrencyIs:
       name: currency
       in: query
@@ -9385,6 +9523,7 @@ components:
       type: object
       required: [content, sample]
       properties:
+        id: { type: string, format: uuid, description: "The record that is changed. It is not compared with itself" }
         content: { $ref: "#/components/schemas/ItemContent" }
         sample: { $ref: "#/components/schemas/ItemContent" }
     ItemFact:
@@ -11782,7 +11921,7 @@ components:
       type: object
       required: [step, done, count, names]
       properties:
-        step: { type: string, enum: [over, account, offices, balanced, between, suspense], x-enum-varnames: [YearOver, YearAccount, YearOffices, YearBalanced, YearBetween, YearSuspense] }
+        step: { type: string, enum: [over, account, offices, balanced, between, suspense, provisions], x-enum-varnames: [YearOver, YearAccount, YearOffices, YearBalanced, YearBetween, YearSuspense, YearProvisions] }
         done: { type: boolean }
         count: { type: integer, description: How many are still in the way }
         names: { type: array, items: { type: string }, description: The first of them }
@@ -16046,3 +16185,97 @@ components:
       required: [comment]
       properties:
         comment: { type: string, minLength: 1, maxLength: 300 }
+    ProvisionWay: { type: string, enum: [regulator, own], x-enum-varnames: [ProvisionRegulator, ProvisionOwn] }
+    ProvisionAmount: { type: string, description: An amount with the decimals of the currency }
+    ProvisionSetting:
+      type: object
+      required: [version, way, take_back, calendar]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        way: { $ref: "#/components/schemas/ProvisionWay" }
+        take_back: { type: boolean, description: "The entry is taken back on the first day of the next month. Otherwise only the change is booked each month" }
+        calendar: { type: string, enum: [gregorian, ethiopian], x-enum-varnames: [ProvisionGregorian, ProvisionEthiopian], description: Whose months end. The last day of the year counts always }
+    ProvisionVersion:
+      type: object
+      required: [version]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+    ProvisionMonth:
+      type: object
+      required: [id, version, ends_on, state, loans, balance, regulator, own, without]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        state: { type: string, enum: [working, ready, booked], x-enum-varnames: [ProvisionWorking, ProvisionReady, ProvisionBooked] }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        regulator: { $ref: "#/components/schemas/ProvisionAmount" }
+        own: { $ref: "#/components/schemas/ProvisionAmount" }
+        without: { type: integer, description: Loans without a rule for the way that is booked }
+        way: { $ref: "#/components/schemas/ProvisionWay" }
+        taken_back: { type: boolean }
+        booked_on: { $ref: "#/components/schemas/Day" }
+    ProvisionMonthList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ProvisionMonth" } }
+        next: { type: string }
+    ProvisionGroup:
+      type: object
+      required: [name, loans, balance, security, amount, change]
+      properties:
+        name: { type: string, description: The category or the stage. Empty for loans without a rule }
+        from: { type: integer, description: First late day }
+        to: { type: integer, description: Last late day }
+        rate: { type: string, description: Percent }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        security: { $ref: "#/components/schemas/ProvisionAmount" }
+        amount: { $ref: "#/components/schemas/ProvisionAmount" }
+        change: { type: string, description: Against the end of the month before }
+    ProvisionOffice:
+      type: object
+      required: [office, loans, balance, regulator, own]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        loans: { type: integer }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        regulator: { $ref: "#/components/schemas/ProvisionAmount" }
+        own: { $ref: "#/components/schemas/ProvisionAmount" }
+        entry: { $ref: "#/components/schemas/LedgerBooked" }
+    ProvisionMonthFull:
+      type: object
+      required: [month, setting, by_days, by_stage, offices, before, to_book, problems]
+      properties:
+        month: { $ref: "#/components/schemas/ProvisionMonth" }
+        setting: { $ref: "#/components/schemas/ProvisionSetting" }
+        by_days: { type: array, items: { $ref: "#/components/schemas/ProvisionGroup" } }
+        by_stage: { type: array, items: { $ref: "#/components/schemas/ProvisionGroup" } }
+        offices: { type: array, items: { $ref: "#/components/schemas/ProvisionOffice" }, description: At most 1000 }
+        compared_with: { $ref: "#/components/schemas/Day" }
+        before: { type: string, description: What earlier months left in the books }
+        to_book: { type: string, description: "What the entry adds, or added, to the provisions" }
+        problems: { type: array, items: { type: string, enum: [working, without, later_booked], x-enum-varnames: [ProvisionIsWorking, ProvisionWithout, ProvisionLaterBooked] }, description: Why it cannot be booked now }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ProvisionLoan:
+      type: object
+      required: [id, number, office, product, late_days, balance, security, amount]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        late_days: { type: integer }
+        group: { type: string }
+        rate: { type: string }
+        balance: { $ref: "#/components/schemas/ProvisionAmount" }
+        security: { $ref: "#/components/schemas/ProvisionAmount" }
+        amount: { $ref: "#/components/schemas/ProvisionAmount" }
+    ProvisionLoanList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ProvisionLoan" } }
+        next: { type: string }
