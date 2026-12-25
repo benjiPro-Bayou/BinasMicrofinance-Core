@@ -69,7 +69,7 @@ func columnsOf(list []any, fields ...string) string {
 	return strings.Join(lines, "\n")
 }
 
-func (s tester) kept() string {
+func (s tester) keptReports() string {
 	s.t.Helper()
 	return columnsOf(s.items("/kept-reports"), "report", "form", "state", "rows")
 }
@@ -147,10 +147,10 @@ func TestReportsByTime(t *testing.T) {
 	}
 
 	// Each one has only the own offices. The manager may not take files out, so it is there to read.
-	if got := manager.kept(); got != "Journal screen ready 2" {
+	if got := manager.keptReports(); got != "Journal screen ready 2" {
 		t.Errorf("the manager has: %s", got)
 	}
-	if got := accountant.kept(); got != "Journal excel ready 4" {
+	if got := accountant.keptReports(); got != "Journal excel ready 4" {
 		t.Errorf("the accountant has: %s", got)
 	}
 	if n := manager.notices(); !strings.HasPrefix(n, "Your report is ready") {
