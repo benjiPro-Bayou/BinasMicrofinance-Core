@@ -263,6 +263,7 @@ const texts: Record<string, string> = {
   account_in_use: 'This account has entries, so its kind and use stay.',
   account_used: 'This account has entries, or belongs to a rule, an activity or a header. Switch it off instead.',
   account_kind: 'Choose an active account of the right kind.',
+  account_wrong: 'Dividends are paid from an account for equity or expenses.',
   account_not_manual: 'This account does not take this side by hand.',
   account_header: 'A header takes no entries. Choose an account below it.',
   account_disabled: 'This account is switched off.',
