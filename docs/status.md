@@ -527,16 +527,16 @@ Limits:
   the money back comes with 2D and 2K.
 - All clients of one officer go to another one by one. All at once: 2G.
 
-## 2C Savings, deposits and shares, the first two parts
+## 2C Savings, deposits and shares, in the backend
 
 Savings accounts in the backend: opening, payments that are not cash, transfers,
 blocks, charges, overdraft, signing rules, interest with tax each night. Deposits with
-a term, notices, payments that wait for signatures, standing instructions. The
-pages come with the fourth part. Decisions: `docs/decisions/0024-accounts.md`.
+a term, notices, payments that wait for signatures, standing instructions. Shares and dividends.
+The pages, the import of old accounts and the reports are not there yet. Decisions: `docs/decisions/0024-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.11 (part) an account opens only when the rules are met; interest, holds and tax are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest` | No accountant has checked the results yet |
+| A1.11 an account opens only when the rules are met; interest, holds, tax, renewal and dividends are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest`, `TestDepositsWithATerm`, `TestSharesAndDividends` | No accountant has checked the results yet |
 | A1.13 a standing instruction runs on its date once; with too little money it tries again as set and tells the client | `TestStandingInstructions` | Messages go through the test sender |
 | A13.3 a payment waits until the signing rule is complete | `TestAccountsOfSeveralPeople`, `TestSignaturesAndNotices` | A payment can wait for the other signatures. Staff write down who signed; the picture of a signature is not compared by the system |
 | A13.5 the guardian acts until the set age, then the account asks for papers | `TestAccountsOfSeveralPeople` | |

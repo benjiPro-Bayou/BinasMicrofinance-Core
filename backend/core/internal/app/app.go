@@ -30,6 +30,7 @@ import (
 	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/core/internal/setup"
+	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/surveys"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/core/migrations"
@@ -63,6 +64,7 @@ type App struct {
 	clients      clients.Module
 	groups       groups.Module
 	accounts     accounts.Module
+	shares       shares.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -72,7 +74,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), surveys.Actions(), cash.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), surveys.Actions(), cash.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -93,7 +95,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
 	a.approvals = approvals.New(a.access, catalogue)
-	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts), Log: log, AnyDay: cfg.Environment != "live"}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares), Log: log, AnyDay: cfg.Environment != "live"}
 	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport())}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
@@ -102,6 +104,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.files = files.Module{Storage: a.filePlaces}
 	a.groups.Join(&a.clients)
 	a.accounts.Join(&a.clients)
+	a.shares.Accounts = &a.accounts
+	a.shares.Join(&a.clients)
 	collateral.Join(&a.clients)
 	surveys.Join(&a.clients)
 	loans.Join(&a.clients, &a.groups)

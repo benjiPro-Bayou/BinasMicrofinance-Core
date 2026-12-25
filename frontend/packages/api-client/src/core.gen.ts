@@ -4852,6 +4852,245 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/share-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Share accounts, the newest first */
+        get: operations["listShareAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shares that a client can buy, and from which accounts they are paid */
+        get: operations["getShareForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One share account */
+        get: operations["getShareAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Open a share account with its first shares */
+        put: operations["openShareAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say from and to which account of the client the money goes */
+        put: operations["saveShareAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shares that were bought and given back, the newest first */
+        get: operations["listShareMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buy more shares */
+        post: operations["buyShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give shares back. When all go, the account closes */
+        post: operations["sellShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-movements/{id}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a wrong purchase or return of shares */
+        post: operations["undoShareMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dividends, the newest first */
+        get: operations["listDividends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividend-figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a dividend would cost, before anybody declares it */
+        get: operations["getDividendFigures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One dividend */
+        get: operations["getDividend"];
+        /** Declare a dividend. The next day end works it out and pays it */
+        put: operations["declareDividend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Take a dividend back before it is worked out */
+        put: operations["endDividend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each holder of shares gets */
+        get: operations["listDividendPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/standing-instructions": {
         parameters: {
             query?: never;
@@ -9307,7 +9546,7 @@ export interface components {
         /** @enum {string} */
         SigningRule: "any" | "two" | "all";
         /** @enum {string} */
-        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed";
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend";
         /**
          * @description debit: no money out; credit: no money in; amount: only this much is held
          * @enum {string}
@@ -9797,6 +10036,239 @@ export interface components {
             receipt?: string;
             balance: string;
         };
+        /** @enum {string} */
+        ShareStatus: "active" | "closed";
+        /** @enum {string} */
+        ShareMove: "purchase" | "return" | "opening";
+        /** @enum {string} */
+        DividendStatus: "declared" | "paying" | "paid" | "ended";
+        /** @enum {string} */
+        PayoutStatus: "open" | "waits" | "paid";
+        ShareAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            status: components["schemas"]["ShareStatus"];
+            /** Format: int64 */
+            shares: number;
+            /** @description Of one share today */
+            price: string;
+            /** @description Of all shares today */
+            value: string;
+            opened_on: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+        };
+        ShareAccountList: {
+            items: components["schemas"]["ShareAccount"][];
+            next?: string;
+        };
+        ShareAccountFull: {
+            version: components["schemas"]["Version"];
+            account: components["schemas"]["ShareAccount"];
+            money_account?: components["schemas"]["AccountShortNumber"];
+            /** @description What the client paid for the shares that are left */
+            paid: string;
+            /**
+             * Format: int64
+             * @description So many can be given back today
+             */
+            free: number;
+            free_from?: components["schemas"]["Day"];
+            dividends: components["schemas"]["SharePayout"][];
+            waits: components["schemas"]["Waits"][];
+        };
+        AccountShortNumber: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+        };
+        SharePayout: {
+            /** Format: uuid */
+            dividend_id: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            status: components["schemas"]["PayoutStatus"];
+            paid_on?: components["schemas"]["Day"];
+            note?: string;
+        };
+        ShareForm: {
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            products: components["schemas"]["ShareChoice"][];
+            accounts: components["schemas"]["ShareMoneyAccount"][];
+        };
+        /** @description An open savings account of the client */
+        ShareMoneyAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            product: string;
+            currency: string;
+            available: string;
+        };
+        ShareChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string;
+            currency: string;
+            price: string;
+            /** Format: int64 */
+            least?: number;
+            /** Format: int64 */
+            usual: number;
+            /** Format: int64 */
+            most?: number;
+            /**
+             * Format: int64
+             * @description So many can still be issued
+             */
+            left: number;
+            /** @description So long shares cannot be given back */
+            lock_days: number;
+            why_not: string[];
+        };
+        ShareOpening: {
+            /** Format: uuid */
+            client_id: string;
+            /** Format: uuid */
+            product_id: string;
+            /**
+             * Format: uuid
+             * @description A savings account of the client. The shares are paid from it, and dividends go to it
+             */
+            money_account_id: string;
+            /** Format: int64 */
+            shares: number;
+            signed_by?: string[];
+        };
+        ShareAccountInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            money_account_id: string;
+        };
+        ShareTrade: {
+            /** Format: int64 */
+            shares: number;
+            note?: string;
+            signed_by?: string[];
+        };
+        ShareBooked: {
+            /** Format: uuid */
+            movement_id: string;
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: int64 */
+            number: number;
+            /**
+             * Format: int64
+             * @description So many the client has now
+             */
+            shares: number;
+            /** @description Of the shares */
+            amount: string;
+            /** @description With their taxes */
+            charges: string;
+        };
+        ShareMovement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            kind: components["schemas"]["ShareMove"];
+            /**
+             * Format: int64
+             * @description Below zero, they went back
+             */
+            shares: number;
+            price: string;
+            amount: string;
+            charges: string;
+            date: components["schemas"]["Day"];
+            note?: string;
+            /** Format: uuid */
+            undoes?: string;
+            undone: boolean;
+        };
+        ShareMovementList: {
+            items: components["schemas"]["ShareMovement"][];
+            next?: string;
+        };
+        /** @description Either each or pool. The last day counts too */
+        DividendInput: {
+            /** Format: uuid */
+            product_id: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            each?: components["schemas"]["Amount"];
+            pool?: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description The account of the ledger that bears the dividend, such as retained earnings
+             */
+            paid_from: string;
+        };
+        DividendFigures: {
+            holders: number;
+            /** @description They held shares, but get nothing by the rules of the product */
+            left_out: number;
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            currency: string;
+        };
+        Dividend: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            each?: string;
+            pool?: string;
+            status: components["schemas"]["DividendStatus"];
+            declared_on: components["schemas"]["Day"];
+            paid_from: components["schemas"]["Named"];
+            figures?: components["schemas"]["DividendFigures"];
+            /** @description So many payouts wait, because the client has no account that can take them */
+            waiting: number;
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        DividendList: {
+            items: components["schemas"]["Dividend"][];
+            next?: string;
+        };
+        DividendPayout: {
+            /** Format: uuid */
+            id: string;
+            account: components["schemas"]["AccountShortNumber"];
+            client: components["schemas"]["AccountClientShort"];
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            status: components["schemas"]["PayoutStatus"];
+            paid_on?: components["schemas"]["Day"];
+            note?: string;
+        };
+        DividendPayoutList: {
+            items: components["schemas"]["DividendPayout"][];
+            next?: string;
+        };
         AccountUndoing: {
             reason: string;
         };
@@ -9908,6 +10380,16 @@ export interface components {
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
         AccountKindIs: components["schemas"]["AccountKind"];
+        ShareStatusIs: components["schemas"]["ShareStatus"];
+        PayoutStatusIs: components["schemas"]["PayoutStatus"];
+        DividendProduct: string;
+        DividendFrom: components["schemas"]["Day"];
+        /** @description The last day that counts */
+        DividendUntil: components["schemas"]["Day"];
+        /** @description For one share that was held all the time */
+        DividendEach: components["schemas"]["Amount"];
+        /** @description Or this whole amount is paid out */
+        DividendPool: components["schemas"]["Amount"];
         StandingStatusIs: components["schemas"]["StandingStatus"];
         /** @description Deposits whose term ends until this day */
         AccountEndsBy: components["schemas"]["Day"];
@@ -18504,6 +18986,443 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listShareAccounts: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["ShareStatusIs"];
+                /** @description The accounts of this client, also those that the client owns together with others or signs for */
+                client?: components["parameters"]["AccountClient"];
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Share accounts, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareAccountList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getShareForm: {
+        parameters: {
+            query: {
+                client: components["parameters"]["AccountFor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The shares that a client can buy, and from which accounts they are paid */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getShareAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One share account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareAccountFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openShareAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareOpening"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveShareAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareAccountInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listShareMovements: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shares that were bought and given back, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareMovementList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    buyShares: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareTrade"];
+            };
+        };
+        responses: {
+            /** @description Buy more shares */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    sellShares: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareTrade"];
+            };
+        };
+        responses: {
+            /** @description Give shares back. When all go, the account closes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoShareMovement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUndoing"];
+            };
+        };
+        responses: {
+            /** @description Take back a wrong purchase or return of shares */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDividends: {
+        parameters: {
+            query?: {
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dividends, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDividendFigures: {
+        parameters: {
+            query: {
+                product: components["parameters"]["DividendProduct"];
+                from: components["parameters"]["DividendFrom"];
+                /** @description The last day that counts */
+                until: components["parameters"]["DividendUntil"];
+                /** @description For one share that was held all the time */
+                each?: components["parameters"]["DividendEach"];
+                /** @description Or this whole amount is paid out */
+                pool?: components["parameters"]["DividendPool"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a dividend would cost, before anybody declares it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendFigures"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDividend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One dividend */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dividend"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    declareDividend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DividendInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endDividend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDividendPayouts: {
+        parameters: {
+            query?: {
+                status?: components["parameters"]["PayoutStatusIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What each holder of shares gets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendPayoutList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

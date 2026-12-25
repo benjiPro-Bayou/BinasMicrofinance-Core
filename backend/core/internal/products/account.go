@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/calculation"
@@ -120,7 +121,7 @@ type Taxes struct{ Client, Own []Tax }
 type Charge struct {
 	ID       uuid.UUID
 	Name     string
-	When     string // opening, monthly, yearly, withdrawal, overdraft, missed or closing
+	When     string // opening, monthly, yearly, withdrawal, overdraft, missed or closing; for shares purchase, redeem or activation
 	Months   int    // for monthly
 	Income   uuid.UUID
 	Currency string
@@ -178,22 +179,20 @@ type AccountTerms struct {
 	Deposit *Deposits // nothing for savings
 }
 
-// AccountProducts gives every savings or deposit product that counts on a
-// day, also those that take no new accounts.
-func AccountProducts(ctx context.Context, q database.Querier, kind string, on day.Date) ([]AccountTerms, error) {
+// idsOf gives the products of a kind by their names.
+func idsOf(ctx context.Context, q database.Querier, kind string) ([]uuid.UUID, error) {
 	rows, err := q.Query(ctx, `SELECT id FROM products.item WHERE kind = $1 ORDER BY lower(name)`, kind)
 	if err != nil {
 		return nil, err
 	}
-	var ids []uuid.UUID
-	var id uuid.UUID
-	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// AccountProducts gives every savings or deposit product that counts on a
+// day, also those that take no new accounts.
+func AccountProducts(ctx context.Context, q database.Querier, kind string, on day.Date) ([]AccountTerms, error) {
+	ids, err := idsOf(ctx, q, kind)
+	if err != nil {
 		return nil, err
 	}
 	out := []AccountTerms{}
@@ -261,7 +260,7 @@ func (r *reader) accountTerms(s stored) (t AccountTerms, err error) {
 		t.Inactive, t.Dormant, t.Unclaimed = c.number("days_inactive"), c.number("days_dormant"), c.number("days_unclaimed")
 	}
 	for _, id := range c.ids("charges") {
-		ch, err := r.chargeOf(id, t.Books.Fees)
+		ch, err := r.chargeOf(id, t.Books.Fees, "savings", "client")
 		if err != nil {
 			return t, err
 		}
@@ -283,9 +282,9 @@ func (r *reader) accountTerms(s stored) (t AccountTerms, err error) {
 	return t, nil
 }
 
-// chargeOf gives a charge on accounts. Its money goes to its own account in
+// chargeOf gives a charge on what is named: a client pays from an account. Its money goes to its own account in
 // the ledger, or to the one of the product.
-func (r *reader) chargeOf(id, fees uuid.UUID) (*Charge, error) {
+func (r *reader) chargeOf(id, fees uuid.UUID, on ...string) (*Charge, error) {
 	found, err := r.anyVersion(id)
 	if err != nil || found == nil {
 		return nil, err
@@ -296,8 +295,12 @@ func (r *reader) chargeOf(id, fees uuid.UUID) (*Charge, error) {
 	if out.Income == uuid.Nil {
 		out.Income = fees
 	}
-	if to := c.text("applies_to"); to != "savings" && to != "client" { // a client pays from an account
+	to := c.text("applies_to")
+	if !slices.Contains(on, to) {
 		return nil, nil
+	}
+	if to == "shares" {
+		out.When = c.text("shares_when")
 	}
 	out.Taxes, err = r.taxList(c.id("tax_group"))
 	return &out, err
@@ -309,7 +312,7 @@ func AccountCharge(ctx context.Context, q database.Querier, id uuid.UUID, on day
 	r := newReader(ctx, q, false, uuid.Nil)
 	r.on = on
 	r.takes(t.Currency)
-	c, err := r.chargeOf(id, t.Books.Fees)
+	c, err := r.chargeOf(id, t.Books.Fees, "savings", "client")
 	if err != nil || c == nil || c.Currency != t.Currency.Code() {
 		return nil, err
 	}

@@ -200,7 +200,7 @@ func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *bookin
 	all := amount
 	b.move(m)
 	for _, ch := range h.terms.Charges {
-		if ch.When == "withdrawal" && (m.kind != coreapi.MoveTransfer || h.terms.TransferFee) {
+		if ch.When == "withdrawal" && (m.kind == coreapi.MoveWithdrawal || m.kind == coreapi.MoveTransfer && h.terms.TransferFee) {
 			cost, taxes, _ := ch.Cost(h.terms.Rule.Rounding, amount)
 			all = all.Add(b.charge(h, ch, cost, taxes, m.value))
 		}
@@ -559,6 +559,10 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := record.Texts(map[string]*string{"reason": &in.Reason}); err != nil {
 		return out, err
 	}
+	return m.undo(ctx, tx, c, entry, in.Reason, coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax)
+}
+
+func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, kinds ...coreapi.MovementKind) (out coreapi.AccountBooked, err error) {
 	rows, err := tx.Query(ctx, `SELECT account_id, kind, amount, value_on, part, charge_id, business_date, payment_type, undoes IS NOT NULL FROM accounts.movement WHERE entry_id = $1 ORDER BY id`, entry)
 	if err != nil {
 		return out, err
@@ -581,7 +585,7 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	}
 	ids := []uuid.UUID{}
 	for _, o := range list {
-		if o.isUndoing || !slices.Contains([]coreapi.MovementKind{coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax}, o.move.kind) {
+		if o.isUndoing || !slices.Contains(kinds, o.move.kind) {
 			return out, problem("not_undoable", "only payments and charges are taken back here")
 		}
 		if o.booked.Before(c.BusinessDate.Add(-lateDays)) {
@@ -606,7 +610,7 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := reach.Check(ctx, first.office); err != nil {
 		return out, err
 	}
-	b := booking{source: "accounts.undoing", about: entry, undoes: &entry, note: in.Reason, way: list[0].way}
+	b := booking{source: "accounts.undoing", about: entry, undoes: &entry, note: reason, way: list[0].way}
 	largest := decimal.Zero
 	for _, o := range list {
 		o.move.h, o.move.amount = all[o.account], o.move.amount.Neg()
@@ -631,14 +635,14 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if err := ledger.Moves(ctx, tx, c, first.currency, largest); err != nil {
 		return out, err
 	}
-	done, err := b.write(ctx, tx, c, func() (ledger.Booked, error) { return ledger.Undo(ctx, tx, c, entry, in.Reason) })
+	done, err := b.write(ctx, tx, c, func() (ledger.Booked, error) { return ledger.Undo(ctx, tx, c, entry, reason) })
 	if err != nil {
 		return out, err
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO accounts.undone (entry_id, by_entry, change_id) VALUES ($1, $2, $3)`, entry, done.ID, c.ID); err != nil {
 		return out, err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE accounts.due SET status = 'open', ended_on = NULL, entry_id = NULL, note = $2 WHERE entry_id = $1`, entry, in.Reason); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE accounts.due SET status = 'open', ended_on = NULL, entry_id = NULL, note = $2 WHERE entry_id = $1`, entry, reason); err != nil {
 		return out, err
 	}
 	return b.answer(first, done), b.told(reach.Without(ctx), tx, c, "taken back")

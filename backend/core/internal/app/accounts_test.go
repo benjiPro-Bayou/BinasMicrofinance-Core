@@ -13,7 +13,7 @@ import (
 // nights runs the real day end until a business date.
 func (s tester) nights(until string) {
 	s.t.Helper()
-	e := jobs.Engine{Jobs: regularJobs(&s.app.accounts), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC) }}
+	e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC) }}
 	for range 3000 {
 		if s.businessDate() >= until {
 			return
