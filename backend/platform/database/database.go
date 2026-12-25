@@ -53,6 +53,7 @@ func Open(ctx context.Context, url string, login Login, o Options) (*pgxpool.Poo
 			return err
 		}
 	}
+	cfg.AfterConnect = plainKeys
 	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
 	dialer := &net.Dialer{Control: giveUp, KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 5 * time.Second, Interval: 3 * time.Second, Count: 3}}
 	cfg.ConnConfig.DialFunc = dialer.DialContext

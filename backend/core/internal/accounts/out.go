@@ -25,7 +25,7 @@ type Taken struct {
 }
 
 const (
-	takenOf   = `SELECT m.business_date, m.channel, m.cash, m.office_id, m.home_id, sum(-m.amount)::numeric FROM accounts.movement m JOIN accounts.account a ON a.id = m.account_id WHERE m.channel IS NOT NULL AND m.undoes IS NULL AND a.currency = $2 AND m.id >= $3 AND `
+	takenOf   = `SELECT m.business_date, m.channel, m.cash, m.office_id, m.home_id, sum(-m.amount)::numeric FROM accounts.movement m JOIN accounts.account a ON a.id = m.account_id WHERE m.undoes IS NULL AND a.currency = $2 AND m.id >= $3 AND `
 	notUndone = ` AND NOT EXISTS (SELECT FROM accounts.undone u WHERE u.entry_id = m.entry_id)`
 )
 
@@ -41,17 +41,20 @@ func taken(ctx context.Context, q database.Querier, sql string, args ...any) ([]
 
 // TakenBy is what one client took out since a day, from all accounts.
 func TakenBy(ctx context.Context, q database.Querier, client uuid.UUID, currency string, from day.Date) ([]Taken, error) {
-	return taken(ctx, q, `a.client_id = $1 AND m.business_date >= $4`, client, currency, since(from), from)
+	// The condition on the channel is written in a way that fits no index of
+	// all payments. While a month is new, the database believes that this index
+	// is empty and would read the payments of everybody for each payment.
+	return taken(ctx, q, `coalesce(m.channel, '') <> '' AND a.client_id = $1 AND m.business_date >= $4`, client, currency, since(from), from)
 }
 
 // TakenAt is what a branch paid out on a day, also to clients of others.
 // TakenFrom is what the clients of a branch took out, anywhere.
 func TakenAt(ctx context.Context, q database.Querier, office uuid.UUID, currency string, on day.Date) ([]Taken, error) {
-	return taken(ctx, q, `m.office_id = $1 AND m.business_date = $4`, office, currency, since(on), on)
+	return taken(ctx, q, `m.channel IS NOT NULL AND m.office_id = $1 AND m.business_date = $4`, office, currency, since(on), on)
 }
 
 func TakenFrom(ctx context.Context, q database.Querier, office uuid.UUID, currency string, on day.Date) ([]Taken, error) {
-	return taken(ctx, q, `m.home_id = $1 AND m.business_date = $4`, office, currency, since(on), on)
+	return taken(ctx, q, `m.channel IS NOT NULL AND m.home_id = $1 AND m.business_date = $4`, office, currency, since(on), on)
 }
 
 // Limit is a limit that is only tried on what happened.
