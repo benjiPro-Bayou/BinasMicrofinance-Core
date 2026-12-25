@@ -9,6 +9,8 @@ import (
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
@@ -28,6 +30,11 @@ func loanSteps(m *loans.Module) []jobs.Step {
 			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 				return loans.Running(ctx, tx, date, p.About, after, limit)
 			}},
+		{Name: "recovery", Text: "Work out the next step of each late loan, and which promises were kept", Parts: officeParts, Do: recovery.EndDay,
+			Next: func(ctx context.Context, tx pgx.Tx, _ day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
+				return recovery.Next(ctx, tx, p.About, after, limit)
+			}},
+		{Name: "portfolio", Text: "Keep how the loans of each loan officer stand", Whole: loans.KeepMonth},
 	}
 }
 
@@ -60,6 +67,19 @@ func (a *App) ListLoans(ctx context.Context, r coreapi.ListLoansRequestObject) (
 		return nil, err
 	}
 	return coreapi.ListLoans200JSONResponse(out), nil
+}
+
+func (a *App) GetLoanRisk(ctx context.Context, r coreapi.GetLoanRiskRequestObject) (coreapi.GetLoanRiskResponseObject, error) {
+	q := current(ctx).Pool
+	today, err := organisation.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	out, err := loans.Risk(ctx, q, today, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetLoanRisk200JSONResponse(out), nil
 }
 
 func (a *App) GetLoan(ctx context.Context, r coreapi.GetLoanRequestObject) (coreapi.GetLoanResponseObject, error) {

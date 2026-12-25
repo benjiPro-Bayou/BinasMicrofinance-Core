@@ -96,6 +96,14 @@ func kindOf(name action.Name) coreapi.ApprovalKind {
 	case "clients", "groups", "collateral", "surveys":
 		return coreapi.ApprovalKindClients
 	case "loans":
+		switch {
+		case strings.HasPrefix(string(name), "loans.payout."):
+			return coreapi.ApprovalKindPayouts
+		case strings.HasPrefix(string(name), "loans.change."), strings.HasPrefix(string(name), "loans.loss."), name == "loans.payment.relieve":
+			return coreapi.ApprovalKindTerms
+		case strings.HasPrefix(string(name), "loans.payment."):
+			return coreapi.ApprovalKindOther
+		}
 		return coreapi.ApprovalKindLoans
 	}
 	return coreapi.ApprovalKindOther
@@ -229,6 +237,10 @@ func (m *Module) Numbers(ctx context.Context, i *program.Institution) (coreapi.A
 			if r.Votes != nil {
 				out.Committee++
 			}
+		case coreapi.ApprovalKindPayouts:
+			out.Payouts++
+		case coreapi.ApprovalKindTerms:
+			out.Terms++
 		default:
 			out.Other++
 		}
@@ -351,8 +363,9 @@ func (m *Module) Read(ctx context.Context, i *program.Institution, id uuid.UUID)
 			}
 		}
 	}
-	// The trail keeps no picture, but the checker must see it.
-	if r.name == "organisation.theme.save" && out.Content == nil {
+	// The trail keeps no picture, and new terms of a loan are worked out from what
+	// was asked, but the checker must see both.
+	if (r.name == "organisation.theme.save" || r.name == "loans.change.make") && out.Content == nil {
 		if err := m.sent(ctx, keys, r, &out); err != nil {
 			return out, err
 		}

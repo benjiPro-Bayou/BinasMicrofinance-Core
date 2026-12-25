@@ -97,6 +97,14 @@ func (h *held) sends(to *held, amount decimal.Decimal) Payment {
 
 // takes checks that money can come in.
 func (h *held) takes(ctx context.Context, tx pgx.Tx, today day.Date, amount decimal.Decimal) error {
+	if err := h.open(ctx, tx, today, amount); err != nil {
+		return err
+	}
+	return h.fits(ctx, tx, amount)
+}
+
+// open checks the state of the account.
+func (h *held) open(ctx context.Context, tx pgx.Tx, today day.Date, amount decimal.Decimal) error {
 	switch {
 	case h.over():
 		return errOver
@@ -108,10 +116,13 @@ func (h *held) takes(ctx context.Context, tx pgx.Tx, today day.Date, amount deci
 		return httpapi.Wrong("amount", "too_little", "the first deposit is at least "+h.money(h.terms.OpeningLeast))
 	}
 	if h.term != nil {
-		if err := h.takesPart(ctx, tx, today, amount); err != nil {
-			return err
-		}
+		return h.takesPart(ctx, tx, today, amount)
 	}
+	return nil
+}
+
+// fits checks how much the account may hold.
+func (h *held) fits(ctx context.Context, tx pgx.Tx, amount decimal.Decimal) error {
 	after := h.Balance.Add(amount)
 	if most := h.terms.Type.BalanceMost; most.IsPositive() && after.GreaterThan(most) {
 		return problem("balance_too_high", "this account holds at most "+h.money(most))

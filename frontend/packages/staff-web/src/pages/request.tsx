@@ -19,6 +19,7 @@ import { problemOf } from '../problems';
 import { recordName } from '../records';
 import { ownRequests, placeOf, stateOf, votesOf } from '../requests';
 import { LoanInShort } from '../loans/short';
+import { TermsInShort } from '../loans/terms';
 
 type Full = Schemas['ApprovalFull'];
 type Answer = Schemas['ApprovalAnswerInput']['answer'];
@@ -42,7 +43,8 @@ function Known({ full, again }: { full: Full; again: () => void }) {
   const link = (id: string, text: string) => <Link href={`/${workspace}/to-check/${id}`}>{text}</Link>;
   const logo = typeof full.content?.logo === 'string' ? full.content.logo : undefined;
   // Who decides about a loan wants to see its checks and payments too.
-  const aboutLoan = useRights().sees('loans.application.view') && r.record === 'loans.application' && r.record_id !== undefined && full.lines[0]?.values.some((v) => v.old !== undefined);
+  const { sees } = useRights();
+  const aboutLoan = sees('loans.application.view') && r.record === 'loans.application' && r.record_id !== undefined && full.lines[0]?.values.some((v) => v.old !== undefined);
   const loan = aboutLoan && workspace === 'back-office';
   return (
     <>
@@ -64,6 +66,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
           ...(full.corrected_by ? [['Replaced by', link(full.corrected_by, 'The corrected request')] as [string, React.ReactNode]] : []),
         ]} />
       </Card>
+      {r.action === 'loans.change.make' && r.state === 'waiting' && r.record_id && full.content && sees('loans.account.view') && <TermsInShort id={r.record_id} asked={full.content} />}
       {aboutLoan && !loan && <LoanInShort id={r.record_id!} />}
       {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {full.lines.map((l, n) => (
