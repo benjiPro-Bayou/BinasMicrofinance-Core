@@ -13,7 +13,7 @@ import { countries } from './countries';
 import { newAddress, newLine, newPaper, sentLines, sentPapers, tablesFor, type Entry, type Extra, type Kind, type Line, type Paper, type PaperKind, type Row } from './entry';
 import { FilesField, type FileFacts, type From } from './files';
 import { findClients } from './find';
-import { addressTypes, kindNames, paperKinds, type Need } from './words';
+import { addressTypes, kindNames, paperKinds, settlements, type Need } from './words';
 
 export type ClientForm = Schemas['ClientForm'];
 
@@ -48,8 +48,8 @@ export type Work = {
   saved?: Partial<Record<Reach, string>> & { gone: Reach[]; onGone: (gone: Reach[]) => void };
 };
 
-/** One field. It is a choice when the institution has a list with this name, and a free text when not. */
-type One = { path: string; label: string; need?: Need; must?: boolean; type?: 'date' | 'country' | 'language' | 'amount' | 'number' | 'tel' | 'yes'; list?: string; longest?: number; hint?: string };
+/** One field. It is a choice when it has some or the institution has a list with this name, and a free text when not. */
+type One = { path: string; label: string; need?: Need; must?: boolean; type?: 'date' | 'country' | 'language' | 'amount' | 'number' | 'tel' | 'yes'; list?: string; choices?: Record<string, string>; longest?: number; hint?: string };
 
 const self: Record<Kind, One[]> = {
   person: [
@@ -118,6 +118,7 @@ function OneField({ f, row, start = '', form, needs, problem, hint, onChange }: 
   const select = (options: Option[]) => <SelectField {...named} value={value} onChange={(e) => onChange(e.target.value)} options={choose(options, value, must)} />;
   const list = f.list && form.lists[f.list];
   if (list) return select(list.map((name) => ({ value: name, name })));
+  if (f.choices) return select(Object.entries(f.choices).map(([choice, name]) => ({ value: choice, name })));
   switch (f.type) {
     case 'yes': return <CheckField label={f.label} checked={value === 'yes'} onChange={(e) => onChange(e.target.checked ? 'yes' : '')} />;
     case 'country': return select(countries());
@@ -223,6 +224,7 @@ export function Addresses({ e, change, ...w }: Work) {
     // The levels are those of this country.
     ...((row.country || country) === country ? levels.map((label, n) => ({ path: `areas.${n}`, label, longest: 60 })) : []),
     { path: 'city', label: 'Town or city', longest: 60 }, { path: 'street', label: 'Street and house', longest: 120 }, { path: 'postal_code', label: 'Postal code', longest: 20 },
+    { path: 'settlement', label: 'Town or countryside', choices: settlements },
     { path: 'latitude', label: 'Latitude', type: 'amount' }, { path: 'longitude', label: 'Longitude', type: 'amount' },
     { path: 'current', label: 'The current address', type: 'yes' },
   ];

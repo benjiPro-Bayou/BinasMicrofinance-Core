@@ -306,6 +306,9 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 		if a.Latitude != nil && a.Longitude != nil {
 			out = append(out, *a.Latitude+" "+*a.Longitude)
 		}
+		if a.Settlement != nil {
+			out = append(out, string(*a.Settlement))
+		}
 		if !a.Current {
 			out = append(out, "not used any more")
 		}

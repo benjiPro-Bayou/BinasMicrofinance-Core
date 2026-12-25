@@ -16,6 +16,7 @@ export const paperKinds: Record<Schemas['ClientPaperKind'], string> = {
   identity: 'Identity', photo: 'Photo', signature: 'Signature', address: 'Proof of the address', income: 'Proof of the income', other: 'Other paper',
 };
 export const addressTypes: Record<Schemas['ClientAddress']['type'], string> = { home: 'Home', business: 'Business', other: 'Other' };
+export const settlements: Record<NonNullable<Schemas['ClientAddress']['settlement']>, string> = { town: 'Town', countryside: 'Countryside' };
 export const same: Record<Schemas['ClientAlike']['same'][number], string> = {
   paper: 'the same paper', phone: 'the same phone', birth_and_name: 'the same birthday and a name that sounds alike', name: 'a name that sounds alike',
 };

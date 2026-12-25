@@ -161,6 +161,7 @@ func clientColumns(ctx context.Context, q database.Querier, company bool) (choic
 			add(imports.Column{Name: name, Type: coreapi.ImportText})
 		}
 	}
+	add(imports.Column{Name: settlement, Type: coreapi.ImportChoice, Choices: []string{"Town", "Countryside"}, Hint: "Where the client lives, for the report on social results"})
 	add(choice("Source of the money", "income_source"), imports.Column{Name: "Business", Type: coreapi.ImportText, Hint: "What the client lives from"},
 		imports.Column{Name: "Monthly income", Type: coreapi.ImportNumber}, imports.Column{Name: "Monthly expenses", Type: coreapi.ImportNumber},
 		imports.Column{Name: "Much cash", Type: coreapi.ImportYesNo, Hint: "Takes in much cash"})
@@ -179,6 +180,9 @@ func clientColumns(ctx context.Context, q database.Querier, company bool) (choic
 		imports.Column{Name: "Not the same as", Type: coreapi.ImportText, Hint: "Numbers of clients who look the same and are somebody else, with a semicolon between them"})
 	return choice, c, nil
 }
+
+// settlement is the column that says where a client lives.
+const settlement = "Town or countryside"
 
 // inCountries gives the address levels and the papers of all countries in use.
 func inCountries(ctx context.Context, q database.Querier, company bool) (areas, papers []string, err error) {
@@ -395,7 +399,11 @@ func (o oldClients) client(c *cells, company bool) (out clients.Old) {
 	if strings.Join(areas, "") != "" {
 		address.Areas = &areas
 	}
-	if address.Areas != nil || address.City != nil || address.Street != nil {
+	if s := c.text(0, "client.addresses.0.settlement", settlement); s != nil {
+		where := coreapi.ClientAddressSettlement(strings.ToLower(*s))
+		address.Settlement = &where
+	}
+	if address.Areas != nil || address.City != nil || address.Street != nil || address.Settlement != nil {
 		in.Addresses = &[]coreapi.ClientAddress{address}
 	}
 	in.Work = &coreapi.ClientWork{IncomeSource: c.text(0, "client.work.income_source", "Source of the money"), Business: c.text(0, "client.work.business", "Business"),
