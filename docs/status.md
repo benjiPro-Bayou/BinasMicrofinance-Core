@@ -533,7 +533,8 @@ Limits:
 Savings accounts in the backend: opening, payments that are not cash, transfers,
 blocks, charges, overdraft, signing rules, interest with tax each night. Deposits with
 a term, notices, payments that wait for signatures, standing instructions. Shares and dividends.
-The pages, the import of old accounts and the reports are not there yet. Decisions: `docs/decisions/0024-accounts.md`.
+Accounts of an old system come from files. Six ready reports and nine views for own ones.
+The pages are not there yet. Decisions: `docs/decisions/0024-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -544,6 +545,7 @@ The pages, the import of old accounts and the reports are not there yet. Decisio
 | A13.6 end date, missed deposits and notice days work as the product says | `TestDepositsWithATerm`, `TestDepositsThatEndEarly`, `TestDepositsAndDaysOff`, `TestRecurringDeposits`, `TestSignaturesAndNotices` | Only the whole deposit can be taken early |
 | A13.9 (part) each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast` | Loans come with 2E |
 | A13.10 an account moves only as in the status rules; a blocked one accepts no debit | `TestWhatStopsAnAccount` | |
+| A5.10 (part) old accounts come in with a balance check | `TestImportOfSavings`, `TestImportOfDeposits`, `TestImportOfDepositsByParts`, `TestImportOfShares`; the report "Client money and the ledger" in `TestReportsOnAccounts` | Tried with sample files. Loans come with 2E |
 
 `TestWhoWorksOnAccounts` tries the rights: an officer opens, a teller pays, a
 supervisor checks, the compliance office writes down orders of courts, and nobody
@@ -553,6 +555,11 @@ stop the night.
 Limits:
 
 - Cash is refused until the drawers of 2F are there.
+- Old accounts: about 700 a second on the test machine (6,000 savings accounts), so 10 million
+  need several nights or a faster way before a really large move. An old deposit whose term is over
+  is refused; the old system must pay it out first. When an old deposit ends early, interest
+  that the old system had already added to its balance is not taken back.
+- The report "Savings movement" (start, in, out, end by product) needs sums of each day; it comes with the rest of 2J.
 - Standing instructions pay to accounts of this institution. Other banks come with
   the partners (stage 3).
 - Money that a loan needs is held through a block that 2E sets.
