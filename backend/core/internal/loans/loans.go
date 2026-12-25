@@ -90,6 +90,9 @@ type part struct {
 	readOut                  *bool
 	facts                    *coreapi.LoanFacts
 	files                    []uuid.UUID
+	// The yes of the client to ask the credit bureau, and what it answered.
+	bureauAgreed, bureauAsked *day.Date
+	bureauSays                *string
 }
 
 func (p part) amount() decimal.Decimal {
@@ -179,14 +182,14 @@ func load(ctx context.Context, q database.Querier, id uuid.UUID) (*application, 
 		return nil, err
 	}
 	a := &list[0]
-	rows, err := q.Query(ctx, `SELECT client_id, asked, approved, purpose, income, expenses, other_loans, insider, monthly, contract, terms_from, answer, answered_on, language, read_out, facts, files
+	rows, err := q.Query(ctx, `SELECT client_id, asked, approved, purpose, income, expenses, other_loans, insider, monthly, contract, terms_from, answer, answered_on, language, read_out, facts, files, bureau_agreed_on, bureau_asked_on, bureau_says
 		FROM loans.part WHERE application_id = $1 ORDER BY position`, id)
 	if err != nil {
 		return nil, err
 	}
 	if a.parts, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (p part, err error) {
 		var contract, from, facts []byte
-		if err = r.Scan(&p.client, &p.asked, &p.approved, &p.purpose, &p.income, &p.expenses, &p.others, &p.insider, &p.monthly, &contract, &from, &p.answer, &p.answeredOn, &p.language, &p.readOut, &facts, &p.files); err != nil {
+		if err = r.Scan(&p.client, &p.asked, &p.approved, &p.purpose, &p.income, &p.expenses, &p.others, &p.insider, &p.monthly, &contract, &from, &p.answer, &p.answeredOn, &p.language, &p.readOut, &facts, &p.files, &p.bureauAgreed, &p.bureauAsked, &p.bureauSays); err != nil {
 			return p, err
 		}
 		if contract != nil {
@@ -274,6 +277,12 @@ func (a application) kept(name string, places int32, trial bool) map[string]any 
 				means = append(means, x.name+" "+money(*x.v))
 			}
 		}
+		if p.bureauAgreed != nil {
+			means = append(means, "credit bureau allowed on "+p.bureauAgreed.String())
+		}
+		if p.bureauSays != nil {
+			means = append(means, "it answered on "+p.bureauAsked.String()+": "+*p.bureauSays)
+		}
 		monthly = append(monthly, who+strings.Join(means, ", "))
 		if p.answer != nil {
 			line := who + string(*p.answer) + ", on " + p.answeredOn.String() + ", in " + *p.language
@@ -356,9 +365,9 @@ func (a application) inside(ctx context.Context, tx pgx.Tx) error {
 		if files == nil {
 			files = []uuid.UUID{}
 		}
-		b.Queue(`INSERT INTO loans.part (application_id, position, client_id, asked, approved, purpose, income, expenses, other_loans, insider, monthly, contract, terms_from, answer, answered_on, language, read_out, facts, files)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
-			a.id, n, p.client, p.asked, p.approved, p.purpose, p.income, p.expenses, p.others, p.insider, p.monthly, p.contract, p.from, p.answer, p.answeredOn, p.language, p.readOut, p.facts, files)
+		b.Queue(`INSERT INTO loans.part (application_id, position, client_id, asked, approved, purpose, income, expenses, other_loans, insider, monthly, contract, terms_from, answer, answered_on, language, read_out, facts, files, bureau_agreed_on, bureau_asked_on, bureau_says)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+			a.id, n, p.client, p.asked, p.approved, p.purpose, p.income, p.expenses, p.others, p.insider, p.monthly, p.contract, p.from, p.answer, p.answeredOn, p.language, p.readOut, p.facts, files, p.bureauAgreed, p.bureauAsked, p.bureauSays)
 	}
 	for n, g := range a.guarantors {
 		b.Queue(`INSERT INTO loans.guarantor (application_id, position, client_id, amount, relationship, answer) VALUES ($1, $2, $3, $4, $5, $6)`, a.id, n, g.client, g.amount, g.relationship, g.answer)

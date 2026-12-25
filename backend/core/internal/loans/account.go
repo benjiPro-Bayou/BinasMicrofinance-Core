@@ -67,6 +67,7 @@ type kept struct {
 	FeeTo []share `json:"fee_to,omitempty"`
 	// FeeWeights is what each of those fees brings in the whole loan.
 	FeeWeights []decimal.Decimal `json:"fee_weights,omitempty"`
+	Savings    *saved            `json:"savings,omitempty"`
 }
 
 // startFee is a fee that was paid when money went out.
@@ -575,7 +576,10 @@ func write(ctx context.Context, tx pgx.Tx, c change.Record, list ...*loan) error
 			l.id, l.client, l.group, l.office, l.officer, l.money, l.booked, l.fees(), l.status, l.closedOn, l.reason, l.well, l.through, l.principal,
 			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, l.replacedBy, l.chargedOff, l.claim, c.ID, l.stopped)
 	}
-	return tx.SendBatch(ctx, b).Close()
+	if err := tx.SendBatch(ctx, b).Close(); err != nil {
+		return err
+	}
+	return keeps(ctx, tx, c, list...)
 }
 
 // movement is what one entry did to a loan.

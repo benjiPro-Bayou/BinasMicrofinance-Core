@@ -218,7 +218,7 @@ func (m *Module) takes(ctx context.Context, tx pgx.Tx, c change.Record, l *loan,
 		if err != nil {
 			return uuid.Nil, err
 		}
-		done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: p.event.Amount.Neg(), Source: "loan.payment", SourceID: l.id, Lines: lines, Signed: signed, Agreed: agreed, Estate: agreed && l.stopped != nil, What: "loan payment", Note: note})
+		done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: account, Money: p.event.Amount.Neg(), Source: "loan.payment", SourceID: l.id, Lines: lines, Signed: signed, Agreed: agreed, Estate: agreed && l.stopped != nil, Ends: !p.is.Ended.IsZero() && p.is.Left.IsZero(), What: "loan payment", Note: note})
 		return done.ID, err
 	})
 }
@@ -597,19 +597,19 @@ func (m *Module) TakeDue(ctx context.Context, tx pgx.Tx, c change.Record, ids []
 		from = append(from, *l.money)
 	}
 	slices.SortFunc(from, func(a, b uuid.UUID) int { return bytes.Compare(a[:], b[:]) })
-	there, err := m.Accounts.ForLoans(ctx, tx, c, slices.Compact(from))
+	there, last, err := m.Accounts.ForLoans(ctx, tx, c, slices.Compact(from))
 	if err != nil {
 		return err
 	}
 	for _, l := range list {
-		if err := m.takeOne(ctx, tx, c, l, there); err != nil {
+		if err := m.takeOne(ctx, tx, c, l, there, last); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (m *Module) takeOne(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, there map[uuid.UUID]decimal.Decimal) error {
+func (m *Module) takeOne(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, there, last map[uuid.UUID]decimal.Decimal) error {
 	money, can := there[*l.money]
 	if !can {
 		return nil
@@ -629,6 +629,9 @@ func (m *Module) takeOne(ctx context.Context, tx pgx.Tx, c change.Record, l *loa
 		s, err := l.state(c.BusinessDate)
 		if err != nil {
 			return err
+		}
+		if len(s.Future) == 0 && last[l.id].GreaterThanOrEqual(s.Owed().Total()) {
+			money = decimal.Max(money, last[l.id]) // the savings that the loan holds pay the end of it
 		}
 		amount := decimal.Min(money, s.Owed().Total())
 		if !amount.IsPositive() {

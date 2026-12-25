@@ -261,6 +261,7 @@ test('a dividend is worked out, declared and taken back', async ({ page }) => {
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await expect(page.getByText('Tried, nothing added yet')).toBeVisible();
   // The old system says the same as the file.
+  await expect(page.getByLabel(/in the old system/).first()).toBeVisible();
   for (const field of await page.getByLabel(/in the old system/).all()) {
     const says = await field.evaluate((e) => e.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)!.textContent).join(' '));
     await field.fill(says.match(/The file says ([\d.,]+)/)![1]!);
