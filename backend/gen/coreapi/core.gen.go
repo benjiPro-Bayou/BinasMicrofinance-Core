@@ -989,6 +989,7 @@ func (e ClientPeriodWhat) Valid() bool {
 const (
 	ClientActive    ClientStatus = "active"
 	ClientClosed    ClientStatus = "closed"
+	ClientDeceased  ClientStatus = "deceased"
 	ClientMerged    ClientStatus = "merged"
 	ClientPending   ClientStatus = "pending"
 	ClientRejected  ClientStatus = "rejected"
@@ -1001,6 +1002,8 @@ func (e ClientStatus) Valid() bool {
 	case ClientActive:
 		return true
 	case ClientClosed:
+		return true
+	case ClientDeceased:
 		return true
 	case ClientMerged:
 		return true
@@ -1738,6 +1741,72 @@ func (e CurrencyUse) Valid() bool {
 	case Payments:
 		return true
 	case Savings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeathClaimState.
+const (
+	ClaimAsked   DeathClaimState = "asked"
+	ClaimPaid    DeathClaimState = "paid"
+	ClaimRefused DeathClaimState = "refused"
+)
+
+// Valid indicates whether the value is a known member of the DeathClaimState enum.
+func (e DeathClaimState) Valid() bool {
+	switch e {
+	case ClaimAsked:
+		return true
+	case ClaimPaid:
+		return true
+	case ClaimRefused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeathPayer.
+const (
+	PayerFamily    DeathPayer = "family"
+	PayerGuarantor DeathPayer = "guarantor"
+	PayerInsurer   DeathPayer = "insurer"
+	PayerSavings   DeathPayer = "savings"
+)
+
+// Valid indicates whether the value is a known member of the DeathPayer enum.
+func (e DeathPayer) Valid() bool {
+	switch e {
+	case PayerFamily:
+		return true
+	case PayerGuarantor:
+		return true
+	case PayerInsurer:
+		return true
+	case PayerSavings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeathState.
+const (
+	DeathFinished  DeathState = "finished"
+	DeathOpen      DeathState = "open"
+	DeathWithdrawn DeathState = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the DeathState enum.
+func (e DeathState) Valid() bool {
+	switch e {
+	case DeathFinished:
+		return true
+	case DeathOpen:
+		return true
+	case DeathWithdrawn:
 		return true
 	default:
 		return false
@@ -3129,6 +3198,7 @@ const (
 	LoanPayment     LoanMovementKind = "payment"
 	LoanRecovery    LoanMovementKind = "recovery"
 	LoanRefund      LoanMovementKind = "refund"
+	LoanStopped     LoanMovementKind = "stopped"
 	LoanUndone      LoanMovementKind = "undoing"
 	LoanWaiver      LoanMovementKind = "waiver"
 	LoanWentToBuyer LoanMovementKind = "sold"
@@ -3160,6 +3230,8 @@ func (e LoanMovementKind) Valid() bool {
 	case LoanRecovery:
 		return true
 	case LoanRefund:
+		return true
+	case LoanStopped:
 		return true
 	case LoanUndone:
 		return true
@@ -4873,6 +4945,7 @@ func (e StandingStatus) Valid() bool {
 // Defines values for StopSource.
 const (
 	StopClient  StopSource = "client"
+	StopDeath   StopSource = "death"
 	StopLoan    StopSource = "loan"
 	StopOrder   StopSource = "order"
 	StopPayment StopSource = "payment"
@@ -4883,6 +4956,8 @@ const (
 func (e StopSource) Valid() bool {
 	switch e {
 	case StopClient:
+		return true
+	case StopDeath:
 		return true
 	case StopLoan:
 		return true
@@ -6241,7 +6316,7 @@ type AccountStop struct {
 	Id     openapi_types.UUID `json:"id"`
 	Reason string             `json:"reason"`
 
-	// Source order: a court or an authority; system: the day end could not work on the account
+	// Source order: a court or an authority; system: the day end could not work on the account; death: an owner died
 	Source StopSource `json:"source"`
 
 	// UntilOn A day without a time, always in the Gregorian calendar
@@ -7280,7 +7355,7 @@ type Client struct {
 	Risk         *RiskLevel `json:"risk,omitempty"`
 	Staff        *Named     `json:"staff,omitempty"`
 
-	// Status pending: approved by a second person, and the check by the compliance office is not over
+	// Status pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 	Status ClientStatus `json:"status"`
 }
 
@@ -7309,7 +7384,7 @@ type ClientAlike struct {
 	Office string             `json:"office"`
 	Same   []ClientAlikeSame  `json:"same"`
 
-	// Status pending: approved by a second person, and the check by the compliance office is not over
+	// Status pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 	Status ClientStatus `json:"status"`
 }
 
@@ -7547,6 +7622,9 @@ type ClientFull struct {
 
 	// Details Either person or company
 	Details ClientInput `json:"details"`
+
+	// DiedOn A day without a time, always in the Gregorian calendar
+	DiedOn *Day `json:"died_on,omitempty"`
 
 	// Email Only the beginning and the end
 	Email *string `json:"email,omitempty"`
@@ -7941,7 +8019,7 @@ type ClientStaffInput struct {
 	Version Version `json:"version"`
 }
 
-// ClientStatus pending: approved by a second person, and the check by the compliance office is not over
+// ClientStatus pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 type ClientStatus string
 
 // ClientStatusInput defines model for ClientStatusInput.
@@ -9151,6 +9229,172 @@ type CurrencyUse string
 // Day A day without a time, always in the Gregorian calendar
 type Day = day.Date
 
+// Death defines model for Death.
+type Death struct {
+	Client Named `json:"client"`
+
+	// DiedOn A day without a time, always in the Gregorian calendar
+	DiedOn    Day                `json:"died_on"`
+	Id        openapi_types.UUID `json:"id"`
+	Office    Named              `json:"office"`
+	State     DeathState         `json:"state"`
+	WrittenAt time.Time          `json:"written_at"`
+}
+
+// DeathAccount defines model for DeathAccount.
+type DeathAccount struct {
+	Account Account `json:"account"`
+
+	// Out What was taken out since the day of the death
+	Out string `json:"out"`
+
+	// Owners Who else owns it
+	Owners []Named `json:"owners"`
+}
+
+// DeathClaim defines model for DeathClaim.
+type DeathClaim struct {
+	// AnsweredOn A day without a time, always in the Gregorian calendar
+	AnsweredOn *Day `json:"answered_on,omitempty"`
+
+	// AskedOn A day without a time, always in the Gregorian calendar
+	AskedOn Day             `json:"asked_on"`
+	Note    *string         `json:"note,omitempty"`
+	Paid    *string         `json:"paid,omitempty"`
+	State   DeathClaimState `json:"state"`
+}
+
+// DeathClaimInput defines model for DeathClaimInput.
+type DeathClaimInput struct {
+	Files   []openapi_types.UUID `json:"files"`
+	Note    *string              `json:"note,omitempty"`
+	Paid    *Amount              `json:"paid,omitempty"`
+	Version int                  `json:"version"`
+}
+
+// DeathClaimState defines model for DeathClaimState.
+type DeathClaimState string
+
+// DeathEnd defines model for DeathEnd.
+type DeathEnd struct {
+	Version int `json:"version"`
+}
+
+// DeathFamilyInput defines model for DeathFamilyInput.
+type DeathFamilyInput struct {
+	// Files The paper that says who inherits
+	Files []openapi_types.UUID `json:"files"`
+	Note  *string              `json:"note,omitempty"`
+
+	// ToId An account of somebody who inherits
+	ToId    openapi_types.UUID `json:"to_id"`
+	Version int                `json:"version"`
+}
+
+// DeathFull defines model for DeathFull.
+type DeathFull struct {
+	Accounts []DeathAccount `json:"accounts"`
+	Death    Death          `json:"death"`
+
+	// Family Who speaks for the family
+	Family string               `json:"family"`
+	Files  []openapi_types.UUID `json:"files"`
+
+	// Guarantees Loans of others that need another guarantor
+	Guarantees []DeathGuarantee `json:"guarantees"`
+
+	// Holds What must be done before the client is closed
+	Holds []string    `json:"holds"`
+	Loans []DeathLoan `json:"loans"`
+	Note  *string     `json:"note,omitempty"`
+
+	// Reason Why it was taken back
+	Reason   *string `json:"reason,omitempty"`
+	Relation *string `json:"relation,omitempty"`
+	ToldBy   string  `json:"told_by"`
+	Version  int     `json:"version"`
+	Waits    *Waits  `json:"waits,omitempty"`
+}
+
+// DeathGuarantee defines model for DeathGuarantee.
+type DeathGuarantee struct {
+	Client Named              `json:"client"`
+	LoanId openapi_types.UUID `json:"loan_id"`
+	Number string             `json:"number"`
+}
+
+// DeathInput defines model for DeathInput.
+type DeathInput struct {
+	ClientId openapi_types.UUID `json:"client_id"`
+
+	// DiedOn A day without a time, always in the Gregorian calendar
+	DiedOn Day    `json:"died_on"`
+	Family string `json:"family"`
+
+	// Files The paper about the death
+	Files    []openapi_types.UUID `json:"files"`
+	Note     *string              `json:"note,omitempty"`
+	Payer    *DeathPayer          `json:"payer,omitempty"`
+	Relation *string              `json:"relation,omitempty"`
+	ToldBy   string               `json:"told_by"`
+}
+
+// DeathList defines model for DeathList.
+type DeathList struct {
+	Items []Death `json:"items"`
+	Next  *string `json:"next,omitempty"`
+}
+
+// DeathLoan defines model for DeathLoan.
+type DeathLoan struct {
+	Claim      *DeathClaim `json:"claim,omitempty"`
+	Guarantors []Named     `json:"guarantors"`
+	Loan       Loan        `json:"loan"`
+
+	// Owed All that is left, and it does not grow
+	Owed  string      `json:"owed"`
+	Payer *DeathPayer `json:"payer,omitempty"`
+
+	// StoppedOn A day without a time, always in the Gregorian calendar
+	StoppedOn Day `json:"stopped_on"`
+}
+
+// DeathOwnerInput defines model for DeathOwnerInput.
+type DeathOwnerInput struct {
+	ClientId openapi_types.UUID `json:"client_id"`
+
+	// Files What the owners and the family agreed
+	Files   []openapi_types.UUID `json:"files"`
+	Note    *string              `json:"note,omitempty"`
+	Version int                  `json:"version"`
+}
+
+// DeathPayer defines model for DeathPayer.
+type DeathPayer string
+
+// DeathPayerInput defines model for DeathPayerInput.
+type DeathPayerInput struct {
+	Note    *string    `json:"note,omitempty"`
+	Payer   DeathPayer `json:"payer"`
+	Version int        `json:"version"`
+}
+
+// DeathSavingsInput defines model for DeathSavingsInput.
+type DeathSavingsInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    Amount             `json:"amount"`
+	Version   int                `json:"version"`
+}
+
+// DeathState defines model for DeathState.
+type DeathState string
+
+// DeathWithdrawal defines model for DeathWithdrawal.
+type DeathWithdrawal struct {
+	Reason  string `json:"reason"`
+	Version int    `json:"version"`
+}
+
 // DelayReason defines model for DelayReason.
 type DelayReason string
 
@@ -9602,7 +9846,7 @@ type Group struct {
 	Office      Named  `json:"office"`
 	Staff       *Named `json:"staff,omitempty"`
 
-	// Status pending: approved by a second person, and the check by the compliance office is not over
+	// Status pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 	Status ClientStatus `json:"status"`
 	Time   *string      `json:"time,omitempty"`
 }
@@ -9741,7 +9985,7 @@ type GroupMember struct {
 	// Since A day without a time, always in the Gregorian calendar
 	Since Day `json:"since"`
 
-	// Status pending: approved by a second person, and the check by the compliance office is not over
+	// Status pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 	Status ClientStatus `json:"status"`
 }
 
@@ -11993,7 +12237,7 @@ type LoanMovement struct {
 	EntryId *openapi_types.UUID `json:"entry_id,omitempty"`
 	Id      openapi_types.UUID  `json:"id"`
 
-	// Kind applied: money that waited for its day paid what was due
+	// Kind applied: money that waited for its day paid what was due; stopped: the client died, and what was added since then is gone
 	Kind LoanMovementKind `json:"kind"`
 	Note *string          `json:"note,omitempty"`
 
@@ -12007,7 +12251,7 @@ type LoanMovement struct {
 	ValueOn Day `json:"value_on"`
 }
 
-// LoanMovementKind applied: money that waited for its day paid what was due
+// LoanMovementKind applied: money that waited for its day paid what was due; stopped: the client died, and what was added since then is gone
 type LoanMovementKind string
 
 // LoanMovementList defines model for LoanMovementList.
@@ -15289,7 +15533,7 @@ type StandingRunStatus string
 // StandingStatus defines model for StandingStatus.
 type StandingStatus string
 
-// StopSource order: a court or an authority; system: the day end could not work on the account
+// StopSource order: a court or an authority; system: the day end could not work on the account; death: an owner died
 type StopSource string
 
 // StopWhat debit: no money out; credit: no money in; amount: only this much is held
@@ -16351,7 +16595,7 @@ type ClientRisk = RiskLevel
 // ClientStaff defines model for ClientStaff.
 type ClientStaff = string
 
-// ClientStatusIs pending: approved by a second person, and the check by the compliance office is not over
+// ClientStatusIs pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
 type ClientStatusIs = ClientStatus
 
 // ClosedBefore A day without a time, always in the Gregorian calendar
@@ -17922,6 +18166,118 @@ type SaveTaxParams struct {
 
 // SaveCurrencyParams defines parameters for SaveCurrency.
 type SaveCurrencyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListDeathsParams defines parameters for ListDeaths.
+type ListDeathsParams struct {
+	// State Only in this state
+	State *DeathState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Below Only of this office and those below it
+	Below *openapi_types.UUID `form:"below,omitempty" json:"below,omitempty"`
+
+	// Client Only of this client
+	Client *openapi_types.UUID `form:"client,omitempty" json:"client,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PayDeathFamilyParams defines parameters for PayDeathFamily.
+type PayDeathFamilyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// KeepDeathAccountParams defines parameters for KeepDeathAccount.
+type KeepDeathAccountParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndDeathParams defines parameters for EndDeath.
+type EndDeathParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AnswerDeathClaimParams defines parameters for AnswerDeathClaim.
+type AnswerDeathClaimParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// DecideDeathLoanParams defines parameters for DecideDeathLoan.
+type DecideDeathLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// PayDeathLoanParams defines parameters for PayDeathLoan.
+type PayDeathLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// RecordDeathParams defines parameters for RecordDeath.
+type RecordDeathParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// WithdrawDeathParams defines parameters for WithdrawDeath.
+type WithdrawDeathParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -20722,6 +21078,30 @@ type SaveTaxJSONRequestBody = Tax
 // SaveCurrencyJSONRequestBody defines body for SaveCurrency for application/json ContentType.
 type SaveCurrencyJSONRequestBody = CurrencyInput
 
+// PayDeathFamilyJSONRequestBody defines body for PayDeathFamily for application/json ContentType.
+type PayDeathFamilyJSONRequestBody = DeathFamilyInput
+
+// KeepDeathAccountJSONRequestBody defines body for KeepDeathAccount for application/json ContentType.
+type KeepDeathAccountJSONRequestBody = DeathOwnerInput
+
+// EndDeathJSONRequestBody defines body for EndDeath for application/json ContentType.
+type EndDeathJSONRequestBody = DeathEnd
+
+// AnswerDeathClaimJSONRequestBody defines body for AnswerDeathClaim for application/json ContentType.
+type AnswerDeathClaimJSONRequestBody = DeathClaimInput
+
+// DecideDeathLoanJSONRequestBody defines body for DecideDeathLoan for application/json ContentType.
+type DecideDeathLoanJSONRequestBody = DeathPayerInput
+
+// PayDeathLoanJSONRequestBody defines body for PayDeathLoan for application/json ContentType.
+type PayDeathLoanJSONRequestBody = DeathSavingsInput
+
+// RecordDeathJSONRequestBody defines body for RecordDeath for application/json ContentType.
+type RecordDeathJSONRequestBody = DeathInput
+
+// WithdrawDeathJSONRequestBody defines body for WithdrawDeath for application/json ContentType.
+type WithdrawDeathJSONRequestBody = DeathWithdrawal
+
 // DeclareDividendJSONRequestBody defines body for DeclareDividend for application/json ContentType.
 type DeclareDividendJSONRequestBody = DividendInput
 
@@ -21618,6 +21998,36 @@ type ServerInterface interface {
 	// SaveCurrency Add or change a currency
 	// (PUT /currencies/{currency})
 	SaveCurrency(w http.ResponseWriter, r *http.Request, currency CurrencyCode, params SaveCurrencyParams)
+	// ListDeaths Clients who died, the newest first
+	// (GET /deaths)
+	ListDeaths(w http.ResponseWriter, r *http.Request, params ListDeathsParams)
+	// GetDeath What is still to do after the death of a client
+	// (GET /deaths/{id})
+	GetDeath(w http.ResponseWriter, r *http.Request, id Id)
+	// PayDeathFamily Close an account of the client and give everything on it to the family
+	// (POST /deaths/{id}/accounts/{account}/family)
+	PayDeathFamily(w http.ResponseWriter, r *http.Request, id Id, account openapi_types.UUID, params PayDeathFamilyParams)
+	// KeepDeathAccount Let another owner go on with an account
+	// (POST /deaths/{id}/accounts/{account}/owner)
+	KeepDeathAccount(w http.ResponseWriter, r *http.Request, id Id, account openapi_types.UUID, params KeepDeathAccountParams)
+	// EndDeath Close the client when nothing is left
+	// (POST /deaths/{id}/end)
+	EndDeath(w http.ResponseWriter, r *http.Request, id Id, params EndDeathParams)
+	// AnswerDeathClaim Write down what the insurer paid for a loan, or that it pays nothing
+	// (POST /deaths/{id}/loans/{loan}/claim)
+	AnswerDeathClaim(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params AnswerDeathClaimParams)
+	// DecideDeathLoan Say who pays a loan of the client
+	// (POST /deaths/{id}/loans/{loan}/payer)
+	DecideDeathLoan(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params DecideDeathLoanParams)
+	// PayDeathLoan Pay a loan with the savings of the client
+	// (POST /deaths/{id}/loans/{loan}/savings)
+	PayDeathLoan(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params PayDeathLoanParams)
+	// RecordDeath Write down the death of a client. Charges, interest and penalties stop from that day, and no money goes out
+	// (POST /deaths/{id}/record)
+	RecordDeath(w http.ResponseWriter, r *http.Request, id Id, params RecordDeathParams)
+	// WithdrawDeath Take back a death that was written down by mistake
+	// (POST /deaths/{id}/withdrawal)
+	WithdrawDeath(w http.ResponseWriter, r *http.Request, id Id, params WithdrawDeathParams)
 	// ListDeliveries The newest messages and what became of them
 	// (GET /deliveries)
 	ListDeliveries(w http.ResponseWriter, r *http.Request, params ListDeliveriesParams)
@@ -32554,6 +32964,898 @@ func (siw *ServerInterfaceWrapper) SaveCurrency(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveCurrency(w, r, currency, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDeaths operation middleware
+func (siw *ServerInterfaceWrapper) ListDeaths(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDeathsParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDeaths(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDeath operation middleware
+func (siw *ServerInterfaceWrapper) GetDeath(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDeath(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayDeathFamily operation middleware
+func (siw *ServerInterfaceWrapper) PayDeathFamily(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "account" -------------
+	var account openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "account", r.PathValue("account"), &account, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayDeathFamilyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayDeathFamily(w, r, id, account, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// KeepDeathAccount operation middleware
+func (siw *ServerInterfaceWrapper) KeepDeathAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "account" -------------
+	var account openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "account", r.PathValue("account"), &account, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params KeepDeathAccountParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.KeepDeathAccount(w, r, id, account, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndDeath operation middleware
+func (siw *ServerInterfaceWrapper) EndDeath(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndDeathParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndDeath(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerDeathClaim operation middleware
+func (siw *ServerInterfaceWrapper) AnswerDeathClaim(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "loan" -------------
+	var loan openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "loan", r.PathValue("loan"), &loan, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "loan", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AnswerDeathClaimParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerDeathClaim(w, r, id, loan, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DecideDeathLoan operation middleware
+func (siw *ServerInterfaceWrapper) DecideDeathLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "loan" -------------
+	var loan openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "loan", r.PathValue("loan"), &loan, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "loan", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DecideDeathLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecideDeathLoan(w, r, id, loan, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayDeathLoan operation middleware
+func (siw *ServerInterfaceWrapper) PayDeathLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "loan" -------------
+	var loan openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "loan", r.PathValue("loan"), &loan, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "loan", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayDeathLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayDeathLoan(w, r, id, loan, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RecordDeath operation middleware
+func (siw *ServerInterfaceWrapper) RecordDeath(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RecordDeathParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RecordDeath(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// WithdrawDeath operation middleware
+func (siw *ServerInterfaceWrapper) WithdrawDeath(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params WithdrawDeathParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.WithdrawDeath(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -54179,6 +55481,16 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/end", wrapper.EndCollectionSheet)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/return", wrapper.ReturnCollectionSheet)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/cash", wrapper.ReceiveCollectionSheet)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deaths", wrapper.ListDeaths)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/deaths/{id}", wrapper.GetDeath)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/record", wrapper.RecordDeath)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/withdrawal", wrapper.WithdrawDeath)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/loans/{loan}/payer", wrapper.DecideDeathLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/loans/{loan}/claim", wrapper.AnswerDeathClaim)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/loans/{loan}/savings", wrapper.PayDeathLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/accounts/{account}/family", wrapper.PayDeathFamily)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/accounts/{account}/owner", wrapper.KeepDeathAccount)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/deaths/{id}/end", wrapper.EndDeath)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans", wrapper.ListLateLoans)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/numbers", wrapper.CountLateLoans)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/promises", wrapper.ListPromises)
@@ -60957,6 +62269,529 @@ type SaveCurrencydefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveCurrencydefaultApplicationProblemPlusJSONResponse) VisitSaveCurrencyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDeathsRequestObject struct {
+	Params ListDeathsParams
+}
+
+type ListDeathsResponseObject interface {
+	VisitListDeathsResponse(w http.ResponseWriter) error
+}
+
+type ListDeaths200JSONResponse DeathList
+
+func (response ListDeaths200JSONResponse) VisitListDeathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDeathsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListDeathsdefaultApplicationProblemPlusJSONResponse) VisitListDeathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDeathRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetDeathResponseObject interface {
+	VisitGetDeathResponse(w http.ResponseWriter) error
+}
+
+type GetDeath200JSONResponse DeathFull
+
+func (response GetDeath200JSONResponse) VisitGetDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDeathdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetDeathdefaultApplicationProblemPlusJSONResponse) VisitGetDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathFamilyRequestObject struct {
+	Id      Id                 `json:"id"`
+	Account openapi_types.UUID `json:"account"`
+	Params  PayDeathFamilyParams
+	Body    *PayDeathFamilyJSONRequestBody
+}
+
+type PayDeathFamilyResponseObject interface {
+	VisitPayDeathFamilyResponse(w http.ResponseWriter) error
+}
+
+type PayDeathFamily200JSONResponse struct{ SavedJSONResponse }
+
+func (response PayDeathFamily200JSONResponse) VisitPayDeathFamilyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathFamily202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayDeathFamily202JSONResponse) VisitPayDeathFamilyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathFamilydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayDeathFamilydefaultApplicationProblemPlusJSONResponse) VisitPayDeathFamilyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepDeathAccountRequestObject struct {
+	Id      Id                 `json:"id"`
+	Account openapi_types.UUID `json:"account"`
+	Params  KeepDeathAccountParams
+	Body    *KeepDeathAccountJSONRequestBody
+}
+
+type KeepDeathAccountResponseObject interface {
+	VisitKeepDeathAccountResponse(w http.ResponseWriter) error
+}
+
+type KeepDeathAccount200JSONResponse struct{ SavedJSONResponse }
+
+func (response KeepDeathAccount200JSONResponse) VisitKeepDeathAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepDeathAccount202JSONResponse struct{ WaitsJSONResponse }
+
+func (response KeepDeathAccount202JSONResponse) VisitKeepDeathAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepDeathAccountdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response KeepDeathAccountdefaultApplicationProblemPlusJSONResponse) VisitKeepDeathAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDeathRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndDeathParams
+	Body   *EndDeathJSONRequestBody
+}
+
+type EndDeathResponseObject interface {
+	VisitEndDeathResponse(w http.ResponseWriter) error
+}
+
+type EndDeath200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndDeath200JSONResponse) VisitEndDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDeath202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndDeath202JSONResponse) VisitEndDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDeathdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndDeathdefaultApplicationProblemPlusJSONResponse) VisitEndDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerDeathClaimRequestObject struct {
+	Id     Id                 `json:"id"`
+	Loan   openapi_types.UUID `json:"loan"`
+	Params AnswerDeathClaimParams
+	Body   *AnswerDeathClaimJSONRequestBody
+}
+
+type AnswerDeathClaimResponseObject interface {
+	VisitAnswerDeathClaimResponse(w http.ResponseWriter) error
+}
+
+type AnswerDeathClaim200JSONResponse struct{ SavedJSONResponse }
+
+func (response AnswerDeathClaim200JSONResponse) VisitAnswerDeathClaimResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerDeathClaim202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AnswerDeathClaim202JSONResponse) VisitAnswerDeathClaimResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AnswerDeathClaimdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AnswerDeathClaimdefaultApplicationProblemPlusJSONResponse) VisitAnswerDeathClaimResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideDeathLoanRequestObject struct {
+	Id     Id                 `json:"id"`
+	Loan   openapi_types.UUID `json:"loan"`
+	Params DecideDeathLoanParams
+	Body   *DecideDeathLoanJSONRequestBody
+}
+
+type DecideDeathLoanResponseObject interface {
+	VisitDecideDeathLoanResponse(w http.ResponseWriter) error
+}
+
+type DecideDeathLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response DecideDeathLoan200JSONResponse) VisitDecideDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideDeathLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DecideDeathLoan202JSONResponse) VisitDecideDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideDeathLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DecideDeathLoandefaultApplicationProblemPlusJSONResponse) VisitDecideDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathLoanRequestObject struct {
+	Id     Id                 `json:"id"`
+	Loan   openapi_types.UUID `json:"loan"`
+	Params PayDeathLoanParams
+	Body   *PayDeathLoanJSONRequestBody
+}
+
+type PayDeathLoanResponseObject interface {
+	VisitPayDeathLoanResponse(w http.ResponseWriter) error
+}
+
+type PayDeathLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response PayDeathLoan200JSONResponse) VisitPayDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayDeathLoan202JSONResponse) VisitPayDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayDeathLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayDeathLoandefaultApplicationProblemPlusJSONResponse) VisitPayDeathLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RecordDeathRequestObject struct {
+	Id     Id `json:"id"`
+	Params RecordDeathParams
+	Body   *RecordDeathJSONRequestBody
+}
+
+type RecordDeathResponseObject interface {
+	VisitRecordDeathResponse(w http.ResponseWriter) error
+}
+
+type RecordDeath200JSONResponse struct{ SavedJSONResponse }
+
+func (response RecordDeath200JSONResponse) VisitRecordDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RecordDeath202JSONResponse struct{ WaitsJSONResponse }
+
+func (response RecordDeath202JSONResponse) VisitRecordDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RecordDeathdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RecordDeathdefaultApplicationProblemPlusJSONResponse) VisitRecordDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WithdrawDeathRequestObject struct {
+	Id     Id `json:"id"`
+	Params WithdrawDeathParams
+	Body   *WithdrawDeathJSONRequestBody
+}
+
+type WithdrawDeathResponseObject interface {
+	VisitWithdrawDeathResponse(w http.ResponseWriter) error
+}
+
+type WithdrawDeath200JSONResponse struct{ SavedJSONResponse }
+
+func (response WithdrawDeath200JSONResponse) VisitWithdrawDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WithdrawDeath202JSONResponse struct{ WaitsJSONResponse }
+
+func (response WithdrawDeath202JSONResponse) VisitWithdrawDeathResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WithdrawDeathdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response WithdrawDeathdefaultApplicationProblemPlusJSONResponse) VisitWithdrawDeathResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -77303,6 +79138,36 @@ type StrictServerInterface interface {
 	// SaveCurrency Add or change a currency
 	// (PUT /currencies/{currency})
 	SaveCurrency(ctx context.Context, request SaveCurrencyRequestObject) (SaveCurrencyResponseObject, error)
+	// ListDeaths Clients who died, the newest first
+	// (GET /deaths)
+	ListDeaths(ctx context.Context, request ListDeathsRequestObject) (ListDeathsResponseObject, error)
+	// GetDeath What is still to do after the death of a client
+	// (GET /deaths/{id})
+	GetDeath(ctx context.Context, request GetDeathRequestObject) (GetDeathResponseObject, error)
+	// PayDeathFamily Close an account of the client and give everything on it to the family
+	// (POST /deaths/{id}/accounts/{account}/family)
+	PayDeathFamily(ctx context.Context, request PayDeathFamilyRequestObject) (PayDeathFamilyResponseObject, error)
+	// KeepDeathAccount Let another owner go on with an account
+	// (POST /deaths/{id}/accounts/{account}/owner)
+	KeepDeathAccount(ctx context.Context, request KeepDeathAccountRequestObject) (KeepDeathAccountResponseObject, error)
+	// EndDeath Close the client when nothing is left
+	// (POST /deaths/{id}/end)
+	EndDeath(ctx context.Context, request EndDeathRequestObject) (EndDeathResponseObject, error)
+	// AnswerDeathClaim Write down what the insurer paid for a loan, or that it pays nothing
+	// (POST /deaths/{id}/loans/{loan}/claim)
+	AnswerDeathClaim(ctx context.Context, request AnswerDeathClaimRequestObject) (AnswerDeathClaimResponseObject, error)
+	// DecideDeathLoan Say who pays a loan of the client
+	// (POST /deaths/{id}/loans/{loan}/payer)
+	DecideDeathLoan(ctx context.Context, request DecideDeathLoanRequestObject) (DecideDeathLoanResponseObject, error)
+	// PayDeathLoan Pay a loan with the savings of the client
+	// (POST /deaths/{id}/loans/{loan}/savings)
+	PayDeathLoan(ctx context.Context, request PayDeathLoanRequestObject) (PayDeathLoanResponseObject, error)
+	// RecordDeath Write down the death of a client. Charges, interest and penalties stop from that day, and no money goes out
+	// (POST /deaths/{id}/record)
+	RecordDeath(ctx context.Context, request RecordDeathRequestObject) (RecordDeathResponseObject, error)
+	// WithdrawDeath Take back a death that was written down by mistake
+	// (POST /deaths/{id}/withdrawal)
+	WithdrawDeath(ctx context.Context, request WithdrawDeathRequestObject) (WithdrawDeathResponseObject, error)
 	// ListDeliveries The newest messages and what became of them
 	// (GET /deliveries)
 	ListDeliveries(ctx context.Context, request ListDeliveriesRequestObject) (ListDeliveriesResponseObject, error)
@@ -82632,6 +84497,335 @@ func (sh *strictHandler) SaveCurrency(w http.ResponseWriter, r *http.Request, cu
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveCurrencyResponseObject); ok {
 		if err := validResponse.VisitSaveCurrencyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListDeaths operation middleware
+func (sh *strictHandler) ListDeaths(w http.ResponseWriter, r *http.Request, params ListDeathsParams) {
+	var request ListDeathsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDeaths(ctx, request.(ListDeathsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDeaths")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDeathsResponseObject); ok {
+		if err := validResponse.VisitListDeathsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetDeath operation middleware
+func (sh *strictHandler) GetDeath(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetDeathRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetDeath(ctx, request.(GetDeathRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDeath")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetDeathResponseObject); ok {
+		if err := validResponse.VisitGetDeathResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayDeathFamily operation middleware
+func (sh *strictHandler) PayDeathFamily(w http.ResponseWriter, r *http.Request, id Id, account openapi_types.UUID, params PayDeathFamilyParams) {
+	var request PayDeathFamilyRequestObject
+
+	request.Id = id
+	request.Account = account
+	request.Params = params
+
+	var body PayDeathFamilyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayDeathFamily(ctx, request.(PayDeathFamilyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayDeathFamily")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayDeathFamilyResponseObject); ok {
+		if err := validResponse.VisitPayDeathFamilyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// KeepDeathAccount operation middleware
+func (sh *strictHandler) KeepDeathAccount(w http.ResponseWriter, r *http.Request, id Id, account openapi_types.UUID, params KeepDeathAccountParams) {
+	var request KeepDeathAccountRequestObject
+
+	request.Id = id
+	request.Account = account
+	request.Params = params
+
+	var body KeepDeathAccountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.KeepDeathAccount(ctx, request.(KeepDeathAccountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "KeepDeathAccount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(KeepDeathAccountResponseObject); ok {
+		if err := validResponse.VisitKeepDeathAccountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndDeath operation middleware
+func (sh *strictHandler) EndDeath(w http.ResponseWriter, r *http.Request, id Id, params EndDeathParams) {
+	var request EndDeathRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body EndDeathJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndDeath(ctx, request.(EndDeathRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndDeath")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndDeathResponseObject); ok {
+		if err := validResponse.VisitEndDeathResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AnswerDeathClaim operation middleware
+func (sh *strictHandler) AnswerDeathClaim(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params AnswerDeathClaimParams) {
+	var request AnswerDeathClaimRequestObject
+
+	request.Id = id
+	request.Loan = loan
+	request.Params = params
+
+	var body AnswerDeathClaimJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AnswerDeathClaim(ctx, request.(AnswerDeathClaimRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AnswerDeathClaim")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AnswerDeathClaimResponseObject); ok {
+		if err := validResponse.VisitAnswerDeathClaimResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecideDeathLoan operation middleware
+func (sh *strictHandler) DecideDeathLoan(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params DecideDeathLoanParams) {
+	var request DecideDeathLoanRequestObject
+
+	request.Id = id
+	request.Loan = loan
+	request.Params = params
+
+	var body DecideDeathLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecideDeathLoan(ctx, request.(DecideDeathLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecideDeathLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecideDeathLoanResponseObject); ok {
+		if err := validResponse.VisitDecideDeathLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayDeathLoan operation middleware
+func (sh *strictHandler) PayDeathLoan(w http.ResponseWriter, r *http.Request, id Id, loan openapi_types.UUID, params PayDeathLoanParams) {
+	var request PayDeathLoanRequestObject
+
+	request.Id = id
+	request.Loan = loan
+	request.Params = params
+
+	var body PayDeathLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayDeathLoan(ctx, request.(PayDeathLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayDeathLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayDeathLoanResponseObject); ok {
+		if err := validResponse.VisitPayDeathLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RecordDeath operation middleware
+func (sh *strictHandler) RecordDeath(w http.ResponseWriter, r *http.Request, id Id, params RecordDeathParams) {
+	var request RecordDeathRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body RecordDeathJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RecordDeath(ctx, request.(RecordDeathRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RecordDeath")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RecordDeathResponseObject); ok {
+		if err := validResponse.VisitRecordDeathResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// WithdrawDeath operation middleware
+func (sh *strictHandler) WithdrawDeath(w http.ResponseWriter, r *http.Request, id Id, params WithdrawDeathParams) {
+	var request WithdrawDeathRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body WithdrawDeathJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.WithdrawDeath(ctx, request.(WithdrawDeathRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawDeath")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(WithdrawDeathResponseObject); ok {
+		if err := validResponse.VisitWithdrawDeathResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
