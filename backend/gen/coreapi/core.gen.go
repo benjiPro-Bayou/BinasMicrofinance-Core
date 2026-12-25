@@ -1188,14 +1188,17 @@ func (e ConnectionSender) Valid() bool {
 
 // Defines values for CounterKind.
 const (
-	CounterMoved   CounterKind = "transfer"
-	CounterPaidIn  CounterKind = "deposit"
-	CounterPaidOut CounterKind = "withdrawal"
+	CounterLoanPaid CounterKind = "loan"
+	CounterMoved    CounterKind = "transfer"
+	CounterPaidIn   CounterKind = "deposit"
+	CounterPaidOut  CounterKind = "withdrawal"
 )
 
 // Valid indicates whether the value is a known member of the CounterKind enum.
 func (e CounterKind) Valid() bool {
 	switch e {
+	case CounterLoanPaid:
+		return true
 	case CounterMoved:
 		return true
 	case CounterPaidIn:
@@ -7702,8 +7705,44 @@ type CounterFound struct {
 	Items []CounterChoice `json:"items"`
 }
 
-// CounterKind defines model for CounterKind.
+// CounterKind loan: a loan payment in cash
 type CounterKind string
+
+// CounterLoan defines model for CounterLoan.
+type CounterLoan struct {
+	// Elsewhere The loan belongs to another branch
+	Elsewhere bool               `json:"elsewhere"`
+	Loan      Loan               `json:"loan"`
+	Payment   LoanPaymentPreview `json:"payment"`
+}
+
+// CounterLoanChoice defines model for CounterLoanChoice.
+type CounterLoanChoice struct {
+	// Elsewhere The loan belongs to another branch
+	Elsewhere bool `json:"elsewhere"`
+	Loan      Loan `json:"loan"`
+}
+
+// CounterLoanPayment defines model for CounterLoanPayment.
+type CounterLoanPayment struct {
+	Amount Amount `json:"amount"`
+
+	// Extra What more money than what is due does: next pays the next payments, last ends the loan sooner, all makes the payments smaller, hold waits for the next days, refund is not taken
+	Extra  *LoanExtra         `json:"extra,omitempty"`
+	LoanId openapi_types.UUID `json:"loan_id"`
+	Note   *string            `json:"note,omitempty"`
+
+	// Person Who brings it, when it is not the client
+	Person *string `json:"person,omitempty"`
+
+	// What close: everything until today is paid and the loan ends
+	What LoanPaymentWhat `json:"what"`
+}
+
+// CounterLoans defines model for CounterLoans.
+type CounterLoans struct {
+	Items []CounterLoanChoice `json:"items"`
+}
 
 // CounterOpening defines model for CounterOpening.
 type CounterOpening struct {
@@ -7744,7 +7783,7 @@ type CounterPayment struct {
 	Amount string    `json:"amount"`
 	At     time.Time `json:"at"`
 
-	// Balance On the account after it
+	// Balance On the account after it. For a loan, the principal that is left
 	Balance string `json:"balance"`
 	Cash    bool   `json:"cash"`
 	Charges string `json:"charges"`
@@ -7758,13 +7797,15 @@ type CounterPayment struct {
 	Drawer    *string            `json:"drawer,omitempty"`
 	Elsewhere bool               `json:"elsewhere"`
 	Id        openapi_types.UUID `json:"id"`
-	Kind      CounterKind        `json:"kind"`
-	Note      *string            `json:"note,omitempty"`
-	Office    Named              `json:"office"`
-	Person    *string            `json:"person,omitempty"`
-	Receipt   string             `json:"receipt"`
-	Teller    Named              `json:"teller"`
-	To        *CounterParty      `json:"to,omitempty"`
+
+	// Kind loan: a loan payment in cash
+	Kind    CounterKind   `json:"kind"`
+	Note    *string       `json:"note,omitempty"`
+	Office  Named         `json:"office"`
+	Person  *string       `json:"person,omitempty"`
+	Receipt string        `json:"receipt"`
+	Teller  Named         `json:"teller"`
+	To      *CounterParty `json:"to,omitempty"`
 
 	// Unchecked No second person looked at it
 	Unchecked bool          `json:"unchecked"`
@@ -10568,6 +10609,9 @@ type LoanMovement struct {
 	// Kind applied: money that waited for its day paid what was due
 	Kind LoanMovementKind `json:"kind"`
 	Note *string          `json:"note,omitempty"`
+
+	// Receipt It was cash at a counter
+	Receipt *string `json:"receipt,omitempty"`
 
 	// Undone It was taken back later
 	Undone bool `json:"undone"`
@@ -15870,6 +15914,31 @@ type DepositAtCounterParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// FindCounterLoansParams defines parameters for FindCounterLoans.
+type FindCounterLoansParams struct {
+	// Text The number of an account, a client or a receipt, or a name
+	Text *CounterText `form:"text,omitempty" json:"text,omitempty"`
+}
+
+// PayLoanAtCounterParams defines parameters for PayLoanAtCounter.
+type PayLoanAtCounterParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetCounterLoanParams defines parameters for GetCounterLoan.
+type GetCounterLoanParams struct {
+	What   *LoanPaymentWhat `form:"what,omitempty" json:"what,omitempty"`
+	Amount *Amount          `form:"amount,omitempty" json:"amount,omitempty"`
+	Extra  *LoanExtra       `form:"extra,omitempty" json:"extra,omitempty"`
+}
+
 // OpenAtCounterParams defines parameters for OpenAtCounter.
 type OpenAtCounterParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -18513,6 +18582,9 @@ type TestConnectionJSONRequestBody = ConnectionTest
 // DepositAtCounterJSONRequestBody defines body for DepositAtCounter for application/json ContentType.
 type DepositAtCounterJSONRequestBody = CounterDeposit
 
+// PayLoanAtCounterJSONRequestBody defines body for PayLoanAtCounter for application/json ContentType.
+type PayLoanAtCounterJSONRequestBody = CounterLoanPayment
+
 // OpenAtCounterJSONRequestBody defines body for OpenAtCounter for application/json ContentType.
 type OpenAtCounterJSONRequestBody = CounterOpening
 
@@ -19280,6 +19352,15 @@ type ServerInterface interface {
 	// DepositAtCounter Take cash or a cheque for an account
 	// (POST /counter/deposits)
 	DepositAtCounter(w http.ResponseWriter, r *http.Request, params DepositAtCounterParams)
+	// FindCounterLoans Loans for the counter by their number or by the client
+	// (GET /counter/loans)
+	FindCounterLoans(w http.ResponseWriter, r *http.Request, params FindCounterLoansParams)
+	// PayLoanAtCounter Take a loan payment in cash
+	// (POST /counter/loans)
+	PayLoanAtCounter(w http.ResponseWriter, r *http.Request, params PayLoanAtCounterParams)
+	// GetCounterLoan What a loan needs today, and what a payment in cash would do
+	// (GET /counter/loans/{id})
+	GetCounterLoan(w http.ResponseWriter, r *http.Request, id Id, params GetCounterLoanParams)
 	// OpenAtCounter Open an account with its first deposit
 	// (PUT /counter/openings/{id})
 	OpenAtCounter(w http.ResponseWriter, r *http.Request, id Id, params OpenAtCounterParams)
@@ -27413,6 +27494,190 @@ func (siw *ServerInterfaceWrapper) DepositAtCounter(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.DepositAtCounter(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindCounterLoans operation middleware
+func (siw *ServerInterfaceWrapper) FindCounterLoans(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FindCounterLoansParams
+
+	// ------------- Optional query parameter "text" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "text", r.URL.Query(), &params.Text, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "text"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "text", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindCounterLoans(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayLoanAtCounter operation middleware
+func (siw *ServerInterfaceWrapper) PayLoanAtCounter(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayLoanAtCounterParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayLoanAtCounter(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCounterLoan operation middleware
+func (siw *ServerInterfaceWrapper) GetCounterLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCounterLoanParams
+
+	// ------------- Optional query parameter "what" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "what", r.URL.Query(), &params.What, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "what"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "what", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "amount" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "amount", r.URL.Query(), &params.Amount, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "amount"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "amount", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "extra" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "extra", r.URL.Query(), &params.Extra, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "extra"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "extra", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCounterLoan(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -48641,6 +48906,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/counter/deposits", wrapper.DepositAtCounter)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/counter/withdrawals", wrapper.WithdrawAtCounter)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/counter/transfers", wrapper.TransferAtCounter)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/counter/loans", wrapper.FindCounterLoans)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/counter/loans", wrapper.PayLoanAtCounter)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/counter/loans/{id}", wrapper.GetCounterLoan)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/counter/openings/{id}", wrapper.OpenAtCounter)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/counter/payments", wrapper.ListCounterPayments)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/counter/payments/{id}", wrapper.GetCounterPayment)
@@ -53368,6 +53636,139 @@ type DepositAtCounterdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response DepositAtCounterdefaultApplicationProblemPlusJSONResponse) VisitDepositAtCounterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindCounterLoansRequestObject struct {
+	Params FindCounterLoansParams
+}
+
+type FindCounterLoansResponseObject interface {
+	VisitFindCounterLoansResponse(w http.ResponseWriter) error
+}
+
+type FindCounterLoans200JSONResponse CounterLoans
+
+func (response FindCounterLoans200JSONResponse) VisitFindCounterLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindCounterLoansdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response FindCounterLoansdefaultApplicationProblemPlusJSONResponse) VisitFindCounterLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoanAtCounterRequestObject struct {
+	Params PayLoanAtCounterParams
+	Body   *PayLoanAtCounterJSONRequestBody
+}
+
+type PayLoanAtCounterResponseObject interface {
+	VisitPayLoanAtCounterResponse(w http.ResponseWriter) error
+}
+
+type PayLoanAtCounter200JSONResponse CounterDone
+
+func (response PayLoanAtCounter200JSONResponse) VisitPayLoanAtCounterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoanAtCounter202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayLoanAtCounter202JSONResponse) VisitPayLoanAtCounterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoanAtCounterdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayLoanAtCounterdefaultApplicationProblemPlusJSONResponse) VisitPayLoanAtCounterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCounterLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params GetCounterLoanParams
+}
+
+type GetCounterLoanResponseObject interface {
+	VisitGetCounterLoanResponse(w http.ResponseWriter) error
+}
+
+type GetCounterLoan200JSONResponse CounterLoan
+
+func (response GetCounterLoan200JSONResponse) VisitGetCounterLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCounterLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetCounterLoandefaultApplicationProblemPlusJSONResponse) VisitGetCounterLoanResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -69287,6 +69688,15 @@ type StrictServerInterface interface {
 	// DepositAtCounter Take cash or a cheque for an account
 	// (POST /counter/deposits)
 	DepositAtCounter(ctx context.Context, request DepositAtCounterRequestObject) (DepositAtCounterResponseObject, error)
+	// FindCounterLoans Loans for the counter by their number or by the client
+	// (GET /counter/loans)
+	FindCounterLoans(ctx context.Context, request FindCounterLoansRequestObject) (FindCounterLoansResponseObject, error)
+	// PayLoanAtCounter Take a loan payment in cash
+	// (POST /counter/loans)
+	PayLoanAtCounter(ctx context.Context, request PayLoanAtCounterRequestObject) (PayLoanAtCounterResponseObject, error)
+	// GetCounterLoan What a loan needs today, and what a payment in cash would do
+	// (GET /counter/loans/{id})
+	GetCounterLoan(ctx context.Context, request GetCounterLoanRequestObject) (GetCounterLoanResponseObject, error)
 	// OpenAtCounter Open an account with its first deposit
 	// (PUT /counter/openings/{id})
 	OpenAtCounter(ctx context.Context, request OpenAtCounterRequestObject) (OpenAtCounterResponseObject, error)
@@ -73355,6 +73765,92 @@ func (sh *strictHandler) DepositAtCounter(w http.ResponseWriter, r *http.Request
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(DepositAtCounterResponseObject); ok {
 		if err := validResponse.VisitDepositAtCounterResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FindCounterLoans operation middleware
+func (sh *strictHandler) FindCounterLoans(w http.ResponseWriter, r *http.Request, params FindCounterLoansParams) {
+	var request FindCounterLoansRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FindCounterLoans(ctx, request.(FindCounterLoansRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FindCounterLoans")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FindCounterLoansResponseObject); ok {
+		if err := validResponse.VisitFindCounterLoansResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayLoanAtCounter operation middleware
+func (sh *strictHandler) PayLoanAtCounter(w http.ResponseWriter, r *http.Request, params PayLoanAtCounterParams) {
+	var request PayLoanAtCounterRequestObject
+
+	request.Params = params
+
+	var body PayLoanAtCounterJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayLoanAtCounter(ctx, request.(PayLoanAtCounterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayLoanAtCounter")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayLoanAtCounterResponseObject); ok {
+		if err := validResponse.VisitPayLoanAtCounterResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCounterLoan operation middleware
+func (sh *strictHandler) GetCounterLoan(w http.ResponseWriter, r *http.Request, id Id, params GetCounterLoanParams) {
+	var request GetCounterLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetCounterLoan(ctx, request.(GetCounterLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCounterLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCounterLoanResponseObject); ok {
+		if err := validResponse.VisitGetCounterLoanResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -160,17 +160,14 @@ func (m *Module) Recover(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if err != nil {
 		return 0, err
 	}
-	if l.claim.LessThan(amount) {
-		return 0, httpapi.Wrong("amount", "too_much", "the client still owes "+l.words(l.claim))
+	income, err := l.owedStill(amount)
+	if err != nil {
+		return 0, err
 	}
 	if err := l.payer(ctx, tx, in.AccountId); err != nil {
 		return 0, err
 	}
 	if err := worth(ctx, tx, c, l.currency, amount); err != nil {
-		return 0, err
-	}
-	income, err := l.line(l.books.Recovery, amount)
-	if err != nil {
 		return 0, err
 	}
 	done, err := m.Accounts.BookLoan(ctx, tx, c, accounts.ForLoan{Account: in.AccountId, Money: amount.Neg(), Source: "loan.recovery", SourceID: l.id, Lines: []ledger.Line{income}, Signed: in.SignedBy, What: "loan payment", Note: value2(in.Note)})
@@ -180,16 +177,30 @@ func (m *Module) Recover(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	return l.version + 1, l.claims(ctx, tx, c, l.claim.Sub(amount), "Paid after it was written off", movement{entry: done.ID, account: &in.AccountId, kind: coreapi.LoanRecovery, amount: amount, note: value2(in.Note)})
 }
 
+// owedStill is the income from a payment of a loan that was written off.
+func (l *loan) owedStill(amount decimal.Decimal) (ledger.Line, error) {
+	if l.claim.LessThan(amount) {
+		return ledger.Line{}, httpapi.Wrong("amount", "too_much", "the client still owes "+l.words(l.claim))
+	}
+	return l.line(l.books.Recovery, amount)
+}
+
 // unrecover takes such a payment back.
-func (m *Module) unrecover(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, which uuid.UUID, v movement, entry uuid.UUID, reason string) (int, error) {
-	back, err := m.Accounts.TakeBackLoan(ctx, tx, c, entry, reason)
-	if err != nil {
-		return 0, err
+func (m *Module) unrecover(ctx context.Context, tx pgx.Tx, c change.Record, l *loan, which uuid.UUID, v movement, entry uuid.UUID, reason string, receipt *string) (now movement, err error) {
+	now = movement{account: v.account, kind: coreapi.LoanUndone, amount: v.amount, note: reason, receipt: receipt, undoes: &which}
+	if receipt != nil {
+		b, err := ledger.Undo(ctx, tx, c, entry, reason)
+		if err != nil {
+			return now, err
+		}
+		now.entry = b.ID
+	} else if now.entry, err = m.Accounts.TakeBackLoan(ctx, tx, c, entry, reason); err != nil {
+		return now, err
 	}
 	if err := worth(ctx, tx, c, l.currency, v.amount); err != nil {
-		return 0, err
+		return now, err
 	}
-	return l.version + 1, l.claims(ctx, tx, c, l.claim.Add(v.amount), "Taken back", movement{entry: back, account: v.account, kind: coreapi.LoanUndone, amount: v.amount, note: reason, undoes: &which})
+	return now, l.claims(ctx, tx, c, l.claim.Add(v.amount), "Taken back", now)
 }
 
 func (l *loan) claims(ctx context.Context, tx pgx.Tx, c change.Record, claim decimal.Decimal, what string, v movement) error {
