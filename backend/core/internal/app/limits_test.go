@@ -343,9 +343,14 @@ func TestPermitsAndExceptions(t *testing.T) {
 	exception(object{"reason": "other"}, "field_missing")
 	_, code := s.newUser("district.east", object{"office_id": s.east, "roles": []any{s.as("District manager", object{"office_id": s.east})}})
 	district := s.begin("district.east", code)
-	request = manager.alone().waits("PUT", "/limit-exceptions/"+newID(), once)
+	request = manager.alone().waits("PUT", "/limit-exceptions/"+newID(), with(once, object{"files": []any{manager.upload("letter.png", picture(), "")}}))
 	s.takes(other, s.bole, "150000", "above_limit")
 	district.says(request, "approve", "", 200, "approved")
+	granted := s.items("/limit-exceptions?client=" + yonas)[0].(object)
+	letter := granted["files"].([]any)[0].(object)["id"].(string)
+	if code, _ := manager.file("GET", "/limit-exceptions/"+granted["id"].(string)+"/files/"+letter, ""); code != 200 {
+		t.Errorf("reading the letter: %d", code)
+	}
 	exception(object{"on": "2026-12-23", "amount": "120000"}, "")
 	s.takes(other, s.bole, "150001", "above_limit")
 	s.takes(other, s.bole, "50000", "") // this one needs no exception

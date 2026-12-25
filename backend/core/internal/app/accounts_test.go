@@ -131,6 +131,7 @@ func (s tester) balanced() {
 func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-12-24")
+	s.noLevelAmounts()
 	who := s.people(bole, "Marta", "Yonas")
 	product := s.savingsProduct("Voluntary savings", object{"opening_least": "100", "balance_enforced": true, "balance_least": "50", "withholding": true, "tax_group": s.tax("Interest tax", "5"),
 		"charges": []string{s.charge("Opening fee", "opening", "20", nil), s.charge("Withdrawal fee", "withdrawal", "2", object{"tax_group": s.tax("VAT", "15")}), s.charge("Monthly fee", "monthly", "10", nil)}})
@@ -240,6 +241,7 @@ func TestSavingsFromTheFirstDayToTheLast(t *testing.T) {
 func TestLatePaymentsBringTheSameInterest(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-11-25")
+	s.noLevelAmounts()
 	who := s.people(bole, "Marta", "Yonas")
 	tax := s.tax("Interest tax", "5")
 	for name, more := range map[string]object{"Monthly": nil, "Average": {"calculated_on": "average", "compounding": "daily"}, "Quarterly": {"posted": "quarterly", "days_year": "360"}, "Overdrawn": {"overdraft": true, "overdraft_limit": "50000", "overdraft_rate": "18",

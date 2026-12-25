@@ -24,6 +24,7 @@ func (s tester) term(account string) object {
 func TestDepositsWithATerm(t *testing.T) {
 	t.Parallel()
 	s, bole := withStaff(t, "2025-12-10")
+	s.noLevelAmounts()
 	marta := s.people(bole, "Marta")[0].(string)
 	savings := s.opens(marta, s.savingsProduct("Plain savings", object{"rate": "0"}), nil, "")
 	s.deposits(savings, "1000", nil, "")
@@ -115,6 +116,7 @@ func TestDepositsWithATerm(t *testing.T) {
 func TestDepositsThatEndEarly(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-12-01")
+	s.noLevelAmounts()
 	marta := s.people(bole, "Marta")[0].(string)
 	taxed := object{"withholding": true, "tax_group": s.tax("Tax on interest", "5")}
 	less := with(taxed, object{"early_penalty": true, "early_penalty_rate": "2", "early_penalty_on": "till_closing", "early_days": 7, "lock_in": 2,

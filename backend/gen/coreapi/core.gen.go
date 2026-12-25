@@ -42301,20 +42301,6 @@ func (response StartUrgentBlock200JSONResponse) VisitStartUrgentBlockResponse(w 
 	return err
 }
 
-type StartUrgentBlock202JSONResponse struct{ WaitsJSONResponse }
-
-func (response StartUrgentBlock202JSONResponse) VisitStartUrgentBlockResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(202)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type StartUrgentBlockdefaultApplicationProblemPlusJSONResponse struct {
 	Body       Problem
 	StatusCode int
@@ -55044,20 +55030,6 @@ func (response StopSpecialLimit200JSONResponse) VisitStopSpecialLimitResponse(w 
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type StopSpecialLimit202JSONResponse struct{ WaitsJSONResponse }
-
-func (response StopSpecialLimit202JSONResponse) VisitStopSpecialLimitResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(202)
 	_, err := buf.WriteTo(w)
 	return err
 }
