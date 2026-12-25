@@ -70,7 +70,7 @@ func TestPossibleDebts(t *testing.T) {
 	if got := texts(l.items("/possible-debts?list=closed&client="+almaz), "state"); got != "ended, used" && got != "used, ended" {
 		t.Errorf("closed: %s", got)
 	}
-	if got := len(l.items("/possible-debts?list=over&kind=guarantee&search="+full["debt"].(object)["number"].(string))); got != 0 {
+	if got := len(l.items("/possible-debts?list=over&kind=guarantee&search=" + full["debt"].(object)["number"].(string))); got != 0 {
 		t.Errorf("over: %d", got)
 	}
 }

@@ -3,6 +3,8 @@ package app
 import (
 	"strings"
 	"testing"
+
+	"binascore.local/backend/platform/config"
 )
 
 // lent is an institution that can pay loans out: with a savings product, and a
@@ -12,9 +14,9 @@ type lent struct {
 	savings, open string
 }
 
-func pays(t *testing.T) lent {
+func pays(t *testing.T, also ...func(*config.Config)) lent {
 	t.Helper()
-	l := lent{lending: lendsSince(t, "2025-12-24", "2025-12-29", "2025-07-07")}
+	l := lent{lending: lendsSince(t, "2025-12-24", "2025-12-29", "2025-07-07", also...)}
 	l.noLevelAmounts()
 	l.savings = l.savingsProduct("Everyday", object{"rate": "0"})
 	return l

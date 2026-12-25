@@ -26,7 +26,7 @@
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
 | 2E Loan accounts | Ready; charges added by hand are missing |
-| 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
+| 2J Reports by time, kept reports and ready reports | Ready |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings, loan payments and money sent by name |
@@ -998,14 +998,37 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** sending to a partner or a folder, and files by e-mail. Ready
-  reports of loans: `TestReportsOnLoans`.
+- **Not built:** sending to a partner or a folder, and files by e-mail.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The
   real speed was not measured; that is part of 2L.
 - Which columns hide their digits is chosen by the author of a report. No report of
-  today holds such numbers, except "Payments of loans".
+  today holds such numbers, except "Payments of loans" and "Unclaimed accounts".
 - Kept reports are removed after 400 days. This is not a setting yet.
 - An installation that exists already must give its roles the new rights: "Send
   reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".
 - A copy without a storage for files cannot keep reports. Sendings fail there.
+
+## 2J Ready reports, the second half
+
+Ten more ready reports: savings movement (by product, and by day), unclaimed
+accounts, complaints (by kind, and by office), late loans and the next step,
+promises of clients, provisions (by category, and by office), and guarantees and
+unused credit lines. Loans by risk range and the sum of dormant money for each
+office are in "Loans by late days" and "Dormant and unclaimed money" since before.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| Start, what came, what went and end fit each other, also when a client pays after the day end | `TestReportsOnSavingsMovement` | The day end adds up each day; days before this version are not there |
+| Each person sees only the own offices | `TestReportsOnSavingsMovement`, `TestReportsOnTheRest`: a branch manager and a second branch | |
+
+Limits:
+
+- "Savings movement" counts to the last day end, not to this moment. When no day
+  before the first one is kept, the start is worked out from the first day.
+- Money of accounts that moved to another office stands in "Between offices". For
+  the whole institution it is zero.
+- What is taken back lessens the side on which it stood, so it does not count as
+  new money.
+- An institution that exists already adds the reports itself, from
+  `deploy/start/ethiopia.json`.
