@@ -150,7 +150,7 @@ func Get(ctx context.Context, q database.Querier, today day.Date, id uuid.UUID) 
 	}
 	p := meets[id]
 	if now := p.at(today); now != nil && !now.center {
-		out.Schedule = &now.GroupSchedule
+		out.Schedule, out.GoesOn = &now.GroupSchedule, now.goesOn(today)
 	}
 	if later := p.later(today); later != nil {
 		out.LaterSchedule = &later.GroupSchedule
@@ -173,7 +173,7 @@ func Get(ctx context.Context, q database.Querier, today day.Date, id uuid.UUID) 
 	if out.NextMeetings = dates(next); err != nil || b.IsCenter() {
 		return out, err
 	}
-	before, err := p.days(c, first, today.Add(-1))
+	until, err := p.days(c, first, today)
 	if err != nil {
 		return out, err
 	}
@@ -181,7 +181,7 @@ func Get(ctx context.Context, q database.Querier, today day.Date, id uuid.UUID) 
 	if err != nil {
 		return out, err
 	}
-	out.MissingLists = slices.DeleteFunc(dates(before), func(d day.Date) bool { return slices.Contains(held, d) })
+	out.MissingLists = slices.DeleteFunc(dates(until), func(d day.Date) bool { return slices.Contains(held, d) })
 	return out, nil
 }
 

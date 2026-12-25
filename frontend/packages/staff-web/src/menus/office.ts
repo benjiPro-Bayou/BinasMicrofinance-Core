@@ -9,12 +9,12 @@ const later = 'a later stage';
 export const office: Workspace[] = [
   { id: 'back-office', name: 'Back office', color: '#1D4ED8', sections: [
     { name: 'Home', icon: House, pages: [
-      { name: 'Home', path: '/back-office', sees: ['reports.report.view'] },
+      { name: 'Home', path: '/back-office', sees: ['reports.report.view', 'clients.client.view'] },
     ] },
     { name: 'Clients', icon: Users, pages: [
-      { name: 'Clients', path: '/back-office/clients', waits: later },
-      { name: 'Groups', path: '/back-office/groups', waits: later },
-      { name: 'Centers', path: '/back-office/centers', waits: later },
+      { name: 'Clients', path: '/back-office/clients', sees: ['clients.client.view'] },
+      { name: 'Groups', path: '/back-office/groups', sees: ['groups.group.view'] },
+      { name: 'Centers', path: '/back-office/centers', sees: ['groups.group.view'] },
       { name: 'Complaints', path: '/back-office/complaints', waits: later },
       { name: 'Bulk notifications', path: '/back-office/bulk-notifications', waits: later },
     ] },
@@ -156,7 +156,7 @@ export const office: Workspace[] = [
       { name: 'Cases', path: '/compliance/cases', waits: later },
     ] },
     { name: 'Watch list', icon: ShieldAlert, pages: [
-      { name: 'Watch list', path: '/compliance/watch-list', waits: later },
+      { name: 'Watch list', path: '/compliance/watch-list', sees: ['watch.list.view', 'watch.hit.view'] },
     ] },
     { name: 'Limits', icon: Gauge, pages: [
       { name: 'Limits and ratios', path: '/compliance/limits-and-ratios', waits: later },
@@ -165,7 +165,10 @@ export const office: Workspace[] = [
       { name: 'Reports', path: '/compliance/reports', waits: later },
     ] },
     { name: 'Rules', icon: Settings, pages: [
-      { name: 'Rules', path: '/compliance/rules', waits: later },
+      { name: 'Rules', path: '/compliance/rules', sees: ['clients.rule.view'] },
+    ] },
+    { name: 'To check', icon: Inbox, pages: [
+      { name: 'To check', path: '/compliance/to-check' },
     ] },
   ] },
 ];

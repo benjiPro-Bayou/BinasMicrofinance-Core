@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -80,8 +81,9 @@ func placeInAgreement(d *openapi3.T, path string) string {
 	return best
 }
 
-// answered holds every operation that a test got a good answer from.
-var answered sync.Map
+// answered holds every operation that a test got a good answer from, and
+// refused every code of a refusal that a test has seen, with its operation.
+var answered, refused sync.Map
 
 // fitsAgreement compares an answer with what the agreement says about it.
 func fitsAgreement(method, path string, status int, header http.Header, body []byte) error {
@@ -121,14 +123,18 @@ func fitsAgreement(method, path string, status int, header http.Header, body []b
 	if err := json.Unmarshal(body, &value); err != nil {
 		return err
 	}
+	if p, ok := value.(object); ok && kind == "application/problem+json" {
+		refused.LoadOrStore(p["code"], method+" "+place)
+	}
 	return c.Schema.Value.VisitJSON(value, openapi3.VisitAsResponse(), openapi3.WithStringFormatValidator("uuid", openapi3.NewCallbackValidator(func(text string) error { return uuid.Validate(text) })))
 }
 
-// TestMain looks at the end whether a test got an answer of every operation.
+// TestMain looks at the end whether a test got an answer of every operation,
+// and whether staff read words for every refusal.
 func TestMain(m *testing.M) {
 	code := m.Run()
 	if chosen := flag.Lookup("test.run").Value.String() + flag.Lookup("test.skip").Value.String() + flag.Lookup("test.list").Value.String(); chosen == "" && !testing.Short() {
-		if missing := neverAnswered(os.Stderr); missing > 0 {
+		if neverAnswered(os.Stderr)+withoutWords(os.Stderr) > 0 {
 			code = 1
 		}
 	}
@@ -155,6 +161,27 @@ func neverAnswered(w io.Writer) int {
 	}
 	return len(list)
 }
+
+// withoutWords looks for refusals that the portals have no words for. Then
+// somebody at a counter reads only a number for the administrator.
+func withoutWords(w io.Writer) (missing int) {
+	words, err := os.ReadFile("../../../../frontend/packages/staff-web/src/problems.ts")
+	if err != nil {
+		fmt.Fprintln(w, err)
+		return 1
+	}
+	refused.Range(func(code, place any) bool {
+		if !regexp.MustCompile(`\b`+code.(string)+`\b`).Match(words) && !slices.Contains(onlyForPrograms, code.(string)) {
+			fmt.Fprintf(w, "staff read no words for the refusal %s of %s: write them in problems.ts\n", code, place)
+			missing++
+		}
+		return true
+	})
+	return missing
+}
+
+// onlyForPrograms are refusals that a page of ours never causes.
+var onlyForPrograms = []string{"id_form", "key_wrong", "request_number_missing"}
 
 func TestTheComparisonFindsMistakes(t *testing.T) {
 	d, err := agreed()

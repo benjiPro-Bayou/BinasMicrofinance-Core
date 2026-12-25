@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
 import { appCode, approve, change, givePassword, password, sent, shownCode, signIn } from '../../../tests/people';
-import { expect, phone, test } from '../../../tests/quiet';
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 const nobody = { cookies: [], origins: [] };
 
@@ -170,9 +169,7 @@ for (const path of ['sign-in', 'sign-in/forgot']) {
     const page = await context.newPage();
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await readable(page);
     await context.close();
   });
 }

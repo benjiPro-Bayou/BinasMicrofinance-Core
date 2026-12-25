@@ -1,6 +1,7 @@
 package imports
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -373,10 +374,10 @@ func date(v string, excel bool) (string, bool) {
 	return "", false
 }
 
-const recordsName = "Records"
-
+// told gives the sums of the file. The first one is always the number of its
+// records.
 func (r *reader) told() []coreapi.ImportSum {
-	out := []coreapi.ImportSum{{Name: recordsName, File: strconv.Itoa(r.records)}}
+	out := []coreapi.ImportSum{{Name: cmp.Or(r.kind.Records, "Records"), File: strconv.Itoa(r.records)}}
 	for _, name := range slices.Sorted(maps.Keys(r.sums)) {
 		out = append(out, coreapi.ImportSum{Name: name, File: r.sums[name].String()})
 	}

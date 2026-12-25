@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrast, readable } from './color';
-import { findPlace, searchMenu, type Workspace } from './menu';
+import { findPlace, searchMenu, startOf, type Workspace } from './menu';
 
 const icon = null as never;
 const menus: Workspace[] = [
@@ -19,6 +19,15 @@ test('a page below another page belongs to it', () => {
   assert.equal(findPlace(menus, '/administration')?.page.name, 'Home');
   assert.equal(findPlace(menus, '/administration/office-limits')?.page.name, 'Office limits');
   assert.equal(findPlace(menus, '/accountingx'), undefined);
+});
+
+test('a kind of work begins with a page that is built', () => {
+  assert.equal(startOf(menus[1]!), '/accounting/chart');
+  const [cases, lists] = [{ name: 'Cases', path: '/compliance/cases', waits: 'later' }, { name: 'Watch list', path: '/compliance/watch-list' }];
+  const work = (...pages: (typeof cases)[]): Workspace => ({ id: 'compliance', name: 'Compliance', color: '#2B5C9E', sections: pages.map((p) => ({ name: p.name, icon, pages: [p] })) });
+  assert.equal(startOf(work(cases, lists as typeof cases)), '/compliance/watch-list');
+  assert.equal(startOf(work(cases)), '/compliance/cases');
+  assert.equal(startOf(work()), undefined);
 });
 
 test('the search needs every word and puts names that start with it first', () => {
