@@ -11626,8 +11626,10 @@ export interface components {
             loan: components["schemas"]["Loan"];
             version: number;
             application?: components["schemas"]["Named"];
-            /** @description The savings account of the loan */
-            account: components["schemas"]["Named"];
+            /** @description The savings account of the loan. A loan from another system can be without one */
+            account?: components["schemas"]["Named"];
+            /** @description The loan came from another system on this day */
+            brought_on?: components["schemas"]["Day"];
             purpose?: string;
             sector?: string;
             employer?: string;
@@ -11687,7 +11689,7 @@ export interface components {
          * @description applied: money that waited for its day paid what was due
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought";
         LoanMovement: {
             /** Format: uuid */
             id: string;

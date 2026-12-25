@@ -50,7 +50,7 @@ function PayForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.payment.make';
   const id = a.loan.id;
   const due = p.due.total;
-  const { f, set, setForm } = useForm({ what: 'pay' as Schemas['LoanPaymentWhat'], on: p.on, amount: zero(due) ? '' : due, account_id: usual(p, a.account.id), extra: '', note: '' }, right);
+  const { f, set, setForm } = useForm({ what: 'pay' as Schemas['LoanPaymentWhat'], on: p.on, amount: zero(due) ? '' : due, account_id: usual(p, a.account?.id), extra: '', note: '' }, right);
   const [signed, setSigned] = useState<Signed>(nobody);
   const saving = useSaving();
   const closes = f.what === 'close';
@@ -135,7 +135,7 @@ export function Refund(known: Known) {
 function RefundForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.payment.refund';
   const id = a.loan.id;
-  const { f, set } = useForm({ amount: p.held, account_id: usual(p, a.account.id), reason: '' }, right);
+  const { f, set } = useForm({ amount: p.held, account_id: usual(p, a.account?.id), reason: '' }, right);
   const saving = useSaving();
   return (
     <Form title="Give money back" right={right} saving={saving} fields={['amount', 'account_id', 'reason']} onSave={async () => {
@@ -161,7 +161,7 @@ export function HowPaid(known: Known) {
 function HowPaidForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.account.paying';
   const id = a.loan.id;
-  const { f, set } = useForm({ account_id: usual(p, a.account.id), automatic: a.automatic }, right);
+  const { f, set } = useForm({ account_id: usual(p, a.account?.id), automatic: a.automatic }, right);
   const [signed, setSigned] = useState<Signed>(nobody);
   const saving = useSaving();
   const next = a.plan.map((x) => x.open).reduce((most, x) => (above(x, most) ? x : most), '0');
@@ -172,7 +172,7 @@ function HowPaidForm({ a, done, p }: Known & { p: Preview }) {
     }}>
       <Fields><AccountChoice p={p} value={f.account_id} onChange={(v) => { setSigned(nobody); set('account_id', v); }} problem={saving.at('account_id')} /></Fields>
       <CheckField label="Take each payment from this account on its day" checked={f.automatic} onChange={(e) => set('automatic', e.target.checked)} />
-      <Note>{f.automatic ? 'The client agreed to this. With too little money a part is taken, and the rest on the next days.' : 'Each payment needs somebody who books it.'} Now: <Link className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>, {a.automatic ? 'by itself' : 'not by itself'}.</Note>
+      <Note>{f.automatic ? 'The client agreed to this. With too little money a part is taken, and the rest on the next days.' : 'Each payment needs somebody who books it.'} {a.account && <>Now: <Link className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>, {a.automatic ? 'by itself' : 'not by itself'}.</>}</Note>
       {f.automatic && f.account_id && <Signers key={f.account_id} id={f.account_id} sum={next} onChange={setSigned} />}
     </Form>
   );

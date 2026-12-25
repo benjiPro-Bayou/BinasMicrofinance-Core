@@ -183,9 +183,11 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		return out, err
 	}
 	x := l.plan()
-	first, err := products.Explain(l.contract, l.from)
-	if err != nil {
-		return out, err
+	first := coreapi.LoanAnswer{Installments: []coreapi.LoanInstallment{}}
+	if l.contract.Terms.Loan.Principal.IsPositive() { // or all was late when it came
+		if first, err = products.Explain(l.contract, l.from); err != nil {
+			return out, err
+		}
 	}
 	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(x, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(l.held), Automatic: l.automatic,
 		ToCome: l.text(l.toCome), IncomeStopped: l.status == coreapi.LoanRuns && l.stopped(s), Reason: l.reason, FirstPlan: first.Installments, Plan: []coreapi.LoanSchedulePayment{}, StartFees: []coreapi.LoanStartFee{}, Parts: []coreapi.LoanPart{},
@@ -222,7 +224,10 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		if err != nil {
 			return out, err
 		}
-		out.Account = coreapi.Named{Id: *l.money, Name: known[*l.money]}
+		out.Account = &coreapi.Named{Id: *l.money, Name: known[*l.money]}
+	}
+	if l.contract.Brought != nil {
+		out.BroughtOn = ptr(l.since())
 	}
 	if err := errors.Join(l.papers(ctx, q, &out), l.story(ctx, q, &out)); err != nil {
 		return out, err
