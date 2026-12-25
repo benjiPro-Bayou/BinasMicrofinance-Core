@@ -42,6 +42,9 @@ export function usePossible(id: string, cash: boolean, sum: string) {
 
 export const kinds: Record<Payment['kind'], string> = { deposit: 'Deposit', withdrawal: 'Withdrawal', transfer: 'Transfer' };
 export const nameOf = (p: Payment) => (p.undoes ? `${kinds[p.kind]}, taken back` : p.cheque ? `${kinds[p.kind]} by cheque` : kinds[p.kind]);
+export const paymentOf = (request: string, signal: AbortSignal): Promise<{ data?: { items: { id: string }[] }; error?: unknown }> => core.GET('/counter/payments', { params: { query: { request } }, signal });
+export const remittanceOf: typeof paymentOf = (request, signal) => core.GET('/remittances', { params: { query: { request } }, signal });
+export const remittancePage = (id: string) => `/teller/remittance/${id}`;
 export const receiptPage = (id: string) => `/teller/transactions/${id}`;
 /** Whether cash came into the drawer. A deposit that is taken back goes out. */
 export const cameIn = (p: Payment) => (p.kind === 'deposit') !== p.amount.startsWith('-');

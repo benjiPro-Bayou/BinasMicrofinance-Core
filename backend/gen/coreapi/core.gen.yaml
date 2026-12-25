@@ -6395,6 +6395,8 @@ paths:
       operationId: getRemittanceRules
       summary: Amounts, fee and days for money sent by name
       x-action: remittances.rule.view
+      parameters:
+        - { name: amount, in: query, schema: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$" }, description: "Says what sending this amount costs" }
       responses:
         "200":
           description: Amounts, fee and days for money sent by name
@@ -12987,6 +12989,13 @@ components:
         percent: { type: string }
         days: { type: integer }
         reason: { type: string }
+        cost:
+          type: object
+          description: For the amount that was asked, when there are rules
+          required: [fee, total]
+          properties:
+            fee: { type: string }
+            total: { type: string, description: What the sender pays in cash }
         waits: { $ref: "#/components/schemas/Waits" }
     RemittanceRulesInput:
       type: object

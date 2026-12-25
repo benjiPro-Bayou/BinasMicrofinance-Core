@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Card, Details, Fields, FindField, Note, PageHead, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
@@ -14,13 +15,13 @@ import { findAtCounter, useSentBefore, useServed, type Served } from './data';
 export type Serving<T> = { of: Served; sent?: T; to?: Choice; currencies: Money[]; turn: Schemas['CashTurn']; next: () => void };
 
 /** The frame of the work at the counter: an open drawer, then the client, then the form. `next` begins again with an empty page. */
-export function Serve<T extends { account_id: string }>({ title, right, children }: { title: string; right: string; children: (serving: Serving<T>) => ReactNode }) {
+export function Serve<T extends { account_id: string }>({ title, crumb, right, children }: { title: string; crumb?: [name: string, path: string]; right: string; children: (serving: Serving<T>) => ReactNode }) {
   const mine = useMyDrawer();
   const before = useSentBefore<T>(right);
   const [round, setRound] = useState(0);
   return (
     <>
-      <PageHead title={title} />
+      <PageHead title={title} crumb={crumb && <Link href={crumb[1]}>{crumb[0]}</Link>} />
       <WithDrawer from={mine}>{(turn, { currencies }) => (
         <Loaded from={before}>{({ sent, from, to }) => (
           <Find key={round} first={round ? undefined : from}>{(of) => children({ of, sent: round || of.account.id !== from?.id ? undefined : sent, to: round ? undefined : to, currencies, turn, next: () => setRound((n) => n + 1) })}</Find>

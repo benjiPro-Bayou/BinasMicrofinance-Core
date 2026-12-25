@@ -10883,6 +10883,13 @@ type RemittanceReturn struct {
 
 // RemittanceRules defines model for RemittanceRules.
 type RemittanceRules struct {
+	// Cost For the amount that was asked, when there are rules
+	Cost *struct {
+		Fee string `json:"fee"`
+
+		// Total What the sender pays in cash
+		Total string `json:"total"`
+	} `json:"cost,omitempty"`
 	Currency string `json:"currency"`
 	Days     int    `json:"days"`
 	Fee      string `json:"fee"`
@@ -15475,6 +15482,12 @@ type SaveQuietHoursParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// GetRemittanceRulesParams defines parameters for GetRemittanceRules.
+type GetRemittanceRulesParams struct {
+	// Amount Says what sending this amount costs
+	Amount *string `form:"amount,omitempty" json:"amount,omitempty"`
+}
+
 // SaveRemittanceRulesParams defines parameters for SaveRemittanceRules.
 type SaveRemittanceRulesParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -17673,7 +17686,7 @@ type ServerInterface interface {
 	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
 	// GetRemittanceRules Amounts, fee and days for money sent by name
 	// (GET /remittance-rules)
-	GetRemittanceRules(w http.ResponseWriter, r *http.Request)
+	GetRemittanceRules(w http.ResponseWriter, r *http.Request, params GetRemittanceRulesParams)
 	// SaveRemittanceRules Change the amounts, the fee and the days
 	// (PUT /remittance-rules)
 	SaveRemittanceRules(w http.ResponseWriter, r *http.Request, params SaveRemittanceRulesParams)
@@ -36237,8 +36250,27 @@ func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http
 // GetRemittanceRules operation middleware
 func (siw *ServerInterfaceWrapper) GetRemittanceRules(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRemittanceRulesParams
+
+	// ------------- Optional query parameter "amount" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "amount", r.URL.Query(), &params.Amount, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "amount"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "amount", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetRemittanceRules(w, r)
+		siw.Handler.GetRemittanceRules(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -56476,6 +56508,7 @@ func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSav
 }
 
 type GetRemittanceRulesRequestObject struct {
+	Params GetRemittanceRulesParams
 }
 
 type GetRemittanceRulesResponseObject interface {
@@ -71205,8 +71238,10 @@ func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, 
 }
 
 // GetRemittanceRules operation middleware
-func (sh *strictHandler) GetRemittanceRules(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) GetRemittanceRules(w http.ResponseWriter, r *http.Request, params GetRemittanceRulesParams) {
 	var request GetRemittanceRulesRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.GetRemittanceRules(ctx, request.(GetRemittanceRulesRequestObject))

@@ -59,10 +59,42 @@ func (r rule) feeOf(amount money.Amount) (money.Amount, error) {
 	return fee.Add(fixed)
 }
 
-func Rules(ctx context.Context, q database.Querier) (out coreapi.RemittanceRules, err error) {
+func amountOf(text string, currency money.Currency) (money.Amount, error) {
+	amount, err := money.Parse(text, currency)
+	if err != nil {
+		return amount, httpapi.Wrong("amount", "amount_wrong", "write an amount above zero with the decimals of the currency")
+	}
+	return amount, nil
+}
+
+// Rules gives them, and what it costs to send the amount if there is one.
+func Rules(ctx context.Context, q database.Querier, asked *string) (out coreapi.RemittanceRules, err error) {
 	r, currency, err := rules(ctx, q)
+	if err != nil {
+		return out, err
+	}
 	text := func(d decimal.Decimal) string { return d.StringFixed(int32(currency.Decimals())) }
-	return coreapi.RemittanceRules{Version: r.version, Currency: currency.Code(), Most: text(r.most), MostDay: text(r.mostDay), Fee: text(r.fee), Percent: r.percent.String(), Days: r.days, Reason: r.reason}, err
+	out = coreapi.RemittanceRules{Version: r.version, Currency: currency.Code(), Most: text(r.most), MostDay: text(r.mostDay), Fee: text(r.fee), Percent: r.percent.String(), Days: r.days, Reason: r.reason}
+	if asked == nil || r.version == 0 {
+		return out, nil
+	}
+	amount, err := amountOf(*asked, currency)
+	if err != nil {
+		return out, err
+	}
+	fee, err := r.feeOf(amount)
+	if err != nil {
+		return out, err
+	}
+	total, err := amount.Add(fee)
+	if err != nil {
+		return out, err
+	}
+	out.Cost = &struct {
+		Fee   string `json:"fee"`
+		Total string `json:"total"`
+	}{text(fee.Decimal()), text(total.Decimal())}
+	return out, nil
 }
 
 func SaveRules(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.RemittanceRulesInput) (int, error) {

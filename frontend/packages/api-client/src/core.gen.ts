@@ -11592,6 +11592,12 @@ export interface components {
             percent: string;
             days: number;
             reason: string;
+            /** @description For the amount that was asked, when there are rules */
+            cost?: {
+                fee: string;
+                /** @description What the sender pays in cash */
+                total: string;
+            };
             waits?: components["schemas"]["Waits"];
         };
         RemittanceRulesInput: {
@@ -22542,7 +22548,10 @@ export interface operations {
     };
     getRemittanceRules: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Says what sending this amount costs */
+                amount?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

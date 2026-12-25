@@ -91,6 +91,15 @@ function placeOfLimits(action: string, record: string, address = '', client?: un
   return `/administration/${action === 'limits.rule.save' ? 'client-blocks' : 'office-limits'}`;
 }
 
+/** Money sent by name: what a teller does with cash is in the branch portal. */
+function placeOfRemittances(action: string, record: string, address = '') {
+  if (action === 'remittances.sending.make') return '/teller/remittance/send';
+  if (action === 'remittances.payout.make') return '/teller/remittance';
+  if (action === 'remittances.rule.save') return '/back-office/remittances';
+  const id = address.match(/\/remittances\/([^/?]+)/)?.[1] ?? record;
+  return `/${action === 'remittances.release.save' ? 'back-office/remittances' : 'teller/remittance'}/${id}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
@@ -105,6 +114,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
+  if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');
   const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];

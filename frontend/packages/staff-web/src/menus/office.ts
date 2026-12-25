@@ -34,7 +34,7 @@ export const office: Workspace[] = [
     { name: 'Payments', icon: ArrowLeftRight, pages: [
       { name: 'Transfers', path: '/back-office/transfers', sees: ['accounts.transfer.make'] },
       { name: 'Standing instructions', path: '/back-office/standing-instructions', sees: ['accounts.account.view'] },
-      { name: 'Remittances', path: '/back-office/remittances', waits: later },
+      { name: 'Remittances', path: '/back-office/remittances', sees: ['remittances.remittance.view', 'remittances.rule.view'] },
       { name: 'Currency exchange', path: '/back-office/currency-exchange', waits: later },
     ] },
     { name: 'Companies', icon: Building, pages: [
