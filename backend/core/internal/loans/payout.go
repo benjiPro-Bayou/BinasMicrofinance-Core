@@ -268,7 +268,7 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 		return nil, err
 	}
 	if !slices.ContainsFunc(list, func(b accounts.Brief) bool { return b.ID == in.AccountId }) {
-		return nil, httpapi.Wrong(field+"account_id", "account_wrong", "choose an active savings account of this client in "+a.currency)
+		return nil, httpapi.Wrong(field+"account_id", "savings_wrong", "choose an active savings account of this client in "+a.currency)
 	}
 	terms, offer, err := asPaid(*p.contract, c.BusinessDate)
 	if err != nil {

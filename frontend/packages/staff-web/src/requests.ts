@@ -38,6 +38,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
 
 const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
+  'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
 };
 
 /** Pages of the branch portal. */
@@ -62,13 +63,24 @@ function placeOfClients(action: string, record: string, fresh?: boolean, kind?: 
   }
 }
 
-/** Pages of loan applications. The address says which client an answer is about. */
+/** Pages of loans and their applications. The address says which client an answer is about. */
 function placeOfLoans(action: string, record: string, fresh?: boolean, address = '') {
   const home = '/back-office/loan-applications';
   if (action === 'loans.rule.save' || action === 'loans.connection.save') return home;
   if (action === 'loans.application.save') return fresh || !record ? `${home}/new` : `${home}/${record}/edit`;
+  if (address.endsWith('/payout')) return `${home}/${record}/payout`;
+  const loan = address.match(/\/loans\/([^/?]+)/)?.[1];
+  if (loan) return `/back-office/loans/${loan}`;
   const client = address.match(/\/facts\/([^/?]+)/)?.[1];
   return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
+}
+
+/** Pages of statements of banks and partners. For a match by hand, the kind is the account whose lines were chosen. */
+function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, address = '') {
+  const home = '/accounting/partner-matching';
+  if (action === 'matching.match.add') return `${home}/${kind}`;
+  const [, of, record] = address.match(/\/matching\/(sources|lines|matches)\/([^/?]+)/) ?? [];
+  return !record || fresh && of === 'sources' ? home : `${home}/${of === 'sources' ? '' : `${of}/`}${record}`;
 }
 
 /** Pages of accounts and shares. The address names the account, because a transfer also changes the other one. The page of an account leads on to its own kind. */
@@ -99,6 +111,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'reports.schedule.save') return `/back-office/reports/by-time/${fresh || !record ? 'new' : record}`;
   if (action === 'reports.large.ask') return `/accounting/all-reports/${address?.match(/\/reports\/([^/?]+)/)?.[1] ?? ''}`;
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
+  if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
   if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';

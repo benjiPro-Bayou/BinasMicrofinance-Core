@@ -53,7 +53,7 @@ export function EntryForm({ accounts, rule }: { accounts: Account[]; rule?: Rule
       <Fields>
         <FindField label="Office" required value={f.office} onChange={(c) => set('office', c)} find={findOffices} problem={at('office_id')} />
         <CurrencyField of={currencies} value={currency} onChange={(c) => set('currency', c)} problem={at('currency')} />
-        <TextField label="Date" type="date" value={f.date} onChange={(e) => set('date', e.target.value)} hint="Empty for the business date; at most 31 days back" problem={at('date')} />
+        <TextField label="Date" type="date" value={f.date} onChange={(e) => set('date', e.target.value)} hint="Empty for the business date. Earlier days only while they are open" problem={at('date')} />
         <TextField label="Reference number" maxLength={60} value={f.reference} onChange={(e) => set('reference', e.target.value)} problem={at('reference')} />
       </Fields>
       {both.map((side) => (

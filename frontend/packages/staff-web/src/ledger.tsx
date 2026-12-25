@@ -10,7 +10,8 @@ export type Account = Schemas['LedgerAccount'];
 export type Kind = Schemas['LedgerKind'];
 export const kinds: Record<Kind, string> = { asset: 'Asset', liability: 'Liability', equity: 'Equity', income: 'Income', expense: 'Expense' };
 export const manuals: Record<Account['manual'], string> = { both: 'Debit and credit', debit: 'Debit only', credit: 'Credit only', none: 'None' };
-export const entryKinds: Record<Schemas['LedgerEntryKind'], [string, Tone]> = { manual: ['By hand', 'info'], system: ['System', 'off'], opening: ['Opening', 'info'], reversal: ['Reversal', 'wait'] };
+export const entryKinds: Record<Schemas['LedgerEntryKind'], [string, Tone]> = { manual: ['By hand', 'info'], system: ['System', 'off'], opening: ['Opening', 'info'], reversal: ['Reversal', 'wait'], year_end: ['Year end', 'off'] };
+export const cashFlows: Record<Account['cash_flow'], string> = { cash: 'Cash itself', operating: 'Daily work', investing: 'Things bought to keep', financing: 'Own capital and borrowing' };
 
 export const useChart = () => useLoad('chart', (signal) => core.GET('/ledger/accounts', { signal }));
 export const accountName = (a?: { code: string; name: string }) => (a ? `${a.code} ${a.name}` : '');
@@ -47,6 +48,6 @@ export const paymentFields = [
   ['account_number', 'Account number'], ['cheque_number', 'Cheque number'], ['routing_code', 'Routing code'], ['receipt_number', 'Receipt number'], ['bank_number', 'Bank number'],
 ] as const;
 
-const sources: Record<string, string> = { 'manual.entry': 'Booked by hand', 'manual.reversal': 'Reversed by hand', 'opening.balance': 'Opening balances' };
+const sources: Record<string, string> = { 'manual.entry': 'Booked by hand', 'manual.reversal': 'Reversed by hand', 'opening.balance': 'Opening balances', 'suspense.added': 'Money not matched yet', 'suspense.solved': 'Money matched' };
 /** What happened, in words. */
 export const cameFrom = (source: string) => sources[source] ?? source.replaceAll(/[._]/g, ' ');
