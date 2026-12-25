@@ -21,7 +21,7 @@ export const areas: Record<Report['area'], string> = {
   accounting: 'Accounting', offices: 'Offices and staff', loans: 'Loans', clients: 'Clients', savings: 'Savings', payments: 'Payments', cash: 'Cash', compliance: 'Compliance',
 };
 export const kinds: Record<Report['kind'], string> = { table: 'Table', chart: 'Chart and table', number: 'One number', letter: 'Letter' };
-export const did: Record<Schemas['ReportWhat'], string> = { tried: 'Tried', seen: 'Seen', printed: 'Printed', excel: 'Excel', csv: 'CSV' };
+export const did: Record<Schemas['ReportWhat'], string> = { tried: 'Tried', seen: 'Seen', printed: 'Printed', excel: 'Excel', csv: 'CSV', made: 'Made in the background' };
 
 export const useReports = () => useLoad('reports', (signal) => core.GET('/reports', { signal }));
 
