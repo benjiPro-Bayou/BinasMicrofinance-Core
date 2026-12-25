@@ -1177,7 +1177,7 @@ Mended:
 - A payment could read the outgoing payments of the whole institution, when the statistics of the database were old.
 - Records were looked up by a list of numbers, for which the database planned anew each time.
 - Reading what one account of the books holds went through all its lines. It took 0.5 seconds with 6 million
-  payments, more every month, and now takes 2 ms (migration 0093).
+  payments, more every month, and now takes 2 ms (migration 0094).
 
 Repeat it with `BINAS_LOAD`; `backend/core/internal/app/load_test.go` says how. Not measured:
 

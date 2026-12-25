@@ -223,7 +223,7 @@ func (s crowd) pays(atOnce int, until func() bool) paid {
 	}
 	lasted := time.Since(began)
 	slices.Sort(took)
-	return paid{done: len(took), second: int(float64(len(took)) / lasted.Seconds()), half: took[len(took)/2], worst: took[len(took)*99/100], longest: took[len(took)-1], fault: fault.Load()}
+	return paid{done: len(took), second: int(time.Duration(len(took)) * time.Second / lasted), half: took[len(took)/2], worst: took[len(took)*99/100], longest: took[len(took)-1], fault: fault.Load()}
 }
 
 func forSome(d time.Duration) func() bool {
@@ -338,15 +338,14 @@ func (s crowd) statements(payments int) {
 		return
 	}
 	if payments > 0 {
-		rows, err := s.copy.db.Owner.Query(ctx, `SELECT calls::float8 / $1, total_exec_time / $1, mean_exec_time, left(CASE WHEN toplevel THEN '' ELSE '   in: ' END || regexp_replace(query, '\s+', ' ', 'g'), 160) FROM pg_stat_statements
+		rows, err := s.copy.db.Owner.Query(ctx, `SELECT to_char(calls::numeric / $1, 'FM99990.00'), to_char(total_exec_time::numeric / $1, 'FM99990.000'), to_char(mean_exec_time::numeric, 'FM99990.000'), left(CASE WHEN toplevel THEN '' ELSE '   in: ' END || regexp_replace(query, '\s+', ' ', 'g'), 160) FROM pg_stat_statements
 			WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database()) ORDER BY total_exec_time DESC LIMIT 60`, payments)
 		if err != nil {
 			s.t.Fatal(err)
 		}
-		var calls, all, one float64
-		var text string
+		var calls, all, one, text string
 		if _, err := pgx.ForEachRow(rows, []any{&calls, &all, &one, &text}, func() error {
-			s.t.Logf("for one payment %5.2f times, %6.3f ms together, %6.3f ms each: %s", calls, all, one, text)
+			s.t.Logf("for one payment %s times, %s ms together, %s ms each: %s", calls, all, one, text)
 			return nil
 		}); err != nil {
 			s.t.Fatal(err)
