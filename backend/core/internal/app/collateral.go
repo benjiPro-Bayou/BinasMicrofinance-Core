@@ -8,6 +8,7 @@ import (
 
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/collateral"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/surveys"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
@@ -50,7 +51,11 @@ func (a *App) ListClientCollateral(ctx context.Context, r coreapi.ListClientColl
 
 func (a *App) SaveClientCollateral(ctx context.Context, r coreapi.SaveClientCollateralRequestObject) (coreapi.SaveClientCollateralResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return collateral.Save(ctx, tx, c, r.Id, r.Item, *r.Body)
+		version, err := collateral.Save(ctx, tx, c, r.Id, r.Item, *r.Body)
+		if err == nil && r.Body.Version > 0 {
+			err = loans.SecurityStays(ctx, tx, r.Id, r.Item)
+		}
+		return version, err
 	})
 	if err != nil {
 		return nil, err
