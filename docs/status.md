@@ -1033,3 +1033,24 @@ Limits:
   new money.
 - An institution that exists already adds the reports itself, from
   `deploy/start/ethiopia.json`.
+
+## 2K Unusual payments and cases, the first part
+
+Rules look at payments, find what is unusual, and the compliance office decides about it. Only the core so
+far. Decisions: `docs/decisions/0037-compliance.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A15.4 a rule is changed in the portal; each alert has an owner, a decision and a reason; other staff do not see the case | `TestRulesThatLookAtPayments`, `TestCasesThatNobodyElseSees`: with a teller, a loan officer, a branch manager, an administrator and an auditor | No pages yet |
+
+Limits:
+
+- **The amounts are samples** until somebody from compliance confirms them.
+- Not built yet: large cash, payments that wait for a risk, ratios, and reports for the authority.
+- The rules count only in the currency of the institution. Money sent by name does not go through an
+  account, so these rules do not see it.
+- The rules look at payments since the installation of this version, and at 90 days before it as history.
+- The time that the job needs with 100 million payments a month was not measured. That is part of 2L.
+- An institution that exists already must give two people the rights under "Unusual payments and
+  cases". Until then alerts have no owner.
+- Two administrators together can give somebody the rights to see cases. The audit trail shows it.

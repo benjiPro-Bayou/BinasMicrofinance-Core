@@ -61,7 +61,12 @@ func (m *Module) Report(ctx context.Context, i *program.Institution, p coreapi.G
 		}
 		offices = below
 	}
-	const chosen = ` r.id >= platform.first_key_of($1) AND r.id < platform.first_key_of($2) AND ($3::uuid[] IS NULL OR r.office_id = ANY($3))`
+	secret, err := m.access.Secret(ctx, i.Pool)
+	if err != nil {
+		return out, err
+	}
+	const chosen = ` r.id >= platform.first_key_of($1) AND r.id < platform.first_key_of($2) AND ($3::uuid[] IS NULL OR r.office_id = ANY($3))
+			AND NOT EXISTS (SELECT FROM unnest($4::text[]) x WHERE starts_with(r.action, x || '.'))`
 	rows, err := i.Pool.Query(ctx, `
 		SELECT r.action, count(*), count(*) FILTER (WHERE r.state = 'approved'), count(*) FILTER (WHERE r.state = 'rejected'),
 			count(*) FILTER (WHERE r.state IN ('sent_back', 'corrected')), count(*) FILTER (WHERE r.state = 'taken_back'),
@@ -69,7 +74,7 @@ func (m *Module) Report(ctx context.Context, i *program.Institution, p coreapi.G
 			(percentile_disc(0.5) WITHIN GROUP (ORDER BY ceil(extract(epoch FROM a.at - r.asked_at) / 60)))::integer
 		FROM approvals.request r LEFT JOIN LATERAL (
 			SELECT min(s.at) AS at FROM approvals.step s WHERE s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back', 'against', 'abstained')) a ON true
-		WHERE`+chosen+` GROUP BY ROLLUP (r.action) ORDER BY r.action NULLS FIRST`, start, end, offices)
+		WHERE`+chosen+` GROUP BY ROLLUP (r.action) ORDER BY r.action NULLS FIRST`, start, end, offices, secret)
 	if err != nil {
 		return out, err
 	}
@@ -89,7 +94,7 @@ func (m *Module) Report(ctx context.Context, i *program.Institution, p coreapi.G
 	rows, err = i.Pool.Query(ctx, `
 		SELECT r.maker_id, s.user_id, count(*), count(*) FILTER (WHERE s.what <> 'approved')
 		FROM approvals.request r JOIN approvals.step s ON s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back', 'against', 'abstained')
-		WHERE`+chosen+` GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 100`, start, end, offices)
+		WHERE`+chosen+` GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 100`, start, end, offices, secret)
 	if err != nil {
 		return out, err
 	}

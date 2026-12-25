@@ -31,6 +31,9 @@ const (
 )
 
 func (m *Module) trailFilter(ctx context.Context, i *program.Institution, me Me, p coreapi.ListAuditLinesParams) (f audit.Filter, err error) {
+	if f.Secret, err = m.Secret(ctx, i.Pool); err != nil {
+		return f, err
+	}
 	from, until := me.rules.today().Add(1-trailDays), me.rules.today()
 	if p.Until != nil {
 		until = *p.Until
@@ -186,7 +189,11 @@ func (m *Module) TrailLine(ctx context.Context, i *program.Institution, id uuid.
 	if err != nil {
 		return out, err
 	}
-	if !known {
+	secret, err := m.Secret(ctx, i.Pool)
+	if err != nil {
+		return out, err
+	}
+	if !known || e.Tells(secret) {
 		return out, record.NotFound
 	}
 	office := uuid.Nil
@@ -218,8 +225,12 @@ func (m *Module) History(ctx context.Context, i *program.Institution, id uuid.UU
 	if err != nil {
 		return nil, nil, err
 	}
+	secret, err := m.Secret(ctx, i.Pool)
+	if err != nil {
+		return nil, nil, err
+	}
 	kind, limit := "change", listing.Limit(most)
-	list, err := audit.Find(ctx, i.Pool, audit.Filter{From: time.Unix(0, 0), Until: time.Now().Add(time.Hour), Kind: &kind, RecordID: &id, Before: before, Values: true}, limit+1)
+	list, err := audit.Find(ctx, i.Pool, audit.Filter{From: time.Unix(0, 0), Until: time.Now().Add(time.Hour), Kind: &kind, RecordID: &id, Before: before, Values: true, Secret: secret}, limit+1)
 	if err != nil {
 		return nil, nil, err
 	}

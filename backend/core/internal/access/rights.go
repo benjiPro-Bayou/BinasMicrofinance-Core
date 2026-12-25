@@ -270,6 +270,15 @@ func powerOf(ctx context.Context, q database.Querier, today day.Date, actor chan
 	return p, nil
 }
 
+// mayGive says whether somebody can give a right to others. Administrators do
+// not see secret records, but the compliance office gets its first people from
+// them. So who shapes the roles everywhere can give these rights, never to
+// oneself.
+func (m *Module) mayGive(p power, name action.Name, l coreapi.RightLevel, largest *decimal.Decimal, scope coreapi.RoleOffices, office uuid.UUID) bool {
+	return p.covers(name, l, largest, scope, office) ||
+		m.catalogue.IsSecret(name) && p.covers("access.matrix.save", coreapi.RightLevelMake, nil, coreapi.RoleOfficesAll, uuid.Nil)
+}
+
 // covers says whether somebody has a right in every office where the other
 // one would get it.
 func (p power) covers(name action.Name, l coreapi.RightLevel, largest *decimal.Decimal, scope coreapi.RoleOffices, office uuid.UUID) bool {
@@ -370,6 +379,16 @@ func (m *Module) allRights(ctx context.Context, q database.Querier, me Me) (righ
 		rights[string(name)] = l.name()
 	}
 	return rights, exports, nil
+}
+
+// Secret gives the records of which the one who asks must not hear.
+func (m *Module) Secret(ctx context.Context, q database.Querier) ([]string, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rights, _, err := m.allRights(ctx, q, me)
+	return m.catalogue.Secret(func(view action.Name) bool { return rights[string(view)] != "" }), err
 }
 
 // roleNames gives the names of the roles that count on a day.
