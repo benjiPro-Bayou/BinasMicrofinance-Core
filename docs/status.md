@@ -781,8 +781,10 @@ their second month.
 
 Limits:
 
-- **Not built yet:** payments in cash at the counter, the ready reports of loans,
-  and charges that a person adds by hand to a loan.
+- **Not built yet:** payments in cash at the counter, and charges that a person
+  adds by hand to a loan.
+- The ready reports of loans show how a loan stood at the last day end. An
+  institution that exists already does not get them by itself.
 - Old loans come in with a file (Bulk import, Loans), each in the middle of its
   life. Not taken over: guarantors and securities, payments that were made there,
   the rest that a product asks with the last payment, and loans that were written
@@ -855,13 +857,13 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** ready reports of accounts and loans (they need 2C), sending to
-  a partner or a folder, and files by e-mail.
+- **Not built:** sending to a partner or a folder, and files by e-mail. Ready
+  reports of loans: `TestReportsOnLoans`.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The
   real speed was not measured; that is part of 2L.
 - Which columns hide their digits is chosen by the author of a report. No report of
-  today holds such numbers; those of accounts will.
+  today holds such numbers, except "Payments of loans".
 - Kept reports are removed after 400 days. This is not a setting yet.
 - An installation that exists already must give its roles the new rights: "Send
   reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".

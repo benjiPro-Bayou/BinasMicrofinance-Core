@@ -294,6 +294,7 @@ type Start []struct {
 	ByAccount   bool                `json:"by_account"`
 	ByStaff     bool                `json:"by_staff"`
 	Totals      []string            `json:"totals"`
+	Hidden      []string            `json:"hidden"` // columns whose digits are hidden
 	Letter      []string            `json:"letter"`
 	Query       []string            `json:"query"` // its lines
 }
@@ -312,6 +313,9 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		if r.Letter != nil {
 			letter := strings.Join(r.Letter, "\n")
 			in.Letter = &letter
+		}
+		if r.Hidden != nil {
+			in.Hidden = &r.Hidden
 		}
 		id, err := uuid.NewV7()
 		if err != nil {
