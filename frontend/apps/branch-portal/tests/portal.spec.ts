@@ -117,6 +117,7 @@ test('only our own scripts run', async ({ request }) => {
   const one = await policy();
   expect(one).not.toContain("script-src 'self' 'unsafe-inline'");
   expect(one).not.toBe(await policy());
+  expect((await request.get('/branch')).headers()['content-security-policy']).toContain('strict-dynamic');
 });
 
 for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports', 'branch-manager/reports?tab=kept', 'branch-manager/reports/by-time/new']) {
