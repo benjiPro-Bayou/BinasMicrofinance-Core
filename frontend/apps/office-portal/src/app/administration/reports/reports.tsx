@@ -8,8 +8,8 @@ import { core } from '@binas/staff-web/core';
 import { amount } from '@binas/staff-web/amounts';
 import { useCalm, useLoad, usePages } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
-import { fullDay, fullTime, NewestFirst } from '@binas/staff-web/parts';
-import { areas, did, kinds } from '@binas/staff-web/reports';
+import { fullTime, NewestFirst } from '@binas/staff-web/parts';
+import { areas, did, factOf, kinds } from '@binas/staff-web/reports';
 
 export function Reports() {
   const { makes, sees } = useRights();
@@ -63,7 +63,7 @@ function Made() {
         { name: 'Number', cell: (r) => `RP-${r.number}` },
         { name: 'Time', cell: (r) => fullTime(r.started_at) },
         { name: 'Person', cell: (r) => r.who },
-        { name: 'Choices', cell: (r) => r.choices.map((c) => (/^\d{4}-\d\d-\d\d$/.test(c.value) ? `${c.name} ${fullDay(c.value)}` : c.value)).join(', ') },
+        { name: 'Choices', cell: (r) => r.choices.map(factOf).join(', ') },
         { name: 'What', cell: (r) => did[r.what] },
         { name: 'Rows', right: true, cell: (r) => (r.problem ? <Chip tone="bad">Failed</Chip> : r.rows === undefined ? '' : amount(String(r.rows))) },
       ]} />
@@ -76,9 +76,10 @@ function Made() {
 const Rules = () => (
   <Card title="Rules for every report">
     <Details items={[
-      ['Changes', 'A report only reads. It cannot change data.'], ['Time', 'It stops after 2 minutes.'], ['Rows on the screen', 'At most 1,000; the total is of all rows.'], ['Rows in a file', 'At most 20,000.'],
+      ['Changes', 'A report only reads. It cannot change data.'], ['Time', 'It stops after 2 minutes.'], ['Rows on the screen', 'At most 1,000; the total is of all rows.'], ['Rows in a file', 'At most 20,000. With a second person, at most 200,000.'],
       ['Offices', 'Only those of the role. The system adds them; a query cannot widen them.'], ['New and changed reports', 'Nobody can use them before a second person approves.'], ['Out of the system', 'Only with a role that may take data out.'],
+      ['Sent by time', 'Three tries, then the administrators hear it.'], ['Kept', '400 days, for the person it was made for.'],
     ]} />
-    <Note>These numbers are part of the program. Sending reports by time and larger files with a second person come with the reports of the loans in stage 2.</Note>
+    <Note>These numbers are part of the program. Reports are sent by time under Back office, Reports.</Note>
   </Card>
 );
