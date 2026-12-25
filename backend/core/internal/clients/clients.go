@@ -392,6 +392,30 @@ func Shorts(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.
 	return out, err
 }
 
+// Holder is what the rules of an account ask about a client.
+type Holder struct {
+	Short
+	Level                  int
+	BornOn                 *day.Date
+	Gender, Classification string
+}
+
+func Holders(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Holder, error) {
+	list, err := read(ctx, q, `WHERE c.id = ANY($1)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]Holder{}
+	for _, c := range list {
+		h := Holder{Short: Short{c.name, c.number, c.kind, c.status, c.office}, Level: c.level, BornOn: c.bornOn, Classification: value(c.details.Classification)}
+		if p := c.details.Person; p != nil {
+			h.Gender = value(p.Gender)
+		}
+		out[c.id] = h
+	}
+	return out, nil
+}
+
 // InOffice says whether an office has clients who are not over.
 func InOffice(ctx context.Context, q database.Querier, offices ...uuid.UUID) (yes bool, err error) {
 	return yes, q.QueryRow(ctx, `SELECT EXISTS (SELECT FROM clients.total WHERE office_id = ANY($1) AND status IN ('pending', 'active') AND clients > 0)`, offices).Scan(&yes)

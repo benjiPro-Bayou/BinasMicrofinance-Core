@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/imports"
@@ -51,7 +52,7 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 		return err
 	}
 	for _, more := range []func(context.Context, database.Querier, []uuid.UUID) (map[uuid.UUID]string, error){
-		ledger.Names, products.Names, reports.Names, imports.FileNames, clients.Names, files.Names, watch.Names} {
+		ledger.Names, products.Names, reports.Names, imports.FileNames, clients.Names, accounts.Names, files.Names, watch.Names} {
 		found, err := more(ctx, q, ids)
 		if err != nil {
 			return err

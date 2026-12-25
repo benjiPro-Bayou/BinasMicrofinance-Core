@@ -3760,6 +3760,329 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Savings and deposit accounts, the newest first */
+        get: operations["listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The products that a client can have, and why not the others */
+        get: operations["getAccountForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One account */
+        get: operations["getAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Open an account for a client */
+        put: operations["openAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What came in and went out, the newest first */
+        get: operations["listAccountMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay money into an account */
+        post: operations["depositMoney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/withdrawals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take money out of an account */
+        post: operations["withdrawMoney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move money from this account to another one */
+        post: operations["transferMoney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-entries/{id}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a wrong payment; the interest is worked out again */
+        post: operations["undoAccountEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/blocks/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Block an account or hold some of its money for the client or the branch */
+        put: operations["blockAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/blocks/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End a block of the branch */
+        put: operations["endAccountBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/orders/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Block an account or hold some of its money because a court or an authority says so */
+        put: operations["orderAccountBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/orders/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End the block of a court or an authority */
+        put: operations["endAccountOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/charges/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ask a charge from an account */
+        put: operations["addAccountCharge"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/charges/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Take a charge now, or let the client off it */
+        put: operations["endAccountCharge"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say who owns an account and who signs */
+        put: operations["saveAccountPeople"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/overdraft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say how far an account may go below zero */
+        put: operations["saveAccountOverdraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say who looks after an account */
+        put: operations["assignAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Close an account, withdraw a new one, wake one up or give back unclaimed money */
+        put: operations["changeAccountStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7455,6 +7778,331 @@ export interface components {
             /** @description There are more; write more letters */
             more: boolean;
         };
+        /** @enum {string} */
+        AccountKind: "savings" | "fixed_deposit" | "recurring_deposit";
+        /**
+         * @description pending: opened and waiting for the first deposit; unclaimed: the money was moved away because nobody used the account
+         * @enum {string}
+         */
+        AccountStatus: "pending" | "active" | "dormant" | "unclaimed" | "closed" | "withdrawn";
+        /** @enum {string} */
+        SigningRule: "any" | "two" | "all";
+        /** @enum {string} */
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed";
+        /**
+         * @description debit: no money out; credit: no money in; amount: only this much is held
+         * @enum {string}
+         */
+        StopWhat: "debit" | "credit" | "all" | "amount";
+        /**
+         * @description order: a court or an authority; system: the day end could not work on the account
+         * @enum {string}
+         */
+        StopSource: "client" | "order" | "payment" | "loan" | "system";
+        /** @enum {string} */
+        AccountRole: "owner" | "signer";
+        AccountClientShort: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            number: string;
+            kind: components["schemas"]["ClientKind"];
+        };
+        Account: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AccountKind"];
+            number: string;
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            staff?: components["schemas"]["Named"];
+            status: components["schemas"]["AccountStatus"];
+            /** @description No money can be taken out now */
+            blocked: boolean;
+            currency: string;
+            balance: string;
+            /** @description So much can be taken out now */
+            available: string;
+            opened_on: components["schemas"]["Day"];
+            used_on: components["schemas"]["Day"];
+        };
+        AccountList: {
+            items: components["schemas"]["Account"][];
+            next?: string;
+        };
+        /** @description What the client saves for */
+        AccountGoal: {
+            name: string;
+            amount: components["schemas"]["Amount"];
+            until?: components["schemas"]["Day"];
+        };
+        /** @description A child is no client yet; the parent or guardian is */
+        AccountChild: {
+            name: string;
+            born_on: components["schemas"]["Day"];
+            gender?: string;
+        };
+        AccountPerson: {
+            client: components["schemas"]["AccountClientShort"];
+            role: components["schemas"]["AccountRole"];
+            from_on: components["schemas"]["Day"];
+        };
+        AccountPersonInput: {
+            /** Format: uuid */
+            client_id: string;
+            role: components["schemas"]["AccountRole"];
+        };
+        AccountStop: {
+            /** Format: uuid */
+            id: string;
+            source: components["schemas"]["StopSource"];
+            what: components["schemas"]["StopWhat"];
+            amount?: components["schemas"]["Amount"];
+            reason: string;
+            from_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            ended_on?: components["schemas"]["Day"];
+            end_reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        AccountCharge: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            due_on: components["schemas"]["Day"];
+            amount: components["schemas"]["Amount"];
+            /** @description With its taxes */
+            total: string;
+            /** @enum {string} */
+            status: "open" | "paid" | "waived";
+            ended_on?: components["schemas"]["Day"];
+            note?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        /** @description What counts for this account today */
+        AccountRules: {
+            rate: string;
+            posted: string;
+            balance_least: string;
+            overdraft_most?: string;
+            /** @enum {string} */
+            withdraw: "any" | "notice" | "loan" | "goal";
+            free_from?: components["schemas"]["Day"];
+            balance_most?: string;
+            type?: string;
+            charges: components["schemas"]["AccountRuleCharge"][];
+        };
+        AccountRuleCharge: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            when: string;
+        };
+        AccountFull: {
+            account: components["schemas"]["Account"];
+            version: number;
+            signing: components["schemas"]["SigningRule"];
+            all_above?: components["schemas"]["Amount"];
+            people: components["schemas"]["AccountPerson"][];
+            child?: components["schemas"]["AccountChild"];
+            /** @description The child is old enough. The account waits for the papers of the new owner */
+            child_grown: boolean;
+            goal?: components["schemas"]["AccountGoal"];
+            /** @description So much is held */
+            held: string;
+            overdraft: string;
+            /** @description Earned and not paid in yet */
+            interest: string;
+            interest_until?: components["schemas"]["Day"];
+            /** @description So much waits for the client */
+            unclaimed: string;
+            active_on?: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+            reason?: string;
+            old_numbers: string[];
+            stops: components["schemas"]["AccountStop"][];
+            charges: components["schemas"]["AccountCharge"][];
+            rules: components["schemas"]["AccountRules"];
+            /** @description Not used for longer than the product allows */
+            inactive: boolean;
+            waits: components["schemas"]["Waits"][];
+        };
+        AccountChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            currency: string;
+            /** @description Empty when the client can open it now */
+            why_not: string[];
+            rate: string;
+            opening_least: string;
+            balance_least: string;
+            overdraft_most: string;
+            owners_least: number;
+            owners_most: number;
+            signing: components["schemas"]["SigningRule"];
+            all_above?: components["schemas"]["Amount"];
+            signers: boolean;
+            child: boolean;
+            goal: boolean;
+            description?: string;
+        };
+        AccountForm: {
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            items: components["schemas"]["AccountChoice"][];
+        };
+        AccountOpening: {
+            /** Format: uuid */
+            client_id: string;
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            staff_id?: string;
+            /** @description Other owners and people who sign */
+            people: components["schemas"]["AccountPersonInput"][];
+            signing?: components["schemas"]["SigningRule"];
+            all_above?: components["schemas"]["Amount"];
+            child?: components["schemas"]["AccountChild"];
+            goal?: components["schemas"]["AccountGoal"];
+            overdraft?: components["schemas"]["Amount"];
+        };
+        Movement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            kind: components["schemas"]["MovementKind"];
+            /** @description Below zero goes out */
+            amount: string;
+            balance?: string;
+            date: components["schemas"]["Day"];
+            value_on: components["schemas"]["Day"];
+            text: string;
+            other?: components["schemas"]["AccountOther"];
+            payment_type?: components["schemas"]["Named"];
+            receipt?: string;
+            reference?: string;
+            note?: string;
+            /** Format: uuid */
+            undoes?: string;
+            undone: boolean;
+            may_undo: boolean;
+        };
+        AccountOther: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+        };
+        MovementList: {
+            items: components["schemas"]["Movement"][];
+            next?: string;
+        };
+        DepositInput: {
+            amount: components["schemas"]["Amount"];
+            /** Format: uuid */
+            payment_type_id: string;
+            /**
+             * Format: uuid
+             * @description Where the money is; without this field the office of the account
+             */
+            office_id?: string;
+            /** @description From this day on it counts for interest; not more than 31 days ago */
+            value_on?: components["schemas"]["Day"];
+            reference?: string;
+            note?: string;
+        };
+        WithdrawalInput: {
+            amount: components["schemas"]["Amount"];
+            /** Format: uuid */
+            payment_type_id: string;
+            /** Format: uuid */
+            office_id?: string;
+            /** @description Who of the owners and signers signed */
+            signed_by?: string[];
+            reference?: string;
+            note?: string;
+        };
+        TransferInput: {
+            /** Format: uuid */
+            to_id: string;
+            amount: components["schemas"]["Amount"];
+            signed_by?: string[];
+            reference?: string;
+            note?: string;
+        };
+        AccountBooked: {
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: int64 */
+            number: number;
+            receipt?: string;
+            balance: string;
+        };
+        AccountUndoing: {
+            reason: string;
+        };
+        AccountStopInput: {
+            what: components["schemas"]["StopWhat"];
+            amount?: components["schemas"]["Amount"];
+            reason: string;
+            /** @description It ends by itself after this day */
+            until_on?: components["schemas"]["Day"];
+        };
+        AccountStopEnd: {
+            reason: string;
+        };
+        AccountChargeInput: {
+            /** Format: uuid */
+            charge_id: string;
+            amount?: components["schemas"]["Amount"];
+            note?: string;
+        };
+        AccountChargeEnd: {
+            /** @enum {string} */
+            what: "pay" | "waive";
+            reason?: string;
+        };
+        AccountPeopleInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The child who is old enough now and owns the account from today on
+             */
+            client_id?: string;
+            people: components["schemas"]["AccountPersonInput"][];
+            signing: components["schemas"]["SigningRule"];
+            all_above?: components["schemas"]["Amount"];
+        };
+        AccountOverdraftInput: {
+            version: components["schemas"]["Version"];
+            amount: components["schemas"]["Amount"];
+            reason?: string;
+        };
+        AccountStaffInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            staff_id?: string;
+        };
+        AccountStatusInput: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            what: "close" | "withdraw" | "wake" | "claim";
+            reason: string;
+            /**
+             * Format: uuid
+             * @description When it closes, what is left goes to this account
+             */
+            to_id?: string;
+            /**
+             * Format: uuid
+             * @description Or it is paid out this way
+             */
+            payment_type_id?: string;
+            signed_by?: string[];
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -7499,6 +8147,19 @@ export interface components {
         MeetingDay: components["schemas"]["Day"];
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
+        AccountKindIs: components["schemas"]["AccountKind"];
+        AccountStatusIs: components["schemas"]["AccountStatus"];
+        /** @description The accounts of this client, also those that the client owns together with others or signs for */
+        AccountClient: string;
+        AccountProduct: string;
+        /** @description The number of a member of staff, or nobody */
+        AccountStaff: string;
+        AccountFor: string;
+        AccountKindWanted: components["schemas"]["AccountKind"];
+        AccountItem: string;
+        MovementFrom: components["schemas"]["Day"];
+        MovementUntil: components["schemas"]["Day"];
+        MovementKindIs: components["schemas"]["MovementKind"];
         ClientStatusIs: components["schemas"]["ClientStatus"];
         /** @description The number of a member of staff, or nobody */
         ClientStaff: string;
@@ -14104,6 +14765,579 @@ export interface operations {
                     "application/json": components["schemas"]["SearchResult"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                kind?: components["parameters"]["AccountKindIs"];
+                status?: components["parameters"]["AccountStatusIs"];
+                /** @description The accounts of this client, also those that the client owns together with others or signs for */
+                client?: components["parameters"]["AccountClient"];
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The number of a member of staff, or nobody */
+                staff?: components["parameters"]["AccountStaff"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Savings and deposit accounts, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccountForm: {
+        parameters: {
+            query: {
+                client: components["parameters"]["AccountFor"];
+                kind: components["parameters"]["AccountKindWanted"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The products that a client can have, and why not the others */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountOpening"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAccountMovements: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["MovementFrom"];
+                until?: components["parameters"]["MovementUntil"];
+                kind?: components["parameters"]["MovementKindIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What came in and went out, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    depositMoney: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositInput"];
+            };
+        };
+        responses: {
+            /** @description Pay money into an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawMoney: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalInput"];
+            };
+        };
+        responses: {
+            /** @description Take money out of an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    transferMoney: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            /** @description Move money from this account to another one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoAccountEntry: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUndoing"];
+            };
+        };
+        responses: {
+            /** @description Take back a wrong payment; the interest is worked out again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    blockAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endAccountBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    orderAccountBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endAccountOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    addAccountCharge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountChargeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endAccountCharge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountChargeEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAccountPeople: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountPeopleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAccountOverdraft: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountOverdraftInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStaffInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeAccountStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStatusInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

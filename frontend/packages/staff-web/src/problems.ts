@@ -2,6 +2,29 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  account_blocked: 'This account is blocked.',
+  account_dormant: 'Nobody used this account for a long time. Wake it up first, with the client and the ID.',
+  account_held: 'Something still holds this account. End that first.',
+  account_over: 'This account is closed or withdrawn.',
+  account_owes: 'The client still owes something here. Pay it in first, or let the client off the charges.',
+  account_pending: 'This account waits for the first deposit.',
+  account_unclaimed: 'The money of this account was moved to unclaimed money. Give it back first.',
+  age_wrong: 'This age does not fit the account.',
+  already_undone: 'This was taken back already.',
+  cash_at_counter: 'Cash is taken and given at the counter, with a drawer.',
+  charge_over: 'This charge is paid or waived already.',
+  child_grown: 'The child is old enough now. The account waits for the papers of the new owner.',
+  ends_by_itself: 'This ends with the loan or the payment that it is for.',
+  no_signers: 'With this account only the owners sign.',
+  no_unclaimed: 'The product has no account for unclaimed money any more. The back office adds it.',
+  not_a_person: 'Only a person can be here.',
+  not_a_signer: 'This client cannot sign for this account.',
+  not_built: 'Deposits with a term cannot be opened yet.',
+  not_the_child: 'This is not an active client with the birth date of the child.',
+  not_undoable: 'Only payments and charges are taken back here.',
+  other_source: 'Who blocked this account also ends the block.',
+  owner_stays: 'An account goes to another client only when its child is old enough.',
+  signers_missing: 'Two people must be able to sign.',
   client_over: 'This client is closed, rejected or withdrawn. Open the client again first.',
   client_merged: 'This record was joined with another one. Change that one.',
   client_refused: 'The compliance office did not agree to this client.',
@@ -315,7 +338,7 @@ const texts: Record<string, string> = {
 };
 
 const named = new Set(['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
-  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong']);
+  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong', 'balance_too_high', 'client_does_not_fit', 'goal_not_reached', 'level_too_low', 'locked_in', 'notice_needed', 'owners_number', 'signatures_missing', 'signing_too_loose', 'too_little', 'too_much', 'too_often', 'too_old']);
 
 export type Problem = { code: string; text: string; field?: string };
 
