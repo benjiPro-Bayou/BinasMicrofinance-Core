@@ -51,6 +51,7 @@ func Actions() []action.Definition {
 		{Name: "loans.payout.cancel", Kind: action.Money, Text: "Take a loan back in the first days", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.payment.make", Kind: action.Money, Text: "Pay a loan from a savings account", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.payment.relieve", Kind: action.Money, Text: "Pay a loan as goodwill, or let go of interest, fees and penalties", Needs: append(slices.Clone(see), "loans.account.view")},
+		{Name: "loans.payment.charge", Kind: action.Money, Text: "Add a fee or a penalty to a loan by hand", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.payment.refund", Kind: action.Money, Text: "Give money back that was too much for a loan", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.payment.undo", Kind: action.Money, Text: "Take a payment of a loan back", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.account.paying", Kind: action.Change, Text: "Say from which account a loan is paid", Needs: append(slices.Clone(see), "loans.account.view")},

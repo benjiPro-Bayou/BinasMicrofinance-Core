@@ -131,3 +131,6 @@ export const findUsers = async (text: string, signal: AbortSignal): Promise<Choi
   if (!data) throw new Error('no answer');
   return data.items.map((u) => ({ id: u.id, name: u.name, note: `${u.username}, ${u.office.name}` }));
 };
+
+/** The business date, the day in the books. Undefined until it is read. */
+export const useToday = () => useLoad('system', (signal) => core.GET('/system', { signal })).data?.business_date;

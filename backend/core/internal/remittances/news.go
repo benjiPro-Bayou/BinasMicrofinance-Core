@@ -17,7 +17,7 @@ import (
 
 // The messages about money sent by name.
 const (
-	Sent    = "remittances.sent"
+	Gone    = "remittances.sent"
 	Waits   = "remittances.waits"
 	PaidOut = "remittances.paid"
 	Back    = "remittances.returned"
@@ -33,7 +33,7 @@ func Messages() []messages.Kind {
 		return messages.Kind{Kind: kind, Name: name, Group: "Money sent by name", Class: inside.PaymentClass, Fields: fields, First: []string{inside.SMS}, Title: title, Body: body, Optional: true}
 	}
 	return []messages.Kind{
-		kind(Sent, "Money sent, to the sender", "Money sent", "You sent [amount] to [receiver]. It waits until [until]. Give the reference on your receipt only to [receiver]. Receipt [number]", amount, receiver, until, number),
+		kind(Gone, "Money sent, to the sender", "Money sent", "You sent [amount] to [receiver]. It waits until [until]. Give the reference on your receipt only to [receiver]. Receipt [number]", amount, receiver, until, number),
 		kind(Waits, "Money waits, to the receiver", "Money waits for you", "[sender] sent you [amount]. Ask [sender] for the reference and bring it with your ID to one of our branches before [until].", amount, field("sender", "Who sent it", "Almaz Tesfaye"), until),
 		kind(PaidOut, "Money given to the receiver", "Your money has arrived", "[receiver] got the [amount] that you sent.", amount, receiver),
 		kind(Back, "Money given back to the sender", "Money given back", "The [amount] that you sent to [receiver] was given back to you. Receipt [number]", amount, receiver, number),
@@ -74,7 +74,7 @@ func Tells(ctx context.Context, tx pgx.Tx, k *personal.Keys, id uuid.UUID) (out 
 		return []News{{Client: x.Client, Kind: Back, Values: map[string]string{"amount": amount, "receiver": x.Receiver, "number": *x.endReceipt}}}, nil
 	}
 	if x.Version == 1 { // not when it was corrected or let go
-		out = append(out, News{Client: x.Client, Kind: Sent, Values: map[string]string{"amount": amount, "receiver": x.Receiver, "until": x.LastDay.String(), "number": x.Receipt}})
+		out = append(out, News{Client: x.Client, Kind: Gone, Values: map[string]string{"amount": amount, "receiver": x.Receiver, "until": x.LastDay.String(), "number": x.Receipt}})
 	}
 	if x.Held || x.phone == nil {
 		return out, nil
