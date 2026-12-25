@@ -31,5 +31,7 @@ REVOKE ALL ON DATABASE $database FROM PUBLIC;
 GRANT CONNECT ON DATABASE $database TO ${database}_app, ${database}_vault;
 SQL
 done
+# The rows of an import wait in a table that is gone when the file is read.
+echo "GRANT TEMPORARY ON DATABASE core_$institution TO core_${institution}_app;"
 echo "\\connect core_$institution"
 cat "$(dirname "$0")/server-log.sql"

@@ -282,6 +282,17 @@ func TestWhenJobsRun(t *testing.T) {
 	s.moveBusinessDate("2026-12-31")
 	s.app.jobs.AnyDay = true
 	s.does("/jobs/day_end/run", nil, "too_far_ahead")
+
+	// A copy that plays old weeks waits for a person, however late it is.
+	e := books{tester: s}.engine("2027-01-05T12:00:00Z", jobs.Step{})
+	e.ByHand = true
+	s.app.jobs = e
+	if err := e.Work(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.businessDate(); got != "2026-12-31" || s.job("day_end")["next_run"] != nil {
+		t.Errorf("nights by hand: %s, next %v", got, s.job("day_end")["next_run"])
+	}
 }
 
 // TestPaymentsBesideTheDayEnd measures how fast clients pay while the day
