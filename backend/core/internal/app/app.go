@@ -32,6 +32,7 @@ import (
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/possible"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/provisions"
 	"binascore.local/backend/core/internal/recovery"
@@ -90,7 +91,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), possible.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -144,6 +145,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
 	a.counter.Join(&a.accounts, &a.loans)
 	collateral.Join(&a.clients)
+	possible.Join(&a.clients)
 	surveys.Join(&a.clients)
 	loans.Join(&a.clients, &a.groups)
 	return a, nil

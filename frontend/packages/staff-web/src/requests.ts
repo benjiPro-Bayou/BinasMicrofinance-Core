@@ -42,7 +42,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
 const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
   'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
-  'provisions.month': ['provisions', true], 'provisions.entry': ['provisions', true], 'provisions.rule': ['provisions'],
+  'provisions.month': ['provisions', true], 'provisions.entry': ['provisions', true], 'provisions.rule': ['provisions'], 'possible.debt': ['possible-debts', true],
 };
 
 /** Pages of the branch portal. */
@@ -134,6 +134,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
   if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
+  if (action === 'possible.debt.save' && fresh) return '/accounting/possible-debts/new';
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);

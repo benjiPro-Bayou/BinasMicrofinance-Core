@@ -507,6 +507,8 @@ const texts: Record<string, string> = {
   provisions_booked: 'The provisions of this month are booked already.',
   provisions_working: 'The provisions are being worked out. Look again in some minutes.',
   provisions_without: 'For some loans no rule says what is put aside. Add them to the provisioning criteria.',
+  possible_closed: 'This was used or ended already.',
+  possible_fixed: 'The client, the kind and the currency stay. End this one and write a new one down.',
   provisions_later: 'A later month is booked already.',
 };
 

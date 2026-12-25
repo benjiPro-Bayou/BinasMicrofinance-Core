@@ -8576,6 +8576,113 @@ paths:
               schema: { $ref: "#/components/schemas/Done" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /possible-debts:
+    get:
+      operationId: listPossibleDebts
+      summary: Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first
+      x-action: possible.debt.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Below" }
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, over, closed], default: open, x-enum-varnames: [PossibleListOpen, PossibleListOver, PossibleListClosed] } }
+        - { name: kind, in: query, description: Of one kind, schema: { $ref: "#/components/schemas/PossibleDebtKind" } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PossibleDebtList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /possible-debts/sums:
+    get:
+      operationId: sumPossibleDebts
+      summary: Possible debts at the end of a day, for the balance sheet
+      x-action: possible.debt.view
+      parameters:
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/Below" }
+        - { name: until, in: query, required: true, description: At the end of this day, schema: { $ref: "#/components/schemas/Day" } }
+        - { name: compare_until, in: query, description: The same sums of another day beside them, schema: { $ref: "#/components/schemas/Day" } }
+      responses:
+        "200":
+          description: Possible debts at the end of a day, for the balance sheet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PossibleDebtSums" }
+        default: { $ref: "#/components/responses/Problem" }
+  /possible-debts/{id}:
+    get:
+      operationId: getPossibleDebt
+      summary: A possible debt with its history
+      x-action: possible.debt.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A possible debt with its history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PossibleDebtFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePossibleDebt
+      summary: Write down or change a possible debt
+      x-action: possible.debt.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PossibleDebtInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /possible-debts/{id}/use:
+    post:
+      operationId: usePossibleDebt
+      summary: Say that a part became a real debt
+      x-action: possible.debt.end
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PossibleDebtUse" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /possible-debts/{id}/end:
+    post:
+      operationId: endPossibleDebt
+      summary: Say that nothing can come of it any more
+      x-action: possible.debt.end
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PossibleDebtEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     WhichFile:
@@ -16931,3 +17038,101 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/ProvisionLoan" } }
         next: { type: string }
+    PossibleDebtKind:
+      type: string
+      enum: [guarantee, letter_of_credit, credit_line]
+      x-enum-varnames: [PossibleGuarantee, PossibleLetterOfCredit, PossibleCreditLine]
+    PossibleDebtState:
+      type: string
+      enum: [open, over, used, ended]
+      x-enum-varnames: [PossibleOpen, PossibleOver, PossibleUsed, PossibleEnded]
+      description: "over: the last day passed, and nobody ended it yet"
+    PossibleDebt:
+      type: object
+      required: [id, version, number, kind, client, office, beneficiary, currency, amount, used, left, security, starts_on, ends_on, state]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        number: { type: string, description: "Such as P-1001" }
+        kind: { $ref: "#/components/schemas/PossibleDebtKind" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        beneficiary: { type: string, description: Who can ask for the money. For a credit line the client }
+        currency: { type: string }
+        amount: { type: string }
+        used: { type: string, description: What became a real debt }
+        left: { type: string, description: What can still become a debt }
+        security: { type: string }
+        security_is: { type: string }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        state: { $ref: "#/components/schemas/PossibleDebtState" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PossibleDebtList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PossibleDebt" } }
+        next: { type: string }
+    PossibleDebtStep:
+      type: object
+      required: [what, on, left, ends_on]
+      properties:
+        what: { type: string, enum: [written, changed, used, ended], x-enum-varnames: [PossibleWritten, PossibleChanged, PossiblePartUsed, PossibleIsEnded] }
+        on: { $ref: "#/components/schemas/Day" }
+        amount: { type: string, description: What was used }
+        left: { type: string, description: What could still become a debt after it }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    PossibleDebtFull:
+      type: object
+      required: [debt, steps]
+      properties:
+        debt: { $ref: "#/components/schemas/PossibleDebt" }
+        steps: { type: array, items: { $ref: "#/components/schemas/PossibleDebtStep" } }
+    PossibleDebtInput:
+      type: object
+      required: [version, kind, client_id, beneficiary, currency, amount, security, starts_on, ends_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        kind: { $ref: "#/components/schemas/PossibleDebtKind" }
+        client_id: { type: string, format: uuid }
+        beneficiary: { type: string, maxLength: 150 }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        security: { type: string, pattern: "^[0-9]{1,18}([.][0-9]{1,6})?$", description: "What the security is worth, or 0" }
+        security_is: { type: string, maxLength: 200 }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string, maxLength: 300 }
+    PossibleDebtUse:
+      type: object
+      required: [version, amount, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    PossibleDebtEnd:
+      type: object
+      required: [version, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    PossibleDebtSum:
+      type: object
+      required: [kind, count, amount]
+      properties:
+        kind: { type: string, enum: [guarantee, letter_of_credit, credit_line, loan_parts], x-enum-varnames: [PossibleSumGuarantee, PossibleSumLetter, PossibleSumLine, PossibleSumLoanParts], description: "loan_parts: parts of running loans that are not paid out yet" }
+        count: { type: integer }
+        amount: { type: string }
+        security: { type: string }
+        before: { type: string }
+    PossibleDebtSums:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PossibleDebtSum" } }
+        total: { type: string }
+        before: { type: string }

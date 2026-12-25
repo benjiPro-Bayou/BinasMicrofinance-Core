@@ -6,12 +6,21 @@ import { put, second } from './people';
 
 const Origin = 'http://127.0.0.1:3101';
 
+const accountOf = (page: Page) => async (number: string) => (await get<{ items: { id: string; code: string }[] }>(page, `/ledger/accounts?search=${number}&limit=5`)).items.find((a) => a.code === number)!.id;
+
+/** Own capital in the books, because the lending limits are a part of it. */
+export async function capital(page: Page) {
+  const account = accountOf(page);
+  const office_id = await branch(page);
+  await put(page, '/ledger/entries', { office_id, currency: 'ETB', comment: 'New own capital', debit: [{ account_id: await account('10200'), amount: '3000000' }], credit: [{ account_id: await account('31100'), amount: '3000000' }] }, 'POST');
+}
+
 /** An institution with own capital, a loan officer and a product that only this test has. */
 export async function lends(page: Page, more: object = {}) {
   const office_id = await branch(page);
   const word = newFamily();
-  const account = async (number: string) => (await get<{ items: { id: string; code: string }[] }>(page, `/ledger/accounts?search=${number}&limit=5`)).items.find((a) => a.code === number)!.id;
-  await put(page, '/ledger/entries', { office_id, currency: 'ETB', comment: 'New own capital', debit: [{ account_id: await account('10200'), amount: '3000000' }], credit: [{ account_id: await account('31100'), amount: '3000000' }] }, 'POST');
+  const account = accountOf(page);
+  await capital(page);
   const officer = newRequestNumber();
   await put(page, `/employees/${officer}`, { version: 0, first_name: 'Selam', last_name: word, office_id, loan_officer: true, joined_on: '2020-01-01', status: 'active' });
   const buckets = await get<{ items: { id: string; name: string }[] }>(page, '/risk-rules/delinquency_bucket?limit=20');
