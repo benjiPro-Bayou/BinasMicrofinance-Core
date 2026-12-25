@@ -133,6 +133,9 @@ type Contract struct {
 	// CureAfter: a loan with changed terms keeps its late days until so many
 	// installments in a row are paid on time.
 	CureAfter int
+	// LateBefore are late days of older loans that this one paid back. They
+	// count like those from before new terms.
+	LateBefore int
 }
 
 // EventKind is what happened to a loan.
@@ -310,7 +313,7 @@ func (c Contract) valid() bool {
 		}
 	}
 	p, l := c.Penalty, c.Terms.Loan
-	return c.Terms.valid() && c.Extra.valid() && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
+	return c.Terms.valid() && c.Extra.valid() && c.LateBefore >= 0 && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
 		!p.Amount.IsNegative() && !p.Rate.IsNegative() && !p.Percent.IsNegative() && !p.OnceLeast.IsNegative() && !p.OnceMost.IsNegative() && p.After >= 0 && !p.Most.IsNegative() && !p.MostPercent.IsNegative() &&
 		(p.Rate.IsZero() && p.Percent.IsZero() || slices.Contains([]PenaltyOn{OnPrincipal, OnInterest, OnBoth, OnAll, OnLoan}, p.On)) && (p.Rate.IsZero() || p.YearDays == 360 || p.YearDays == 365) &&
 		!c.Early.Amount.IsNegative() && !c.Early.Percent.IsNegative()
@@ -336,6 +339,7 @@ func (c Contract) run(events []Event, on day.Date) (*run, error) {
 		return nil, errTerms
 	}
 	s := &run{c: c, r: c.Terms.Loan.rounding(), at: c.Terms.Loan.Paid}
+	s.state.Kept = c.LateBefore
 	taxed := false
 	for _, o := range c.Order {
 		taxed = taxed || o.Kind == OfTax

@@ -5589,6 +5589,82 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/terms:
+    get:
+      operationId: previewLoanTerms
+      summary: What new terms would make of a loan
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: count, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 600 } }
+        - { name: first_on, in: query, required: true, schema: { $ref: "#/components/schemas/Day" } }
+        - { name: rate, in: query, schema: { $ref: "#/components/schemas/Amount" } }
+        - { name: every, in: query, schema: { type: integer, minimum: 1, maximum: 365 } }
+        - { name: grace, in: query, schema: { type: integer, minimum: 0, maximum: 599 } }
+        - { name: everything, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: What new terms would make of a loan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanTermsPreview" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: changeLoanTerms
+      summary: Give a running loan new days, another rate or more time
+      x-action: loans.change.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanTermsInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/loss:
+    post:
+      operationId: loseLoan
+      summary: Say that a loan is lost or sold
+      x-action: loans.loss.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanLossInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/recoveries:
+    post:
+      operationId: recoverLoan
+      summary: Take money for a loan that was written off
+      x-action: loans.payment.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanRecoveryInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /clients/{id}/connections:
     get:
       operationId: listClientConnections
@@ -12236,6 +12312,7 @@ components:
         guarantors: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/LoanGuarantorInput" } }
         security: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/LoanSecurityInput" } }
         files: { type: array, maxItems: 30, items: { type: string, format: uuid } }
+        replaces: { type: array, maxItems: 20, items: { type: string, format: uuid }, description: "Running loans of the borrowers that are paid back with the new one: another product or rate, more money, or several loans in one" }
     LoanStageInput:
       type: object
       required: [version, stage, owner_id]
@@ -12316,8 +12393,8 @@ components:
       properties:
         what:
           type: string
-          enum: [client, cycle, active_loans, product_mix, age, employer, guarantors, security, income, debt, capital, one_client, connected, staff, sector, committee, bureau, score]
-          x-enum-varnames: [CheckOfClient, CheckCycle, CheckActiveLoans, CheckProductMix, CheckAge, CheckEmployer, CheckGuarantors, CheckSecurity, CheckIncome, CheckDebt, CheckCapital, CheckOneClient, CheckConnected, CheckStaff, CheckSector, CheckCommittee, CheckBureau, CheckScore]
+          enum: [client, cycle, active_loans, product_mix, age, employer, guarantors, security, income, debt, capital, one_client, connected, staff, sector, committee, bureau, score, replaces, losses]
+          x-enum-varnames: [CheckOfClient, CheckCycle, CheckActiveLoans, CheckProductMix, CheckAge, CheckEmployer, CheckGuarantors, CheckSecurity, CheckIncome, CheckDebt, CheckCapital, CheckOneClient, CheckConnected, CheckStaff, CheckSector, CheckCommittee, CheckBureau, CheckScore, CheckReplaces, CheckLosses]
         result:
           type: string
           description: "fine; look: somebody must judge it; higher: the credit committee decides; stops: it cannot be approved like this"
@@ -12414,6 +12491,7 @@ components:
         offer_until: { $ref: "#/components/schemas/Day" }
         steps: { type: array, items: { $ref: "#/components/schemas/LoanStep" }, description: The newest first }
         may_change: { type: boolean, description: Nobody decided yet }
+        replaces: { type: array, items: { $ref: "#/components/schemas/LoanReplaced" } }
     LoanFactsLine:
       type: object
       required: [name, says]
@@ -12438,6 +12516,7 @@ components:
         good_to_know: { type: array, items: { $ref: "#/components/schemas/LoanFactsLine" } }
         terms: { $ref: "#/components/schemas/LoanAnswer" }
         words: { type: object, additionalProperties: { type: string }, description: Headings and words around the figures }
+        pays_back: { type: array, items: { $ref: "#/components/schemas/LoanReplaced" }, description: Older loans that this one ends }
         answer: { $ref: "#/components/schemas/YesOrNo" }
         answered_on: { $ref: "#/components/schemas/Day" }
     LoanFactsLanguage:
@@ -12489,8 +12568,8 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/LoanLimitUse" } }
     LoanStatus:
       type: string
-      enum: [active, closed, cancelled, written_off]
-      x-enum-varnames: [LoanRuns, LoanPaidBack, LoanCancelled, LoanWrittenOff]
+      enum: [active, closed, cancelled, written_off, sold]
+      x-enum-varnames: [LoanRuns, LoanPaidBack, LoanCancelled, LoanWrittenOff, LoanSold]
       description: "closed: paid back; cancelled: the client gave the money back in the first days"
     LoanAmounts:
       type: object
@@ -12639,6 +12718,11 @@ components:
         parts: { type: array, items: { $ref: "#/components/schemas/LoanPart" } }
         guarantors: { type: array, items: { $ref: "#/components/schemas/LoanGuarantor" } }
         security: { type: array, items: { $ref: "#/components/schemas/LoanCover" } }
+        replaces: { type: array, items: { $ref: "#/components/schemas/Named" }, description: Older loans that were paid back with this one }
+        replaced_by: { $ref: "#/components/schemas/Named" }
+        changed: { type: array, items: { $ref: "#/components/schemas/LoanChanged" }, description: "New terms, the newest first" }
+        charged_off_on: { $ref: "#/components/schemas/Day" }
+        claim: { type: string, description: What the client still owes of a loan that was written off }
         waits: { type: array, items: { $ref: "#/components/schemas/Waits" } }
     LoanCover:
       type: object
@@ -12650,8 +12734,8 @@ components:
         amount: { type: string, description: For this loan and the others of the same application }
     LoanMovementKind:
       type: string
-      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing]
-      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone]
+      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery]
+      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery]
       description: "applied: money that waited for its day paid what was due"
     LoanMovement:
       type: object
@@ -12783,6 +12867,81 @@ components:
         version: { $ref: "#/components/schemas/Version" }
         reason: { type: string, minLength: 1, maxLength: 300 }
         signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    LoanTermsInput:
+      type: object
+      required: [version, count, first_on, everything, reason, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        count: { type: integer, minimum: 1, maximum: 600, description: Payments from now on }
+        first_on: { $ref: "#/components/schemas/Day", description: The next payment }
+        rate: { $ref: "#/components/schemas/Amount", description: "Percent for a year. Empty keeps the one of now" }
+        every: { type: integer, minimum: 1, maximum: 365, description: "So many days, weeks or months between two payments. Empty keeps what is agreed" }
+        grace: { type: integer, minimum: 0, maximum: 599, description: "For so many of the first payments only interest is paid" }
+        everything: { type: boolean, description: "What is late and the interest until today go into the new plan. Otherwise they stay due" }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+        files: { type: array, maxItems: 20, items: { type: string, format: uuid }, description: What the client signed }
+    LoanPlanFigures:
+      type: object
+      required: [payments, interest, open]
+      properties:
+        payments: { type: integer, description: Still to come }
+        next_on: { $ref: "#/components/schemas/Day" }
+        next_amount: { type: string }
+        last_on: { $ref: "#/components/schemas/Day" }
+        interest: { type: string, description: Of the whole loan }
+        open: { type: string, description: Everything that is still to be paid until the end }
+    LoanTermsPreview:
+      type: object
+      required: [now, plan]
+      properties:
+        now: { $ref: "#/components/schemas/LoanPlanFigures" }
+        then: { $ref: "#/components/schemas/LoanPlanFigures" }
+        moved: { type: string, description: What was due and goes into the new plan }
+        plan: { type: array, items: { $ref: "#/components/schemas/LoanSchedulePayment" }, description: The new payments }
+        problem: { type: string, description: Why these terms are not possible }
+    LoanLossInput:
+      type: object
+      required: [version, what, reason, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        what:
+          type: string
+          enum: [charge_off, resume, write_off, sale]
+          x-enum-varnames: [ChargeOff, Resume, WriteOff, LoanSale]
+          description: "charge_off: nobody expects it back, its interest is income only when it is paid, and the client still pays as agreed; resume: it counts as a good loan again; write_off: it leaves the books as a loss, and what comes later is a recovery; sale: somebody else bought it"
+        price: { $ref: "#/components/schemas/Amount", description: What the buyer paid }
+        buyer: { type: string, maxLength: 120 }
+        reason: { type: string, minLength: 1, maxLength: 200 }
+        files: { type: array, maxItems: 20, items: { type: string, format: uuid } }
+    LoanRecoveryInput:
+      type: object
+      required: [version, amount, account_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        account_id: { type: string, format: uuid }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+        note: { type: string, maxLength: 200 }
+    LoanReplaced:
+      type: object
+      required: [id, number, client, status, amount]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        client: { $ref: "#/components/schemas/Named" }
+        status: { $ref: "#/components/schemas/LoanStatus" }
+        amount: { type: string, description: What ends it today }
+        late_days: { type: integer, description: They go along with the new loan }
+        problem: { type: string }
+    LoanChanged:
+      type: object
+      required: [on, payments, rate]
+      properties:
+        on: { $ref: "#/components/schemas/Day" }
+        payments: { type: integer }
+        rate: { type: string }
+        reason: { type: string }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
     ClientConnectionWhy: { type: string, enum: [same_owner, family, same_money, guarantee, director], x-enum-varnames: [WhySameOwner, WhyFamily, WhySameMoney, WhyGuarantee, WhyDirector] }
     ClientConnection:
       type: object

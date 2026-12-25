@@ -85,8 +85,10 @@ func (f *facts) look(ctx context.Context, q database.Querier, k *personal.Keys, 
 		}
 	}
 	f.who, err = clients.Shorts(ctx, q, ids)
-	f.kind = f.who[a.client].Kind
-	return err
+	if f.kind = f.who[a.client].Kind; err != nil {
+		return err
+	}
+	return f.leaves(ctx, q, a)
 }
 
 // work makes the terms of each part. field gives the place in the form.
