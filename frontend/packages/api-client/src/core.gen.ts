@@ -2110,6 +2110,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/{id}/kept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a report in the background and keep it; a message tells when it is ready */
+        post: operations["askKeptReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/{id}/large-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a second person for a file with more than 20000 rows */
+        post: operations["askLargeReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kept-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reports that were made for the user and kept, the newest first */
+        get: operations["listKeptReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kept-reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A kept report for the screen; it is written down */
+        get: operations["openKeptReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kept-reports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A kept file; it is written down who takes it */
+        get: operations["takeKeptReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reports that are sent by time */
+        get: operations["listReportSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One sending */
+        get: operations["getReportSchedule"];
+        /** Send a report by time, or change it */
+        put: operations["saveReportSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-schedules/{id}/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** For whom this report was made, the newest first */
+        get: operations["listReportsSent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/import-kinds": {
         parameters: {
             query?: never;
@@ -4905,8 +5042,11 @@ export interface components {
         ReportDates: "none" | "day" | "period";
         /** @enum {string} */
         ReportStatus: "active" | "off";
-        /** @enum {string} */
-        ReportWhat: "tried" | "seen" | "printed" | "excel" | "csv";
+        /**
+         * @description made: in the background, for the person who is named
+         * @enum {string}
+         */
+        ReportWhat: "tried" | "seen" | "printed" | "excel" | "csv" | "made";
         Report: {
             /** Format: uuid */
             id: string;
@@ -5001,6 +5141,8 @@ export interface components {
             by_staff: boolean;
             /** @description The columns that have a total */
             totals: string[];
+            /** @description The columns that show only their last four digits, unless the role sees whole numbers */
+            hidden?: string[];
             query: string;
             /** @description The text of a letter, with {Column} for each value */
             letter?: string;
@@ -5023,6 +5165,8 @@ export interface components {
             by_staff: boolean;
             /** @description The columns that have a total */
             totals: string[];
+            /** @description The columns that show only their last four digits, unless the role sees whole numbers */
+            hidden: string[];
             query: string;
             letter?: string;
             roles: components["schemas"]["Named"][];
@@ -5069,6 +5213,136 @@ export interface components {
         };
         ReportRunList: {
             items: components["schemas"]["ReportRun"][];
+            next?: string;
+        };
+        /**
+         * @description screen: to read in the portal
+         * @enum {string}
+         */
+        ReportForm: "screen" | "excel" | "csv";
+        KeptReportInput: {
+            choices: components["schemas"]["ReportChoices"];
+            form: components["schemas"]["ReportForm"];
+        };
+        /**
+         * @description stopped: the person may not see it any more. removed: the time to keep it is over
+         * @enum {string}
+         */
+        KeptState: "waiting" | "running" | "ready" | "failed" | "stopped" | "removed";
+        KeptReport: {
+            /** Format: uuid */
+            id: string;
+            report: string;
+            number?: number;
+            /** @description Empty until it is made */
+            choices: components["schemas"]["ReportFact"][];
+            form: components["schemas"]["ReportForm"];
+            state: components["schemas"]["KeptState"];
+            /** @description It is sent by time, nobody asked for it now */
+            by_time: boolean;
+            /** Format: date-time */
+            asked_at: string;
+            /** Format: date-time */
+            ready_at?: string;
+            /**
+             * Format: date-time
+             * @description It is removed after this
+             */
+            until?: string;
+            /** @description The name of the file */
+            file?: string;
+            rows?: number;
+            problem?: string;
+        };
+        KeptReportList: {
+            items: components["schemas"]["KeptReport"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        ReportEvery: "day" | "week" | "month";
+        ReportScheduleInput: {
+            version: number;
+            /** Format: uuid */
+            report_id: string;
+            /**
+             * Format: uuid
+             * @description This office and all below it; empty for the offices of each person
+             */
+            office_id?: string;
+            currency?: string;
+            /** Format: uuid */
+            account_id?: string;
+            /** Format: uuid */
+            staff_id?: string;
+            every: components["schemas"]["ReportEvery"];
+            /** @description 1 is Monday, for every week */
+            weekday?: number;
+            /** @description For every month; a day that the month does not have is its last day */
+            month_day?: number;
+            /** @description The clock of the institution */
+            at: string;
+            form: components["schemas"]["ReportForm"];
+            /** @description A file may have more than 20,000 rows */
+            large: boolean;
+            people: string[];
+            /** @description Everybody who has one of these roles on that day */
+            roles: string[];
+            status: components["schemas"]["ReportStatus"];
+        };
+        ReportSchedule: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            report: components["schemas"]["Named"];
+            for_office?: components["schemas"]["Named"];
+            office?: components["schemas"]["Named"];
+            currency?: string;
+            /** Format: uuid */
+            account_id?: string;
+            staff?: components["schemas"]["Named"];
+            every: components["schemas"]["ReportEvery"];
+            weekday?: number;
+            month_day?: number;
+            at: string;
+            form: components["schemas"]["ReportForm"];
+            large: boolean;
+            people: components["schemas"]["Named"][];
+            roles: components["schemas"]["Named"][];
+            status: components["schemas"]["ReportStatus"];
+            /** Format: date-time */
+            next_at?: string;
+            last?: components["schemas"]["ReportSending"];
+        };
+        /** @description How far the last sending is */
+        ReportSending: {
+            /** Format: date-time */
+            due_at: string;
+            open: number;
+            ready: number;
+            failed: number;
+            stopped: number;
+        };
+        ReportScheduleList: {
+            items: components["schemas"]["ReportSchedule"][];
+            /** @description The roles that may open reports */
+            roles: components["schemas"]["Named"][];
+            next?: string;
+        };
+        ReportSent: {
+            /** Format: uuid */
+            id: string;
+            who: string;
+            /** Format: date-time */
+            due_at: string;
+            state: components["schemas"]["KeptState"];
+            tries: number;
+            /** Format: date-time */
+            ready_at?: string;
+            rows?: number;
+            problem?: string;
+        };
+        ReportSentList: {
+            items: components["schemas"]["ReportSent"][];
             next?: string;
         };
         JobList: {
@@ -13071,6 +13345,252 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportRunList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askKeptReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeptReportInput"];
+            };
+        };
+        responses: {
+            /** @description Make a report in the background and keep it; a message tells when it is ready */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptReport"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askLargeReport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportFileInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listKeptReports: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports that were made for the user and kept, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptReportList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openKeptReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A kept report for the screen; it is written down */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeKeptReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kept file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReportSchedules: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports that are sent by time */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One sending */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSchedule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveReportSchedule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportScheduleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReportsSent: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description For whom this report was made, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSentList"];
                 };
             };
             default: components["responses"]["Problem"];

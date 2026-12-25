@@ -148,6 +148,15 @@ func (m *Module) JobFailed(ctx context.Context, i *program.Institution, about st
 	return m.onceAt(ctx, i, jobFailed, "job "+about, at)
 }
 
+// ReportFailed tells once that a report by time could not be made.
+func (m *Module) ReportFailed(ctx context.Context, i *program.Institution, about, name string, at time.Time) error {
+	r, err := m.rules(ctx, i)
+	if err != nil {
+		return err
+	}
+	return m.once(ctx, i, reportFailed, about, map[string]string{"report": name, "time": r.moment(at)})
+}
+
 // SecretDue reminds once that a password or key needs a change.
 func (m *Module) SecretDue(ctx context.Context, i *program.Institution, about, name string, on time.Time) error {
 	return m.once(ctx, i, secretDue, about, map[string]string{"secret": name, "time": on.Format("2 Jan 2006")})

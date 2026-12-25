@@ -110,7 +110,7 @@ func withKey(ctx context.Context, i *program.Institution, r rules, v Visitor) (M
 		return Me{}, errKey
 	}
 	r.RequestsAMinute = a.Other.Requests
-	return Me{a, session{ID: id, User: user, Step: coreapi.SessionStepOpen}, r, v}, nil
+	return Me{account: a, session: session{ID: id, User: user, Step: coreapi.SessionStepOpen}, rules: r, visitor: v}, nil
 }
 
 // keyUsed keeps when a key was used, once in a minute.

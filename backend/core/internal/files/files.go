@@ -343,6 +343,55 @@ func (m Module) Forget(ctx context.Context, i *program.Institution) error {
 	}
 }
 
+// Keep puts a file that the system itself made beside a record.
+func (m Module) Keep(ctx context.Context, i *program.Institution, recordType string, record, user uuid.UUID, name, kind string, content []byte) (id uuid.UUID, err error) {
+	places, err := m.open(ctx, i)
+	if err != nil {
+		return id, err
+	}
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return id, err
+	}
+	if id, err = uuid.NewV7(); err != nil {
+		return id, err
+	}
+	sealed, err := keys.SealFile(place, id.String(), content)
+	if err != nil {
+		return id, err
+	}
+	hash := sha256.Sum256(content)
+	if _, err := i.Pool.Exec(ctx, `INSERT INTO files.file (id, name, type, size, hash, user_id, record_type, record_id, made) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)`,
+		id, CleanName(name), kind, len(content), hash[:], user, recordType, record); err != nil {
+		return id, err
+	}
+	return id, places.save(ctx, lies(id), sealed)
+}
+
+// RemoveOf removes the files that the system made beside a record.
+// The papers of people stay.
+func (m Module) RemoveOf(ctx context.Context, i *program.Institution, recordType string, record uuid.UUID) error {
+	rows, err := i.Pool.Query(ctx, `SELECT id FROM files.file WHERE record_type = $1 AND record_id = $2 AND made`, recordType, record)
+	if err != nil {
+		return err
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	if err != nil || len(ids) == 0 {
+		return err
+	}
+	places, err := m.open(ctx, i)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		if err := places.remove(ctx, lies(id)); err != nil {
+			return err
+		}
+	}
+	_, err = i.Pool.Exec(ctx, `DELETE FROM files.file WHERE id = ANY($1)`, ids)
+	return err
+}
+
 // Copy brings new files to the place that does not have them yet, until none is
 // left or the time is over. A file that fails does not hold up the others.
 func (m Module) Copy(ctx context.Context, i *program.Institution, until time.Time) error {
