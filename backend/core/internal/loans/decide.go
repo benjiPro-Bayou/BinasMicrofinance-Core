@@ -163,7 +163,7 @@ func Move(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, in core
 		}
 		a.stage, a.stageOn = to, r.BusinessDate
 	} else if a.owner == in.OwnerId {
-		return 0, httpapi.Wrong("stage", "nothing_changed", "it is in this stage already, and this person works on it")
+		return 0, httpapi.Wrong("stage", "stage_same", "it is in this stage already, and this person works on it")
 	}
 	if a.owner != in.OwnerId {
 		if err := organisation.OfficerFor(ctx, tx, "owner_id", in.OwnerId, a.office); err != nil {

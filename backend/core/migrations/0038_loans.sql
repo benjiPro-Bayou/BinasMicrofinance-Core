@@ -144,7 +144,7 @@ GRANT UPDATE (client_id, office_id, officer_id, owner_id, product_id, currency, 
 GRANT UPDATE (client_id) ON loans.part, loans.guarantor, loans.security TO binas_app;
 -- The form of an application is written anew each time; what was before is in the audit trail.
 GRANT DELETE ON loans.part, loans.guarantor, loans.security TO binas_app;
-GRANT UPDATE (client_id, with_id, note, until, version, change_id) ON loans.connection TO binas_app;
+GRANT UPDATE (client_id, with_id, why, note, until, version, change_id) ON loans.connection TO binas_app;
 CREATE TRIGGER refuse_delete BEFORE DELETE ON loans.application FOR EACH ROW EXECUTE FUNCTION platform.refuse_rewrite();
 CREATE TRIGGER refuse_delete BEFORE DELETE ON loans.connection FOR EACH ROW EXECUTE FUNCTION platform.refuse_rewrite();
 CREATE TRIGGER refuse_rewrite BEFORE UPDATE OR DELETE ON loans.step FOR EACH ROW EXECUTE FUNCTION platform.refuse_rewrite();
