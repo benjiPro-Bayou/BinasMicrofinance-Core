@@ -241,6 +241,18 @@ func (w *where) words(search string) {
 	}
 }
 
+// Named gives clients in reach of who asks with these words in their name.
+func Named(ctx context.Context, q database.Querier, text string, limit int) ([]uuid.UUID, error) {
+	w := where{parts: []string{`c.status IN ('pending', 'active')`}}
+	w.offices(reach.List(ctx))
+	w.words(text)
+	rows, err := q.Query(ctx, `SELECT c.id FROM clients.client c `+w.text()+` ORDER BY c.normal, c.id LIMIT `+strconv.Itoa(limit), w.args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 // exact finds clients by a whole number: of the client, of a phone or of a
 // paper. A joined record leads to the one that stays.
 func exact(ctx context.Context, q database.Querier, k *personal.Keys, text string) ([]uuid.UUID, error) {

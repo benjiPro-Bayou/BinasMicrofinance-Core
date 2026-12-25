@@ -252,7 +252,15 @@ type Version struct {
 // date, gives the same as one that was entered on time. With an average or a
 // lowest balance, the rule at the end of a period counts for all of it.
 func Statement(versions []Version, first, until day.Date, movements []Movement) (list []Posting, e Earned, balance decimal.Decimal, err error) {
-	if len(versions) == 0 || first.Before(versions[0].From) || until.Before(first) || DaysBetween(first, until) > longest {
+	return Resume(versions, first, first, until, decimal.Zero, movements)
+}
+
+// Resume is a statement that does not begin with the first day of the
+// account, but with a day on which interest was posted. The balance holds that
+// posting and everything from before that day.
+func Resume(versions []Version, began, first, until day.Date, opening decimal.Decimal, movements []Movement) (list []Posting, e Earned, balance decimal.Decimal, err error) {
+	balance = opening
+	if len(versions) == 0 || first.Before(began) || first.Before(versions[0].From) || until.Before(first) || DaysBetween(first, until) > longest {
 		return nil, e, balance, errTerms
 	}
 	for n, v := range versions {
@@ -265,7 +273,7 @@ func Statement(versions []Version, first, until day.Date, movements []Movement) 
 	if len(movements) > 0 && movements[0].Date.Before(first) {
 		return nil, e, balance, errTerms
 	}
-	e = Begin(first)
+	e = Earned{Began: began, Through: first}
 	for e.Through.Before(until) {
 		for len(versions) > 1 && !e.Through.Before(versions[1].From) {
 			versions = versions[1:]
@@ -286,6 +294,22 @@ func Statement(versions []Version, first, until day.Date, movements []Movement) 
 		}
 	}
 	return list, e, balance, nil
+}
+
+// LastPosting gives the last day until another one on which interest was
+// posted, or the first day of the account. On that day nothing is open, so a
+// statement can begin there.
+func LastPosting(versions []Version, began, until day.Date) day.Date {
+	for d := until; began.Before(d); d = d.Add(-1) {
+		n := len(versions) - 1
+		for n > 0 && !versions[n].From.Before(d) { // the rule of the day before
+			n--
+		}
+		if r := versions[n].Rule; r.ends(r.Posted, Earned{Began: began, Through: d}) {
+			return d
+		}
+	}
+	return began
 }
 
 // Correction is what a payment with an earlier date changes in the interest

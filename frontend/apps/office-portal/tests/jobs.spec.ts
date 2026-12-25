@@ -6,10 +6,11 @@ test('somebody looks at the last night and at the order of the day end', async (
   await expect(page.getByRole('link', { name: 'Day end' })).toBeVisible();
   await page.getByRole('tab', { name: 'Last night' }).click();
   await expect(page.getByText('Business date 23 Dec 2026')).toBeVisible();
-  await expect(page.getByText('3 of 3')).toBeVisible();
-  await expect(page.getByLabel('Steps and parts').locator('tbody tr')).toHaveCount(8);
+  await expect(page.getByText(/^(\d+) of \1$/)).toBeVisible(); // every office is a part of its own
+  await expect(page.getByLabel('Steps and parts')
+    .locator('tbody tr').filter({ hasText: '7. Calculate and book interest with tax' }).filter({ hasText: 'Head office' })).toBeVisible();
   await page.getByRole('tab', { name: 'Order' }).click();
-  await expect(page.getByText('8. Move to the next business date')).toBeVisible();
+  await expect(page.getByText('11. Move to the next business date')).toBeVisible();
   await page.getByRole('tab', { name: 'Catch up' }).click();
   await expect(page.getByText('Days to end')).toBeVisible();
   await page.goto('/office/administration/jobs/day_end');

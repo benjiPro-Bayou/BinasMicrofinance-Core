@@ -1,0 +1,52 @@
+# 24. Accounts and their interest (piece 2C, first part)
+
+**2C comes in four parts.** 1: savings accounts, payments between accounts, blocks,
+charges and interest. 2: deposits with a term, notices, standing instructions and
+payments that wait for signatures. 3: shares, and old accounts from files. 4: the
+pages.
+
+**A type says who, a product says how much.** An account type has the owners, the
+signing rule, the ages and when money can be taken out. A savings product points
+to a type and has the interest, the fees and the ledger accounts. So an institution
+makes a new kind of account by itself, without a new release.
+
+**The ledger keeps the balance.** The module `accounts` writes a movement for each
+change, in the same step as the ledger entry, and has no balance of its own. The
+ledger also refuses a payment that the account cannot bear: what is held, the
+smallest balance and the overdraft are one number there.
+
+**Savings follow the product of each day.** A new rate counts for open accounts from
+its first day. A deposit with a term will keep the terms of its first day.
+
+**The night counts one day, and never rewrites an old one.** It adds one day to each
+account. A payment with an earlier date, 31 days at most, marks the account, and
+the next night counts again from the last posting. The difference is booked today,
+with the old value date. So late payments bring the same interest, to the cent, as
+payments in time. The interest that nobody has yet is booked in one sum for each
+office and product.
+
+**A block belongs to who made it.** A branch blocks for the client, the compliance
+office for a court, a loan for its security, and the night for an account on which
+it could not work. Each side ends only its own blocks. The order of a court can hold
+more than there is.
+
+**An account changes its status only by the rules.** Pending, active, dormant,
+unclaimed, closed or withdrawn. "Blocked" is no status: it comes from open blocks,
+so an account can be dormant and blocked.
+
+**A child has an account before it is a client.** The guardian is the client and acts.
+At the set age nobody takes money out until the child brings papers, becomes a
+client and takes the account over.
+
+**What cannot be paid waits.** A charge that finds no money is owed, and the night
+tries again. An account that owes something cannot be closed.
+
+**Taking back is a new entry.** It mirrors the wrong one with the same value date, so
+the interest becomes right too. The smallest balance does not protect a mistake.
+
+**The account goes where the client goes.** When a client moves to another branch, the
+ledger books the balance from one office to the other.
+
+**No cash yet.** Money comes from and goes to the account of the product for transfers
+from outside. Cash needs a drawer (2F), which this module asks through `Cash`.
+Limits (2D) and unusual payments (2K) look at each payment through `Checks`.

@@ -360,7 +360,8 @@ func save(ctx context.Context, tx pgx.Tx, c change.Record, group, name string, i
 
 func write(ctx context.Context, tx pgx.Tx, c change.Record, k *kind, id uuid.UUID, in coreapi.ItemInput, starts coreapi.Day, now content, tested *coreapi.ItemTested, r *reader) error {
 	var code *int
-	if k.Group == GroupProduct && in.Version == 0 {
+	// The number of a product is a part of the account numbers. A type has none.
+	if k.Group == GroupProduct && k.Kind != accountType && in.Version == 0 {
 		var next int
 		if err := tx.QueryRow(ctx, `SELECT coalesce(max(code), 0) + 1 FROM products.item`).Scan(&next); err != nil {
 			return err
