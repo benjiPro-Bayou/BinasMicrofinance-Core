@@ -33,9 +33,12 @@ type rule struct {
 
 // effective finds who checks. The rule of the nearest office counts, and of
 // its amounts the highest one that is reached. Without a rule it is one person
-// with the right to check.
-func effective(ctx context.Context, q database.Querier, name action.Name, office *uuid.UUID, amount decimal.Decimal) (rule, error) {
+// with the right to check, or as many as the action itself needs.
+func (m *Module) effective(ctx context.Context, q database.Querier, name action.Name, office *uuid.UUID, amount decimal.Decimal) (rule, error) {
 	r := rule{[]coreapi.ApprovalWho{{Kind: coreapi.ApprovalWhoKindRight}}, true}
+	if d, _ := m.catalogue.Find(name); d.People > 1 {
+		r.who = slices.Repeat(r.who, d.People)
+	}
 	places := []uuid.UUID{}
 	if office != nil {
 		above, err := organisation.OfficesAbove(ctx, q, *office)
@@ -184,6 +187,9 @@ func (m *Module) SaveRule(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 			return 0, httpapi.Wrong(at+"from_amount", "amounts_order", "each line starts at a higher amount than the one before")
 		case n > 0 && d.Kind != action.Money:
 			return 0, httpapi.Wrong(at+"from_amount", "no_amount", "only what moves money has amounts")
+		}
+		if len(s.Who) < d.People {
+			return 0, httpapi.Wrong(at+"who", "people_missing", "this needs at least "+strconv.Itoa(d.People)+" persons")
 		}
 		before = from
 		for x := range s.Who {

@@ -56,6 +56,9 @@ type Definition struct {
 	Needs []Name
 	// Check is empty for nearly everything. A test holds the few others.
 	Check Check
+	// People is the least number of persons who must check it, when it is more
+	// than one: a committee. No rule can go below it.
+	People int
 }
 
 // Record is the first two parts, for example "ledger.journal_entry".

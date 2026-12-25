@@ -15,6 +15,7 @@ export const records: Record<string, string> = {
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
   'clients.client': 'Client', 'clients.paper': 'Paper of a client', 'clients.note': 'Note', 'clients.rule': 'Rules for clients', 'groups.meeting': 'Meeting',
   'collateral.item': 'Security of a client', 'surveys.survey': 'Survey of a client',
+  'loans.application': 'Loan application', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
 };
 /** Groups and centers are kept like clients, so only the action tells them apart. */

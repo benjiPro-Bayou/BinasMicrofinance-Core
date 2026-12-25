@@ -43,6 +43,7 @@ test('a loan product is built in steps, tried and approved', async ({ page }) =>
   await page.getByRole('checkbox', { name: mine('Processing fee') }).check();
   await next(page, 'Accounting');
   await choose(page, 'Fund source', '10200');
+  await next(page, 'Who can get it');
   await next(page, 'Credit policy');
   await next(page, 'Test and send');
   // An empty account: the form goes to its step and says which one.
