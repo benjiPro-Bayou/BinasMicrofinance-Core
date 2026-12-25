@@ -292,10 +292,27 @@ func currencies(ctx context.Context, q database.Querier) (kinds, []coreapi.CashM
 	for _, c := range list {
 		all[c.Code] = c
 		if c.Status == coreapi.CurrencyStatusActive {
-			active = append(active, coreapi.CashMoney{Code: c.Code, Notes: c.Notes, Decimals: c.Decimals})
+			active = append(active, coreapi.CashMoney{Code: c.Code, Notes: largestFirst(c.Notes, c.Decimals), Decimals: c.Decimals})
 		}
 	}
 	return all, active, err
+}
+
+// largestFirst writes notes and coins as people do: 200, and 0.50.
+func largestFirst(notes []string, decimals int) []string {
+	list, out := make([]decimal.Decimal, len(notes)), make([]string, len(notes))
+	for n, note := range notes {
+		list[n] = decimal.RequireFromString(note)
+	}
+	slices.SortFunc(list, func(a, b decimal.Decimal) int { return b.Cmp(a) })
+	for n, d := range list {
+		if d.IsInteger() {
+			out[n] = d.String()
+		} else {
+			out[n] = d.StringFixed(int32(decimals))
+		}
+	}
+	return out
 }
 
 func (k kinds) of(code string) (money.Currency, error) {
