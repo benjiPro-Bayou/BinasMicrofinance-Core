@@ -24,7 +24,7 @@
 | 2J Reports by time and kept reports | The core is ready, the pages follow; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
-| 2I Closing and statements, the first half | The backend is ready; the pages and the matching of bank statements come next |
+| 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
 
@@ -665,7 +665,7 @@ The decisions are in `docs/decisions/0026-closing-and-statements.md`.
 |---|---|---|
 | A4.7 no entry can be dated in a closed period; opening it again needs two people | `TestClosing`, also for another module; `TestClosingWhileBooking`: entries come in while the period closes | |
 | A4.8 the trial balance is equal; all offices together leave out money between branches | `TestStatements` | One currency at a time. The group currency comes with 5A |
-| A4.9 every line that does not match has an age, an owner and a last date | `TestSuspense` | Lines of bank statements come with the matching |
+| A4.9 every line that does not match has an age, an owner and a last date | `TestSuspense`; lines of statements: `TestMatching`, `TestMatchingAtNight` | |
 | A4.10 money between branches is zero in total at every day end | `TestOpeningBetweenOffices`: the day end stops when it is not | Opening balances may differ until the last office is in |
 | A4.12 the year end moves the exact profit to retained earnings, and the old year is locked | `TestYearEnd` | |
 | A4.14 the ledger equals the trial balance of the same day; the results of all branches equal the income statement | `TestStatements` | Fees, interest not yet paid, tax and budget come with accounts and loans |
@@ -689,6 +689,13 @@ Limits:
 - An institution that exists already chooses the accounts for the activities
   "Money that is not matched yet" and "Result of the years that ended" itself.
   Its three ready reports about income still count the entry of the year end.
+- **Matching of statements (4.12)**, decisions in `docs/decisions/0027-matching.md`,
+  page Accounting, Partner matching. A statement comes as an Excel or CSV file
+  with the headings of our template. The own forms of the banks, and statements
+  that arrive without a person, come with the partners in stage 3. Matching
+  100,000 lines with 100,000 entries takes 14 seconds on the small test machine;
+  loading a file of that size was not measured. Tests in a browser:
+  `apps/office-portal/tests/matching.spec.ts`.
 
 ## 2J Reports by time and kept reports, the first half
 

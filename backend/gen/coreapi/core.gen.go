@@ -2428,6 +2428,81 @@ func (e LoanUnit) Valid() bool {
 	}
 }
 
+// Defines values for MatchingKind.
+const (
+	KindBank        MatchingKind = "bank"
+	KindMobileMoney MatchingKind = "mobile_money"
+	KindSwitch      MatchingKind = "switch"
+)
+
+// Valid indicates whether the value is a known member of the MatchingKind enum.
+func (e MatchingKind) Valid() bool {
+	switch e {
+	case KindBank:
+		return true
+	case KindMobileMoney:
+		return true
+	case KindSwitch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchingSide.
+const (
+	BooksSide     MatchingSide = "books"
+	StatementSide MatchingSide = "statement"
+)
+
+// Valid indicates whether the value is a known member of the MatchingSide enum.
+func (e MatchingSide) Valid() bool {
+	switch e {
+	case BooksSide:
+		return true
+	case StatementSide:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchingSourceStatus.
+const (
+	MatchingSourceStatusActive MatchingSourceStatus = "active"
+	MatchingSourceStatusClosed MatchingSourceStatus = "closed"
+)
+
+// Valid indicates whether the value is a known member of the MatchingSourceStatus enum.
+func (e MatchingSourceStatus) Valid() bool {
+	switch e {
+	case MatchingSourceStatusActive:
+		return true
+	case MatchingSourceStatusClosed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchingSourceInputStatus.
+const (
+	MatchingSourceInputStatusActive MatchingSourceInputStatus = "active"
+	MatchingSourceInputStatusClosed MatchingSourceInputStatus = "closed"
+)
+
+// Valid indicates whether the value is a known member of the MatchingSourceInputStatus enum.
+func (e MatchingSourceInputStatus) Valid() bool {
+	switch e {
+	case MatchingSourceInputStatusActive:
+		return true
+	case MatchingSourceInputStatusClosed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MessageChannel.
 const (
 	MessageChannelEmail     MessageChannel = "email"
@@ -3964,6 +4039,27 @@ func (e ClientKindIs) Valid() bool {
 	}
 }
 
+// Defines values for MatchingState.
+const (
+	MatchingStateMatchingDone MatchingState = "matched"
+	MatchingStateMatchingLate MatchingState = "late"
+	MatchingStateMatchingOpen MatchingState = "open"
+)
+
+// Valid indicates whether the value is a known member of the MatchingState enum.
+func (e MatchingState) Valid() bool {
+	switch e {
+	case MatchingStateMatchingDone:
+		return true
+	case MatchingStateMatchingLate:
+		return true
+	case MatchingStateMatchingOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OfficeStatus.
 const (
 	OfficeStatusClosed OfficeStatus = "closed"
@@ -4192,6 +4288,27 @@ func (e ListSuspenseParamsState) Valid() bool {
 	case ListSuspenseParamsStateSuspenseOpen:
 		return true
 	case ListSuspenseParamsStateSuspenseSolved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListMatchingLinesParamsState.
+const (
+	ListMatchingLinesParamsStateMatchingDone ListMatchingLinesParamsState = "matched"
+	ListMatchingLinesParamsStateMatchingLate ListMatchingLinesParamsState = "late"
+	ListMatchingLinesParamsStateMatchingOpen ListMatchingLinesParamsState = "open"
+)
+
+// Valid indicates whether the value is a known member of the ListMatchingLinesParamsState enum.
+func (e ListMatchingLinesParamsState) Valid() bool {
+	switch e {
+	case ListMatchingLinesParamsStateMatchingDone:
+		return true
+	case ListMatchingLinesParamsStateMatchingLate:
+		return true
+	case ListMatchingLinesParamsStateMatchingOpen:
 		return true
 	default:
 		return false
@@ -8737,6 +8854,198 @@ type LoanStep struct {
 // LoanUnit defines model for LoanUnit.
 type LoanUnit string
 
+// MatchingBookInput defines model for MatchingBookInput.
+type MatchingBookInput struct {
+	// AccountId The other account of the entry. Without it, the money waits as a suspense item
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Comment   string              `json:"comment"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MatchingKind defines model for MatchingKind.
+type MatchingKind string
+
+// MatchingLine defines model for MatchingLine.
+type MatchingLine struct {
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date        Day    `json:"date"`
+	Days        int    `json:"days"`
+	Description string `json:"description"`
+
+	// Direction in: money came and nobody knows for whom; out: money is gone and nobody knows for what
+	Direction SuspenseDirection `json:"direction"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn   Day                 `json:"due_on"`
+	Entry   *LedgerBooked       `json:"entry,omitempty"`
+	Id      openapi_types.UUID  `json:"id"`
+	Late    bool                `json:"late"`
+	MatchId *openapi_types.UUID `json:"match_id,omitempty"`
+
+	// Number The number that the bank gave the line
+	Number    *string      `json:"number,omitempty"`
+	Office    Named        `json:"office"`
+	Owner     Named        `json:"owner"`
+	Reference *string      `json:"reference,omitempty"`
+	Side      MatchingSide `json:"side"`
+	Source    Named        `json:"source"`
+	Version   int          `json:"version"`
+}
+
+// MatchingLineFull defines model for MatchingLineFull.
+type MatchingLineFull struct {
+	Line      MatchingLine   `json:"line"`
+	Proposals []MatchingLine `json:"proposals"`
+}
+
+// MatchingLineInput defines model for MatchingLineInput.
+type MatchingLineInput struct {
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn   Day                `json:"due_on"`
+	OwnerId openapi_types.UUID `json:"owner_id"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MatchingLineList defines model for MatchingLineList.
+type MatchingLineList struct {
+	Items []MatchingLine `json:"items"`
+	Next  *string        `json:"next,omitempty"`
+}
+
+// MatchingMatch defines model for MatchingMatch.
+type MatchingMatch struct {
+	At        time.Time          `json:"at"`
+	Automatic bool               `json:"automatic"`
+	By        string             `json:"by"`
+	Comment   *string            `json:"comment,omitempty"`
+	Id        openapi_types.UUID `json:"id"`
+	Lines     []MatchingLine     `json:"lines"`
+	Source    Named              `json:"source"`
+	Undone    bool               `json:"undone"`
+}
+
+// MatchingMatchDone defines model for MatchingMatchDone.
+type MatchingMatchDone struct {
+	Id openapi_types.UUID `json:"id"`
+}
+
+// MatchingMatchInput defines model for MatchingMatchInput.
+type MatchingMatchInput struct {
+	Comment  string               `json:"comment"`
+	Lines    []openapi_types.UUID `json:"lines"`
+	SourceId openapi_types.UUID   `json:"source_id"`
+}
+
+// MatchingRun defines model for MatchingRun.
+type MatchingRun struct {
+	// Collected New lines of the books
+	Collected int `json:"collected"`
+
+	// Matched Pairs that fit
+	Matched int `json:"matched"`
+}
+
+// MatchingSide defines model for MatchingSide.
+type MatchingSide string
+
+// MatchingSource defines model for MatchingSource.
+type MatchingSource struct {
+	Account Named `json:"account"`
+
+	// Below Also what the offices below book on the account
+	Below    bool   `json:"below"`
+	Currency string `json:"currency"`
+
+	// Days Days to find out what a line is
+	Days int                `json:"days"`
+	Id   openapi_types.UUID `json:"id"`
+	Kind MatchingKind       `json:"kind"`
+
+	// LastStatement A day without a time, always in the Gregorian calendar
+	LastStatement *Day   `json:"last_statement,omitempty"`
+	Late          int    `json:"late"`
+	Name          string `json:"name"`
+	Office        Named  `json:"office"`
+
+	// Oldest Days that the oldest open line waits
+	Oldest int `json:"oldest"`
+
+	// OpenBooks Lines of the books that the statement does not have
+	OpenBooks int `json:"open_books"`
+
+	// OpenStatement Lines of the statement that the books do not have
+	OpenStatement int   `json:"open_statement"`
+	Owner         Named `json:"owner"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day                  `json:"starts_on"`
+	Status   MatchingSourceStatus `json:"status"`
+	Version  int                  `json:"version"`
+}
+
+// MatchingSourceStatus defines model for MatchingSource.Status.
+type MatchingSourceStatus string
+
+// MatchingSourceFull defines model for MatchingSourceFull.
+type MatchingSourceFull struct {
+	// Books The balance of the books on that day
+	Books         string         `json:"books"`
+	OpenBooks     string         `json:"open_books"`
+	OpenStatement string         `json:"open_statement"`
+	Source        MatchingSource `json:"source"`
+
+	// Statement The last balance that the bank gave. Missing when no line had one
+	Statement *string `json:"statement,omitempty"`
+
+	// Unexplained What is left of the difference when the open lines are counted
+	Unexplained *string `json:"unexplained,omitempty"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until Day `json:"until"`
+}
+
+// MatchingSourceInput defines model for MatchingSourceInput.
+type MatchingSourceInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Below     bool               `json:"below"`
+	Currency  string             `json:"currency"`
+	Days      int                `json:"days"`
+	Kind      MatchingKind       `json:"kind"`
+	Name      string             `json:"name"`
+	OfficeId  openapi_types.UUID `json:"office_id"`
+	OwnerId   openapi_types.UUID `json:"owner_id"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day                       `json:"starts_on"`
+	Status   MatchingSourceInputStatus `json:"status"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MatchingSourceInputStatus defines model for MatchingSourceInput.Status.
+type MatchingSourceInputStatus string
+
+// MatchingSourceList defines model for MatchingSourceList.
+type MatchingSourceList struct {
+	Items []MatchingSource `json:"items"`
+}
+
+// MatchingUndoInput defines model for MatchingUndoInput.
+type MatchingUndoInput struct {
+	Comment string `json:"comment"`
+}
+
 // MatrixAction defines model for MatrixAction.
 type MatrixAction struct {
 	Action string `json:"action"`
@@ -11312,6 +11621,15 @@ type LoanOwner = openapi_types.UUID
 // LoanStageIs contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out
 type LoanStageIs = LoanStage
 
+// MatchingSideIs defines model for MatchingSideIs.
+type MatchingSideIs = MatchingSide
+
+// MatchingSourceIs defines model for MatchingSourceIs.
+type MatchingSourceIs = openapi_types.UUID
+
+// MatchingState defines model for MatchingState.
+type MatchingState string
+
 // MatrixNumber defines model for MatrixNumber.
 type MatrixNumber = int
 
@@ -12935,6 +13253,96 @@ type SaveLoanRulesParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListMatchingLinesParams defines parameters for ListMatchingLines.
+type ListMatchingLinesParams struct {
+	Source MatchingSourceIs              `form:"source" json:"source"`
+	Side   MatchingSideIs                `form:"side" json:"side"`
+	State  *ListMatchingLinesParamsState `form:"state,omitempty" json:"state,omitempty"`
+	Owner  *OwnerIs                      `form:"owner,omitempty" json:"owner,omitempty"`
+
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListMatchingLinesParamsState defines parameters for ListMatchingLines.
+type ListMatchingLinesParamsState string
+
+// SaveMatchingLineParams defines parameters for SaveMatchingLine.
+type SaveMatchingLineParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// BookMatchingLineParams defines parameters for BookMatchingLine.
+type BookMatchingLineParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// AddMatchParams defines parameters for AddMatch.
+type AddMatchParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// UndoMatchParams defines parameters for UndoMatch.
+type UndoMatchParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveMatchingSourceParams defines parameters for SaveMatchingSource.
+type SaveMatchingSourceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// RunMatchingParams defines parameters for RunMatching.
+type RunMatchingParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // UnlinkAppParams defines parameters for UnlinkApp.
 type UnlinkAppParams struct {
 	// ProofCode From the authenticator app, or a recovery code
@@ -14040,6 +14448,21 @@ type CalculateEarlyPaymentJSONRequestBody = EarlyPaymentQuestion
 // SaveLoanRulesJSONRequestBody defines body for SaveLoanRules for application/json ContentType.
 type SaveLoanRulesJSONRequestBody = LoanRules
 
+// SaveMatchingLineJSONRequestBody defines body for SaveMatchingLine for application/json ContentType.
+type SaveMatchingLineJSONRequestBody = MatchingLineInput
+
+// BookMatchingLineJSONRequestBody defines body for BookMatchingLine for application/json ContentType.
+type BookMatchingLineJSONRequestBody = MatchingBookInput
+
+// AddMatchJSONRequestBody defines body for AddMatch for application/json ContentType.
+type AddMatchJSONRequestBody = MatchingMatchInput
+
+// UndoMatchJSONRequestBody defines body for UndoMatch for application/json ContentType.
+type UndoMatchJSONRequestBody = MatchingUndoInput
+
+// SaveMatchingSourceJSONRequestBody defines body for SaveMatchingSource for application/json ContentType.
+type SaveMatchingSourceJSONRequestBody = MatchingSourceInput
+
 // LinkAppJSONRequestBody defines body for LinkApp for application/json ContentType.
 type LinkAppJSONRequestBody = AppProof
 
@@ -14798,6 +15221,39 @@ type ServerInterface interface {
 	// SaveLoanRules Change the lending limits and the debt a client can have
 	// (PUT /loan-rules)
 	SaveLoanRules(w http.ResponseWriter, r *http.Request, params SaveLoanRulesParams)
+	// ListMatchingLines Lines of one side of an account
+	// (GET /matching/lines)
+	ListMatchingLines(w http.ResponseWriter, r *http.Request, params ListMatchingLinesParams)
+	// GetMatchingLine One line and what it could belong to
+	// (GET /matching/lines/{id})
+	GetMatchingLine(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveMatchingLine Give a line another owner or last day
+	// (PUT /matching/lines/{id})
+	SaveMatchingLine(w http.ResponseWriter, r *http.Request, id Id, params SaveMatchingLineParams)
+	// BookMatchingLine Book a line that the books do not have
+	// (POST /matching/lines/{id}/book)
+	BookMatchingLine(w http.ResponseWriter, r *http.Request, id Id, params BookMatchingLineParams)
+	// AddMatch Match lines by hand
+	// (POST /matching/matches)
+	AddMatch(w http.ResponseWriter, r *http.Request, params AddMatchParams)
+	// GetMatch Lines that belong together
+	// (GET /matching/matches/{id})
+	GetMatch(w http.ResponseWriter, r *http.Request, id Id)
+	// UndoMatch Undo a match
+	// (POST /matching/matches/{id}/undo)
+	UndoMatch(w http.ResponseWriter, r *http.Request, id Id, params UndoMatchParams)
+	// ListMatchingSources Accounts at banks and companies
+	// (GET /matching/sources)
+	ListMatchingSources(w http.ResponseWriter, r *http.Request)
+	// GetMatchingSource One account with the balances of both sides
+	// (GET /matching/sources/{id})
+	GetMatchingSource(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveMatchingSource Add or change an account at a bank or a company
+	// (PUT /matching/sources/{id})
+	SaveMatchingSource(w http.ResponseWriter, r *http.Request, id Id, params SaveMatchingSourceParams)
+	// RunMatching Take over what was booked and match what fits
+	// (POST /matching/sources/{id}/run)
+	RunMatching(w http.ResponseWriter, r *http.Request, id Id, params RunMatchingParams)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -27604,6 +28060,752 @@ func (siw *ServerInterfaceWrapper) SaveLoanRules(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListMatchingLines operation middleware
+func (siw *ServerInterfaceWrapper) ListMatchingLines(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMatchingLinesParams
+
+	// ------------- Required query parameter "source" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "source", r.URL.Query(), &params.Source, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "source"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "source", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "side" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "side", r.URL.Query(), &params.Side, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "side"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "side", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "owner" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "owner", r.URL.Query(), &params.Owner, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "owner"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "owner", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMatchingLines(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMatchingLine operation middleware
+func (siw *ServerInterfaceWrapper) GetMatchingLine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMatchingLine(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMatchingLine operation middleware
+func (siw *ServerInterfaceWrapper) SaveMatchingLine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMatchingLineParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMatchingLine(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BookMatchingLine operation middleware
+func (siw *ServerInterfaceWrapper) BookMatchingLine(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BookMatchingLineParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BookMatchingLine(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddMatch operation middleware
+func (siw *ServerInterfaceWrapper) AddMatch(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddMatchParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddMatch(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMatch operation middleware
+func (siw *ServerInterfaceWrapper) GetMatch(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMatch(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UndoMatch operation middleware
+func (siw *ServerInterfaceWrapper) UndoMatch(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UndoMatchParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UndoMatch(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMatchingSources operation middleware
+func (siw *ServerInterfaceWrapper) ListMatchingSources(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMatchingSources(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMatchingSource operation middleware
+func (siw *ServerInterfaceWrapper) GetMatchingSource(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMatchingSource(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMatchingSource operation middleware
+func (siw *ServerInterfaceWrapper) SaveMatchingSource(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMatchingSourceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMatchingSource(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RunMatching operation middleware
+func (siw *ServerInterfaceWrapper) RunMatching(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RunMatchingParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RunMatching(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMe operation middleware
 func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
 
@@ -35478,6 +36680,17 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/overdraft", wrapper.SaveAccountOverdraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/staff", wrapper.AssignAccount)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/status", wrapper.ChangeAccountStatus)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/sources", wrapper.ListMatchingSources)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/sources/{id}", wrapper.GetMatchingSource)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/matching/sources/{id}", wrapper.SaveMatchingSource)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/matching/sources/{id}/run", wrapper.RunMatching)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/lines", wrapper.ListMatchingLines)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/lines/{id}", wrapper.GetMatchingLine)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/matching/lines/{id}", wrapper.SaveMatchingLine)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/matching/lines/{id}/book", wrapper.BookMatchingLine)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/matching/matches", wrapper.AddMatch)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/matches/{id}", wrapper.GetMatch)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/matching/matches/{id}/undo", wrapper.UndoMatch)
 
 	return m
 }
@@ -44252,6 +45465,514 @@ func (response SaveLoanRulesdefaultApplicationProblemPlusJSONResponse) VisitSave
 	return err
 }
 
+type ListMatchingLinesRequestObject struct {
+	Params ListMatchingLinesParams
+}
+
+type ListMatchingLinesResponseObject interface {
+	VisitListMatchingLinesResponse(w http.ResponseWriter) error
+}
+
+type ListMatchingLines200JSONResponse MatchingLineList
+
+func (response ListMatchingLines200JSONResponse) VisitListMatchingLinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMatchingLinesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMatchingLinesdefaultApplicationProblemPlusJSONResponse) VisitListMatchingLinesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchingLineRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetMatchingLineResponseObject interface {
+	VisitGetMatchingLineResponse(w http.ResponseWriter) error
+}
+
+type GetMatchingLine200JSONResponse MatchingLineFull
+
+func (response GetMatchingLine200JSONResponse) VisitGetMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchingLinedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMatchingLinedefaultApplicationProblemPlusJSONResponse) VisitGetMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingLineRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveMatchingLineParams
+	Body   *SaveMatchingLineJSONRequestBody
+}
+
+type SaveMatchingLineResponseObject interface {
+	VisitSaveMatchingLineResponse(w http.ResponseWriter) error
+}
+
+type SaveMatchingLine200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMatchingLine200JSONResponse) VisitSaveMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingLine202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveMatchingLine202JSONResponse) VisitSaveMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingLinedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMatchingLinedefaultApplicationProblemPlusJSONResponse) VisitSaveMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookMatchingLineRequestObject struct {
+	Id     Id `json:"id"`
+	Params BookMatchingLineParams
+	Body   *BookMatchingLineJSONRequestBody
+}
+
+type BookMatchingLineResponseObject interface {
+	VisitBookMatchingLineResponse(w http.ResponseWriter) error
+}
+
+type BookMatchingLine200JSONResponse LedgerBooked
+
+func (response BookMatchingLine200JSONResponse) VisitBookMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookMatchingLine202JSONResponse struct{ WaitsJSONResponse }
+
+func (response BookMatchingLine202JSONResponse) VisitBookMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BookMatchingLinedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BookMatchingLinedefaultApplicationProblemPlusJSONResponse) VisitBookMatchingLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddMatchRequestObject struct {
+	Params AddMatchParams
+	Body   *AddMatchJSONRequestBody
+}
+
+type AddMatchResponseObject interface {
+	VisitAddMatchResponse(w http.ResponseWriter) error
+}
+
+type AddMatch200JSONResponse MatchingMatchDone
+
+func (response AddMatch200JSONResponse) VisitAddMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddMatch202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddMatch202JSONResponse) VisitAddMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddMatchdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddMatchdefaultApplicationProblemPlusJSONResponse) VisitAddMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetMatchResponseObject interface {
+	VisitGetMatchResponse(w http.ResponseWriter) error
+}
+
+type GetMatch200JSONResponse MatchingMatch
+
+func (response GetMatch200JSONResponse) VisitGetMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMatchdefaultApplicationProblemPlusJSONResponse) VisitGetMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoMatchRequestObject struct {
+	Id     Id `json:"id"`
+	Params UndoMatchParams
+	Body   *UndoMatchJSONRequestBody
+}
+
+type UndoMatchResponseObject interface {
+	VisitUndoMatchResponse(w http.ResponseWriter) error
+}
+
+type UndoMatch200JSONResponse Done
+
+func (response UndoMatch200JSONResponse) VisitUndoMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoMatch202JSONResponse struct{ WaitsJSONResponse }
+
+func (response UndoMatch202JSONResponse) VisitUndoMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoMatchdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UndoMatchdefaultApplicationProblemPlusJSONResponse) VisitUndoMatchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMatchingSourcesRequestObject struct {
+}
+
+type ListMatchingSourcesResponseObject interface {
+	VisitListMatchingSourcesResponse(w http.ResponseWriter) error
+}
+
+type ListMatchingSources200JSONResponse MatchingSourceList
+
+func (response ListMatchingSources200JSONResponse) VisitListMatchingSourcesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMatchingSourcesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMatchingSourcesdefaultApplicationProblemPlusJSONResponse) VisitListMatchingSourcesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchingSourceRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetMatchingSourceResponseObject interface {
+	VisitGetMatchingSourceResponse(w http.ResponseWriter) error
+}
+
+type GetMatchingSource200JSONResponse MatchingSourceFull
+
+func (response GetMatchingSource200JSONResponse) VisitGetMatchingSourceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMatchingSourcedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMatchingSourcedefaultApplicationProblemPlusJSONResponse) VisitGetMatchingSourceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingSourceRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveMatchingSourceParams
+	Body   *SaveMatchingSourceJSONRequestBody
+}
+
+type SaveMatchingSourceResponseObject interface {
+	VisitSaveMatchingSourceResponse(w http.ResponseWriter) error
+}
+
+type SaveMatchingSource200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMatchingSource200JSONResponse) VisitSaveMatchingSourceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingSource202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveMatchingSource202JSONResponse) VisitSaveMatchingSourceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMatchingSourcedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMatchingSourcedefaultApplicationProblemPlusJSONResponse) VisitSaveMatchingSourceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunMatchingRequestObject struct {
+	Id     Id `json:"id"`
+	Params RunMatchingParams
+}
+
+type RunMatchingResponseObject interface {
+	VisitRunMatchingResponse(w http.ResponseWriter) error
+}
+
+type RunMatching200JSONResponse MatchingRun
+
+func (response RunMatching200JSONResponse) VisitRunMatchingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RunMatchingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RunMatchingdefaultApplicationProblemPlusJSONResponse) VisitRunMatchingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetMeRequestObject struct {
 }
 
@@ -51114,6 +52835,39 @@ type StrictServerInterface interface {
 	// SaveLoanRules Change the lending limits and the debt a client can have
 	// (PUT /loan-rules)
 	SaveLoanRules(ctx context.Context, request SaveLoanRulesRequestObject) (SaveLoanRulesResponseObject, error)
+	// ListMatchingLines Lines of one side of an account
+	// (GET /matching/lines)
+	ListMatchingLines(ctx context.Context, request ListMatchingLinesRequestObject) (ListMatchingLinesResponseObject, error)
+	// GetMatchingLine One line and what it could belong to
+	// (GET /matching/lines/{id})
+	GetMatchingLine(ctx context.Context, request GetMatchingLineRequestObject) (GetMatchingLineResponseObject, error)
+	// SaveMatchingLine Give a line another owner or last day
+	// (PUT /matching/lines/{id})
+	SaveMatchingLine(ctx context.Context, request SaveMatchingLineRequestObject) (SaveMatchingLineResponseObject, error)
+	// BookMatchingLine Book a line that the books do not have
+	// (POST /matching/lines/{id}/book)
+	BookMatchingLine(ctx context.Context, request BookMatchingLineRequestObject) (BookMatchingLineResponseObject, error)
+	// AddMatch Match lines by hand
+	// (POST /matching/matches)
+	AddMatch(ctx context.Context, request AddMatchRequestObject) (AddMatchResponseObject, error)
+	// GetMatch Lines that belong together
+	// (GET /matching/matches/{id})
+	GetMatch(ctx context.Context, request GetMatchRequestObject) (GetMatchResponseObject, error)
+	// UndoMatch Undo a match
+	// (POST /matching/matches/{id}/undo)
+	UndoMatch(ctx context.Context, request UndoMatchRequestObject) (UndoMatchResponseObject, error)
+	// ListMatchingSources Accounts at banks and companies
+	// (GET /matching/sources)
+	ListMatchingSources(ctx context.Context, request ListMatchingSourcesRequestObject) (ListMatchingSourcesResponseObject, error)
+	// GetMatchingSource One account with the balances of both sides
+	// (GET /matching/sources/{id})
+	GetMatchingSource(ctx context.Context, request GetMatchingSourceRequestObject) (GetMatchingSourceResponseObject, error)
+	// SaveMatchingSource Add or change an account at a bank or a company
+	// (PUT /matching/sources/{id})
+	SaveMatchingSource(ctx context.Context, request SaveMatchingSourceRequestObject) (SaveMatchingSourceResponseObject, error)
+	// RunMatching Take over what was booked and match what fits
+	// (POST /matching/sources/{id}/run)
+	RunMatching(ctx context.Context, request RunMatchingRequestObject) (RunMatchingResponseObject, error)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
@@ -57209,6 +58963,330 @@ func (sh *strictHandler) SaveLoanRules(w http.ResponseWriter, r *http.Request, p
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveLoanRulesResponseObject); ok {
 		if err := validResponse.VisitSaveLoanRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMatchingLines operation middleware
+func (sh *strictHandler) ListMatchingLines(w http.ResponseWriter, r *http.Request, params ListMatchingLinesParams) {
+	var request ListMatchingLinesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMatchingLines(ctx, request.(ListMatchingLinesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMatchingLines")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMatchingLinesResponseObject); ok {
+		if err := validResponse.VisitListMatchingLinesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMatchingLine operation middleware
+func (sh *strictHandler) GetMatchingLine(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetMatchingLineRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMatchingLine(ctx, request.(GetMatchingLineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMatchingLine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMatchingLineResponseObject); ok {
+		if err := validResponse.VisitGetMatchingLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMatchingLine operation middleware
+func (sh *strictHandler) SaveMatchingLine(w http.ResponseWriter, r *http.Request, id Id, params SaveMatchingLineParams) {
+	var request SaveMatchingLineRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveMatchingLineJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMatchingLine(ctx, request.(SaveMatchingLineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMatchingLine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMatchingLineResponseObject); ok {
+		if err := validResponse.VisitSaveMatchingLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BookMatchingLine operation middleware
+func (sh *strictHandler) BookMatchingLine(w http.ResponseWriter, r *http.Request, id Id, params BookMatchingLineParams) {
+	var request BookMatchingLineRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BookMatchingLineJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BookMatchingLine(ctx, request.(BookMatchingLineRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BookMatchingLine")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BookMatchingLineResponseObject); ok {
+		if err := validResponse.VisitBookMatchingLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddMatch operation middleware
+func (sh *strictHandler) AddMatch(w http.ResponseWriter, r *http.Request, params AddMatchParams) {
+	var request AddMatchRequestObject
+
+	request.Params = params
+
+	var body AddMatchJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddMatch(ctx, request.(AddMatchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddMatch")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddMatchResponseObject); ok {
+		if err := validResponse.VisitAddMatchResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMatch operation middleware
+func (sh *strictHandler) GetMatch(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetMatchRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMatch(ctx, request.(GetMatchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMatch")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMatchResponseObject); ok {
+		if err := validResponse.VisitGetMatchResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UndoMatch operation middleware
+func (sh *strictHandler) UndoMatch(w http.ResponseWriter, r *http.Request, id Id, params UndoMatchParams) {
+	var request UndoMatchRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body UndoMatchJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UndoMatch(ctx, request.(UndoMatchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UndoMatch")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UndoMatchResponseObject); ok {
+		if err := validResponse.VisitUndoMatchResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMatchingSources operation middleware
+func (sh *strictHandler) ListMatchingSources(w http.ResponseWriter, r *http.Request) {
+	var request ListMatchingSourcesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMatchingSources(ctx, request.(ListMatchingSourcesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMatchingSources")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMatchingSourcesResponseObject); ok {
+		if err := validResponse.VisitListMatchingSourcesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMatchingSource operation middleware
+func (sh *strictHandler) GetMatchingSource(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetMatchingSourceRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMatchingSource(ctx, request.(GetMatchingSourceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMatchingSource")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMatchingSourceResponseObject); ok {
+		if err := validResponse.VisitGetMatchingSourceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMatchingSource operation middleware
+func (sh *strictHandler) SaveMatchingSource(w http.ResponseWriter, r *http.Request, id Id, params SaveMatchingSourceParams) {
+	var request SaveMatchingSourceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveMatchingSourceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMatchingSource(ctx, request.(SaveMatchingSourceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMatchingSource")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMatchingSourceResponseObject); ok {
+		if err := validResponse.VisitSaveMatchingSourceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RunMatching operation middleware
+func (sh *strictHandler) RunMatching(w http.ResponseWriter, r *http.Request, id Id, params RunMatchingParams) {
+	var request RunMatchingRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RunMatching(ctx, request.(RunMatchingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RunMatching")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RunMatchingResponseObject); ok {
+		if err := validResponse.VisitRunMatchingResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
