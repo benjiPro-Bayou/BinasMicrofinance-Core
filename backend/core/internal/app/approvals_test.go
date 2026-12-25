@@ -74,13 +74,14 @@ func TestWhatNeedsNoApprovalBefore(t *testing.T) {
 		if (d.Kind == action.Change || d.Kind == action.Money) && d.Check != action.Before {
 			list = append(list, string(d.Name)+" "+string(d.Check))
 		}
-		if d.Kind == action.Money && d.Check != action.Before && d.Name != "counter.withdrawal.make" { // up to a small amount
+		// A small withdrawal, and cash that a teller counts because somebody else wrote the sheet.
+		if d.Kind == action.Money && d.Check != action.Before && d.Name != "counter.withdrawal.make" && d.Name != "collections.sheet.receive" {
 			t.Errorf("%s moves money without a second person", d.Name)
 		}
 	}
 	slices.Sort(list)
 	if want := []string{"access.emergency.agree apart", "access.emergency.ask apart", "access.review.answer apart", "access.session.end afterwards", "access.system.stop_key afterwards",
-		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "complaints.complaint.take afterwards", "counter.unchecked.read apart", "counter.withdrawal.make small", "limits.block.start afterwards",
+		"access.user.sign_out afterwards", "cash.counter.accept apart", "cash.counter.count apart", "cash.counter.refuse apart", "collections.sheet.receive apart", "collections.sheet.save apart", "complaints.complaint.take afterwards", "counter.unchecked.read apart", "counter.withdrawal.make small", "limits.block.start afterwards",
 		"limits.special.stop afterwards", "matching.source.run apart", "messages.connection.test apart", "recovery.contact.make afterwards"}; !slices.Equal(list, want) {
 		t.Errorf("without a check before: %v", list)
 	}
