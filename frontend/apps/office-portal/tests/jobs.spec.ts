@@ -6,7 +6,7 @@ test('somebody looks at the last night and at the order of the day end', async (
   await expect(page.getByRole('link', { name: 'Day end' })).toBeVisible();
   await page.getByRole('tab', { name: 'Last night' }).click();
   await expect(page.getByText('Business date 23 Dec 2026')).toBeVisible();
-  await expect(page.getByText('2 of 2')).toBeVisible();
+  await expect(page.getByText('3 of 3')).toBeVisible();
   await expect(page.getByLabel('Steps and parts').locator('tbody tr')).toHaveCount(8);
   await page.getByRole('tab', { name: 'Order' }).click();
   await expect(page.getByText('8. Move to the next business date')).toBeVisible();
