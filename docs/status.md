@@ -736,8 +736,28 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- **Late loans, collection sheets, the death of a client and social results are not built** (A1.12,
-  A16.4, A16.6, A16.7). They need the loan accounts.
+- Collection sheets, the death of a client and social results are not built (A1.12, A16.6, A16.7).
+
+## 2H Late loans
+
+The next step by days late, contacts, promises, letters, decisions, court, and the sale of a security. The
+pages are in the office portal under Back office, Loans, Late loans. Decisions:
+`docs/decisions/0035-late-loans.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.4 the next step appears by days late | `TestLateLoans`, `TestStepsForLateLoans`, `late-loans.spec.ts` | |
+| A16.4 money left after a sale goes back to the client | `TestSellingASecurity`, `late-loans.spec.ts` | It goes to a savings account of the owner in the currency of the loan. Without one, somebody must open it first |
+
+Limits:
+
+- Days, hours, two broken promises and the words of the letters are samples. A lawyer must read the letters
+  before a real client gets one.
+- Reminders and letters by SMS go to the test provider only. A letter on paper is printed from the history
+  and signed by hand.
+- A visit has no place on a map and no photo of the house. That comes with the app for loan officers.
+- The night with a million loans was not measured. That is part of 2L.
+- An institution that exists already must give its roles the rights for "Late loans".
 
 ## 2H Accounts that nobody uses, and unclaimed money
 

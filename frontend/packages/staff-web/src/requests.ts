@@ -120,6 +120,7 @@ function placeOfRemittances(action: string, record: string, address = '') {
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
+  if (action.startsWith('recovery.')) return `/back-office/late-loans${action === 'recovery.rule.save' ? '' : `/${address?.match(/\/late-loans\/([^/?]+)/)?.[1] ?? record}`}`;
   if (action === 'committee.meeting.save') return '/branch-manager/committee';
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {

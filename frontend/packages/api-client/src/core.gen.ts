@@ -11469,6 +11469,8 @@ export interface components {
             securities: components["schemas"]["LateSecurity"][];
             /** @description It was decided to take the security or to go to court */
             may_take: boolean;
+            /** @description The business date */
+            day: components["schemas"]["Day"];
             /** @description No call and no visit before */
             from: string;
             /** @description No call and no visit after */

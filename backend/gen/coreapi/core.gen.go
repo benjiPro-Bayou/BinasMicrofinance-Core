@@ -10365,6 +10365,9 @@ type LateLoan struct {
 type LateLoanFull struct {
 	Court *CourtCase `json:"court,omitempty"`
 
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
 	// From No call and no visit before
 	From       string  `json:"from"`
 	Guarantors []Named `json:"guarantors"`

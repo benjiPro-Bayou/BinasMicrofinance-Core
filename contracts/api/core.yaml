@@ -13214,7 +13214,7 @@ components:
         files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
     LateLoanFull:
       type: object
-      required: [late, history, promises, guarantors, letters, securities, may_take, from, until]
+      required: [late, history, promises, guarantors, letters, securities, may_take, day, from, until]
       properties:
         late: { $ref: "#/components/schemas/LateLoan" }
         history: { type: array, items: { $ref: "#/components/schemas/LateEvent" }, description: The last comes first }
@@ -13224,6 +13224,7 @@ components:
         court: { $ref: "#/components/schemas/CourtCase" }
         securities: { type: array, items: { $ref: "#/components/schemas/LateSecurity" } }
         may_take: { type: boolean, description: It was decided to take the security or to go to court }
+        day: { $ref: "#/components/schemas/Day", description: The business date }
         from: { type: string, description: No call and no visit before }
         until: { type: string, description: No call and no visit after }
     ComplaintList:

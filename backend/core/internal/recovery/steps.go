@@ -41,6 +41,7 @@ type late struct {
 	days                              int // of the step
 	through                           day.Date
 	version                           int
+	acted                             bool // a letter or a decision, so what others have sent does not fit any more
 }
 
 const columns = `id, loan_id, client_id, office_id, officer_id, currency, began_on, over_on, lost, done_days, broken, broken_on, wait_until, step, step_days, step_who, step_from, step_before, through, version`
@@ -130,6 +131,10 @@ func (l *late) does(today day.Date, fits ...coreapi.RecoveryStepWhat) {
 func writes(ctx context.Context, tx pgx.Tx, c change.Record, list ...*late) error {
 	b := &pgx.Batch{}
 	for _, l := range list {
+		// A call or a night changes nothing about a decision that waits for a second person.
+		if l.acted || l.version == 0 {
+			l.version++
+		}
 		var what *coreapi.RecoveryStepWhat
 		var who *coreapi.RecoveryStepWho
 		var from, before *day.Date
@@ -141,8 +146,7 @@ func writes(ctx context.Context, tx pgx.Tx, c change.Record, list ...*late) erro
 			INSERT INTO recovery.late (`+columns+`, change_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
 			ON CONFLICT (id) DO UPDATE SET office_id = $4, officer_id = $5, over_on = $8, lost = $9, done_days = $10, broken = $11, broken_on = $12, wait_until = $13, step = $14, step_days = $15, step_who = $16,
 				step_from = $17, step_before = $18, through = $19, version = $20, change_id = $21`,
-			l.id, l.loan, l.client, l.office, l.officer, l.currency, l.began, l.over, l.lost, l.done, l.broken, l.brokenOn, l.wait, what, days, who, from, before, l.through, l.version+1, c.ID)
-		l.version++
+			l.id, l.loan, l.client, l.office, l.officer, l.currency, l.began, l.over, l.lost, l.done, l.broken, l.brokenOn, l.wait, what, days, who, from, before, l.through, l.version, c.ID)
 	}
 	return tx.SendBatch(ctx, b).Close()
 }
