@@ -10626,7 +10626,7 @@ components:
         text: { type: string }
         group: { type: string, minLength: 1 }
         money: { type: boolean }
-        check: { type: string, enum: [before, afterwards, apart] }
+        check: { type: string, enum: [before, afterwards, apart, small] }
         checkers: { type: integer, description: Users who have the right to check it }
     ApprovalRules:
       type: object

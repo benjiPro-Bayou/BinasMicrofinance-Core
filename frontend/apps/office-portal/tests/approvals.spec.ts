@@ -31,7 +31,7 @@ test('a change waits, is sent back, corrected and approved', async ({ page, brow
   await other.goto('/office/administration/to-check');
   await other.getByRole('searchbox', { name: 'Number, record or maker' }).fill(name);
   await expect(other.getByLabel('To check', { exact: true }).locator('tbody tr')).toHaveCount(1);
-  await other.getByRole('link', { name: 'Check', exact: true }).click();
+  await other.getByLabel('To check', { exact: true }).locator('tbody tr', { hasText: name }).getByRole('link', { name: 'Check', exact: true }).click();
   await expect(other.getByText('New gift for schools')).toBeVisible();
   await expect(other.getByLabel('What changes').getByText(name)).toBeVisible();
   await other.getByRole('button', { name: 'Send back' }).click();

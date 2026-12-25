@@ -243,6 +243,7 @@ const (
 	Afterwards ApprovalCheckCheck = "afterwards"
 	Apart      ApprovalCheckCheck = "apart"
 	Before     ApprovalCheckCheck = "before"
+	Small      ApprovalCheckCheck = "small"
 )
 
 // Valid indicates whether the value is a known member of the ApprovalCheckCheck enum.
@@ -253,6 +254,8 @@ func (e ApprovalCheckCheck) Valid() bool {
 	case Apart:
 		return true
 	case Before:
+		return true
+	case Small:
 		return true
 	default:
 		return false
