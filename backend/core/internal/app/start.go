@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/platform/change"
@@ -24,12 +25,13 @@ import (
 // for Ethiopia is in deploy/start; another country is another file.
 type Start struct {
 	organisation.Start
-	Ledger  ledger.Start   `json:"ledger"`
-	Numbers numbers.Start  `json:"numbers"`
-	Rules   products.Start `json:"rules"`
-	Reports reports.Start  `json:"reports"`
-	Watch   watch.Start    `json:"watch_lists"`
-	Counter counter.Start  `json:"counter"`
+	Ledger      ledger.Start      `json:"ledger"`
+	Numbers     numbers.Start     `json:"numbers"`
+	Rules       products.Start    `json:"rules"`
+	Reports     reports.Start     `json:"reports"`
+	Watch       watch.Start       `json:"watch_lists"`
+	Counter     counter.Start     `json:"counter"`
+	Remittances remittances.Start `json:"remittances"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -74,6 +76,12 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		return err
 	}
 	if err := counter.Install(ctx, tx, c, s.Counter); err != nil {
+		return err
+	}
+	if c, err = change.OnServer(ctx, tx, "remittances.rule.save", date, change.Installation); err != nil {
+		return err
+	}
+	if err := remittances.Install(ctx, tx, c, s.Remittances); err != nil {
 		return err
 	}
 	return reports.Install(ctx, tx, date, s.Reports)

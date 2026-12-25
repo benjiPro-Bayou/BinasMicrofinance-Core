@@ -35,6 +35,8 @@ cash: [organisation, access, ledger]
 # Clients at the counter: a payment changes the drawer, the account and the
 # ledger together.
 counter: [organisation, access, ledger, products, clients, accounts, cash]
+# Money sent by name: cash comes in at one branch and goes out at another.
+remittances: [organisation, access, ledger, numbers, clients, accounts, cash, watch]
 # A report is seen by roles, and names offices and ledger accounts. Kept ones
 # lie where photos and papers are.
 reports: [organisation, messages, access, ledger, files]

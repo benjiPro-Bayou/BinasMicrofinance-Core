@@ -6232,6 +6232,193 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /remittances:
+    get:
+      operationId: listRemittances
+      summary: Money sent by name, the newest first
+      x-action: remittances.remittance.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterOffice" }
+        - { $ref: "#/components/parameters/RemittanceStateIs" }
+        - { $ref: "#/components/parameters/RemittanceHeld" }
+        - { $ref: "#/components/parameters/CounterFrom" }
+        - { $ref: "#/components/parameters/CounterUntil" }
+        - { $ref: "#/components/parameters/CounterRequest" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Money sent by name, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: sendRemittance
+      summary: Take cash from a client for somebody who fetches it at any branch
+      x-action: remittances.sending.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceSending" }
+      responses:
+        "200":
+          description: Take cash from a client for somebody who fetches it at any branch
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/finding:
+    post:
+      operationId: findRemittance
+      summary: Look for one by its whole reference; it is written down who looked
+      x-action: remittances.remittance.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceSearch" }
+      responses:
+        "200":
+          description: Look for one by its whole reference; it is written down who looked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceFound" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/{id}:
+    get:
+      operationId: getRemittance
+      summary: One remittance, for its receipt
+      x-action: remittances.remittance.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One remittance, for its receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Remittance" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/{id}/payout:
+    post:
+      operationId: payRemittance
+      summary: Pay it to the receiver, after the ID and the reference agree
+      x-action: remittances.payout.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittancePayout" }
+      responses:
+        "200":
+          description: Pay it to the receiver, after the ID and the reference agree
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/{id}/return:
+    post:
+      operationId: returnRemittance
+      summary: Give the money back to the sender
+      x-action: remittances.return.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceReturn" }
+      responses:
+        "200":
+          description: Give the money back to the sender
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/{id}/receiver:
+    put:
+      operationId: correctRemittance
+      summary: Correct who gets it
+      x-action: remittances.receiver.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceReceiverInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittances/{id}/release:
+    put:
+      operationId: releaseRemittance
+      summary: Let one go that was held for a look at the names
+      x-action: remittances.release.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceRelease" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /remittance-rules:
+    get:
+      operationId: getRemittanceRules
+      summary: Amounts, fee and days for money sent by name
+      x-action: remittances.rule.view
+      responses:
+        "200":
+          description: Amounts, fee and days for money sent by name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemittanceRules" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveRemittanceRules
+      summary: Change the amounts, the fee and the days
+      x-action: remittances.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RemittanceRulesInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /office-limits:
     get:
       operationId: listOfficeLimits
@@ -6946,6 +7133,15 @@ components:
       name: mine
       in: query
       description: Only my own payments
+      schema: { type: boolean }
+    RemittanceStateIs:
+      name: state
+      in: query
+      schema: { $ref: "#/components/schemas/RemittanceState" }
+    RemittanceHeld:
+      name: held
+      in: query
+      description: Only those that wait for a look at the names
       schema: { type: boolean }
     ChequeStateIs:
       name: state
@@ -12667,6 +12863,142 @@ components:
         state: { type: string, enum: [paid, returned], x-enum-varnames: [ChequeEndPaid, ChequeEndReturned] }
         reason: { type: string, maxLength: 300, description: Why it came back }
         charge_id: { type: string, format: uuid, description: "A charge that the client pays, because the cheque came back" }
+    RemittanceState:
+      type: string
+      enum: [ready, paid, returned]
+      x-enum-varnames: [RemittanceReady, RemittancePaid, RemittanceReturned]
+    RemittanceReceiver:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 200, description: The name as it is on the ID paper }
+        phone: { type: string, maxLength: 30 }
+        id_number: { type: string, maxLength: 60, description: "When the sender knows it, only this ID paper gets the money" }
+    RemittanceSending:
+      type: object
+      required: [account_id, amount, seen, receiver]
+      properties:
+        account_id: { type: string, format: uuid, description: An account of the sender. It shows who the sender is; the money is cash }
+        amount: { $ref: "#/components/schemas/Amount" }
+        seen: { type: boolean, description: The teller compared the ID paper of the sender }
+        receiver: { $ref: "#/components/schemas/RemittanceReceiver" }
+        note: { type: string, maxLength: 300 }
+    RemittanceSearch:
+      type: object
+      required: [reference]
+      properties:
+        reference: { type: string, minLength: 4, maxLength: 40 }
+    RemittanceFound:
+      type: object
+      properties:
+        item: { $ref: "#/components/schemas/Remittance" }
+    RemittancePayout:
+      type: object
+      required: [reference, name, id_type, id_number, seen]
+      properties:
+        reference: { type: string, minLength: 4, maxLength: 40 }
+        name: { type: string, minLength: 3, maxLength: 200, description: The name as it is on the ID paper }
+        id_type: { type: string, minLength: 1, maxLength: 60 }
+        id_number: { type: string, minLength: 3, maxLength: 60 }
+        seen: { type: boolean, description: The teller compared the person with the photo on the ID paper }
+        note: { type: string, maxLength: 300 }
+    RemittanceReturn:
+      type: object
+      required: [reason, seen]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 300 }
+        seen: { type: boolean, description: The teller compared the ID paper of the sender }
+    RemittanceReceiverInput:
+      type: object
+      required: [version, receiver, reason]
+      properties:
+        version: { type: integer, minimum: 1 }
+        receiver: { $ref: "#/components/schemas/RemittanceReceiver" }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    RemittanceRelease:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { type: integer, minimum: 1 }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+    RemittanceDone:
+      type: object
+      required: [id, receipt]
+      properties:
+        id: { type: string, format: uuid }
+        receipt: { type: string }
+        drawer: { type: string, description: What is in the drawer now }
+        drawer_full: { type: boolean, description: More than the most that may be in the drawer }
+    RemittanceEnd:
+      type: object
+      required: [at, day, office, teller, receipt]
+      properties:
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+        teller: { $ref: "#/components/schemas/Named" }
+        receipt: { type: string }
+        name: { type: string, description: The name on the ID paper }
+        id_type: { type: string }
+        id_number: { type: string, description: Only its last digits }
+        reason: { type: string }
+        fee_back: { type: string, description: The fee that the sender got back }
+    Remittance:
+      type: object
+      required: [id, version, at, day, last_day, over, office, teller, sender, receiver, currency, amount, fee, reference, state, held, receipt]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        last_day: { $ref: "#/components/schemas/Day" }
+        over: { type: boolean, description: "The last day has passed, so only the sender gets the money" }
+        office: { $ref: "#/components/schemas/Named" }
+        teller: { $ref: "#/components/schemas/Named" }
+        sender: { $ref: "#/components/schemas/CounterParty" }
+        receiver: { type: string, description: "Whoever finds it by its reference sees only the first letters" }
+        phone: { type: string, description: Only its last digits }
+        with_id: { type: boolean, description: The sender gave the number of the ID paper }
+        currency: { type: string }
+        amount: { type: string }
+        fee: { type: string }
+        reference: { type: string, description: "The whole one for the branch that sent it while nobody fetched the money, else its last digits" }
+        state: { $ref: "#/components/schemas/RemittanceState" }
+        held: { type: boolean, description: Head office looks at the names first }
+        note: { type: string }
+        receipt: { type: string }
+        end: { $ref: "#/components/schemas/RemittanceEnd" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    RemittanceList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Remittance" } }
+        next: { type: string }
+    RemittanceRules:
+      type: object
+      required: [version, currency, most, most_day, fee, percent, days, reason]
+      properties:
+        version: { type: integer, description: Zero while nobody set them. Then nothing can be sent }
+        currency: { type: string }
+        most: { type: string }
+        most_day: { type: string }
+        fee: { type: string }
+        percent: { type: string }
+        days: { type: integer }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    RemittanceRulesInput:
+      type: object
+      required: [version, most, most_day, fee, percent, days, reason]
+      properties:
+        version: { type: integer, minimum: 0 }
+        most: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: The most for one remittance }
+        most_day: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: The most that one client sends in a day }
+        fee: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: The fixed part of the fee }
+        percent: { type: string, pattern: "^[0-9]{1,2}([.][0-9]{1,4})?$", description: The part of the fee that grows with the amount }
+        days: { type: integer, minimum: 1, maximum: 365, description: How long the receiver can fetch it }
+        reason: { type: string, minLength: 3, maxLength: 300 }
     LimitKind:
       type: string
       description: "Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere"

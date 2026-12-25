@@ -139,6 +139,8 @@ const (
 	DividendPayable   Activity = "dividend_payable"
 	CashShortage      Activity = "cash_shortage"
 	CashSurplus       Activity = "cash_surplus"
+	RemittancesToPay  Activity = "remittances_to_pay"
+	RemittanceFees    Activity = "remittance_fees"
 )
 
 type activity struct {
@@ -158,6 +160,8 @@ var activities = []activity{
 	{DividendPayable, "Dividend to pay", []coreapi.LedgerKind{coreapi.Liability}},
 	{CashShortage, "Cash that was missing at a count", []coreapi.LedgerKind{coreapi.Expense, coreapi.Asset}},
 	{CashSurplus, "Cash that was too much at a count", []coreapi.LedgerKind{coreapi.Income, coreapi.Liability}},
+	{RemittancesToPay, "Money sent by name that nobody fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
+	{RemittanceFees, "Fees for money sent by name", []coreapi.LedgerKind{coreapi.Income}},
 }
 
 func Activities(ctx context.Context, q database.Querier) ([]coreapi.LedgerActivity, error) {

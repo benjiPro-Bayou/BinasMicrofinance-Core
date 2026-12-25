@@ -565,7 +565,7 @@ Limits:
   payments, signatures, blocks, deposits with a term, shares, a dividend until it is declared, corrections of a request
   that was sent back, and the automatic accessibility check. Paying a dividend, waking up a dormant
   account and giving back unclaimed money are proven in the backend only.
-- Cash is refused until the counter works with the drawers (rest of 2F).
+- The back office takes no cash. Cash moves only at the counter, with an open drawer.
 - Old accounts: about 700 a second on the test machine (6,000 savings accounts), so 10 million
   need several nights or a faster way before a really large move. An old deposit whose term is over
   is refused; the old system must pay it out first. When an old deposit ends early, interest
@@ -682,7 +682,7 @@ Deposits, withdrawals, transfers, new savings accounts, cheques and payments tha
 taken back, with a receipt for each. The pages are in the branch portal under Counter
 and Transactions, for supervisors under "Small withdrawals" and "Payments". The amounts are
 in the office portal under Administration, Maker and checker, "At the counter".
-Decisions: `docs/decisions/0027-counter.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
+Decisions: `docs/decisions/0029-counter.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
 pages in a real browser at both sizes.
 
 | Criterion | Proven by | Limits |

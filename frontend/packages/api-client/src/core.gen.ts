@@ -5569,6 +5569,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money sent by name, the newest first */
+        get: operations["listRemittances"];
+        put?: never;
+        /** Take cash from a client for somebody who fetches it at any branch */
+        post: operations["sendRemittance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/finding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look for one by its whole reference; it is written down who looked */
+        post: operations["findRemittance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One remittance, for its receipt */
+        get: operations["getRemittance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/{id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay it to the receiver, after the ID and the reference agree */
+        post: operations["payRemittance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the money back to the sender */
+        post: operations["returnRemittance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/{id}/receiver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct who gets it */
+        put: operations["correctRemittance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittances/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Let one go that was held for a look at the names */
+        put: operations["releaseRemittance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/remittance-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Amounts, fee and days for money sent by name */
+        get: operations["getRemittanceRules"];
+        /** Change the amounts, the fee and the days */
+        put: operations["saveRemittanceRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/office-limits": {
         parameters: {
             query?: never;
@@ -11332,6 +11470,144 @@ export interface components {
              */
             charge_id?: string;
         };
+        /** @enum {string} */
+        RemittanceState: "ready" | "paid" | "returned";
+        RemittanceReceiver: {
+            /** @description The name as it is on the ID paper */
+            name: string;
+            phone?: string;
+            /** @description When the sender knows it, only this ID paper gets the money */
+            id_number?: string;
+        };
+        RemittanceSending: {
+            /**
+             * Format: uuid
+             * @description An account of the sender. It shows who the sender is; the money is cash
+             */
+            account_id: string;
+            amount: components["schemas"]["Amount"];
+            /** @description The teller compared the ID paper of the sender */
+            seen: boolean;
+            receiver: components["schemas"]["RemittanceReceiver"];
+            note?: string;
+        };
+        RemittanceSearch: {
+            reference: string;
+        };
+        RemittanceFound: {
+            item?: components["schemas"]["Remittance"];
+        };
+        RemittancePayout: {
+            reference: string;
+            /** @description The name as it is on the ID paper */
+            name: string;
+            id_type: string;
+            id_number: string;
+            /** @description The teller compared the person with the photo on the ID paper */
+            seen: boolean;
+            note?: string;
+        };
+        RemittanceReturn: {
+            reason: string;
+            /** @description The teller compared the ID paper of the sender */
+            seen: boolean;
+        };
+        RemittanceReceiverInput: {
+            version: number;
+            receiver: components["schemas"]["RemittanceReceiver"];
+            reason: string;
+        };
+        RemittanceRelease: {
+            version: number;
+            reason: string;
+        };
+        RemittanceDone: {
+            /** Format: uuid */
+            id: string;
+            receipt: string;
+            /** @description What is in the drawer now */
+            drawer?: string;
+            /** @description More than the most that may be in the drawer */
+            drawer_full?: boolean;
+        };
+        RemittanceEnd: {
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            office: components["schemas"]["Named"];
+            teller: components["schemas"]["Named"];
+            receipt: string;
+            /** @description The name on the ID paper */
+            name?: string;
+            id_type?: string;
+            /** @description Only its last digits */
+            id_number?: string;
+            reason?: string;
+            /** @description The fee that the sender got back */
+            fee_back?: string;
+        };
+        Remittance: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            last_day: components["schemas"]["Day"];
+            /** @description The last day has passed, so only the sender gets the money */
+            over: boolean;
+            office: components["schemas"]["Named"];
+            teller: components["schemas"]["Named"];
+            sender: components["schemas"]["CounterParty"];
+            /** @description Whoever finds it by its reference sees only the first letters */
+            receiver: string;
+            /** @description Only its last digits */
+            phone?: string;
+            /** @description The sender gave the number of the ID paper */
+            with_id?: boolean;
+            currency: string;
+            amount: string;
+            fee: string;
+            /** @description The whole one for the branch that sent it while nobody fetched the money, else its last digits */
+            reference: string;
+            state: components["schemas"]["RemittanceState"];
+            /** @description Head office looks at the names first */
+            held: boolean;
+            note?: string;
+            receipt: string;
+            end?: components["schemas"]["RemittanceEnd"];
+            waits?: components["schemas"]["Waits"];
+        };
+        RemittanceList: {
+            items: components["schemas"]["Remittance"][];
+            next?: string;
+        };
+        RemittanceRules: {
+            /** @description Zero while nobody set them. Then nothing can be sent */
+            version: number;
+            currency: string;
+            most: string;
+            most_day: string;
+            fee: string;
+            percent: string;
+            days: number;
+            reason: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        RemittanceRulesInput: {
+            version: number;
+            /** @description The most for one remittance */
+            most: string;
+            /** @description The most that one client sends in a day */
+            most_day: string;
+            /** @description The fixed part of the fee */
+            fee: string;
+            /** @description The part of the fee that grows with the amount */
+            percent: string;
+            /** @description How long the receiver can fetch it */
+            days: number;
+            reason: string;
+        };
         /**
          * @description Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
          * @enum {string}
@@ -12132,6 +12408,9 @@ export interface components {
         CounterRequest: string;
         /** @description Only my own payments */
         CounterMine: boolean;
+        RemittanceStateIs: components["schemas"]["RemittanceState"];
+        /** @description Only those that wait for a look at the names */
+        RemittanceHeld: boolean;
         ChequeStateIs: components["schemas"]["ChequeState"];
         /** @description The account the money comes from */
         LimitAccount: string;
@@ -22010,6 +22289,295 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChequeEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRemittances: {
+        parameters: {
+            query?: {
+                office?: components["parameters"]["CounterOffice"];
+                state?: components["parameters"]["RemittanceStateIs"];
+                /** @description Only those that wait for a look at the names */
+                held?: components["parameters"]["RemittanceHeld"];
+                from?: components["parameters"]["CounterFrom"];
+                until?: components["parameters"]["CounterUntil"];
+                /** @description The payment that came from this request */
+                request?: components["parameters"]["CounterRequest"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Money sent by name, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendRemittance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceSending"];
+            };
+        };
+        responses: {
+            /** @description Take cash from a client for somebody who fetches it at any branch */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    findRemittance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceSearch"];
+            };
+        };
+        responses: {
+            /** @description Look for one by its whole reference; it is written down who looked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceFound"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRemittance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One remittance, for its receipt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Remittance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payRemittance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittancePayout"];
+            };
+        };
+        responses: {
+            /** @description Pay it to the receiver, after the ID and the reference agree */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnRemittance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceReturn"];
+            };
+        };
+        responses: {
+            /** @description Give the money back to the sender */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctRemittance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceReceiverInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    releaseRemittance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceRelease"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRemittanceRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Amounts, fee and days for money sent by name */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveRemittanceRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceRulesInput"];
             };
         };
         responses: {
