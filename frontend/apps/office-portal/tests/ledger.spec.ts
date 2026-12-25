@@ -42,7 +42,7 @@ test('an entry is booked by hand, found in the journal, and reversed', async ({ 
 
   await open(page, 'entries');
   const list = page.getByLabel('Journal entries', { exact: true });
-  await find(page, page, 'Account', 'rent');
+  await find(page, page, /^Account$/, 'rent');
   await list.locator('tbody').getByRole('link').first().click();
   await expect(page.getByText(reference)).toBeVisible();
   await expect(page.getByText('R 77')).toBeVisible();
@@ -114,7 +114,7 @@ test('a rule keeps the accounts, so a posting needs only the amount', async ({ p
   await expect(side(page, 'Credit').getByRole('combobox')).toHaveValue('10200 Bank');
   await change(page);
   await open(page, 'entries');
-  await find(page, page, 'Account', 'fuel');
+  await find(page, page, /^Account$/, 'fuel');
   await page.getByLabel('Journal entries', { exact: true }).locator('tbody').getByRole('link').first().click();
   await expect(page.getByText(name)).toBeVisible();
 });
