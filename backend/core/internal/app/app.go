@@ -21,6 +21,7 @@ import (
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
@@ -70,7 +71,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), surveys.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), surveys.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -102,6 +103,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.accounts.Join(&a.clients)
 	collateral.Join(&a.clients)
 	surveys.Join(&a.clients)
+	loans.Join(&a.clients, &a.groups)
 	return a, nil
 }
 

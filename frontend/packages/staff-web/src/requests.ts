@@ -56,12 +56,22 @@ function placeOfClients(action: string, record: string, fresh?: boolean, kind?: 
   }
 }
 
+/** Pages of loan applications. The address says which client an answer is about. */
+function placeOfLoans(action: string, record: string, fresh?: boolean, address = '') {
+  const home = '/back-office/loan-applications';
+  if (action === 'loans.rule.save' || action === 'loans.connection.save') return home;
+  if (action === 'loans.application.save') return fresh || !record ? `${home}/new` : `${home}/${record}/edit`;
+  const client = address.match(/\/facts\/([^/?]+)/)?.[1];
+  return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
     const place = placeOfClients(action, record ?? '', fresh, kind);
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
   }
+  if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   const name = action.split('.').slice(0, 2).join('.');

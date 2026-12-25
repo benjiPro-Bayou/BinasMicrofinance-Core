@@ -4173,6 +4173,303 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SearchResult" }
         default: { $ref: "#/components/responses/Problem" }
+  /loan-applications:
+    get:
+      operationId: listLoanApplications
+      summary: Applications for loans, the newest first
+      x-action: loans.application.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LoanStageIs" }
+        - { $ref: "#/components/parameters/LoanOwner" }
+        - { $ref: "#/components/parameters/OfClient" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Applications for loans, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/summary:
+    get:
+      operationId: getLoanApplicationSummary
+      summary: How many applications are in each stage
+      x-action: loans.application.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: How many applications are in each stage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationSummary" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/form:
+    get:
+      operationId: getLoanApplicationForm
+      summary: The lists that the form of an application uses
+      x-action: loans.application.view
+      responses:
+        "200":
+          description: The lists that the form of an application uses
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationForm" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/check:
+    post:
+      operationId: checkLoanApplication
+      summary: The payments of a loan before it is sent, and what speaks against it
+      x-action: loans.application.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanApplicationInput" }
+      responses:
+        "200":
+          description: The payments of a loan before it is sent, and what speaks against it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationChecked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}:
+    get:
+      operationId: getLoanApplication
+      summary: One application with everything in it
+      x-action: loans.application.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One application with everything in it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveLoanApplication
+      summary: Make or change an application that nobody decided yet
+      x-action: loans.application.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanApplicationInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/stage:
+    post:
+      operationId: moveLoanApplication
+      summary: Put an application into another stage, or give it to somebody else
+      x-action: loans.stage.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanStageInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/approve:
+    post:
+      operationId: approveLoanApplication
+      summary: Ask for the yes to an application; who checks says yes or no
+      x-action: loans.decision.approve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanApproval" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/committee:
+    post:
+      operationId: approveLoanInCommittee
+      summary: Ask the credit committee for its yes to an application
+      x-action: loans.committee.approve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanApproval" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/end:
+    post:
+      operationId: endLoanApplication
+      summary: Reject or withdraw an application
+      x-action: loans.application.end
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanApplicationEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/facts/{client}:
+    get:
+      operationId: getLoanFacts
+      summary: The facts sheet of a loan for one client, in one language
+      x-action: loans.application.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichClient" }
+        - { $ref: "#/components/parameters/InLanguage" }
+      responses:
+        "200":
+          description: The facts sheet of a loan for one client, in one language
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanFacts" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: answerLoanFacts
+      summary: What the client said to the facts sheet
+      x-action: loans.answer.record
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichClient" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanFactsReply" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/files/{file}:
+    get:
+      operationId: getLoanApplicationFile
+      summary: A paper of an application
+      x-action: loans.application.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of an application
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-rules:
+    get:
+      operationId: getLoanRules
+      summary: Lending limits, and how much debt a client can have
+      x-action: loans.rule.view
+      responses:
+        "200":
+          description: Lending limits, and how much debt a client can have
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanRules" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveLoanRules
+      summary: Change the lending limits and the debt a client can have
+      x-action: loans.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanRules" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loan-limits:
+    get:
+      operationId: getLoanLimits
+      summary: The lending limits in money, and how much of them is used
+      x-action: loans.rule.view
+      responses:
+        "200":
+          description: The lending limits in money, and how much of them is used
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanLimits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/connections:
+    get:
+      operationId: listClientConnections
+      summary: Who counts as one borrower together with a client
+      x-action: loans.connection.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Who counts as one borrower together with a client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientConnectionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/connections/{connection}:
+    put:
+      operationId: saveClientConnection
+      summary: Connect a client with another one, or say that it is a director
+      x-action: loans.connection.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/ClientConnectionId" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientConnectionInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /accounts:
     get:
       operationId: listAccounts
@@ -4942,6 +5239,36 @@ components:
       name: limit
       in: query
       schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    LoanStageIs:
+      name: stage
+      in: query
+      description: Without it only those that are not over
+      schema: { $ref: "#/components/schemas/LoanStage" }
+    LoanOwner:
+      name: owner
+      in: query
+      description: The member of staff who works on it now
+      schema: { type: string, format: uuid }
+    OfClient:
+      name: client
+      in: query
+      description: "Where this client is the borrower, a member or a guarantor"
+      schema: { type: string, format: uuid }
+    WhichClient:
+      name: client
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ClientConnectionId:
+      name: connection
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    InLanguage:
+      name: language
+      in: query
+      description: "Empty: the language of the client"
+      schema: { type: string, pattern: "^[a-z]{2,3}$" }
   securitySchemes:
     session:
       type: apiKey
@@ -8724,6 +9051,337 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/SearchFound" } }
         more: { type: boolean, description: There are more; write more letters }
+    YesOrNo: { type: string, enum: ["yes", "no"], x-enum-varnames: [SaidYes, SaidNo] }
+    LoanStage:
+      type: string
+      description: "contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out"
+      enum: [contact, documents, checks, offer, ready, rejected, withdrawn]
+      x-enum-varnames: [StageContact, StageDocuments, StageChecks, StageOffer, StageReady, StageRejected, StageWithdrawn]
+    LoanMemberInput:
+      type: object
+      required: [client_id, amount]
+      properties:
+        client_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        purpose: { type: string, maxLength: 60 }
+        income: { $ref: "#/components/schemas/Amount", description: "In a month, of the household or the business" }
+        expenses: { $ref: "#/components/schemas/Amount", description: In a month }
+        other_loans: { $ref: "#/components/schemas/Amount", description: Paid each month for loans at other lenders }
+    LoanGuarantorInput:
+      type: object
+      required: [client_id, amount, relationship, answer]
+      properties:
+        client_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        relationship: { type: string, minLength: 1, maxLength: 60 }
+        answer: { $ref: "#/components/schemas/LoanGuarantorAnswer" }
+    LoanGuarantorAnswer: { type: string, enum: [waiting, "yes", "no"], x-enum-varnames: [GuarantorWaits, GuarantorYes, GuarantorNo] }
+    LoanSecurityInput:
+      type: object
+      required: [client_id, item_id, amount]
+      properties:
+        client_id: { type: string, format: uuid, description: The owner }
+        item_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount", description: So much of its lending value is for this loan }
+    LoanApplicationInput:
+      type: object
+      required: [version, client_id, product_id, officer_id, members, payout_on, guarantors, security, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        client_id: { type: string, format: uuid, description: "A person, a company or a group" }
+        product_id: { type: string, format: uuid }
+        officer_id: { type: string, format: uuid }
+        members: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/LoanMemberInput" }, description: "Each one gets an own loan. For a person or a company it is the client alone" }
+        count: { type: integer, minimum: 1, maximum: 600, description: "Installments. Empty takes the usual number of the product" }
+        rate: { $ref: "#/components/schemas/Amount", description: "For a year, or for a month when the product says so. Empty takes the usual one" }
+        payout_on: { $ref: "#/components/schemas/Day" }
+        first_on: { $ref: "#/components/schemas/Day", description: The first payment when it is agreed }
+        sector: { type: string, maxLength: 60, description: Business sector }
+        employer: { type: string, maxLength: 120, description: The employer or cooperative that pays from the pay }
+        note: { type: string, maxLength: 1000 }
+        guarantors: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/LoanGuarantorInput" } }
+        security: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/LoanSecurityInput" } }
+        files: { type: array, maxItems: 30, items: { type: string, format: uuid } }
+    LoanStageInput:
+      type: object
+      required: [version, stage, owner_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        stage: { type: string, enum: [contact, documents, checks], x-enum-varnames: [ToContact, ToDocuments, ToChecks] }
+        owner_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 300, description: Needed to take back a yes }
+    LoanApprovedAmount:
+      type: object
+      required: [client_id, amount]
+      properties:
+        client_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+    LoanApproval:
+      type: object
+      required: [version, amounts, payout_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        amounts: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/LoanApprovedAmount" }, description: One for each member }
+        payout_on: { $ref: "#/components/schemas/Day" }
+        first_on: { $ref: "#/components/schemas/Day" }
+        condition: { type: string, maxLength: 500 }
+    LoanApplicationEnd:
+      type: object
+      required: [version, how, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        how: { type: string, enum: [rejected, withdrawn], x-enum-varnames: [EndRejected, EndWithdrawn] }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    LoanApplication:
+      type: object
+      required: [id, number, client, kind, office, product, currency, amount, members, stage, stage_since, days, owner, officer, asked_on]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        client: { $ref: "#/components/schemas/Named" }
+        kind: { $ref: "#/components/schemas/ClientKind" }
+        office: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        amount: { type: string, description: "Of all members, approved or asked for" }
+        members: { type: integer }
+        stage: { $ref: "#/components/schemas/LoanStage" }
+        stage_since: { $ref: "#/components/schemas/Day" }
+        days: { type: integer, description: In this stage }
+        owner: { $ref: "#/components/schemas/Named" }
+        officer: { $ref: "#/components/schemas/Named" }
+        asked_on: { $ref: "#/components/schemas/Day" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    LoanApplicationList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LoanApplication" } }
+        next: { type: string }
+        count: { $ref: "#/components/schemas/Count" }
+    LoanStageCount:
+      type: object
+      required: [stage, count, longest]
+      properties:
+        stage: { $ref: "#/components/schemas/LoanStage" }
+        count: { $ref: "#/components/schemas/Count" }
+        longest: { type: integer, description: Days of the one that is there longest }
+    LoanApplicationForm:
+      type: object
+      required: [lists]
+      properties:
+        lists: { type: object, additionalProperties: { type: array, items: { type: string } }, description: "The lists purpose, guarantor and business_line. One that is missing takes any text" }
+    LoanApplicationSummary:
+      type: object
+      required: [stages]
+      properties:
+        stages: { type: array, items: { $ref: "#/components/schemas/LoanStageCount" }, description: Those that are not over }
+    LoanCheck:
+      type: object
+      required: [what, result, says]
+      properties:
+        what:
+          type: string
+          enum: [client, cycle, active_loans, product_mix, age, employer, guarantors, security, income, debt, capital, one_client, connected, staff, sector, committee, bureau, score]
+          x-enum-varnames: [CheckOfClient, CheckCycle, CheckActiveLoans, CheckProductMix, CheckAge, CheckEmployer, CheckGuarantors, CheckSecurity, CheckIncome, CheckDebt, CheckCapital, CheckOneClient, CheckConnected, CheckStaff, CheckSector, CheckCommittee, CheckBureau, CheckScore]
+        result:
+          type: string
+          description: "fine; look: somebody must judge it; higher: the credit committee decides; stops: it cannot be approved like this"
+          enum: [fine, look, higher, stops]
+          x-enum-varnames: [CheckFine, CheckLook, CheckHigher, CheckStops]
+        client: { $ref: "#/components/schemas/Named" }
+        says: { type: string, description: With the figures }
+    LoanDebt:
+      type: object
+      required: [income, expenses, others, here, this_loan, share, left]
+      description: All loans of a client in a month against the income
+      properties:
+        income: { type: string }
+        expenses: { type: string }
+        others: { type: string, description: At other lenders }
+        here: { type: string, description: Other loans here }
+        this_loan: { type: string }
+        share: { type: string, description: All loans in percent of the income }
+        most: { type: string, description: The highest share that the rules allow }
+        left: { type: string }
+    LoanMember:
+      type: object
+      required: [client, number, asked, terms]
+      properties:
+        client: { $ref: "#/components/schemas/Named" }
+        number: { type: string, description: Of the client }
+        asked: { type: string }
+        approved: { type: string }
+        purpose: { type: string }
+        terms: { $ref: "#/components/schemas/LoanAnswer" }
+        debt: { $ref: "#/components/schemas/LoanDebt" }
+        answer: { $ref: "#/components/schemas/YesOrNo" }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        language: { type: string }
+        read_out: { type: boolean }
+    LoanGuarantor:
+      type: object
+      required: [client, number, amount, relationship, answer]
+      properties:
+        client: { $ref: "#/components/schemas/Named" }
+        number: { type: string }
+        amount: { type: string }
+        relationship: { type: string }
+        answer: { $ref: "#/components/schemas/LoanGuarantorAnswer" }
+    LoanSecurity:
+      type: object
+      required: [owner, item_id, name, type, value, lending, other_loans, amount]
+      properties:
+        owner: { $ref: "#/components/schemas/Named" }
+        item_id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string }
+        value: { type: string }
+        lending: { type: string, description: So much can be lent on it }
+        other_loans: { type: string, description: So much of that is for other loans already }
+        amount: { type: string, description: For this loan }
+        insured_until: { $ref: "#/components/schemas/Day" }
+        value_until: { $ref: "#/components/schemas/Day" }
+    LoanApplicationChecked:
+      type: object
+      required: [currency, amount, members, checks, committee]
+      properties:
+        currency: { type: string }
+        amount: { type: string, description: Of all members }
+        members: { type: array, items: { $ref: "#/components/schemas/LoanMember" } }
+        checks: { type: array, items: { $ref: "#/components/schemas/LoanCheck" } }
+        committee: { type: boolean, description: The credit committee must decide }
+    LoanStep:
+      type: object
+      required: [stage, owner, on, by]
+      properties:
+        stage: { $ref: "#/components/schemas/LoanStage" }
+        owner: { $ref: "#/components/schemas/Named" }
+        on: { $ref: "#/components/schemas/Day" }
+        by: { type: string }
+        reason: { type: string }
+    LoanApplicationFull:
+      type: object
+      required: [application, version, details, members, guarantors, security, files, checks, committee, steps, may_change]
+      properties:
+        application: { $ref: "#/components/schemas/LoanApplication" }
+        version: { type: integer }
+        details: { $ref: "#/components/schemas/LoanApplicationInput" }
+        members: { type: array, items: { $ref: "#/components/schemas/LoanMember" } }
+        guarantors: { type: array, items: { $ref: "#/components/schemas/LoanGuarantor" } }
+        security: { type: array, items: { $ref: "#/components/schemas/LoanSecurity" } }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        checks: { type: array, items: { $ref: "#/components/schemas/LoanCheck" }, description: "As it is now; empty when it is decided" }
+        committee: { type: boolean, description: The credit committee must decide or has decided }
+        problem: { type: string, description: Why the payments cannot be worked out now }
+        condition: { type: string }
+        reason: { type: string, description: Why it was rejected or withdrawn }
+        approved_on: { $ref: "#/components/schemas/Day" }
+        offer_until: { $ref: "#/components/schemas/Day" }
+        steps: { type: array, items: { $ref: "#/components/schemas/LoanStep" }, description: The newest first }
+        may_change: { type: boolean, description: Nobody decided yet }
+    LoanFactsLine:
+      type: object
+      required: [name, says]
+      properties:
+        name: { type: string }
+        says: { type: string }
+    LoanFacts:
+      type: object
+      required: [version, institution, title, client, number, language, languages, in_language, on, cost, good_to_know, terms, words, until]
+      properties:
+        version: { type: integer, description: Of the application }
+        institution: { type: string }
+        title: { type: string }
+        client: { $ref: "#/components/schemas/Named" }
+        number: { type: integer, format: int64, description: Of the application }
+        language: { type: string }
+        languages: { type: array, items: { $ref: "#/components/schemas/LoanFactsLanguage" } }
+        in_language: { type: boolean, description: "No: there are no words in this language yet, and somebody must read the sheet out in it" }
+        on: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        cost: { type: array, items: { $ref: "#/components/schemas/LoanFactsLine" } }
+        good_to_know: { type: array, items: { $ref: "#/components/schemas/LoanFactsLine" } }
+        terms: { $ref: "#/components/schemas/LoanAnswer" }
+        words: { type: object, additionalProperties: { type: string }, description: Headings and words around the figures }
+        answer: { $ref: "#/components/schemas/YesOrNo" }
+        answered_on: { $ref: "#/components/schemas/Day" }
+    LoanFactsLanguage:
+      type: object
+      required: [code, name, there]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        there: { type: boolean, description: The sheet has words in it }
+    LoanFactsReply:
+      type: object
+      required: [version, answer, language, read_out, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        answer: { $ref: "#/components/schemas/YesOrNo" }
+        language: { type: string, pattern: "^[a-z]{2,3}$" }
+        read_out: { type: boolean, description: Somebody read it to the client in this language }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid }, description: The signed sheet }
+    LoanRules:
+      type: object
+      required: [version, debt_above, offer_days, cooling_off_days]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        debt_most: { $ref: "#/components/schemas/Amount", description: All loans of a client take at most so many percent of the income }
+        debt_above: { type: string, enum: [refuse, committee], x-enum-varnames: [DebtRefuse, DebtCommittee], description: What happens above it }
+        one_client: { $ref: "#/components/schemas/Amount", description: "One client, percent of the own capital. Empty: no limit" }
+        connected: { $ref: "#/components/schemas/Amount", description: "Connected clients together, percent of the own capital" }
+        staff: { $ref: "#/components/schemas/Amount", description: "Staff and directors together, percent of the own capital" }
+        sector: { $ref: "#/components/schemas/Amount", description: "One business sector, percent of all loans" }
+        sector_from: { $ref: "#/components/schemas/Amount", description: The limit of a sector counts when all loans together are more than this }
+        offer_days: { type: integer, minimum: 1, maximum: 366, description: So many days the client can accept }
+        cooling_off_days: { type: integer, minimum: 0, maximum: 60, description: So many days the client can give the money back }
+    LoanLimitUse:
+      type: object
+      required: [what, limit]
+      properties:
+        what: { type: string, enum: [one_client, connected, staff, sector], x-enum-varnames: [LimitOneClient, LimitConnected, LimitStaff, LimitSector] }
+        limit: { type: string, description: Percent }
+        money: { type: string }
+        used: { type: string, description: The most that is used now }
+        by: { type: string, description: By whom }
+    LoanLimits:
+      type: object
+      required: [currency, capital, loans, items]
+      properties:
+        currency: { type: string }
+        capital: { type: string, description: The own capital in the books of today }
+        loans: { type: string, description: All loans and approved applications }
+        items: { type: array, items: { $ref: "#/components/schemas/LoanLimitUse" } }
+    ClientConnectionWhy: { type: string, enum: [same_owner, family, same_money, guarantee, director], x-enum-varnames: [WhySameOwner, WhyFamily, WhySameMoney, WhyGuarantee, WhyDirector] }
+    ClientConnection:
+      type: object
+      required: [id, version, why, since]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        with: { $ref: "#/components/schemas/Named" }
+        why: { $ref: "#/components/schemas/ClientConnectionWhy" }
+        note: { type: string }
+        since: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+    ClientConnectionList:
+      type: object
+      required: [items, together, works_here]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientConnection" } }
+        together: { type: array, items: { $ref: "#/components/schemas/Named" }, description: Everybody who counts as one borrower with this client }
+        works_here: { type: boolean, description: A member of staff or a director }
+        waits: { $ref: "#/components/schemas/Waits" }
+    ClientConnectionInput:
+      type: object
+      required: [version, why, ended]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        with_id: { type: string, format: uuid, description: "The other client; empty for a director" }
+        why: { $ref: "#/components/schemas/ClientConnectionWhy" }
+        note: { type: string, maxLength: 200 }
+        ended: { type: boolean, description: It does not count any more }
     AccountKind:
       type: string
       enum: [savings, fixed_deposit, recurring_deposit]
