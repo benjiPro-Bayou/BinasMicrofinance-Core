@@ -7145,6 +7145,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/provisions/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which provision is booked and when */
+        get: operations["getProvisionSetting"];
+        /** Change which provision is booked and when */
+        put: operations["saveProvisionSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provisions/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ends of months with their provisions */
+        get: operations["listProvisionMonths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provisions/months/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The provisions at the end of one month */
+        get: operations["getProvisionMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provisions/months/{id}/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The loans behind a provision */
+        get: operations["listProvisionLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provisions/months/{id}/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Work the provisions out again with the rules of today */
+        post: operations["workProvisionsOutAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provisions/months/{id}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book the provisions of a month */
+        post: operations["bookProvisions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7699,6 +7802,11 @@ export interface components {
         /** @enum {string} */
         ItemStatus: "draft" | "active" | "closed";
         ItemTry: {
+            /**
+             * Format: uuid
+             * @description The record that is changed. It is not compared with itself
+             */
+            id?: string;
             content: components["schemas"]["ItemContent"];
             sample: components["schemas"]["ItemContent"];
         };
@@ -10076,7 +10184,7 @@ export interface components {
         };
         LedgerYearStep: {
             /** @enum {string} */
-            step: "over" | "account" | "offices" | "balanced" | "between" | "suspense";
+            step: "over" | "account" | "offices" | "balanced" | "between" | "suspense" | "provisions";
             done: boolean;
             /** @description How many are still in the way */
             count: number;
@@ -14433,6 +14541,102 @@ export interface components {
         MatchingUndoInput: {
             comment: string;
         };
+        /** @enum {string} */
+        ProvisionWay: "regulator" | "own";
+        /** @description An amount with the decimals of the currency */
+        ProvisionAmount: string;
+        ProvisionSetting: {
+            version: components["schemas"]["Version"];
+            way: components["schemas"]["ProvisionWay"];
+            /** @description The entry is taken back on the first day of the next month. Otherwise only the change is booked each month */
+            take_back: boolean;
+            /**
+             * @description Whose months end. The last day of the year counts always
+             * @enum {string}
+             */
+            calendar: "gregorian" | "ethiopian";
+        };
+        ProvisionVersion: {
+            version: components["schemas"]["Version"];
+        };
+        ProvisionMonth: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            ends_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            state: "working" | "ready" | "booked";
+            loans: number;
+            balance: components["schemas"]["ProvisionAmount"];
+            regulator: components["schemas"]["ProvisionAmount"];
+            own: components["schemas"]["ProvisionAmount"];
+            /** @description Loans without a rule for the way that is booked */
+            without: number;
+            way?: components["schemas"]["ProvisionWay"];
+            taken_back?: boolean;
+            booked_on?: components["schemas"]["Day"];
+        };
+        ProvisionMonthList: {
+            items: components["schemas"]["ProvisionMonth"][];
+            next?: string;
+        };
+        ProvisionGroup: {
+            /** @description The category or the stage. Empty for loans without a rule */
+            name: string;
+            /** @description First late day */
+            from?: number;
+            /** @description Last late day */
+            to?: number;
+            /** @description Percent */
+            rate?: string;
+            loans: number;
+            balance: components["schemas"]["ProvisionAmount"];
+            security: components["schemas"]["ProvisionAmount"];
+            amount: components["schemas"]["ProvisionAmount"];
+            /** @description Against the end of the month before */
+            change: string;
+        };
+        ProvisionOffice: {
+            office: components["schemas"]["Named"];
+            loans: number;
+            balance: components["schemas"]["ProvisionAmount"];
+            regulator: components["schemas"]["ProvisionAmount"];
+            own: components["schemas"]["ProvisionAmount"];
+            entry?: components["schemas"]["LedgerBooked"];
+        };
+        ProvisionMonthFull: {
+            month: components["schemas"]["ProvisionMonth"];
+            setting: components["schemas"]["ProvisionSetting"];
+            by_days: components["schemas"]["ProvisionGroup"][];
+            by_stage: components["schemas"]["ProvisionGroup"][];
+            /** @description At most 1000 */
+            offices: components["schemas"]["ProvisionOffice"][];
+            compared_with?: components["schemas"]["Day"];
+            /** @description What earlier months left in the books */
+            before: string;
+            /** @description What the entry adds, or added, to the provisions */
+            to_book: string;
+            /** @description Why it cannot be booked now */
+            problems: ("working" | "without" | "later_booked")[];
+            waits?: components["schemas"]["Waits"];
+        };
+        ProvisionLoan: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            office: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            late_days: number;
+            group?: string;
+            rate?: string;
+            balance: components["schemas"]["ProvisionAmount"];
+            security: components["schemas"]["ProvisionAmount"];
+            amount: components["schemas"]["ProvisionAmount"];
+        };
+        ProvisionLoanList: {
+            items: components["schemas"]["ProvisionLoan"][];
+            next?: string;
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -14631,6 +14835,10 @@ export interface components {
         InLanguage: string;
         /** @description Only offices whose books are not closed until this day */
         ClosedBefore: components["schemas"]["Day"];
+        /** @description regulator: by late days. own: expected loss in three stages */
+        ProvisionWayIs: components["schemas"]["ProvisionWay"];
+        /** @description Only loans of this category or stage. Empty for loans without a rule */
+        ProvisionGroupIs: string;
         CurrencyIs: string;
         /** @description The first day. A balance sheet and the trial balance can go without */
         PeriodFrom: components["schemas"]["Day"];
@@ -27398,6 +27606,213 @@ export interface operations {
         };
         responses: {
             /** @description Undo a match */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProvisionSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which provision is booked and when */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvisionSetting"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveProvisionSetting: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProvisionSetting"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listProvisionMonths: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ends of months with their provisions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvisionMonthList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProvisionMonth: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The provisions at the end of one month */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvisionMonthFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listProvisionLoans: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description regulator: by late days. own: expected loss in three stages */
+                way: components["parameters"]["ProvisionWayIs"];
+                /** @description Only loans of this category or stage. Empty for loans without a rule */
+                group?: components["parameters"]["ProvisionGroupIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The loans behind a provision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvisionLoanList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    workProvisionsOutAgain: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProvisionVersion"];
+            };
+        };
+        responses: {
+            /** @description Work the provisions out again with the rules of today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    bookProvisions: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProvisionVersion"];
+            };
+        };
+        responses: {
+            /** @description Book the provisions of a month */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -188,7 +188,7 @@ function EditForm({ kind, d, today, item, done, choices }: { kind: string; d: De
     setTried(undefined);
     setResult(undefined);
     let answer;
-    try { answer = await tryOut(kind, { content: body().content, sample: toSend(d.sample, sample) }); } catch { answer = { error: {} }; }
+    try { answer = await tryOut(kind, { ...(item ? { id: item.id } : {}), content: body().content, sample: toSend(d.sample, sample) }); } catch { answer = { error: {} }; }
     if (answer.data) return setResult(answer.data);
     const p = problemOf(answer.error);
     setTried(p);
