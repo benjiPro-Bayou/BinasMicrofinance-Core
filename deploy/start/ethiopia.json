@@ -178,9 +178,27 @@
       {"rule": "unusual", "amount": "100000", "times": 5, "days": 60},
       {"rule": "many_small", "amount": "300000", "percent": 10, "times": 3, "days": 7},
       {"rule": "in_and_out", "amount": "100000", "percent": 80, "days": 2},
-      {"rule": "slept", "amount": "0", "days": 30}
+      {"rule": "slept", "amount": "0", "days": 30},
+      {"rule": "large_cash", "amount": "300000", "days": 1},
+      {"rule": "hold_new", "amount": "50000", "days": 7, "off": true},
+      {"rule": "hold_fast", "amount": "100000", "percent": 80, "days": 1, "off": true},
+      {"rule": "hold_slept", "amount": "10000", "days": 7, "off": true},
+      {"rule": "hold_sent", "amount": "15000", "days": 1, "off": true}
     ],
     "alert_days": 2, "case_days": 10
+  },
+  "authority": {
+    "ratios": [
+      {"name": "Own capital to assets at risk", "at_least": true, "limit": "12.00", "warning": "15.00", "top": [{"source": "equity"}], "bottom": [{"source": "account", "account": "12100"}, {"source": "account", "account": "12900"}, {"source": "account", "account": "13100"}, {"source": "account", "account": "10310"}, {"source": "account", "account": "10200", "percent": 20}], "basis": "Sample. The National Bank sets the limit"},
+      {"name": "Cash and bank to savings", "at_least": true, "limit": "20.00", "warning": "25.00", "top": [{"source": "account", "account": "10100"}, {"source": "account", "account": "10110"}, {"source": "account", "account": "10200"}], "bottom": [{"source": "account", "account": "21100"}, {"source": "account", "account": "21200"}], "basis": "Sample. The National Bank sets the limit"},
+      {"name": "Loans more than 90 days late", "at_least": false, "limit": "5.00", "warning": "3.00", "top": [{"source": "late_loans", "days": 90}], "bottom": [{"source": "loans"}], "basis": "Sample. The National Bank sets the limit"},
+      {"name": "Largest client to own capital", "at_least": false, "limit": "5.00", "warning": "4.00", "top": [{"source": "largest_client"}], "bottom": [{"source": "equity"}], "basis": "Sample. The National Bank sets the limit"}
+    ],
+    "forms": [
+      {"name": "Balance sheet of the month", "goes_to": "National Bank", "every": "month", "days": 15, "remind_days": 5, "report": "Balance sheet", "file": "excel", "lines": [], "closed": true, "equal": [], "questions": ["The figures were compared with the books of the head office."], "basis": "Sample. The form of the National Bank comes later"},
+      {"name": "Income statement of the quarter", "goes_to": "National Bank", "every": "quarter", "days": 30, "remind_days": 7, "report": "Income statement", "file": "excel", "lines": [], "closed": true, "equal": [], "questions": ["The figures were compared with the books of the head office."], "basis": "Sample. The form of the National Bank comes later"},
+      {"name": "Capital and liquidity", "goes_to": "National Bank", "every": "month", "days": 15, "remind_days": 5, "file": "csv", "lines": [{"text": "All assets", "parts": [{"source": "account", "account": "10000"}]}, {"text": "All liabilities", "parts": [{"source": "account", "account": "20000"}]}, {"text": "Own capital", "parts": [{"source": "equity"}]}, {"text": "Liabilities and own capital", "parts": [{"source": "account", "account": "20000"}, {"source": "equity"}]}, {"text": "Cash and bank", "parts": [{"source": "account", "account": "10100"}, {"source": "account", "account": "10110"}, {"source": "account", "account": "10200"}]}, {"text": "Savings and deposits", "parts": [{"source": "account", "account": "21100"}, {"source": "account", "account": "21200"}]}, {"text": "Loans to clients", "parts": [{"source": "account", "account": "12100"}]}], "closed": true, "equal": [{"first": 1, "second": 4}], "questions": ["Somebody looked at each ratio that is close to its limit."], "basis": "Sample. The form of the National Bank comes later"}
+    ]
   },
   "watch_lists": [
     {"name": "United Nations Security Council list", "kind": "sanctions", "needed": true},

@@ -122,7 +122,11 @@ func (a *App) SendRemittance(ctx context.Context, r coreapi.SendRemittanceReques
 
 func (a *App) PayRemittance(ctx context.Context, r coreapi.PayRemittanceRequestObject) (coreapi.PayRemittanceResponseObject, error) {
 	out, err := moved(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.RemittanceDone, error) {
-		return remittances.Pay(ctx, tx, k, c, r.Id, *r.Body)
+		done, err := remittances.Pay(ctx, tx, k, c, r.Id, *r.Body)
+		if err != nil {
+			return done, err
+		}
+		return done, a.monitoring.Paid(ctx, tx, c, r.Id)
 	})
 	if err != nil {
 		return nil, err
