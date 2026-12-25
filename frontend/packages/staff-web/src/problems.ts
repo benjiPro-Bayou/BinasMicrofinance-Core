@@ -390,10 +390,17 @@ const texts: Record<string, string> = {
   same_client: 'Choose another client.',
   connected_already: 'This is known already.',
   figures_wrong: 'What stands in { } is a figure. It must stay as it is.',
+  hidden_total: 'A column with hidden digits has no total.',
+  person_outside: 'One of these people does not work in your offices now.',
+  person_no_report: 'One of these people has no role that sees this report.',
+  person_no_office: 'One of these people does not see this office.',
+  role_no_report: 'One of these roles does not see this report.',
+  reports_waiting: 'Many of your reports are not ready yet. Wait until some of them are.',
+  report_not_yours: 'Your role does not see everything in this report any more. Ask for a new one.',
   kind_wrong: 'This kind of client does not fit here.',
 };
 
-const named = new Set(['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
+const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
   'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong',
   'balance_too_high', 'deposit_amount', 'deposit_outside', 'term_runs', 'shares_locked', 'other_order', 'compliance_first', 'client_does_not_fit', 'above_cycle', 'goal_not_reached', 'women_only', 'level_too_low', 'products_apart', 'locked_in', 'too_many_loans', 'notice_needed', 'age_outside',
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',

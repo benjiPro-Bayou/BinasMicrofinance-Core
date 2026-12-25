@@ -713,6 +713,7 @@ func TestScreens(t *testing.T) {
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())
 	go s.app.runClients(t.Context(), s.in())
+	go s.app.runReports(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Host = host

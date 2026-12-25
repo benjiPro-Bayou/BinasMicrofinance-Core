@@ -69,7 +69,7 @@ func TestDepositsWithATerm(t *testing.T) {
 	s.nights("2025-12-23")
 	s.expect("one day before", s.money(out), "10000.00 0.00")
 	s.nights("2025-12-24")
-	s.kept()
+	s.balanced()
 	x := s.read("/accounts/" + out)
 	if words(x["account"].(object)["status"], x["account"].(object)["balance"], x["term"].(object)["status"]) != "closed 0.00 ended" {
 		t.Errorf("a deposit that was paid out: %v", x)
@@ -100,7 +100,7 @@ func TestDepositsWithATerm(t *testing.T) {
 		t.Errorf("the third round: %v", x)
 	}
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 	if err := s.app.tellClients(ctx, s.in(), time.Now().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestDepositsThatEndEarly(t *testing.T) {
 	s.nights("2025-12-04")
 	ends(soon, "")
 	s.expect("no interest before a week", s.moved(soon), "withdrawal -9997.00 2025-12-04, charge -3.00 2025-12-04, deposit 10000.00 2025-12-01")
-	s.kept()
+	s.balanced()
 
 	// Kept 14 days: the chart says 8, less 2: 23.01, tax 1.15.
 	s.nights("2025-12-15")
@@ -156,7 +156,7 @@ func TestDepositsThatEndEarly(t *testing.T) {
 	// The agreed 10, less 2: 30.68, tax 1.53.
 	ends(second, "")
 	s.expect("with the rate of the whole term", strings.Split(s.moved(second), ", ")[0], "withdrawal -10029.15 2025-12-15")
-	s.kept()
+	s.balanced()
 
 	// Interest that was posted with the agreed rate is corrected.
 	s.nights("2026-01-02")
@@ -166,13 +166,13 @@ func TestDepositsThatEndEarly(t *testing.T) {
 	ends(long, "")
 	// 32 days with 4 percent: 33.97 in December and 1.10 for one day.
 	s.expect("less than was posted", s.moved(long), "withdrawal -10035.07 2026-01-02, interest 1.10 2026-01-02, interest -33.98 2026-01-01, interest 67.95 2026-01-01, deposit 10000.00 2025-12-01")
-	s.kept()
+	s.balanced()
 	s.nights("2026-02-01")
 	if x := s.read("/accounts/" + gives); words(x["account"].(object)["balance"], x["term"].(object)["status"]) != "10000.00 ended" || s.money(savings) != "136.90 136.90" {
 		t.Errorf("after two months: %v", x["term"])
 	}
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestDepositsAndDaysOff(t *testing.T) {
@@ -198,7 +198,7 @@ func TestDepositsAndDaysOff(t *testing.T) {
 	s.expect("paid later", state("next"), "ended 2025-12-28 2025-12-29 10030.68 10030.68")
 	s.expect("paid later with interest", state("next_earning"), "ended 2025-12-29 <nil> 10032.88 10032.88")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestRecurringDeposits(t *testing.T) {
@@ -242,7 +242,7 @@ func TestRecurringDeposits(t *testing.T) {
 	s.nights("2025-12-22")
 	s.deposits(id, "100", nil, "")
 	s.deposits(id, "1", nil, "term_full")
-	s.kept()
+	s.balanced()
 	s.nights("2026-01-12")
 	// With 6 percent for all days: 140 for 10 days, 197 for 7 (after 60 more
 	// and the charge of 3), 292 for 4 and 392 for 21 are 2.00.
@@ -252,7 +252,7 @@ func TestRecurringDeposits(t *testing.T) {
 	s.expect("the interest", strings.Split(s.moved(id), ", ")[0], "interest 2.00 2026-01-12")
 	s.expect("the easy one", s.moved(easy), "interest 2.69 2025-12-29, withdrawal -50.00 2025-12-01, deposit 401.00 2025-12-01")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestStandingInstructions(t *testing.T) {
@@ -318,7 +318,7 @@ func TestStandingInstructions(t *testing.T) {
 	last := add(from, object{"first_on": "2026-01-05"}, "")
 	s.put("/accounts/"+from+"/instructions/"+last+"/end", object{"reason": "Moved"}, "")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }
 
 func TestSignaturesAndNotices(t *testing.T) {
@@ -393,5 +393,5 @@ func TestSignaturesAndNotices(t *testing.T) {
 	s.nights("2025-12-05")
 	s.about(n, "status", object{"what": "close", "reason": "Away", "payment_type_id": s.bank()}, "")
 	s.troubles(0)
-	s.kept()
+	s.balanced()
 }

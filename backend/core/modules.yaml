@@ -30,8 +30,9 @@ accounts: [organisation, ledger, numbers, calculation, products, clients]
 shares: [organisation, ledger, numbers, calculation, products, clients, accounts]
 # Vaults and drawers. Payments of clients take and give their cash here.
 cash: [organisation, access, ledger]
-# A report is seen by roles, and names offices and ledger accounts.
-reports: [organisation, access, ledger]
+# A report is seen by roles, and names offices and ledger accounts. Kept ones
+# lie where photos and papers are.
+reports: [organisation, messages, access, ledger, files]
 # What a row of a file means comes from outside, as with a job.
 imports: [organisation]
 # The steps of a job come from outside, so that jobs know no money.

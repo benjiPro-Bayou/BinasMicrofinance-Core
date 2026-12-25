@@ -267,8 +267,38 @@ func (m *Module) MakerAgain(ctx context.Context, i *program.Institution, user uu
 	if !has {
 		return ctx, change.Actor{}, lost
 	}
-	me := Me{account: a, rules: r, visitor: Visitor{Origin: origin}}
+	me := Me{account: a, rules: r, visitor: Visitor{Origin: origin}, later: true}
 	return context.WithValue(reach.With(ctx, where), meKey{}, me), me.actor(), nil
+}
+
+// For lets the system work for a person who does not ask at this moment, such
+// as for a report that is sent by time. It says no when the person is gone.
+// Hours and network count when the person opens what was made.
+func (m *Module) For(ctx context.Context, i *program.Institution, user uuid.UUID) (context.Context, bool, error) {
+	r, err := readRules(ctx, i.Pool)
+	if err != nil {
+		return ctx, false, err
+	}
+	a, known, err := one(ctx, i.Pool, r.today(), `u.id = $2`, user)
+	if err != nil || !known || !a.Works || a.system() {
+		return ctx, false, err
+	}
+	return context.WithValue(ctx, meKey{}, Me{account: a, rules: r, later: true}), true, nil
+}
+
+// Those gives the people among these users and with these roles who work on a
+// day, in some offices or, without a list, in all.
+func Those(ctx context.Context, q database.Querier, today day.Date, users, roles, offices []uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `
+		SELECT u.id FROM access.user_account u
+		WHERE u.id IN (SELECT unnest($2::uuid[]) UNION SELECT user_id FROM access.user_role WHERE role_id = ANY($3) AND $1::date BETWEEN starts_on AND coalesce(ends_on, 'infinity'))
+			AND u.kind = 'person' AND u.status = 'active' AND $1::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity')
+			AND ($4::uuid[] IS NULL OR u.office_id = ANY($4))
+		ORDER BY u.id`, today, users, roles, offices)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 }
 
 // Names gives the names of users.
