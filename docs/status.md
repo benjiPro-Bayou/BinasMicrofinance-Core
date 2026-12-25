@@ -29,7 +29,7 @@
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
-| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
+| 2F The counter | Ready for savings, loan payments and money sent by name |
 | 2G Branch manager, the first part | Ready; payouts, new terms and the portfolio at risk come with the loan accounts |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
@@ -597,7 +597,7 @@ each client, and next to the amount of a withdrawal or transfer. A branch manage
 | A22.4 two withdrawals at once cannot pass the limit | `TestTwoWithdrawalsAtOnce` | |
 | A22.7 an exception works once, after a yes of a higher office | `TestPermitsAndExceptions` | |
 | A22.8, A22.12, A22.15 a block follows the clients of the district to every branch, an urgent one ends after 4 hours, blocks of the compliance office stay | `TestClientBlocks` | |
-| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan repayments come with the rest of 2E, salaries of companies with stage 4 |
+| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan payments in cash: `TestLoanPaymentsInCash`; salaries of companies with stage 4 |
 | A22.11 a reason and an end or a review date; not the own request; the standing limit counts again afterwards | `TestLimitsOfOffices`, `TestClientBlocks` | |
 | A22.13 (part) the client sees the message with the help number, never the reason | `TestClientBlocks` | In the languages in which somebody wrote the text; there is no check yet that none is missing |
 | A22.14 who asked, who approved, what was stopped | `TestLimitsOfOffices`, `TestClientBlocks` | |
@@ -703,7 +703,7 @@ Limits:
 
 - **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
   clients of other branches.
-- Not there yet: loan payments (rest of 2E), closing an account with its last cash, and the
+- Not there yet: closing an account with its last cash, and the
   receipt by SMS (2H).
 - **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
   a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
@@ -783,6 +783,8 @@ list, and one page for each loan with its balance, late days, next payment,
 payments, movements, parts, terms and security. `loans.spec.ts`,
 `loan-payments.spec.ts` and `loan-changes.spec.ts` go through them at both sizes,
 also with a request that is sent back.
+A teller takes loan payments in cash in the branch portal (Counter, Loan payment),
+also for loans of other branches: `TestLoanPaymentsInCash`, `cash.spec.ts`.
 The decisions are in `docs/decisions/0031-loan-accounts.md`.
 
 | Criterion | Proven by | Limits |
@@ -804,8 +806,9 @@ their second month.
 
 Limits:
 
-- **Not built yet:** payments in cash at the counter, and charges that a person
-  adds by hand to a loan.
+- **Not built yet:** charges that a person adds by hand to a loan.
+- A loan payment in cash counts from today and is taken back only on the same day
+  and at the counter, as with savings. A cheque goes into savings first.
 - The ready reports of loans show how a loan stood at the last day end. An
   institution that exists already does not get them by itself.
 - Old loans come in with a file (Bulk import, Loans), each in the middle of its
