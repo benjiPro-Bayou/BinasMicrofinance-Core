@@ -31,7 +31,7 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
 test('the search finds a page with the keyboard', async ({ page }) => {
   await page.goto('/office/back-office');
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
   await box.fill('zzz');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('trial');

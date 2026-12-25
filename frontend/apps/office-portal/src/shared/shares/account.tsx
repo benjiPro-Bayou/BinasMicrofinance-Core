@@ -75,7 +75,7 @@ function Movements({ id, done }: { id: string; done: () => void }) {
       <Table label="Shares bought and given back" rows={list.data?.items} rowKey={(m) => m.id} problem={list.problem?.text} columns={[
         { name: 'Date', cell: (m) => fullDay(m.date) }, { name: 'What', cell: (m) => <>{m.undoes ? 'Taken back: ' : ''}{moves[m.kind]}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
         { name: 'Shares', right: true, cell: (m) => m.shares }, { name: 'Price', right: true, cell: (m) => amount(m.price) }, { name: 'Amount', right: true, cell: (m) => amount(m.amount) }, { name: 'Charges', right: true, cell: (m) => amount(m.charges) },
-        { name: '', cell: (m) => (m.id === newest ? undo.button(m, `${moves[m.kind]} ${m.shares}`, 'Take back') : null) },
+        { name: '', cell: (m) => (m.id === newest ? undo.button(m, `${moves[m.kind]} ${Math.abs(m.shares)}`, 'Take back') : null) },
       ]} />
       {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>
