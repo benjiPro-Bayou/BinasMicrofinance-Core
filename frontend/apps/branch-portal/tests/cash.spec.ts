@@ -15,8 +15,7 @@ test.describe.configure({ mode: 'default' });
 /** One day of a drawer, from the bank to the closed office. Each run has its own office. */
 test('a teller opens a drawer, counts, brings cash back and closes with a difference', async ({ page, browser }) => {
   test.setTimeout(120_000);
-  const offices = await (await page.request.get(`/v1/offices?search=B-${2 + (Date.now() % 700)}`)).json() as { items: { id: string; name: string }[] };
-  const office = offices.items[0]!;
+  const office = await ownBranch(page, 13); // its closed day would stop the other tests
   const choose = async () => {
     const field = page.getByRole('combobox', { name: 'Office' });
     await field.fill(office.name);
