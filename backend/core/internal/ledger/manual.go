@@ -128,7 +128,7 @@ func Open(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerOpen
 	if there {
 		return none, problem(http.StatusConflict, "opening_there", "this office has opening balances in this currency; reverse them first")
 	}
-	aside, err := chosen(ctx, tx, Suspense)
+	aside, err := Chosen(ctx, tx, Suspense)
 	if err != nil {
 		return none, err
 	}

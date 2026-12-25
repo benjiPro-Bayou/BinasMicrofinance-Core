@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
@@ -69,8 +70,15 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 // checkLedger stops the day end when the books do not fit.
 func checkLedger(ctx context.Context, tx pgx.Tx, _ change.Record) error {
 	list, err := ledger.Check(ctx, tx)
-	if err != nil || len(list) == 0 {
+	if err != nil {
 		return err
+	}
+	sent, err := remittances.Check(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if list = append(list, sent...); len(list) == 0 {
+		return nil
 	}
 	var texts []string
 	for _, d := range list[:min(len(list), 5)] {

@@ -14,7 +14,7 @@ import { useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staff-web/parts';
 import { useEnding } from '../accounts/ending';
-import { useSigned } from '../accounts/people';
+import { useSigned } from '@binas/staff-web/accounts/people';
 import { Actions, type Action } from '../clients/actions';
 import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
