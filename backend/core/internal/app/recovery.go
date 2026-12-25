@@ -157,3 +157,51 @@ func (a *App) DecideLateLoan(ctx context.Context, r coreapi.DecideLateLoanReques
 	}
 	return coreapi.DecideLateLoan200JSONResponse{SavedJSONResponse: s}, nil
 }
+
+func (a *App) SaveCourtCase(ctx context.Context, r coreapi.SaveCourtCaseRequestObject) (coreapi.SaveCourtCaseResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return recovery.SaveCourt(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveCourtCase200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) TakeSecurity(ctx context.Context, r coreapi.TakeSecurityRequestObject) (coreapi.TakeSecurityResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return recovery.Take(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.TakeSecurity200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) ReturnSecurity(ctx context.Context, r coreapi.ReturnSecurityRequestObject) (coreapi.ReturnSecurityResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return recovery.Return(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ReturnSecurity200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) PreviewSecuritySale(ctx context.Context, r coreapi.PreviewSecuritySaleRequestObject) (coreapi.PreviewSecuritySaleResponseObject, error) {
+	out, err := recovery.PreviewSale(ctx, current(ctx).Pool, r.Id, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PreviewSecuritySale200JSONResponse(out), nil
+}
+
+func (a *App) SellSecurity(ctx context.Context, r coreapi.SellSecurityRequestObject) (coreapi.SellSecurityResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.recovery.Sell(ctx, tx, c, r.Id, r.Item, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SellSecurity200JSONResponse{SavedJSONResponse: s}, nil
+}

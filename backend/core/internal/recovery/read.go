@@ -370,6 +370,15 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lat
 	if out.Guarantors, err = loans.Guarantors(ctx, q, o); err != nil {
 		return out, err
 	}
+	if out.Court, err = court(ctx, q, id); err != nil {
+		return out, err
+	}
+	if out.MayTake, err = l.mayTake(ctx, q); err != nil {
+		return out, err
+	}
+	if out.Securities, err = securities(ctx, q, id, all[0].Loan.Currency); err != nil {
+		return out, err
+	}
 	kept, err := promises(ctx, q, `WHERE loan_id = $1 ORDER BY id DESC LIMIT 200`, id)
 	if err != nil {
 		return out, err

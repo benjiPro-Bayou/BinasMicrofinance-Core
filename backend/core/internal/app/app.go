@@ -120,7 +120,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a.complaints = complaints.Module{Accounts: &a.accounts, Tell: a.tellClient, Staff: a.access.TellUsers, Those: a.access.TellAt}
 	a.complaints.Join(&a.clients)
-	a.recovery = recovery.Module{Messages: a.messages, Tell: a.tellClient}
+	a.recovery = recovery.Module{Loans: &a.loans, Messages: a.messages, Tell: a.tellClient}
 	recovery.Join(&a.clients)
 	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
 		if record != loans.Record {

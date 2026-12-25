@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -44,6 +45,9 @@ func Actions() []action.Definition {
 		{Name: "recovery.contact.make", Kind: action.Change, Check: action.Afterwards, Text: "Write down calls, visits and promises to pay", Needs: with},
 		{Name: "recovery.letter.make", Kind: action.Change, Text: "Send letters about late loans", Needs: with},
 		{Name: "recovery.decision.make", Kind: action.Change, Text: "Decide what happens with a late loan", Needs: with},
+		{Name: "recovery.court.save", Kind: action.Change, Text: "Write down cases in court about late loans", Needs: with},
+		{Name: "recovery.security.take", Kind: action.Change, Text: "Take a security because a loan is not paid, or give it back", Needs: with},
+		{Name: "recovery.security.sell", Kind: action.Money, Text: "Sell a security that was taken", Needs: append(with, "accounts.account.view")},
 		{Name: "recovery.rule.view", Kind: action.View, Text: "See the steps for late loans"},
 		{Name: "recovery.rule.save", Kind: action.Change, Text: "Set the steps for late loans"},
 	}
@@ -79,6 +83,7 @@ var (
 )
 
 type Module struct {
+	Loans    *loans.Module
 	Messages *messages.Module
 	// Tell sends a message to a client who has a phone.
 	Tell func(ctx context.Context, tx pgx.Tx, k *personal.Keys, client uuid.UUID, kind string, values func(string) map[string]string) (bool, error)
@@ -88,7 +93,8 @@ type Module struct {
 func Join(c *clients.Module) {
 	c.Joined = append(c.Joined, func(ctx context.Context, tx pgx.Tx, _ change.Record, from, to uuid.UUID) error {
 		for _, sql := range []string{`UPDATE recovery.late SET client_id = $2 WHERE client_id = $1`, `UPDATE recovery.promise SET client_id = $2 WHERE client_id = $1`,
-			`UPDATE recovery.event SET to_id = $2 WHERE to_id = $1`, `UPDATE recovery.tell SET client_id = $2 WHERE client_id = $1`} {
+			`UPDATE recovery.event SET to_id = $2 WHERE to_id = $1`, `UPDATE recovery.tell SET client_id = $2 WHERE client_id = $1`,
+			`UPDATE recovery.security SET client_id = $2 WHERE client_id = $1`} {
 			if _, err := tx.Exec(ctx, sql, from, to); err != nil {
 				return err
 			}

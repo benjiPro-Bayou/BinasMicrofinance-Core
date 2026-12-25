@@ -3863,6 +3863,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/late-loans/{id}/court": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down a case in court because of a late loan */
+        put: operations["saveCourtCase"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/securities/{item}/taking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a security because a loan is not paid */
+        post: operations["takeSecurity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/securities/{item}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a security back that was taken */
+        post: operations["returnSecurity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/securities/{item}/sale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the money from a security would pay */
+        get: operations["previewSecuritySale"];
+        put?: never;
+        /** Sell a security. The money pays the loan, and what is left goes back to the owner */
+        post: operations["sellSecurity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/late-loans/{id}/decisions": {
         parameters: {
             query?: never;
@@ -11292,7 +11361,7 @@ export interface components {
         };
         LateEvent: {
             /** @enum {string} */
-            what: "late" | "message" | "contact" | "letter" | "decision" | "promise_kept" | "promise_broken" | "over";
+            what: "late" | "message" | "contact" | "letter" | "decision" | "promise_kept" | "promise_broken" | "over" | "court" | "taken" | "sold" | "returned";
             on: components["schemas"]["Day"];
             /** Format: date-time */
             at: string;
@@ -11319,6 +11388,75 @@ export interface components {
             pay_on?: components["schemas"]["Day"];
             files?: components["schemas"]["File"][];
         };
+        /** @enum {string} */
+        CourtState: "open" | "won" | "lost" | "settled";
+        CourtCase: {
+            version: number;
+            court: string;
+            number: string;
+            state: components["schemas"]["CourtState"];
+            /** @description Next day in court */
+            next_on?: components["schemas"]["Day"];
+            /** @description What it cost until now */
+            costs: string;
+        };
+        CourtCaseInput: {
+            version: components["schemas"]["Version"];
+            court: string;
+            /** @description Number of the case */
+            number: string;
+            state: components["schemas"]["CourtState"];
+            next_on?: components["schemas"]["Day"];
+            costs: components["schemas"]["Amount"];
+            note?: string;
+            files: string[];
+        };
+        LateSecurity: {
+            /** Format: uuid */
+            item: string;
+            name: string;
+            owner: components["schemas"]["Named"];
+            /** @description For how much it stands */
+            amount?: string;
+            version: number;
+            /** @enum {string} */
+            state: "here" | "taken" | "sold" | "returned";
+            taken_on?: components["schemas"]["Day"];
+            ended_on?: components["schemas"]["Day"];
+            buyer?: string;
+            sale?: components["schemas"]["SecuritySale"];
+            /** @description Accounts of the owner that can get the money */
+            accounts: components["schemas"]["LoanMoneyAccount"][];
+        };
+        SecuritySale: {
+            price: string;
+            costs: string;
+            to_loan: string;
+            /** @description What goes back to the owner */
+            back: string;
+        };
+        TakeSecurityInput: {
+            version: components["schemas"]["Version"];
+            /** @description Where it is and who saw it */
+            note: string;
+            files: string[];
+        };
+        ReturnSecurityInput: {
+            version: components["schemas"]["Version"];
+            reason: string;
+        };
+        SellSecurityInput: {
+            version: components["schemas"]["Version"];
+            buyer: string;
+            price: components["schemas"]["Amount"];
+            costs: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description The account of the owner. All money comes in there, and the loan is paid from it
+             */
+            account_id: string;
+            files: string[];
+        };
         LateLoanFull: {
             late: components["schemas"]["LateLoan"];
             /** @description The last comes first */
@@ -11327,6 +11465,10 @@ export interface components {
             guarantors: components["schemas"]["Named"][];
             /** @description Letters since the loan became late */
             letters: number;
+            court?: components["schemas"]["CourtCase"];
+            securities: components["schemas"]["LateSecurity"][];
+            /** @description It was decided to take the security or to go to court */
+            may_take: boolean;
             /** @description No call and no visit before */
             from: string;
             /** @description No call and no visit after */
@@ -13044,7 +13186,7 @@ export interface components {
         /** @enum {string} */
         SigningRule: "any" | "two" | "all";
         /** @enum {string} */
-        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend" | "loan" | "loan_payment" | "money_back";
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend" | "loan" | "loan_payment" | "money_back" | "security_sale";
         /**
          * @description debit: no money out; credit: no money in; amount: only this much is held
          * @enum {string}
@@ -21902,6 +22044,155 @@ export interface operations {
                     "application/json": components["schemas"]["LateLetterText"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCourtCase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CourtCaseInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeSecurity: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The security */
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeSecurityInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnSecurity: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The security */
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnSecurityInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewSecuritySale: {
+        parameters: {
+            query: {
+                /** @description What the buyer pays */
+                price: components["schemas"]["Amount"];
+                /** @description What the sale and the court cost, or 0 */
+                costs: components["schemas"]["Amount"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The security */
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the money from a security would pay */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecuritySale"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sellSecurity: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                /** @description The security */
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellSecurityInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
