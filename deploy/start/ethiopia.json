@@ -82,6 +82,7 @@
       {"code": "41300", "name": "Commission income", "kind": "income", "parent": "40000"},
       {"code": "41400", "name": "Penalty income", "kind": "income", "parent": "40000"},
       {"code": "41500", "name": "Recovered loans", "kind": "income", "parent": "40000"},
+      {"code": "41600", "name": "Cash surplus", "kind": "income", "parent": "40000"},
       {"code": "50000", "name": "Expenses", "kind": "expense", "header": true},
       {"code": "51100", "name": "Interest on deposits", "kind": "expense", "parent": "50000"},
       {"code": "52100", "name": "Salaries", "kind": "expense", "parent": "50000", "tag": "Staff", "manual": "both"},
@@ -90,7 +91,8 @@
       {"code": "53300", "name": "Goodwill", "kind": "expense", "parent": "50000"},
       {"code": "54100", "name": "Rent and admin", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
       {"code": "54200", "name": "Fuel", "kind": "expense", "parent": "50000", "tag": "Office cost", "manual": "both"},
-      {"code": "54300", "name": "Partner commission", "kind": "expense", "parent": "50000"}
+      {"code": "54300", "name": "Partner commission", "kind": "expense", "parent": "50000"},
+      {"code": "54500", "name": "Cash shortage", "kind": "expense", "parent": "50000"}
     ],
     "activities": {
       "cash_at_vault": "10100",
@@ -100,7 +102,9 @@
       "between_offices": "18000",
       "fund_source": "10200",
       "opening_balances": "32900",
-      "dividend_payable": "22800"
+      "dividend_payable": "22800",
+      "cash_shortage": "54500",
+      "cash_surplus": "41600"
     }
   },
   "numbers": {

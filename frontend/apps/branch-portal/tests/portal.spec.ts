@@ -109,12 +109,14 @@ test('only our own scripts run', async ({ request }) => {
   expect(one).not.toBe(await policy());
 });
 
-for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'supervisor/to-check', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports']) {
+for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.loading-line')).toHaveCount(0);
     await openSwitch(page);
+    await readable(page, '.side nav'); // the open switch lies over a part of the menu
+    await page.keyboard.press('Escape');
     await readable(page);
   });
 }
