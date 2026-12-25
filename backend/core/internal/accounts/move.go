@@ -36,6 +36,8 @@ type booking struct {
 	receipt, reference, note string
 	moves                    []move
 	lines                    []ledger.Line // the sides that are no accounts of clients
+	order                    *uuid.UUID    // the payment order that this pays
+	uses                     []noticeUse   // the notices that this uses
 	err                      error
 }
 
@@ -148,7 +150,7 @@ func (b *booking) write(ctx context.Context, tx pgx.Tx, c change.Record, post fu
 	ids, kinds, sizes, balances := make([]uuid.UUID, n), make([]string, n), make([]decimal.Decimal, n), make([]decimal.Decimal, n)
 	values, parts, others, charges := make([]day.Date, n), make([]int, n), make([]*uuid.UUID, n), make([]*uuid.UUID, n)
 	for i, m := range b.moves {
-		m.h.Balance = m.h.Balance.Add(m.amount)
+		m.h.Balance, m.h.moved[m.kind] = m.h.Balance.Add(m.amount), m.h.moved[m.kind].Add(m.amount)
 		ids[i], kinds[i], sizes[i], balances[i], values[i], parts[i], charges[i] = m.h.id, string(m.kind), m.amount, m.h.Balance, m.value, m.part, m.charge
 		if values[i].IsZero() {
 			values[i] = c.BusinessDate
@@ -166,6 +168,16 @@ func (b *booking) write(ctx context.Context, tx pgx.Tx, c change.Record, post fu
 			WITH ORDINALITY AS m (account, kind, amount, balance, value_on, part, other, charge, n) ORDER BY m.n`,
 		done.ID, c.BusinessDate, b.way, b.receipt, b.reference, b.note, b.undoes, ids, kinds, sizes, balances, values, parts, others, charges); err != nil {
 		return done, err
+	}
+	for _, u := range b.uses {
+		if _, err := tx.Exec(ctx, `INSERT INTO accounts.notice_use (notice_id, entry_id, amount) VALUES ($1, $2, $3)`, u.notice, done.ID, u.amount); err != nil {
+			return done, err
+		}
+	}
+	if b.order != nil {
+		if _, err := tx.Exec(ctx, `UPDATE accounts.payment_order SET entry_id = $2, ended_on = $3 WHERE id = $1`, *b.order, done.ID, c.BusinessDate); err != nil {
+			return done, err
+		}
 	}
 	// Days that are counted already are counted again tonight.
 	for i, m := range b.moves {

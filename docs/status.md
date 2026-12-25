@@ -527,17 +527,20 @@ Limits:
   the money back comes with 2D and 2K.
 - All clients of one officer go to another one by one. All at once: 2G.
 
-## 2C Savings, deposits and shares, the first part
+## 2C Savings, deposits and shares, the first two parts
 
 Savings accounts in the backend: opening, payments that are not cash, transfers,
-blocks, charges, overdraft, signing rules, interest with tax each night. The pages
-come with the fourth part. Decisions: `docs/decisions/0024-accounts.md`.
+blocks, charges, overdraft, signing rules, interest with tax each night. Deposits with
+a term, notices, payments that wait for signatures, standing instructions. The
+pages come with the fourth part. Decisions: `docs/decisions/0024-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.11 (part) an account opens only when the rules are met; interest, holds and tax are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest` | Savings only. No accountant has checked the results yet |
-| A13.3 (part) a payment needs the signatures of the rule | `TestAccountsOfSeveralPeople` | A payment with too few is refused; waiting for the others comes with the second part |
+| A1.11 (part) an account opens only when the rules are met; interest, holds and tax are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest` | No accountant has checked the results yet |
+| A1.13 a standing instruction runs on its date once; with too little money it tries again as set and tells the client | `TestStandingInstructions` | Messages go through the test sender |
+| A13.3 a payment waits until the signing rule is complete | `TestAccountsOfSeveralPeople`, `TestSignaturesAndNotices` | A payment can wait for the other signatures. Staff write down who signed; the picture of a signature is not compared by the system |
 | A13.5 the guardian acts until the set age, then the account asks for papers | `TestAccountsOfSeveralPeople` | |
+| A13.6 end date, missed deposits and notice days work as the product says | `TestDepositsWithATerm`, `TestDepositsThatEndEarly`, `TestDepositsAndDaysOff`, `TestRecurringDeposits`, `TestSignaturesAndNotices` | Only the whole deposit can be taken early |
 | A13.9 (part) each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast` | Loans come with 2E |
 | A13.10 an account moves only as in the status rules; a blocked one accepts no debit | `TestWhatStopsAnAccount` | |
 
@@ -549,7 +552,8 @@ stop the night.
 Limits:
 
 - Cash is refused until the drawers of 2F are there.
-- An account that needs a notice pays out nothing until the second part.
+- Standing instructions pay to accounts of this institution. Other banks come with
+  the partners (stage 3).
 - Money that a loan needs is held through a block that 2E sets.
 - The most that a client may pay in a day comes with 2D. The highest balance of a
   client level counts for each account by itself.

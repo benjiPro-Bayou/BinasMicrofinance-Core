@@ -120,7 +120,7 @@ type Taxes struct{ Client, Own []Tax }
 type Charge struct {
 	ID       uuid.UUID
 	Name     string
-	When     string // opening, monthly, yearly, withdrawal, overdraft or closing
+	When     string // opening, monthly, yearly, withdrawal, overdraft, missed or closing
 	Months   int    // for monthly
 	Income   uuid.UUID
 	Currency string
@@ -169,10 +169,13 @@ type AccountTerms struct {
 	OpeningLeast  decimal.Decimal
 	BalanceLeast  decimal.Decimal // zero when it is not enforced
 	OverdraftMost decimal.Decimal // zero: no overdraft
+	TransferFee   bool            // a transfer costs as much as a withdrawal
 	Lock          int
 	LockUnit      calculation.Unit
 	// Days without use, or zero.
 	Inactive, Dormant, Unclaimed int
+
+	Deposit *Deposits // nothing for savings
 }
 
 // AccountProducts gives every savings or deposit product that counts on a
@@ -218,19 +221,23 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if err != nil || len(found) == 0 || !slices.Contains(accountKinds, found[0].kind) {
 		return t, false, err
 	}
-	s := found[0]
+	t, err = r.accountTerms(found[0])
+	return t, t.Open, err
+}
+
+func (r *reader) accountTerms(s stored) (t AccountTerms, err error) {
 	c := content(s.Content)
-	currency, err := organisation.Currency(ctx, q, c.text("currency"))
+	currency, err := organisation.Currency(r.ctx, r.q, c.text("currency"))
 	if err != nil {
-		return t, false, err
+		return t, err
 	}
 	r.takes(currency)
-	t = AccountTerms{Product: id, Name: s.Name, Kind: s.kind, Version: s.Version, Currency: currency, Type: plainType, Description: c.text("description")}
+	t = AccountTerms{Product: s.Id, Name: s.Name, Kind: s.kind, Version: s.Version, Currency: currency, Type: plainType, Description: c.text("description")}
 	if s.Code != nil {
 		t.Code = *s.Code
 	}
 	if t.Taxes, err = r.taxList(c.id("tax_group")); err != nil {
-		return t, false, err
+		return t, err
 	}
 	t.Books = AccountBooks{Control: c.id("control"), Reference: c.id("reference"), Expense: c.id("interest_expense"), Payable: c.id("interest_payable"), Fees: c.id("fee_income"),
 		Overdraft: c.id("overdraft_portfolio"), OverdraftIncome: c.id("overdraft_income"), Unclaimed: c.id("unclaimed")}
@@ -240,7 +247,7 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if c.text("calculated_on") == "average" {
 		t.Rule.Basis = calculation.Average
 	}
-	t.OpeningLeast = c.decimal("opening_least")
+	t.OpeningLeast, t.TransferFee = c.decimal("opening_least"), c.yes("transfer_fee")
 	if c.yes("balance_enforced") {
 		t.BalanceLeast = c.decimal("balance_least")
 	}
@@ -256,7 +263,7 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	for _, id := range c.ids("charges") {
 		ch, err := r.chargeOf(id, t.Books.Fees)
 		if err != nil {
-			return t, false, err
+			return t, err
 		}
 		if ch != nil {
 			t.Charges = append(t.Charges, *ch)
@@ -265,14 +272,15 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if id := c.id("account_type"); id != uuid.Nil {
 		found, err := r.anyVersion(id)
 		if err != nil {
-			return t, false, err
+			return t, err
 		}
 		if found != nil {
 			t.Type = typeOf(found.Name, content(found.Content))
 		}
 	}
+	t.Deposit = depositsOf(s.kind, c)
 	t.Open = s.Status == coreapi.ItemActive
-	return t, t.Open, nil
+	return t, nil
 }
 
 // chargeOf gives a charge on accounts. Its money goes to its own account in
@@ -288,7 +296,7 @@ func (r *reader) chargeOf(id, fees uuid.UUID) (*Charge, error) {
 	if out.Income == uuid.Nil {
 		out.Income = fees
 	}
-	if c.text("applies_to") != "savings" {
+	if to := c.text("applies_to"); to != "savings" && to != "client" { // a client pays from an account
 		return nil, nil
 	}
 	out.Taxes, err = r.taxList(c.id("tax_group"))

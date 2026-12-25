@@ -83,7 +83,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), accountMessages())
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
 	a.approvals = approvals.New(a.access, catalogue)
-	a.jobs = jobs.Engine{Jobs: regularJobs(), Log: log, AnyDay: cfg.Environment != "live"}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts), Log: log, AnyDay: cfg.Environment != "live"}
 	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport())}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {

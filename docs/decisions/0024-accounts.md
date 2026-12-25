@@ -1,4 +1,4 @@
-# 24. Accounts and their interest (piece 2C, first part)
+# 24. Accounts, deposits and their interest (piece 2C, first two parts)
 
 **2C comes in four parts.** 1: savings accounts, payments between accounts, blocks,
 charges and interest. 2: deposits with a term, notices, standing instructions and
@@ -16,7 +16,7 @@ ledger also refuses a payment that the account cannot bear: what is held, the
 smallest balance and the overdraft are one number there.
 
 **Savings follow the product of each day.** A new rate counts for open accounts from
-its first day. A deposit with a term will keep the terms of its first day.
+its first day. A deposit with a term keeps what was agreed, see below.
 
 **The night counts one day, and never rewrites an old one.** It adds one day to each
 account. A payment with an earlier date, 31 days at most, marks the account, and
@@ -50,3 +50,44 @@ ledger books the balance from one office to the other.
 **No cash yet.** Money comes from and goes to the account of the product for transfers
 from outside. Cash needs a drawer (2F), which this module asks through `Cash`.
 Limits (2D) and unusual payments (2K) look at each payment through `Checks`.
+
+## Deposits with a term (second part)
+
+**A deposit keeps its promise.** The rate, the term and the version of the product are
+fixed when the money comes. Taxes, charges and the account type are those of the day.
+The money arrives in one payment of exactly the agreed amount.
+
+**At the end the client's wish counts.** The night of the last day pays out to a savings
+account of the same client, renews the amount, or renews it with the interest. A renewal
+is a new round with the terms and the chart of that day. When the wish cannot be
+done, the money stays, earns nothing more and waits for the client, with a note.
+
+**The last day may be a day off.** The product says what happens then: end on that day, pay on
+the next working day, or pay on the next working day with interest until then.
+
+**Leaving early costs interest, never the deposit.** The rate is the agreed one, or the
+one of the chart for the days that were kept, less the penalty. Before a number of days there
+is no interest at all. All days are counted again with that rate and the
+difference to what was posted is booked, also when it is negative. The page shows both results,
+at the end and today, before anybody says yes. Only the whole deposit can be taken early.
+The payment of a deposit is not taken back; the deposit is closed early.
+
+**Recurring deposits have parts.** Each has a due day. A missed one can cost a fee,
+make the term longer, or lower the rate of the whole term after so many times.
+They are paid out at the end and never renewed.
+
+**A notice is a promise about an amount and a day.** A payment uses the oldest notices
+that are ripe. When the payment is taken back, the notice comes back too.
+
+**A payment can wait for signatures.** It names the kind, the amount and the target. When enough
+people signed, the payment names the order, and must be exactly this one. An order is paid
+once. A second person still checks the payment itself.
+
+**A standing instruction pays once for each due day.** The due day is part of its key, so a night that
+runs again pays nothing twice. With too little money it tries again on the next days, as
+often as the client wants. The client hears of the first miss and of the last one by SMS, which
+shows only the last four digits of the account number. The messages leave after the
+night, so a slow SMS company never holds up the day end.
+
+**A transfer costs the withdrawal fee only when the product says so.** Charges on a client
+are taken from one of the accounts of the client.
