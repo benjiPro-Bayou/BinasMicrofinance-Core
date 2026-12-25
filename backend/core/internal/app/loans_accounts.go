@@ -16,8 +16,12 @@ import (
 )
 
 // loanSteps are the steps of the day end that work on loans.
-func loanSteps() []jobs.Step {
+func loanSteps(m *loans.Module) []jobs.Step {
 	return []jobs.Step{
+		{Name: "automatic", Text: "Take loan payments from accounts", Parts: officeParts, Do: m.TakeDue,
+			Next: func(ctx context.Context, tx pgx.Tx, _ day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
+				return loans.Taking(ctx, tx, p.About, after, limit)
+			}},
 		{Name: "late", Text: "Count interest and late days of loans and add penalties", Parts: officeParts, Do: loans.EndDay,
 			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 				return loans.Running(ctx, tx, date, p.About, after, limit)
@@ -114,4 +118,62 @@ func (a *App) CancelLoan(ctx context.Context, r coreapi.CancelLoanRequestObject)
 		return nil, err
 	}
 	return coreapi.CancelLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) PreviewLoanPayment(ctx context.Context, r coreapi.PreviewLoanPaymentRequestObject) (coreapi.PreviewLoanPaymentResponseObject, error) {
+	out, err := loans.Payment(ctx, current(ctx).Pool, r.Id, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PreviewLoanPayment200JSONResponse(out), nil
+}
+
+func (a *App) PayLoan(ctx context.Context, r coreapi.PayLoanRequestObject) (coreapi.PayLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Pay(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PayLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) RelieveLoan(ctx context.Context, r coreapi.RelieveLoanRequestObject) (coreapi.RelieveLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Relieve(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.RelieveLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) RefundLoan(ctx context.Context, r coreapi.RefundLoanRequestObject) (coreapi.RefundLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Refund(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.RefundLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) UndoLoanMovement(ctx context.Context, r coreapi.UndoLoanMovementRequestObject) (coreapi.UndoLoanMovementResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Undo(ctx, tx, c, r.Id, r.Movement, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.UndoLoanMovement200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) SaveLoanPaying(ctx context.Context, r coreapi.SaveLoanPayingRequestObject) (coreapi.SaveLoanPayingResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Paying(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveLoanPaying200JSONResponse{SavedJSONResponse: s}, nil
 }

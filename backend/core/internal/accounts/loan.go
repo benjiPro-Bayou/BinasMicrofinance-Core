@@ -74,3 +74,38 @@ func (m *Module) BookLoan(ctx context.Context, tx pgx.Tx, c change.Record, o For
 	}
 	return done, b.told(reach.Without(ctx), tx, c, o.What)
 }
+
+// TakeBackLoan undoes an entry that BookLoan made. The loan takes back what
+// belongs to it.
+func (m *Module) TakeBackLoan(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string) (uuid.UUID, error) {
+	done, err := m.undo(ctx, tx, c, entry, reason, coreapi.MoveLoan, coreapi.MoveLoanPayment)
+	return done.EntryId, err
+}
+
+// AgreesToPay checks who signed that an account pays a loan by itself.
+func (m *Module) AgreesToPay(ctx context.Context, tx pgx.Tx, c change.Record, account uuid.UUID, amount decimal.Decimal, signed *[]uuid.UUID) error {
+	all, err := hold(ctx, tx, c.BusinessDate, terms{}, account)
+	if err != nil {
+		return err
+	}
+	if err := all[account].usable(c.BusinessDate); err != nil {
+		return err
+	}
+	return all[account].signed(ctx, tx, amount, signed)
+}
+
+// ForLoans holds accounts and says what each can pay for a loan now. An
+// account that is blocked, resting or closed pays nothing.
+func (m *Module) ForLoans(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) (map[uuid.UUID]decimal.Decimal, error) {
+	all, err := hold(ctx, tx, c.BusinessDate, terms{}, ids...)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]decimal.Decimal{}
+	for id, h := range all {
+		if h.usable(c.BusinessDate) == nil {
+			out[id] = decimal.Max(h.available(), decimal.Zero)
+		}
+	}
+	return out, nil
+}

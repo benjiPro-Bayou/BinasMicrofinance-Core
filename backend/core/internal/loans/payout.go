@@ -328,6 +328,12 @@ func (m *Module) open(ctx context.Context, tx pgx.Tx, c change.Record, a *applic
 		return nil, onAccount(err, field+"account_id")
 	}
 	l.stands(s)
+	if in.Automatic != nil && *in.Automatic {
+		if err := m.agrees(ctx, tx, c, l, in.AccountId, in.SignedBy); err != nil {
+			return nil, onAccount(err, field+"account_id")
+		}
+		l.automatic = true
+	}
 	if err := l.insert(ctx, tx, c); err != nil {
 		return nil, err
 	}
