@@ -11,6 +11,7 @@ export const records: Record<string, string> = {
   'imports.file': 'File with old data',
   'secrets.secret': 'Password or key', 'secrets.key': 'Encryption key', 'platform.data_key': 'Data key',
   'setup.step': 'Step of the setup',
+  'cash.drawer': 'Drawer', 'cash.cashier': 'Cashier', 'cash.turn': 'Open drawer', 'cash.move': 'Cash', 'cash.vault': 'Vault', 'cash.count': 'Cash count',
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
 };
 export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');

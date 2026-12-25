@@ -110,13 +110,17 @@ test('only our own scripts run', async ({ request }) => {
   expect(one).not.toBe(await policy());
 });
 
-for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'supervisor/to-check', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports']) {
+for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.loading-line')).toHaveCount(0);
     await openSwitch(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    // The open switch lies over a part of the menu, so the menu is looked at when the switch is closed.
+    const rules = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+    const { violations } = await rules().exclude('.side nav').analyze();
+    await page.keyboard.press('Escape');
+    violations.push(...(await rules().include('.side nav').analyze()).violations);
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });

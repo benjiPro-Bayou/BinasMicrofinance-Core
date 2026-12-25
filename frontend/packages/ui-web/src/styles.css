@@ -312,6 +312,13 @@ summary { min-height: 32px; cursor: pointer; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; }
 
+/* ---------- notes and coins ---------- */
+.pieces { display: flex; flex-direction: column; max-width: 460px; }
+.pieces > * { display: grid; grid-template-columns: 1fr 110px 1.4fr; gap: 12px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pieces > :last-child { grid-template-columns: auto 1fr; border-bottom: 0; font-weight: 600; min-height: 44px; }
+.pieces span:last-child { text-align: right; }
+.pieces .input { text-align: right; }
+
 /* ---------- before the sign in ---------- */
 .gate { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); min-height: 100vh; background: #fff; }
 .gate > header { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 48px; background: var(--main); color: #fff; }

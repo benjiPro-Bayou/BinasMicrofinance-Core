@@ -27,4 +27,11 @@ export function sides(debit: string[], credit: string[], decimals = 2) {
   return { debit: text(d, decimals), credit: text(c, decimals), difference: text(d > c ? d - c : c - d, decimals), equal: d === c && d > 0n };
 }
 
+/** What notes and coins are worth together, such as { '200': 15 }. */
+export const worth = (notes: Record<string, number>, decimals = 2) => text(Object.entries(notes).reduce((sum, [note, pieces]) => sum + units(note) * BigInt(pieces), 0n), decimals);
+
+/** The first amount less the second one. Below zero: something is missing. */
+export const minus = (a: string, b: string, decimals = 2) => text(units(a) - units(b), decimals);
+export const isNothing = (amount: string) => !/[1-9]/.test(amount);
+
 export const money = (l: { amount: string; currency: string }) => `${l.currency} ${amount(l.amount)}`;

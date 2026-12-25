@@ -22,7 +22,7 @@
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
-| 2F Cash and drawers | Ready in the backend, the pages are next |
+| 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
 
 ## 1A Project base
 
@@ -519,21 +519,23 @@ real browser at computer and phone size (`frontend/apps/branch-portal/tests`):
 
 Limits:
 
-- **My drawer** shows the counter work and the own requests. The cash, the search
-  of a client and the latest transactions come with the rest of 2F.
+- **My drawer** shows the cash, what went in and out, and the own requests. The
+  search of a client comes with the rest of 2F.
 - **Overview** of a branch manager shows what waits and the reports of a first
   page. Loans, collections and cash come with 2G, and so does the view of a
   district.
-- **The rights for the counter do not exist yet.** Until then everybody sees
-  "My drawer", and who may open reports also sees Supervisor and Branch manager.
+- Everybody sees "My drawer", also without a right for the counter: it holds the
+  own requests.
 - `/` still leads to the office portal.
 - Copies made before must be made again with `new-copy.sh`. A live plan needs
   the line `branch_portal` under `[release]`.
 
 ## 2F Cash and drawers
 
-Vaults, drawers and counts, in the backend. **No page uses it yet.** Decisions:
-`docs/decisions/0022-cash.md`.
+Vaults, drawers and counts, with ten pages in the branch portal. Decisions:
+`docs/decisions/0022-cash.md`. A whole day of a teller, with a request that is sent
+back and corrected, is tried in a real browser at computer and phone size
+(`frontend/apps/branch-portal/tests/cash.spec.ts`).
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -547,6 +549,8 @@ Limits:
 
 - Not there: working hours of cashiers, changing notes for the same value, cash
   sent from one branch to another, and the most cash in a vault.
+- The check of a count shows notes and coins as a list of changes, not as the
+  sheet on which they were counted.
 - A closed day of an office is not opened again on the same day.
 - An installation that exists already needs two things from its administrator:
   the rights "Cash and drawers" for its roles, and the ledger accounts for the
