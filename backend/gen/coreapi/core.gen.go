@@ -1099,6 +1099,30 @@ func (e CollateralUnit) Valid() bool {
 	}
 }
 
+// Defines values for CollectionState.
+const (
+	CollectionEnded    CollectionState = "ended"
+	CollectionOpen     CollectionState = "open"
+	CollectionReceived CollectionState = "received"
+	CollectionReturned CollectionState = "returned"
+)
+
+// Valid indicates whether the value is a known member of the CollectionState enum.
+func (e CollectionState) Valid() bool {
+	switch e {
+	case CollectionEnded:
+		return true
+	case CollectionOpen:
+		return true
+	case CollectionReceived:
+		return true
+	case CollectionReturned:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CommitteeMeetingState.
 const (
 	MeetingCancelled CommitteeMeetingState = "cancelled"
@@ -8155,6 +8179,156 @@ type CollateralTypeList struct {
 
 // CollateralUnit defines model for CollateralUnit.
 type CollateralUnit string
+
+// CollectionCame defines model for CollectionCame.
+type CollectionCame struct {
+	Came     Attendance         `json:"came"`
+	ClientId openapi_types.UUID `json:"client_id"`
+	GroupId  openapi_types.UUID `json:"group_id"`
+}
+
+// CollectionCash defines model for CollectionCash.
+type CollectionCash struct {
+	Cash Amount `json:"cash"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CollectionClient defines model for CollectionClient.
+type CollectionClient struct {
+	Came    *Attendance        `json:"came,omitempty"`
+	Client  Named              `json:"client"`
+	Group   *Named             `json:"group,omitempty"`
+	Loans   []CollectionLoan   `json:"loans"`
+	Number  string             `json:"number"`
+	Savings []CollectionSaving `json:"savings"`
+}
+
+// CollectionLineInput defines model for CollectionLineInput.
+type CollectionLineInput struct {
+	// AccountId The savings account that gets the money
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    Amount              `json:"amount"`
+	ClientId  openapi_types.UUID  `json:"client_id"`
+
+	// LoanId The loan that is paid. Either this or account_id
+	LoanId *openapi_types.UUID `json:"loan_id,omitempty"`
+}
+
+// CollectionLoan defines model for CollectionLoan.
+type CollectionLoan struct {
+	Balance string `json:"balance"`
+
+	// Due What is to be paid until the day
+	Due      string             `json:"due"`
+	Id       openapi_types.UUID `json:"id"`
+	LateDays int                `json:"late_days"`
+	Number   string             `json:"number"`
+
+	// Paid What the sheet says
+	Paid *string `json:"paid,omitempty"`
+
+	// Payment The payment at the counter
+	Payment *openapi_types.UUID `json:"payment,omitempty"`
+}
+
+// CollectionReason defines model for CollectionReason.
+type CollectionReason struct {
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CollectionSaving defines model for CollectionSaving.
+type CollectionSaving struct {
+	Id      openapi_types.UUID  `json:"id"`
+	Number  string              `json:"number"`
+	Paid    *string             `json:"paid,omitempty"`
+	Payment *openapi_types.UUID `json:"payment,omitempty"`
+	Product string              `json:"product"`
+}
+
+// CollectionSheet defines model for CollectionSheet.
+type CollectionSheet struct {
+	By       Named  `json:"by"`
+	Currency string `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day     Day                `json:"day"`
+	Group   *Named             `json:"group,omitempty"`
+	Id      openapi_types.UUID `json:"id"`
+	Lines   int                `json:"lines"`
+	Loans   string             `json:"loans"`
+	MadeAt  time.Time          `json:"made_at"`
+	Office  Named              `json:"office"`
+	Officer *Named             `json:"officer,omitempty"`
+
+	// Reason Why it was given back or given up
+	Reason     *string    `json:"reason,omitempty"`
+	ReceivedAt *time.Time `json:"received_at,omitempty"`
+	ReceivedBy *string    `json:"received_by,omitempty"`
+	Savings    string     `json:"savings"`
+
+	// State returned: the cash was not what the sheet says, so its writer corrects it
+	State   CollectionState `json:"state"`
+	Total   string          `json:"total"`
+	Version int             `json:"version"`
+}
+
+// CollectionSheetFull defines model for CollectionSheetFull.
+type CollectionSheetFull struct {
+	Clients []CollectionClient `json:"clients"`
+	Note    *string            `json:"note,omitempty"`
+
+	// Own I wrote it, so somebody else takes the cash
+	Own   bool            `json:"own"`
+	Sheet CollectionSheet `json:"sheet"`
+}
+
+// CollectionSheetInput defines model for CollectionSheetInput.
+type CollectionSheetInput struct {
+	// Came Who came to the meeting. Empty: the list is written elsewhere
+	Came     []CollectionCame `json:"came"`
+	Currency string           `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// GroupId The group or center, if it is for one
+	GroupId *openapi_types.UUID   `json:"group_id,omitempty"`
+	Lines   []CollectionLineInput `json:"lines"`
+	Note    *string               `json:"note,omitempty"`
+
+	// OfficerId The loan officer, for clients without a group
+	OfficerId *openapi_types.UUID `json:"officer_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CollectionSheetList defines model for CollectionSheetList.
+type CollectionSheetList struct {
+	Items []CollectionSheet `json:"items"`
+	Next  *string           `json:"next,omitempty"`
+}
+
+// CollectionStart defines model for CollectionStart.
+type CollectionStart struct {
+	Clients  []CollectionClient `json:"clients"`
+	Currency string             `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day    Day    `json:"day"`
+	Office *Named `json:"office,omitempty"`
+}
+
+// CollectionState returned: the cash was not what the sheet says, so its writer corrects it
+type CollectionState string
 
 // CommitteeMeeting defines model for CommitteeMeeting.
 type CommitteeMeeting struct {
@@ -17319,6 +17493,85 @@ type CrossOutClientSurveyParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListCollectionSheetsParams defines parameters for ListCollectionSheets.
+type ListCollectionSheetsParams struct {
+	// State Only in this state
+	State *CollectionState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Below Only of this office and those below it
+	Below *openapi_types.UUID `form:"below,omitempty" json:"below,omitempty"`
+
+	// Mine Only those that I wrote
+	Mine *bool `form:"mine,omitempty" json:"mine,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// StartCollectionSheetParams defines parameters for StartCollectionSheet.
+type StartCollectionSheetParams struct {
+	// Group A group or a center
+	Group *openapi_types.UUID `form:"group,omitempty" json:"group,omitempty"`
+
+	// Officer A loan officer, for clients without a group
+	Officer *openapi_types.UUID `form:"officer,omitempty" json:"officer,omitempty"`
+
+	// Day Empty: today
+	Day *Day `form:"day,omitempty" json:"day,omitempty"`
+
+	// Currency Empty: the currency of the institution
+	Currency *string `form:"currency,omitempty" json:"currency,omitempty"`
+}
+
+// SaveCollectionSheetParams defines parameters for SaveCollectionSheet.
+type SaveCollectionSheetParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ReceiveCollectionSheetParams defines parameters for ReceiveCollectionSheet.
+type ReceiveCollectionSheetParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndCollectionSheetParams defines parameters for EndCollectionSheet.
+type EndCollectionSheetParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ReturnCollectionSheetParams defines parameters for ReturnCollectionSheet.
+type ReturnCollectionSheetParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListCommitteeMeetingsParams defines parameters for ListCommitteeMeetings.
 type ListCommitteeMeetingsParams struct {
 	// Cursor The value "next" of the list before
@@ -20386,6 +20639,18 @@ type TakeClientSurveyJSONRequestBody = ClientSurveyInput
 // CrossOutClientSurveyJSONRequestBody defines body for CrossOutClientSurvey for application/json ContentType.
 type CrossOutClientSurveyJSONRequestBody = ClientSurveyCrossOut
 
+// SaveCollectionSheetJSONRequestBody defines body for SaveCollectionSheet for application/json ContentType.
+type SaveCollectionSheetJSONRequestBody = CollectionSheetInput
+
+// ReceiveCollectionSheetJSONRequestBody defines body for ReceiveCollectionSheet for application/json ContentType.
+type ReceiveCollectionSheetJSONRequestBody = CollectionCash
+
+// EndCollectionSheetJSONRequestBody defines body for EndCollectionSheet for application/json ContentType.
+type EndCollectionSheetJSONRequestBody = CollectionReason
+
+// ReturnCollectionSheetJSONRequestBody defines body for ReturnCollectionSheet for application/json ContentType.
+type ReturnCollectionSheetJSONRequestBody = CollectionReason
+
 // SaveCommitteeMeetingJSONRequestBody defines body for SaveCommitteeMeeting for application/json ContentType.
 type SaveCommitteeMeetingJSONRequestBody = CommitteeMeetingInput
 
@@ -21189,6 +21454,27 @@ type ServerInterface interface {
 	// ListCollateralTypes What a client can give as security, with the prices of today
 	// (GET /collateral-types)
 	ListCollateralTypes(w http.ResponseWriter, r *http.Request)
+	// ListCollectionSheets Collection sheets, the newest first
+	// (GET /collection-sheets)
+	ListCollectionSheets(w http.ResponseWriter, r *http.Request, params ListCollectionSheetsParams)
+	// StartCollectionSheet What is to be collected on a day, from a group, a center or the clients of a loan officer
+	// (GET /collection-sheets/start)
+	StartCollectionSheet(w http.ResponseWriter, r *http.Request, params StartCollectionSheetParams)
+	// GetCollectionSheet One collection sheet with its lines
+	// (GET /collection-sheets/{id})
+	GetCollectionSheet(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveCollectionSheet Write down what was collected. Nothing is booked before a teller takes the cash
+	// (PUT /collection-sheets/{id})
+	SaveCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params SaveCollectionSheetParams)
+	// ReceiveCollectionSheet Take the cash of a collection sheet into the own drawer and book all its lines or none
+	// (POST /collection-sheets/{id}/cash)
+	ReceiveCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params ReceiveCollectionSheetParams)
+	// EndCollectionSheet Give up a collection sheet that no teller took
+	// (POST /collection-sheets/{id}/end)
+	EndCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params EndCollectionSheetParams)
+	// ReturnCollectionSheet Give a collection sheet back, because the cash is not what it says
+	// (POST /collection-sheets/{id}/return)
+	ReturnCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params ReturnCollectionSheetParams)
 	// ListCommitteeMeetings Meetings of the credit committee, the last day first
 	// (GET /committee/meetings)
 	ListCommitteeMeetings(w http.ResponseWriter, r *http.Request, params ListCommitteeMeetingsParams)
@@ -28972,6 +29258,557 @@ func (siw *ServerInterfaceWrapper) ListCollateralTypes(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListCollateralTypes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCollectionSheets operation middleware
+func (siw *ServerInterfaceWrapper) ListCollectionSheets(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCollectionSheetsParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "mine" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "mine", r.URL.Query(), &params.Mine, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "mine"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "mine", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCollectionSheets(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) StartCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartCollectionSheetParams
+
+	// ------------- Optional query parameter "group" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "group", r.URL.Query(), &params.Group, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "group"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "group", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "officer" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "officer", r.URL.Query(), &params.Officer, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "officer"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "officer", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "day" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "day", r.URL.Query(), &params.Day, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "day"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartCollectionSheet(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) GetCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCollectionSheet(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) SaveCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveCollectionSheetParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveCollectionSheet(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReceiveCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) ReceiveCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReceiveCollectionSheetParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReceiveCollectionSheet(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) EndCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndCollectionSheetParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndCollectionSheet(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReturnCollectionSheet operation middleware
+func (siw *ServerInterfaceWrapper) ReturnCollectionSheet(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReturnCollectionSheetParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReturnCollectionSheet(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -53324,6 +54161,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/committee/meetings", wrapper.ListCommitteeMeetings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/committee/meetings/{id}", wrapper.SaveCommitteeMeeting)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/committee/members", wrapper.ListCommitteeMembers)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/collection-sheets", wrapper.ListCollectionSheets)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/collection-sheets/start", wrapper.StartCollectionSheet)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/collection-sheets/{id}", wrapper.GetCollectionSheet)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/collection-sheets/{id}", wrapper.SaveCollectionSheet)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/end", wrapper.EndCollectionSheet)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/return", wrapper.ReturnCollectionSheet)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collection-sheets/{id}/cash", wrapper.ReceiveCollectionSheet)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans", wrapper.ListLateLoans)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/numbers", wrapper.CountLateLoans)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/promises", wrapper.ListPromises)
@@ -57823,6 +58667,287 @@ type ListCollateralTypesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListCollateralTypesdefaultApplicationProblemPlusJSONResponse) VisitListCollateralTypesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCollectionSheetsRequestObject struct {
+	Params ListCollectionSheetsParams
+}
+
+type ListCollectionSheetsResponseObject interface {
+	VisitListCollectionSheetsResponse(w http.ResponseWriter) error
+}
+
+type ListCollectionSheets200JSONResponse CollectionSheetList
+
+func (response ListCollectionSheets200JSONResponse) VisitListCollectionSheetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCollectionSheetsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListCollectionSheetsdefaultApplicationProblemPlusJSONResponse) VisitListCollectionSheetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartCollectionSheetRequestObject struct {
+	Params StartCollectionSheetParams
+}
+
+type StartCollectionSheetResponseObject interface {
+	VisitStartCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type StartCollectionSheet200JSONResponse CollectionStart
+
+func (response StartCollectionSheet200JSONResponse) VisitStartCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitStartCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCollectionSheetRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetCollectionSheetResponseObject interface {
+	VisitGetCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type GetCollectionSheet200JSONResponse CollectionSheetFull
+
+func (response GetCollectionSheet200JSONResponse) VisitGetCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitGetCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCollectionSheetRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveCollectionSheetParams
+	Body   *SaveCollectionSheetJSONRequestBody
+}
+
+type SaveCollectionSheetResponseObject interface {
+	VisitSaveCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type SaveCollectionSheet200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveCollectionSheet200JSONResponse) VisitSaveCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitSaveCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReceiveCollectionSheetRequestObject struct {
+	Id     Id `json:"id"`
+	Params ReceiveCollectionSheetParams
+	Body   *ReceiveCollectionSheetJSONRequestBody
+}
+
+type ReceiveCollectionSheetResponseObject interface {
+	VisitReceiveCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type ReceiveCollectionSheet200JSONResponse struct{ SavedJSONResponse }
+
+func (response ReceiveCollectionSheet200JSONResponse) VisitReceiveCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReceiveCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReceiveCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitReceiveCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndCollectionSheetRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndCollectionSheetParams
+	Body   *EndCollectionSheetJSONRequestBody
+}
+
+type EndCollectionSheetResponseObject interface {
+	VisitEndCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type EndCollectionSheet200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndCollectionSheet200JSONResponse) VisitEndCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitEndCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnCollectionSheetRequestObject struct {
+	Id     Id `json:"id"`
+	Params ReturnCollectionSheetParams
+	Body   *ReturnCollectionSheetJSONRequestBody
+}
+
+type ReturnCollectionSheetResponseObject interface {
+	VisitReturnCollectionSheetResponse(w http.ResponseWriter) error
+}
+
+type ReturnCollectionSheet200JSONResponse struct{ SavedJSONResponse }
+
+func (response ReturnCollectionSheet200JSONResponse) VisitReturnCollectionSheetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnCollectionSheetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReturnCollectionSheetdefaultApplicationProblemPlusJSONResponse) VisitReturnCollectionSheetResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -76014,6 +77139,27 @@ type StrictServerInterface interface {
 	// ListCollateralTypes What a client can give as security, with the prices of today
 	// (GET /collateral-types)
 	ListCollateralTypes(ctx context.Context, request ListCollateralTypesRequestObject) (ListCollateralTypesResponseObject, error)
+	// ListCollectionSheets Collection sheets, the newest first
+	// (GET /collection-sheets)
+	ListCollectionSheets(ctx context.Context, request ListCollectionSheetsRequestObject) (ListCollectionSheetsResponseObject, error)
+	// StartCollectionSheet What is to be collected on a day, from a group, a center or the clients of a loan officer
+	// (GET /collection-sheets/start)
+	StartCollectionSheet(ctx context.Context, request StartCollectionSheetRequestObject) (StartCollectionSheetResponseObject, error)
+	// GetCollectionSheet One collection sheet with its lines
+	// (GET /collection-sheets/{id})
+	GetCollectionSheet(ctx context.Context, request GetCollectionSheetRequestObject) (GetCollectionSheetResponseObject, error)
+	// SaveCollectionSheet Write down what was collected. Nothing is booked before a teller takes the cash
+	// (PUT /collection-sheets/{id})
+	SaveCollectionSheet(ctx context.Context, request SaveCollectionSheetRequestObject) (SaveCollectionSheetResponseObject, error)
+	// ReceiveCollectionSheet Take the cash of a collection sheet into the own drawer and book all its lines or none
+	// (POST /collection-sheets/{id}/cash)
+	ReceiveCollectionSheet(ctx context.Context, request ReceiveCollectionSheetRequestObject) (ReceiveCollectionSheetResponseObject, error)
+	// EndCollectionSheet Give up a collection sheet that no teller took
+	// (POST /collection-sheets/{id}/end)
+	EndCollectionSheet(ctx context.Context, request EndCollectionSheetRequestObject) (EndCollectionSheetResponseObject, error)
+	// ReturnCollectionSheet Give a collection sheet back, because the cash is not what it says
+	// (POST /collection-sheets/{id}/return)
+	ReturnCollectionSheet(ctx context.Context, request ReturnCollectionSheetRequestObject) (ReturnCollectionSheetResponseObject, error)
 	// ListCommitteeMeetings Meetings of the credit committee, the last day first
 	// (GET /committee/meetings)
 	ListCommitteeMeetings(ctx context.Context, request ListCommitteeMeetingsRequestObject) (ListCommitteeMeetingsResponseObject, error)
@@ -79972,6 +81118,220 @@ func (sh *strictHandler) ListCollateralTypes(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListCollateralTypesResponseObject); ok {
 		if err := validResponse.VisitListCollateralTypesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCollectionSheets operation middleware
+func (sh *strictHandler) ListCollectionSheets(w http.ResponseWriter, r *http.Request, params ListCollectionSheetsParams) {
+	var request ListCollectionSheetsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCollectionSheets(ctx, request.(ListCollectionSheetsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCollectionSheets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCollectionSheetsResponseObject); ok {
+		if err := validResponse.VisitListCollectionSheetsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartCollectionSheet operation middleware
+func (sh *strictHandler) StartCollectionSheet(w http.ResponseWriter, r *http.Request, params StartCollectionSheetParams) {
+	var request StartCollectionSheetRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartCollectionSheet(ctx, request.(StartCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitStartCollectionSheetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCollectionSheet operation middleware
+func (sh *strictHandler) GetCollectionSheet(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetCollectionSheetRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetCollectionSheet(ctx, request.(GetCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitGetCollectionSheetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveCollectionSheet operation middleware
+func (sh *strictHandler) SaveCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params SaveCollectionSheetParams) {
+	var request SaveCollectionSheetRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveCollectionSheetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveCollectionSheet(ctx, request.(SaveCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitSaveCollectionSheetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReceiveCollectionSheet operation middleware
+func (sh *strictHandler) ReceiveCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params ReceiveCollectionSheetParams) {
+	var request ReceiveCollectionSheetRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ReceiveCollectionSheetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReceiveCollectionSheet(ctx, request.(ReceiveCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReceiveCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReceiveCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitReceiveCollectionSheetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndCollectionSheet operation middleware
+func (sh *strictHandler) EndCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params EndCollectionSheetParams) {
+	var request EndCollectionSheetRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body EndCollectionSheetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndCollectionSheet(ctx, request.(EndCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitEndCollectionSheetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReturnCollectionSheet operation middleware
+func (sh *strictHandler) ReturnCollectionSheet(w http.ResponseWriter, r *http.Request, id Id, params ReturnCollectionSheetParams) {
+	var request ReturnCollectionSheetRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ReturnCollectionSheetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReturnCollectionSheet(ctx, request.(ReturnCollectionSheetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReturnCollectionSheet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReturnCollectionSheetResponseObject); ok {
+		if err := validResponse.VisitReturnCollectionSheetResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

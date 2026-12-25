@@ -23,6 +23,10 @@ func (m *Module) PayLoan(ctx context.Context, tx pgx.Tx, c change.Record, in cor
 	if err != nil {
 		return out, err
 	}
+	return m.payLoan(ctx, tx, c, d, in)
+}
+
+func (m *Module) payLoan(ctx context.Context, tx pgx.Tx, c change.Record, d at, in coreapi.CounterLoanPayment) (out coreapi.CounterDone, err error) {
 	if err := words(map[string]**string{"person": &in.Person, "note": &in.Note}); err != nil {
 		return out, err
 	}
