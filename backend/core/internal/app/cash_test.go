@@ -171,6 +171,8 @@ func TestCashDay(t *testing.T) {
 	// One approval opens the drawer and sends the cash. It moves when it is counted.
 	if d := x.abel.read("/my-drawer"); d["turn"] != nil || len(d["drawers"].([]any)) != 1 || d["day_closed"] != false {
 		t.Errorf("before opening: %v", d)
+	} else {
+		same(t, "notes", fmt.Sprint(d["currencies"].([]any)[0].(object)["notes"]), "[200 100 50 10 5 1 0.50 0.25 0.10 0.05]")
 	}
 	x.abel.does("/my-drawer/open", object{"drawer_id": x.window, "cash": []any{object{"currency": "ETB", "amount": "3000.00", "note": "For the morning"}}}, "")
 	same(t, "vault while the cash is on its way", x.inVault(), "10000.00 3000.00 0.00 10000.00")
