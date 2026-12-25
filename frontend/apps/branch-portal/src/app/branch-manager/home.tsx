@@ -1,33 +1,89 @@
 'use client';
 
-import { ButtonLink, Figures, Note, PageHead } from '@binas/ui-web';
+import { useState } from 'react';
+import { Button, ButtonLink, Figures, Note, PageHead, Table } from '@binas/ui-web';
+import type { Schemas } from '@binas/api-client';
+import { amount } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
-import { useLoad } from '@binas/staff-web/data';
+import { useFresh, useLoad } from '@binas/staff-web/data';
 import { useMe, useRights } from '@binas/staff-web/me';
 import { ReportTiles } from '@binas/staff-web/reports';
-import { waitingFor } from '@binas/staff-web/requests';
+import { some, waitingFor } from '@binas/staff-web/requests';
 
 const requests = '/branch-manager/to-check';
 
-/** The first page of a branch manager: what waits, and the reports that stand on a first page. The core gives only the own branch. */
+/** The first page of a manager: what waits, the numbers of the branch, or of each branch of a district, and the reports that stand on a first page. The core gives only the own offices. */
 export function Home() {
   const { me } = useMe();
-  const seesReports = useRights().sees('reports.report.view');
-  const { data: n, problem } = useLoad('numbers', (signal) => core.GET('/requests/numbers', { signal }));
-  const loading = '…';
+  const { sees } = useRights();
+  const { data: n, problem, again } = useLoad('numbers', (signal) => core.GET('/requests/numbers', { signal }));
+  useFresh(again);
+  const many = (x?: number) => (x === undefined ? '…' : x >= 100 ? '100 or more' : String(x));
   return (
     <>
       <PageHead title="Overview" crumb={me?.office.name}>
         <ButtonLink look="main" href={requests}>To check</ButtonLink>
-        {seesReports && <ButtonLink href="/branch-manager/reports">Reports</ButtonLink>}
+        {sees('reports.report.view') && <ButtonLink href="/branch-manager/reports">Reports</ButtonLink>}
       </PageHead>
       {problem ? <Note tone="bad">{problem.text}</Note> : (
-        <Figures items={[
-          { name: 'Waiting for you', value: n ? n.to_check >= 100 ? '100 or more' : String(n.to_check) : loading, note: n?.oldest ? `Oldest: ${waitingFor(n.oldest)}` : 'Made by others', href: requests },
-          { name: 'My requests', value: n ? String(n.waiting + n.sent_back) : loading, note: n?.sent_back ? `${n.sent_back} sent back` : 'Waiting or sent back', href: requests },
-        ]} />
+        <>
+          <h2>Waiting</h2>
+          <Figures items={[
+            { name: 'For you', value: many(n?.to_check), note: n?.oldest ? `Oldest: ${waitingFor(n.oldest)}` : 'Made by others', href: requests },
+            ...(sees('clients.client.view') ? [{ name: 'About clients', value: many(n?.clients), href: '/branch-manager/clients' }] : []),
+            ...(sees('loans.application.view') ? [{ name: 'About loans', value: many(n?.loans), href: '/branch-manager/loans' }] : []),
+            ...(n?.committee ? [{ name: 'Votes of the committee', value: many(n.committee), href: '/branch-manager/committee' }] : []),
+            { name: 'My requests', value: n ? String(n.waiting + n.sent_back) : '…', note: n?.sent_back ? `${n.sent_back} sent back` : 'Waiting or sent back', href: requests },
+          ]} />
+        </>
       )}
-      {seesReports && <ReportTiles fits={() => true} />}
+      {sees('clients.officer.view') && <Branches />}
+      {sees('reports.report.view') && <ReportTiles fits={() => true} />}
+    </>
+  );
+}
+
+function Branches() {
+  const { sees } = useRights();
+  const { data, problem, again } = useLoad('branches', (signal) => core.GET('/branches/overview', { signal }));
+  useFresh(again);
+  if (problem) return <Note tone="bad">{problem.text}</Note>;
+  const [first, ...others] = data?.items ?? [];
+  if (data && !first) return <Note>There is no branch in your offices yet.</Note>;
+  const n = data?.total;
+  const place = (path: string, right: string) => (sees(right) ? `/branch-manager/${path}` : undefined);
+  return (
+    <>
+      <h2>{!data ? 'My branches' : others.length ? `My ${data.offices} branches` : first?.office.name}</h2>
+      <Figures items={[
+        { name: 'Clients', value: n ? String(n.clients) : '…', note: n && `${some(n.groups, 'group')}, ${n.pending} not active yet`, href: place('loan-officers', 'clients.officer.view') },
+        { name: 'Savings and deposits', value: n ? amount(n.savings) : '…', note: data?.currency },
+        { name: 'Cash', value: n ? amount(n.cash) : '…', note: 'Vault and drawers', href: place('branch-cash', 'cash.vault.view') },
+        { name: 'Loan applications', value: n ? String(n.applications) : '…', note: 'Not over yet' },
+      ]} />
+      {data && others.length > 0 && <SideBySide of={data} />}
+    </>
+  );
+}
+
+/** So many branches at first, those where something waits before the others. */
+const few = 10;
+type Row = Schemas['BranchNumbers'];
+function SideBySide({ of: { items, currency, offices, total: t } }: { of: Schemas['BranchOverview'] }) {
+  const [all, setAll] = useState(items.length <= few * 2);
+  const count = (name: string, of: 'clients' | 'pending' | 'applications') => ({ name, right: true, cell: (r: Row) => r.numbers[of] });
+  return (
+    <>
+      <Table label="Branch by branch" rows={all ? items : items.slice(0, few)} rowKey={(r) => r.office.id} total={['All branches', t.clients, t.pending, amount(t.savings), amount(t.cash), t.applications, t.waiting, '']} columns={[
+        { name: 'Branch', cell: (r) => r.office.name }, count('Clients', 'clients'), count('Not active yet', 'pending'),
+        { name: `Savings, ${currency}`, right: true, cell: (r) => amount(r.numbers.savings) },
+        { name: 'Cash', right: true, cell: (r) => amount(r.numbers.cash) },
+        count('Loan applications', 'applications'),
+        { name: 'Waiting requests', right: true, cell: (r) => r.numbers.waiting },
+        { name: 'Oldest', cell: (r) => r.numbers.oldest && waitingFor(r.numbers.oldest) },
+      ]} />
+      {!all && <div className="row"><Button onClick={() => setAll(true)}>{offices > items.length ? `Show ${items.length} branches` : `Show all ${offices} branches`}</Button></div>}
+      <p className="soft">Branches where requests wait come first. When a manager is away, a request that waits too long comes to the district.</p>
     </>
   );
 }
