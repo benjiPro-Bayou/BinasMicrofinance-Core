@@ -36,6 +36,7 @@ type Filter struct {
 	Offices     []uuid.UUID // nothing: all, also lines without an office
 	Before      *uuid.UUID  // the last line of the page before
 	Values      bool        // also the values before and after
+	Secret      []string    // records of which nobody may hear here
 }
 
 // Entry is a saved line.
@@ -70,7 +71,9 @@ func Find(ctx context.Context, q database.Querier, f Filter, limit int) ([]Entry
 			AND ($3::text IS NULL OR l.kind = $3) AND ($4::text IS NULL OR l.action = $4) AND ($5::text IS NULL OR l.record_type = $5)
 			AND ($6::uuid IS NULL OR l.record_id = $6) AND ($7::uuid[] IS NULL OR l.actor_id = ANY($7)) AND ($8::uuid[] IS NULL OR l.office_id = ANY($8))
 			AND ($9::uuid IS NULL OR l.id < $9)
-		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit, f.Values)
+			AND NOT EXISTS (SELECT FROM unnest($12::text[]) s WHERE l.record_type = s OR starts_with(l.action, s || '.')
+				OR l.record_type = 'approvals.request' AND starts_with(l.new_values->>'action', s || '.'))
+		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit, f.Values, f.Secret)
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +104,18 @@ func Read(ctx context.Context, q database.Querier, id uuid.UUID) (e Entry, known
 		return e, false, nil
 	}
 	return e, err == nil, err
+}
+
+// Tells says whether a line is about one of these records, also when it is a
+// request about one.
+func (e Entry) Tells(secret []string) bool {
+	var asked struct{ Action string }
+	if e.Record == "approvals.request" {
+		_ = json.Unmarshal(e.New, &asked)
+	}
+	return slices.ContainsFunc(secret, func(s string) bool {
+		return e.Record == s || strings.HasPrefix(string(e.Action), s+".") || strings.HasPrefix(asked.Action, s+".")
+	})
 }
 
 // Of gives what a change did, in the transaction of the change itself.

@@ -54,3 +54,5 @@ approvals: [organisation, messages, access, files]
 # Applications for loans, and who counts as one borrower. A loan account begins
 # with an application that is ready; its money goes through savings accounts.
 loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits]
+# What rules find in payments, and the cases of the compliance office.
+monitoring: [organisation, messages, access, ledger, clients, accounts, files]
