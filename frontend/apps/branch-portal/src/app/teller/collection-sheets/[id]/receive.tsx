@@ -37,15 +37,17 @@ function Count({ of: { sheet }, done }: { of: SheetFull; done: () => void }) {
   const differs = cash.trim() !== '' && minus(typed(cash), sheet.total) !== '0.00';
   if (back) return <GiveBack sheet={sheet} close={() => setBack(false)} done={done} />;
   return (
-    <Form title="Count the cash" right={right} atOnce action="Take the cash and book it" saving={saving} fields={['cash']} wrong={differs} onSave={async () => {
-      if (!cash.trim()) return saving.miss('cash');
-      const body = { version: sheet.version, cash: typed(cash) };
-      if (await saving.save({ id: sheet.id, ...body }, (header) => core.POST('/collection-sheets/{id}/cash', { params: { path: { id: sheet.id }, header }, body }))) done();
-    }}>
-      <Fields><TextField label="Cash that you counted" required inputMode="decimal" autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} problem={saving.at('cash')} hint={`${sheet.currency}. The sheet says ${amount(sheet.total)}`} /></Fields>
-      {differs && <Note tone="bad">This is not what the sheet says: {minus(typed(cash), sheet.total)}. Count again, or give the sheet back.</Note>}
+    <>
+      <Form title="Count the cash" right={right} atOnce action="Take the cash and book it" saving={saving} fields={['cash']} wrong={differs} onSave={async () => {
+        if (!cash.trim()) return saving.miss('cash');
+        const body = { version: sheet.version, cash: typed(cash) };
+        if (await saving.save({ id: sheet.id, ...body }, (header) => core.POST('/collection-sheets/{id}/cash', { params: { path: { id: sheet.id }, header }, body }))) done();
+      }}>
+        <Fields><TextField label="Cash that you counted" required inputMode="decimal" autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} problem={saving.at('cash')} hint={`${sheet.currency}. The sheet says ${amount(sheet.total)}`} /></Fields>
+        {differs && <Note tone="bad">This is not what the sheet says: {minus(typed(cash), sheet.total)}. Count again, or give the sheet back.</Note>}
+      </Form>
       <div className="row"><Button onClick={() => setBack(true)}>Give the sheet back</Button></div>
-    </Form>
+    </>
   );
 }
 

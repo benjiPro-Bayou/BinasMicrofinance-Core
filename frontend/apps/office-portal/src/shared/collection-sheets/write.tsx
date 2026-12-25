@@ -5,7 +5,7 @@ import { Printer } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, CheckField, Fields, Figures, FindField, Note, PageHead, SelectField, Table, TextArea, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { amount, isNothing, plus, typed } from '@binas/staff-web/amounts';
+import { amount, isNothing, payable, plus, typed } from '@binas/staff-web/amounts';
 import { clientsOf, findGroups } from '@binas/staff-web/clients/find';
 import { came, linesOf, what, whom, type Came, type SheetFull } from '@binas/staff-web/collections/sheet';
 import { core } from '@binas/staff-web/core';
@@ -120,7 +120,7 @@ function Fill({ from, day, start, old, close, done }: Known & { old?: SheetFull;
       if (!await saving.save({ id, ...body }, (header) => core.PUT('/collection-sheets/{id}', { params: { path: { id }, header }, body }))) return;
       if (done) done(); else router.push(`${home}/${id}`);
     }}>
-      {due.length > 0 && <div className="row"><Button onClick={() => setPaid((now) => ({ ...now, ...Object.fromEntries(due.map((l) => [l.key, amount(l.loan!.due)])) }))}>Everybody paid what is due</Button></div>}
+      {due.length > 0 && <div className="row"><Button onClick={() => setPaid((now) => ({ ...now, ...Object.fromEntries(due.map((l) => [l.key, payable(l.loan!.due, start.cash_step)])) }))}>Everybody paid what is due</Button>{start.cash_step && <span className="soft">Up to the next {start.currency} {start.cash_step}, because cash has no smaller coin.</span>}</div>}
       <Table label="Who paid what" rows={lines} rowKey={(l) => l.key} total={['Total', '', amount(dueOf(lines)), `${start.currency} ${sum(given)}`, ...(members.length > 0 ? [''] : [])]} columns={[
         { name: 'Client', cell: (l) => whom(l) }, { name: 'For', cell: what }, { name: 'Due', right: true, cell: (l) => l.loan && amount(l.loan.due) },
         { name: 'Paid now', right: true, cell: (l) => {
