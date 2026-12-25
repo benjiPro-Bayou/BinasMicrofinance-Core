@@ -37,12 +37,12 @@ func TestTheLifeOfEachKindOfLoan(t *testing.T) {
 		{"business", "Tigist", nil, nil, ""},
 		// Seed is paid back after the harvest: only interest for five months.
 		{"agriculture", "Hana", object{"grace_principal": 5}, nil, "600.00"},
-		{"personal", "Sara", object{"method": "flat"}, nil, ""},
-		{"salary", "Ruth", object{"from_pay": true}, object{"employer": "Company 7"}, ""},
+		{"personal", "Dina", object{"method": "flat"}, nil, ""},
+		{"salary", "Naomi", object{"from_pay": true}, object{"employer": "Company 7"}, ""},
 		// Nothing is paid while the client studies.
 		{"education", "Marta", object{"grace_principal": 3, "grace_interest": 3}, nil, "0.00"},
 		{"housing", "Liya", object{"count_most": 60, "count_usual": 36}, nil, ""},
-		{"vehicle", "Selam", object{"down_payment": true, "down_payment_percent": "20"}, nil, ""},
+		{"vehicle", "Bethel", object{"down_payment": true, "down_payment_percent": "20"}, nil, ""},
 		{"secured", "Aster", object{"security_percent": "100"}, nil, ""},
 		{"staff", "Rahel", object{"from_pay": true}, object{"employer": "Binas"}, ""},
 	}
@@ -69,14 +69,14 @@ func TestTheLifeOfEachKindOfLoan(t *testing.T) {
 			ask["security"] = []object{{"client_id": client, "item_id": chain, "amount": "20000"}}
 		}
 		if k.kind == "salary" {
-			l.approves(l.asks(l.form(client, "20000", with(ask, object{"employer": nil}))), "employer_missing")
+			l.approves(l.asks(l.form(client, "20000", object{"product_id": product})), "employer_missing")
 		}
 		ids[k.kind] = [2]string{l.ready(client, "20000", ask), client}
 	}
 	// A staff loan is only for staff, and a group loan only for groups.
 	other := l.people(l.bole, "Nardos")[0].(string)
 	for _, kind := range []string{"staff", "group"} {
-		product := l.product("Only "+kind, object{"loan_type": kind})
+		product := l.product(kind+" only", object{"loan_type": kind})
 		l.approves(l.asks(l.form(other, "20000", object{"product_id": product})), "kind_of_loan")
 	}
 	l.nights("2025-12-29")
@@ -93,6 +93,10 @@ func TestTheLifeOfEachKindOfLoan(t *testing.T) {
 		}
 		if (k.kind == "salary" || k.kind == "staff") && x["employer"] != k.ask["employer"] {
 			t.Errorf("the loan from pay shows the employer %v (A12.4)", x["employer"])
+		}
+		if k.kind == "micro" {
+			// Paid each week: with the late money goes the payment of today.
+			late = l.read("/loans/" + all[k.kind].loan + "/payment?what=pay")["due"].(object)["total"].(string)
 		}
 		if late != "0.00" {
 			l.deposits(all[k.kind].account, "5000", nil, "")
@@ -168,7 +172,7 @@ func TestAMemberWhoDoesNotPay(t *testing.T) {
 func TestALoanInSteps(t *testing.T) {
 	t.Parallel()
 	l := pays(t)
-	product := l.product("Step loan", object{"loan_type": "micro", "cycles": []object{{"from": 1, "amount_most": "10000"}, {"from": 2, "amount_most": "20000"}}})
+	product := l.product("Step loan", object{"loan_type": "micro", "counts_in_cycle": true, "cycles": []object{{"from": 1, "amount_most": "10000"}, {"from": 2, "amount_most": "20000"}}})
 	step := object{"product_id": product}
 	good, first := l.saver("Almaz")
 	bad, second := l.saver("Tigist")
@@ -179,10 +183,10 @@ func TestALoanInSteps(t *testing.T) {
 	l.approves(l.asks(l.form(good, "20000", with(step, object{"payout_on": "2026-01-10"}))), "above_cycle") // it still runs
 	l.closes(well, first)
 	next := with(step, object{"payout_on": "2026-03-10"})
-	l.officer.does("/loan-applications/check", l.form(good, "20001", next), "")
 	l.nights("2026-03-04") // more than 30 days after the first payment
 	l.closes(late, second)
-	l.ready(good, "20000", with(step, object{"payout_on": "2026-03-10"}))
+	l.payout = "2026-03-10"
+	l.ready(good, "20000", next)
 	l.approves(l.asks(l.form(good, "20001", next)), "above_cycle")
 	l.approves(l.asks(l.form(bad, "20000", next)), "above_cycle")
 	l.approves(l.asks(l.form(bad, "10000", next)), "")
@@ -216,7 +220,7 @@ func TestTheYesForTheCreditBureau(t *testing.T) {
 	if words(m["bureau_agreed_on"], m["bureau_asked_on"], m["bureau_says"]) != "2025-12-23 2025-12-24 One loan, paid well" {
 		t.Errorf("what stays with the application: %v", m)
 	}
-	if n := l.copy.db.Count(t, `SELECT count(*) FROM platform.audit WHERE new::text LIKE '%One loan, paid well%'`); n == 0 {
+	if n := l.copy.db.Count(t, `SELECT count(*) FROM platform.audit_line WHERE new_values::text LIKE '%One loan, paid well%'`); n == 0 {
 		t.Error("the answer is not in the audit trail")
 	}
 }

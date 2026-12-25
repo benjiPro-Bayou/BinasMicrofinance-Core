@@ -366,7 +366,7 @@ func (a application) inside(ctx context.Context, tx pgx.Tx) error {
 			files = []uuid.UUID{}
 		}
 		b.Queue(`INSERT INTO loans.part (application_id, position, client_id, asked, approved, purpose, income, expenses, other_loans, insider, monthly, contract, terms_from, answer, answered_on, language, read_out, facts, files, bureau_agreed_on, bureau_asked_on, bureau_says)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
 			a.id, n, p.client, p.asked, p.approved, p.purpose, p.income, p.expenses, p.others, p.insider, p.monthly, p.contract, p.from, p.answer, p.answeredOn, p.language, p.readOut, p.facts, files, p.bureauAgreed, p.bureauAsked, p.bureauSays)
 	}
 	for n, g := range a.guarantors {
