@@ -25,7 +25,8 @@ type Held struct {
 // HoldCustomers holds client accounts, always in the order of their keys, so
 // that two payments never wait for each other. Busy accounts are not for it.
 func HoldCustomers(ctx context.Context, tx pgx.Tx, ids []uuid.UUID) (map[uuid.UUID]Held, error) {
-	rows, err := tx.Query(ctx, `SELECT id, balance, held, coalesce(least, 0), status = 'open' FROM ledger.customer_account WHERE id = ANY($1) AND NOT busy ORDER BY id FOR UPDATE`, ids)
+	these, keys := database.Among("id", ids)
+	rows, err := tx.Query(ctx, `SELECT id, balance, held, coalesce(least, 0), status = 'open' FROM ledger.customer_account WHERE `+these+` AND NOT busy ORDER BY id FOR UPDATE`, keys...)
 	if err != nil {
 		return nil, err
 	}
