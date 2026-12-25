@@ -250,6 +250,7 @@ const texts: Record<string, string> = {
   messages_away: 'The message program does not answer. Everything else works on, and messages go out later.',
   way_wrong: 'Choose SMS, email or both.',
   second_same: 'The second way must be another one.',
+  second_off: 'A message that is switched off has no second way.',
   second_company: 'The second SMS company stands in for the first one.',
   code_by_sms: 'A code goes by SMS only.',
   field_unknown: 'This message does not have the field in brackets.',

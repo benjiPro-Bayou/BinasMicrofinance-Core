@@ -13724,8 +13724,13 @@ type MessageField struct {
 
 // MessageKind defines model for MessageKind.
 type MessageKind struct {
+	// CanBeOff Whether it can be switched off
+	CanBeOff bool `json:"can_be_off"`
+
 	// Class Decides the line it waits in and whether it keeps the quiet hours
 	Class MessageKindClass `json:"class"`
+
+	// First Empty when the message is switched off
 	First []MessageChannel `json:"first"`
 
 	// Group The part of the system it belongs to
@@ -13768,6 +13773,7 @@ type MessageKindFull struct {
 
 // MessageKindInput defines model for MessageKindInput.
 type MessageKindInput struct {
+	// First Empty switches the message off, if it can be
 	First []MessageChannel `json:"first"`
 
 	// Second sms_second is the second SMS company

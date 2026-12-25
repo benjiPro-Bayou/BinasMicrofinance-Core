@@ -34,6 +34,7 @@ func (a *App) Work(ctx context.Context) {
 		}
 		go a.runSecrets(ctx, i)
 		go a.runClients(ctx, i)
+		go a.runMessages(ctx, i)
 		go a.runLimits(ctx, i)
 		go a.runReports(ctx, i)
 		go a.runMonitoring(ctx, i)

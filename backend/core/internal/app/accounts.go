@@ -385,9 +385,20 @@ func accountMessages() []messages.Kind {
 	kind := func(kind, name, title, body string, more ...messages.Field) messages.Kind {
 		return messages.Kind{Kind: kind, Name: name, Group: "Accounts", Class: inside.PaymentClass, Fields: append([]messages.Field{account, amount}, more...), First: []string{inside.SMS}, Title: title, Body: body}
 	}
+	balance, number := field("balance", "Balance after it", "ETB 12,430.00"), field("number", "Number of the receipt or of the entry", "R-100482")
+	receipt := func(name, title, body string) messages.Kind {
+		k := kind(name, title, title, body, balance, number)
+		k.Optional = true
+		return k
+	}
 	since := field("since", "Day on which the client used it last", "2024-12-27")
 	order := field("name", "Name of the standing instruction", "Rent share")
 	return []messages.Kind{
+		receipt(accounts.PaidIn, "Money came in", "[amount] came into your account ending in [account]. Balance: [balance]. No. [number]"),
+		receipt(accounts.PaidOut, "Money went out", "[amount] went out of your account ending in [account]. Balance: [balance]. No. [number]. Was it not you? Go to your branch."),
+		receipt(accounts.LoanIn, "Your loan is paid out", "Your loan is paid out: [amount] came into your account ending in [account]. Balance: [balance]. No. [number]"),
+		receipt(accounts.LoanOut, "Your loan was paid", "[amount] went from your account ending in [account] to your loan. Balance: [balance]. No. [number]"),
+		receipt(accounts.TakenBack, "A payment was taken back", "A payment of [amount] on your account ending in [account] was taken back. Balance: [balance]. No. [number]"),
 		kind("accounts.standing_again", "Standing instruction waits for money", "Too little money", "[name], [amount]: there is too little money in your account ending in [account]. We try again until [until].", order, field("until", "Last day", "2026-12-27")),
 		kind("accounts.standing_failed", "Standing instruction not paid", "Not paid", "[name], [amount] was not paid from your account ending in [account]. Please come to your branch.", order),
 		kind("accounts.unused", "Account not used", "Account not used", "You have not used your account ending in [account] since [since]. Please use it before [until], or it is stopped until you come with your ID.", since, field("until", "Last day", "2026-12-27")),
@@ -442,7 +453,28 @@ func (a *App) MakeHandover(ctx context.Context, r coreapi.MakeHandoverRequestObj
 	return coreapi.MakeHandover200JSONResponse{SavedJSONResponse: s}, nil
 }
 
-// tellClients sends what the night left for clients. Who has no phone hears
+// runMessages sends the receipts of payments and what the night left. It has
+// its own turn, so a receipt never waits for other work.
+func (a *App) runMessages(ctx context.Context, i *program.Institution) {
+	every := time.NewTicker(2 * time.Second)
+	defer every.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-every.C:
+		}
+		if err := a.tellClients(ctx, i, time.Now().Add(10*time.Second)); err != nil && ctx.Err() == nil {
+			a.log.Error("messages to clients do not go on", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+			select {
+			case <-ctx.Done():
+			case <-time.After(20 * time.Second):
+			}
+		}
+	}
+}
+
+// tellClients sends what payments and the night left for clients. Who has no phone hears
 // it at the branch.
 func (a *App) tellClients(ctx context.Context, i *program.Institution, until time.Time) error {
 	keys, err := i.Keys(ctx)

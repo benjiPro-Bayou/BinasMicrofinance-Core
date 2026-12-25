@@ -643,5 +643,10 @@ func (l *loan) ends(ctx context.Context, tx pgx.Tx, c change.Record, s calculati
 		return nil
 	}
 	l.status, l.closedOn, l.well = coreapi.LoanPaidBack, &c.BusinessDate, ptr(l.lateMost <= wellDays && l.replacedBy == nil)
+	if l.replacedBy == nil && !c.Trial() {
+		if err := l.tell(ctx, tx, "loans.paid_back", map[string]string{}); err != nil {
+			return err
+		}
+	}
 	return ledger.CloseCustomer(ctx, tx, l.id)
 }

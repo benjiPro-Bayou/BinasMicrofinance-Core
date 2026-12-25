@@ -1,9 +1,11 @@
 package accounts
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -364,7 +366,8 @@ func receipt(ctx context.Context, tx pgx.Tx, c change.Record, office uuid.UUID) 
 	return numbers.Give(ctx, tx, c, numbers.Want{Kind: coreapi.NumberReceipt, Office: office})
 }
 
-// told writes the audit line of a payment for each account.
+// told writes the audit line of a payment for each account, and leaves the
+// receipt for the phone of the client.
 func (b *booking) told(ctx context.Context, tx pgx.Tx, c change.Record, what string) error {
 	who := []uuid.UUID{}
 	order, sums := b.net()
@@ -401,8 +404,39 @@ func (b *booking) told(ctx context.Context, tx pgx.Tx, c change.Record, what str
 		if err := audit.Changed(ctx, tx, c, audit.Line{Record: Record, ID: h.id, Office: h.office, New: out}); err != nil {
 			return err
 		}
+		between := len(order) == 2 && order[0].client == order[1].client
+		if c.Trial() || sums[h].IsZero() || between && sums[h].IsPositive() {
+			continue // one message is enough for a transfer between own accounts
+		}
+		if err := h.tells(ctx, tx, b.news(sums[h]), map[string]string{"amount": h.money(sums[h].Abs()), "balance": h.money(h.Balance), "number": cmp.Or(b.receipt, strconv.FormatInt(b.number, 10))}); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+// The receipts of payments that a client gets as a message.
+const (
+	PaidIn    = "accounts.paid_in"
+	PaidOut   = "accounts.paid_out"
+	LoanIn    = "accounts.loan_in"
+	LoanOut   = "accounts.loan_out"
+	TakenBack = "accounts.taken_back"
+)
+
+// news says which message tells the client of a payment.
+func (b *booking) news(sum decimal.Decimal) string {
+	switch {
+	case b.undoes != nil:
+		return TakenBack
+	case b.source == "loan.payout" && sum.IsPositive():
+		return LoanIn
+	case b.source == "loan.payment" && sum.IsNegative():
+		return LoanOut
+	case sum.IsPositive():
+		return PaidIn
+	}
+	return PaidOut
 }
 
 func used(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) error {

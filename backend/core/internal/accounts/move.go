@@ -34,6 +34,7 @@ type booking struct {
 	office                   uuid.UUID
 	way, undoes              *uuid.UUID
 	receipt, reference, note string
+	number                   int64 // of the entry, when it is booked
 	moves                    []move
 	lines                    []ledger.Line // the sides that are no accounts of clients
 	order                    *uuid.UUID    // the payment order that this pays
@@ -145,6 +146,7 @@ func (b *booking) write(ctx context.Context, tx pgx.Tx, c change.Record, post fu
 	if done, err = post(); err != nil {
 		return done, err
 	}
+	b.number = done.Number
 	if err := after(true); err != nil {
 		return done, err
 	}
