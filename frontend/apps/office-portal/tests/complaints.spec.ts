@@ -1,17 +1,10 @@
 import type { Page } from '@playwright/test';
-import { addAccount, addSavings, get, inLedger } from '../../../tests/accounts';
+import { addAccount, addSavings } from '../../../tests/accounts';
 import { addPerson, open, picture, pick } from '../../../tests/clients';
-import { approve, change, put, send, sendBack } from '../../../tests/people';
+import { approve, change, send, sendBack } from '../../../tests/people';
 import { expect, readable, readableTabs, test } from '../../../tests/quiet';
 
 const home = '/office/back-office/complaints';
-
-/** The account that pays money back. The same test on the other screen can be the one that chooses it. */
-async function costs(page: Page) {
-  const now = async () => (await get<{ items: { activity: string; account?: object; version: number }[] }>(page, '/ledger/activities')).items.find((a) => a.activity === 'money_back')!;
-  const { account, version } = await now();
-  if (!account) await put(page, '/ledger/activities/money_back', { version, account_id: await inLedger(page, '53100') }).catch(async (why: unknown) => { if (!(await now()).account) throw why; });
-}
 
 /** Writes down a complaint of a client and gives its number. */
 async function complain(page: Page, client: { id: string; name: string }, about: string, said: string) {
@@ -26,7 +19,6 @@ async function complain(page: Page, client: { id: string; name: string }, about:
 }
 
 test('a client complains, gets money back and an answer', async ({ page }) => {
-  await costs(page);
   const client = await addPerson(page, 'Rahel');
   const account = await addAccount(page, client.id, await addSavings(page, `Complaint savings ${Date.now()}`), '500');
   await open(page, home);

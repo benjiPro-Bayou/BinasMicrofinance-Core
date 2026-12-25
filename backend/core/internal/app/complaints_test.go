@@ -11,7 +11,6 @@ import (
 func TestComplaints(t *testing.T) {
 	t.Parallel()
 	x := withServed(t)
-	x.put("/ledger/activities/money_back", object{"version": 0, "account_id": x.account("53100")}, "")
 	selam := x.tester.employee("Selam", x.bole)
 	_, code := x.newUser("selam.officer", object{"office_id": x.bole, "employee_id": selam, "roles": []any{x.as("Branch manager", object{"office_id": x.bole})}})
 	officer := x.begin("selam.officer", code)
@@ -111,15 +110,15 @@ func TestComplaints(t *testing.T) {
 	answer(boss, fee, 2, with(back, object{"account_id": x.other}), "account_of_other")
 	answer(boss, fee, 2, with(back, object{"money_back": "15.005"}), "amount_wrong")
 	answer(boss, fee, 2, object{"money_back": "15.00"}, "field_missing")
-	before := x.balance("53100")
+	before := x.balance("53300")
 	paid := boss.waits("POST", "/complaints/"+fee+"/answer", with(object{"version": 2, "result": "right", "answer": "You are right."}, with(back, object{"lesson": "The program refuses a second fee"})))
 	if w := x.manager.read("/complaints/" + fee)["complaint"].(object)["waits"]; w == nil {
 		t.Error("the page does not say that the answer with money waits")
 	}
 	x.says(paid, "approve", "", 200, "approved")
 	answer(boss, fee, 3, back, "complaint_over")
-	if got := x.money(x.savings); got != "100015.00 100015.00" || x.balance("53100") == before {
-		t.Errorf("after the money back: %s, cost %s", got, x.balance("53100"))
+	if got := x.money(x.savings); got != "100015.00 100015.00" || x.balance("53300") == before {
+		t.Errorf("after the money back: %s, cost %s", got, x.balance("53300"))
 	}
 	got = x.manager.read("/complaints/" + fee)
 	if words(got["money_back"], got["currency"], got["complaint"].(object)["result"]) != "15.00 ETB right" {
