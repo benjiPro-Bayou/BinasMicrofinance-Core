@@ -70,6 +70,20 @@ once something was paid.
 - The day end takes payments by itself only when the client agreed to it.
 - Relief from interest, fees and penalties is an event too, with a reason.
 
+## Cash at the counter
+
+- The cash goes straight into the loan, not through the savings of the client. So
+  a client without savings can pay, and no charge, limit or block of an account
+  is in the way.
+- `loans.TakeCash` books the entry with the line of the drawer, and the counter
+  moves the cash in the same transaction. The payment stands in `counter.payment`
+  with the kind `loan`, and the loan is in the place of the account.
+- Every branch takes payments for every loan. A loan of another branch is found
+  only by its whole number, and only at an open drawer.
+- The movement of the loan keeps the number of the receipt. With it, only the
+  counter can take the payment back, because the cash must leave a drawer.
+- A second person approves each payment, as with every deposit.
+
 ## Changes
 
 - **New terms** are an event with the new number of payments, first day, rate and
