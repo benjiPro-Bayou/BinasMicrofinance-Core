@@ -738,6 +738,26 @@ Limits:
 - **Late loans, collection sheets, the death of a client and social results are not built** (A1.12,
   A16.4, A16.6, A16.7). They need the loan accounts.
 
+## 2H Accounts that nobody uses, and unclaimed money
+
+Warnings before an account sleeps and before its money is moved, waking up with an ID, the rule and the payment to
+the authority. The page is in the office portal under Back office, Savings, Unclaimed money.
+Decisions: `docs/decisions/0034-unclaimed-money.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.6 (part) a dormant account opens again only with an ID | `TestWhatStopsAnAccount`, `TestUnclaimedMoney` | "Charges stop from the date of death" comes with the death of a client |
+
+Limits:
+
+- 15 years and 90 days are samples. Nobody has confirmed that they hold for microfinance institutions.
+- The program does not publish the notice. It only asks for its day.
+- One payment closes 1,000 accounts at most. More need a second payment.
+- The warnings go to the SMS test provider only.
+- The payment to the authority was tried in a browser by hand with sample accounts; the browser tests cover the
+  rule and the page, the backend tests cover the payment.
+- An institution that exists already must give its roles the rights for the rule and the payment.
+
 ## 2G Branch manager, the first part
 
 The overview, clients and loans to approve, the credit committee with votes and

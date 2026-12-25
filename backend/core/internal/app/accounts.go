@@ -57,7 +57,7 @@ func accountSteps(m *accounts.Module) map[string]jobs.Step {
 			Next: func(ctx context.Context, tx pgx.Tx, _ day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 				return accounts.Earning(ctx, tx, p.About, after, limit)
 			}},
-		"unused": {Name: "unused", Text: "Mark accounts that nobody uses", Do: accounts.Rest,
+		"unused": {Name: "unused", Text: "Warn clients who do not use their accounts, and mark those accounts", Do: accounts.Rest,
 			Parts: func(ctx context.Context, tx pgx.Tx, date day.Date) (list []jobs.Part, err error) {
 				watched, err := accounts.Watched(ctx, tx, date)
 				for _, t := range watched {
@@ -384,13 +384,61 @@ func accountMessages() []messages.Kind {
 	kind := func(kind, name, title, body string, more ...messages.Field) messages.Kind {
 		return messages.Kind{Kind: kind, Name: name, Group: "Accounts", Class: inside.PaymentClass, Fields: append([]messages.Field{account, amount}, more...), First: []string{inside.SMS}, Title: title, Body: body}
 	}
+	since := field("since", "Day on which the client used it last", "2024-12-27")
 	order := field("name", "Name of the standing instruction", "Rent share")
 	return []messages.Kind{
 		kind("accounts.standing_again", "Standing instruction waits for money", "Too little money", "[name], [amount]: there is too little money in your account ending in [account]. We try again until [until].", order, field("until", "Last day", "2026-12-27")),
 		kind("accounts.standing_failed", "Standing instruction not paid", "Not paid", "[name], [amount] was not paid from your account ending in [account]. Please come to your branch.", order),
+		kind("accounts.unused", "Account not used", "Account not used", "You have not used your account ending in [account] since [since]. Please use it before [until], or it is stopped until you come with your ID.", since, field("until", "Last day", "2026-12-27")),
+		kind("accounts.dormant", "Account stopped, not used", "Account stopped", "Your account ending in [account] was not used since [since] and is stopped. Your money is safe. Please come to your branch with your ID.", since, field("until", "Day on which the money is moved away", "2026-12-27")),
+		kind("accounts.unclaimed_soon", "Money of an unused account is moved soon", "Please come to your branch", "Nobody used your account ending in [account] since [since]. Please come with your ID before [until]. Then the money is moved away and kept for you.", since, field("until", "Last day", "2026-12-27")),
 		kind("accounts.deposit_ended", "Deposit ended", "Your deposit ended", "The term of your deposit of [amount], account ending in [account], is over."),
 		kind("accounts.deposit_renewed", "Deposit renewed", "Your deposit was renewed", "Your deposit of [amount], account ending in [account], was renewed until [until].", field("until", "Last day", "2027-12-27")),
 	}
+}
+
+func (a *App) GetUnclaimedMoney(ctx context.Context, r coreapi.GetUnclaimedMoneyRequestObject) (coreapi.GetUnclaimedMoneyResponseObject, error) {
+	out, err := accounts.Unclaimed(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetUnclaimedMoney200JSONResponse(out), nil
+}
+
+func (a *App) GetUnclaimedRule(ctx context.Context, _ coreapi.GetUnclaimedRuleRequestObject) (coreapi.GetUnclaimedRuleResponseObject, error) {
+	out, err := accounts.UnclaimedRule(ctx, current(ctx).Pool)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetUnclaimedRule200JSONResponse(out), nil
+}
+
+func (a *App) SaveUnclaimedRule(ctx context.Context, r coreapi.SaveUnclaimedRuleRequestObject) (coreapi.SaveUnclaimedRuleResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return accounts.SaveUnclaimedRule(ctx, tx, c, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SaveUnclaimedRule200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) ListHandovers(ctx context.Context, r coreapi.ListHandoversRequestObject) (coreapi.ListHandoversResponseObject, error) {
+	out, err := accounts.Handovers(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListHandovers200JSONResponse(out), nil
+}
+
+func (a *App) MakeHandover(ctx context.Context, r coreapi.MakeHandoverRequestObject) (coreapi.MakeHandoverResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return accounts.Handover(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.MakeHandover200JSONResponse{SavedJSONResponse: s}, nil
 }
 
 // tellClients sends what the night left for clients. Who has no phone hears

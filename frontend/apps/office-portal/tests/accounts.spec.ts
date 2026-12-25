@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import { addAccount, addDeposit, addProduct, addSavings, addShares, get } from '../../../tests/accounts';
 import { addPerson, newFamily, open, pick } from '../../../tests/clients';
-import { change, second, send } from '../../../tests/people';
+import { change, second, send, sendBack } from '../../../tests/people';
 import { expect, phone, readable, readableTabs, test } from '../../../tests/quiet';
 
 const back = '/office/back-office';
@@ -292,4 +292,16 @@ test('a dividend is worked out, declared and taken back', async ({ page }) => {
   await change(page);
   await open(page, `${back}/shares`, 'Dividends');
   await expect(line).toContainText('Taken back');
+});
+
+test('the rule for unclaimed money is changed with a second person', async ({ page }) => {
+  await open(page, '/office/back-office/unclaimed-money');
+  await expect(page.getByText('No account is old enough.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Rule' }).click();
+  await page.getByLabel('Years without use').fill('many');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByLabel('Years without use')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Years without use').fill('15');
+  await page.getByLabel('Days after the notice').fill('90');
+  await sendBack(await send(page), 'Ask the compliance office');
 });

@@ -18,6 +18,7 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('organisation.fund.save', 'x'), '/administration/all-organization/funds');
   assert.equal(placeOf('ledger.entry.book', 'x'), '/accounting/new-entry');
   assert.equal(placeOf('complaints.complaint.answer', 'x'), '/back-office/complaints/x');
+  assert.equal(placeOf('accounts.handover_rule.save', 'x', false, undefined, '/v1/unclaimed-money/rule'), '/back-office/unclaimed-money');
   assert.equal(placeOf('complaints.rule.save', 'x'), '/back-office/complaints');
   assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');
   assert.equal(placeOf('imports.money.book', 'x'), '/administration/all-organization/bulk-import/files/x');

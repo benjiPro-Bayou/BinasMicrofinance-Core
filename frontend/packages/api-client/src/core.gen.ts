@@ -6886,6 +6886,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/unclaimed-money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money that nobody came for, and what can go to the authority */
+        get: operations["getUnclaimedMoney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/unclaimed-money/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When money goes to the authority */
+        get: operations["getUnclaimedRule"];
+        /** Set when money goes to the authority */
+        put: operations["saveUnclaimedRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unclaimed money that went to the authority, the newest first */
+        get: operations["listHandovers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/handovers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send unclaimed money to the authority */
+        put: operations["makeHandover"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/matching/sources": {
         parameters: {
             query?: never;
@@ -14082,7 +14151,79 @@ export interface components {
              * @description Or it is paid out this way
              */
             payment_type_id?: string;
+            /**
+             * Format: uuid
+             * @description The ID paper that the client showed, to wake the account up or to give the money back
+             */
+            paper_id?: string;
+            /** @description The person was compared with the photo on the paper */
+            seen?: boolean;
             signed_by?: string[];
+        };
+        UnclaimedRule: {
+            version: components["schemas"]["Version"];
+            /** @description Who gets the money */
+            authority: string;
+            /** @description So long nobody used the account */
+            years: number;
+            /** @description So many days pass between the notice and the payment */
+            days: number;
+        };
+        UnclaimedAccount: {
+            account: components["schemas"]["Account"];
+            unclaimed: string;
+        };
+        UnclaimedMoney: {
+            today: components["schemas"]["Day"];
+            currency: string;
+            published_on: components["schemas"]["Day"];
+            may_from: components["schemas"]["Day"];
+            /**
+             * Format: int64
+             * @description Accounts that nobody uses
+             */
+            dormant: number;
+            /**
+             * Format: int64
+             * @description Accounts whose money was moved away
+             */
+            unclaimed: number;
+            unclaimed_amount: string;
+            /**
+             * Format: int64
+             * @description Accounts that can go with the next payment, 1,000 at the most
+             */
+            ready: number;
+            ready_amount: string;
+            /** @description The oldest first */
+            items: components["schemas"]["UnclaimedAccount"][];
+            next?: string;
+        };
+        HandoverInput: {
+            currency: string;
+            published_on: components["schemas"]["Day"];
+            /** Format: uuid */
+            payment_type_id: string;
+            /** @description The number of the payment or of the letter */
+            reference: string;
+            /** @description As the maker saw it */
+            accounts: number;
+            amount: components["schemas"]["Amount"];
+        };
+        Handover: {
+            /** Format: uuid */
+            id: string;
+            on: components["schemas"]["Day"];
+            published_on: components["schemas"]["Day"];
+            currency: string;
+            amount: string;
+            accounts: number;
+            authority: string;
+            reference: string;
+        };
+        HandoverList: {
+            items: components["schemas"]["Handover"][];
+            next?: string;
         };
         /** @enum {string} */
         MatchingKind: "bank" | "mobile_money" | "switch";
@@ -26662,6 +26803,135 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AccountStatusInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getUnclaimedMoney: {
+        parameters: {
+            query: {
+                currency: string;
+                /** @description The day on which the notice was published. Accounts that were old enough on that day count */
+                published_on?: components["schemas"]["Day"];
+                /** @description Only the accounts of this handover */
+                handover?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Money that nobody came for, and what can go to the authority */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnclaimedMoney"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getUnclaimedRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description When money goes to the authority */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnclaimedRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveUnclaimedRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnclaimedRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listHandovers: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unclaimed money that went to the authority, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeHandover: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverInput"];
             };
         };
         responses: {
