@@ -85,7 +85,7 @@ func (l *loan) goes(ctx context.Context, tx pgx.Tx, c change.Record, w clients.W
 	for id := range l.booked {
 		ids = append(ids, id)
 	}
-	income, err := ledger.Results(ctx, tx, ids)
+	income, err := ledger.Stays(ctx, tx, ids)
 	if err != nil {
 		return err
 	}

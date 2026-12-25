@@ -24,10 +24,12 @@
 | 2B Clients and identity | Ready |
 | 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
-| 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
+| 2E Loan applications | Ready until the client accepts |
+| 2E Loan accounts | Paying out and the day end of loans are ready; payments, changes and the import are next |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
+| 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
 
@@ -211,8 +213,7 @@ Limits:
 
 - **The chart of accounts is a sample.** The institution gives its own before
   the first real entry.
-- Entries by hand go back 31 days at most. Closing a period comes in stage 2 and
-  replaces this.
+- An entry by hand is dated on any day that is not closed (2I).
 - There are no exchange rates yet, so an amount in another currency needs the
   checker for the largest amounts.
 - The trial balance and the reports for the authority come in 1M.
@@ -273,7 +274,8 @@ Limits:
   0.28 seconds. The machine does both the payments and the day end, about 840
   accounts a second. The two hours for 10 million accounts and the 1,700
   payments a second are **not proven**; the load test on real servers is in 2L.
-- The check reads all lines of the ledger. That grows with the years; before 2L
+- The check of the ledger takes frozen sums for closed days (2I). It still reads
+  every line of the client accounts. That grows with the years; before 2L
   it needs sums of closed months.
 - "Run again" was tested through the core, not in a browser.
 - Copies made before 1L must be made again with `deploy/environments/new-copy.sh`.
@@ -318,7 +320,7 @@ Limits:
 - Users are not imported. Each new user gets a code by SMS, so somebody adds
   them when they start.
 - Tables inside a product, for example rates by amount, are filled in on its page.
-- Journal entries go back 31 days, like entries by hand. What is older belongs in
+- Journal entries go back to the first open day, like entries by hand. What is older belongs in
   the opening balances.
 
 ## 1O Door for other systems
@@ -687,10 +689,10 @@ The decisions are in `docs/decisions/0022-loan-applications.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.5 the preview is the schedule of the loan | `TestLoanForOnePerson` | Compared with the loan account when there is one |
-| A1.9 one application of a group is one loan for each member, with the same totals | `TestLoanForAGroup` | The loan accounts come with 2C |
+| A1.5 the preview is the schedule of the loan | `TestLoanForOnePerson` | The account of the loan has the same payments, see the next section |
+| A1.9 one application of a group is one loan for each member, with the same totals | `TestLoanForAGroup`, `TestALoanOfAGroupIsPaidOut` | |
 | A1.10 one stage at a time, with days and owner | `TestLoanForOnePerson` | |
-| A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, which is not built |
+| A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, see the next section |
 | A15.6 above a lending limit there is no loan; the limits are those of the ledger | `TestLendingLimits` | |
 | A16.1 the client accepts a facts sheet with the real cost | `TestLoanForOnePerson` | |
 | A16.2 the share of debt, refused or decided higher up | `TestLoanForOnePerson`, `TestLendingLimits` | |
@@ -700,9 +702,6 @@ Limits:
 
 - The credit committee has its action, but its own page comes with the branch portal
   (2G). Until then its members answer under "To check".
-- **Not built:** paying out, payments, changes of a loan, and the report of the
-  loans to come. They need accounts (2C). Until then every loan of a client counts
-  as the first one, and only approved applications count as loans here.
 - **The lending limits, the share of debt, the days to accept and to give the money
   back are samples.** The compliance office must confirm them before real money.
 - The credit bureau and the score are only a reminder for a person. There is no
@@ -715,6 +714,81 @@ Limits:
   officers no rights for loans. Somebody gives them in the role matrix.
 - The facts sheet has words only in English. For another language somebody writes
   them under "Words of the loan facts sheet".
+
+## 2E Loan accounts
+
+A loan that the client accepted is paid out into a savings account, at once or in
+parts. The pages are in the office portal under Back office, Loans: the list, and
+one page for each loan with its balance, late days, next payment, payments,
+movements, parts, terms and security. `loans.spec.ts` goes through them at both
+sizes, also with a request that is sent back.
+The decisions are in `docs/decisions/0031-loan-accounts.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.5 the loan has the payments of the preview | `TestPayingALoanOut` | |
+| A1.6 balance, late days and next payment are those of the ledger | `TestPayingALoanOut`, `TestFeesTaxesAndPenaltiesOfALoan` | |
+| A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
+| A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
+| A12.7 the checks run once more before the money goes out | `TestPayingALoanOut` | |
+| A16.1 no money before the facts are accepted; giving back in the first days costs nothing | `TestPayingALoanOut`, `TestGivingALoanBack` | |
+
+The day end works out about 2,000 loans in a second on the small test machine, for
+one office at a time; offices run beside each other. Measured with 5,000 loans in
+their second month.
+
+Limits:
+
+- **Not built yet:** payments, changes of a loan, the import of old loans and the
+  ready reports of loans. Until payments are there, a loan can only be paid out or
+  given back in its first days.
+- Loans are paid out only into a savings account of the client. Cash comes with
+  the counter.
+- A savings product whose money is kept back while a loan runs is not checked yet
+  when money is taken out.
+- The person who asked for the yes to a loan cannot also ask for its payout.
+- An institution that exists already gives the new rights "See loans", "Pay a loan
+  out" and "Take a loan back in the first days" to its roles in the role matrix.
+
+## 2I Closing and statements, the first half
+
+The decisions are in `docs/decisions/0027-closing-and-statements.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.7 no entry can be dated in a closed period; opening it again needs two people | `TestClosing`, also for another module; `TestClosingWhileBooking`: entries come in while the period closes | |
+| A4.8 the trial balance is equal; all offices together leave out money between branches | `TestStatements` | One currency at a time. The group currency comes with 5A |
+| A4.9 every line that does not match has an age, an owner and a last date | `TestSuspense`; lines of statements: `TestMatching`, `TestMatchingAtNight` | |
+| A4.10 money between branches is zero in total at every day end | `TestOpeningBetweenOffices`: the day end stops when it is not | Opening balances may differ until the last office is in |
+| A4.12 the year end moves the exact profit to retained earnings, and the old year is locked | `TestYearEnd` | |
+| A4.14 the ledger equals the trial balance of the same day; the results of all branches equal the income statement | `TestStatements` | Fees, interest not yet paid, tax and budget come with accounts and loans |
+| A4.15 a comparison shows both times; an open month names the offices; one branch, one district or all | `TestStatements`, `TestClosing` | |
+
+Limits:
+
+- The pages are in the office portal under Accounting: Closures (with the year
+  end), Suspense (with money between branches), Trial balance, Balance sheet (with
+  the cash flow) and Income statement (with the result by branch). Files and
+  printing of a statement still come from the report with the same name, without
+  the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
+- Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
+  statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
+- **Provisions (4.9), possible debts (4.15) and dividends** are not here. They need
+  loans and shares.
+- The cash flow statement goes by a setting of each ledger account: cash, daily
+  work, investing or financing. The institution's accountant must confirm it.
+- Unmatched money moves to ledger accounts only. Moving it to the account of a
+  client comes with 2D.
+- An institution that exists already chooses the accounts for the activities
+  "Money that is not matched yet" and "Result of the years that ended" itself.
+  Its three ready reports about income still count the entry of the year end.
+- **Matching of statements (4.12)**, decisions in `docs/decisions/0028-matching.md`,
+  page Accounting, Partner matching. A statement comes as an Excel or CSV file
+  with the headings of our template. The own forms of the banks, and statements
+  that arrive without a person, come with the partners in stage 3. Matching
+  100,000 lines with 100,000 entries takes 14 seconds on the small test machine;
+  loading a file of that size was not measured. Tests in a browser:
+  `apps/office-portal/tests/matching.spec.ts`.
 
 ## 2J Reports by time and kept reports, the first half
 

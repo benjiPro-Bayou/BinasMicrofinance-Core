@@ -101,7 +101,7 @@ func TestPayingALoanOut(t *testing.T) {
 	}
 	// Who asked for the yes does not pay out, and the money goes to the client.
 	l.officer.does(at+"/payout", object{"version": l.loan(id)["version"], "members": []object{{"client_id": almaz, "loan_id": newID(), "account_id": account, "later": []any{}}}}, "same_person")
-	l.paysOut(id, almaz, other, nil, "account_wrong")
+	l.paysOut(id, almaz, other, nil, "savings_wrong")
 	l.paysOut(id, tigist, other, nil, "not_a_member")
 	l.paysOut(id, almaz, account, object{"later": []object{{"on": "2026-02-01", "amount": "10000"}}}, "too_many_parts")
 	loan := l.paysOut(id, almaz, account, nil, "")

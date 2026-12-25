@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { ReportPage } from '@binas/staff-web/reports';
+import { BalanceSheet } from './balance-sheet';
 
 export const metadata: Metadata = { title: 'Balance sheet' };
 export default function Page() {
-  return <ReportPage name="Balance sheet" crumb="Reports" />;
+  return <BalanceSheet />;
 }

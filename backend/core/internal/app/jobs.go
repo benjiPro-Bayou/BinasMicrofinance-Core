@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/watch"
@@ -50,6 +51,7 @@ func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
 			own["deposits"],
 			own["unused"],
 			{Name: "month", Text: "Revaluation and provisions at the end of a month", Later: "Month and year end"},
+			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
 			{Name: "date", Text: "Move to the next business date", Moves: true, Whole: organisation.NextBusinessDate},
 		}},
