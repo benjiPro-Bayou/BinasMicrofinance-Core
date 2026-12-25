@@ -73,7 +73,7 @@ func TestLateLoans(t *testing.T) {
 	}
 
 	// A call does not spoil a decision that waits for a second person.
-	if v := l.read(at)["late"].(object)["version"]; v != 1.0 {
+	if v := words(l.read(at)["late"].(object)["version"]); v != "1" {
 		t.Errorf("version %v after calls", v)
 	}
 
