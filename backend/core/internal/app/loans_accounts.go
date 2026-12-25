@@ -143,7 +143,7 @@ func (a *App) CancelLoan(ctx context.Context, r coreapi.CancelLoanRequestObject)
 }
 
 func (a *App) PreviewLoanPayment(ctx context.Context, r coreapi.PreviewLoanPaymentRequestObject) (coreapi.PreviewLoanPaymentResponseObject, error) {
-	out, err := loans.Payment(ctx, current(ctx).Pool, r.Id, r.Params)
+	out, err := loans.Payment(ctx, current(ctx).Pool, r.Id, r.Params, nil)
 	if err != nil {
 		return nil, err
 	}

@@ -225,7 +225,7 @@ func (w whose) checked(ctx context.Context, tx pgx.Tx, in coreapi.CollectionShee
 				return nil, httpapi.Wrong(field+"loan_id", "not_found", "this client has no such loan that runs")
 			}
 			l.due = &lent[at].Due
-			_, err := loans.CanPay(reach.Without(ctx), tx, key, x.Amount)
+			_, err := loans.CanPay(reach.Without(ctx), tx, key, x.Amount, step)
 			var why httpapi.Problem
 			if errors.As(err, &why) {
 				why.Field = field + "amount"

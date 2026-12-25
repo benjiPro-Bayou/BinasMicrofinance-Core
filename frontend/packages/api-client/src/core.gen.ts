@@ -13254,6 +13254,8 @@ export interface components {
         };
         LoanPaymentResult: {
             amount: string;
+            /** @description What the client gives above the amount in cash, because no coin pays the last cents */
+            rounded?: string;
             amounts: components["schemas"]["LoanAmounts"];
             /** @description Principal that is paid before its day */
             early: string;
@@ -13944,6 +13946,8 @@ export interface components {
             loan: components["schemas"]["Loan"];
             /** @description The loan belongs to another branch */
             elsewhere: boolean;
+            /** @description The smallest amount that notes and coins can pay */
+            cash_step?: string;
             /** @description No savings accounts are in it */
             payment: components["schemas"]["LoanPaymentPreview"];
         };
@@ -14067,6 +14071,8 @@ export interface components {
             currency: string;
             /** @description Below zero when it takes back another payment */
             amount: string;
+            /** @description How much of it is there only because no coin pays the last cents of a loan */
+            rounded?: string;
             charges: string;
             /** @description On the account after it. For a loan, the principal that is left */
             balance: string;

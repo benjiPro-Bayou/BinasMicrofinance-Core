@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/cash"
@@ -31,11 +32,24 @@ func (m *Module) payLoan(ctx context.Context, tx pgx.Tx, c change.Record, d at, 
 		return out, err
 	}
 	ctx = reach.Without(ctx)
-	done, err := m.Loans.TakeCash(ctx, tx, c, in.LoanId, loans.CashIn{Office: d.Office, Amount: in.Amount, Closes: in.What == coreapi.LoanCloses, Extra: value(in.Extra), Note: in.Note})
+	step, err := stepOf(ctx, tx, in.LoanId)
 	if err != nil {
 		return out, err
 	}
-	return d.keep(ctx, tx, c, ofLoan(in.LoanId, done, payment{amount: done.Amount, person: in.Person, note: in.Note}))
+	done, err := m.Loans.TakeCash(ctx, tx, c, in.LoanId, loans.CashIn{Office: d.Office, Amount: in.Amount, Closes: in.What == coreapi.LoanCloses, Extra: value(in.Extra), Note: in.Note, Step: step})
+	if err != nil {
+		return out, err
+	}
+	return d.keep(ctx, tx, c, ofLoan(in.LoanId, done, payment{amount: done.Amount, rounded: done.Rounded, person: in.Person, note: in.Note}))
+}
+
+// stepOf is the smallest amount that cash can pay in the currency of a loan.
+func stepOf(ctx context.Context, q database.Querier, loan uuid.UUID) (*decimal.Decimal, error) {
+	l, err := loans.Brief(ctx, q, loan)
+	if err != nil {
+		return nil, err
+	}
+	return cash.Step(ctx, q, l.Currency)
 }
 
 // ofLoan fills in what the loan knows about its payment.
@@ -58,7 +72,7 @@ func (m *Module) giveBack(ctx context.Context, tx pgx.Tx, c change.Record, d at,
 	if _, err := tx.Exec(ctx, `INSERT INTO counter.undone (payment_id, by_id, change_id) VALUES ($1, $2, $3)`, first.ID, done.Entry, c.ID); err != nil {
 		return out, err
 	}
-	return d.keep(ctx, tx, c, ofLoan(first.Account, done, payment{amount: first.Amount.Neg(), note: &reason, undoes: &first}))
+	return d.keep(ctx, tx, c, ofLoan(first.Account, done, payment{amount: first.Amount.Neg(), rounded: first.Rounded.Neg(), note: &reason, undoes: &first}))
 }
 
 // FindLoans looks for a loan that somebody wants to pay. As with accounts, one
@@ -97,7 +111,15 @@ func Loan(ctx context.Context, q database.Querier, me, id uuid.UUID, p coreapi.G
 		return out, cash.ErrNoDrawer
 	}
 	out.Elsewhere = isAway(desk, out.Loan.Office.Id)
-	out.Payment, err = loans.Payment(free, q, id, coreapi.PreviewLoanPaymentParams{What: p.What, Amount: p.Amount, Extra: p.Extra})
+	step, err := cash.Step(ctx, q, out.Loan.Currency)
+	if err != nil {
+		return out, err
+	}
+	if step != nil {
+		text := step.String()
+		out.CashStep = &text
+	}
+	out.Payment, err = loans.Payment(free, q, id, coreapi.PreviewLoanPaymentParams{What: p.What, Amount: p.Amount, Extra: p.Extra}, step)
 	out.Payment.Accounts = []coreapi.LoanPayerAccount{}
 	return out, err
 }

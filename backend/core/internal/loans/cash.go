@@ -18,6 +18,7 @@ import (
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
 )
@@ -30,14 +31,15 @@ type CashIn struct {
 	Closes bool
 	Extra  coreapi.LoanExtra
 	Note   *string
+	Step   *decimal.Decimal // the smallest amount that notes and coins can pay
 }
 
 // CashDone is what the counter writes on the receipt.
 type CashDone struct {
 	Entry, Office, Client     uuid.UUID
 	Number, Receipt, Currency string
-	Amount                    decimal.Decimal
-	Left                      string // of the principal, or of what was written off
+	Amount, Rounded           decimal.Decimal // the cash, and how much of it only rounds up
+	Left                      string          // of the principal, or of what was written off
 }
 
 var errAtCounter = problem("cash_at_counter", "cash is taken back at the counter where it was paid")
@@ -53,6 +55,39 @@ func (l *loan) withCash(ctx context.Context, q database.Querier, office uuid.UUI
 	return append(slices.Clone(lines), drawer), err
 }
 
+// nextStep is the next amount that notes and coins can pay.
+func nextStep(amount decimal.Decimal, step *decimal.Decimal) decimal.Decimal {
+	if step == nil || !step.IsPositive() {
+		return amount
+	}
+	if over := amount.Mod(*step); over.IsPositive() {
+		return amount.Add(*step).Sub(over)
+	}
+	return amount
+}
+
+// roundsUp says how much of the cash is only there because no coin pays the
+// rest of a loan. It is nothing unless the cash is the next step after it.
+func roundsUp(cash, most decimal.Decimal, step *decimal.Decimal) decimal.Decimal {
+	if most.IsPositive() && nextStep(most, step).Equal(cash) {
+		return cash.Sub(most)
+	}
+	return decimal.Zero
+}
+
+// triesCash works out a payment in cash. The last one may be a little more than
+// the loan needs, up to the next step of the coins.
+func (l *loan) triesCash(what coreapi.LoanPaymentWhat, on, today day.Date, cash decimal.Decimal, extra coreapi.LoanExtra, step *decimal.Decimal) (p pay, rounded decimal.Decimal, err error) {
+	p, err = l.tries(what, on, today, cash, extra)
+	if err == nil || p.most == nil {
+		return p, rounded, err
+	}
+	if rounded = roundsUp(cash, *p.most, step); rounded.IsPositive() {
+		p, err = l.tries(what, on, today, *p.most, extra)
+	}
+	return p, rounded, err
+}
+
 func (l *loan) receipt(ctx context.Context, tx pgx.Tx, c change.Record, office uuid.UUID) (string, error) {
 	if c.Trial() {
 		return "", nil
@@ -60,8 +95,8 @@ func (l *loan) receipt(ctx context.Context, tx pgx.Tx, c change.Record, office u
 	return numbers.Give(ctx, tx, c, numbers.Want{Kind: coreapi.NumberReceipt, Office: office})
 }
 
-func (l *loan) done(entry uuid.UUID, receipt string, amount decimal.Decimal) CashDone {
-	out := CashDone{Entry: entry, Office: l.office, Client: l.client, Number: l.number, Receipt: receipt, Currency: l.currency.Code(), Amount: amount, Left: l.text(l.principal)}
+func (l *loan) done(entry uuid.UUID, receipt string, amount, rounded decimal.Decimal) CashDone {
+	out := CashDone{Entry: entry, Office: l.office, Client: l.client, Number: l.number, Receipt: receipt, Currency: l.currency.Code(), Amount: amount, Rounded: rounded, Left: l.text(l.principal)}
 	if l.status == coreapi.LoanWrittenOff {
 		out.Left = l.text(l.claim)
 	}
@@ -92,6 +127,17 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		if err != nil {
 			return uuid.Nil, err
 		}
+		if out.Rounded.IsPositive() {
+			income, err := ledger.AccountFor(ctx, tx, ledger.CashRounding)
+			if err != nil {
+				return uuid.Nil, err
+			}
+			line, err := l.line(income, out.Rounded)
+			if err != nil {
+				return uuid.Nil, err
+			}
+			lines = append(lines, line)
+		}
 		b, err := ledger.Post(ctx, tx, c, ledger.Entry{Source: source, SourceID: l.id, Office: in.Office, Reference: receipt, Comment: note, Lines: lines})
 		out.Entry = b.ID
 		return b.ID, err
@@ -99,7 +145,9 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	v := movement{amount: amount, value: c.BusinessDate, note: note, receipt: &receipt}
 	switch {
 	case l.status == coreapi.LoanWrittenOff && !in.Closes:
-		income, err := l.owedStill(amount)
+		out.Rounded = roundsUp(amount, l.claim, in.Step)
+		v.amount = amount.Sub(out.Rounded)
+		income, err := l.owedStill(v.amount)
 		if err != nil {
 			return out, err
 		}
@@ -107,10 +155,10 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 			return out, err
 		}
 		v.kind = coreapi.LoanRecovery
-		if err := l.claims(ctx, tx, c, l.claim.Sub(amount), "Paid in cash after it was written off", v); err != nil {
+		if err := l.claims(ctx, tx, c, l.claim.Sub(v.amount), "Paid in cash after it was written off", v); err != nil {
 			return out, err
 		}
-		return l.done(v.entry, receipt, amount), nil
+		return l.done(v.entry, receipt, amount, out.Rounded), nil
 	case l.status != coreapi.LoanRuns:
 		return out, errOver
 	}
@@ -120,10 +168,11 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		what, told = coreapi.LoanCloses, "Last payment in cash, before the end"
 		v.kind = coreapi.LoanClosing
 	}
-	p, err := l.tries(what, c.BusinessDate, c.BusinessDate, amount, in.Extra)
+	p, rounded, err := l.triesCash(what, c.BusinessDate, c.BusinessDate, amount, in.Extra, in.Step)
 	if err != nil {
 		return out, err
 	}
+	out.Rounded, v.amount = rounded, p.event.Amount
 	move, err := uuid.NewV7()
 	if err != nil {
 		return out, err
@@ -140,7 +189,11 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	}); err != nil {
 		return out, err
 	}
-	return l.done(out.Entry, receipt, amount), l.told(ctx, tx, c, told, map[string]any{"amount": l.words(amount), "receipt": receipt, "note": note})
+	news := map[string]any{"amount": l.words(v.amount), "receipt": receipt, "note": note}
+	if rounded.IsPositive() {
+		news["cash"] = l.words(amount)
+	}
+	return l.done(out.Entry, receipt, amount, rounded), l.told(ctx, tx, c, told, news)
 }
 
 // GiveCashBack takes a payment in cash back, by its entry in the ledger. The
@@ -164,7 +217,7 @@ func (m *Module) GiveCashBack(ctx context.Context, tx pgx.Tx, c change.Record, i
 	if err != nil {
 		return out, err
 	}
-	return l.done(v.entry, receipt, v.amount), nil
+	return l.done(v.entry, receipt, v.amount, decimal.Zero), nil
 }
 
 // ToServe finds loans that somebody pays at a counter. A loan of an office out

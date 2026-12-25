@@ -174,8 +174,8 @@ func CollectFor(ctx context.Context, q database.Querier, officer uuid.UUID, unti
 	return collecting(ctx, q, `SELECT * FROM (`+toCollect+` AND officer_id = $1 AND (owed > 0 OR next_on <= $2)) l WHERE due > 0 ORDER BY id LIMIT $4`, officer, until, currency, limit)
 }
 
-// CanPay checks what a client gives for a loan, without booking it.
-func CanPay(ctx context.Context, q database.Querier, id uuid.UUID, text string) (decimal.Decimal, error) {
+// CanPay checks what cash a client gives for a loan, without booking it.
+func CanPay(ctx context.Context, q database.Querier, id uuid.UUID, text string, step *decimal.Decimal) (decimal.Decimal, error) {
 	l, err := one(ctx, q, id)
 	if err != nil {
 		return decimal.Zero, err
@@ -192,7 +192,7 @@ func CanPay(ctx context.Context, q database.Querier, id uuid.UUID, text string) 
 	}
 	amount, err := l.asked(text, "amount")
 	if err == nil {
-		_, err = l.tries(coreapi.LoanPays, today, today, amount, "")
+		_, _, err = l.triesCash(coreapi.LoanPays, today, today, amount, "", step)
 	}
 	return amount, err
 }

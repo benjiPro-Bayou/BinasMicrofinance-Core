@@ -8770,6 +8770,9 @@ type CounterKind string
 
 // CounterLoan defines model for CounterLoan.
 type CounterLoan struct {
+	// CashStep The smallest amount that notes and coins can pay
+	CashStep *string `json:"cash_step,omitempty"`
+
 	// Elsewhere The loan belongs to another branch
 	Elsewhere bool               `json:"elsewhere"`
 	Loan      Loan               `json:"loan"`
@@ -8859,11 +8862,14 @@ type CounterPayment struct {
 	Id        openapi_types.UUID `json:"id"`
 
 	// Kind loan: a loan payment in cash
-	Kind    CounterKind   `json:"kind"`
-	Note    *string       `json:"note,omitempty"`
-	Office  Named         `json:"office"`
-	Person  *string       `json:"person,omitempty"`
-	Receipt string        `json:"receipt"`
+	Kind    CounterKind `json:"kind"`
+	Note    *string     `json:"note,omitempty"`
+	Office  Named       `json:"office"`
+	Person  *string     `json:"person,omitempty"`
+	Receipt string      `json:"receipt"`
+
+	// Rounded How much of it is there only because no coin pays the last cents of a loan
+	Rounded *string       `json:"rounded,omitempty"`
 	Teller  Named         `json:"teller"`
 	To      *CounterParty `json:"to,omitempty"`
 
@@ -12193,6 +12199,9 @@ type LoanPaymentResult struct {
 
 	// Payments How many payments are left
 	Payments int `json:"payments"`
+
+	// Rounded What the client gives above the amount in cash, because no coin pays the last cents
+	Rounded *string `json:"rounded,omitempty"`
 }
 
 // LoanPaymentWhat close: everything until today is paid and the loan ends

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, Chip, Details, Fields, FindField, Note, PageHead, SelectField, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { amount, typed } from '@binas/staff-web/amounts';
+import { amount, payable, typed } from '@binas/staff-web/amounts';
 import { sum } from '@binas/staff-web/accounts/words';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
@@ -66,7 +66,7 @@ function Chosen({ id, ...more }: Serving & { id: string }) {
   return <Loaded from={loan}>{(of) => <div className="stack"><Facts of={of} /><Fill of={of} {...more} /></div>}</Loaded>;
 }
 
-function Facts({ of: { loan: l, elsewhere, payment: p } }: { of: Full }) {
+function Facts({ of: { loan: l, elsewhere, payment: p, cash_step: step } }: { of: Full }) {
   const [state, tone] = loanStates[l.status];
   const lost = l.status === 'written_off';
   return (
@@ -79,15 +79,15 @@ function Facts({ of: { loan: l, elsewhere, payment: p } }: { of: Full }) {
         ...(lost ? [] : [['Principal left', sum(l.currency, l.balance)] as [string, string]]),
         ...(l.next_on && l.next_amount && !lost ? [['Next payment', `${amount(l.next_amount)} on ${fullDay(l.next_on)}`] as [string, string]] : []),
         ...(zero(p.held) ? [] : [['Paid ahead', sum(l.currency, p.held)] as [string, string]]),
-        ...(p.close ? [['To end the loan today', sum(l.currency, p.close)] as [string, string]] : []),
+        ...(p.close ? [['To end the loan today', sum(l.currency, payable(p.close, step))] as [string, string]] : []),
       ]} />
     </Card>
   );
 }
 
-function Fill({ of: { loan: l, payment: p }, sent, currencies, next }: Serving & { of: Full }) {
+function Fill({ of: { loan: l, payment: p, cash_step: step }, sent, currencies, next }: Serving & { of: Full }) {
   const router = useRouter();
-  const { f, set } = useForm({ what: 'pay' as Input['what'], amount: zero(p.due.total) || l.status === 'written_off' ? '' : p.due.total, extra: '', person: '', note: '' }, sent && right);
+  const { f, set } = useForm({ what: 'pay' as Input['what'], amount: zero(p.due.total) || l.status === 'written_off' ? '' : payable(p.due.total, step), extra: '', person: '', note: '' }, sent && right);
   const saving = useSaving();
   const { at } = saving;
   const runs = l.status === 'active';
@@ -97,7 +97,8 @@ function Fill({ of: { loan: l, payment: p }, sent, currencies, next }: Serving &
   const good = /^\d+(\.\d+)?$/.test(paid) && !zero(paid);
   const then = useLoad<Full>(`payment of ${l.id} ${calm}`, async (signal) => (runs && (what === 'close' || good) ? core.GET('/counter/loans/{id}', { params: { path: { id: l.id }, query: { what, amount: what === 'pay' ? paid : undefined, extra: what === 'pay' ? (extra || undefined) as Extra | undefined : undefined } }, signal }) : {}));
   const now = then.data?.payment;
-  const last = closes ? (now?.close ?? p.close ?? '') : f.amount;
+  const all = now?.close ?? p.close;
+  const last = !closes ? f.amount : all ? payable(all, step) : '';
   if (saving.sent) return <Waiting sent={saving.sent} way="in" back={saving.back} next={next} />;
   return (
     <div className="home">
@@ -109,7 +110,7 @@ function Fill({ of: { loan: l, payment: p }, sent, currencies, next }: Serving &
       }}>
         <Fields>
           {runs && <SelectField label="What to pay" value={f.what} onChange={(e) => set('what', e.target.value as Input['what'])} options={[{ value: 'pay', name: 'An amount' }, { value: 'close', name: 'Everything, the loan ends' }]} />}
-          {closes ? <TextField label={`Amount in ${l.currency}`} readOnly value={last && amount(last)} problem={at('amount')} />
+          {closes ? <TextField label={`Amount in ${l.currency}`} readOnly value={last} problem={at('amount')} />
             : <TextField label={`Amount in ${l.currency}`} required inputMode="decimal" autoComplete="off" value={f.amount} onChange={(e) => set('amount', e.target.value)} problem={at('amount')} />}
           {runs && !closes && <SelectField label="More than what is due" value={f.extra} onChange={(e) => set('extra', e.target.value)} problem={at('extra')} options={[{ value: '', name: `As the product says: ${extras[p.extra].toLowerCase()}` }, ...Object.entries(extras).filter(([key]) => key !== p.extra).map(([value, name]) => ({ value, name }))]} />}
           <TextField label="Paid in by" maxLength={120} value={f.person} onChange={(e) => set('person', e.target.value)} problem={at('person')} hint="Only when it is not the client" />

@@ -736,7 +736,7 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- Collection sheets, the death of a client and social results are not built (A1.12, A16.6, A16.7).
+- The death of a client and social results are not built (A16.6, A16.7).
 
 ## 2H Late loans
 
@@ -758,6 +758,27 @@ Limits:
 - A visit has no place on a map and no photo of the house. That comes with the app for loan officers.
 - The night with a million loans was not measured. That is part of 2L.
 - An institution that exists already must give its roles the rights for "Late loans".
+
+## 2H Collection sheets
+
+Write down what a group, a center or the clients of a loan officer gave, print an empty sheet for the
+meeting, and count the cash at the counter. The pages are in the office portal under Back office, Loans,
+Collection sheets, and in the branch portal under Teller, Collection sheets. The last payment of a
+loan in cash is rounded up to the next coin. Decisions: `docs/decisions/0038-collection-sheets.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.12 the sheet has everybody with what is due, and nothing is booked before the cash is counted | `TestCollectionSheets`, `cash.spec.ts` | |
+
+Limits:
+
+- The sheet of an officer has only clients with something due. Others pay at the counter.
+- Payments count from the day the teller counted the cash, not from the day of the meeting.
+- One currency for each sheet. A center with more than 300 clients needs a sheet for each group.
+- Writing a sheet without a connection comes with the app for loan officers.
+- An institution that exists already must give its roles the rights for "Collection sheets", and must choose
+  an account under Accounting, Activity mappings, "Cents that no coin pays, at the end of a loan".
+  Without it a last payment with such cents is refused with that message.
 
 ## 2H Accounts that nobody uses, and unclaimed money
 

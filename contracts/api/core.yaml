@@ -14944,6 +14944,7 @@ components:
       required: [amount, amounts, early, held, closes, payments, interest]
       properties:
         amount: { type: string }
+        rounded: { type: string, description: "What the client gives above the amount in cash, because no coin pays the last cents" }
         amounts: { $ref: "#/components/schemas/LoanAmounts" }
         early: { type: string, description: Principal that is paid before its day }
         held: { type: string, description: What waits for the next days }
@@ -15632,6 +15633,7 @@ components:
       properties:
         loan: { $ref: "#/components/schemas/Loan" }
         elsewhere: { type: boolean, description: The loan belongs to another branch }
+        cash_step: { type: string, description: The smallest amount that notes and coins can pay }
         payment: { $ref: "#/components/schemas/LoanPaymentPreview", description: No savings accounts are in it }
     CounterLoanPayment:
       type: object
@@ -15744,6 +15746,7 @@ components:
         to: { $ref: "#/components/schemas/CounterParty" }
         currency: { type: string }
         amount: { type: string, pattern: "^-?[0-9]{1,15}([.][0-9]{1,6})?$", description: Below zero when it takes back another payment }
+        rounded: { type: string, description: "How much of it is there only because no coin pays the last cents of a loan" }
         charges: { type: string }
         balance: { type: string, description: "On the account after it. For a loan, the principal that is left" }
         cash: { type: boolean }
