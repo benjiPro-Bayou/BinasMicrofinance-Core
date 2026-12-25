@@ -152,11 +152,11 @@ func Settle(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 	if err != nil {
 		return err
 	}
-	x.publicOffice, x.alike = state.PublicOffice, state.Alike
+	x.publicOffice, x.alike, x.listed = state.PublicOffice, state.Alike, state.Stopped
 	if x.status == coreapi.ClientPending {
 		switch {
 		case state.Stopped:
-			x.status, x.closedOn, x.reason = coreapi.ClientRejected, &r.BusinessDate, ptr("Compliance office")
+			x.status, x.closedOn, x.reason = coreapi.ClientRejected, &r.BusinessDate, ptr(byCompliance)
 		case !state.Open:
 			x.status, x.activeOn = coreapi.ClientActive, &r.BusinessDate
 		}
@@ -164,7 +164,7 @@ func Settle(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 	if err := x.rate(ctx, tx); err != nil {
 		return err
 	}
-	if x.status == before.status && x.publicOffice == before.publicOffice && x.alike == before.alike && !before.differs(*x.client) {
+	if x.status == before.status && x.publicOffice == before.publicOffice && x.alike == before.alike && x.listed == before.listed && !before.differs(*x.client) {
 		return nil
 	}
 	return x.save(ctx, tx, r, k, &before)
@@ -318,7 +318,11 @@ func (m *Module) Merge(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chang
 		return 0, err
 	}
 	into.papers = append(into.papers, from.papers...)
-	into.publicOffice = into.publicOffice || from.publicOffice
+	state, err := watch.StateOf(ctx, tx, in.Into)
+	if err != nil {
+		return 0, err
+	}
+	into.publicOffice, into.alike, into.listed = state.PublicOffice, state.Alike, state.Stopped
 	if err := into.rate(ctx, tx); err != nil {
 		return 0, err
 	}
@@ -369,6 +373,9 @@ func SetRisk(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, 
 	}
 	if x.risk == nil {
 		return 0, record.NotFound
+	}
+	if x.listed {
+		return 0, errRefused
 	}
 	if x.riskByHand = nil; in.Risk != nil {
 		x.client.risk, x.riskByHand = in.Risk, &in.Reason

@@ -10,21 +10,23 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/setup"
+	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 )
 
-// setupSteps are the 18 steps of a new institution, in their order: what a
+// setupSteps are the 19 steps of a new institution, in their order: what a
 // step needs stands before it.
 func (a *App) setupSteps() []setup.Step {
-	const organization, accounting, users, product, system = "Organization", "Accounting", "Access", "Products", "System"
+	const organization, accounting, users, product, people, system = "Organization", "Accounting", "Access", "Products", "Clients", "System"
 	return []setup.Step{
 		{Name: "offices", Text: "Create offices", Area: organization, Read: setupOffices},
 		{Name: "country", Text: "Choose country and rules", Area: organization, Read: setupCountry,
@@ -48,6 +50,8 @@ func (a *App) setupSteps() []setup.Step {
 		{Name: "charges", Text: "Create charges", Area: product, Read: setupItems("charge", "charge", "charges")},
 		{Name: "loans", Text: "Loan products", Area: product, Read: setupItems(products.Loan, "loan product", "loan products")},
 		{Name: "savings", Text: "Savings products", Area: product, Read: setupItems(products.Savings, "savings product", "savings products")},
+		{Name: "clients", Text: "Client levels, risk and watch lists", Area: people, Read: setupClients,
+			Question: "What a client needs, the limits of each level, the points of the risk and the watch lists are right for this institution."},
 		{Name: "maker_checker", Text: "Maker checker", Area: users, Read: a.setupChecking,
 			Question: "The right people check each kind of change, also when somebody is away."},
 		{Name: "jobs", Text: "Nightly jobs", Area: system, Read: a.setupJobs,
@@ -317,6 +321,31 @@ func setupItems(kind, one, many string) func(context.Context, database.Querier) 
 		}
 		return f, err
 	}
+}
+
+func setupClients(ctx context.Context, q database.Querier) (f setup.Facts, err error) {
+	f.Look = true
+	rules, err := clients.Rules(ctx, q)
+	if err != nil {
+		return f, err
+	}
+	var levels []string
+	for _, l := range rules.Levels {
+		levels = append(levels, l.Name)
+	}
+	lists, err := watch.Lists(ctx, q)
+	inUse, names := 0, 0
+	for _, l := range lists.Items {
+		if l.Status != coreapi.WatchListActive {
+			continue
+		}
+		inUse, names = inUse+1, names+l.Names
+		if l.Needed && l.Names == 0 {
+			f.Miss("“%s” has no names yet, so no client can become active.", l.Name)
+		}
+	}
+	f.Found = fmt.Sprintf("Levels: %s. %s with %s", strings.Join(levels, ", "), counted(inUse, "watch list", "watch lists"), counted(names, "name", "names"))
+	return f, err
 }
 
 func (a *App) setupChecking(ctx context.Context, q database.Querier) (f setup.Facts, err error) {

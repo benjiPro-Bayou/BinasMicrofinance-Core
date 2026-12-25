@@ -339,8 +339,8 @@ func sumsOfRow(r imports.Row) map[string]decimal.Decimal {
 	return map[string]decimal.Decimal{"Debit " + c: amountOf(r, "Debit"), "Credit " + c: amountOf(r, "Credit")}
 }
 
-func bookedSums(ctx context.Context, q database.Querier, ids []uuid.UUID) (int, map[string]decimal.Decimal, error) {
-	n, debit, credit, err := ledger.SumsOf(ctx, q, ids)
+func bookedSums(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+	n, debit, credit, err := ledger.SumsOf(ctx, q, a.Records)
 	sums := map[string]decimal.Decimal{}
 	for c, d := range debit {
 		sums["Debit "+c], sums["Credit "+c] = d, credit[c]
@@ -348,18 +348,18 @@ func bookedSums(ctx context.Context, q database.Querier, ids []uuid.UUID) (int, 
 	return n, sums, err
 }
 
-func countRecords(ctx context.Context, q database.Querier, ids []uuid.UUID) (int, map[string]decimal.Decimal, error) {
-	n, err := organisation.CountRecords(ctx, q, ids)
+func countRecords(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+	n, err := organisation.CountRecords(ctx, q, a.Records)
 	return n, nil, err
 }
 
-func countAccounts(ctx context.Context, q database.Querier, ids []uuid.UUID) (n int, _ map[string]decimal.Decimal, _ error) {
+func countAccounts(ctx context.Context, q database.Querier, added imports.Added) (n int, _ map[string]decimal.Decimal, _ error) {
 	all, err := ledger.Accounts(ctx, q)
 	there := map[uuid.UUID]bool{}
 	for _, a := range all {
 		there[a.Id] = true
 	}
-	for _, id := range ids {
+	for _, id := range added.Records {
 		if there[id] {
 			n++
 		}
@@ -419,8 +419,8 @@ func productFile(kind, name string) imports.Kind {
 		}
 		return id, err
 	}
-	k.Found = func(ctx context.Context, q database.Querier, ids []uuid.UUID) (int, map[string]decimal.Decimal, error) {
-		names, err := products.Names(ctx, q, ids)
+	k.Found = func(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+		names, err := products.Names(ctx, q, a.Records)
 		return len(names), nil, err
 	}
 	return k

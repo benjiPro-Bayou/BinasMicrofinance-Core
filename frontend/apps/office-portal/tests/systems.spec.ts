@@ -1,13 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { newRequestNumber } from '@binas/api-client';
 import { request } from '@playwright/test';
 import { approve, change, sent } from '../../../tests/people';
-import { expect, phone, test } from '../../../tests/quiet';
-
-const checked = async (page: import('@playwright/test').Page) => {
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-};
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 test('another system gets a role and a key, and does only what its role allows', async ({ page }) => {
   const own = phone() ? 'Phone' : 'Computer';
@@ -36,7 +30,7 @@ test('another system gets a role and a key, and does only what its role allows',
   await page.getByRole('tab', { name: 'Roles' }).click();
   await page.getByRole('button', { name: 'Add a role' }).click();
   await page.getByRole('combobox', { name: 'Role', exact: true }).selectOption({ label: 'Back office' });
-  await checked(page);
+  await readable(page);
   await change(page);
 
   await page.reload();
@@ -45,7 +39,7 @@ test('another system gets a role and a key, and does only what its role allows',
   const field = page.getByRole('textbox', { name: 'Key', exact: true });
   await expect(field).toHaveValue(/^binas_[0-9a-f]{32}_[\w-]{43}$/);
   const key = await field.inputValue();
-  await checked(page);
+  await readable(page);
   const other = await request.newContext({ baseURL: 'http://127.0.0.1:3101', extraHTTPHeaders: { Authorization: `Bearer ${key}` } });
   expect((await other.get('/v1/funds')).status()).toBe(401); // nobody approved it yet
   await approve(await sent(page));
@@ -65,11 +59,11 @@ test('another system gets a role and a key, and does only what its role allows',
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download as OpenAPI file' }).click();
   expect((await download).suggestedFilename()).toBe(`payroll-${own.toLowerCase()}.json`);
-  await checked(page);
+  await readable(page);
   await page.getByRole('row', { name: /PUT \/funds/ }).getByRole('button').click();
   await expect(page.getByLabel('Content to send').getByText('version', { exact: true })).toBeVisible();
   await expect(page.getByText('Authorization: Bearer')).toBeVisible();
-  await checked(page);
+  await readable(page);
 
   await page.getByRole('tab', { name: 'Keys' }).click();
   await page.getByRole('button', { name: /^Stop the key/ }).click();
