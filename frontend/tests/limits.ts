@@ -15,8 +15,13 @@ export async function ownBranch(page: Page, nth: number) {
 /** Clients who cannot take out money need a number to call: that of head office. */
 export async function helpNumber(page: Page) {
   const { items } = await get<{ items: { id: string; belongs_to?: object }[] }>(page, '/offices?limit=1&search=HO');
-  const top = await get<Record<string, unknown> & { id: string; version: number; name: string; external_id: string; opened_on: string; country_code: string; level: { id: string }; details?: Record<string, unknown> }>(page, `/offices/${items[0]!.id}`);
+  const read = () => get<Record<string, unknown> & { id: string; version: number; name: string; external_id: string; opened_on: string; country_code: string; level: { id: string }; details?: Record<string, unknown> }>(page, `/offices/${items[0]!.id}`);
+  const top = await read();
   if (top.details?.phone) return;
   const { name, external_id, opened_on, country_code, version, level, details } = top;
-  await put(page, `/offices/${top.id}`, { version, name, external_id, opened_on, country_code, level_id: level.id, details: { ...details, phone: '+251111000000' } });
+  try {
+    await put(page, `/offices/${top.id}`, { version, name, external_id, opened_on, country_code, level_id: level.id, details: { ...details, phone: '+251111000000' } });
+  } catch (problem) { // a test beside this one can be faster
+    if (!(await read()).details?.phone) throw problem;
+  }
 }
