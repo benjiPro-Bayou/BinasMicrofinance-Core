@@ -104,7 +104,7 @@ func (e Engine) List(ctx context.Context, q database.Querier) (out coreapi.JobLi
 		for _, step := range job.Steps {
 			j.Steps = append(j.Steps, coreapi.JobStep{Text: step.Text, Later: text(step.Later)})
 		}
-		if s.active && !s.open {
+		if e.alone(s) && !s.open {
 			next := s.next(date, zone)
 			if next.Before(e.Now()) {
 				next = e.Now()

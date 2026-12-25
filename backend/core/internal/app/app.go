@@ -144,7 +144,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		}
 		return loans.OfficerOf(ctx, q, id)
 	}
-	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live"}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live", ByHand: cfg.NightsByHand}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)
