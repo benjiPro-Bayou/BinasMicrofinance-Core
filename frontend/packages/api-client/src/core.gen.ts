@@ -3743,6 +3743,432 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-drawer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My open drawer, or the drawers that I may open today */
+        get: operations["getMyDrawer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What went in and out of my open drawer, the newest first */
+        get: operations["listMyDrawerLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash that I asked for, gave or got, the newest first */
+        get: operations["listMyCashMoves"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a drawer for today, and ask the vault for cash */
+        post: operations["openMyDrawer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the vault for cash */
+        post: operations["askVault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring cash back to the vault; whoever approves takes it */
+        post: operations["returnToVault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give cash to another open drawer */
+        post: operations["giveToTeller"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep what I counted; nothing is booked */
+        post: operations["countMyDrawer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-drawer/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count my drawer, bring the cash to the vault and close */
+        post: operations["closeMyDrawer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cash-moves/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count the cash that came to my drawer, and take it */
+        post: operations["acceptCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cash-moves/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say no to cash on its way; it stays where it was */
+        post: operations["refuseCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/drawers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The drawers of an office with their cashiers of today */
+        get: operations["listDrawers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/cashier-choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users who can get a drawer, at most 20 */
+        get: operations["chooseCashier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drawers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One drawer with its cashiers */
+        get: operations["getDrawer"];
+        /** Add or change a drawer */
+        put: operations["saveDrawer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drawers/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What went in and out of a drawer, the newest first */
+        get: operations["listDrawerLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drawers/{id}/cashiers/{cashier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give a cashier a drawer, or change the days */
+        put: operations["saveCashier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drawers/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the drawer of a cashier who cannot do it */
+        post: operations["closeDrawer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/vault": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cash in the vault of an office and with its tellers */
+        get: operations["getCashVault"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/vault/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give cash from the vault to an open drawer */
+        post: operations["giveFromVault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/vault/bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring cash from the bank to the vault, or to the bank */
+        post: operations["moveWithBank"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/vault/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count the vault in one currency, and book what is missing or too much */
+        post: operations["countVault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/vault/close-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count the vault and close the day of an office */
+        post: operations["closeOfficeDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/cash-moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash that was moved in an office, the newest first */
+        get: operations["listCashMoves"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/cash-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Start, in, out and end of the vault and each drawer, day by day */
+        get: operations["getCashBook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/offices/{id}/cash-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was counted in an office, the newest first */
+        get: operations["listCashCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/search": {
         parameters: {
             query?: never;
@@ -7435,6 +7861,307 @@ export interface components {
             months_medium: number;
             months_high: number;
         };
+        /** @description For each note or coin how many, such as 200: 15 */
+        CashNotes: {
+            [key: string]: number;
+        };
+        CashOpen: {
+            /** Format: uuid */
+            drawer_id: string;
+            cash: components["schemas"]["CashAsk"][];
+        };
+        CashAsk: {
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            note?: string;
+        };
+        CashReturn: {
+            currency: string;
+            notes: components["schemas"]["CashNotes"];
+            note?: string;
+        };
+        CashGive: {
+            /**
+             * Format: uuid
+             * @description The open drawer that gets the cash
+             */
+            turn_id: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            note?: string;
+        };
+        CashLook: {
+            currency: string;
+            notes: components["schemas"]["CashNotes"];
+            note?: string;
+        };
+        CashCounted: {
+            counted: string;
+            expected: string;
+            /** @description Below zero: something is missing */
+            difference: string;
+        };
+        CashCountInput: {
+            currency: string;
+            /** @description What the screen said that should be there. When it changed meanwhile, the count is refused */
+            expected: string;
+            notes: components["schemas"]["CashNotes"];
+            /** @description Needed when something is missing or too much */
+            reason?: string;
+        };
+        CashClose: {
+            /** Format: uuid */
+            turn_id: string;
+            counts: components["schemas"]["CashCountInput"][];
+        };
+        CashDayClose: {
+            counts: components["schemas"]["CashCountInput"][];
+        };
+        CashAccept: {
+            notes: components["schemas"]["CashNotes"];
+        };
+        CashRefuse: {
+            reason: string;
+        };
+        /** @enum {string} */
+        CashBankWay: "from_bank" | "to_bank";
+        CashBank: {
+            direction: components["schemas"]["CashBankWay"];
+            /**
+             * Format: uuid
+             * @description The account of the bank in the ledger
+             */
+            account_id: string;
+            currency: string;
+            notes: components["schemas"]["CashNotes"];
+            slip?: string;
+            note?: string;
+        };
+        CashMost: {
+            currency: string;
+            most: components["schemas"]["Amount"];
+        };
+        /** @enum {string} */
+        CashDrawerStatus: "active" | "disabled";
+        CashDrawerInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            office_id: string;
+            name: string;
+            note?: string;
+            most: components["schemas"]["CashMost"][];
+            status: components["schemas"]["CashDrawerStatus"];
+        };
+        CashierInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            user_id: string;
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            note?: string;
+        };
+        CashierChoices: {
+            items: components["schemas"]["Named"][];
+            more: boolean;
+        };
+        CashMoney: {
+            code: string;
+            decimals: number;
+            /** @description Notes and coins, the largest first */
+            notes: string[];
+        };
+        CashAmount: {
+            currency: string;
+            /** @description In the drawer now */
+            amount: string;
+            /** @description Of it on its way to somebody */
+            held: string;
+            start: string;
+            in: string;
+            out: string;
+            difference: string;
+            /** @description The most that may lie in the drawer */
+            most?: string;
+            /** @description There is more in it than allowed */
+            over: boolean;
+        };
+        CashTurn: {
+            /** Format: uuid */
+            id: string;
+            drawer: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            cashier: components["schemas"]["Named"];
+            date: components["schemas"]["Day"];
+            open: boolean;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at?: string;
+            cash: components["schemas"]["CashAmount"][];
+        };
+        CashOther: {
+            /** Format: uuid */
+            turn_id: string;
+            name: string;
+            cashier: string;
+        };
+        MyDrawer: {
+            turn?: components["schemas"]["CashTurn"];
+            /** @description Those that I may open today */
+            drawers: components["schemas"]["Named"][];
+            /** @description Other open drawers of this office */
+            others: components["schemas"]["CashOther"][];
+            /** @description Cash on its way to me or from me */
+            moves: components["schemas"]["CashMove"][];
+            currencies: components["schemas"]["CashMoney"][];
+            /** @description The office closed this day */
+            day_closed: boolean;
+        };
+        /** @enum {string} */
+        CashMoveKind: "to_drawer" | "to_vault" | "to_teller" | "from_bank" | "to_bank";
+        /** @enum {string} */
+        CashMoveState: "on_the_way" | "done" | "refused";
+        CashMove: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            date: components["schemas"]["Day"];
+            kind: components["schemas"]["CashMoveKind"];
+            from: string;
+            to: string;
+            currency: string;
+            amount: string;
+            notes?: components["schemas"]["CashNotes"];
+            note?: string;
+            slip?: string;
+            state: components["schemas"]["CashMoveState"];
+            reason?: string;
+            by: string;
+            ended_by?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /** @description I count it and accept it */
+            to_me: boolean;
+        };
+        CashMoveList: {
+            items: components["schemas"]["CashMove"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        CashLineKind: "start" | "vault" | "teller" | "bank" | "payment" | "difference";
+        CashLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            kind: components["schemas"]["CashLineKind"];
+            currency: string;
+            /** @description Below zero: out */
+            amount: string;
+            after: string;
+            source: string;
+            reference?: string;
+            by: string;
+        };
+        CashLineList: {
+            items: components["schemas"]["CashLine"][];
+            next?: string;
+        };
+        CashCashierRow: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            user: components["schemas"]["Named"];
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            note?: string;
+        };
+        CashDrawer: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            office: components["schemas"]["Named"];
+            name: string;
+            note?: string;
+            most: components["schemas"]["CashMost"][];
+            status: components["schemas"]["CashDrawerStatus"];
+            /** @description In a list only those of today */
+            cashiers: components["schemas"]["CashCashierRow"][];
+            turn?: components["schemas"]["CashTurn"];
+            waits?: components["schemas"]["Waits"];
+        };
+        CashDrawerList: {
+            items: components["schemas"]["CashDrawer"][];
+            currencies: components["schemas"]["CashMoney"][];
+        };
+        VaultAmount: {
+            currency: string;
+            amount: string;
+            /** @description Of it on its way to a drawer */
+            held: string;
+            /** @description What the ledger says is in the vault */
+            books: string;
+            /** @description In the open drawers together */
+            with_drawers: string;
+            /** Format: date-time */
+            counted_at?: string;
+            counted_by?: string;
+        };
+        CashVault: {
+            office: components["schemas"]["Named"];
+            date: components["schemas"]["Day"];
+            day_closed: boolean;
+            closed_by?: string;
+            open_drawers: number;
+            cash: components["schemas"]["VaultAmount"][];
+            /** @description Still on the way */
+            moves: components["schemas"]["CashMove"][];
+            /** @description Accounts of the ledger with the tag Bank */
+            banks: components["schemas"]["Named"][];
+            currencies: components["schemas"]["CashMoney"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        CashBookRow: {
+            date: components["schemas"]["Day"];
+            place: string;
+            /** @description Empty for the vault */
+            cashier?: string;
+            start: string;
+            in: string;
+            out: string;
+            difference: string;
+            /** @description Brought to the vault when the drawer was closed */
+            returned: string;
+            end: string;
+            /** @description At the last count that was booked */
+            counted?: string;
+        };
+        CashBook: {
+            currency: string;
+            items: components["schemas"]["CashBookRow"][];
+        };
+        CashCount: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            date: components["schemas"]["Day"];
+            place: string;
+            currency: string;
+            counted: string;
+            expected: string;
+            difference: string;
+            /** @description False: somebody only looked */
+            booked: boolean;
+            notes: components["schemas"]["CashNotes"];
+            reason?: string;
+            by: string;
+        };
+        CashCountList: {
+            items: components["schemas"]["CashCount"][];
+            next?: string;
+        };
         SearchFound: {
             /** Format: uuid */
             id: string;
@@ -7491,6 +8218,10 @@ export interface components {
         GroupCenter: string;
         CollateralItem: string;
         TakenSurvey: string;
+        CashCashier: string;
+        CashCurrency: string;
+        CashFrom: components["schemas"]["Day"];
+        CashUntil: components["schemas"]["Day"];
         MeetingDay: components["schemas"]["Day"];
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
@@ -14076,6 +14807,783 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMyDrawer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My open drawer, or the drawers that I may open today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDrawer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMyDrawerLines: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What went in and out of my open drawer, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashLineList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMyCashMoves: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cash that I asked for, gave or got, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashMoveList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openMyDrawer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashOpen"];
+            };
+        };
+        responses: {
+            /** @description Open a drawer for today, and ask the vault for cash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    askVault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashAsk"];
+            };
+        };
+        responses: {
+            /** @description Ask the vault for cash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnToVault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashReturn"];
+            };
+        };
+        responses: {
+            /** @description Bring cash back to the vault; whoever approves takes it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveToTeller: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashGive"];
+            };
+        };
+        responses: {
+            /** @description Give cash to another open drawer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    countMyDrawer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashLook"];
+            };
+        };
+        responses: {
+            /** @description Keep what I counted; nothing is booked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCounted"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeMyDrawer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashClose"];
+            };
+        };
+        responses: {
+            /** @description Count my drawer, bring the cash to the vault and close */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    acceptCash: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashAccept"];
+            };
+        };
+        responses: {
+            /** @description Count the cash that came to my drawer, and take it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    refuseCash: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashRefuse"];
+            };
+        };
+        responses: {
+            /** @description Say no to cash on its way; it stays where it was */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDrawers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The drawers of an office with their cashiers of today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashDrawerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    chooseCashier: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Users who can get a drawer, at most 20 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashierChoices"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDrawer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One drawer with its cashiers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashDrawer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveDrawer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashDrawerInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDrawerLines: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What went in and out of a drawer, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashLineList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCashier: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                cashier: components["parameters"]["CashCashier"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashierInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeDrawer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashClose"];
+            };
+        };
+        responses: {
+            /** @description Close the drawer of a cashier who cannot do it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCashVault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cash in the vault of an office and with its tellers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashVault"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveFromVault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashGive"];
+            };
+        };
+        responses: {
+            /** @description Give cash from the vault to an open drawer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveWithBank: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashBank"];
+            };
+        };
+        responses: {
+            /** @description Bring cash from the bank to the vault, or to the bank */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    countVault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCountInput"];
+            };
+        };
+        responses: {
+            /** @description Count the vault in one currency, and book what is missing or too much */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeOfficeDay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashDayClose"];
+            };
+        };
+        responses: {
+            /** @description Count the vault and close the day of an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCashMoves: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cash that was moved in an office, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashMoveList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCashBook: {
+        parameters: {
+            query: {
+                currency: components["parameters"]["CashCurrency"];
+                from: components["parameters"]["CashFrom"];
+                until: components["parameters"]["CashUntil"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Start, in, out and end of the vault and each drawer, day by day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashBook"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCashCounts: {
+        parameters: {
+            query: {
+                from: components["parameters"]["CashFrom"];
+                until: components["parameters"]["CashUntil"];
+                only_wrong?: components["parameters"]["OnlyWrong"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was counted in an office, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCountList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };
