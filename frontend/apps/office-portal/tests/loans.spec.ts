@@ -1,46 +1,13 @@
-import { newRequestNumber } from '@binas/api-client';
-import { request, type Page } from '@playwright/test';
-import { addAccount, addSavings, get } from '../../../tests/accounts';
-import { addPerson, newFamily, open, picture } from '../../../tests/clients';
-import { lends } from '../../../tests/loans';
-import { change, put, second } from '../../../tests/people';
+import type { Page } from '@playwright/test';
+import { get } from '../../../tests/accounts';
+import { open, picture } from '../../../tests/clients';
+import { accepted } from '../../../tests/loans';
+import { change } from '../../../tests/people';
 import { expect, readable, readableTabs, test } from '../../../tests/quiet';
 
 const back = '/office/back-office';
 const figure = (page: Page, name: string) => page.locator('.figures > div', { hasText: name });
-const Origin = 'http://127.0.0.1:3101';
-
-/** The second administrator asks and the first one approves, because who asks for the yes cannot pay the loan out. */
-async function theOther(page: Page, path: string, data: object) {
-  const context = await request.newContext({ storageState: second(), baseURL: Origin });
-  const asked = await context.post(`/v1${path}`, { data, headers: { 'Request-Number': newRequestNumber(), Origin } });
-  const { request_id } = await asked.json() as { request_id: string };
-  expect(asked.status()).toBe(202);
-  await context.dispose();
-  const answer = await page.request.post(`/v1/requests/${request_id}/answer`, { data: { answer: 'approve' }, headers: { 'Request-Number': newRequestNumber(), Origin } });
-  expect(await answer.json()).toMatchObject({ state: 'approved' });
-}
-
-type Application = { version: number };
-
-/** An application that the client accepted, without the screens. */
-async function accepted(page: Page, product: object = {}) {
-  const l = await lends(page, product);
-  const almaz = await addPerson(page, 'Almaz');
-  const savings = `Savings ${newFamily()}`;
-  await addAccount(page, almaz.id, await addSavings(page, savings), '100');
-  const { business_date: today } = await get<{ business_date: string }>(page, '/jobs');
-  const id = newRequestNumber();
-  const path = `/loan-applications/${id}`;
-  await put(page, path, { version: 0, client_id: almaz.id, product_id: l.id, officer_id: l.officer, payout_on: today, members: [{ client_id: almaz.id, amount: '20000', income: '30000' }], guarantors: [], security: [], files: [] });
-  const version = async () => (await get<Application>(page, path)).version;
-  await put(page, `${path}/stage`, { version: await version(), stage: 'checks', owner_id: l.officer }, 'POST');
-  await theOther(page, `${path}/approve`, { version: await version(), amounts: [{ client_id: almaz.id, amount: '20000' }], payout_on: today });
-  const file = await page.request.post('/v1/files?name=signed.png', { data: (await picture(page, 'signed.png')).buffer, headers: { 'Content-Type': 'application/octet-stream', 'Request-Number': newRequestNumber(), Origin } });
-  const signed = await file.json() as { id: string };
-  await put(page, `${path}/facts/${almaz.id}`, { version: await version(), answer: 'yes', language: 'en', read_out: false, files: [signed.id] }, 'POST');
-  return { id, almaz };
-}
+const what = (page: Page, name: string) => page.getByText(name, { exact: true }).first();
 
 test('a loan is paid out and given back', async ({ page }) => {
   test.slow();
@@ -66,6 +33,7 @@ test('a loan is paid out and given back', async ({ page }) => {
   await open(page, path, 'Movements');
   await expect(page.getByRole('table', { name: 'Movements' })).toContainText('Paid out into');
   await open(page, path, 'Actions');
+  await what(page, 'Give the loan back').click();
   await page.getByLabel(/^Reason/).fill('Does not need it');
   await change(page);
   await open(page, path);
@@ -93,6 +61,7 @@ test('a building loan is paid out in parts', async ({ page }) => {
   await expect(figure(page, 'Balance')).toContainText('12,000.00');
   const path = new URL(page.url()).pathname;
   await open(page, path, 'Actions');
+  await what(page, 'Next part of the loan').click();
   await page.getByLabel('What was checked').fill('The walls stand');
   await page.getByLabel('Photos and papers').setInputFiles(await picture(page, 'walls.png'));
   await change(page);

@@ -45,7 +45,7 @@ test('an entry is booked by hand, found in the journal, and reversed', async ({ 
   await find(page, page, /^Account$/, 'rent');
   await list.locator('tbody').getByRole('link').first().click();
   await expect(page.getByText(reference)).toBeVisible();
-  await expect(page.getByText('R 77')).toBeVisible();
+  await expect(page.getByText('R 77', { exact: true })).toBeVisible();
   const title = await page.getByRole('heading', { level: 1 }).innerText();
   await expect(page.getByLabel('Lines', { exact: true }).locator('tfoot')).toContainText('ETB 18,000.00');
 

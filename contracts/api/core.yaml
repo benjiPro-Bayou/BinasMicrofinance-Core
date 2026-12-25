@@ -12730,7 +12730,7 @@ components:
       required: [version, reason]
       properties:
         version: { $ref: "#/components/schemas/Version" }
-        reason: { type: string, minLength: 1, maxLength: 200 }
+        reason: { type: string, minLength: 1, maxLength: 300 }
     LoanPayingInput:
       type: object
       required: [version, account_id, automatic]

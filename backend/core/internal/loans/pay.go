@@ -108,7 +108,7 @@ func (l *loan) countsFrom(on, today day.Date) error {
 		}
 	}
 	if on.Before(first) || today.Before(on) {
-		return httpapi.Wrong("on", "date_wrong", "this day must be from "+first.String()+" to "+today.String())
+		return httpapi.Wrong("on", "day_outside", "this day must be from "+first.String()+" to "+today.String())
 	}
 	return nil
 }

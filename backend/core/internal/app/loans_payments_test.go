@@ -45,8 +45,8 @@ func TestPayingALoan(t *testing.T) {
 	}
 	before, savings := l.stands(loan), l.money(account)
 	l.paid(loan, other, "2026-02-03", "4000", nil, "savings_wrong")
-	l.paid(loan, account, "2026-02-04", "4000", nil, "date_wrong")
-	l.paid(loan, account, "2025-12-28", "4000", nil, "date_wrong")
+	l.paid(loan, account, "2026-02-04", "4000", nil, "day_outside")
+	l.paid(loan, account, "2025-12-28", "4000", nil, "day_outside")
 	l.paid(loan, account, "2026-02-03", "4000.001", nil, "too_many_decimals")
 	l.paid(loan, account, "2026-02-03", "0", nil, "field_wrong")
 	l.paid(loan, account, "2026-02-03", "40101", nil, "not_enough_money")
