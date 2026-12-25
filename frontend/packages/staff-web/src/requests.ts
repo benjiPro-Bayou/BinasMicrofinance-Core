@@ -92,6 +92,7 @@ function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, addres
 function placeOfMoney(action: string, record: string, address = '') {
   const [module] = action.split('.');
   const home = module === 'shares' ? '/back-office/shares' : '/back-office/savings';
+  if (action.startsWith('accounts.handover')) return '/back-office/unclaimed-money';
   if (address.endsWith('/opening')) return `${home}/new`;
   if (action === 'shares.dividend.declare') return home;
   return `${home}/${address.match(/\/(?:share-)?accounts\/([^/?]+)/)?.[1] ?? record}`;
@@ -118,6 +119,7 @@ function placeOfRemittances(action: string, record: string, address = '') {
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
+  if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
   if (action === 'committee.meeting.save') return '/branch-manager/committee';
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
