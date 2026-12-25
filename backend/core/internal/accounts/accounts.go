@@ -315,7 +315,8 @@ func (a account) termsOn(ctx context.Context, q database.Querier, on day.Date) (
 // hold reads accounts for a change. The order of the keys is the same
 // everywhere, first here and then in the ledger.
 func hold(ctx context.Context, tx pgx.Tx, on day.Date, known terms, ids ...uuid.UUID) (map[uuid.UUID]*held, error) {
-	list, err := read(ctx, tx, `WHERE a.id = ANY($1) ORDER BY a.id FOR UPDATE`, ids)
+	these, keys := database.Among("a.id", ids)
+	list, err := read(ctx, tx, `WHERE `+these+` ORDER BY a.id FOR UPDATE`, keys...)
 	if err != nil {
 		return nil, err
 	}
