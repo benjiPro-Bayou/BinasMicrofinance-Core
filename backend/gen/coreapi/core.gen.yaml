@@ -15968,6 +15968,9 @@ components:
         income: { $ref: "#/components/schemas/Amount", description: "In a month, of the household or the business" }
         expenses: { $ref: "#/components/schemas/Amount", description: In a month }
         other_loans: { $ref: "#/components/schemas/Amount", description: Paid each month for loans at other lenders }
+        bureau_agreed_on: { $ref: "#/components/schemas/Day", description: The day on which the client allowed to ask the credit bureau }
+        bureau_asked_on: { $ref: "#/components/schemas/Day", description: The day of the answer of the bureau }
+        bureau_says: { type: string, maxLength: 500, description: What the bureau answered }
     LoanGuarantorInput:
       type: object
       required: [client_id, amount, relationship, answer]
@@ -16084,8 +16087,8 @@ components:
       properties:
         what:
           type: string
-          enum: [client, cycle, active_loans, product_mix, age, employer, guarantors, security, income, debt, capital, one_client, connected, staff, sector, committee, bureau, score, replaces, losses]
-          x-enum-varnames: [CheckOfClient, CheckCycle, CheckActiveLoans, CheckProductMix, CheckAge, CheckEmployer, CheckGuarantors, CheckSecurity, CheckIncome, CheckDebt, CheckCapital, CheckOneClient, CheckConnected, CheckStaff, CheckSector, CheckCommittee, CheckBureau, CheckScore, CheckReplaces, CheckLosses]
+          enum: [client, cycle, active_loans, product_mix, age, employer, guarantors, security, income, debt, capital, one_client, connected, staff, sector, committee, bureau, score, replaces, losses, savings]
+          x-enum-varnames: [CheckOfClient, CheckCycle, CheckActiveLoans, CheckProductMix, CheckAge, CheckEmployer, CheckGuarantors, CheckSecurity, CheckIncome, CheckDebt, CheckCapital, CheckOneClient, CheckConnected, CheckStaff, CheckSector, CheckCommittee, CheckBureau, CheckScore, CheckReplaces, CheckLosses, CheckSavings]
         result:
           type: string
           description: "fine; look: somebody must judge it; higher: the credit committee decides; stops: it cannot be approved like this"
@@ -16121,6 +16124,9 @@ components:
         answered_on: { $ref: "#/components/schemas/Day" }
         language: { type: string }
         read_out: { type: boolean }
+        bureau_agreed_on: { $ref: "#/components/schemas/Day" }
+        bureau_asked_on: { $ref: "#/components/schemas/Day" }
+        bureau_says: { type: string }
     LoanGuarantor:
       type: object
       required: [client, number, amount, relationship, answer]
@@ -16911,6 +16917,7 @@ components:
         currency: { type: string }
         balance: { type: string, pattern: "^-?[0-9]{1,15}([.][0-9]{1,6})?$" }
         available: { type: string, description: So much can be taken out now }
+        held_for: { type: string, description: The loans for which the whole account waits }
         ends_on: { $ref: "#/components/schemas/Day" }
         opened_on: { $ref: "#/components/schemas/Day" }
         used_on: { $ref: "#/components/schemas/Day" }

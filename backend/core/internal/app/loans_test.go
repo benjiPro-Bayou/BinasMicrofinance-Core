@@ -299,7 +299,8 @@ func TestWhatALoanNeeds(t *testing.T) {
 	thing := object{"version": 0, "type_id": gold, "name": "Gold chain", "quantity": "50", "files": []any{}, "status": "here"}
 	l.officer.put("/clients/"+almaz+"/collateral/"+chain, thing, "") // 40,000 can be lent on it
 
-	form := l.form(almaz, "60000", object{"product_id": l.strict})
+	allowed := []object{{"client_id": almaz, "amount": "60000", "income": "30000", "bureau_agreed_on": "2026-12-20"}}
+	form := l.form(almaz, "60000", object{"product_id": l.strict, "members": allowed})
 	l.officer.put("/loan-applications/"+newID(), with(form, object{"count": 6}), "terms_stay")
 	a := l.officer.does("/loan-applications/check", form, "")
 	for what, expected := range map[string]string{"guarantors": "stops", "security": "stops", "employer": "stops", "committee": "higher", "bureau": "look", "score": "look", "age": "fine", "client": "fine", "debt": "fine", "one_client": "fine"} {
@@ -346,7 +347,7 @@ func TestWhatALoanNeeds(t *testing.T) {
 	l.officer.put("/clients/"+almaz+"/collateral/"+chain, with(thing, object{"version": 1, "quantity": "49"}), "security_in_use")
 	l.officer.put("/clients/"+almaz+"/collateral/"+chain, with(thing, object{"version": 1, "status": "gone", "reason": "Sold"}), "security_in_use")
 	l.officer.put("/clients/"+almaz+"/collateral/"+chain, with(thing, object{"version": 1, "quantity": "51"}), "")
-	l.approves(l.asks(with(l.form(almaz, "10000", nil), object{"product_id": l.strict, "employer": "Company 7", "guarantors": []object{{"client_id": tigist, "amount": "2000", "relationship": "Family", "answer": "yes"}},
+	l.approves(l.asks(with(l.form(almaz, "10000", nil), object{"product_id": l.strict, "members": []object{{"client_id": almaz, "amount": "10000", "income": "30000", "bureau_agreed_on": "2026-12-20"}}, "employer": "Company 7", "guarantors": []object{{"client_id": tigist, "amount": "2000", "relationship": "Family", "answer": "yes"}},
 		"security": []object{{"client_id": almaz, "item_id": chain, "amount": "100"}}})), "too_many_loans")
 
 	// A client whom the compliance office has not agreed to, and the branch

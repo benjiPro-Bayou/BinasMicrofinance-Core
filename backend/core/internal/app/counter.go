@@ -51,6 +51,9 @@ func (a *App) GetCounterAccount(ctx context.Context, r coreapi.GetCounterAccount
 	if err != nil {
 		return nil, err
 	}
+	if err := heldFor(ctx, i.Pool, &x.Account, x.Rules.Withdraw); err != nil {
+		return nil, err
+	}
 	out := coreapi.CounterAccount{Account: x.Account, Elsewhere: desk != nil && desk.Office != b.Office, Signing: x.Signing, AllAbove: x.AllAbove, People: x.People, Child: x.Child, Papers: []coreapi.CounterPapers{},
 		Orders: slices.DeleteFunc(x.PaymentOrders, func(o coreapi.PaymentOrder) bool {
 			return o.Status != coreapi.OrderReady && o.Status != coreapi.OrderWaiting

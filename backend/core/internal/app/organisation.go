@@ -3,16 +3,24 @@ package app
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/counter"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/possible"
 	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/reach"
 )
@@ -78,6 +86,23 @@ func withoutClients(ctx context.Context, tx pgx.Tx, offices ...uuid.UUID) error 
 		err = httpapi.Problem{Status: http.StatusConflict, Code: "clients_left", Message: "move the clients to another office first"}
 	}
 	return err
+}
+
+// empty refuses to close an office that still has clients or money, and says
+// everything that is there.
+func empty(ctx context.Context, tx pgx.Tx, office uuid.UUID) error {
+	var left []string
+	for _, there := range []func(context.Context, database.Querier, uuid.UUID) ([]string, error){clients.AtOffice, accounts.AtOffice, shares.AtOffice, loans.AtOffice, possible.AtOffice, counter.AtOffice, cash.AtOffice} {
+		more, err := there(ctx, tx, office)
+		if err != nil {
+			return err
+		}
+		left = append(left, more...)
+	}
+	if len(left) == 0 {
+		return nil
+	}
+	return httpapi.Problem{Status: http.StatusConflict, Code: "office_in_use", Message: "this office still has " + strings.Join(left, ", ") + "; move or close these first"}
 }
 
 func (a *App) ChooseOffice(ctx context.Context, r coreapi.ChooseOfficeRequestObject) (coreapi.ChooseOfficeResponseObject, error) {
@@ -149,7 +174,7 @@ func (a *App) MoveOffice(ctx context.Context, r coreapi.MoveOfficeRequestObject)
 
 func (a *App) CloseOffice(ctx context.Context, r coreapi.CloseOfficeRequestObject) (coreapi.CloseOfficeResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		if err := withoutClients(ctx, tx, r.Id); err != nil {
+		if err := empty(ctx, tx, r.Id); err != nil {
 			return 0, err
 		}
 		return organisation.CloseOffice(ctx, tx, c, r.Id, *r.Body)

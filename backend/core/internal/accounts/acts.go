@@ -368,7 +368,7 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 	if h.version != in.Version {
 		return 0, record.Changed
 	}
-	if err := h.windUp(ctx, tx, c); err != nil {
+	if err := m.windUp(ctx, tx, c, h); err != nil {
 		return 0, err
 	}
 	var owes bool
@@ -425,8 +425,14 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 
 // windUp does what comes before an account can end: the interest until today,
 // and what closing costs.
-func (h *held) windUp(ctx context.Context, tx pgx.Tx, c change.Record) error {
+func (m *Module) windUp(ctx context.Context, tx pgx.Tx, c change.Record, h *held) error {
 	if err := h.usable(c.BusinessDate); err != nil {
+		return err
+	}
+	if n := slices.IndexFunc(h.stops, func(s stop) bool { return s.source == coreapi.StopLoan }); n >= 0 {
+		return problem("held_for_loan", h.stops[n].reason+" holds "+h.money(value(h.stops[n].amount))+" of this account until it ends")
+	}
+	if err := m.needed(ctx, tx, h); err != nil {
 		return err
 	}
 	if len(h.stops) > 0 {
