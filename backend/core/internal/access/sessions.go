@@ -104,6 +104,8 @@ type Me struct {
 	session session
 	rules   rules
 	visitor Visitor
+	// later: the person asked before, so hours and network do not count now.
+	later bool
 }
 
 func (me Me) actor() change.Actor {
@@ -210,7 +212,7 @@ func (m *Module) who(ctx context.Context, i *program.Institution, v Visitor) (me
 	if !known || !a.Works || s.Step == coreapi.SessionStepCode {
 		return me, httpapi.ErrNobody
 	}
-	return Me{a, s, r, v}, nil
+	return Me{account: a, session: s, rules: r, visitor: v}, nil
 }
 
 // Live says who may listen, and a function that says whether that still
