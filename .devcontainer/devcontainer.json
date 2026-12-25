@@ -1,0 +1,12 @@
+// A machine at GitHub on which the test copy runs, see docs/guides/try-out.md.
+{
+  "name": "Binas Core, test copy",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false } },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Binas Core", "onAutoForward": "notify" } },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+  // Also after a stop: then it only starts what is there already.
+  "postStartCommand": "deploy/environments/try-out.sh behind",
+  "postAttachCommand": "deploy/environments/try-out.sh show"
+}

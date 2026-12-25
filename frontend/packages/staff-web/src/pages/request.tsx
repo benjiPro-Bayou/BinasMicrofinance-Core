@@ -32,6 +32,14 @@ export function Request({ id }: { id: string }) {
   const request = useLoad(id, (signal) => core.GET('/requests/{id}', { params: { path: { id } }, signal }));
   const again = request.again;
   useEffect(() => { addEventListener(newNotice, again); return () => removeEventListener(newNotice, again); }, [again]);
+  const { workspace } = useParams<{ workspace: string }>();
+  // A page of a client can name a request that this person may not open.
+  if (request.problem?.code === 'not_found') return (
+    <>
+      <PageHead title="Request" crumb={<Link href={`/${workspace}/to-check`}>To check</Link>} />
+      <Note>You cannot open this request. Only who asked for it, and those who may say yes to it, can see it.</Note>
+    </>
+  );
   return <Loaded from={request}>{(r) => <Known key={id} full={r} again={again} />}</Loaded>;
 }
 
