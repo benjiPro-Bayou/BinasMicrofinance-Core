@@ -4580,6 +4580,305 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /monitoring/numbers:
+    get:
+      operationId: countMonitoring
+      summary: How many alerts and cases wait and are late
+      x-action: monitoring.alert.view
+      responses:
+        "200":
+          description: How many alerts and cases wait and are late
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonitoringNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/people:
+    get:
+      operationId: listMonitoringPeople
+      summary: Who can look at the alerts and cases of an office
+      x-action: monitoring.alert.view
+      parameters:
+        - { $ref: "#/components/parameters/FormOffice" }
+      responses:
+        "200":
+          description: Who can look at the alerts and cases of an office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NamedList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/rules:
+    get:
+      operationId: listMonitoringRules
+      summary: The rules that look at payments
+      x-action: monitoring.rule.view
+      responses:
+        "200":
+          description: The rules that look at payments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonitoringRuleList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/rules/{rule}:
+    put:
+      operationId: saveMonitoringRule
+      summary: Change a rule that looks at payments
+      x-action: monitoring.rule.save
+      parameters:
+        - { name: rule, in: path, required: true, schema: { $ref: "#/components/schemas/MonitoringRuleKind" } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonitoringRuleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/days:
+    get:
+      operationId: getMonitoringDays
+      summary: In how many working days alerts and cases are answered
+      x-action: monitoring.rule.view
+      responses:
+        "200":
+          description: In how many working days alerts and cases are answered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MonitoringDays" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveMonitoringDays
+      summary: Set in how many working days alerts and cases are answered
+      x-action: monitoring.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonitoringDays" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/alerts:
+    get:
+      operationId: listAlerts
+      summary: What the rules found. Those to answer first come first
+      x-action: monitoring.alert.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, mine, late, decided], default: open, x-enum-varnames: [AlertsOpen, AlertsMine, AlertsLate, AlertsDecided] } }
+        - { name: rule, in: query, description: What one rule found, schema: { $ref: "#/components/schemas/MonitoringRuleKind" } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number of the alert or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: What the rules found. Those to answer first come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/alerts/{id}:
+    get:
+      operationId: getAlert
+      summary: An alert with the payments behind it
+      x-action: monitoring.alert.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: An alert with the payments behind it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/alerts/{id}/owner:
+    post:
+      operationId: passAlert
+      summary: Give an alert to somebody else
+      x-action: monitoring.alert.pass
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonitoringPass" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/alerts/{id}/decision:
+    post:
+      operationId: decideAlert
+      summary: "Say that nothing is wrong, or make a case of an alert"
+      x-action: monitoring.alert.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AlertDecision" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases:
+    get:
+      operationId: listCases
+      summary: Cases of the compliance office. Those to answer first come first
+      x-action: monitoring.case.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: list, in: query, description: Which ones, schema: { type: string, enum: [open, mine, late, reported, closed], default: open, x-enum-varnames: [CasesOpen, CasesMine, CasesLate, CasesReported, CasesClosed] } }
+        - { name: client, in: query, description: Of one client, schema: { type: string, format: uuid } }
+        - { name: office, in: query, description: Of an office and those below it, schema: { type: string, format: uuid } }
+        - { name: search, in: query, description: The number of the case or the name of the client, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Cases of the compliance office. Those to answer first come first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}:
+    get:
+      operationId: getCase
+      summary: "A case with its alerts, notes, papers and decisions"
+      x-action: monitoring.case.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: "A case with its alerts, notes, papers and decisions"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: openCase
+      summary: "Open a case without an alert, because of something that somebody saw"
+      x-action: monitoring.case.open
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}/files/{file}:
+    get:
+      operationId: getCaseFile
+      summary: A paper of a case
+      x-action: monitoring.case.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of a case
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}/notes:
+    post:
+      operationId: addCaseNote
+      summary: "Add a note or papers to a case. It counts at once, and a second person looks at it afterwards"
+      x-action: monitoring.case.note
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseNote" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}/owner:
+    post:
+      operationId: passCase
+      summary: Give a case to somebody else
+      x-action: monitoring.case.pass
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MonitoringPass" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}/decision:
+    post:
+      operationId: decideCase
+      summary: Decide what happens with a case
+      x-action: monitoring.case.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseDecision" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /monitoring/cases/{id}/receipt:
+    post:
+      operationId: keepCaseReceipt
+      summary: Write down that the authority has the report about a case
+      x-action: monitoring.case.receipt
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CaseReceipt" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /officers:
     get:
       operationId: listOfficers
@@ -13439,6 +13738,224 @@ components:
         lesson: { type: string, maxLength: 500, description: "What changes, so that it does not happen again" }
         money_back: { $ref: "#/components/schemas/Amount" }
         account_id: { type: string, format: uuid, description: The account of the client that gets the money }
+    MonitoringRuleKind:
+      type: string
+      enum: [unusual, many_small, in_and_out, slept]
+      x-enum-varnames: [RuleUnusual, RuleManySmall, RuleInAndOut, RuleSlept]
+      description: |
+        unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
+        amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+    MonitoringRule:
+      type: object
+      required: [rule, active, currency, amount, days, reason, version, found]
+      properties:
+        rule: { $ref: "#/components/schemas/MonitoringRuleKind" }
+        active: { type: boolean }
+        currency: { type: string }
+        amount: { $ref: "#/components/schemas/Amount" }
+        percent: { type: integer }
+        times: { type: integer }
+        days: { type: integer }
+        reason: { type: string }
+        version: { type: integer }
+        found: { type: integer, format: int64, description: Alerts in the last 30 days }
+        waits: { $ref: "#/components/schemas/Waits" }
+    MonitoringRuleList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MonitoringRule" } }
+    MonitoringRuleInput:
+      type: object
+      required: [version, active, amount, days, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        active: { type: boolean }
+        amount: { $ref: "#/components/schemas/Amount" }
+        percent: { type: integer, minimum: 1, maximum: 100, description: "many_small: from which part of the amount a deposit counts. in_and_out: how much of what came in must have left" }
+        times: { type: integer, minimum: 2, maximum: 100, description: "unusual: so many times a usual day. many_small: so many deposits" }
+        days: { type: integer, minimum: 1, maximum: 90, description: "How many days are looked at together. unusual: from which the usual day is taken. slept: after the account works again" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    MonitoringDays:
+      type: object
+      required: [version, alerts, cases]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        alerts: { type: integer, minimum: 1, maximum: 30, description: Working days }
+        cases: { type: integer, minimum: 1, maximum: 90, description: Working days }
+    MonitoringNumbers:
+      type: object
+      required: [alerts, alerts_mine, alerts_late, cases, cases_mine, cases_late, reported]
+      properties:
+        alerts: { type: integer, format: int64, description: Not decided yet }
+        alerts_mine: { type: integer, format: int64 }
+        alerts_late: { type: integer, format: int64 }
+        cases: { type: integer, format: int64, description: Not over yet }
+        cases_mine: { type: integer, format: int64 }
+        cases_late: { type: integer, format: int64 }
+        reported: { type: integer, format: int64, description: Reports that the authority got this month }
+    MonitoringPass:
+      type: object
+      required: [version, owner_id, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        owner_id: { type: string, format: uuid }
+        note: { type: string, minLength: 1, maxLength: 300 }
+    AlertState:
+      type: string
+      enum: [open, nothing, case]
+      x-enum-varnames: [AlertOpen, AlertNothing, AlertCase]
+      description: "nothing: nothing was wrong. case: it belongs to a case"
+    Alert:
+      type: object
+      required: [id, number, rule, client, office, currency, amount, payments, from, until, found_at, due_on, late, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "Such as A-118" }
+        rule: { $ref: "#/components/schemas/MonitoringRuleKind" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        amount: { $ref: "#/components/schemas/Amount" }
+        usual: { $ref: "#/components/schemas/Amount" }
+        payments: { type: integer, description: So many payments are behind it }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        found_at: { type: string, format: date-time }
+        owner: { $ref: "#/components/schemas/Named" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        state: { $ref: "#/components/schemas/AlertState" }
+        reason: { type: string, description: Why it was decided like this }
+        decided_by: { type: string }
+        case: { $ref: "#/components/schemas/Named" }
+        waits: { $ref: "#/components/schemas/Waits" }
+        version: { type: integer }
+    AlertList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Alert" } }
+        next: { type: string }
+    AlertPayment:
+      type: object
+      required: [at, day, office, kind, cash, amount]
+      properties:
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        office: { type: string }
+        kind: { $ref: "#/components/schemas/MovementKind" }
+        cash: { type: boolean }
+        amount: { $ref: "#/components/schemas/Amount" }
+        account: { type: string }
+        receipt: { type: string }
+    AlertFull:
+      type: object
+      required: [alert, payments, more, cases, may_decide]
+      properties:
+        alert: { $ref: "#/components/schemas/Alert" }
+        payments: { type: array, items: { $ref: "#/components/schemas/AlertPayment" }, description: "The newest first, 100 at most" }
+        more: { type: boolean, description: There are more than these }
+        cases: { type: array, items: { $ref: "#/components/schemas/Named" }, description: Open cases of this client }
+        may_decide: { type: boolean, description: The person who asks has this alert }
+    AlertDecision:
+      type: object
+      required: [version, state, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        state: { type: string, enum: [nothing, case], x-enum-varnames: [DecideNothing, DecideCase] }
+        case_id: { type: string, format: uuid, description: "An open case of this client, or the number of a new one" }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    CaseState:
+      type: string
+      enum: [open, reporting, closed]
+      x-enum-varnames: [CaseOpen, CaseReporting, CaseClosed]
+      description: "reporting: the authority gets a report, and nobody wrote down its receipt yet"
+    CaseChoice:
+      type: string
+      enum: [nothing, papers, risk, block, report]
+      x-enum-varnames: [CaseNothing, CasePapers, CaseRisk, CaseBlock, CaseReport]
+      description: |
+        nothing: the case ends without a report. papers: the client brings papers first. risk: the client gets a
+        higher level of risk. block: money of the client stays. report: the authority gets a report.
+    Case:
+      type: object
+      required: [id, number, client, office, alerts, opened_on, due_on, late, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "Such as K-12" }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        alerts: { type: integer }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        owner: { $ref: "#/components/schemas/Named" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        state: { $ref: "#/components/schemas/CaseState" }
+        choice: { $ref: "#/components/schemas/CaseChoice" }
+        waits: { $ref: "#/components/schemas/Waits" }
+        version: { type: integer }
+    CaseList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Case" } }
+        next: { type: string }
+    CaseFull:
+      type: object
+      required: [case, client_number, reason, alerts, files, history, may_decide]
+      properties:
+        case: { $ref: "#/components/schemas/Case" }
+        client_number: { type: string }
+        reason: { type: string, description: Why it was opened }
+        alerts: { type: array, items: { $ref: "#/components/schemas/Alert" } }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        report: { type: string, description: What the authority reads }
+        made_by: { type: string, description: Who made the report }
+        approved_by: { type: string, description: Who agreed to it }
+        sent_on: { $ref: "#/components/schemas/Day" }
+        receipt: { type: string }
+        history: { type: array, items: { $ref: "#/components/schemas/CaseEvent" }, description: The newest first }
+        may_decide: { type: boolean, description: The person who asks has this case }
+    CaseEvent:
+      type: object
+      required: [what, at, by, files]
+      properties:
+        what: { type: string, enum: [opened, alert, note, passed, decided, receipt], x-enum-varnames: [CaseWasOpened, CaseGotAlert, CaseGotNote, CaseWasPassed, CaseWasDecided, CaseGotReceipt] }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        to: { type: string, description: Who has it from then on }
+        choice: { $ref: "#/components/schemas/CaseChoice" }
+        note: { type: string }
+        files: { type: array, items: { type: string, format: uuid } }
+    CaseInput:
+      type: object
+      required: [client_id, reason]
+      properties:
+        client_id: { type: string, format: uuid }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+    CaseNote:
+      type: object
+      required: [note, files]
+      properties:
+        note: { type: string, minLength: 1, maxLength: 2000 }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    CaseDecision:
+      type: object
+      required: [version, choice, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        choice: { $ref: "#/components/schemas/CaseChoice" }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        until: { $ref: "#/components/schemas/Day" }
+        report: { type: string, maxLength: 5000, description: "What happened, in words for the authority. Only with a report" }
+    CaseReceipt:
+      type: object
+      required: [version, sent_on, receipt]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        sent_on: { $ref: "#/components/schemas/Day" }
+        receipt: { type: string, minLength: 1, maxLength: 60 }
     Officer:
       type: object
       required: [clients, groups, centers, pending, applications]

@@ -4087,6 +4087,280 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/monitoring/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many alerts and cases wait and are late */
+        get: operations["countMonitoring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can look at the alerts and cases of an office */
+        get: operations["listMonitoringPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules that look at payments */
+        get: operations["listMonitoringRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/rules/{rule}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a rule that looks at payments */
+        put: operations["saveMonitoringRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** In how many working days alerts and cases are answered */
+        get: operations["getMonitoringDays"];
+        /** Set in how many working days alerts and cases are answered */
+        put: operations["saveMonitoringDays"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the rules found. Those to answer first come first */
+        get: operations["listAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/alerts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An alert with the payments behind it */
+        get: operations["getAlert"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/alerts/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give an alert to somebody else */
+        post: operations["passAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/alerts/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that nothing is wrong, or make a case of an alert */
+        post: operations["decideAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cases of the compliance office. Those to answer first come first */
+        get: operations["listCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A case with its alerts, notes, papers and decisions */
+        get: operations["getCase"];
+        /** Open a case without an alert, because of something that somebody saw */
+        put: operations["openCase"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of a case */
+        get: operations["getCaseFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a note or papers to a case. It counts at once, and a second person looks at it afterwards */
+        post: operations["addCaseNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a case to somebody else */
+        post: operations["passCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide what happens with a case */
+        post: operations["decideCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/cases/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down that the authority has the report about a case */
+        post: operations["keepCaseReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/officers": {
         parameters: {
             query?: never;
@@ -11676,6 +11950,238 @@ export interface components {
              * @description The account of the client that gets the money
              */
             account_id?: string;
+        };
+        /**
+         * @description unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
+         *     amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+         * @enum {string}
+         */
+        MonitoringRuleKind: "unusual" | "many_small" | "in_and_out" | "slept";
+        MonitoringRule: {
+            rule: components["schemas"]["MonitoringRuleKind"];
+            active: boolean;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            percent?: number;
+            times?: number;
+            days: number;
+            reason: string;
+            version: number;
+            /**
+             * Format: int64
+             * @description Alerts in the last 30 days
+             */
+            found: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        MonitoringRuleList: {
+            items: components["schemas"]["MonitoringRule"][];
+        };
+        MonitoringRuleInput: {
+            version: components["schemas"]["Version"];
+            active: boolean;
+            amount: components["schemas"]["Amount"];
+            /** @description many_small: from which part of the amount a deposit counts. in_and_out: how much of what came in must have left */
+            percent?: number;
+            /** @description unusual: so many times a usual day. many_small: so many deposits */
+            times?: number;
+            /** @description How many days are looked at together. unusual: from which the usual day is taken. slept: after the account works again */
+            days: number;
+            reason: string;
+        };
+        MonitoringDays: {
+            version: components["schemas"]["Version"];
+            /** @description Working days */
+            alerts: number;
+            /** @description Working days */
+            cases: number;
+        };
+        MonitoringNumbers: {
+            /**
+             * Format: int64
+             * @description Not decided yet
+             */
+            alerts: number;
+            /** Format: int64 */
+            alerts_mine: number;
+            /** Format: int64 */
+            alerts_late: number;
+            /**
+             * Format: int64
+             * @description Not over yet
+             */
+            cases: number;
+            /** Format: int64 */
+            cases_mine: number;
+            /** Format: int64 */
+            cases_late: number;
+            /**
+             * Format: int64
+             * @description Reports that the authority got this month
+             */
+            reported: number;
+        };
+        MonitoringPass: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            owner_id: string;
+            note: string;
+        };
+        /**
+         * @description nothing: nothing was wrong. case: it belongs to a case
+         * @enum {string}
+         */
+        AlertState: "open" | "nothing" | "case";
+        Alert: {
+            /** Format: uuid */
+            id: string;
+            /** @description Such as A-118 */
+            number: string;
+            rule: components["schemas"]["MonitoringRuleKind"];
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            usual?: components["schemas"]["Amount"];
+            /** @description So many payments are behind it */
+            payments: number;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            /** Format: date-time */
+            found_at: string;
+            owner?: components["schemas"]["Named"];
+            due_on: components["schemas"]["Day"];
+            late: boolean;
+            state: components["schemas"]["AlertState"];
+            /** @description Why it was decided like this */
+            reason?: string;
+            decided_by?: string;
+            case?: components["schemas"]["Named"];
+            waits?: components["schemas"]["Waits"];
+            version: number;
+        };
+        AlertList: {
+            items: components["schemas"]["Alert"][];
+            next?: string;
+        };
+        AlertPayment: {
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            office: string;
+            kind: components["schemas"]["MovementKind"];
+            cash: boolean;
+            amount: components["schemas"]["Amount"];
+            account?: string;
+            receipt?: string;
+        };
+        AlertFull: {
+            alert: components["schemas"]["Alert"];
+            /** @description The newest first, 100 at most */
+            payments: components["schemas"]["AlertPayment"][];
+            /** @description There are more than these */
+            more: boolean;
+            /** @description Open cases of this client */
+            cases: components["schemas"]["Named"][];
+            /** @description The person who asks has this alert */
+            may_decide: boolean;
+        };
+        AlertDecision: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            state: "nothing" | "case";
+            /**
+             * Format: uuid
+             * @description An open case of this client, or the number of a new one
+             */
+            case_id?: string;
+            reason: string;
+        };
+        /**
+         * @description reporting: the authority gets a report, and nobody wrote down its receipt yet
+         * @enum {string}
+         */
+        CaseState: "open" | "reporting" | "closed";
+        /**
+         * @description nothing: the case ends without a report. papers: the client brings papers first. risk: the client gets a
+         *     higher level of risk. block: money of the client stays. report: the authority gets a report.
+         * @enum {string}
+         */
+        CaseChoice: "nothing" | "papers" | "risk" | "block" | "report";
+        Case: {
+            /** Format: uuid */
+            id: string;
+            /** @description Such as K-12 */
+            number: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            alerts: number;
+            opened_on: components["schemas"]["Day"];
+            owner?: components["schemas"]["Named"];
+            due_on: components["schemas"]["Day"];
+            late: boolean;
+            state: components["schemas"]["CaseState"];
+            choice?: components["schemas"]["CaseChoice"];
+            waits?: components["schemas"]["Waits"];
+            version: number;
+        };
+        CaseList: {
+            items: components["schemas"]["Case"][];
+            next?: string;
+        };
+        CaseFull: {
+            case: components["schemas"]["Case"];
+            client_number: string;
+            /** @description Why it was opened */
+            reason: string;
+            alerts: components["schemas"]["Alert"][];
+            files: components["schemas"]["File"][];
+            /** @description What the authority reads */
+            report?: string;
+            /** @description Who made the report */
+            made_by?: string;
+            /** @description Who agreed to it */
+            approved_by?: string;
+            sent_on?: components["schemas"]["Day"];
+            receipt?: string;
+            /** @description The newest first */
+            history: components["schemas"]["CaseEvent"][];
+            /** @description The person who asks has this case */
+            may_decide: boolean;
+        };
+        CaseEvent: {
+            /** @enum {string} */
+            what: "opened" | "alert" | "note" | "passed" | "decided" | "receipt";
+            /** Format: date-time */
+            at: string;
+            by: string;
+            /** @description Who has it from then on */
+            to?: string;
+            choice?: components["schemas"]["CaseChoice"];
+            note?: string;
+            files: string[];
+        };
+        CaseInput: {
+            /** Format: uuid */
+            client_id: string;
+            reason: string;
+        };
+        CaseNote: {
+            note: string;
+            files: string[];
+        };
+        CaseDecision: {
+            version: components["schemas"]["Version"];
+            choice: components["schemas"]["CaseChoice"];
+            reason: string;
+            until?: components["schemas"]["Day"];
+            /** @description What happened, in words for the authority. Only with a report */
+            report?: string;
+        };
+        CaseReceipt: {
+            version: components["schemas"]["Version"];
+            sent_on: components["schemas"]["Day"];
+            receipt: string;
         };
         Officer: {
             staff?: components["schemas"]["Named"];
@@ -22685,6 +23191,480 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ComplaintAnswer"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    countMonitoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many alerts and cases wait and are late */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMonitoringPeople: {
+        parameters: {
+            query: {
+                office: components["parameters"]["FormOffice"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who can look at the alerts and cases of an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NamedList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMonitoringRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules that look at payments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringRuleList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMonitoringRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                rule: components["schemas"]["MonitoringRuleKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonitoringRuleInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMonitoringDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description In how many working days alerts and cases are answered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringDays"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMonitoringDays: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonitoringDays"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAlerts: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Which ones */
+                list?: "open" | "mine" | "late" | "decided";
+                /** @description What one rule found */
+                rule?: components["schemas"]["MonitoringRuleKind"];
+                /** @description Of one client */
+                client?: string;
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The number of the alert or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the rules found. Those to answer first come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An alert with the payments behind it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    passAlert: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonitoringPass"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideAlert: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertDecision"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCases: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Which ones */
+                list?: "open" | "mine" | "late" | "reported" | "closed";
+                /** @description Of one client */
+                client?: string;
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The number of the case or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cases of the compliance office. Those to answer first come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A case with its alerts, notes, papers and decisions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openCase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCaseFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of a case */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addCaseNote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseNote"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    passCase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonitoringPass"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideCase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseDecision"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    keepCaseReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReceipt"];
             };
         };
         responses: {

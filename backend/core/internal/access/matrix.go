@@ -28,7 +28,7 @@ import (
 )
 
 // groups are the headings of the matrix, by module.
-var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "clients": "Clients", "groups": "Groups and centers", "accounts": "Savings and deposits", "shares": "Shares and dividends", "limits": "Limits and blocks", "collateral": "Collateral of clients", "surveys": "Surveys of clients", "cash": "Cash and drawers", "counter": "Clients at the counter", "remittances": "Money sent by name", "watch": "Watch list", "files": "Photos and papers", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard", "loans": "Loans and applications", "committee": "Meetings of the credit committee", "complaints": "Complaints of clients", "recovery": "Late loans", "provisions": "Provisions for loans", "matching": "Statements of banks and partners"}
+var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "clients": "Clients", "groups": "Groups and centers", "accounts": "Savings and deposits", "shares": "Shares and dividends", "limits": "Limits and blocks", "collateral": "Collateral of clients", "surveys": "Surveys of clients", "cash": "Cash and drawers", "counter": "Clients at the counter", "remittances": "Money sent by name", "watch": "Watch list", "files": "Photos and papers", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard", "loans": "Loans and applications", "committee": "Meetings of the credit committee", "complaints": "Complaints of clients", "recovery": "Late loans", "monitoring": "Unusual payments and cases", "provisions": "Provisions for loans", "matching": "Statements of banks and partners"}
 
 // cell is one right of a role.
 type cell struct {
@@ -98,7 +98,7 @@ func (m *Module) Matrix(ctx context.Context, i *program.Institution) (coreapi.Ro
 			}
 		}
 		for _, d := range m.catalogue.Rows() {
-			a := coreapi.MatrixAction{Action: string(d.Name), Text: d.Text, Group: groups[d.Name.Module()], Money: d.Kind == action.Money, Given: given[d.Name], Emergency: !notInEmergency(d.Name),
+			a := coreapi.MatrixAction{Action: string(d.Name), Text: d.Text, Group: groups[d.Name.Module()], Money: d.Kind == action.Money, Given: given[d.Name], Emergency: !m.notInEmergency(d.Name),
 				Levels: []coreapi.RightLevel{coreapi.RightLevelSee}}
 			if d.Kind != action.View {
 				a.Levels = append(a.Levels, coreapi.RightLevelMake, coreapi.RightLevelCheck, coreapi.RightLevelBoth)
@@ -310,8 +310,18 @@ func (m *Module) rewrite(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 				// The first role with a new action gets it from somebody who
 				// does not have it yet either. A right counts in every office
 				// where the role may be given, so it is needed in all of them.
-				if !less && given[name] && !mine.covers(name, new.Level, largest, coreapi.RoleOfficesAll, uuid.Nil) {
-					return errGiving
+				secret := m.catalogue.IsSecret(name)
+				if !less && (given[name] || secret) {
+					if !m.mayGive(mine, name, new.Level, largest, coreapi.RoleOfficesAll, uuid.Nil) {
+						return errGiving
+					}
+					var own bool
+					if err := tx.QueryRow(ctx, `SELECT $3 AND EXISTS (SELECT FROM access.user_role WHERE role_id = $1 AND user_id = $2)`, role, c.Actor.ID, secret).Scan(&own); err != nil {
+						return err
+					}
+					if own {
+						return errSelf
+					}
 				}
 				if _, err := tx.Exec(ctx, `
 					INSERT INTO access.role_right (role_id, action, level, largest) VALUES ($1, $2, $3, $4)
@@ -492,7 +502,7 @@ func (m *Module) SaveRole(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 				if err != nil {
 					return err
 				}
-				if !mine.covers(name, right.Level, largest, coreapi.RoleOfficesAll, uuid.Nil) {
+				if !m.mayGive(mine, name, right.Level, largest, coreapi.RoleOfficesAll, uuid.Nil) {
 					return errGiving
 				}
 			}

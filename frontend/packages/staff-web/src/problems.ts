@@ -508,6 +508,13 @@ const texts: Record<string, string> = {
   provisions_working: 'The provisions are being worked out. Look again in some minutes.',
   provisions_without: 'For some loans no rule says what is put aside. Add them to the provisioning criteria.',
   provisions_later: 'A later month is booked already.',
+  alert_decided: 'This alert was decided already.',
+  case_closed: 'This case is over.',
+  case_reporting: 'The authority gets a report about this case. Write down its receipt first.',
+  not_your_case: 'Only the one who has it decides. It can be given to you.',
+  owner_cannot_decide: 'This person has no right to decide about it.',
+  case_of_other: 'This case is about another client.',
+  no_report: 'There is no report about this case yet.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
