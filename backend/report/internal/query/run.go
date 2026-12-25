@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -73,7 +74,7 @@ func (l *Line) Run(ctx context.Context, i *program.Institution, o inside.ReportO
 	}
 	if o.File != "" {
 		if out.More {
-			return out, inside.Refusal{Status: http.StatusUnprocessableEntity, Code: "report_too_large", Message: "a file has at most 20,000 rows; choose fewer offices or days"}
+			return out, inside.Refusal{Status: http.StatusUnprocessableEntity, Code: "report_too_large", Message: tooMany(o)}
 		}
 		if out.File, err = sheet.Write(o.File, o.Heading, sheet.Table{Columns: out.Columns, Rows: out.Rows, Totals: out.Totals}); err != nil {
 			return out, err
@@ -81,6 +82,26 @@ func (l *Line) Run(ctx context.Context, i *program.Institution, o inside.ReportO
 		out.Rows = [][]*string{}
 	}
 	return out, nil
+}
+
+func tooMany(o inside.ReportOrder) string {
+	if o.Large {
+		return "a file has at most 200,000 rows; choose fewer offices or days"
+	}
+	return "a file has at most 20,000 rows; choose fewer offices or days, or ask a second person for a large file"
+}
+
+// hide leaves only the last four digits of a number that not everybody reads.
+func hide(text string) string {
+	out, seen := []rune(text), 0
+	for n := len(out) - 1; n >= 0; n-- {
+		if unicode.IsDigit(out[n]) {
+			if seen++; seen > 4 {
+				out[n] = '•'
+			}
+		}
+	}
+	return string(out)
 }
 
 func collect(rows pgx.Rows, o inside.ReportOrder, out *inside.ReportTable) error {
@@ -103,13 +124,24 @@ func collect(rows pgx.Rows, o inside.ReportOrder, out *inside.ReportTable) error
 		}
 		summed[n] = true
 	}
-	keep, size := o.Rows, 0
+	hidden := make([]bool, len(fields))
+	for _, name := range o.Hidden {
+		n := slices.IndexFunc(out.Columns, func(c inside.ReportColumn) bool { return c.Name == name })
+		if n < 0 || summed[n] {
+			return wrong("there is no column " + name + " without a total, so its digits cannot be hidden")
+		}
+		hidden[n], out.Columns[n].Type = true, "text"
+	}
+	keep, atMost, size := o.Rows, inside.RowsInFile, 0
 	if o.File != "" {
-		keep = inside.RowsInFile
+		if o.Large {
+			atMost = inside.RowsInLarge
+		}
+		keep = atMost
 	}
 	out.Rows = [][]*string{}
 	for rows.Next() {
-		if out.Count == inside.RowsInFile {
+		if out.Count == atMost {
 			out.More = true
 			break
 		}
@@ -122,6 +154,9 @@ func collect(rows pgx.Rows, o inside.ReportOrder, out *inside.ReportTable) error
 			text, err := shown(out.Columns[n].Type, string(raw))
 			if err != nil {
 				return err
+			}
+			if hidden[n] {
+				text = hide(text)
 			}
 			size += len(text)
 			line[n] = &text

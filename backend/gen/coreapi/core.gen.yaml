@@ -2230,6 +2230,157 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ReportRunList" }
         default: { $ref: "#/components/responses/Problem" }
+  /reports/{id}/kept:
+    post:
+      operationId: askKeptReport
+      summary: Make a report in the background and keep it; a message tells when it is ready
+      x-action: reports.report.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KeptReportInput" }
+      responses:
+        "200":
+          description: Make a report in the background and keep it; a message tells when it is ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KeptReport" }
+        default: { $ref: "#/components/responses/Problem" }
+  /reports/{id}/large-file:
+    post:
+      operationId: askLargeReport
+      summary: Ask a second person for a file with more than 20000 rows
+      x-action: reports.large.ask
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportFileInput" }
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /kept-reports:
+    get:
+      operationId: listKeptReports
+      summary: The reports that were made for the user and kept, the newest first
+      x-action: reports.report.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The reports that were made for the user and kept, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KeptReportList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /kept-reports/{id}:
+    get:
+      operationId: openKeptReport
+      summary: A kept report for the screen; it is written down
+      x-action: reports.report.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A kept report for the screen; it is written down
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportResult" }
+        default: { $ref: "#/components/responses/Problem" }
+  /kept-reports/{id}/file:
+    get:
+      operationId: takeKeptReport
+      summary: A kept file; it is written down who takes it
+      x-action: reports.report.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The kept file
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-schedules:
+    get:
+      operationId: listReportSchedules
+      summary: The reports that are sent by time
+      x-action: reports.schedule.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: The reports that are sent by time
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportScheduleList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-schedules/{id}:
+    get:
+      operationId: getReportSchedule
+      summary: One sending
+      x-action: reports.schedule.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One sending
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportSchedule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveReportSchedule
+      summary: Send a report by time, or change it
+      x-action: reports.schedule.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportScheduleInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /report-schedules/{id}/sent:
+    get:
+      operationId: listReportsSent
+      summary: For whom this report was made, the newest first
+      x-action: reports.schedule.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: For whom this report was made, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReportSentList" }
+        default: { $ref: "#/components/responses/Problem" }
   /import-kinds:
     get:
       operationId: listImportKinds
@@ -5947,8 +6098,9 @@ components:
       x-enum-varnames: [ReportActive, ReportOff]
     ReportWhat:
       type: string
-      enum: [tried, seen, printed, excel, csv]
-      x-enum-varnames: [ReportTried, ReportSeen, ReportPrinted, ReportExcel, ReportCSV]
+      description: "made: in the background, for the person who is named"
+      enum: [tried, seen, printed, excel, csv, made]
+      x-enum-varnames: [ReportTried, ReportSeen, ReportPrinted, ReportExcel, ReportCSV, ReportMade]
     Report:
       type: object
       required: [id, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff]
@@ -6046,13 +6198,14 @@ components:
         by_account: { type: boolean }
         by_staff: { type: boolean }
         totals: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: The columns that have a total }
+        hidden: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: "The columns that show only their last four digits, unless the role sees whole numbers" }
         query: { type: string, minLength: 1, maxLength: 20000 }
         letter: { type: string, maxLength: 10000, description: "The text of a letter, with {Column} for each value" }
         roles: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: Empty for every role that may open reports }
         status: { $ref: "#/components/schemas/ReportStatus" }
     ReportDefinition:
       type: object
-      required: [id, version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, query, roles, status]
+      required: [id, version, name, description, area, kind, on_home, dates, by_currency, by_account, by_staff, totals, hidden, query, roles, status]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -6066,6 +6219,7 @@ components:
         by_account: { type: boolean }
         by_staff: { type: boolean }
         totals: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: The columns that have a total }
+        hidden: { type: array, maxItems: 40, items: { type: string, maxLength: 100 }, description: "The columns that show only their last four digits, unless the role sees whole numbers" }
         query: { type: string }
         letter: { type: string }
         roles: { type: array, items: { $ref: "#/components/schemas/Named" } }
@@ -6121,6 +6275,126 @@ components:
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/ReportRun" } }
+        next: { type: string }
+    ReportForm:
+      type: string
+      description: "screen: to read in the portal"
+      enum: [screen, excel, csv]
+      x-enum-varnames: [FormScreen, FormExcel, FormCSV]
+    KeptReportInput:
+      type: object
+      required: [choices, form]
+      properties:
+        choices: { $ref: "#/components/schemas/ReportChoices" }
+        form: { $ref: "#/components/schemas/ReportForm" }
+    KeptState:
+      type: string
+      description: "stopped: the person may not see it any more. removed: the time to keep it is over"
+      enum: [waiting, running, ready, failed, stopped, removed]
+      x-enum-varnames: [KeptWaiting, KeptRunning, KeptReady, KeptFailed, KeptStopped, KeptRemoved]
+    KeptReport:
+      type: object
+      required: [id, report, choices, form, state, by_time, asked_at]
+      properties:
+        id: { type: string, format: uuid }
+        report: { type: string }
+        number: { type: integer }
+        choices: { type: array, items: { $ref: "#/components/schemas/ReportFact" }, description: Empty until it is made }
+        form: { $ref: "#/components/schemas/ReportForm" }
+        state: { $ref: "#/components/schemas/KeptState" }
+        by_time: { type: boolean, description: "It is sent by time, nobody asked for it now" }
+        asked_at: { type: string, format: date-time }
+        ready_at: { type: string, format: date-time }
+        until: { type: string, format: date-time, description: It is removed after this }
+        file: { type: string, description: The name of the file }
+        rows: { type: integer }
+        problem: { type: string }
+    KeptReportList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/KeptReport" } }
+        next: { type: string }
+    ReportEvery:
+      type: string
+      enum: [day, week, month]
+      x-enum-varnames: [EveryDay, EveryWeek, EveryMonth]
+    ReportScheduleInput:
+      type: object
+      required: [version, report_id, every, at, form, large, people, roles, status]
+      properties:
+        version: { type: integer, minimum: 0 }
+        report_id: { type: string, format: uuid }
+        office_id: { type: string, format: uuid, description: This office and all below it; empty for the offices of each person }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        account_id: { type: string, format: uuid }
+        staff_id: { type: string, format: uuid }
+        every: { $ref: "#/components/schemas/ReportEvery" }
+        weekday: { type: integer, minimum: 1, maximum: 7, description: "1 is Monday, for every week" }
+        month_day: { type: integer, minimum: 1, maximum: 31, description: "For every month; a day that the month does not have is its last day" }
+        at: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", description: The clock of the institution }
+        form: { $ref: "#/components/schemas/ReportForm" }
+        large: { type: boolean, description: "A file may have more than 20,000 rows" }
+        people: { type: array, maxItems: 100, items: { type: string, format: uuid } }
+        roles: { type: array, maxItems: 20, items: { type: string, format: uuid }, description: "Everybody who has one of these roles on that day" }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+    ReportSchedule:
+      type: object
+      required: [id, version, report, every, at, form, large, people, roles, status]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        report: { $ref: "#/components/schemas/Named" }
+        for_office: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        account_id: { type: string, format: uuid }
+        staff: { $ref: "#/components/schemas/Named" }
+        every: { $ref: "#/components/schemas/ReportEvery" }
+        weekday: { type: integer }
+        month_day: { type: integer }
+        at: { type: string }
+        form: { $ref: "#/components/schemas/ReportForm" }
+        large: { type: boolean }
+        people: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        status: { $ref: "#/components/schemas/ReportStatus" }
+        next_at: { type: string, format: date-time }
+        last: { $ref: "#/components/schemas/ReportSending" }
+    ReportSending:
+      type: object
+      description: How far the last sending is
+      required: [due_at, open, ready, failed, stopped]
+      properties:
+        due_at: { type: string, format: date-time }
+        open: { type: integer }
+        ready: { type: integer }
+        failed: { type: integer }
+        stopped: { type: integer }
+    ReportScheduleList:
+      type: object
+      required: [items, roles]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReportSchedule" } }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" }, description: The roles that may open reports }
+        next: { type: string }
+    ReportSent:
+      type: object
+      required: [id, who, due_at, state, tries]
+      properties:
+        id: { type: string, format: uuid }
+        who: { type: string }
+        due_at: { type: string, format: date-time }
+        state: { $ref: "#/components/schemas/KeptState" }
+        tries: { type: integer }
+        ready_at: { type: string, format: date-time }
+        rows: { type: integer }
+        problem: { type: string }
+    ReportSentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ReportSent" } }
         next: { type: string }
     JobList:
       type: object
