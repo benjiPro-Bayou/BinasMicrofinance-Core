@@ -535,6 +535,24 @@ func EmployeeName(ctx context.Context, q database.Querier, id uuid.UUID) (string
 	return e.FirstName + " " + e.LastName, nil
 }
 
+// LoanOfficers gives the loan officers who work in an office, by name.
+func LoanOfficers(ctx context.Context, q database.Querier, office uuid.UUID) ([]coreapi.Named, error) {
+	return employeesNamed(ctx, q, `office_id = $1 AND loan_officer AND status = 'active'`, office)
+}
+
+// EmployeesNamed gives members of staff by name, also those who left.
+func EmployeesNamed(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]coreapi.Named, error) {
+	return employeesNamed(ctx, q, `id = ANY($1)`, ids)
+}
+
+func employeesNamed(ctx context.Context, q database.Querier, where string, arg any) ([]coreapi.Named, error) {
+	rows, err := q.Query(ctx, `SELECT id, first_name || ' ' || last_name FROM organisation.employee WHERE `+where+` ORDER BY 2, 1`, arg)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[coreapi.Named])
+}
+
 // EmployeePlace gives the name and the office of a member of staff, also of
 // one who left.
 func EmployeePlace(ctx context.Context, q database.Querier, id uuid.UUID) (name string, office uuid.UUID, err error) {

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -15,6 +16,7 @@ import (
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/listing"
 	"binascore.local/backend/platform/personal"
@@ -58,14 +60,25 @@ func (p person) groups() []group {
 }
 
 type choice struct {
-	words  []string
-	number *int64
-	action *string
-	below  []uuid.UUID
+	words   []string
+	number  *int64
+	actions []string // nothing: all
+	below   []uuid.UUID
 }
 
-func choose(ctx context.Context, q database.Querier, p coreapi.ListRequestsParams) (c choice, err error) {
-	c.words, c.action = listing.Words(p.Search), p.Action
+func (m *Module) choose(ctx context.Context, q database.Querier, p coreapi.ListRequestsParams) (c choice, err error) {
+	c.words = listing.Words(p.Search)
+	if p.Action != nil {
+		c.actions = []string{*p.Action}
+	}
+	if p.Kind != nil {
+		c.actions = []string{}
+		for _, d := range m.catalogue.Rows() {
+			if (kindOf(d.Name) == *p.Kind || d.Votes && *p.Kind == coreapi.ApprovalKindCommittee) && (p.Action == nil || *p.Action == string(d.Name)) {
+				c.actions = append(c.actions, string(d.Name))
+			}
+		}
+	}
 	if len(c.words) == 1 {
 		if n, err := strconv.ParseInt(c.words[0], 10, 64); err == nil {
 			c.number, c.words = &n, []string{}
@@ -77,7 +90,18 @@ func choose(ctx context.Context, q database.Querier, p coreapi.ListRequestsParam
 	return c, err
 }
 
-const chosen = ` AND ($1::bigint IS NULL OR r.number = $1) AND ($2::text IS NULL OR r.action = $2) AND ($3::uuid[] IS NULL OR r.offices && $3)
+// kindOf puts an action under one of the pages of a branch manager.
+func kindOf(name action.Name) coreapi.ApprovalKind {
+	switch name.Module() {
+	case "clients", "groups", "collateral", "surveys":
+		return coreapi.ApprovalKindClients
+	case "loans":
+		return coreapi.ApprovalKindLoans
+	}
+	return coreapi.ApprovalKindOther
+}
+
+const chosen = ` AND ($1::bigint IS NULL OR r.number = $1) AND ($2::text[] IS NULL OR r.action = ANY($2)) AND ($3::uuid[] IS NULL OR r.offices && $3)
 	AND NOT EXISTS (SELECT FROM unnest($4::text[]) w WHERE position(w IN lower(coalesce(r.name, '') || ' ' || r.maker_name)) = 0)`
 
 // toCheck gives the oldest requests that somebody can answer, after a number.
@@ -91,8 +115,8 @@ func (m *Module) toCheck(ctx context.Context, i *program.Institution, keys *pers
 			list, err := m.requests(ctx, i.Pool, `r.state = 'waiting' AND r.maker_id <> $5 AND r.action = ANY($6)
 				AND ($7 OR NOT r.whole AND r.offices <@ $8::uuid[]) AND ($9::uuid IS NULL OR r.id > $9)
 				AND ($11::numeric IS NULL OR r.amount IS NULL OR r.amount <= $11)
-				AND NOT EXISTS (SELECT FROM approvals.step s WHERE s.request_id = r.id AND s.user_id = $5 AND s.what = 'approved')`+chosen+`
-				ORDER BY r.id LIMIT $10`, c.number, c.action, c.below, c.words, p.ID, g.actions, g.where.Everywhere, slices.Concat([]uuid.UUID{}, g.where.Offices), after, at, g.largest)
+				AND NOT EXISTS (SELECT FROM approvals.step s WHERE s.request_id = r.id AND s.user_id = $5 AND s.what IN ('approved', 'against', 'abstained'))`+chosen+`
+				ORDER BY r.id LIMIT $10`, c.number, c.actions, c.below, c.words, p.ID, g.actions, g.where.Everywhere, slices.Concat([]uuid.UUID{}, g.where.Offices), after, at, g.largest)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -141,7 +165,7 @@ func (m *Module) List(ctx context.Context, i *program.Institution, p coreapi.Lis
 	if err != nil {
 		return out, err
 	}
-	c, err := choose(ctx, i.Pool, p)
+	c, err := m.choose(ctx, i.Pool, p)
 	if err != nil {
 		return out, err
 	}
@@ -162,10 +186,10 @@ func (m *Module) List(ctx context.Context, i *program.Institution, p coreapi.Lis
 	} else {
 		where := `r.maker_id = $5`
 		if p.List == coreapi.ListRequestsParamsListDone {
-			where = `r.id IN (SELECT s.request_id FROM approvals.step s WHERE s.user_id = $5 AND s.what IN ('approved', 'rejected', 'sent_back'))`
+			where = `r.id IN (SELECT s.request_id FROM approvals.step s WHERE s.user_id = $5 AND s.what IN ('approved', 'rejected', 'sent_back', 'against', 'abstained'))`
 		}
 		if list, err = m.requests(ctx, i.Pool, where+` AND ($6::uuid IS NULL OR r.id < $6)`+chosen+` ORDER BY r.id DESC LIMIT $7`,
-			c.number, c.action, c.below, c.words, me.ID, after, limit+1); err != nil {
+			c.number, c.actions, c.below, c.words, me.ID, after, limit+1); err != nil {
 			return out, err
 		}
 		if len(list) > limit {
@@ -195,6 +219,19 @@ func (m *Module) Numbers(ctx context.Context, i *program.Institution) (coreapi.A
 	}
 	if out.ToCheck = len(list); len(list) > 0 {
 		out.Oldest = &list[0].AskedAt
+	}
+	for _, r := range list {
+		switch kindOf(r.name) {
+		case coreapi.ApprovalKindClients:
+			out.Clients++
+		case coreapi.ApprovalKindLoans:
+			out.Loans++
+			if r.Votes != nil {
+				out.Committee++
+			}
+		default:
+			out.Other++
+		}
 	}
 	return out, i.Pool.QueryRow(ctx, `
 		SELECT count(*) FILTER (WHERE state = 'waiting' AND NOT afterwards), count(*) FILTER (WHERE state = 'sent_back') FROM approvals.request WHERE maker_id = $1`, me.ID).
@@ -414,5 +451,24 @@ func WaitingNamed(ctx context.Context, q database.Querier, recordType string) (m
 		out[name] = w
 		return nil
 	})
+	return out, err
+}
+
+// Queue is what waits for a checker in one office.
+type Queue struct {
+	Requests int64
+	Oldest   *time.Time
+}
+
+// Queues counts what waits for a checker, for each of these offices.
+func Queues(ctx context.Context, q database.Querier, offices []uuid.UUID) (map[uuid.UUID]Queue, error) {
+	rows, err := q.Query(ctx, `SELECT office_id, count(*), min(asked_at) FROM approvals.request WHERE state = 'waiting' AND office_id = ANY($1) GROUP BY 1`, offices)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]Queue{}
+	var id uuid.UUID
+	var one Queue
+	_, err = pgx.ForEachRow(rows, []any{&id, &one.Requests, &one.Oldest}, func() error { out[id] = one; return nil })
 	return out, err
 }

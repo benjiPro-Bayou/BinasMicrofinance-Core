@@ -1777,6 +1777,7 @@ paths:
       x-action: approvals.request.view
       parameters:
         - { $ref: "#/components/parameters/RequestList" }
+        - { $ref: "#/components/parameters/RequestKind" }
         - { $ref: "#/components/parameters/Search" }
         - { $ref: "#/components/parameters/TrailAction" }
         - { $ref: "#/components/parameters/Below" }
@@ -4079,6 +4080,100 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /committee/meetings:
+    get:
+      operationId: listCommitteeMeetings
+      summary: Meetings of the credit committee, the last day first
+      x-action: committee.meeting.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Meetings of the credit committee, the last day first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommitteeMeetingList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /committee/meetings/{id}:
+    put:
+      operationId: saveCommitteeMeeting
+      summary: Plan a meeting, change it, or write what happened
+      x-action: committee.meeting.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommitteeMeetingInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /committee/members:
+    get:
+      operationId: listCommitteeMembers
+      summary: Who may vote about the applications of an office
+      x-action: committee.meeting.view
+      parameters:
+        - { $ref: "#/components/parameters/FormOffice" }
+      responses:
+        "200":
+          description: Who may vote about the applications of an office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NamedList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /officers:
+    get:
+      operationId: listOfficers
+      summary: Who looks after how many clients of one office
+      x-action: clients.officer.view
+      parameters:
+        - { $ref: "#/components/parameters/FormOffice" }
+      responses:
+        "200":
+          description: Who looks after how many clients of one office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficerList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /officers/clients:
+    post:
+      operationId: changeOfficer
+      summary: Give clients of one member of staff to another one
+      x-action: clients.officer.change
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficerChange" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /branches/overview:
+    get:
+      operationId: getBranchOverview
+      summary: The numbers of each of the own branches, side by side
+      x-action: clients.officer.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+      responses:
+        "200":
+          description: The numbers of each of the own branches, side by side
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BranchOverview" }
         default: { $ref: "#/components/responses/Problem" }
   /clients/{id}/office:
     post:
@@ -8210,6 +8305,10 @@ components:
       name: until
       in: query
       schema: { $ref: "#/components/schemas/Day" }
+    RequestKind:
+      name: kind
+      in: query
+      schema: { $ref: "#/components/schemas/ApprovalKind" }
     TrailAction:
       name: action
       in: query
@@ -10844,6 +10943,18 @@ components:
     ApprovalState:
       type: string
       enum: [waiting, approved, rejected, sent_back, corrected, taken_back, ended]
+    ApprovalKind:
+      type: string
+      description: What a request is about. Those of the committee are a part of those about loans
+      enum: [clients, loans, committee, other]
+      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindOther]
+    ApprovalVotes:
+      type: object
+      description: Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
+      required: ["no", abstained]
+      properties:
+        "no": { type: array, items: { type: string } }
+        abstained: { type: array, items: { type: string } }
     Approval:
       type: object
       required: [id, number, action, action_text, record, maker, asked_at, state, afterwards, checkers, yes, raised, money]
@@ -10864,6 +10975,7 @@ components:
         afterwards: { type: boolean, description: It was stopped at once and is only checked now }
         checkers: { type: integer, description: How many people must agree }
         yes: { type: array, items: { type: string }, description: Who agreed so far }
+        votes: { $ref: "#/components/schemas/ApprovalVotes" }
         raised: { type: boolean, description: Nobody answered in time so somebody at a higher office may }
         closed_at: { type: string, format: date-time }
     ApprovalList:
@@ -10874,9 +10986,13 @@ components:
         next: { type: string }
     ApprovalNumbers:
       type: object
-      required: [to_check, waiting, sent_back]
+      required: [to_check, clients, loans, committee, other, waiting, sent_back]
       properties:
         to_check: { type: integer, description: 100 stands for 100 or more }
+        clients: { type: integer, description: Of those to check }
+        loans: { type: integer, description: Of those to check }
+        committee: { type: integer, description: Of those about loans }
+        other: { type: integer, description: Of those to check }
         oldest: { type: string, format: date-time }
         waiting: { type: integer, description: Own requests that wait }
         sent_back: { type: integer, description: Own requests to correct }
@@ -10893,7 +11009,7 @@ components:
       type: object
       required: [what, at]
       properties:
-        what: { type: string, enum: [sent, approved, rejected, sent_back, corrected, taken_back, reminded, raised, ended] }
+        what: { type: string, enum: [sent, approved, rejected, sent_back, corrected, taken_back, reminded, raised, ended, against, abstained] }
         at: { type: string, format: date-time }
         by: { type: string }
         for: { type: string, description: The person who is away }
@@ -10922,8 +11038,8 @@ components:
       type: object
       required: [answer]
       properties:
-        answer: { type: string, enum: [approve, reject, send_back] }
-        reason: { type: string, maxLength: 300, description: Needed for reject and send back }
+        answer: { type: string, enum: [approve, reject, send_back, against, abstain], description: "against and abstain only where each of them votes, and there no reject" }
+        reason: { type: string, maxLength: 300, description: Needed for everything but the yes }
     ApprovalAnswered:
       type: object
       required: [state]
@@ -12118,6 +12234,98 @@ components:
       properties:
         version: { $ref: "#/components/schemas/Version" }
         staff_id: { type: string, format: uuid, description: Without this field nobody looks after the client }
+    NamedList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Named" } }
+    CommitteeMeetingState:
+      type: string
+      enum: [planned, held, cancelled]
+      x-enum-varnames: [MeetingPlanned, MeetingHeld, MeetingCancelled]
+    CommitteeMeeting:
+      type: object
+      required: [id, office, held_on, starts_at, place, members, state, version]
+      properties:
+        id: { type: string, format: uuid }
+        office: { $ref: "#/components/schemas/Named" }
+        held_on: { $ref: "#/components/schemas/Day" }
+        starts_at: { type: string }
+        place: { type: string }
+        members: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        note: { type: string }
+        state: { $ref: "#/components/schemas/CommitteeMeetingState" }
+        version: { type: integer }
+    CommitteeMeetingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CommitteeMeeting" } }
+        next: { type: string }
+    CommitteeMeetingInput:
+      type: object
+      required: [version, office_id, held_on, starts_at, place, members, state]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        office_id: { type: string, format: uuid }
+        held_on: { $ref: "#/components/schemas/Day" }
+        starts_at: { type: string, maxLength: 5, description: "Hours and minutes, such as 09:30" }
+        place: { type: string, minLength: 1, maxLength: 100 }
+        members: { type: array, minItems: 2, maxItems: 20, items: { type: string, format: uuid }, description: Users who may vote }
+        note: { type: string, maxLength: 2000 }
+        state: { $ref: "#/components/schemas/CommitteeMeetingState" }
+    Officer:
+      type: object
+      required: [clients, groups, centers, pending, applications]
+      properties:
+        staff: { $ref: "#/components/schemas/Named" }
+        clients: { type: integer, format: int64, description: Active persons and companies }
+        groups: { type: integer, format: int64 }
+        centers: { type: integer, format: int64 }
+        pending: { type: integer, format: int64, description: Not active yet }
+        applications: { type: integer, format: int64, description: Applications for loans that are not over }
+    OfficerList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          description: The first one without a name counts the clients whom nobody looks after
+          items: { $ref: "#/components/schemas/Officer" }
+    OfficerChange:
+      type: object
+      required: [to, clients, reason]
+      properties:
+        from: { type: string, format: uuid, description: Without this field nobody looks after them now }
+        to: { type: string, format: uuid }
+        clients: { type: array, minItems: 1, maxItems: 300, items: { type: string, format: uuid }, description: "Persons, companies, groups and centers. Members go along with their group" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    BranchOverview:
+      type: object
+      required: [currency, offices, total, items]
+      properties:
+        currency: { type: string }
+        offices: { type: integer, description: So many branches there are. The list gives 200 at most. First come those where something waits }
+        total: { $ref: "#/components/schemas/BranchSums" }
+        items: { type: array, items: { $ref: "#/components/schemas/BranchNumbers" } }
+    BranchNumbers:
+      type: object
+      required: [office, numbers]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        numbers: { $ref: "#/components/schemas/BranchSums" }
+    BranchSums:
+      type: object
+      required: [clients, groups, pending, savings, cash, applications, waiting]
+      properties:
+        clients: { type: integer, format: int64, description: Active persons and companies }
+        groups: { type: integer, format: int64 }
+        pending: { type: integer, format: int64, description: Clients who are not active yet }
+        savings: { $ref: "#/components/schemas/Amount" }
+        cash: { $ref: "#/components/schemas/Amount" }
+        applications: { type: integer, format: int64, description: Applications for loans that are not over }
+        waiting: { type: integer, format: int64, description: Requests that wait for a checker }
+        oldest: { type: string, format: date-time, description: When the oldest of them was made }
     ClientMove:
       type: object
       required: [version, office_id, reason]
