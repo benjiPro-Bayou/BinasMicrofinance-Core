@@ -562,7 +562,7 @@ const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'pe
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
   'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
   'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
-  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside', 'death_loan_first']);
+  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside', 'death_loan_first', 'held_for_loan', 'office_in_use', 'consent_missing', 'kind_of_loan']);
 
 export type Problem = { code: string; text: string; field?: string };
 

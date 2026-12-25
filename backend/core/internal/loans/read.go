@@ -206,7 +206,7 @@ func (l *looker) members() []coreapi.LoanMember {
 	for n, p := range l.a.parts {
 		who := l.f.who[p.client]
 		x := coreapi.LoanMember{Client: coreapi.Named{Id: p.client, Name: who.Name}, Number: who.Number, Asked: p.asked.StringFixed(places), Purpose: p.purpose, Debt: l.debt[p.client],
-			Answer: p.answer, AnsweredOn: p.answeredOn, Language: p.language, ReadOut: p.readOut}
+			Answer: p.answer, AnsweredOn: p.answeredOn, Language: p.language, ReadOut: p.readOut, BureauAgreedOn: p.bureauAgreed, BureauAskedOn: p.bureauAsked, BureauSays: p.bureauSays}
 		if p.approved != nil {
 			x.Approved = ptr(p.approved.StringFixed(places))
 		}
@@ -328,7 +328,8 @@ func (a application) input() coreapi.LoanApplicationInput {
 	}
 	in.Rate = written(a.rate)
 	for _, p := range a.parts {
-		in.Members = append(in.Members, coreapi.LoanMemberInput{ClientId: p.client, Amount: p.asked.String(), Purpose: p.purpose, Income: written(p.income), Expenses: written(p.expenses), OtherLoans: written(p.others)})
+		in.Members = append(in.Members, coreapi.LoanMemberInput{ClientId: p.client, Amount: p.asked.String(), Purpose: p.purpose, Income: written(p.income), Expenses: written(p.expenses), OtherLoans: written(p.others),
+			BureauAgreedOn: p.bureauAgreed, BureauAskedOn: p.bureauAsked, BureauSays: p.bureauSays})
 	}
 	for _, g := range a.guarantors {
 		in.Guarantors = append(in.Guarantors, coreapi.LoanGuarantorInput{ClientId: g.client, Amount: g.amount.String(), Relationship: g.relationship, Answer: g.answer})

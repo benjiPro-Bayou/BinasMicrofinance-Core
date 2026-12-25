@@ -480,6 +480,9 @@ func Payout(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.U
 				return out, err
 			}
 			for _, b := range list {
+				if b.ForLoans {
+					continue
+				}
 				x.Accounts = append(x.Accounts, coreapi.LoanMoneyAccount{Id: b.ID, Number: b.Number, Product: b.Product, Owner: who[b.Client].Name})
 			}
 		}

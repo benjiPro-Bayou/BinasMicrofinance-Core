@@ -11,7 +11,7 @@ const what = (page: Page, name: string) => page.getByText(name, { exact: true })
 
 test('a loan is paid out and given back', async ({ page }) => {
   test.slow();
-  const { id, almaz } = await accepted(page);
+  const { id, almaz, account } = await accepted(page, { savings_percent: '10' });
   await open(page, `${back}/loan-applications/${id}`);
   await page.getByRole('link', { name: 'Pay out', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pay the loan out');
@@ -29,6 +29,9 @@ test('a loan is paid out and given back', async ({ page }) => {
   await expect(figure(page, 'Payments made')).toContainText('0 of 12');
   const path = new URL(page.url()).pathname;
   await readableTabs(page);
+  // A tenth of the loan stays in the savings.
+  await open(page, `${back}/savings/${account.id}`);
+  await expect(figure(page, 'Can be taken out')).toContainText('18,100.00');
 
   await open(page, path, 'Movements');
   await expect(page.getByRole('table', { name: 'Movements' })).toContainText('Paid out into');

@@ -70,7 +70,7 @@ function One({ a, done }: Known) {
           { name: 'Ends on', value: term.until_on ? fullDay(term.until_on) : 'Not begun', note: ends[term.on_end] },
           { name: 'Earned and not paid in', value: amount(a.interest), note: until(a) },
         ] : [
-          { name: 'Can be taken out', value: amount(h.available), note: isNothing(a.held) ? undefined : `${amount(a.held)} is held` },
+          { name: 'Can be taken out', value: amount(h.available), note: h.held_for ? `All is held until the loan ${h.held_for} ends` : isNothing(a.held) ? undefined : `${amount(a.held)} is held` },
           { name: 'Interest', value: `${a.rules.rate}%`, note: 'A year' },
           { name: 'Earned and not paid in', value: amount(a.interest), note: until(a) },
         ]),
