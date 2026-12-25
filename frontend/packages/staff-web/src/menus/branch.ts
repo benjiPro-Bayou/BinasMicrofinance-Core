@@ -8,7 +8,7 @@ const loans = 'Loans';
 const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
 
 export const branch: Workspace[] = [
-  { id: 'teller', name: 'Teller', color: '#0C5A94', sections: [
+  { id: 'teller', name: 'Teller', work: 'cash.counter.open', color: '#0C5A94', sections: [
     { name: 'My drawer', icon: House, pages: [
       { name: 'My drawer', path: '/teller' },
     ] },
@@ -42,7 +42,7 @@ export const branch: Workspace[] = [
       { name: 'End of day', path: '/teller/end-of-day', sees: ['cash.counter.view'] },
     ] },
   ] },
-  { id: 'supervisor', name: 'Supervisor', color: '#0C5A94', sections: [
+  { id: 'supervisor', name: 'Supervisor', work: 'cash.vault.give', color: '#0C5A94', sections: [
     { name: 'To check', icon: Inbox, pages: [
       { name: 'To check', path: '/supervisor/to-check' },
     ] },
@@ -62,7 +62,7 @@ export const branch: Workspace[] = [
       { name: 'Reports', path: '/supervisor/reports', sees: ['reports.report.view'] },
     ] },
   ] },
-  { id: 'branch-manager', name: 'Branch manager', color: '#1E3A8A', sections: [
+  { id: 'branch-manager', name: 'Branch manager', work: 'committee.meeting.save', color: '#1E3A8A', sections: [
     { name: 'Home', icon: House, pages: [
       { name: 'Home', path: '/branch-manager' },
     ] },

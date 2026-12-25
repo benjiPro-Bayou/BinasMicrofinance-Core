@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, Card, Chip, Confirm, Details, Note, PageHead, TextArea } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
@@ -32,7 +32,7 @@ export function Request({ id }: { id: string }) {
   const request = useLoad(id, (signal) => core.GET('/requests/{id}', { params: { path: { id } }, signal }));
   const again = request.again;
   useEffect(() => { addEventListener(newNotice, again); return () => removeEventListener(newNotice, again); }, [again]);
-  const { workspace } = useParams<{ workspace: string }>();
+  const workspace = usePathname().split('/')[1]!;
   // A page of a client can name a request that this person may not open.
   if (request.problem?.code === 'not_found') return (
     <>
@@ -44,7 +44,7 @@ export function Request({ id }: { id: string }) {
 }
 
 function Known({ full, again }: { full: Full; again: () => void }) {
-  const { workspace } = useParams<{ workspace: string }>();
+  const workspace = usePathname().split('/')[1]!;
   const { request: r } = full;
   const [state, tone] = stateOf(r);
   const [answered, setAnswered] = useState<Schemas['ApprovalAnswered']>();

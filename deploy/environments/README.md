@@ -27,5 +27,13 @@
 - Nobody becomes a client before a watch list is in use. For a test copy, load
   `sample-watch-list.csv` in the office portal under Compliance, Watch lists. Its
   names are made up. The live copy needs the real list of the United Nations.
+- `try-out.sh` makes a test copy and fills it with five weeks of work of invented
+  people, through the same doors as the screens. It is the rehearsal of a first
+  branch too: at the end it compares the books with the accounts of the clients and
+  stops when they differ. See [docs/guides/try-out.md](../../docs/guides/try-out.md).
+- `BINAS_FIRST_DAY=2026-11-23` is the first business date of a new copy, for one that
+  plays old weeks. `BINAS_NIGHTS_BY_HAND=on` leaves the end of the day to a person, so
+  that the program does not run ahead. The live system refuses to start with it.
+- More than one address: `new-copy.sh test 1 localhost,other.example`.
 - `BINAS_OPEN_FILES` is the number of connections that the entry may hold. The
   start, 100,000, is enough for 10,000 staff. Lower it when Docker refuses it.

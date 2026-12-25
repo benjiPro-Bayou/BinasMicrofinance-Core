@@ -82,6 +82,9 @@ async function work(s, b, n, last) {
     const cash = turn.cash.map((c) => ({ currency: c.currency, expected: c.amount, notes: inNotes(c.amount) }));
     await teller.does('/my-drawer/close', { turn_id: turn.id, counts: cash });
   }
+  // The supervisor reads the small withdrawals that nobody checked.
+  const { payments } = await boss.read(`/counter/unchecked?office=${b.id}&day=${s.day}`);
+  if (payments) await boss.does('/counter/unchecked', { office_id: b.id, day: s.day, payments });
   const vault = await boss.read(`/offices/${b.id}/vault`);
   await boss.does(`/offices/${b.id}/vault/close-day`, { counts: vault.cash.map((c) => ({ currency: c.currency, expected: c.amount, notes: inNotes(c.amount) })) });
 }
