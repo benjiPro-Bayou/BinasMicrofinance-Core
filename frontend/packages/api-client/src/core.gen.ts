@@ -3760,6 +3760,264 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loan-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Applications for loans, the newest first */
+        get: operations["listLoanApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many applications are in each stage */
+        get: operations["getLoanApplicationSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lists that the form of an application uses */
+        get: operations["getLoanApplicationForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The payments of a loan before it is sent, and what speaks against it */
+        post: operations["checkLoanApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One application with everything in it */
+        get: operations["getLoanApplication"];
+        /** Make or change an application that nobody decided yet */
+        put: operations["saveLoanApplication"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put an application into another stage, or give it to somebody else */
+        post: operations["moveLoanApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for the yes to an application; who checks says yes or no */
+        post: operations["approveLoanApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/committee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the credit committee for its yes to an application */
+        post: operations["approveLoanInCommittee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject or withdraw an application */
+        post: operations["endLoanApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/facts/{client}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The facts sheet of a loan for one client, in one language */
+        get: operations["getLoanFacts"];
+        put?: never;
+        /** What the client said to the facts sheet */
+        post: operations["answerLoanFacts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-applications/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of an application */
+        get: operations["getLoanApplicationFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lending limits, and how much debt a client can have */
+        get: operations["getLoanRules"];
+        /** Change the lending limits and the debt a client can have */
+        put: operations["saveLoanRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lending limits in money, and how much of them is used */
+        get: operations["getLoanLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who counts as one borrower together with a client */
+        get: operations["listClientConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/connections/{connection}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Connect a client with another one, or say that it is a director */
+        put: operations["saveClientConnection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7455,6 +7713,370 @@ export interface components {
             /** @description There are more; write more letters */
             more: boolean;
         };
+        /** @enum {string} */
+        YesOrNo: "yes" | "no";
+        /**
+         * @description contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out
+         * @enum {string}
+         */
+        LoanStage: "contact" | "documents" | "checks" | "offer" | "ready" | "rejected" | "withdrawn";
+        LoanMemberInput: {
+            /** Format: uuid */
+            client_id: string;
+            amount: components["schemas"]["Amount"];
+            purpose?: string;
+            /** @description In a month, of the household or the business */
+            income?: components["schemas"]["Amount"];
+            /** @description In a month */
+            expenses?: components["schemas"]["Amount"];
+            /** @description Paid each month for loans at other lenders */
+            other_loans?: components["schemas"]["Amount"];
+        };
+        LoanGuarantorInput: {
+            /** Format: uuid */
+            client_id: string;
+            amount: components["schemas"]["Amount"];
+            relationship: string;
+            answer: components["schemas"]["LoanGuarantorAnswer"];
+        };
+        /** @enum {string} */
+        LoanGuarantorAnswer: "waiting" | "yes" | "no";
+        LoanSecurityInput: {
+            /**
+             * Format: uuid
+             * @description The owner
+             */
+            client_id: string;
+            /** Format: uuid */
+            item_id: string;
+            /** @description So much of its lending value is for this loan */
+            amount: components["schemas"]["Amount"];
+        };
+        LoanApplicationInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description A person, a company or a group
+             */
+            client_id: string;
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            officer_id: string;
+            /** @description Each one gets an own loan. For a person or a company it is the client alone */
+            members: components["schemas"]["LoanMemberInput"][];
+            /** @description Installments. Empty takes the usual number of the product */
+            count?: number;
+            /** @description For a year, or for a month when the product says so. Empty takes the usual one */
+            rate?: components["schemas"]["Amount"];
+            payout_on: components["schemas"]["Day"];
+            /** @description The first payment when it is agreed */
+            first_on?: components["schemas"]["Day"];
+            /** @description Business sector */
+            sector?: string;
+            /** @description The employer or cooperative that pays from the pay */
+            employer?: string;
+            note?: string;
+            guarantors: components["schemas"]["LoanGuarantorInput"][];
+            security: components["schemas"]["LoanSecurityInput"][];
+            files: string[];
+        };
+        LoanStageInput: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            stage: "contact" | "documents" | "checks";
+            /** Format: uuid */
+            owner_id: string;
+            /** @description Needed to take back a yes */
+            reason?: string;
+        };
+        LoanApprovedAmount: {
+            /** Format: uuid */
+            client_id: string;
+            amount: components["schemas"]["Amount"];
+        };
+        LoanApproval: {
+            version: components["schemas"]["Version"];
+            /** @description One for each member */
+            amounts: components["schemas"]["LoanApprovedAmount"][];
+            payout_on: components["schemas"]["Day"];
+            first_on?: components["schemas"]["Day"];
+            condition?: string;
+        };
+        LoanApplicationEnd: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            how: "rejected" | "withdrawn";
+            reason: string;
+        };
+        LoanApplication: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            number: number;
+            client: components["schemas"]["Named"];
+            kind: components["schemas"]["ClientKind"];
+            office: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            /** @description Of all members, approved or asked for */
+            amount: string;
+            members: number;
+            stage: components["schemas"]["LoanStage"];
+            stage_since: components["schemas"]["Day"];
+            /** @description In this stage */
+            days: number;
+            owner: components["schemas"]["Named"];
+            officer: components["schemas"]["Named"];
+            asked_on: components["schemas"]["Day"];
+            waits?: components["schemas"]["Waits"];
+        };
+        LoanApplicationList: {
+            items: components["schemas"]["LoanApplication"][];
+            next?: string;
+            count: components["schemas"]["Count"];
+        };
+        LoanStageCount: {
+            stage: components["schemas"]["LoanStage"];
+            count: components["schemas"]["Count"];
+            /** @description Days of the one that is there longest */
+            longest: number;
+        };
+        LoanApplicationForm: {
+            /** @description The lists purpose, guarantor and business_line. One that is missing takes any text */
+            lists: {
+                [key: string]: string[];
+            };
+        };
+        LoanApplicationSummary: {
+            /** @description Those that are not over */
+            stages: components["schemas"]["LoanStageCount"][];
+        };
+        LoanCheck: {
+            /** @enum {string} */
+            what: "client" | "cycle" | "active_loans" | "product_mix" | "age" | "employer" | "guarantors" | "security" | "income" | "debt" | "capital" | "one_client" | "connected" | "staff" | "sector" | "committee" | "bureau" | "score";
+            /**
+             * @description fine; look: somebody must judge it; higher: the credit committee decides; stops: it cannot be approved like this
+             * @enum {string}
+             */
+            result: "fine" | "look" | "higher" | "stops";
+            client?: components["schemas"]["Named"];
+            /** @description With the figures */
+            says: string;
+        };
+        /** @description All loans of a client in a month against the income */
+        LoanDebt: {
+            income: string;
+            expenses: string;
+            /** @description At other lenders */
+            others: string;
+            /** @description Other loans here */
+            here: string;
+            this_loan: string;
+            /** @description All loans in percent of the income */
+            share: string;
+            /** @description The highest share that the rules allow */
+            most?: string;
+            left: string;
+        };
+        LoanMember: {
+            client: components["schemas"]["Named"];
+            /** @description Of the client */
+            number: string;
+            asked: string;
+            approved?: string;
+            purpose?: string;
+            terms: components["schemas"]["LoanAnswer"];
+            debt?: components["schemas"]["LoanDebt"];
+            answer?: components["schemas"]["YesOrNo"];
+            answered_on?: components["schemas"]["Day"];
+            language?: string;
+            read_out?: boolean;
+        };
+        LoanGuarantor: {
+            client: components["schemas"]["Named"];
+            number: string;
+            amount: string;
+            relationship: string;
+            answer: components["schemas"]["LoanGuarantorAnswer"];
+        };
+        LoanSecurity: {
+            owner: components["schemas"]["Named"];
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            type: string;
+            value: string;
+            /** @description So much can be lent on it */
+            lending: string;
+            /** @description So much of that is for other loans already */
+            other_loans: string;
+            /** @description For this loan */
+            amount: string;
+            insured_until?: components["schemas"]["Day"];
+            value_until?: components["schemas"]["Day"];
+        };
+        LoanApplicationChecked: {
+            currency: string;
+            /** @description Of all members */
+            amount: string;
+            members: components["schemas"]["LoanMember"][];
+            checks: components["schemas"]["LoanCheck"][];
+            /** @description The credit committee must decide */
+            committee: boolean;
+        };
+        LoanStep: {
+            stage: components["schemas"]["LoanStage"];
+            owner: components["schemas"]["Named"];
+            on: components["schemas"]["Day"];
+            by: string;
+            reason?: string;
+        };
+        LoanApplicationFull: {
+            application: components["schemas"]["LoanApplication"];
+            version: number;
+            details: components["schemas"]["LoanApplicationInput"];
+            members: components["schemas"]["LoanMember"][];
+            guarantors: components["schemas"]["LoanGuarantor"][];
+            security: components["schemas"]["LoanSecurity"][];
+            files: components["schemas"]["File"][];
+            /** @description As it is now; empty when it is decided */
+            checks: components["schemas"]["LoanCheck"][];
+            /** @description The credit committee must decide or has decided */
+            committee: boolean;
+            /** @description Why the payments cannot be worked out now */
+            problem?: string;
+            condition?: string;
+            /** @description Why it was rejected or withdrawn */
+            reason?: string;
+            approved_on?: components["schemas"]["Day"];
+            offer_until?: components["schemas"]["Day"];
+            /** @description The newest first */
+            steps: components["schemas"]["LoanStep"][];
+            /** @description Nobody decided yet */
+            may_change: boolean;
+        };
+        LoanFactsLine: {
+            name: string;
+            says: string;
+        };
+        LoanFacts: {
+            /** @description Of the application */
+            version: number;
+            institution: string;
+            title: string;
+            client: components["schemas"]["Named"];
+            /**
+             * Format: int64
+             * @description Of the application
+             */
+            number: number;
+            language: string;
+            languages: components["schemas"]["LoanFactsLanguage"][];
+            /** @description No: there are no words in this language yet, and somebody must read the sheet out in it */
+            in_language: boolean;
+            on: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            cost: components["schemas"]["LoanFactsLine"][];
+            good_to_know: components["schemas"]["LoanFactsLine"][];
+            terms: components["schemas"]["LoanAnswer"];
+            /** @description Headings and words around the figures */
+            words: {
+                [key: string]: string;
+            };
+            answer?: components["schemas"]["YesOrNo"];
+            answered_on?: components["schemas"]["Day"];
+        };
+        LoanFactsLanguage: {
+            code: string;
+            name: string;
+            /** @description The sheet has words in it */
+            there: boolean;
+        };
+        LoanFactsReply: {
+            version: components["schemas"]["Version"];
+            answer: components["schemas"]["YesOrNo"];
+            language: string;
+            /** @description Somebody read it to the client in this language */
+            read_out: boolean;
+            /** @description The signed sheet */
+            files: string[];
+        };
+        LoanRules: {
+            version: components["schemas"]["Version"];
+            /** @description All loans of a client take at most so many percent of the income */
+            debt_most?: components["schemas"]["Amount"];
+            /**
+             * @description What happens above it
+             * @enum {string}
+             */
+            debt_above: "refuse" | "committee";
+            /** @description One client, percent of the own capital. Empty: no limit */
+            one_client?: components["schemas"]["Amount"];
+            /** @description Connected clients together, percent of the own capital */
+            connected?: components["schemas"]["Amount"];
+            /** @description Staff and directors together, percent of the own capital */
+            staff?: components["schemas"]["Amount"];
+            /** @description One business sector, percent of all loans */
+            sector?: components["schemas"]["Amount"];
+            /** @description The limit of a sector counts when all loans together are more than this */
+            sector_from?: components["schemas"]["Amount"];
+            /** @description So many days the client can accept */
+            offer_days: number;
+            /** @description So many days the client can give the money back */
+            cooling_off_days: number;
+        };
+        LoanLimitUse: {
+            /** @enum {string} */
+            what: "one_client" | "connected" | "staff" | "sector";
+            /** @description Percent */
+            limit: string;
+            money?: string;
+            /** @description The most that is used now */
+            used?: string;
+            /** @description By whom */
+            by?: string;
+        };
+        LoanLimits: {
+            currency: string;
+            /** @description The own capital in the books of today */
+            capital: string;
+            /** @description All loans and approved applications */
+            loans: string;
+            items: components["schemas"]["LoanLimitUse"][];
+        };
+        /** @enum {string} */
+        ClientConnectionWhy: "same_owner" | "family" | "same_money" | "guarantee" | "director";
+        ClientConnection: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            with?: components["schemas"]["Named"];
+            why: components["schemas"]["ClientConnectionWhy"];
+            note?: string;
+            since: components["schemas"]["Day"];
+            until?: components["schemas"]["Day"];
+        };
+        ClientConnectionList: {
+            items: components["schemas"]["ClientConnection"][];
+            /** @description Everybody who counts as one borrower with this client */
+            together: components["schemas"]["Named"][];
+            /** @description A member of staff or a director */
+            works_here: boolean;
+            waits?: components["schemas"]["Waits"];
+        };
+        ClientConnectionInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The other client; empty for a director
+             */
+            with_id?: string;
+            why: components["schemas"]["ClientConnectionWhy"];
+            note?: string;
+            /** @description It does not count any more */
+            ended: boolean;
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -7575,6 +8197,16 @@ export interface components {
         /** @description The value "next" of the list before */
         Cursor: string;
         Limit: number;
+        /** @description Without it only those that are not over */
+        LoanStageIs: components["schemas"]["LoanStage"];
+        /** @description The member of staff who works on it now */
+        LoanOwner: string;
+        /** @description Where this client is the borrower, a member or a guarantor */
+        OfClient: string;
+        WhichClient: string;
+        ClientConnectionId: string;
+        /** @description Empty: the language of the client */
+        InLanguage: string;
     };
     requestBodies: never;
     headers: never;
@@ -14104,6 +14736,477 @@ export interface operations {
                     "application/json": components["schemas"]["SearchResult"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLoanApplications: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description Without it only those that are not over */
+                stage?: components["parameters"]["LoanStageIs"];
+                /** @description The member of staff who works on it now */
+                owner?: components["parameters"]["LoanOwner"];
+                /** @description Where this client is the borrower, a member or a guarantor */
+                client?: components["parameters"]["OfClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Applications for loans, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanApplicationSummary: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many applications are in each stage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanApplicationForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lists that the form of an application uses */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkLoanApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanApplicationInput"];
+            };
+        };
+        responses: {
+            /** @description The payments of a loan before it is sent, and what speaks against it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One application with everything in it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanApplicationFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLoanApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanApplicationInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveLoanApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanStageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveLoanApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanApproval"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveLoanInCommittee: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanApproval"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endLoanApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanApplicationEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanFacts: {
+        parameters: {
+            query?: {
+                /** @description Empty: the language of the client */
+                language?: components["parameters"]["InLanguage"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                client: components["parameters"]["WhichClient"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The facts sheet of a loan for one client, in one language */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanFacts"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerLoanFacts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                client: components["parameters"]["WhichClient"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanFactsReply"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanApplicationFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of an application */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lending limits, and how much debt a client can have */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLoanRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanRules"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lending limits in money, and how much of them is used */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanLimits"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who counts as one borrower together with a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientConnectionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientConnection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                connection: components["parameters"]["ClientConnectionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientConnectionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

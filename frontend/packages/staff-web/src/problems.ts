@@ -312,10 +312,34 @@ const texts: Record<string, string> = {
   cursor_wrong: 'The list has changed. Start again at the first page.',
   too_large: 'This is too large to be sent.',
   unknown_institution: 'No institution uses this address.',
+  above_asked: 'This is more than the client asked for.',
+  not_a_member: 'This client is not in the group or the application.',
+  one_borrower: 'A loan for a person or a company has one borrower.',
+  own_guarantor: 'Nobody can be the guarantor of the own loan.',
+  client_stays: 'Make a new application for another client.',
+  other_currency: 'Its value is in another currency than the loan.',
+  terms_stay: 'This product does not allow other terms for one loan.',
+  stage_same: 'It is in this stage already, and this person works on it.',
+  loan_stage_wrong: 'This cannot be done in the stage of this application. Open it again.',
+  loan_decided: 'This application is decided. Take back the yes first.',
+  no_offer: 'There is no facts sheet before the loan is approved.',
+  offer_over: 'The time to accept is over. The loan needs a new decision.',
+  paper_missing: 'Add the signed sheet.',
+  read_out_needed: 'There are no words in this language yet, so somebody must read the sheet out.',
+  both_in_one_loan: 'Both records are in the same loan application. End or change it first.',
+  group_loan: 'A member is in a loan application of this group. Change or end it first.',
+  security_in_use: 'An approved loan needs this security.',
+  people_missing: 'This needs more persons. A committee never decides with one alone.',
+  same_client: 'Choose another client.',
+  connected_already: 'This is known already.',
+  figures_wrong: 'What stands in { } is a figure. It must stay as it is.',
+  kind_wrong: 'This kind of client does not fit here.',
 };
 
 const named = new Set(['rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
-  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong']);
+  'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong',
+  'compliance_first', 'above_cycle', 'women_only', 'products_apart', 'too_many_loans', 'age_outside', 'employer_missing', 'guarantee_missing', 'security_gone', 'security_used', 'security_missing',
+  'value_old', 'income_missing', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed']);
 
 export type Problem = { code: string; text: string; field?: string };
 

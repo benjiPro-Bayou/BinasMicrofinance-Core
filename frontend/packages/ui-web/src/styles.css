@@ -365,3 +365,4 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .who .figures > * { padding: 12px 14px; }
   .who .figures strong { font-size: 18px; }
 }
+.sign-line { display: block; height: 34px; border-bottom: 1px solid var(--ink); }

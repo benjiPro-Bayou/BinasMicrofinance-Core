@@ -31,3 +31,6 @@ imports: [organisation]
 # The steps of a job come from outside, so that jobs know no money.
 jobs: [organisation]
 approvals: [organisation, messages, access, files]
+# Applications for loans, and who counts as one borrower. A loan account will
+# begin with an application that is ready.
+loans: [organisation, ledger, products, calculation, clients, groups, collateral, watch, files]
