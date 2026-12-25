@@ -189,7 +189,7 @@ func (m *Module) giveRoles(ctx context.Context, tx pgx.Tx, c change.Record, r ru
 			if err != nil {
 				return 0, err
 			}
-			if !mine.covers(name, right.Level, largest, s.Offices, office) {
+			if !m.mayGive(mine, name, right.Level, largest, s.Offices, office) {
 				return 0, httpapi.Wrong(at+"role_id", errGiving.Code, errGiving.Message)
 			}
 		}
@@ -279,7 +279,7 @@ var startingRoles = []startingRole{
 		see: []string{"limits.", "organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "matching.", "numbers.", "products.", "clients.client", "clients.rule", "clients.officer", "committee.", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "counter.", "remittances.", "jobs.", "reports.", "imports.", "loans.", "complaints."}},
 	{name: "Compliance officer", description: "Watches over rules, rights, clients at risk and the audit trail", offices: coreapi.RoleOfficesAll, exports: true,
 		see:   []string{"limits.", "organisation.", "access.", "approvals.", "audit.", "ledger.", "matching.", "numbers.", "products.", "clients.", "committee.", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "counter.", "remittances.", "jobs.", "reports.", "imports.", "loans."},
-		check: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "counter.rule", "remittances.rule"}, both: []string{"remittances.release", "limits.national", "watch.", "clients.risk", "clients.rule", "accounts.order", "accounts.handover", "loans.rule", "complaints."}},
+		check: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "counter.rule", "remittances.rule"}, both: []string{"remittances.release", "limits.national", "watch.", "clients.risk", "clients.rule", "accounts.order", "accounts.handover", "loans.rule", "complaints.", "monitoring."}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
 		see:  []string{"limits.", "organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "jobs.", "reports.report", "loans.", "counter.", "remittances."},
 		make: []string{"complaints.", "accounts.handover.make", "counter.rule", "remittances.rule", "limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment", "loans.change"}},
@@ -323,7 +323,7 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 	for _, s := range startingRoles {
 		has := func(list []string, name action.Name) bool {
 			return slices.ContainsFunc(list, func(w string) bool {
-				return w == "*" || w == name.Record() || w == string(name) || strings.HasSuffix(w, ".") && strings.HasPrefix(string(name), w)
+				return w == "*" && !m.catalogue.IsSecret(name) || w == name.Record() || w == string(name) || strings.HasSuffix(w, ".") && strings.HasPrefix(string(name), w)
 			})
 		}
 		rights := map[action.Name]cell{}
@@ -345,6 +345,9 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 	}
 	every := map[action.Name]cell{}
 	for _, d := range rows {
+		if m.catalogue.IsSecret(d.Name) {
+			continue
+		}
 		every[d.Name] = cell{Level: coreapi.RightLevelBoth}
 		if d.Kind == action.View {
 			every[d.Name] = cell{Level: coreapi.RightLevelSee}

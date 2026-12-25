@@ -24,9 +24,10 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
-// notInEmergency: with these somebody could make the few hours longer.
-func notInEmergency(name action.Name) bool {
-	return name.Module() == "access" && !slices.Contains([]action.Name{"access.user.unlock", "access.user.sign_out", "access.session.end"}, name) && !strings.HasSuffix(string(name), ".view")
+// notInEmergency: with these somebody could make the few hours longer, or read
+// what must stay secret.
+func (m *Module) notInEmergency(name action.Name) bool {
+	return m.catalogue.IsSecret(name) || name.Module() == "access" && !slices.Contains([]action.Name{"access.user.unlock", "access.user.sign_out", "access.session.end"}, name) && !strings.HasSuffix(string(name), ".view")
 }
 
 // waitsFor: an old request surprises everybody.
@@ -98,7 +99,7 @@ func (m *Module) AskEmergency(ctx context.Context, tx pgx.Tx, keys *personal.Key
 		return err
 	}
 	name := action.Name(in.Action)
-	if !slices.ContainsFunc(m.catalogue.Rows(), func(d action.Definition) bool { return d.Name == name }) || notInEmergency(name) {
+	if !slices.ContainsFunc(m.catalogue.Rows(), func(d action.Definition) bool { return d.Name == name }) || m.notInEmergency(name) {
 		return httpapi.Wrong("action", "action_not_here", "this right is not given for an emergency")
 	}
 	r, err := readRules(ctx, tx)
