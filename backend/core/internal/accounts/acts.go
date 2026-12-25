@@ -190,7 +190,7 @@ func (m *Module) People(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 				return err
 			}
 		}
-		return h.join(ctx, tx, c, fresh)
+		return h.join(ctx, tx, c, c.BusinessDate, fresh)
 	})
 }
 

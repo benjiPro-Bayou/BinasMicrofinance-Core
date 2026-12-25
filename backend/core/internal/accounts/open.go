@@ -135,7 +135,7 @@ func Form(ctx context.Context, q database.Querier, client uuid.UUID, kind coreap
 
 // belong checks the other owners and the signers of an account.
 func belong(ctx context.Context, q database.Querier, t products.AccountTerms, today day.Date, client uuid.UUID, in []coreapi.AccountPersonInput, was []person) error {
-	ids, seen := []uuid.UUID{}, []uuid.UUID{client}
+	ids := []uuid.UUID{}
 	for _, p := range in {
 		ids = append(ids, p.ClientId)
 	}
@@ -143,7 +143,11 @@ func belong(ctx context.Context, q database.Querier, t products.AccountTerms, to
 	if err != nil {
 		return err
 	}
-	owners := 1
+	return belongTo(who, t, today, client, in, was)
+}
+
+func belongTo(who map[uuid.UUID]clients.Holder, t products.AccountTerms, today day.Date, client uuid.UUID, in []coreapi.AccountPersonInput, was []person) error {
+	seen, owners := []uuid.UUID{client}, 1
 	for n, p := range in {
 		field := fmt.Sprintf("people.%d.client_id", n)
 		h, there := who[p.ClientId]
@@ -211,9 +215,9 @@ func asPeople(in []coreapi.AccountPersonInput) (out []person) {
 	return out
 }
 
-func (h *held) join(ctx context.Context, tx pgx.Tx, c change.Record, list []person) error {
+func (h *held) join(ctx context.Context, tx pgx.Tx, c change.Record, on day.Date, list []person) error {
 	for _, p := range list {
-		if _, err := tx.Exec(ctx, `INSERT INTO accounts.person (account_id, client_id, role, from_on, change_id) VALUES ($1, $2, $3, $4, $5)`, h.id, p.client, p.role, c.BusinessDate, c.ID); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO accounts.person (account_id, client_id, role, from_on, change_id) VALUES ($1, $2, $3, $4, $5)`, h.id, p.client, p.role, on, c.ID); err != nil {
 			return err
 		}
 	}
@@ -254,7 +258,7 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 	if err := h.rule(client.Kind, in.Signing, in.AllAbove, people); err != nil {
 		return 0, err
 	}
-	if err := h.special(in, c.BusinessDate); err != nil {
+	if err := h.special(in, c.BusinessDate, false); err != nil {
 		return 0, err
 	}
 	if err := h.agrees(ctx, tx, in.Deposit, saver(client, c.BusinessDate)); err != nil {
@@ -282,12 +286,13 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 				return err
 			}
 		}
-		return h.join(ctx, tx, c, people)
+		return h.join(ctx, tx, c, c.BusinessDate, people)
 	})
 }
 
-// special takes what only some accounts have.
-func (h *held) special(in coreapi.AccountOpening, today day.Date) error {
+// special takes what only some accounts have. An old account can be for a child
+// who is grown, or for a goal whose day is over.
+func (h *held) special(in coreapi.AccountOpening, today day.Date, old bool) error {
 	if t := h.terms.Type; t.GuardianUntil > 0 {
 		if in.Child == nil {
 			return httpapi.Wrong("child", "field_missing", "say for which child this account is")
@@ -299,7 +304,7 @@ func (h *held) special(in coreapi.AccountOpening, today day.Date) error {
 			return httpapi.Wrong("child.born_on", "date_wrong", "this day has not come yet")
 		}
 		age := in.Child.BornOn.YearsTo(today)
-		if age >= t.GuardianUntil || age < t.AgeLeast || t.AgeMost > 0 && age > t.AgeMost {
+		if !old && (age >= t.GuardianUntil || age < t.AgeLeast || t.AgeMost > 0 && age > t.AgeMost) {
 			return httpapi.Wrong("child.born_on", "age_wrong", "the age does not fit this account")
 		}
 		h.details.Child = in.Child
@@ -316,7 +321,7 @@ func (h *held) special(in coreapi.AccountOpening, today day.Date) error {
 		if _, err := h.positive("goal.amount", in.Goal.Amount); err != nil {
 			return err
 		}
-		if in.Goal.Until != nil && !today.Before(*in.Goal.Until) {
+		if !old && in.Goal.Until != nil && !today.Before(*in.Goal.Until) {
 			return httpapi.Wrong("goal.until", "date_wrong", "this day must come later")
 		}
 		h.details.Goal = in.Goal

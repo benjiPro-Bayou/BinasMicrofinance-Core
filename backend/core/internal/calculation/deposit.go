@@ -29,7 +29,13 @@ func (d Deposit) Grow(until day.Date) ([]Posting, error) {
 }
 
 func grow(rule Rule, first, until day.Date, movements []Movement) ([]Posting, error) {
-	list, e, balance, err := Statement([]Version{{first, rule}}, first, until, movements)
+	return GoOn(rule, first, first, until, decimal.Zero, decimal.Zero, movements)
+}
+
+// GoOn gives the postings of a deposit from a later day on, as Resume does,
+// with the last one on the day of the end.
+func GoOn(rule Rule, began, first, until day.Date, opening, brought decimal.Decimal, movements []Movement) ([]Posting, error) {
+	list, e, balance, err := Resume([]Version{{first, rule}}, began, first, until, opening, brought, movements)
 	if err != nil {
 		return nil, err
 	}
