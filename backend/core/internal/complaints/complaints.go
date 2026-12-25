@@ -246,7 +246,7 @@ func (m *Module) Take(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change
 	if err != nil {
 		return 0, err
 	}
-	due, err := lastDay(ctx, tx, client.Office, c.BusinessDate, rule.Days)
+	due, err := organisation.After(ctx, tx, client.Office, c.BusinessDate, rule.Days)
 	if err != nil {
 		return 0, err
 	}
@@ -284,21 +284,6 @@ func (m *Module) mine(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change
 		return nil
 	}
 	return m.Staff(ctx, tx, k, []uuid.UUID{owner}, yours, values)
-}
-
-// lastDay counts working days of the office, beginning on the next day.
-func lastDay(ctx context.Context, q database.Querier, office uuid.UUID, from day.Date, days int) (day.Date, error) {
-	calendar, err := organisation.ReadCalendar(ctx, q, office, from)
-	if err != nil {
-		return from, err
-	}
-	d := from
-	for tries := 0; days > 0 && tries < 400; tries++ {
-		if d = d.Add(1); calendar.Open(d) {
-			days--
-		}
-	}
-	return d, nil
 }
 
 // Pass gives a complaint to somebody else.

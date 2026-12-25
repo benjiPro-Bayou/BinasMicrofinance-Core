@@ -87,3 +87,18 @@ func (c Calendar) Due(d day.Date) (due day.Date, withNext bool, err error) {
 	}
 	return d, false, fmt.Errorf("calendar: no working day near %s", d)
 }
+
+// After counts working days of an office, beginning on the next day.
+func After(ctx context.Context, q database.Querier, office uuid.UUID, from day.Date, days int) (day.Date, error) {
+	calendar, err := ReadCalendar(ctx, q, office, from)
+	if err != nil {
+		return from, err
+	}
+	d := from
+	for tries := 0; days > 0 && tries < 400; tries++ {
+		if d = d.Add(1); calendar.Open(d) {
+			days--
+		}
+	}
+	return d, nil
+}

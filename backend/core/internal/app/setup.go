@@ -355,16 +355,23 @@ func (a *App) setupChecking(ctx context.Context, q database.Querier) (f setup.Fa
 		return f, err
 	}
 	checkers, err := a.access.CountCheckers(ctx, q)
-	alone, all := 0, 0
+	alone, all, compliance := 0, 0, false
 	for _, d := range a.catalogue.Rows() {
 		if d.Kind != action.View && d.Check == action.Before {
 			all++
-			if checkers[d.Name] < 2 {
+			switch {
+			case checkers[d.Name] >= 2:
+			case a.catalogue.IsSecret(d.Name):
+				compliance = true
+			default:
 				alone++
 			}
 		}
 	}
 	f.Found = fmt.Sprintf("%d kinds of changes need a second person, %s", all, counted(rules, "own rule", "own rules"))
+	if compliance {
+		f.Miss("Give two people the role of the compliance office. Administrators do not see its work, so they cannot check it.")
+	}
 	if alone > 0 {
 		f.Miss("%s fewer than two people who can check. Nobody checks the own request, so this work can stand still.", counted(alone, "kind of change has", "kinds of changes have"))
 	}
