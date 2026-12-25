@@ -7,11 +7,11 @@ import type { Schemas } from '@binas/api-client';
 import { amount } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
 import { findOffices, findStaff, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { zero } from '@binas/staff-web/loans/parts';
+import { loanStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
 import { useRights } from '@binas/staff-web/me';
 import { fullDay, NewestFirst } from '@binas/staff-web/parts';
 import { home as applications } from './edit';
-import { zero } from './parts';
-import { loanStates, placeOfLoan, some } from './words';
 
 type Status = Schemas['LoanStatus'];
 

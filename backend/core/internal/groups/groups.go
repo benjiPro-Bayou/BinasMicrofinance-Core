@@ -60,7 +60,7 @@ func (m *Module) Join(c *clients.Module) {
 	c.Closed = append(c.Closed, m.closed)
 	c.Stays = append(c.Stays, m.stays)
 	c.Moved = append(c.Moved, m.moved)
-	c.Assigned = append(c.Assigned, m.assigned)
+	c.Together = everybody
 	c.Joined = append(c.Joined, m.joined)
 }
 

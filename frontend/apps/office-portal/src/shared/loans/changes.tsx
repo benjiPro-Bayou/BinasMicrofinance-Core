@@ -10,9 +10,9 @@ import { corrected } from '@binas/staff-web/correcting';
 import { useCalm, useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import type { Known } from './loan';
-import { zero } from './parts';
+import { zero } from '@binas/staff-web/loans/parts';
 import { AccountChoice, NoAccount, nobody, Signers, usePreview, usual, type Preview, type Signed } from './payments';
-import { loanUnits, read, some } from './words';
+import { loanUnits, read, some } from '@binas/staff-web/loans/words';
 
 type Figures = Schemas['LoanPlanFigures'];
 const digits = (text: string) => text.replace(/\D/g, '').slice(0, 3);

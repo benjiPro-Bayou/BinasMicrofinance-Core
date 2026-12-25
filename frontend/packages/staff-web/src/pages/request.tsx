@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, Card, Chip, Confirm, Details, Note, PageHead, TextArea } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
+import { amount } from '../amounts';
 import { core, newNotice } from '../core';
 import { Changes } from '../changes';
 import { FileList } from '../clients/files';
@@ -12,16 +13,18 @@ import { TestCode } from '../codes';
 import { correct } from '../correcting';
 import { useLoad, useSaving } from '../data';
 import { fullTime, Loaded, Went } from '../parts';
+import { useRights } from '../me';
 import { useGo } from '../portal';
 import { problemOf } from '../problems';
 import { recordName } from '../records';
-import { ownRequests, placeOf, stateOf } from '../requests';
+import { ownRequests, placeOf, stateOf, votesOf } from '../requests';
+import { LoanInShort } from '../loans/short';
 
 type Full = Schemas['ApprovalFull'];
 type Answer = Schemas['ApprovalAnswerInput']['answer'];
 const events: Record<Schemas['ApprovalEvent']['what'], string> = {
   sent: 'Sent for approval', approved: 'Approved', rejected: 'Rejected', sent_back: 'Sent back', corrected: 'Corrected, see the new request', taken_back: 'Taken back',
-  reminded: 'The checkers got a reminder', raised: 'Nobody answered in time, so a higher office was told', ended: 'Ended without an answer',
+  reminded: 'The checkers got a reminder', raised: 'Nobody answered in time, so a higher office was told', ended: 'Ended without an answer', against: 'Voted no', abstained: 'Has no opinion',
 };
 
 export function Request({ id }: { id: string }) {
@@ -39,11 +42,12 @@ function Known({ full, again }: { full: Full; again: () => void }) {
   const link = (id: string, text: string) => <Link href={`/${workspace}/to-check/${id}`}>{text}</Link>;
   const logo = typeof full.content?.logo === 'string' ? full.content.logo : undefined;
   // Who decides about a loan wants to see its checks and payments too.
-  const loan = workspace === 'back-office' && r.record === 'loans.application' && full.lines[0]?.values.some((v) => v.old !== undefined);
+  const aboutLoan = useRights().sees('loans.application.view') && r.record === 'loans.application' && r.record_id !== undefined && full.lines[0]?.values.some((v) => v.old !== undefined);
+  const loan = aboutLoan && workspace === 'back-office';
   return (
     <>
       <PageHead title={`Request ${r.number}`} crumb={<Link href={`/${workspace}/to-check`}>{ownRequests(workspace) ? 'My requests' : 'To check'}</Link>}><Chip tone={tone}>{state}</Chip></PageHead>
-      {answered?.state === 'waiting' && <Note tone="good">You agreed. One more person must agree before it happens.</Note>}
+      {answered?.state === 'waiting' && <Note tone="good">{r.votes ? 'Your vote is kept. The committee goes on.' : 'You agreed. One more person must agree before it happens.'}</Note>}
       {answered?.code_sent !== undefined && (answered.code_sent
         ? <Note tone="good">A code with 8 digits is on the way to the registered phone.</Note>
         : <Note tone="wait">It is done, but no SMS company took the code. Open the user and send it again later.</Note>)}
@@ -52,14 +56,15 @@ function Known({ full, again }: { full: Full; again: () => void }) {
       <Card title="Request">
         <Details items={[
           ['Action', r.action_text], ['Record', `${recordName(r.record, r.action)}${r.name ? ` ${r.name}` : ''}`], ['Office', r.office?.name ?? 'Whole institution'],
-          ...(r.amount ? [['Amount', <span key="amount" className="num">{r.amount}</span>] as [string, React.ReactNode]] : []),
+          ...(r.amount ? [['Amount', <span key="amount" className="num">{amount(r.amount)}</span>] as [string, React.ReactNode]] : []),
           ['Maker', r.maker], ['Made', fullTime(r.asked_at)], ['From', full.origin ?? 'Not known'], ['Note', full.note || 'None'],
-          ['Who must agree', full.who.join(' and ')], ...(full.ends_at && r.state === 'waiting' ? [['Ends without an answer', fullTime(full.ends_at)] as [string, string]] : []),
+          ['Who must agree', new Set(full.who).size < full.who.length ? `${full.who[0]}, ${full.who.length} different persons` : full.who.join(' and ')], ...(r.votes ? [['Votes', votesOf(r)] as [string, string]] : []), ...(full.ends_at && r.state === 'waiting' ? [['Ends without an answer', fullTime(full.ends_at)] as [string, string]] : []),
           ...(loan ? [['Look at', <Link key="loan" href={`/back-office/loan-applications/${r.record_id}`}>The checks and payments</Link>] as [string, React.ReactNode]] : []),
           ...(full.corrects ? [['Replaces', link(full.corrects, 'The request that was sent back')] as [string, React.ReactNode]] : []),
           ...(full.corrected_by ? [['Replaced by', link(full.corrected_by, 'The corrected request')] as [string, React.ReactNode]] : []),
         ]} />
       </Card>
+      {aboutLoan && !loan && <LoanInShort id={r.record_id!} />}
       {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {full.lines.map((l, n) => (
         <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record, r.action)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
@@ -72,7 +77,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
       {(full.may_correct || full.may_take_back) && <Own full={full} again={again} />}
       <Card title="History">
         <ul className="changes">{full.history.map((h, n) => (
-          <li key={n}><strong>{events[h.what]}</strong>{h.by && `, ${h.by}`}{h.for && ` for ${h.for}`}, {fullTime(h.at)}{h.reason && h.what !== 'sent' && <><br /><span>{h.reason}</span></>}</li>
+          <li key={n}><strong>{r.votes && h.what === 'approved' ? 'Voted yes' : events[h.what]}</strong>{h.by && `, ${h.by}`}{h.for && ` for ${h.for}`}, {fullTime(h.at)}{h.reason && h.what !== 'sent' && <><br /><span>{h.reason}</span></>}</li>
         ))}</ul>
       </Card>
     </>
@@ -94,15 +99,23 @@ function Check({ full: { request: r }, done }: { full: Full; done: (answer: Sche
   };
   const { problem } = saving;
   return (
-    <Card title="Your answer">
-      <TextArea label="Reason, for reject and send back" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} problem={saving.at('reason')} />
+    <Card title={r.votes ? 'Your vote' : 'Your answer'}>
+      <TextArea label={r.votes ? 'Reason, for no, no opinion and send back' : 'Reason, for reject and send back'} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} problem={saving.at('reason')} />
       {problem && problem.field !== 'reason' && <Note tone="bad">{r.afterwards ? '' : 'This cannot be done now: '}{problem.text}</Note>}
-      <div className="row">
+      {r.votes ? (
+        <div className="row">
+          <Button look="main" disabled={saving.busy} onClick={() => void say('approve')}>Yes</Button>
+          <Button look="danger" disabled={saving.busy} onClick={() => void say('against')}>No</Button>
+          <Button disabled={saving.busy} onClick={() => void say('abstain')}>No opinion</Button>
+          <Button disabled={saving.busy} onClick={() => void say('send_back')}>Send back</Button>
+        </div>
+      ) : <div className="row">
         <Button look="main" disabled={saving.busy} onClick={() => void say('approve')}>{r.afterwards ? 'It was right' : 'Approve'}</Button>
         {!r.afterwards && <Button disabled={saving.busy} onClick={() => void say('send_back')}>Send back</Button>}
         <Button look="danger" disabled={saving.busy} onClick={() => void say('reject')}>{r.afterwards ? 'It was not right' : 'Reject'}</Button>
-      </div>
-      {!r.afterwards && <p className="soft">Everything is checked again when you approve.</p>}
+      </div>}
+      {r.votes ? <p className="soft">Everybody votes once. {r.checkers} times yes approves the loan, {r.checkers} times no rejects the request.</p>
+        : !r.afterwards && <p className="soft">Everything is checked again when you approve.</p>}
     </Card>
   );
 }
