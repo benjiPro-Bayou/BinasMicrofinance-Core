@@ -1047,6 +1047,205 @@
         "SELECT coalesce(o.district, o.office) AS \"District\", sum(l.principal) AS \"Principal\" FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id",
         "WHERE l.currency = :currency AND l.status = 'active' GROUP BY 1 HAVING sum(l.principal) > 0 ORDER BY 2 DESC, 1"
       ]
+    },
+    {
+      "name": "Savings movement",
+      "description": "What each product held at the start, what came in and went out, and what it held at the end. It counts to the last day end. Between offices is money of accounts that moved to another office.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Accounts",
+        "Start",
+        "Came in",
+        "Went out",
+        "Between offices",
+        "End"
+      ],
+      "query": [
+        "WITH edge AS (SELECT (SELECT max(on_day) FROM report.accounts_days WHERE on_day < :from) AS before, (SELECT min(on_day) FROM report.accounts_days WHERE on_day >= :from) AS first, (SELECT max(on_day) FROM report.accounts_days WHERE on_day <= :to) AS last),",
+        "s AS (SELECT d.product_id, sum(d.accounts) FILTER (WHERE d.on_day = e.last) AS accounts, coalesce(sum(d.came) FILTER (WHERE d.on_day >= :from), 0) AS came, coalesce(sum(d.went) FILTER (WHERE d.on_day >= :from), 0) AS went,",
+        "  coalesce(CASE WHEN e.before IS NULL THEN sum(d.balance - d.came + d.went) FILTER (WHERE d.on_day = e.first) ELSE sum(d.balance) FILTER (WHERE d.on_day = e.before) END, 0) AS started, coalesce(sum(d.balance) FILTER (WHERE d.on_day = e.last), 0) AS ended",
+        "  FROM edge e JOIN report.accounts_days d ON d.on_day BETWEEN coalesce(e.before, e.first) AND e.last WHERE d.currency = :currency GROUP BY d.product_id, e.before)",
+        "SELECT p.item AS \"Product\", s.accounts AS \"Accounts\", round(s.started, 2) AS \"Start\", round(s.came, 2) AS \"Came in\", round(s.went, 2) AS \"Went out\", round(s.ended - s.started - s.came + s.went, 2) AS \"Between offices\", round(s.ended, 2) AS \"End\"",
+        "FROM s JOIN report.products_items p ON p.item_id = s.product_id WHERE s.accounts > 0 OR s.started <> 0 OR s.came <> 0 OR s.went <> 0 ORDER BY 1"
+      ]
+    },
+    {
+      "name": "Savings movement by day",
+      "description": "What came into and went out of all savings and deposits on each day, and what was there at its end.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Came in",
+        "Went out"
+      ],
+      "query": [
+        "SELECT d.on_day AS \"Day\", round(sum(d.came), 2) AS \"Came in\", round(sum(d.went), 2) AS \"Went out\", round(sum(d.balance), 2) AS \"At the end of the day\"",
+        "FROM report.accounts_days d WHERE d.currency = :currency AND d.on_day BETWEEN :from AND :to GROUP BY 1 ORDER BY 1"
+      ]
+    },
+    {
+      "name": "Unclaimed accounts",
+      "description": "Every account that no client used for a very long time, the longest first, with the money that belongs to the client.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Money"
+      ],
+      "hidden": [
+        "Account"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", a.number AS \"Account\", c.client AS \"Client\", p.item AS \"Product\", CASE a.status WHEN 'dormant' THEN 'Dormant' ELSE 'Unclaimed' END AS \"State\", a.used_on AS \"Not used since\", a.balance + a.unclaimed AS \"Money\"",
+        "FROM report.accounts_accounts a JOIN report.organisation_offices o ON o.office_id = a.office_id JOIN report.products_items p ON p.item_id = a.product_id LEFT JOIN report.clients_clients c ON c.client_id = a.client_id",
+        "WHERE a.status IN ('dormant', 'unclaimed') AND a.currency = :currency ORDER BY a.used_on, a.number"
+      ]
+    },
+    {
+      "name": "Complaints by kind",
+      "description": "Complaints that came in these days by what they are about, how many were late, and in how many the client was right.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Complaints",
+        "Open",
+        "Late",
+        "Client was right"
+      ],
+      "query": [
+        "SELECT CASE c.about WHEN 'payment' THEN 'A payment' WHEN 'loan' THEN 'A loan' WHEN 'fee' THEN 'A fee' WHEN 'account' THEN 'An account' ELSE 'Staff or something else' END AS \"About\", count(*) AS \"Complaints\", count(*) FILTER (WHERE c.state = 'open') AS \"Open\", count(*) FILTER (WHERE c.answered_late OR c.state = 'open' AND c.due_on < b.date) AS \"Late\",",
+        "  count(*) FILTER (WHERE c.result IN ('right', 'partly')) AS \"Client was right\", round(avg(c.answered_on - c.taken_on), 1) AS \"Days to answer\"",
+        "FROM report.complaints_complaints c CROSS JOIN report.organisation_business_date b WHERE c.taken_on BETWEEN :from AND :to GROUP BY 1 ORDER BY 2 DESC, 1"
+      ]
+    },
+    {
+      "name": "Complaints by office",
+      "description": "Complaints that came in these days in each office, and how fast they were answered.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Complaints",
+        "Open",
+        "Late"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\", count(*) AS \"Complaints\", count(*) FILTER (WHERE c.state = 'open') AS \"Open\", count(*) FILTER (WHERE c.answered_late OR c.state = 'open' AND c.due_on < b.date) AS \"Late\", round(avg(c.answered_on - c.taken_on), 1) AS \"Days to answer\"",
+        "FROM report.complaints_complaints c JOIN report.organisation_offices o ON o.office_id = c.office_id CROSS JOIN report.organisation_business_date b WHERE c.taken_on BETWEEN :from AND :to GROUP BY o.office_id, o.district, o.office ORDER BY 3 DESC, 2"
+      ]
+    },
+    {
+      "name": "Late loans and the next step",
+      "description": "What comes next for every loan that is late, who does it and until when.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Late amount"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", s.first_name || ' ' || s.last_name AS \"Loan officer\", l.number AS \"Loan\", c.client AS \"Client\", r.began_on AS \"Late since\", l.late AS \"Late amount\", r.broken_promises AS \"Broken promises\",",
+        "  CASE r.next_step WHEN 'message' THEN 'A message' WHEN 'call' THEN 'A call' WHEN 'visit' THEN 'A visit' WHEN 'letter' THEN 'A letter' WHEN 'notice' THEN 'The last letter' WHEN 'decision' THEN 'A decision' END AS \"Next step\", CASE r.next_who WHEN 'system' THEN 'The system' WHEN 'officer' THEN 'Loan officer' WHEN 'manager' THEN 'Branch manager' WHEN 'committee' THEN 'Credit committee' END AS \"Who\", r.next_before AS \"Before\"",
+        "FROM report.recovery_late r JOIN report.loans_loans l ON l.loan_id = r.loan_id JOIN report.organisation_offices o ON o.office_id = r.office_id LEFT JOIN report.organisation_staff s ON s.employee_id = r.officer_id LEFT JOIN report.clients_clients c ON c.client_id = r.client_id",
+        "WHERE r.currency = :currency AND r.over_on IS NULL ORDER BY r.next_before NULLS LAST, l.number"
+      ]
+    },
+    {
+      "name": "Promises of clients",
+      "description": "What clients of late loans promised to pay in these days, and what they paid.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Promised",
+        "Paid"
+      ],
+      "query": [
+        "SELECT p.pay_on AS \"Promised for\", o.office AS \"Office\", l.number AS \"Loan\", c.client AS \"Client\", p.amount AS \"Promised\", coalesce(p.paid, 0) AS \"Paid\", CASE p.state WHEN 'waiting' THEN 'Waiting' WHEN 'kept' THEN 'Kept' WHEN 'broken' THEN 'Broken' ELSE 'Replaced' END AS \"State\"",
+        "FROM report.recovery_promises p JOIN report.loans_loans l ON l.loan_id = p.loan_id JOIN report.organisation_offices o ON o.office_id = p.office_id LEFT JOIN report.clients_clients c ON c.client_id = p.client_id",
+        "WHERE p.currency = :currency AND p.pay_on BETWEEN :from AND :to ORDER BY 1, 3, p.promise_id"
+      ]
+    },
+    {
+      "name": "Provisions by category",
+      "description": "What is put aside for loans at the last month end until this day, both ways, by category and stage.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "SELECT s.ends_on AS \"End of the month\", CASE s.way WHEN 'regulator' THEN 'By days late' ELSE 'Expected loss' END AS \"Way\", CASE WHEN s.category IS NULL THEN 'Without a rule' WHEN s.way = 'own' THEN 'Stage ' || s.category ELSE s.category END AS \"Category\", s.rate AS \"Percent\", sum(s.loans)::bigint AS \"Loans\", sum(s.balance) AS \"Balance\", sum(s.security) AS \"Security\", sum(s.amount) AS \"Put aside\",",
+        "  CASE WHEN s.state = 'booked' AND s.booked_way = s.way THEN 'Yes' ELSE 'No' END AS \"In the books\"",
+        "FROM report.provisions_sums s WHERE s.currency = :currency AND s.ends_on = (SELECT max(ends_on) FROM report.provisions_sums WHERE ends_on <= :day) GROUP BY s.ends_on, s.way, s.category, s.from_days, s.rate, s.state, s.booked_way ORDER BY s.way DESC, s.from_days NULLS LAST, s.category"
+      ]
+    },
+    {
+      "name": "Provisions by office",
+      "description": "What is put aside for the loans of each office at the last month end until this day, both ways.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Loans",
+        "Principal",
+        "By days late",
+        "Expected loss"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\", s.ends_on AS \"End of the month\", (sum(s.loans) FILTER (WHERE s.way = 'regulator'))::bigint AS \"Loans\", sum(s.balance) FILTER (WHERE s.way = 'regulator') AS \"Principal\",",
+        "  sum(s.amount) FILTER (WHERE s.way = 'regulator') AS \"By days late\", sum(s.amount) FILTER (WHERE s.way = 'own') AS \"Expected loss\"",
+        "FROM report.provisions_sums s JOIN report.organisation_offices o ON o.office_id = s.office_id WHERE s.currency = :currency AND s.ends_on = (SELECT max(ends_on) FROM report.provisions_sums WHERE ends_on <= :day)",
+        "GROUP BY o.office_id, o.district, o.office, s.ends_on ORDER BY o.district NULLS FIRST, o.office"
+      ]
+    },
+    {
+      "name": "Guarantees and unused credit lines",
+      "description": "What may become a debt of a client one day, the one that ends first on top. It is not in the balance sheet.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Can still come",
+        "Security"
+      ],
+      "query": [
+        "SELECT d.number AS \"Number\", CASE d.kind WHEN 'guarantee' THEN 'Guarantee' WHEN 'letter_of_credit' THEN 'Letter of credit' ELSE 'Credit line' END AS \"Kind\", o.office AS \"Office\", c.client AS \"Client\", d.beneficiary AS \"For whom\", d.can_still_come AS \"Can still come\", d.security AS \"Security\", d.ends_on AS \"Last day\"",
+        "FROM report.possible_debts d JOIN report.organisation_offices o ON o.office_id = d.office_id LEFT JOIN report.clients_clients c ON c.client_id = d.client_id WHERE d.currency = :currency AND d.closed_on IS NULL ORDER BY d.ends_on, d.debt_id"
+      ]
     }
   ]
 }

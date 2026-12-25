@@ -25,8 +25,8 @@
 | 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
-| 2E Loan accounts | Ready; charges added by hand are missing |
-| 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
+| 2E Loan accounts | Ready |
+| 2J Reports by time, kept reports and ready reports | Ready |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
 | 2F The counter | Ready for savings, loan payments and money sent by name |
@@ -876,7 +876,8 @@ their second month.
 
 Limits:
 
-- **Not built yet:** charges that a person adds by hand to a loan.
+- A charge that a person adds by hand gets no tax on top, and its income goes to
+  the accounts of the fees of the product. It can be taken back like a payment.
 - A loan payment in cash counts from today and is taken back only on the same day
   and at the counter, as with savings. A cheque goes into savings first.
 - The ready reports of loans show how a loan stood at the last day end. An
@@ -923,8 +924,7 @@ Limits:
   the comparison. Tests in a browser: `apps/office-portal/tests/closing.spec.ts`.
 - Speed, on the small test machine with 800 branches, 30 accounts and 169 days: a
   statement over all branches takes 0.4 to 0.7 seconds, one of a district 0.02.
-- **Provisions (4.9)** have their own section below. **Possible debts (4.15)** and
-  dividends are not here yet.
+- **Provisions (4.9)** and **possible debts (4.15)** have their own sections below.
 - The cash flow statement goes by a setting of each ledger account: cash, daily
   work, investing or financing. The institution's accountant must confirm it.
 - Unmatched money moves to ledger accounts only. Moving it to the account of a
@@ -968,6 +968,24 @@ Limits:
 - Changing active criteria was impossible before, because the test compared them
   with themselves. That is repaired.
 
+## 2I Possible debts
+
+Decisions: the second half of `docs/decisions/0036-provisions.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A4.11 guarantees and unused credit lines stand under the balance sheet and count in the lending limits of one client; parts of a loan that are not paid out yet count too | `TestPossibleDebts`, `TestALoanInParts`, `apps/office-portal/tests/possible-debts.spec.ts` | Only in the currency of the institution, until there are exchange rates |
+
+Limits:
+
+- A possible debt is written down by hand. Nobody can draw on a credit line in the
+  system, and nothing is booked when one is used: the payment or the loan is booked
+  where it happens. Papers cannot be attached yet.
+- They do not count in the limits for staff and for sectors, and the security is
+  not taken off.
+- Numbers can have gaps, because a request that is refused uses one.
+- Nobody gets a message when a last day passes. The list "Last day passed" shows it.
+
 ## 2J Reports by time and kept reports, the first half
 
 A report goes to people or roles each day, week or month and is kept. Decisions:
@@ -981,17 +999,40 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** sending to a partner or a folder, and files by e-mail. Ready
-  reports of loans: `TestReportsOnLoans`.
+- **Not built:** sending to a partner or a folder, and files by e-mail.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The
   real speed was not measured; that is part of 2L.
 - Which columns hide their digits is chosen by the author of a report. No report of
-  today holds such numbers, except "Payments of loans".
+  today holds such numbers, except "Payments of loans" and "Unclaimed accounts".
 - Kept reports are removed after 400 days. This is not a setting yet.
 - An installation that exists already must give its roles the new rights: "Send
   reports by time", "Take a file with more than 20,000 rows" and "See whole numbers".
 - A copy without a storage for files cannot keep reports. Sendings fail there.
+
+## 2J Ready reports, the second half
+
+Ten more ready reports: savings movement (by product, and by day), unclaimed
+accounts, complaints (by kind, and by office), late loans and the next step,
+promises of clients, provisions (by category, and by office), and guarantees and
+unused credit lines. Loans by risk range and the sum of dormant money for each
+office are in "Loans by late days" and "Dormant and unclaimed money" since before.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| Start, what came, what went and end fit each other, also when a client pays after the day end | `TestReportsOnSavingsMovement` | The day end adds up each day; days before this version are not there |
+| Each person sees only the own offices | `TestReportsOnSavingsMovement`, `TestReportsOnTheRest`: a branch manager and a second branch | |
+
+Limits:
+
+- "Savings movement" counts to the last day end, not to this moment. When no day
+  before the first one is kept, the start is worked out from the first day.
+- Money of accounts that moved to another office stands in "Between offices". For
+  the whole institution it is zero.
+- What is taken back lessens the side on which it stood, so it does not count as
+  new money.
+- An institution that exists already adds the reports itself, from
+  `deploy/start/ethiopia.json`.
 
 ## 2K Compliance: cases, ratios and reports for the authority
 

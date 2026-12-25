@@ -60,6 +60,15 @@ func TestAReportWaitsForTheCopy(t *testing.T) {
 	line := NewLine(4, time.Second)
 	order := inside.ReportOrder{Query: `SELECT count(*) AS n FROM sample`, Rows: 10}
 
+	// The other tests make databases at the same time, so the copy can be far
+	// behind before this test holds it back. The wait below is only for what is
+	// made here.
+	var place string
+	if err := db.App.QueryRow(ctx, `SELECT pg_current_wal_flush_lsn()::text`).Scan(&place); err != nil {
+		t.Fatal(err)
+	}
+	hold(`WAIT FOR LSN '` + place + `' WITH (MODE 'standby_replay', TIMEOUT '2min')`)
+
 	// The login and the row are made while the copy stands still.
 	hold(`SELECT pg_wal_replay_pause()`)
 	db.Exec(t, `CREATE ROLE `+name+` LOGIN PASSWORD 'secret' IN ROLE binas_app`)
@@ -81,7 +90,7 @@ func TestAReportWaitsForTheCopy(t *testing.T) {
 	}
 	hold(`SELECT pg_wal_replay_resume()`)
 	if r := <-done; r.err != nil || *r.table.Rows[0][0] != "1" {
-		t.Fatalf("after the copy went on: %+v", r)
+		t.Fatalf("after the copy went on: %+v, %v", r.table, r.err)
 	}
 
 	// A copy that stays behind gives a clear answer, never old figures.
