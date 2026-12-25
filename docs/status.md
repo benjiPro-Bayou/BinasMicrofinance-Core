@@ -25,7 +25,7 @@
 | 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
-| 2E Loan accounts | Ready; charges added by hand are missing |
+| 2E Loan accounts | Ready |
 | 2J Reports by time, kept reports and ready reports | Ready |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
@@ -876,7 +876,8 @@ their second month.
 
 Limits:
 
-- **Not built yet:** charges that a person adds by hand to a loan.
+- A charge that a person adds by hand gets no tax on top, and its income goes to
+  the accounts of the fees of the product. It can be taken back like a payment.
 - A loan payment in cash counts from today and is taken back only on the same day
   and at the counter, as with savings. A cheque goes into savings first.
 - The ready reports of loans show how a loan stood at the last day end. An

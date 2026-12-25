@@ -400,7 +400,7 @@ func (m *Module) gives(ctx context.Context, tx pgx.Tx, c change.Record, l *loan,
 	})
 }
 
-// Undo takes back a payment, goodwill, a waiver or a refund. The entry gets its
+// Undo takes back a payment, goodwill, a waiver, a charge or a refund. The entry gets its
 // opposite, and what the days since then made of it is booked beside it.
 func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which uuid.UUID, in coreapi.LoanUndoing) (int, error) {
 	if err := record.Texts(map[string]*string{"reason": &in.Reason}); err != nil {
@@ -431,8 +431,8 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, l *lo
 		return now, record.NotFound
 	case err != nil:
 		return now, err
-	case !slices.Contains([]coreapi.LoanMovementKind{coreapi.LoanPayment, coreapi.LoanClosing, coreapi.LoanGoodwill, coreapi.LoanWaiver, coreapi.LoanRefund, coreapi.LoanNewTerms, coreapi.LoanRecovery}, v.kind):
-		return now, problem("not_undoable", "only payments, waivers, refunds and new terms are taken back here")
+	case !slices.Contains([]coreapi.LoanMovementKind{coreapi.LoanPayment, coreapi.LoanClosing, coreapi.LoanGoodwill, coreapi.LoanWaiver, coreapi.LoanCharge, coreapi.LoanRefund, coreapi.LoanNewTerms, coreapi.LoanRecovery}, v.kind):
+		return now, problem("not_undoable", "only payments, waivers, charges by hand, refunds and new terms are taken back here")
 	case undone:
 		return now, problem("already_undone", "this was taken back already")
 	case (v.receipt == nil) != (receipt == nil):

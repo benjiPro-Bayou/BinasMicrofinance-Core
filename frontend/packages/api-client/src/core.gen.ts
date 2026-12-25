@@ -5406,6 +5406,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loans/{id}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a fee or a penalty by hand */
+        post: operations["chargeLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loans/{id}/refunds": {
         parameters: {
             query?: never;
@@ -13120,7 +13137,7 @@ export interface components {
          * @description applied: money that waited for its day paid what was due
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought" | "charge";
         LoanMovement: {
             /** Format: uuid */
             id: string;
@@ -13193,6 +13210,14 @@ export interface components {
             fees?: components["schemas"]["Amount"];
             penalties?: components["schemas"]["Amount"];
             tax?: components["schemas"]["Amount"];
+            reason: string;
+        };
+        LoanChargeInput: {
+            version: components["schemas"]["Version"];
+            /** @enum {string} */
+            what: "fee" | "penalty";
+            /** @description What the client owes more from today on. No tax comes on top. */
+            amount: components["schemas"]["Amount"];
             reason: string;
         };
         LoanRefundInput: {
@@ -25263,6 +25288,34 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LoanReliefInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    chargeLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanChargeInput"];
             };
         };
         responses: {

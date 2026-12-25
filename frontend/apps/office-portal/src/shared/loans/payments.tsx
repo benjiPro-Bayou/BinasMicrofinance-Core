@@ -111,6 +111,27 @@ export function Relieve({ a, done }: Known) {
   );
 }
 
+/** A fee or a penalty that no rule adds, such as the cost of a court. */
+export function Charge({ a, done }: Known) {
+  const right = 'loans.payment.charge';
+  const id = a.loan.id;
+  const { f, set } = useForm({ what: 'fee' as Schemas['LoanChargeInput']['what'], amount: '', reason: '' }, right);
+  const saving = useSaving();
+  return (
+    <Form title="Add a charge" right={right} saving={saving} fields={['amount', 'reason']} onSave={async () => {
+      const body = { version: a.version, what: f.what, amount: typed(f.amount), reason: f.reason.trim() };
+      if (await saving.save({ id, ...body }, (header) => core.POST('/loans/{id}/charges', { params: { path: { id }, header }, body }))) done();
+    }}>
+      <Note>The client owes it from today on, and the next payment pays it. No tax comes on top.</Note>
+      <Fields>
+        <SelectField label="What" value={f.what} onChange={(e) => set('what', e.target.value as 'fee')} options={[{ value: 'fee', name: 'A fee' }, { value: 'penalty', name: 'A penalty' }]} />
+        <TextField label="Amount" required inputMode="decimal" autoComplete="off" value={f.amount} onChange={(e) => set('amount', e.target.value)} problem={saving.at('amount')} hint={a.loan.currency} />
+        <TextField label="Reason" required maxLength={200} value={f.reason} onChange={(e) => set('reason', e.target.value)} problem={saving.at('reason')} />
+      </Fields>
+    </Form>
+  );
+}
+
 /** Money of the client that the loan did not need goes back. */
 export function Refund(known: Known) {
   const p = usePreview(known.a.loan.id);

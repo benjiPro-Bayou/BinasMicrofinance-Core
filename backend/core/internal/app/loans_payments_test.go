@@ -3,6 +3,8 @@ package app
 import (
 	"strings"
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 // paid pays a loan and gives its line.
@@ -192,6 +194,28 @@ func TestReliefAndMoneyThatIsTooMuch(t *testing.T) {
 	if m := l.last(loan); m["kind"] != "goodwill" || m["account"] != nil {
 		t.Errorf("goodwill: %v", m)
 	}
+	l.loansFit()
+
+	// A fee and a penalty by hand are due today, and can be taken back.
+	charge := func(what, amount, expected string) {
+		t.Helper()
+		l.does(at+"/charges", object{"version": version(), "what": what, "amount": amount, "reason": "Cost of the court"}, expected)
+	}
+	owes := func() string {
+		d := l.read(at + "/payment")["due"].(object)
+		return words(d["fees"], d["penalties"])
+	}
+	was := l.read(at + "/payment")["due"].(object)
+	charge("fee", "0", "field_wrong")
+	charge("fee", "75", "")
+	charge("penalty", "20", "")
+	l.loansFit()
+	l.expect("after two charges", owes(), words("75.00", decimal.RequireFromString(was["penalties"].(string)).Add(decimal.NewFromInt(20)).StringFixed(2)))
+	if m := l.last(loan); m["kind"] != "charge" || m["amount"] != "20.00" {
+		t.Errorf("a charge by hand: %v", m)
+	}
+	l.takesBack(loan, l.last(loan)["id"], "")
+	l.expect("after one was taken back", owes(), words("75.00", was["penalties"]))
 	l.loansFit()
 
 	// What is more than due waits, and the client can have it back.
