@@ -13,7 +13,7 @@ import { corrected, correctedHere } from '@binas/staff-web/correcting';
 import { useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staff-web/parts';
-import { useSigned } from '../accounts/people';
+import { useSigned } from '@binas/staff-web/accounts/people';
 import { Actions, type Action } from '../clients/actions';
 import { home as applications } from './edit';
 import { LoanState } from './loans';
