@@ -6,7 +6,7 @@ import { Button, Card, Chip, Details, Note, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { amount } from '@binas/staff-web/amounts';
 import { countryName } from '@binas/staff-web/clients/countries';
-import { addressTypes, risks } from '@binas/staff-web/clients/words';
+import { addressTypes, risks, settlements } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { useRights } from '@binas/staff-web/me';
 import { fullDay } from '@binas/staff-web/parts';
@@ -89,7 +89,7 @@ export function People({ c: { details: { addresses, family, owners, person } }, 
         <Card key={n} title={`${addressTypes[a.type]} address`} right={a.current ? <Chip tone="good">Current</Chip> : <Chip tone="off">Before</Chip>}>
           <Details items={[
             ...(a.areas ?? []).flatMap((area, i): Pair[] => (area ? [[form.address_levels[i] ?? 'Area', area]] : [])),
-            ...([['Town or city', a.city], ['Street and house', a.street], ['Postal code', a.postal_code], ['Country', countryName(a.country)], ['Place on the map', a.latitude && `${a.latitude}, ${a.longitude}`]] as Pair[]).filter(([, v]) => v),
+            ...([['Town or city', a.city], ['Street and house', a.street], ['Postal code', a.postal_code], ['Country', countryName(a.country)], ['Town or countryside', a.settlement && settlements[a.settlement]], ['Place on the map', a.latitude && `${a.latitude}, ${a.longitude}`]] as Pair[]).filter(([, v]) => v),
           ]} />
         </Card>
       ))}

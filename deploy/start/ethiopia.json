@@ -517,6 +517,90 @@
       ]
     },
     {
+      "name": "Social results by year",
+      "description": "Whom the institution reached at the end of each of the last five years and on the chosen day: women, clients below 30 and clients in the countryside.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "WITH days AS (SELECT CAST(:day AS date) AS day UNION SELECT make_date(CAST(extract(year FROM CAST(:day AS date)) AS integer) - n, 12, 31) FROM generate_series(1, 5) n)",
+        "SELECT d.day AS \"Day\", count(*) AS \"Clients\", count(*) FILTER (WHERE lower(c.gender) = 'female') AS \"Women\", count(*) FILTER (WHERE c.born_on > d.day - interval '30 years') AS \"Below 30\", count(*) FILTER (WHERE c.settlement = 'countryside') AS \"Countryside\",",
+        "  round(100.0 * count(*) FILTER (WHERE lower(c.gender) = 'female') / count(*), 1) AS \"Women %\", round(100.0 * count(*) FILTER (WHERE c.born_on > d.day - interval '30 years') / count(*), 1) AS \"Below 30 %\", round(100.0 * count(*) FILTER (WHERE c.settlement = 'countryside') / count(*), 1) AS \"Countryside %\",",
+        "  count(*) FILTER (WHERE c.settlement IS NULL) AS \"Place not known\"",
+        "FROM days d JOIN report.clients_social c ON c.active_on <= d.day AND (c.closed_on IS NULL OR c.closed_on > d.day) GROUP BY d.day ORDER BY 1 DESC"
+      ]
+    },
+    {
+      "name": "Social results by office",
+      "description": "Whom each office reached on the chosen day: women, clients below 30 and clients in the countryside.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Clients",
+        "Women",
+        "Below 30",
+        "Countryside",
+        "Place not known"
+      ],
+      "query": [
+        "WITH d AS (SELECT CAST(:day AS date) AS day)",
+        "SELECT o.district AS \"District\", o.office AS \"Office\", count(*) AS \"Clients\", count(*) FILTER (WHERE lower(c.gender) = 'female') AS \"Women\", count(*) FILTER (WHERE c.born_on > d.day - interval '30 years') AS \"Below 30\", count(*) FILTER (WHERE c.settlement = 'countryside') AS \"Countryside\",",
+        "  round(100.0 * count(*) FILTER (WHERE lower(c.gender) = 'female') / count(*), 1) AS \"Women %\", round(100.0 * count(*) FILTER (WHERE c.born_on > d.day - interval '30 years') / count(*), 1) AS \"Below 30 %\", round(100.0 * count(*) FILTER (WHERE c.settlement = 'countryside') / count(*), 1) AS \"Countryside %\",",
+        "  count(*) FILTER (WHERE c.settlement IS NULL) AS \"Place not known\"",
+        "FROM d JOIN report.clients_social c ON c.active_on <= d.day AND (c.closed_on IS NULL OR c.closed_on > d.day) JOIN report.organisation_offices o ON o.office_id = c.office_id",
+        "GROUP BY o.office_id, o.district, o.office ORDER BY 1 NULLS FIRST, 2"
+      ]
+    },
+    {
+      "name": "Poverty level by year",
+      "description": "What the newest survey of each client said in each year until the chosen day, for example a poverty score.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "WITH newest AS (SELECT DISTINCT ON (client_id, survey_id, date_trunc('year', taken_on)) survey, extract(year FROM taken_on) AS year, coalesce(reading, 'No words for this score') AS level, score",
+        "  FROM report.surveys_taken WHERE taken_on <= :day ORDER BY client_id, survey_id, date_trunc('year', taken_on), taken_on DESC, taken_id DESC)",
+        "SELECT CAST(year AS text) AS \"Year\", survey AS \"Survey\", level AS \"Level\", count(*) AS \"Clients\", round(100.0 * count(*) / sum(count(*)) OVER (PARTITION BY year, survey), 1) AS \"Share %\", round(avg(score), 1) AS \"Score on average\"",
+        "FROM newest GROUP BY year, survey, level ORDER BY year DESC, survey, avg(score)"
+      ]
+    },
+    {
+      "name": "Change of the poverty score",
+      "description": "The first and the newest survey of clients who answered the same one twice or more until the chosen day, by office. In most poverty surveys a higher score means less poverty.",
+      "area": "clients",
+      "kind": "table",
+      "on_home": false,
+      "dates": "day",
+      "by_currency": false,
+      "by_account": false,
+      "totals": [
+        "Clients",
+        "Higher",
+        "Same",
+        "Lower"
+      ],
+      "query": [
+        "WITH lines AS (SELECT office_id, client_id, survey_id, survey, score, row_number() OVER (PARTITION BY client_id, survey_id ORDER BY taken_on, taken_id) AS up,",
+        "    row_number() OVER (PARTITION BY client_id, survey_id ORDER BY taken_on DESC, taken_id DESC) AS down FROM report.surveys_taken WHERE taken_on <= :day),",
+        "pairs AS (SELECT office_id, survey, max(score) FILTER (WHERE up = 1) AS first, max(score) FILTER (WHERE down = 1) AS last FROM lines GROUP BY office_id, client_id, survey_id, survey HAVING count(*) > 1)",
+        "SELECT o.office AS \"Office\", p.survey AS \"Survey\", count(*) AS \"Clients\", count(*) FILTER (WHERE last > first) AS \"Higher\", count(*) FILTER (WHERE last = first) AS \"Same\", count(*) FILTER (WHERE last < first) AS \"Lower\",",
+        "  round(avg(first), 1) AS \"First score\", round(avg(last), 1) AS \"Newest score\"",
+        "FROM pairs p JOIN report.organisation_offices o ON o.office_id = p.office_id GROUP BY o.office_id, o.office, p.survey ORDER BY 1, 2"
+      ]
+    },
+    {
       "name": "Savings and deposits by product",
       "description": "How many accounts each product has, and how much money is in them now.",
       "area": "savings",

@@ -736,7 +736,6 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- Social results are not built (A16.7).
 
 ## 2H Late loans
 
@@ -801,6 +800,23 @@ Limits:
 - Shares are sold back on the page of the share account before the client is closed.
 - What cash the family gives for a loan is taken at the counter as any payment.
 - An institution that exists already must give its roles the rights for "Death of a client".
+
+## 2H Social results
+
+Four ready reports about clients: Social results by year, Social results by office, Poverty level by year and
+Change of the poverty score. The address of a client has a new field, Town or countryside, also in the file
+for old clients. Decisions: `docs/decisions/0040-social-results.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.7 social results by year and branch | `TestSocialResults` | Past years show the office where the client is today |
+
+Limits:
+
+- The questions of a poverty survey are the choice of the institution. None is loaded at the start.
+- "Not known" stays high until somebody asked the clients who are there already.
+- First loans of a year and clients with a disability, which the design shows, are not counted.
+- An institution that exists already must add the four reports by hand from `deploy/start/ethiopia.json`.
 
 ## 2H Accounts that nobody uses, and unclaimed money
 

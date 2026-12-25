@@ -814,6 +814,24 @@ func (e ChequeState) Valid() bool {
 	}
 }
 
+// Defines values for ClientAddressSettlement.
+const (
+	InCountryside ClientAddressSettlement = "countryside"
+	InTown        ClientAddressSettlement = "town"
+)
+
+// Valid indicates whether the value is a known member of the ClientAddressSettlement enum.
+func (e ClientAddressSettlement) Valid() bool {
+	switch e {
+	case InCountryside:
+		return true
+	case InTown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClientAddressType.
 const (
 	AddressBusiness ClientAddressType = "business"
@@ -7864,16 +7882,22 @@ type Client struct {
 // ClientAddress defines model for ClientAddress.
 type ClientAddress struct {
 	// Areas In the order of the address levels of the country, for example Region, Zone, Woreda, Kebele
-	Areas      *[]string         `json:"areas,omitempty"`
-	City       *string           `json:"city,omitempty"`
-	Country    *string           `json:"country,omitempty"`
-	Current    bool              `json:"current"`
-	Latitude   *string           `json:"latitude,omitempty"`
-	Longitude  *string           `json:"longitude,omitempty"`
-	PostalCode *string           `json:"postal_code,omitempty"`
-	Street     *string           `json:"street,omitempty"`
-	Type       ClientAddressType `json:"type"`
+	Areas      *[]string `json:"areas,omitempty"`
+	City       *string   `json:"city,omitempty"`
+	Country    *string   `json:"country,omitempty"`
+	Current    bool      `json:"current"`
+	Latitude   *string   `json:"latitude,omitempty"`
+	Longitude  *string   `json:"longitude,omitempty"`
+	PostalCode *string   `json:"postal_code,omitempty"`
+
+	// Settlement Where people live there, for the report on social results
+	Settlement *ClientAddressSettlement `json:"settlement,omitempty"`
+	Street     *string                  `json:"street,omitempty"`
+	Type       ClientAddressType        `json:"type"`
 }
+
+// ClientAddressSettlement Where people live there, for the report on social results
+type ClientAddressSettlement string
 
 // ClientAddressType defines model for ClientAddress.Type.
 type ClientAddressType string

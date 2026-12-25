@@ -11516,6 +11516,11 @@ export interface components {
             country?: string;
             latitude?: string;
             longitude?: string;
+            /**
+             * @description Where people live there, for the report on social results
+             * @enum {string}
+             */
+            settlement?: "town" | "countryside";
             current: boolean;
         };
         ClientRelative: {
