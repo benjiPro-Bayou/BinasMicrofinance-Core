@@ -36,6 +36,8 @@ func Actions() []action.Definition {
 		{Name: "clients.note.add", Kind: action.Change, Text: "Write a note about a client", Needs: []action.Name{"clients.client.view"}},
 		{Name: "clients.status.change", Kind: action.Change, Text: "Close, open again, reject or withdraw a client", Needs: []action.Name{"clients.client.view"}},
 		{Name: "clients.staff.assign", Kind: action.Change, Text: "Say who looks after a client", Needs: append(form, "clients.client.view")},
+		{Name: "clients.officer.view", Kind: action.View, Text: "See the numbers of branches and of who looks after clients", Needs: append(form, "clients.client.view")},
+		{Name: "clients.officer.change", Kind: action.Change, Text: "Give many clients to another member of staff", Needs: append(form, "clients.officer.view")},
 		{Name: "clients.office.move", Kind: action.Change, Text: "Move a client to another office", Needs: append(form, "clients.client.view")},
 		{Name: "clients.record.merge", Kind: action.Change, Text: "Join two records of the same client", Needs: []action.Name{"clients.client.view"}},
 		{Name: "clients.look.save", Kind: action.Change, Text: "Record that the data of a client were checked again", Needs: []action.Name{"clients.client.view"}},
@@ -68,6 +70,9 @@ type Module struct {
 	Stays []func(ctx context.Context, q database.Querier, client uuid.UUID, alone bool) error
 	// Moved takes along what belongs to a client who went to another office.
 	Moved []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID, w Way) error
+	// Together gives the clients that belong to one, such as the members of a
+	// group. They go along when somebody else looks after it.
+	Together func(ctx context.Context, q database.Querier, client uuid.UUID) ([]uuid.UUID, error)
 	// Assigned goes along when somebody else looks after a client.
 	Assigned []func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, client uuid.UUID, from, to *uuid.UUID) error
 	// Joined gives what belongs to one record to the other one.

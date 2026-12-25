@@ -9,11 +9,11 @@ import { amount, typed } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
 import { useLoad, useSaving } from '@binas/staff-web/data';
+import { zero } from '@binas/staff-web/loans/parts';
+import { placeOfLoan, read } from '@binas/staff-web/loans/words';
 import { newId } from '@binas/staff-web/new-id';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { home, homeLink } from './edit';
-import { zero } from './parts';
-import { placeOfLoan, read } from './words';
 
 type Payout = Schemas['LoanPayout'];
 type Member = Payout['members'][number];
