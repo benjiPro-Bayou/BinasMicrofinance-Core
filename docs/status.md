@@ -703,12 +703,12 @@ Limits:
 
 - **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
   clients of other branches.
-- Not there yet: closing an account with its last cash, and the
-  receipt by SMS (2H).
+- Not there yet: closing an account with its last cash. Receipts by SMS: see
+  "2H Messages about payments".
 - **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
   a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
   The sender must have an account. A payout to the wrong person cannot be taken back in the
-  program. The receiver gets no SMS yet (2H), and partners outside come in stage 3.
+  program. Partners outside come in stage 3.
 - Bills, exchange and salaries in cash say on their pages that they come later.
 - A payment that was made yesterday is corrected in the back office, not at the counter.
 - An institution that exists already must give its roles the rights "Clients at the counter"
@@ -818,6 +818,28 @@ Limits:
 - "Not known" stays high until somebody asked the clients who are there already.
 - First loans of a year and clients with a disability, which the design shows, are not counted.
 - An institution that exists already must add the four reports by hand from `deploy/start/ethiopia.json`.
+
+## 2H Messages about payments
+
+After each payment on an account the client gets an SMS with the amount, the last digits of the account,
+the balance and the number of the receipt. Loans paid in cash, loans that are paid out or paid back, and money
+sent by name have their own messages. Days and amounts look the same in all messages and letters:
+27 Jan 2027, ETB 1,500.00. An administrator can change each text and switch each of these messages off.
+Design: [0041](decisions/0041-messages-about-payments.md).
+
+| Criterion | Proof | Limit |
+|---|---|---|
+| A3.1 the client gets a receipt with the number, now also on the phone | `TestReceiptsByMessage`, `TestReceiptsOfLoans` | Only to the test provider, because there is no SMS company yet |
+| 1.18 sender and receiver of money sent by name hear of it | `TestMessagesAboutMoneyByName` | In the language of the sender |
+| A message can be switched off | `TestReceiptsByMessage`, `messages.spec.ts` | Only messages about payments |
+
+Limits:
+
+- **Each SMS costs money.** All these messages are on at the start. An institution that does not want to
+  pay for them switches them off under Message texts.
+- For a joint account only the first owner gets the message.
+- Interest, monthly charges and tax come without a message.
+- The texts are in English until somebody writes them in other languages. The name of the month stays English.
 
 ## 2H Accounts that nobody uses, and unclaimed money
 

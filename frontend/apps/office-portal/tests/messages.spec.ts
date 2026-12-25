@@ -36,6 +36,19 @@ test('a text gets a second language, and the older version stays', async ({ page
   await expect(page.getByRole('textbox', { name: 'Text' })).toHaveValue(body);
 });
 
+test('a message about payments can be switched off', async ({ page }) => {
+  await page.goto(texts);
+  const kind = phone() ? 'Money given back to the sender' : 'Money given to the receiver';
+  await page.getByRole('searchbox', { name: 'Name or event' }).fill('sent by name');
+  await page.getByRole('link', { name: kind }).click();
+  await page.getByLabel('First').selectOption('Do not send');
+  await expect(page.getByLabel('If it does not arrive')).toHaveCount(0);
+  await change(page);
+  await page.goto(texts);
+  await page.getByRole('searchbox', { name: 'Name or event' }).fill(kind);
+  await expect(page.getByText('Not sent')).toBeVisible();
+});
+
 test('a code goes by SMS only and its text needs the code', async ({ page }) => {
   await page.goto(`${texts}/access.sign_in_code`);
   await expect(page.getByLabel('First')).toBeDisabled();

@@ -11307,7 +11307,7 @@ components:
         body: { type: string, minLength: 1, maxLength: 600, description: "Fields stand in brackets, for example [code]" }
     MessageKind:
       type: object
-      required: [kind, name, group, class, version, text_version, first, second_after, ready]
+      required: [kind, name, group, class, version, text_version, first, second_after, ready, can_be_off]
       properties:
         kind: { type: string, example: access.sign_in_code }
         name: { type: string }
@@ -11315,7 +11315,8 @@ components:
         class: { type: string, enum: [code, security, payment, reminder], description: Decides the line it waits in and whether it keeps the quiet hours }
         version: { type: integer, description: 0 until somebody changed the text of the program }
         text_version: { type: integer }
-        first: { type: array, items: { $ref: "#/components/schemas/MessageChannel" } }
+        first: { type: array, items: { $ref: "#/components/schemas/MessageChannel" }, description: "Empty when the message is switched off" }
+        can_be_off: { type: boolean, description: Whether it can be switched off }
         second: { $ref: "#/components/schemas/MessageChannel" }
         second_after: { type: integer, description: Seconds until the second way is used }
         ready: { type: array, items: { type: string }, description: Languages that have a text }
@@ -11359,7 +11360,7 @@ components:
       required: [version, first, second_after, texts]
       properties:
         version: { $ref: "#/components/schemas/Version" }
-        first: { type: array, minItems: 1, maxItems: 2, items: { $ref: "#/components/schemas/MessageChannel" } }
+        first: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/MessageChannel" }, description: "Empty switches the message off, if it can be" }
         second: { $ref: "#/components/schemas/MessageChannel" }
         second_after: { type: integer, minimum: 10, maximum: 86400 }
         texts: { type: array, minItems: 1, maxItems: 50, items: { $ref: "#/components/schemas/MessageText" } }

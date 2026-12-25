@@ -313,7 +313,7 @@ func TestStandingInstructions(t *testing.T) {
 	if len(list) != 2 || named(list, "Birthday")["status"] != "done" || named(list, "Rent share")["status"] != "done" {
 		t.Errorf("the list: %v", list)
 	}
-	if n := s.copy.db.Count(t, `SELECT count(*) FROM accounts.tell`); n != 3 {
+	if n := s.copy.db.Count(t, `SELECT count(*) FROM accounts.tell WHERE kind LIKE 'accounts.standing%'`); n != 3 {
 		t.Errorf("%d messages, want 3", n)
 	}
 	s.put("/accounts/"+from+"/instructions/"+once+"/end", object{"reason": "Over"}, "not_found")

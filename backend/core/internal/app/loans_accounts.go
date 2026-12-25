@@ -237,7 +237,16 @@ func loanMessages() []messages.Kind {
 		return messages.Kind{Kind: kind, Name: name, Group: "Loans", Class: inside.PaymentClass, Fields: append([]messages.Field{field("loan", "Last digits of the loan", "0218")}, more...), First: []string{inside.SMS}, Title: title, Body: body}
 	}
 	amount := field("amount", "Amount", "ETB 1,500.00")
+	receipt := func(name, title, body string, more ...messages.Field) messages.Kind {
+		k := kind(name, title, title, body, more...)
+		k.Optional = true
+		return k
+	}
+	left, number := field("left", "What is left of the loan, without interest", "ETB 18,400.00"), field("number", "Number of the receipt", "R-100482")
 	return []messages.Kind{
+		receipt(loans.Paid, "We got your payment", "We got [amount] for your loan ending in [loan]. Left without interest: [left]. Receipt [number]", amount, left, number),
+		receipt(loans.TakenBack, "A loan payment was taken back", "The payment of [amount] for your loan ending in [loan] was taken back. Left without interest: [left]. Receipt [number]", amount, left, number),
+		receipt("loans.paid_back", "Your loan is paid back", "Your loan ending in [loan] is paid back. Thank you."),
 		kind("loans.changed", "New terms of a loan", "Your loan has a new plan", "Your loan ending in [loan] has a new plan. Next payment: [amount] on [date]. Last payment: [until].", amount, field("date", "Next payment", "2027-01-27"), field("until", "Last payment", "2027-12-27")),
 		kind("loans.replaced", "Loan paid back with a new one", "Your old loan is paid back", "Your loan ending in [loan] is paid back with your new loan ending in [new].", field("new", "Last digits of the new loan", "0311")),
 		kind("loans.written_off", "Loan written off", "Please come to your branch", "Your loan ending in [loan] was not paid. You still owe [amount]. Please come to your branch.", amount),

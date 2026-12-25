@@ -9491,7 +9491,10 @@ export interface components {
             /** @description 0 until somebody changed the text of the program */
             version: number;
             text_version: number;
+            /** @description Empty when the message is switched off */
             first: components["schemas"]["MessageChannel"][];
+            /** @description Whether it can be switched off */
+            can_be_off: boolean;
             second?: components["schemas"]["MessageChannel"];
             /** @description Seconds until the second way is used */
             second_after: number;
@@ -9530,6 +9533,7 @@ export interface components {
         };
         MessageKindInput: {
             version: components["schemas"]["Version"];
+            /** @description Empty switches the message off, if it can be */
             first: components["schemas"]["MessageChannel"][];
             second?: components["schemas"]["MessageChannel"];
             second_after: number;

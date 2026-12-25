@@ -42,7 +42,7 @@ function Edit({ full, done }: { full: Full; done: () => void }) {
 
   const save = async () => {
     const body: Schemas['MessageKindInput'] = {
-      version: kind.version, first: f.first.split(',') as Channel[], second: (f.second || undefined) as Channel | undefined, second_after: f.after,
+      version: kind.version, first: f.first.split(',').filter(Boolean) as Channel[], second: ((f.first && f.second) || undefined) as Channel | undefined, second_after: f.after,
       texts: sent.map((l) => ({ language: l.code, ...f.texts[l.code]! })),
     };
     if (await saving.save(body, (header) => core.PUT('/message-kinds/{kind}', { params: { path: { kind: kind.kind }, header }, body }))) done();
@@ -64,10 +64,10 @@ function Edit({ full, done }: { full: Full; done: () => void }) {
                 {fields.map((x) => <Button key={x.name} onClick={() => write({ body: `${text.body}${text.body && !text.body.endsWith(' ') ? ' ' : ''}[${x.name}]` })}>Add {x.text.toLowerCase()}</Button>)}
               </div>
               <Fields>
-                <SelectField label="First" value={f.first} disabled={code} onChange={(e) => set('first', e.target.value)} options={firsts} problem={saving.at('first')} hint={code ? 'A code goes to the registered phone only.' : undefined} />
-                <SelectField label="If it does not arrive" value={f.second} onChange={(e) => set('second', e.target.value as Channel)} problem={saving.at('second')}
-                  options={[{ value: '', name: 'Nothing' }, ...(['sms', 'sms_second', 'email'] as const).filter((c) => !code || c === 'sms_second').map((c) => ({ value: c, name: channelNames[c] }))]} />
-                {f.second && <SelectField label="After" value={String(f.after)} onChange={(e) => set('after', Number(e.target.value))} problem={saving.at('second_after')}
+                <SelectField label="First" value={f.first} disabled={code} onChange={(e) => set('first', e.target.value)} options={[...firsts, ...(kind.can_be_off ? [{ value: '', name: 'Do not send' }] : [])]} problem={saving.at('first')} hint={code ? 'A code goes to the registered phone only.' : f.first ? undefined : 'Clients do not hear this any more.'} />
+                {f.first && <SelectField label="If it does not arrive" value={f.second} onChange={(e) => set('second', e.target.value as Channel)} problem={saving.at('second')}
+                  options={[{ value: '', name: 'Nothing' }, ...(['sms', 'sms_second', 'email'] as const).filter((c) => !code || c === 'sms_second').map((c) => ({ value: c, name: channelNames[c] }))]} />}
+                {f.first && f.second && <SelectField label="After" value={String(f.after)} onChange={(e) => set('after', Number(e.target.value))} problem={saving.at('second_after')}
                   options={[...new Set([...waits, f.after])].sort((a, b) => a - b).map((s) => ({ value: String(s), name: waitText(s) }))} />}
               </Fields>
             </Form>

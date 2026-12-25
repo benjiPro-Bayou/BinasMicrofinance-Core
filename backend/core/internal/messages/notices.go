@@ -47,6 +47,7 @@ func (m *Module) Text(ctx context.Context, q database.Querier, kind, language st
 	if at < 0 {
 		at = max(0, slices.Index(languages, main))
 	}
+	values = readable(values)
 	fill := func(text string) string {
 		return inBrackets.ReplaceAllStringFunc(text, func(f string) string { return values[f[1:len(f)-1]] })
 	}

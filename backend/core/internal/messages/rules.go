@@ -38,6 +38,10 @@ func (k Kind) check(first []string, second string, after int) error {
 		}
 	}
 	switch {
+	case k.Optional && len(first) == 0:
+		if second != "" {
+			return httpapi.Wrong("second", "second_off", "a message that is switched off has no second way")
+		}
 	case len(first) == 0:
 		return httpapi.Wrong("first", "field_missing", "this field is empty")
 	case second != "" && (after < 10 || after > 86400):
@@ -107,7 +111,7 @@ func (m *Module) rule(ctx context.Context, q database.Querier, k Kind) (rule, er
 
 func (r rule) shown(k Kind) coreapi.MessageKind {
 	s := coreapi.MessageKind{Kind: k.Kind, Name: k.Name, Group: k.Group, Class: coreapi.MessageKindClass(k.Class), Version: r.version,
-		TextVersion: r.textVersion, SecondAfter: r.after, First: []coreapi.MessageChannel{}, Ready: []string{}}
+		TextVersion: r.textVersion, SecondAfter: r.after, CanBeOff: k.Optional, First: []coreapi.MessageChannel{}, Ready: []string{}}
 	for _, c := range r.first {
 		s.First = append(s.First, coreapi.MessageChannel(c))
 	}
@@ -184,7 +188,7 @@ func (m *Module) SaveKind(ctx context.Context, tx pgx.Tx, c change.Record, kind 
 	if !known {
 		return 0, record.NotFound
 	}
-	var first []string
+	first := []string{}
 	for _, w := range in.First {
 		first = append(first, string(w))
 	}

@@ -158,7 +158,7 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		if err := l.claims(ctx, tx, c, l.claim.Sub(v.amount), "Paid in cash after it was written off", v); err != nil {
 			return out, err
 		}
-		return l.done(v.entry, receipt, amount, out.Rounded), nil
+		return l.done(v.entry, receipt, amount, out.Rounded), l.receives(ctx, tx, c, Paid, v.amount, l.claim, receipt)
 	case l.status != coreapi.LoanRuns:
 		return out, errOver
 	}
@@ -193,7 +193,25 @@ func (m *Module) TakeCash(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if rounded.IsPositive() {
 		news["cash"] = l.words(amount)
 	}
+	if err := l.receives(ctx, tx, c, Paid, v.amount, l.principal, receipt); err != nil {
+		return out, err
+	}
 	return l.done(out.Entry, receipt, amount, rounded), l.told(ctx, tx, c, told, news)
+}
+
+// The receipts for cash that a client gets as a message. What an account paid
+// is told with the account.
+const (
+	Paid      = "loans.paid"
+	TakenBack = "loans.taken_back"
+)
+
+// receives leaves the receipt of a payment in cash for the phone.
+func (l *loan) receives(ctx context.Context, tx pgx.Tx, c change.Record, kind string, amount, left decimal.Decimal, receipt string) error {
+	if c.Trial() {
+		return nil
+	}
+	return l.tell(ctx, tx, kind, map[string]string{"amount": l.words(amount), "left": l.words(left), "number": receipt})
 }
 
 // GiveCashBack takes a payment in cash back, by its entry in the ledger. The
@@ -217,7 +235,11 @@ func (m *Module) GiveCashBack(ctx context.Context, tx pgx.Tx, c change.Record, i
 	if err != nil {
 		return out, err
 	}
-	return l.done(v.entry, receipt, v.amount, decimal.Zero), nil
+	left := l.principal
+	if l.status == coreapi.LoanWrittenOff {
+		left = l.claim
+	}
+	return l.done(v.entry, receipt, v.amount, decimal.Zero), l.receives(ctx, tx, c, TakenBack, v.amount.Abs(), left, receipt)
 }
 
 // ToServe finds loans that somebody pays at a counter. A loan of an office out

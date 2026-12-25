@@ -47,7 +47,7 @@ function Texts() {
       <Table label="Texts" rows={fits} rowKey={(k) => k.kind} problem={list.problem?.text} empty="No text fits this search." columns={[
         { name: 'Text', cell: (k) => <Link href={`/administration/message-texts/${k.kind}`}>{k.name}</Link> },
         { name: 'Event', cell: (k) => k.group },
-        { name: 'First', cell: (k) => k.first.map((c) => channelNames[c]).join(' and ') },
+        { name: 'First', cell: (k) => k.first.map((c) => channelNames[c]).join(' and ') || <Chip tone="wait">Not sent</Chip> },
         { name: 'If it fails', cell: (k) => k.second ? `${channelNames[k.second]}, ${waitText(k.second_after)}` : 'Nothing' },
         { name: 'Languages', cell: (k) => k.ready.join(', ') },
         { name: 'Version', cell: (k) => k.text_version || 'From the start' },
