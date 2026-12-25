@@ -49,6 +49,9 @@ func Actions() []action.Definition {
 		{Name: "accounts.payment_order.change", Kind: action.Change, Text: "Prepare a payment and collect its signatures", Needs: see},
 		{Name: "accounts.instruction.change", Kind: action.Change, Text: "Begin and end standing instructions", Needs: see},
 		{Name: "accounts.status.change", Kind: action.Money, Text: "Close an account, wake it up or give back unclaimed money", Needs: see},
+		{Name: "accounts.handover.view", Kind: action.View, Text: "See the money that nobody came for", Needs: see},
+		{Name: "accounts.handover.make", Kind: action.Money, Text: "Send unclaimed money to the authority", Needs: append(slices.Clone(pays), "accounts.handover.view")},
+		{Name: "accounts.handover_rule.save", Kind: action.Change, Text: "Set when unclaimed money goes to the authority", Needs: []action.Name{"accounts.handover.view"}},
 	}
 }
 
@@ -145,6 +148,7 @@ type account struct {
 	activeOn  *day.Date
 	closedOn  *day.Date
 	usedOn    day.Date
+	warnedOn  *day.Date // that nobody uses it
 	reason    *string
 	// A deposit keeps the version of its product that was agreed.
 	termsVersion *int
@@ -153,7 +157,7 @@ type account struct {
 }
 
 const columns = `a.id, a.kind, a.number, a.client_id, a.office_id, a.staff_id, a.product_id, a.currency, a.control_id, a.status, a.signing, a.all_above, a.overdraft, a.unclaimed, a.details,
-	a.opened_on, a.active_on, a.closed_on, a.used_on, a.reason, a.terms_version, a.brought_on, a.version`
+	a.opened_on, a.active_on, a.closed_on, a.used_on, a.warned_on, a.reason, a.terms_version, a.brought_on, a.version`
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]account, error) {
 	rows, err := q.Query(ctx, `SELECT `+columns+` FROM accounts.account a `+rest, args...)
@@ -163,7 +167,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a account, err error) {
 		var text []byte
 		if err = r.Scan(&a.id, &a.kind, &a.number, &a.client, &a.office, &a.staff, &a.product, &a.currency, &a.control, &a.status, &a.signing, &a.allAbove, &a.overdraft, &a.unclaimed, &text,
-			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.reason, &a.termsVersion, &a.broughtOn, &a.version); err != nil {
+			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.warnedOn, &a.reason, &a.termsVersion, &a.broughtOn, &a.version); err != nil {
 			return a, err
 		}
 		return a, json.Unmarshal(text, &a.details)

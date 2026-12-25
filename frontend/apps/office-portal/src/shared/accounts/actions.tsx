@@ -379,18 +379,37 @@ const steps = {
   claim: ['Give back the money', 'The client is here with an ID. The money comes back into the account, and interest begins today.'],
 } as const;
 
+/** The ID papers of the people of an account that are valid. */
+function usePapers(people: string[]) {
+  const all = useLoad(`papers ${people.join()}`, async (signal) => {
+    const found = await Promise.all(people.map((id) => core.GET('/clients/{id}', { params: { path: { id } }, signal })));
+    return { data: found.flatMap(({ data }) => (data?.papers ?? []).filter((p) => p.kind === 'identity' && p.status === 'active')
+      .map((p) => ({ value: p.id, name: `${data!.client.name}: ${p.type}${p.number ? `, ${p.number}` : ''}` }))) };
+  });
+  return all.data;
+}
+
 function Status({ a, done, what }: Known & { what: keyof typeof steps }) {
   const right = 'accounts.status.change';
   const { id } = a.account;
-  const { f, set } = useForm({ reason: '' }, right);
+  const comes = what !== 'withdraw';
+  const { f, set } = useForm({ reason: '', paper_id: '', seen: false }, right);
+  const papers = usePapers(comes ? [a.account.client.id, ...a.people.map((p) => p.client.id)] : []);
   const saving = useSaving();
   return (
-    <Form title={steps[what][0]} right={right} saving={saving} fields={['reason']} onSave={async () => {
-      const body = { version: a.version, what, reason: f.reason };
+    <Form title={steps[what][0]} right={right} saving={saving} fields={['reason', 'paper_id', 'seen']} onSave={async () => {
+      if (comes && !f.paper_id) return saving.miss('paper_id');
+      const body = { version: a.version, what, reason: f.reason, ...(comes ? { paper_id: f.paper_id, seen: f.seen } : {}) };
       if (await saving.save({ id, ...body }, (header) => core.PUT('/accounts/{id}/status', { params: { path: { id }, header }, body }))) done();
     }}>
       <Note>{steps[what][1]}{what === 'claim' && ` ${sum(a.account.currency, a.unclaimed)} is given back.`}</Note>
-      <Fields><TextField label={what === 'withdraw' ? 'Reason' : 'Why it was not used, and which ID'} required maxLength={300} value={f.reason} onChange={(e) => set('reason', e.target.value)} problem={saving.at('reason')} /></Fields>
+      <Fields>
+        {comes && <SelectField label="ID paper that the client shows" required value={f.paper_id} onChange={(e) => set('paper_id', e.target.value)} problem={saving.at('paper_id')} hint="It is with the papers of the client. Add it there first when it is new"
+          options={[{ value: '', name: papers?.length === 0 ? 'No valid ID paper is there' : 'Choose' }, ...(papers ?? [])]} />}
+        <TextField label={comes ? 'Why it was not used' : 'Reason'} required maxLength={200} value={f.reason} onChange={(e) => set('reason', e.target.value)} problem={saving.at('reason')} />
+      </Fields>
+      {comes && <CheckField label="I compared the person with the photo and the signature" checked={f.seen} onChange={(e) => set('seen', e.target.checked)} />}
+      {saving.at('seen') && <Note tone="bad">{saving.at('seen')}</Note>}
     </Form>
   );
 }

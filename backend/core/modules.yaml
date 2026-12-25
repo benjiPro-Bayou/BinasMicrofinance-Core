@@ -41,6 +41,8 @@ counter: [organisation, access, ledger, products, clients, accounts, cash, loans
 remittances: [organisation, access, ledger, numbers, clients, accounts, cash, watch]
 # Statements of banks beside the ledger. How a file is read, imports know.
 matching: [organisation, ledger]
+# What clients complain about, and who answers it until when.
+complaints: [organisation, messages, access, ledger, clients, accounts, files]
 # A report is seen by roles, and names offices and ledger accounts. Kept ones
 # lie where photos and papers are.
 reports: [organisation, messages, access, ledger, files]

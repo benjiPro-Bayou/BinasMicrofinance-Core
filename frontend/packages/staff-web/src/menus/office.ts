@@ -15,7 +15,7 @@ export const office: Workspace[] = [
       { name: 'Clients', path: '/back-office/clients', sees: ['clients.client.view'] },
       { name: 'Groups', path: '/back-office/groups', sees: ['groups.group.view'] },
       { name: 'Centers', path: '/back-office/centers', sees: ['groups.group.view'] },
-      { name: 'Complaints', path: '/back-office/complaints', waits: later },
+      { name: 'Complaints', path: '/back-office/complaints', sees: ['complaints.complaint.view'] },
       { name: 'Bulk notifications', path: '/back-office/bulk-notifications', waits: later },
     ] },
     { name: 'Loans', icon: HandCoins, pages: [
@@ -30,6 +30,7 @@ export const office: Workspace[] = [
       { name: 'Fixed deposits', path: '/back-office/fixed-deposits', sees: ['accounts.account.view'] },
       { name: 'Recurring deposits', path: '/back-office/recurring-deposits', sees: ['accounts.account.view'] },
       { name: 'Shares', path: '/back-office/shares', sees: ['shares.account.view'] },
+      { name: 'Unclaimed money', path: '/back-office/unclaimed-money', sees: ['accounts.handover.view'] },
     ] },
     { name: 'Payments', icon: ArrowLeftRight, pages: [
       { name: 'Transfers', path: '/back-office/transfers', sees: ['accounts.transfer.make'] },

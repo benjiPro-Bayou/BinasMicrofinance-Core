@@ -449,7 +449,7 @@ func Movements(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.
 
 var moveTexts = map[coreapi.MovementKind]string{coreapi.MoveDeposit: "Deposit", coreapi.MoveWithdrawal: "Withdrawal", coreapi.MoveTransfer: "Transfer", coreapi.MoveInterest: "Interest", coreapi.MoveTax: "Tax on interest",
 	coreapi.MoveOverdraft: "Interest on the overdraft", coreapi.MoveCharge: "Charge", coreapi.MoveChargeTax: "Tax on a charge", coreapi.MoveOpening: "Balance from the old system", coreapi.MoveUnclaimed: "Unclaimed money",
-	coreapi.MoveShares: "Shares", coreapi.MoveDividend: "Dividend", coreapi.MoveLoan: "Loan", coreapi.MoveLoanPayment: "Loan payment"}
+	coreapi.MoveShares: "Shares", coreapi.MoveDividend: "Dividend", coreapi.MoveLoan: "Loan", coreapi.MoveLoanPayment: "Loan payment", coreapi.MoveMoneyBack: "Money back"}
 
 func numbersOf(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]coreapi.AccountOther, error) {
 	out := map[uuid.UUID]coreapi.AccountOther{}
