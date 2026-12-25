@@ -50,6 +50,9 @@ func (c Checker) Same(o Checker) bool {
 	return slices.Contains(o.knows, c.ID) || slices.Contains(c.knows, o.ID) || c.ID == o.ID || c.employee != uuid.Nil && c.employee == o.employee || c.phone != "" && c.phone == o.phone
 }
 
+// Is says whether this is a certain member of staff.
+func (c Checker) Is(employee uuid.UUID) bool { return employee != uuid.Nil && c.employee == employee }
+
 // Actions are those that this person may check somewhere.
 func (c Checker) Actions() map[action.Name][]Grant { return c.grants }
 

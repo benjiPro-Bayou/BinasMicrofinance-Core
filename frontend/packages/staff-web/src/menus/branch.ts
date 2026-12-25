@@ -4,7 +4,7 @@ import {
 import type { Workspace } from '@binas/ui-web';
 
 /** The approved menus of the branch portal. `waits` says what brings a page; the piece that builds the page takes it away. */
-const [loans, manager] = ['Loans', 'Branch manager'];
+const loans = 'Loans';
 const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
 
 export const branch: Workspace[] = [
@@ -67,18 +67,18 @@ export const branch: Workspace[] = [
     ] },
     { name: 'Approvals', icon: Inbox, pages: [
       { name: 'All', path: '/branch-manager/to-check' },
-      { name: 'Clients', path: '/branch-manager/clients', waits: manager },
-      { name: 'Loans', path: '/branch-manager/loans', waits: manager },
-      { name: 'Payouts', path: '/branch-manager/payouts', waits: manager },
-      { name: 'New terms', path: '/branch-manager/new-terms', waits: manager },
-      { name: 'Committee', path: '/branch-manager/committee', waits: manager },
+      { name: 'Clients', path: '/branch-manager/clients', sees: ['clients.client.view'] },
+      { name: 'Loans', path: '/branch-manager/loans', sees: ['loans.application.view'] },
+      { name: 'Payouts', path: '/branch-manager/payouts', waits: loans },
+      { name: 'New terms', path: '/branch-manager/new-terms', waits: loans },
+      { name: 'Committee', path: '/branch-manager/committee', sees: ['committee.meeting.view'] },
       { name: 'Exchange', path: '/branch-manager/exchange', waits: exchange },
       { name: 'Companies', path: '/branch-manager/companies', waits: companies },
     ] },
     { name: 'Portfolio', icon: TriangleAlert, pages: [
       { name: 'Portfolio at risk', path: '/branch-manager/portfolio-at-risk', waits: loans },
-      { name: 'Loan officers', path: '/branch-manager/loan-officers', waits: manager },
-      { name: 'Move loans', path: '/branch-manager/move-loans', waits: manager },
+      { name: 'Loan officers', path: '/branch-manager/loan-officers', sees: ['clients.officer.view'] },
+      { name: 'Move clients', path: '/branch-manager/move-clients', sees: ['clients.officer.view'] },
     ] },
     { name: 'Branch', icon: Vault, pages: [
       { name: 'Branch cash', path: '/branch-manager/branch-cash', sees: ['cash.vault.view'] },

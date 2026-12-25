@@ -16,7 +16,7 @@ export const records: Record<string, string> = {
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
   'clients.client': 'Client', 'clients.paper': 'Paper of a client', 'clients.note': 'Note', 'clients.rule': 'Rules for clients', 'groups.meeting': 'Meeting',
   'collateral.item': 'Security of a client', 'surveys.survey': 'Survey of a client',
-  'loans.application': 'Loan application', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients', 'loans.account': 'Loan',
+  'loans.application': 'Loan application', 'committee.meeting': 'Meeting of the credit committee', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients', 'loans.account': 'Loan',
   'matching.source': 'Account at a bank or company', 'matching.line': 'Line of a statement', 'matching.match': 'Matched lines',
   'accounts.account': 'Account', 'shares.account': 'Share account', 'shares.dividend': 'Dividend',
   'limits.limit': 'Limit of an office', 'limits.national': 'Limits of the National Bank', 'limits.special': 'Special limit', 'limits.exception': 'Exception', 'limits.block': 'Client block', 'limits.rule': 'Rules for blocks',

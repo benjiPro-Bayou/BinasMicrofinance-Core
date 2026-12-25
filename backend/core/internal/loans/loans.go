@@ -44,7 +44,7 @@ func Actions() []action.Definition {
 		{Name: "loans.application.end", Kind: action.Change, Text: "Reject or withdraw an application for a loan", Needs: see},
 		{Name: "loans.stage.change", Kind: action.Change, Text: "Put an application for a loan into another stage or give it to somebody else", Needs: append(slices.Clone(see2), "organisation.employee.view")},
 		{Name: "loans.decision.approve", Kind: action.Money, Text: "Approve a loan", Needs: see2},
-		{Name: "loans.committee.approve", Kind: action.Money, Text: "Approve a loan in the credit committee", Needs: see2, People: 2},
+		{Name: "loans.committee.approve", Kind: action.Money, Text: "Approve a loan in the credit committee", Needs: see2, People: 2, Votes: true},
 		{Name: "loans.answer.record", Kind: action.Change, Text: "Record what the client said to the facts sheet of a loan", Needs: see2},
 		{Name: "loans.account.view", Kind: action.View, Text: "See loans", Needs: see},
 		{Name: "loans.payout.make", Kind: action.Money, Text: "Pay a loan out", Needs: append(slices.Clone(see2), "loans.account.view")},
@@ -379,6 +379,7 @@ func Join(c *clients.Module, g *groups.Module) {
 		}
 		return out, err
 	})
+	c.Assigned = append(c.Assigned, assigned)
 	// What was asked for goes to the new office. Who worked on it there stays
 	// until the new office gives it to somebody.
 	c.Moved = append(c.Moved, func(ctx context.Context, tx pgx.Tx, _ *personal.Keys, r change.Record, client uuid.UUID, w clients.Way) error {

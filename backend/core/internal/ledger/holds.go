@@ -46,3 +46,21 @@ func HoldsEach(ctx context.Context, q database.Querier, account uuid.UUID) (map[
 	_, err = pgx.ForEachRow(rows, []any{&s.Office, &s.Currency, &sum}, func() error { out[s] = sum; return nil })
 	return out, err
 }
+
+// HoldsAll gives credit less debit of some accounts together, for each of
+// these offices.
+func HoldsAll(ctx context.Context, q database.Querier, accounts, offices []uuid.UUID, currency string) (map[uuid.UUID]decimal.Decimal, error) {
+	rows, err := q.Query(ctx, `
+		SELECT office_id, (sum(credit) - sum(debit))::numeric FROM (
+			SELECT office_id, debit, credit FROM ledger.account_total WHERE account_id = ANY($1) AND office_id = ANY($2) AND currency = $3
+			UNION ALL SELECT office_id, debit, credit FROM ledger.uncounted WHERE account_id = ANY($1) AND office_id = ANY($2) AND currency = $3) x
+		GROUP BY 1`, accounts, offices, currency)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]decimal.Decimal{}
+	var office uuid.UUID
+	var sum decimal.Decimal
+	_, err = pgx.ForEachRow(rows, []any{&office, &sum}, func() error { out[office] = sum; return nil })
+	return out, err
+}

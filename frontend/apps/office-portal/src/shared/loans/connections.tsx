@@ -10,7 +10,7 @@ import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { newId } from '@binas/staff-web/new-id';
 import { Form, fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
-import { whys } from './words';
+import { whys } from '@binas/staff-web/loans/words';
 
 type One = Schemas['ClientConnection'];
 type Why = Schemas['ClientConnectionWhy'];
