@@ -27,6 +27,8 @@ func TestCheck(t *testing.T) {
 		"float type":              {"core/internal/loans/x.go", "package loans\nvar rate float64", "floating point"},
 		"float number":            {"platform/x/x.go", "package x\nvar rate = 0.1", "floating point"},
 		"float column":            {"core/migrations/0003_loans_rate.sql", "ALTER TABLE loans.loan ADD rate double precision;", "is not exact"},
+		"money column":            {"core/migrations/0003_loans_rate.sql", "ALTER TABLE loans.loan ADD paid money;", "is not exact"},
+		"money as a value":        {"core/migrations/0003_loans_kind.sql", "ALTER TABLE loans.loan ADD kind text CHECK (kind IN ('money', 'goods'));", ""},
 		"file reads another":      {"core/migrations/0003_loans_x.sql", "CREATE VIEW loans.v AS SELECT * FROM ledger.entry;", "belongs to module ledger"},
 		"file without module":     {"core/migrations/0003_other.sql", "SELECT 1;", "not a module"},
 	}

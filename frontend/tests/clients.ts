@@ -28,10 +28,10 @@ export async function branch(page: Page) {
 }
 
 /** A client who is there already. */
-export async function addPerson(page: Page, first: string, family = newFamily(), more: { mobile?: string; born_on?: string; citizenship?: string; middle_name?: string } = {}) {
+export async function addPerson(page: Page, first: string, family = newFamily(), more: { mobile?: string; born_on?: string; citizenship?: string; middle_name?: string; office?: string } = {}) {
   const id = newRequestNumber();
-  const { mobile = newMobile(), ...person } = more;
-  await put(page, `/clients/${id}/registration`, { client: { version: 0, office_id: await branch(page), mobile, person: { first_name: first, last_name: family, born_on: newBirthday(), gender: 'Female', ...person } }, papers: [] }, 'POST');
+  const { mobile = newMobile(), office, ...person } = more;
+  await put(page, `/clients/${id}/registration`, { client: { version: 0, office_id: office ?? await branch(page), mobile, person: { first_name: first, last_name: family, born_on: newBirthday(), gender: 'Female', ...person } }, papers: [] }, 'POST');
   return { id, name: [first, person.middle_name, family].filter(Boolean).join(' '), mobile };
 }
 

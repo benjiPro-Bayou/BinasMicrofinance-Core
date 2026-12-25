@@ -1,4 +1,4 @@
-# 26. Closing, year end and statements (piece 2I, first half)
+# 27. Closing, year end and statements (piece 2I, first half)
 
 **Each office closes on its own, until a day.** One request can close an office
 with all offices below it, so 800 branches are one click and one yes. Only days

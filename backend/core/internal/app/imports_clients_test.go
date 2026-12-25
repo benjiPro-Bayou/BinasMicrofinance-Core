@@ -20,7 +20,13 @@ func (s tester) loads(f object) object {
 	for _, sum := range f["file"].(object)["sums"].([]any) {
 		said = append(said, words(sum.(object)["name"]), words(sum.(object)["file"]))
 	}
-	s.does("/imports/"+idOf(f)+"/load", old(said...), "")
+	way := "/load"
+	for _, k := range s.items("/import-kinds") {
+		if k := k.(object); k["kind"] == f["file"].(object)["kind"] && k["money"] == true {
+			way = "/booking"
+		}
+	}
+	s.does("/imports/"+idOf(f)+way, old(said...), "")
 	return s.untilState(idOf(f), "done")
 }
 

@@ -186,7 +186,8 @@ func checkGo(root fs.FS, file string, programs map[string]program, add func(int,
 func checkSQLFile(file, text string, programs map[string]program, add func(int, string, ...any)) {
 	text = comment.ReplaceAllString(text, "")
 	lineOf := func(at int) int { return strings.Count(text[:at], "\n") + 1 }
-	for _, at := range floatSQL.FindAllStringIndex(text, -1) {
+	// The word 'money' alone in quotes is a value, not the type.
+	for _, at := range floatSQL.FindAllStringIndex(strings.ReplaceAll(text, "'money'", "'     '"), -1) {
 		add(lineOf(at[0]), "%s is not exact; use platform.amount or numeric", text[at[0]:at[1]])
 	}
 	p, isProgram := programs[strings.Split(file, "/")[0]]

@@ -188,7 +188,7 @@ func (d decision) approve(ctx context.Context, tx pgx.Tx, c change.Record) error
 		UPDATE approvals.request SET state = 'approved', closed_at = clock_timestamp(), change_id = $2, remind_at = NULL, raise_at = NULL WHERE id = $1`, d.id, c.ID); err != nil {
 		return err
 	}
-	return d.finish(ctx, tx, r, c)
+	return d.finish(ctx, tx, r, c, true)
 }
 
 // write saves every other answer. changed says that the request looks
@@ -233,11 +233,12 @@ func (d decision) write(ctx context.Context, tx pgx.Tx) (state coreapi.ApprovalS
 			return state, false, err
 		}
 	}
-	return state, false, d.finish(ctx, tx, r, c)
+	return state, false, d.finish(ctx, tx, r, c, state != coreapi.ApprovalStateWaiting)
 }
 
-// finish puts the answer on the audit trail and tells the maker.
-func (d decision) finish(ctx context.Context, tx pgx.Tx, r request, c change.Record) error {
+// finish puts the answer on the audit trail and tells the maker. over says that
+// nobody else has to answer.
+func (d decision) finish(ctx context.Context, tx pgx.Tx, r request, c change.Record, over bool) error {
 	own, err := change.Direct(ctx, tx, answerAction, d.me, c.BusinessDate, change.ApprovalStep)
 	if err != nil {
 		return err
@@ -256,6 +257,15 @@ func (d decision) finish(ctx context.Context, tx pgx.Tx, r request, c change.Rec
 	// The right to check was looked at above, for every office.
 	if err := audit.Changed(reach.Without(ctx), tx, own, audit.Line{Record: "approvals.request", ID: r.Id, Office: place(r.main), New: new}); err != nil {
 		return err
+	}
+	if r.Afterwards && over && d.m.Answered != nil {
+		var done uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT change_id FROM approvals.request WHERE id = $1`, r.Id).Scan(&done); err != nil {
+			return err
+		}
+		if err := d.m.Answered(ctx, tx, own, done, d.answer == coreapi.Approve); err != nil {
+			return err
+		}
 	}
 	if err := tellPages(ctx, tx, []uuid.UUID{r.maker}); err != nil {
 		return err

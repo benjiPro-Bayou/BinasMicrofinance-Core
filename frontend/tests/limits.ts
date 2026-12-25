@@ -1,0 +1,22 @@
+import type { Page } from '@playwright/test';
+import { get } from './accounts';
+import { put } from './people';
+import { test } from './quiet';
+
+type Office = { id: string; name: string; version: number };
+
+/** A branch that no other test limits or blocks, because their clients would be stopped too. */
+export async function ownBranch(page: Page, nth: number) {
+  const at = 40 + ((nth * 97 + (test.info().project.name === 'phone' ? 41 : 0) + Math.floor(Date.now() / 1000)) % 700);
+  const { items } = await get<{ items: Office[] }>(page, `/offices?search=B-${at}&limit=1`);
+  return items[0]!;
+}
+
+/** Clients who cannot take out money need a number to call: that of head office. */
+export async function helpNumber(page: Page) {
+  const { items } = await get<{ items: { id: string; belongs_to?: object }[] }>(page, '/offices?limit=1&search=HO');
+  const top = await get<Record<string, unknown> & { id: string; version: number; name: string; external_id: string; opened_on: string; country_code: string; level: { id: string }; details?: Record<string, unknown> }>(page, `/offices/${items[0]!.id}`);
+  if (top.details?.phone) return;
+  const { name, external_id, opened_on, country_code, version, level, details } = top;
+  await put(page, `/offices/${top.id}`, { version, name, external_id, opened_on, country_code, level_id: level.id, details: { ...details, phone: '+251111000000' } });
+}

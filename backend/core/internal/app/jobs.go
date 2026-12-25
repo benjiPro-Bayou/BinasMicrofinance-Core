@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/imports"
@@ -15,6 +16,7 @@ import (
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
@@ -24,17 +26,26 @@ import (
 // regularJobs is the order of the day end and what else runs every day. The
 // order is part of the program: a wrong one would take wrong interest and
 // penalties. The empty places are filled by the modules of the later stages.
-func regularJobs() []jobs.Job {
-	own := accountSteps()
+func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
+	own := accountSteps(m)
+	for _, x := range shareSteps(s) {
+		own[x.Name] = x
+	}
 	return []jobs.Job{
 		{Name: jobs.DayEnd, Text: "Day end", Steps: []jobs.Step{
 			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Whole: cash.EndDay},
 			own["stops"],
 			{Name: "partners", Text: "Take over the last payments of partners", Later: "Partners"},
-			{Name: "automatic", Text: "Standing instructions and automatic loan payments", Later: "Savings and loans"},
+			own["dividends"],
+			own["dividends_out"],
+			own["standing"],
+			{Name: "automatic", Text: "Take loan payments from accounts", Later: "Loans"},
 			own["charges"],
 			{Name: "late", Text: "Count late days and add penalties", Later: "Loans"},
+			own["missed"],
 			own["interest"],
+			own["interest_out"],
+			own["deposits"],
 			own["unused"],
 			{Name: "month", Text: "Revaluation and provisions at the end of a month", Later: "Month and year end"},
 			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},

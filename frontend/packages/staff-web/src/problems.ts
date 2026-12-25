@@ -19,7 +19,18 @@ const texts: Record<string, string> = {
   no_unclaimed: 'The product has no account for unclaimed money any more. The back office adds it.',
   not_a_person: 'Only a person can be here.',
   not_a_signer: 'This client cannot sign for this account.',
-  not_built: 'Deposits with a term cannot be opened yet.',
+  has_shares: 'This client has these shares already. Buy more in that account.',
+  not_newest: 'Only the newest purchase or return is taken back.',
+  dividend_counted: 'A dividend was paid with these shares already.',
+  nobody_holds: 'Nobody gets anything for these days.',
+  days_paid: 'Another dividend of these shares counts some of these days.',
+  signed_already: 'This client signed already.',
+  not_own_savings: 'Choose an open savings account of the same client in the same currency.',
+  no_notice: 'This account needs no notice.',
+  no_standing: 'This account has no standing instructions.',
+  order_over: 'This payment was made already, or nobody wants it any more.',
+  term_over: 'This account has no term that still runs.',
+  term_full: 'Nothing more comes into this deposit.',
   not_the_child: 'This is not an active client with the birth date of the child.',
   not_undoable: 'Only payments and charges are taken back here.',
   other_source: 'Who blocked this account also ends the block.',
@@ -252,6 +263,7 @@ const texts: Record<string, string> = {
   account_in_use: 'This account has entries, so its kind and use stay.',
   account_used: 'This account has entries, or belongs to a rule, an activity or a header. Switch it off instead.',
   account_kind: 'Choose an active account of the right kind.',
+  account_wrong: 'Dividends are paid from an account for equity or expenses.',
   account_not_manual: 'This account does not take this side by hand.',
   account_header: 'A header takes no entries. Choose an account below it.',
   account_disabled: 'This account is switched off.',
@@ -412,13 +424,21 @@ const texts: Record<string, string> = {
   match_sums: 'Both sides must have the same sum.',
   line_twice: 'This line of the statement is here already.',
   only_statement: 'Only a line of a statement can be booked.',
+  over_already: 'This is over already.',
+  not_in_30_days: 'Choose today or a day in the next 30 days.',
+  day_used: 'From this day on there are amounts already. Choose the next day.',
+  permit_used: 'This client has a special limit with this permit already.',
+  head_office_only: 'Only a person at head office can do this.',
+  no_urgent: 'No block starts with one person alone. Ask a second one.',
+  not_confirmed: 'A second person has to confirm this block first.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
   'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong',
-  'balance_too_high', 'compliance_first', 'client_does_not_fit', 'above_cycle', 'goal_not_reached', 'women_only', 'level_too_low', 'products_apart', 'locked_in', 'too_many_loans', 'notice_needed', 'age_outside',
+  'balance_too_high', 'deposit_amount', 'deposit_outside', 'term_runs', 'shares_locked', 'other_order', 'compliance_first', 'client_does_not_fit', 'above_cycle', 'goal_not_reached', 'women_only', 'level_too_low', 'products_apart', 'locked_in', 'too_many_loans', 'notice_needed', 'age_outside',
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
-  'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed']);
+  'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
+  'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long']);
 
 export type Problem = { code: string; text: string; field?: string };
 

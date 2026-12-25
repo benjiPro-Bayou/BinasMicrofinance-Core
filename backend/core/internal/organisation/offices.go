@@ -479,6 +479,29 @@ func OfficesAbove(ctx context.Context, q database.Querier, id uuid.UUID) ([]uuid
 	return store.OfficesAbove(ctx, q, id, date)
 }
 
+// Branches gives those of some offices that have clients of their own.
+func Branches(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT o.id FROM organisation.office o JOIN organisation.level l ON l.id = o.level_id WHERE o.id = ANY($1) AND l.holds_clients AND o.closed_on IS NULL ORDER BY o.id`, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// WithAbove gives these offices and all those above them.
+func WithAbove(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]uuid.UUID, error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.Query(ctx, `WITH RECURSIVE place AS MATERIALIZED (SELECT * FROM organisation.places($2)), up AS (
+		SELECT unnest($1::uuid[]) AS id UNION SELECT p.parent_id FROM up JOIN place p ON p.office_id = up.id WHERE p.parent_id IS NOT NULL) SELECT id FROM up`, ids, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return store.OfficeNames(ctx, q, ids)
 }

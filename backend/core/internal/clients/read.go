@@ -596,6 +596,26 @@ func Numbers(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.
 	return out, c.name, c.office, nil
 }
 
+// Contact gives how a client is told something: the phone, the email and the
+// language, each empty when it is not known.
+func Contact(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.UUID) (mobile, email personal.Text, language string, err error) {
+	c, err := one(ctx, q, id)
+	if err != nil || c == nil {
+		return mobile, email, "", err
+	}
+	if c.mobile != nil {
+		if mobile, err = k.Open(ctx, mobilePlace, id.String(), c.mobile); err != nil {
+			return mobile, email, "", err
+		}
+	}
+	if c.email != nil {
+		if email, err = k.Open(ctx, emailPlace, id.String(), c.email); err != nil {
+			return mobile, email, "", err
+		}
+	}
+	return mobile, email, value(c.details.Language), nil
+}
+
 // HasFile says whether a file belongs to a client whom the user may see, and
 // whether the trail keeps who looks at it. A photo and a signature are there
 // to be looked at all day.
