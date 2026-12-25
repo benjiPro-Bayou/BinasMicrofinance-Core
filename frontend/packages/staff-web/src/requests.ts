@@ -40,10 +40,18 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
 };
 
+/** Pages of the branch portal. */
+const cash: Record<string, string> = {
+  'cash.counter.open': '/teller', 'cash.counter.ask': '/teller/vault-requests', 'cash.counter.return': '/teller/vault-requests', 'cash.counter.give': '/teller/teller-to-teller', 'cash.counter.close': '/teller/end-of-day',
+  'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
+  'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
+};
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown) {
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
+  if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');
   const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];
   return `/${name in accounting ? 'accounting' : 'administration'}/${path}${own && record && !fresh ? `/${record}` : ''}`;
