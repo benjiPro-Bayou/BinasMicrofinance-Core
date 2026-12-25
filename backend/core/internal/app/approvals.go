@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/approvals"
@@ -95,6 +96,16 @@ func changed[T any](ctx context.Context, a *App, work func(ctx context.Context, 
 	case d.Check == action.Apart:
 		q.Approval = change.Approval{NoReason: change.ApprovalStep}
 		return run(q, nil, nil)
+	case d.Check == action.Small && q.Actor.Kind == change.User && q.Corrects == uuid.Nil:
+		alone := q
+		alone.Approval = change.Approval{NoReason: change.SmallAmount}
+		v, err := run(alone, nil, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+			return a.access.MayMove(ctx, tx, q.Actor.ID, q.Action, []uuid.UUID{c.Served()}, c.Amount())
+		})
+		// The number was used already when this request waits for somebody.
+		if !errors.Is(err, change.ErrNotSmall) && !errors.Is(err, change.ErrNumberReused) {
+			return v, err
+		}
 	case d.Check == action.Afterwards:
 		q.Approval = change.Approval{NoReason: change.StopFirst}
 		return run(q, nil, func(ctx context.Context, tx pgx.Tx, c change.Record) error {

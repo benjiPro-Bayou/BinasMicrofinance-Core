@@ -28,14 +28,14 @@ export function Moves({ label, from, pages, empty = 'No cash was moved yet.' }: 
 }
 
 const kinds: Record<Schemas['CashLineKind'], string> = { start: 'Taken over from the books', vault: 'Vault', teller: 'Another teller', bank: 'Bank', payment: 'Client', difference: 'Difference of a count' };
-export const Lines = ({ label, from, short }: { label: string; from: Paged<Schemas['CashLine']>; short?: boolean }) => (
+export const Lines = ({ label, from }: { label: string; from: Paged<Schemas['CashLine']> }) => (
   <Table label={label} rows={from.data?.items} rowKey={(l) => l.id} problem={from.problem?.text} empty="Nothing went in or out yet." columns={[
     { name: 'Time', cell: (l) => fullTime(l.at) },
     { name: 'With', cell: (l) => <>{kinds[l.kind]}{l.reference && `, ${l.reference}`}</> },
     { name: 'In', right: true, cell: (l) => l.amount.startsWith('-') ? '' : money(l) },
     { name: 'Out', right: true, cell: (l) => l.amount.startsWith('-') ? money({ ...l, amount: l.amount.slice(1) }) : '' },
     { name: 'Then there', right: true, cell: (l) => amount(l.after) },
-    ...(short ? [] : [{ name: 'By', cell: (l: Schemas['CashLine']) => l.by }]),
+    { name: 'By', cell: (l) => l.by },
   ]} />
 );
 
