@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Reports } from './reports';
+import { ReportsHere } from './reports';
 
 export const metadata: Metadata = { title: 'Reports' };
-export default function Page() {
-  return <Reports />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  return <ReportsHere tab={(await searchParams).tab} />;
 }
