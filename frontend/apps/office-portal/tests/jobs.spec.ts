@@ -10,7 +10,7 @@ test('somebody looks at the last night and at the order of the day end', async (
   await expect(page.getByLabel('Steps and parts')
     .locator('tbody tr').filter({ hasText: '7. Calculate and book interest with tax' }).filter({ hasText: 'Head office' })).toBeVisible();
   await page.getByRole('tab', { name: 'Order' }).click();
-  await expect(page.getByText('11. Move to the next business date')).toBeVisible();
+  await expect(page.getByText('12. Move to the next business date')).toBeVisible();
   await page.getByRole('tab', { name: 'Catch up' }).click();
   await expect(page.getByText('Days to end')).toBeVisible();
   await page.goto('/office/administration/jobs/day_end');
