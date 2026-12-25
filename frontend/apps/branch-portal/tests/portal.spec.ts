@@ -102,6 +102,16 @@ test('a branch manager opens a report', async ({ page }) => {
   await expect(page.getByText(/number RP-\d+/)).toBeVisible();
 });
 
+test('a branch manager finds the reports that were made, and those sent by time', async ({ page }) => {
+  await page.goto('/branch/branch-manager/reports?tab=kept');
+  await expect(page.getByRole('table', { name: 'Made for me' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Sent by time' }).click();
+  await expect(page.getByRole('table', { name: 'Sent by time' })).toBeVisible();
+  await page.getByRole('link', { name: 'Send a report by time' }).click();
+  await expect(page).toHaveURL(/\/branch\/branch-manager\/reports\/by-time\/new$/);
+  await expect(page.getByRole('combobox', { name: /^Report/ })).toBeVisible();
+});
+
 test('only our own scripts run', async ({ request }) => {
   const policy = async () => (await request.get('/branch/teller')).headers()['content-security-policy']!;
   const one = await policy();
@@ -109,7 +119,7 @@ test('only our own scripts run', async ({ request }) => {
   expect(one).not.toBe(await policy());
 });
 
-for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports']) {
+for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profile', 'teller/notifications', 'teller/cash-count', 'teller/to-accept', 'teller/vault-requests', 'teller/teller-to-teller', 'teller/end-of-day', 'supervisor/to-check', 'supervisor/tellers', 'supervisor/cashiers', 'supervisor/vault', 'supervisor/cash-book', 'branch-manager/branch-cash', 'supervisor/reports', 'branch-manager', 'branch-manager/to-check', 'branch-manager/reports', 'branch-manager/reports?tab=kept', 'branch-manager/reports/by-time/new']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
