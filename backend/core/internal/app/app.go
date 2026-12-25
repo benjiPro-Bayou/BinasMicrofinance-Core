@@ -22,6 +22,7 @@ import (
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/limits"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/numbers"
@@ -30,6 +31,7 @@ import (
 	"binascore.local/backend/core/internal/reports"
 	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/core/internal/setup"
+	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/surveys"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/core/migrations"
@@ -63,6 +65,8 @@ type App struct {
 	clients      clients.Module
 	groups       groups.Module
 	accounts     accounts.Module
+	shares       shares.Module
+	limits       limits.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -72,7 +76,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), surveys.Actions(), cash.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -83,7 +87,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), reports.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), accountMessages(), limits.Messages(), reports.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +97,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	}
 	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
 	a.approvals = approvals.New(a.access, catalogue)
-	a.jobs = jobs.Engine{Jobs: regularJobs(), Log: log, AnyDay: cfg.Environment != "live"}
+	a.approvals.Answered = a.limits.Answered
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares), Log: log, AnyDay: cfg.Environment != "live"}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)
@@ -102,6 +107,9 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport()), Files: a.files}
 	a.groups.Join(&a.clients)
 	a.accounts.Join(&a.clients)
+	a.shares.Accounts = &a.accounts
+	a.shares.Join(&a.clients)
+	a.joinLimits()
 	collateral.Join(&a.clients)
 	surveys.Join(&a.clients)
 	loans.Join(&a.clients, &a.groups)

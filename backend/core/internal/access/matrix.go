@@ -28,7 +28,7 @@ import (
 )
 
 // groups are the headings of the matrix, by module.
-var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "clients": "Clients", "groups": "Groups and centers", "accounts": "Savings and deposits", "collateral": "Collateral of clients", "surveys": "Surveys of clients", "cash": "Cash and drawers", "watch": "Watch list", "files": "Photos and papers", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard", "loans": "Loan applications"}
+var groups = map[string]string{"organisation": "Organization", "messages": "Messages", "access": "Users and security", "audit": "Audit trail", "approvals": "Maker and checker", "ledger": "Accounting", "numbers": "Account numbers", "products": "Products and rules", "clients": "Clients", "groups": "Groups and centers", "accounts": "Savings and deposits", "shares": "Shares and dividends", "limits": "Limits and blocks", "collateral": "Collateral of clients", "surveys": "Surveys of clients", "cash": "Cash and drawers", "watch": "Watch list", "files": "Photos and papers", "jobs": "Jobs and day end", "reports": "Reports", "imports": "Import of old data", "secrets": "Secrets vault", "setup": "Setup wizard", "loans": "Loan applications"}
 
 // cell is one right of a role.
 type cell struct {

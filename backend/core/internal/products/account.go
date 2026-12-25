@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/calculation"
@@ -120,7 +121,7 @@ type Taxes struct{ Client, Own []Tax }
 type Charge struct {
 	ID       uuid.UUID
 	Name     string
-	When     string // opening, monthly, yearly, withdrawal, overdraft or closing
+	When     string // opening, monthly, yearly, withdrawal, overdraft, missed or closing; for shares purchase, redeem or activation
 	Months   int    // for monthly
 	Income   uuid.UUID
 	Currency string
@@ -169,28 +170,29 @@ type AccountTerms struct {
 	OpeningLeast  decimal.Decimal
 	BalanceLeast  decimal.Decimal // zero when it is not enforced
 	OverdraftMost decimal.Decimal // zero: no overdraft
+	TransferFee   bool            // a transfer costs as much as a withdrawal
 	Lock          int
 	LockUnit      calculation.Unit
 	// Days without use, or zero.
 	Inactive, Dormant, Unclaimed int
+
+	Deposit *Deposits // nothing for savings
+}
+
+// idsOf gives the products of a kind by their names.
+func idsOf(ctx context.Context, q database.Querier, kind string) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM products.item WHERE kind = $1 ORDER BY lower(name)`, kind)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 }
 
 // AccountProducts gives every savings or deposit product that counts on a
 // day, also those that take no new accounts.
 func AccountProducts(ctx context.Context, q database.Querier, kind string, on day.Date) ([]AccountTerms, error) {
-	rows, err := q.Query(ctx, `SELECT id FROM products.item WHERE kind = $1 ORDER BY lower(name)`, kind)
+	ids, err := idsOf(ctx, q, kind)
 	if err != nil {
-		return nil, err
-	}
-	var ids []uuid.UUID
-	var id uuid.UUID
-	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 	out := []AccountTerms{}
@@ -218,19 +220,23 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if err != nil || len(found) == 0 || !slices.Contains(accountKinds, found[0].kind) {
 		return t, false, err
 	}
-	s := found[0]
+	t, err = r.accountTerms(found[0])
+	return t, t.Open, err
+}
+
+func (r *reader) accountTerms(s stored) (t AccountTerms, err error) {
 	c := content(s.Content)
-	currency, err := organisation.Currency(ctx, q, c.text("currency"))
+	currency, err := organisation.Currency(r.ctx, r.q, c.text("currency"))
 	if err != nil {
-		return t, false, err
+		return t, err
 	}
 	r.takes(currency)
-	t = AccountTerms{Product: id, Name: s.Name, Kind: s.kind, Version: s.Version, Currency: currency, Type: plainType, Description: c.text("description")}
+	t = AccountTerms{Product: s.Id, Name: s.Name, Kind: s.kind, Version: s.Version, Currency: currency, Type: plainType, Description: c.text("description")}
 	if s.Code != nil {
 		t.Code = *s.Code
 	}
 	if t.Taxes, err = r.taxList(c.id("tax_group")); err != nil {
-		return t, false, err
+		return t, err
 	}
 	t.Books = AccountBooks{Control: c.id("control"), Reference: c.id("reference"), Expense: c.id("interest_expense"), Payable: c.id("interest_payable"), Fees: c.id("fee_income"),
 		Overdraft: c.id("overdraft_portfolio"), OverdraftIncome: c.id("overdraft_income"), Unclaimed: c.id("unclaimed")}
@@ -240,7 +246,7 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if c.text("calculated_on") == "average" {
 		t.Rule.Basis = calculation.Average
 	}
-	t.OpeningLeast = c.decimal("opening_least")
+	t.OpeningLeast, t.TransferFee = c.decimal("opening_least"), c.yes("transfer_fee")
 	if c.yes("balance_enforced") {
 		t.BalanceLeast = c.decimal("balance_least")
 	}
@@ -254,9 +260,9 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 		t.Inactive, t.Dormant, t.Unclaimed = c.number("days_inactive"), c.number("days_dormant"), c.number("days_unclaimed")
 	}
 	for _, id := range c.ids("charges") {
-		ch, err := r.chargeOf(id, t.Books.Fees)
+		ch, err := r.chargeOf(id, t.Books.Fees, "savings", "client")
 		if err != nil {
-			return t, false, err
+			return t, err
 		}
 		if ch != nil {
 			t.Charges = append(t.Charges, *ch)
@@ -265,19 +271,20 @@ func TermsOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date)
 	if id := c.id("account_type"); id != uuid.Nil {
 		found, err := r.anyVersion(id)
 		if err != nil {
-			return t, false, err
+			return t, err
 		}
 		if found != nil {
 			t.Type = typeOf(found.Name, content(found.Content))
 		}
 	}
+	t.Deposit = depositsOf(s.kind, c)
 	t.Open = s.Status == coreapi.ItemActive
-	return t, t.Open, nil
+	return t, nil
 }
 
-// chargeOf gives a charge on accounts. Its money goes to its own account in
+// chargeOf gives a charge on what is named: a client pays from an account. Its money goes to its own account in
 // the ledger, or to the one of the product.
-func (r *reader) chargeOf(id, fees uuid.UUID) (*Charge, error) {
+func (r *reader) chargeOf(id, fees uuid.UUID, on ...string) (*Charge, error) {
 	found, err := r.anyVersion(id)
 	if err != nil || found == nil {
 		return nil, err
@@ -288,8 +295,12 @@ func (r *reader) chargeOf(id, fees uuid.UUID) (*Charge, error) {
 	if out.Income == uuid.Nil {
 		out.Income = fees
 	}
-	if c.text("applies_to") != "savings" {
+	to := c.text("applies_to")
+	if !slices.Contains(on, to) {
 		return nil, nil
+	}
+	if to == "shares" {
+		out.When = c.text("shares_when")
 	}
 	out.Taxes, err = r.taxList(c.id("tax_group"))
 	return &out, err
@@ -301,7 +312,7 @@ func AccountCharge(ctx context.Context, q database.Querier, id uuid.UUID, on day
 	r := newReader(ctx, q, false, uuid.Nil)
 	r.on = on
 	r.takes(t.Currency)
-	c, err := r.chargeOf(id, t.Books.Fees)
+	c, err := r.chargeOf(id, t.Books.Fees, "savings", "client")
 	if err != nil || c == nil || c.Currency != t.Currency.Code() {
 		return nil, err
 	}
@@ -373,4 +384,25 @@ func RuleChanges(ctx context.Context, q database.Querier, product uuid.UUID, aft
 		days = append(days, d)
 	}
 	return days, rows.Err()
+}
+
+// Named gives the products of some kinds by their names and short names, in
+// small letters.
+func Named(ctx context.Context, q database.Querier, kinds ...string) (map[string]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id, lower(name), lower(coalesce(short_name, name)) FROM products.item WHERE kind = ANY($1)`, kinds)
+	if err != nil {
+		return nil, err
+	}
+	out, shorts := map[string]uuid.UUID{}, map[string]uuid.UUID{}
+	var id uuid.UUID
+	var name, short string
+	if _, err := pgx.ForEachRow(rows, []any{&id, &name, &short}, func() error { out[name], shorts[short] = id, id; return nil }); err != nil {
+		return nil, err
+	}
+	for short, id := range shorts {
+		if _, there := out[short]; !there {
+			out[short] = id
+		}
+	}
+	return out, nil
 }

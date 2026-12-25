@@ -119,7 +119,7 @@ function Own({ full, again }: { full: Full; again: () => void }) {
       <Went saving={saving} />
       <div className="row">
         {full.may_correct && <Button look="main" onClick={() => {
-          const place = placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind, full.address);
+          const place = placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind, full.address, full.content?.client_id);
           correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {}, address: full.address ?? '', place, files: full.files ?? [] });
           go(place);
         }}>Correct it</Button>}

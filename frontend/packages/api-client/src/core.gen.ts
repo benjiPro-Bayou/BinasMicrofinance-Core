@@ -4836,6 +4836,838 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/{id}/term": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say what happens when a deposit ends, and where its interest goes */
+        put: operations["saveAccountTerm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/ending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the client gets when the account ends today, and at the end of its term */
+        get: operations["getAccountEnding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/notices/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down that the client wants money after the days of notice */
+        put: operations["giveAccountNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/notices/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The client does not want the money any more */
+        put: operations["endAccountNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Prepare a payment that waits until everybody signed who must */
+        put: operations["writePaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down who signed a payment */
+        put: operations["signPaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A prepared payment is not wanted any more */
+        put: operations["endPaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/instructions/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Move money to another account again and again */
+        put: operations["addStandingInstruction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/instructions/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End a standing instruction */
+        put: operations["endStandingInstruction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Share accounts, the newest first */
+        get: operations["listShareAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shares that a client can buy, and from which accounts they are paid */
+        get: operations["getShareForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One share account */
+        get: operations["getShareAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Open a share account with its first shares */
+        put: operations["openShareAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say from and to which account of the client the money goes */
+        put: operations["saveShareAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shares that were bought and given back, the newest first */
+        get: operations["listShareMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buy more shares */
+        post: operations["buyShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-accounts/{id}/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give shares back. When all go, the account closes */
+        post: operations["sellShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/share-movements/{id}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a wrong purchase or return of shares */
+        post: operations["undoShareMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dividends, the newest first */
+        get: operations["listDividends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividend-figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a dividend would cost, before anybody declares it */
+        get: operations["getDividendFigures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One dividend */
+        get: operations["getDividend"];
+        /** Declare a dividend. The next day end works it out and pays it */
+        put: operations["declareDividend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Take a dividend back before it is worked out */
+        put: operations["endDividend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dividends/{id}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each holder of shares gets */
+        get: operations["listDividendPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/standing-instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Standing instructions, the newest first */
+        get: operations["listStandingInstructions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Limits of districts and branches */
+        get: operations["listOfficeLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many limits and blocks there are and what they stopped today */
+        get: operations["countLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a limit would have stopped, before anybody sends it */
+        post: operations["checkOfficeLimit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One limit */
+        get: operations["getOfficeLimit"];
+        /**
+         * Set a limit for a district or for branches
+         * @description A limit is never changed. A new one takes the place of the old one and keeps it in the list.
+         */
+        put: operations["saveOfficeLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End a limit */
+        put: operations["endOfficeLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The most cash that a client may take out by the rules of the National Bank, the newest first */
+        get: operations["listNationalLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enter the amounts of the National Bank from a day on */
+        put: operations["saveNationalLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The letter or the directive */
+        get: operations["getNationalLimitFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Special limits with a permit of the National Bank */
+        get: operations["listSpecialLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ask for a special limit for a client with a permit */
+        put: operations["saveSpecialLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Stop a special limit at once
+         * @description It works at once. A second person looks at it afterwards.
+         */
+        put: operations["stopSpecialLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The permit. The trail keeps who opens it */
+        get: operations["getSpecialLimitFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exceptions for one client, one amount and one day */
+        get: operations["listLimitExceptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ask for an exception
+         * @description A person at a higher office decides.
+         */
+        put: operations["saveLimitException"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of an exception */
+        get: operations["getLimitExceptionFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blocks of the clients of districts and branches */
+        get: operations["listClientBlocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whom a block would touch, before anybody sends it */
+        post: operations["checkClientBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One block */
+        get: operations["getClientBlock"];
+        /** Block the clients of a district or of branches */
+        put: operations["saveClientBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}/urgent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Block clients at once, in an emergency
+         * @description It works at once and ends after a few hours when no second person confirms it.
+         */
+        put: operations["startUrgentBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the end of a block and who is left out */
+        put: operations["changeClientBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/block-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which block is proposed, and how long blocks can last */
+        get: operations["getBlockRules"];
+        /** Change the rules for blocks */
+        put: operations["saveBlockRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stopped-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments that a limit or a block stopped, the newest first */
+        get: operations["listStoppedPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a client can take out now, and what limits it */
+        get: operations["getClientLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a client of a branch could take out, without a client */
+        post: operations["tryLimits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{id}/people": {
         parameters: {
             query?: never;
@@ -9411,7 +10243,7 @@ export interface components {
         /** @enum {string} */
         SigningRule: "any" | "two" | "all";
         /** @enum {string} */
-        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed";
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend";
         /**
          * @description debit: no money out; credit: no money in; amount: only this much is held
          * @enum {string}
@@ -9447,6 +10279,7 @@ export interface components {
             balance: string;
             /** @description So much can be taken out now */
             available: string;
+            ends_on?: components["schemas"]["Day"];
             opened_on: components["schemas"]["Day"];
             used_on: components["schemas"]["Day"];
         };
@@ -9522,6 +10355,226 @@ export interface components {
             name: string;
             when: string;
         };
+        /** @enum {string} */
+        AccountUnit: "days" | "weeks" | "months";
+        /**
+         * @description renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+         * @enum {string}
+         */
+        TermEnd: "pay_out" | "renew_amount" | "renew_all";
+        /**
+         * @description waits: the last day was a day off, the money is paid on the next working day; ended: the money waits for the client
+         * @enum {string}
+         */
+        TermStatus: "pending" | "open" | "waits" | "ended" | "renewed" | "early" | "withdrawn";
+        /** @description What was agreed for a deposit */
+        AccountTerm: {
+            /** @description Above one after a renewal */
+            round: number;
+            /** @description The deposit, or each part of a recurring one */
+            amount: string;
+            term: number;
+            unit: components["schemas"]["AccountUnit"];
+            /** @description Interest percent for a year */
+            rate: string;
+            /** @description Taken off the rate, because deposits were missed */
+            less?: string;
+            on_end: components["schemas"]["TermEnd"];
+            to?: components["schemas"]["AccountOther"];
+            interest_to?: components["schemas"]["AccountOther"];
+            status: components["schemas"]["TermStatus"];
+            from_on?: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            pay_on?: components["schemas"]["Day"];
+            ended_on?: components["schemas"]["Day"];
+            note?: string;
+            /** @description Only for recurring deposits */
+            every?: number;
+            every_unit?: components["schemas"]["AccountUnit"];
+            /** @description So many deposits are agreed */
+            count: number;
+            /** @description So many deposits were missed */
+            late: number;
+            parts: components["schemas"]["TermPart"][];
+        };
+        TermPart: {
+            number: number;
+            due_on: components["schemas"]["Day"];
+            amount: string;
+            paid: string;
+            paid_on?: components["schemas"]["Day"];
+            late: boolean;
+        };
+        AccountTermInput: {
+            version: number;
+            on_end: components["schemas"]["TermEnd"];
+            /** Format: uuid */
+            to_id?: string;
+            /** Format: uuid */
+            interest_to?: string;
+        };
+        TermOpening: {
+            amount: components["schemas"]["Amount"];
+            term: number;
+            on_end?: components["schemas"]["TermEnd"];
+            /**
+             * Format: uuid
+             * @description The account that gets the money at the end
+             */
+            to_id?: string;
+            /**
+             * Format: uuid
+             * @description The account that gets the interest each time. Empty: it stays in the deposit
+             */
+            interest_to?: string;
+        };
+        TermChoice: {
+            least?: string;
+            usual: string;
+            most?: string;
+            term_least: number;
+            term_most: number;
+            term_step?: number;
+            unit: components["schemas"]["AccountUnit"];
+            every?: number;
+            every_unit?: components["schemas"]["AccountUnit"];
+            on_end: components["schemas"]["TermEnd"];
+            /** @description The interest for this client, with what the client gets on top */
+            chart: components["schemas"]["TermRate"][];
+        };
+        TermRate: {
+            term_from: number;
+            term_to?: number;
+            amount_from: string;
+            amount_to?: string;
+            rate: string;
+        };
+        AccountEnding: {
+            today: components["schemas"]["EndingFigures"];
+            /** @description Why the account cannot end today */
+            why_not?: string;
+            at_end?: components["schemas"]["EndingFigures"];
+        };
+        EndingFigures: {
+            on: components["schemas"]["Day"];
+            /** @description Now */
+            balance: string;
+            rate: string;
+            /** @description Still to come. Below zero is taken back */
+            interest: string;
+            tax: string;
+            charges: string;
+            paid_out: string;
+        };
+        AccountNotice: {
+            /** Format: uuid */
+            id: string;
+            amount: string;
+            /** @description So much of it was taken out */
+            used: string;
+            given_on: components["schemas"]["Day"];
+            free_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "open" | "used" | "ended";
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        AccountNoticeInput: {
+            amount: components["schemas"]["Amount"];
+        };
+        /** @enum {string} */
+        PaymentOrderKind: "withdrawal" | "transfer";
+        PaymentOrder: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PaymentOrderKind"];
+            amount: string;
+            to?: components["schemas"]["AccountOther"];
+            note?: string;
+            /** @enum {string} */
+            status: "waiting" | "ready" | "paid" | "ended";
+            /** @description So many must sign */
+            needed: number;
+            signed: components["schemas"]["PaymentSignature"][];
+            written_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            /** Format: uuid */
+            entry_id?: string;
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        PaymentSignature: {
+            client: components["schemas"]["AccountClientShort"];
+            on: components["schemas"]["Day"];
+        };
+        PaymentOrderInput: {
+            kind: components["schemas"]["PaymentOrderKind"];
+            amount: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description For a transfer
+             */
+            to_id?: string;
+            note?: string;
+            until_on?: components["schemas"]["Day"];
+            /** @description Who signed already */
+            signed_by: string[];
+        };
+        PaymentSignatures: {
+            signed_by: string[];
+        };
+        /** @enum {string} */
+        StandingStatus: "active" | "done" | "ended";
+        Standing: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            from: components["schemas"]["AccountOther"];
+            to: components["schemas"]["AccountOther"];
+            office: components["schemas"]["Named"];
+            currency: string;
+            amount: string;
+            /** @description Zero: only once */
+            every: number;
+            unit: components["schemas"]["AccountUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            next_on?: components["schemas"]["Day"];
+            /** @description So many days it is tried again when there is too little money */
+            tries: number;
+            status: components["schemas"]["StandingStatus"];
+            reason?: string;
+            /** @description The last ones first */
+            runs: components["schemas"]["StandingRun"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        StandingRun: {
+            due_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "again" | "paid" | "failed";
+            tries: number;
+            last_on: components["schemas"]["Day"];
+            why?: string;
+            /** Format: uuid */
+            entry_id?: string;
+        };
+        StandingList: {
+            items: components["schemas"]["Standing"][];
+            next?: string;
+        };
+        StandingInput: {
+            name: string;
+            /** Format: uuid */
+            to_id: string;
+            amount: components["schemas"]["Amount"];
+            /** @description Zero: only once */
+            every: number;
+            unit: components["schemas"]["AccountUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            tries: number;
+            signed_by?: string[];
+        };
         AccountFull: {
             account: components["schemas"]["Account"];
             version: number;
@@ -9549,6 +10602,10 @@ export interface components {
             rules: components["schemas"]["AccountRules"];
             /** @description Not used for longer than the product allows */
             inactive: boolean;
+            term?: components["schemas"]["AccountTerm"];
+            notices: components["schemas"]["AccountNotice"][];
+            payment_orders: components["schemas"]["PaymentOrder"][];
+            standing: components["schemas"]["Standing"][];
             waits: components["schemas"]["Waits"][];
         };
         AccountChoice: {
@@ -9569,6 +10626,7 @@ export interface components {
             signers: boolean;
             child: boolean;
             goal: boolean;
+            deposit?: components["schemas"]["TermChoice"];
             description?: string;
         };
         AccountForm: {
@@ -9581,7 +10639,10 @@ export interface components {
             client_id: string;
             /** Format: uuid */
             product_id: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Without this field it is who looks after the client
+             */
             staff_id?: string;
             /** @description Other owners and people who sign */
             people: components["schemas"]["AccountPersonInput"][];
@@ -9589,6 +10650,7 @@ export interface components {
             all_above?: components["schemas"]["Amount"];
             child?: components["schemas"]["AccountChild"];
             goal?: components["schemas"]["AccountGoal"];
+            deposit?: components["schemas"]["TermOpening"];
             overdraft?: components["schemas"]["Amount"];
         };
         Movement: {
@@ -9645,6 +10707,11 @@ export interface components {
             office_id?: string;
             /** @description Who of the owners and signers signed */
             signed_by?: string[];
+            /**
+             * Format: uuid
+             * @description The prepared payment with its signatures
+             */
+            order_id?: string;
             reference?: string;
             note?: string;
         };
@@ -9653,6 +10720,11 @@ export interface components {
             to_id: string;
             amount: components["schemas"]["Amount"];
             signed_by?: string[];
+            /**
+             * Format: uuid
+             * @description The prepared payment with its signatures
+             */
+            order_id?: string;
             reference?: string;
             note?: string;
         };
@@ -9663,6 +10735,671 @@ export interface components {
             number: number;
             receipt?: string;
             balance: string;
+        };
+        /** @enum {string} */
+        ShareStatus: "active" | "closed";
+        /** @enum {string} */
+        ShareMove: "purchase" | "return" | "opening";
+        /** @enum {string} */
+        DividendStatus: "declared" | "paying" | "paid" | "ended";
+        /**
+         * @description Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+         * @enum {string}
+         */
+        LimitKind: "cash_at" | "clients_of";
+        /**
+         * @description Waiting ones are approved and start later
+         * @enum {string}
+         */
+        LimitState: "active" | "waiting" | "ended";
+        /** @enum {string} */
+        LimitReason: "security" | "little_cash" | "fraud" | "authority" | "system" | "other";
+        /** @enum {string} */
+        LimitHours: "all" | "outside";
+        /**
+         * @description How a client pays or takes money. Standing instructions run at night
+         * @enum {string}
+         */
+        PayChannel: "teller" | "standing" | "app" | "web" | "field" | "agent" | "card" | "partner";
+        /** @description Who asked for something and who approved it */
+        LimitMade: {
+            asked_by: string;
+            approved_by: string[];
+            /** Format: uuid */
+            request_id?: string;
+            /** Format: int64 */
+            number?: number;
+        };
+        OfficeLimitInput: {
+            /** @description Branches, or a district for each branch below it */
+            offices: string[];
+            kind: components["schemas"]["LimitKind"];
+            currency: string;
+            each?: components["schemas"]["Amount"];
+            client_day?: components["schemas"]["Amount"];
+            office_day?: components["schemas"]["Amount"];
+            /** @description Transfers to others and bills count too, not only cash */
+            transfers: boolean;
+            /** @description Without it all channels */
+            channels?: components["schemas"]["PayChannel"][];
+            hours: components["schemas"]["LimitHours"];
+            temporary: boolean;
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            /** @description Right after the approval */
+            starts_now: boolean;
+            /** Format: date-time */
+            starts_at?: string;
+            /**
+             * Format: date-time
+             * @description Of a temporary limit
+             */
+            ends_at?: string;
+            review_on?: components["schemas"]["Day"];
+            /**
+             * Format: uuid
+             * @description The limit that ends when this one starts
+             */
+            replaces_id?: string;
+            tell_clients: boolean;
+            tell_branch: boolean;
+        };
+        OfficeLimit: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            offices: components["schemas"]["Named"][];
+            kind: components["schemas"]["LimitKind"];
+            currency: string;
+            each?: string;
+            client_day?: string;
+            office_day?: string;
+            transfers: boolean;
+            channels?: components["schemas"]["PayChannel"][];
+            hours: components["schemas"]["LimitHours"];
+            temporary: boolean;
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at?: string;
+            review_on?: components["schemas"]["Day"];
+            end_reason?: string;
+            /** @description So many payments it stopped */
+            stopped: number;
+            made: components["schemas"]["LimitMade"];
+            ended?: components["schemas"]["LimitMade"];
+        };
+        OfficeLimitList: {
+            items: components["schemas"]["OfficeLimit"][];
+            next?: string;
+        };
+        LimitNumbers: {
+            limits: number;
+            /** @description Offices with an own limit */
+            offices: number;
+            special: number;
+            blocks: number;
+            stopped_today: number;
+        };
+        /** @description The limit of a higher office that a new one is compared with */
+        LimitAbove: {
+            office: string;
+            temporary: boolean;
+            each?: string;
+            client_day?: string;
+            office_day?: string;
+        };
+        OfficeLimitChecked: {
+            above: components["schemas"]["LimitAbove"][];
+            branches: number;
+            /** @description Payments of the last seven days above the limit */
+            withdrawals: number;
+            /** @description Clients who made them */
+            clients: number;
+            /** @description Standing instructions that would fail */
+            standing: number;
+        };
+        LimitEnd: {
+            version: number;
+            reason: string;
+        };
+        NationalLimitInput: {
+            person_day: components["schemas"]["Amount"];
+            person_month: components["schemas"]["Amount"];
+            company_day: components["schemas"]["Amount"];
+            company_month: components["schemas"]["Amount"];
+            /** @example FIS/03/2020 */
+            directive: string;
+            starts_on: components["schemas"]["Day"];
+            files: string[];
+        };
+        NationalLimit: {
+            /** Format: uuid */
+            id: string;
+            currency: string;
+            person_day: string;
+            person_month: string;
+            company_day: string;
+            company_month: string;
+            directive: string;
+            starts_on: components["schemas"]["Day"];
+            /** @description This one counts today */
+            counts: boolean;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+        };
+        NationalLimitList: {
+            items: components["schemas"]["NationalLimit"][];
+            currency: string;
+        };
+        /** @enum {string} */
+        SpecialReason: "tax_payer" | "exporter" | "public_body" | "other";
+        SpecialLimitInput: {
+            /** Format: uuid */
+            client_id: string;
+            reason: components["schemas"]["SpecialReason"];
+            permit_number: string;
+            permit_on: components["schemas"]["Day"];
+            last_on: components["schemas"]["Day"];
+            day: components["schemas"]["Amount"];
+            month: components["schemas"]["Amount"];
+            channels?: components["schemas"]["PayChannel"][];
+            /** @description The scanned permit comes first */
+            files: string[];
+            note?: string;
+        };
+        SpecialLimit: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            client: components["schemas"]["AccountClientShort"];
+            reason: components["schemas"]["SpecialReason"];
+            permit_number: string;
+            permit_on: components["schemas"]["Day"];
+            last_on: components["schemas"]["Day"];
+            currency: string;
+            day: string;
+            month: string;
+            channels?: components["schemas"]["PayChannel"][];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            stopped_at?: string;
+            stop_reason?: string;
+            /** Format: date-time */
+            starts_at: string;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+            stopped?: components["schemas"]["LimitMade"];
+        };
+        SpecialLimitList: {
+            items: components["schemas"]["SpecialLimit"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        ExceptionReason: "hospital" | "funeral" | "business" | "other";
+        LimitExceptionInput: {
+            /** Format: uuid */
+            client_id: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            on: components["schemas"]["Day"];
+            reason: components["schemas"]["ExceptionReason"];
+            note?: string;
+            files: string[];
+        };
+        LimitException: {
+            /** Format: uuid */
+            id: string;
+            client: components["schemas"]["AccountClientShort"];
+            currency: string;
+            amount: string;
+            on: components["schemas"]["Day"];
+            reason: components["schemas"]["ExceptionReason"];
+            note?: string;
+            /** @enum {string} */
+            status: "open" | "used" | "over";
+            /** Format: date-time */
+            used_at?: string;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+        };
+        LimitExceptionList: {
+            items: components["schemas"]["LimitException"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        BlockLevel: "services" | "money" | "access";
+        /** @enum {string} */
+        BlockWho: "all" | "product" | "level" | "companies";
+        BlockLeftOut: {
+            /** Format: uuid */
+            client_id: string;
+            reason: string;
+        };
+        BlockText: {
+            language: string;
+            /** @description [until] and [phone] stand for the end and the help number */
+            text: string;
+        };
+        ClientBlockInput: {
+            offices: string[];
+            who: components["schemas"]["BlockWho"];
+            /** Format: uuid */
+            product_id?: string;
+            client_level?: number;
+            level: components["schemas"]["BlockLevel"];
+            reason: components["schemas"]["LimitReason"];
+            /** @description Only for staff */
+            note?: string;
+            starts_now: boolean;
+            /** Format: date-time */
+            starts_at?: string;
+            /** Format: date-time */
+            ends_at: string;
+            pause_penalties: boolean;
+            left_out: components["schemas"]["BlockLeftOut"][];
+            /** @description Languages without a text get the usual one */
+            texts: components["schemas"]["BlockText"][];
+            /** @description Clients get the text as a message */
+            tell: boolean;
+        };
+        ClientBlockChange: {
+            version: number;
+            reason: string;
+            ends_now?: boolean;
+            /** Format: date-time */
+            ends_at?: string;
+            /** @description Everybody who is left out from now on */
+            left_out: components["schemas"]["BlockLeftOut"][];
+        };
+        ClientBlock: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            offices: components["schemas"]["Named"][];
+            who: components["schemas"]["BlockWho"];
+            product?: components["schemas"]["Named"];
+            client_level?: string;
+            level: components["schemas"]["BlockLevel"];
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            /** @description One person started it and nobody confirmed it yet */
+            urgent: boolean;
+            /**
+             * Format: date-time
+             * @description The end of an urgent block when somebody confirms it
+             */
+            wanted_until?: string;
+            pause_penalties: boolean;
+            end_reason?: string;
+            left_out: number;
+            stopped: number;
+            /** @description Clients who got the message */
+            told: number;
+            made: components["schemas"]["LimitMade"];
+            changed?: components["schemas"]["LimitMade"];
+        };
+        ClientBlockList: {
+            items: components["schemas"]["ClientBlock"][];
+            next?: string;
+        };
+        BlockLeftOutShown: {
+            client: components["schemas"]["AccountClientShort"];
+            reason: string;
+        };
+        ClientBlockFull: {
+            block: components["schemas"]["ClientBlock"];
+            left_out: components["schemas"]["BlockLeftOutShown"][];
+            /** @description What clients read */
+            texts: components["schemas"]["BlockText"][];
+            /** @description Clients it touches now */
+            clients: number;
+        };
+        ClientBlockChecked: {
+            branches: number;
+            clients: number;
+            /** @description Standing instructions that would not run */
+            standing: number;
+            texts: components["schemas"]["BlockText"][];
+        };
+        BlockRules: {
+            version: components["schemas"]["Version"];
+            level: components["schemas"]["BlockLevel"];
+            /** @description The longest time without a new approval */
+            most_days: number;
+            /** @description One person at head office can start a block */
+            urgent: boolean;
+            urgent_hours: number;
+        };
+        /** @enum {string} */
+        LimitBy: "block" | "national" | "special" | "clients_of" | "cash_at" | "client_level";
+        /**
+         * @description What the amount counts
+         * @enum {string}
+         */
+        LimitSpan: "each" | "client_day" | "client_month" | "office_day";
+        LimitLine: {
+            by: components["schemas"]["LimitBy"];
+            span: components["schemas"]["LimitSpan"];
+            /** Format: uuid */
+            id?: string;
+            /** @example Clients of Bole, one client in a day */
+            name: string;
+            temporary?: boolean;
+            set: string;
+            used: string;
+            left: string;
+        };
+        LimitBlocked: {
+            /** Format: uuid */
+            id: string;
+            level: components["schemas"]["BlockLevel"];
+            /** Format: date-time */
+            until: string;
+            /** @description What to say to the client */
+            text: string;
+            reason: components["schemas"]["LimitReason"];
+            /** @description New loans and accounts are possible */
+            services: boolean;
+            /** @description Money can go out */
+            money: boolean;
+            /** @description The client app and online banking open */
+            access: boolean;
+        };
+        LimitAnswer: {
+            currency: string;
+            /** @description The most that the limits let out now. Without it there is no limit */
+            most?: string;
+            /** @description Something can go out now */
+            possible: boolean;
+            /** @description The amount that was asked can go out */
+            fits: boolean;
+            /** @description The name of the limit that decides */
+            by?: string;
+            lines: components["schemas"]["LimitLine"][];
+            blocks: components["schemas"]["LimitBlocked"][];
+            special?: components["schemas"]["SpecialLimit"];
+            /** @description An exception for today up to this amount */
+            exception?: string;
+        };
+        LimitTrial: {
+            /** Format: uuid */
+            home_id: string;
+            /**
+             * Format: uuid
+             * @description Where it is paid out
+             */
+            office_id?: string;
+            /** @enum {string} */
+            kind: "person" | "company";
+            client_level?: number;
+            currency: string;
+            cash: boolean;
+            channel: components["schemas"]["PayChannel"];
+            amount: components["schemas"]["Amount"];
+            /** @description Taken out today already */
+            taken: string;
+        };
+        StoppedPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            client: components["schemas"]["AccountClientShort"];
+            /** Format: uuid */
+            account_id?: string;
+            office: components["schemas"]["Named"];
+            channel: components["schemas"]["PayChannel"];
+            cash: boolean;
+            currency: string;
+            amount: string;
+            possible?: string;
+            by: components["schemas"]["LimitBy"];
+            /** Format: uuid */
+            by_id?: string;
+            name: string;
+            /** @description Who tried it */
+            staff?: string;
+        };
+        StoppedPaymentList: {
+            items: components["schemas"]["StoppedPayment"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        PayoutStatus: "open" | "waits" | "paid";
+        ShareAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            status: components["schemas"]["ShareStatus"];
+            /** Format: int64 */
+            shares: number;
+            /** @description Of one share today */
+            price: string;
+            /** @description Of all shares today */
+            value: string;
+            opened_on: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+        };
+        ShareAccountList: {
+            items: components["schemas"]["ShareAccount"][];
+            next?: string;
+        };
+        ShareAccountFull: {
+            version: components["schemas"]["Version"];
+            account: components["schemas"]["ShareAccount"];
+            money_account?: components["schemas"]["AccountShortNumber"];
+            /** @description What the client paid for the shares that are left */
+            paid: string;
+            /**
+             * Format: int64
+             * @description So many can be given back today
+             */
+            free: number;
+            free_from?: components["schemas"]["Day"];
+            dividends: components["schemas"]["SharePayout"][];
+            waits: components["schemas"]["Waits"][];
+        };
+        AccountShortNumber: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+        };
+        SharePayout: {
+            /** Format: uuid */
+            dividend_id: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            status: components["schemas"]["PayoutStatus"];
+            paid_on?: components["schemas"]["Day"];
+            note?: string;
+        };
+        ShareForm: {
+            client: components["schemas"]["AccountClientShort"];
+            office: components["schemas"]["Named"];
+            products: components["schemas"]["ShareChoice"][];
+            accounts: components["schemas"]["ShareMoneyAccount"][];
+        };
+        /** @description An open savings account of the client */
+        ShareMoneyAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            product: string;
+            currency: string;
+            available: string;
+        };
+        ShareChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description?: string;
+            currency: string;
+            price: string;
+            /** Format: int64 */
+            least?: number;
+            /** Format: int64 */
+            usual: number;
+            /** Format: int64 */
+            most?: number;
+            /**
+             * Format: int64
+             * @description So many can still be issued
+             */
+            left: number;
+            /** @description So long shares cannot be given back */
+            lock_days: number;
+            why_not: string[];
+        };
+        ShareOpening: {
+            /** Format: uuid */
+            client_id: string;
+            /** Format: uuid */
+            product_id: string;
+            /**
+             * Format: uuid
+             * @description A savings account of the client. The shares are paid from it, and dividends go to it
+             */
+            money_account_id: string;
+            /** Format: int64 */
+            shares: number;
+            signed_by?: string[];
+        };
+        ShareAccountInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            money_account_id: string;
+        };
+        ShareTrade: {
+            /** Format: int64 */
+            shares: number;
+            note?: string;
+            signed_by?: string[];
+        };
+        ShareBooked: {
+            /** Format: uuid */
+            movement_id: string;
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: int64 */
+            number: number;
+            /**
+             * Format: int64
+             * @description So many the client has now
+             */
+            shares: number;
+            /** @description Of the shares */
+            amount: string;
+            /** @description With their taxes */
+            charges: string;
+        };
+        ShareMovement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            kind: components["schemas"]["ShareMove"];
+            /**
+             * Format: int64
+             * @description Below zero, they went back
+             */
+            shares: number;
+            price: string;
+            amount: string;
+            charges: string;
+            date: components["schemas"]["Day"];
+            note?: string;
+            /** Format: uuid */
+            undoes?: string;
+            undone: boolean;
+        };
+        ShareMovementList: {
+            items: components["schemas"]["ShareMovement"][];
+            next?: string;
+        };
+        /** @description Either each or pool. The last day counts too */
+        DividendInput: {
+            /** Format: uuid */
+            product_id: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            each?: components["schemas"]["Amount"];
+            pool?: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description The account of the ledger that bears the dividend, such as retained earnings
+             */
+            paid_from: string;
+        };
+        DividendFigures: {
+            holders: number;
+            /** @description They held shares, but get nothing by the rules of the product */
+            left_out: number;
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            currency: string;
+        };
+        Dividend: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            from_on: components["schemas"]["Day"];
+            until_on: components["schemas"]["Day"];
+            each?: string;
+            pool?: string;
+            status: components["schemas"]["DividendStatus"];
+            declared_on: components["schemas"]["Day"];
+            paid_from: components["schemas"]["Named"];
+            figures?: components["schemas"]["DividendFigures"];
+            /** @description So many payouts wait, because the client has no account that can take them */
+            waiting: number;
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        DividendList: {
+            items: components["schemas"]["Dividend"][];
+            next?: string;
+        };
+        DividendPayout: {
+            /** Format: uuid */
+            id: string;
+            account: components["schemas"]["AccountShortNumber"];
+            client: components["schemas"]["AccountClientShort"];
+            /** Format: int64 */
+            share_days: number;
+            gross: string;
+            tax: string;
+            net: string;
+            status: components["schemas"]["PayoutStatus"];
+            paid_on?: components["schemas"]["Day"];
+            note?: string;
+        };
+        DividendPayoutList: {
+            items: components["schemas"]["DividendPayout"][];
+            next?: string;
         };
         AccountUndoing: {
             reason: string;
@@ -9775,6 +11512,33 @@ export interface components {
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
         AccountKindIs: components["schemas"]["AccountKind"];
+        ShareStatusIs: components["schemas"]["ShareStatus"];
+        PayoutStatusIs: components["schemas"]["PayoutStatus"];
+        DividendProduct: string;
+        DividendFrom: components["schemas"]["Day"];
+        /** @description The last day that counts */
+        DividendUntil: components["schemas"]["Day"];
+        /** @description For one share that was held all the time */
+        DividendEach: components["schemas"]["Amount"];
+        /** @description Or this whole amount is paid out */
+        DividendPool: components["schemas"]["Amount"];
+        LimitState: components["schemas"]["LimitState"];
+        LimitKindIs: components["schemas"]["LimitKind"];
+        LimitClient: string;
+        /** @description The number of the limit or block that stopped them */
+        StoppedBy: string;
+        StoppedFrom: components["schemas"]["Day"];
+        StoppedUntil: components["schemas"]["Day"];
+        /** @description The account the money comes from */
+        LimitAccount: string;
+        /** @description Where it is paid out. Without it the branch of the client */
+        LimitOffice: string;
+        /** @description Cash, or a transfer to somebody else */
+        LimitCash: boolean;
+        LimitAmount: components["schemas"]["Amount"];
+        StandingStatusIs: components["schemas"]["StandingStatus"];
+        /** @description Deposits whose term ends until this day */
+        AccountEndsBy: components["schemas"]["Day"];
         AccountStatusIs: components["schemas"]["AccountStatus"];
         /** @description The accounts of this client, also those that the client owns together with others or signs for */
         AccountClient: string;
@@ -17913,6 +19677,8 @@ export interface operations {
                 product?: components["parameters"]["AccountProduct"];
                 /** @description The number of a member of staff, or nobody */
                 staff?: components["parameters"]["AccountStaff"];
+                /** @description Deposits whose term ends until this day */
+                ends_by?: components["parameters"]["AccountEndsBy"];
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
@@ -18357,6 +20123,1449 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAccountTerm: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountTermInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccountEnding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the client gets when the account ends today, and at the end of its term */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountEnding"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveAccountNotice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountNoticeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endAccountNotice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    writePaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentOrderInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    signPaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentSignatures"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endPaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    addStandingInstruction: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endStandingInstruction: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listShareAccounts: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["ShareStatusIs"];
+                /** @description The accounts of this client, also those that the client owns together with others or signs for */
+                client?: components["parameters"]["AccountClient"];
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Share accounts, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareAccountList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getShareForm: {
+        parameters: {
+            query: {
+                client: components["parameters"]["AccountFor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The shares that a client can buy, and from which accounts they are paid */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getShareAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One share account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareAccountFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openShareAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareOpening"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveShareAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareAccountInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listShareMovements: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shares that were bought and given back, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareMovementList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    buyShares: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareTrade"];
+            };
+        };
+        responses: {
+            /** @description Buy more shares */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    sellShares: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareTrade"];
+            };
+        };
+        responses: {
+            /** @description Give shares back. When all go, the account closes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoShareMovement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUndoing"];
+            };
+        };
+        responses: {
+            /** @description Take back a wrong purchase or return of shares */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDividends: {
+        parameters: {
+            query?: {
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dividends, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDividendFigures: {
+        parameters: {
+            query: {
+                product: components["parameters"]["DividendProduct"];
+                from: components["parameters"]["DividendFrom"];
+                /** @description The last day that counts */
+                until: components["parameters"]["DividendUntil"];
+                /** @description For one share that was held all the time */
+                each?: components["parameters"]["DividendEach"];
+                /** @description Or this whole amount is paid out */
+                pool?: components["parameters"]["DividendPool"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a dividend would cost, before anybody declares it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendFigures"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDividend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One dividend */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dividend"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    declareDividend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DividendInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endDividend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDividendPayouts: {
+        parameters: {
+            query?: {
+                status?: components["parameters"]["PayoutStatusIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What each holder of shares gets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DividendPayoutList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStandingInstructions: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["StandingStatusIs"];
+                /** @description The accounts of this client, also those that the client owns together with others or signs for */
+                client?: components["parameters"]["AccountClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Standing instructions, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOfficeLimits: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                kind?: components["parameters"]["LimitKindIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Limits of districts and branches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many limits and blocks there are and what they stopped today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkOfficeLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeLimitInput"];
+            };
+        };
+        responses: {
+            /** @description What a limit would have stopped, before anybody sends it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimitChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOfficeLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One limit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimit"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveOfficeLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endOfficeLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listNationalLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most cash that a client may take out by the rules of the National Bank, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NationalLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveNationalLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NationalLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getNationalLimitFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The letter or the directive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSpecialLimits: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                client?: components["parameters"]["LimitClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Special limits with a permit of the National Bank */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecialLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSpecialLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecialLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopSpecialLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSpecialLimitFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The permit. The trail keeps who opens it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLimitExceptions: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                client?: components["parameters"]["LimitClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Exceptions for one client, one amount and one day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitExceptionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLimitException: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitExceptionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLimitExceptionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of an exception */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientBlocks: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocks of the clients of districts and branches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkClientBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            /** @description Whom a block would touch, before anybody sends it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One block */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    startUrgentBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeClientBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockChange"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getBlockRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which block is proposed, and how long blocks can last */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveBlockRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockRules"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStoppedPayments: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The number of the limit or block that stopped them */
+                by?: components["parameters"]["StoppedBy"];
+                from?: components["parameters"]["StoppedFrom"];
+                until?: components["parameters"]["StoppedUntil"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payments that a limit or a block stopped, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoppedPaymentList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientLimits: {
+        parameters: {
+            query: {
+                /** @description The account the money comes from */
+                account?: components["parameters"]["LimitAccount"];
+                /** @description Where it is paid out. Without it the branch of the client */
+                office?: components["parameters"]["LimitOffice"];
+                /** @description Cash, or a transfer to somebody else */
+                cash: components["parameters"]["LimitCash"];
+                amount?: components["parameters"]["LimitAmount"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a client can take out now, and what limits it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitAnswer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitTrial"];
+            };
+        };
+        responses: {
+            /** @description What a client of a branch could take out, without a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitAnswer"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

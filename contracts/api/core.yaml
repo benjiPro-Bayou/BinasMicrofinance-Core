@@ -5123,6 +5123,7 @@ paths:
         - { $ref: "#/components/parameters/AccountClient" }
         - { $ref: "#/components/parameters/AccountProduct" }
         - { $ref: "#/components/parameters/AccountStaff" }
+        - { $ref: "#/components/parameters/AccountEndsBy" }
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
       responses:
@@ -5411,6 +5412,932 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/term:
+    put:
+      operationId: saveAccountTerm
+      summary: Say what happens when a deposit ends, and where its interest goes
+      x-action: accounts.term.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountTermInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/ending:
+    get:
+      operationId: getAccountEnding
+      summary: What the client gets when the account ends today, and at the end of its term
+      x-action: accounts.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: What the client gets when the account ends today, and at the end of its term
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountEnding" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/notices/{item}:
+    put:
+      operationId: giveAccountNotice
+      summary: Write down that the client wants money after the days of notice
+      x-action: accounts.notice.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountNoticeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/notices/{item}/end:
+    put:
+      operationId: endAccountNotice
+      summary: The client does not want the money any more
+      x-action: accounts.notice.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStopEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/payment-orders/{item}:
+    put:
+      operationId: writePaymentOrder
+      summary: Prepare a payment that waits until everybody signed who must
+      x-action: accounts.payment_order.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentOrderInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/payment-orders/{item}/signatures:
+    put:
+      operationId: signPaymentOrder
+      summary: Write down who signed a payment
+      x-action: accounts.payment_order.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentSignatures" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/payment-orders/{item}/end:
+    put:
+      operationId: endPaymentOrder
+      summary: A prepared payment is not wanted any more
+      x-action: accounts.payment_order.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStopEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/instructions/{item}:
+    put:
+      operationId: addStandingInstruction
+      summary: Move money to another account again and again
+      x-action: accounts.instruction.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StandingInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts/{id}/instructions/{item}/end:
+    put:
+      operationId: endStandingInstruction
+      summary: End a standing instruction
+      x-action: accounts.instruction.change
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/AccountItem" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStopEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts:
+    get:
+      operationId: listShareAccounts
+      summary: Share accounts, the newest first
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ShareStatusIs" }
+        - { $ref: "#/components/parameters/AccountClient" }
+        - { $ref: "#/components/parameters/AccountProduct" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Share accounts, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareAccountList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-form:
+    get:
+      operationId: getShareForm
+      summary: The shares that a client can buy, and from which accounts they are paid
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/AccountFor" }
+      responses:
+        "200":
+          description: The shares that a client can buy, and from which accounts they are paid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareForm" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}:
+    get:
+      operationId: getShareAccount
+      summary: One share account
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One share account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareAccountFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/opening:
+    put:
+      operationId: openShareAccount
+      summary: Open a share account with its first shares
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareOpening" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/account:
+    put:
+      operationId: saveShareAccount
+      summary: Say from and to which account of the client the money goes
+      x-action: shares.account.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareAccountInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/movements:
+    get:
+      operationId: listShareMovements
+      summary: Shares that were bought and given back, the newest first
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Shares that were bought and given back, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareMovementList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/purchases:
+    post:
+      operationId: buyShares
+      summary: Buy more shares
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareTrade" }
+      responses:
+        "200":
+          description: Buy more shares
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/sales:
+    post:
+      operationId: sellShares
+      summary: Give shares back. When all go, the account closes
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareTrade" }
+      responses:
+        "200":
+          description: Give shares back. When all go, the account closes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-movements/{id}/undoing:
+    post:
+      operationId: undoShareMovement
+      summary: Take back a wrong purchase or return of shares
+      x-action: shares.trade.undo
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountUndoing" }
+      responses:
+        "200":
+          description: Take back a wrong purchase or return of shares
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends:
+    get:
+      operationId: listDividends
+      summary: Dividends, the newest first
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/AccountProduct" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Dividends, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividend-figures:
+    get:
+      operationId: getDividendFigures
+      summary: What a dividend would cost, before anybody declares it
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/DividendProduct" }
+        - { $ref: "#/components/parameters/DividendFrom" }
+        - { $ref: "#/components/parameters/DividendUntil" }
+        - { $ref: "#/components/parameters/DividendEach" }
+        - { $ref: "#/components/parameters/DividendPool" }
+      responses:
+        "200":
+          description: What a dividend would cost, before anybody declares it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendFigures" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}:
+    get:
+      operationId: getDividend
+      summary: One dividend
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One dividend
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dividend" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: declareDividend
+      summary: Declare a dividend. The next day end works it out and pays it
+      x-action: shares.dividend.declare
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DividendInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}/end:
+    put:
+      operationId: endDividend
+      summary: Take a dividend back before it is worked out
+      x-action: shares.dividend.declare
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStopEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}/payouts:
+    get:
+      operationId: listDividendPayouts
+      summary: What each holder of shares gets
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/PayoutStatusIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What each holder of shares gets
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendPayoutList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /standing-instructions:
+    get:
+      operationId: listStandingInstructions
+      summary: Standing instructions, the newest first
+      x-action: accounts.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/StandingStatusIs" }
+        - { $ref: "#/components/parameters/AccountClient" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Standing instructions, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StandingList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /office-limits:
+    get:
+      operationId: listOfficeLimits
+      summary: Limits of districts and branches
+      x-action: limits.limit.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LimitState" }
+        - { $ref: "#/components/parameters/LimitKindIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Limits of districts and branches
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeLimitList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /office-limits/numbers:
+    get:
+      operationId: countLimits
+      summary: How many limits and blocks there are and what they stopped today
+      x-action: limits.limit.view
+      responses:
+        "200":
+          description: How many limits and blocks there are and what they stopped today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LimitNumbers" }
+        default: { $ref: "#/components/responses/Problem" }
+  /office-limits/check:
+    post:
+      operationId: checkOfficeLimit
+      summary: What a limit would have stopped, before anybody sends it
+      x-action: limits.limit.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficeLimitInput" }
+      responses:
+        "200":
+          description: What a limit would have stopped, before anybody sends it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeLimitChecked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /office-limits/{id}:
+    get:
+      operationId: getOfficeLimit
+      summary: One limit
+      x-action: limits.limit.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One limit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OfficeLimit" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveOfficeLimit
+      summary: Set a limit for a district or for branches
+      description: A limit is never changed. A new one takes the place of the old one and keeps it in the list.
+      x-action: limits.limit.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfficeLimitInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /office-limits/{id}/end:
+    put:
+      operationId: endOfficeLimit
+      summary: End a limit
+      x-action: limits.limit.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LimitEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /national-limits:
+    get:
+      operationId: listNationalLimits
+      summary: The most cash that a client may take out by the rules of the National Bank, the newest first
+      x-action: limits.national.view
+      responses:
+        "200":
+          description: The most cash that a client may take out by the rules of the National Bank, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NationalLimitList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /national-limits/{id}:
+    put:
+      operationId: saveNationalLimit
+      summary: Enter the amounts of the National Bank from a day on
+      x-action: limits.national.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NationalLimitInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /national-limits/{id}/files/{file}:
+    get:
+      operationId: getNationalLimitFile
+      summary: The letter or the directive
+      x-action: limits.national.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: The letter or the directive
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /special-limits:
+    get:
+      operationId: listSpecialLimits
+      summary: Special limits with a permit of the National Bank
+      x-action: limits.special.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LimitState" }
+        - { $ref: "#/components/parameters/LimitClient" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Special limits with a permit of the National Bank
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpecialLimitList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /special-limits/{id}:
+    put:
+      operationId: saveSpecialLimit
+      summary: Ask for a special limit for a client with a permit
+      x-action: limits.special.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpecialLimitInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /special-limits/{id}/stop:
+    put:
+      operationId: stopSpecialLimit
+      summary: Stop a special limit at once
+      description: It works at once. A second person looks at it afterwards.
+      x-action: limits.special.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LimitEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /special-limits/{id}/files/{file}:
+    get:
+      operationId: getSpecialLimitFile
+      summary: The permit. The trail keeps who opens it
+      x-action: limits.special.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: The permit. The trail keeps who opens it
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /limit-exceptions:
+    get:
+      operationId: listLimitExceptions
+      summary: Exceptions for one client, one amount and one day
+      x-action: limits.exception.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LimitClient" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Exceptions for one client, one amount and one day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LimitExceptionList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /limit-exceptions/{id}:
+    put:
+      operationId: saveLimitException
+      summary: Ask for an exception
+      description: A person at a higher office decides.
+      x-action: limits.exception.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LimitExceptionInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /limit-exceptions/{id}/files/{file}:
+    get:
+      operationId: getLimitExceptionFile
+      summary: A paper of an exception
+      x-action: limits.exception.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of an exception
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-blocks:
+    get:
+      operationId: listClientBlocks
+      summary: Blocks of the clients of districts and branches
+      x-action: limits.block.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LimitState" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Blocks of the clients of districts and branches
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientBlockList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-blocks/check:
+    post:
+      operationId: checkClientBlock
+      summary: Whom a block would touch, before anybody sends it
+      x-action: limits.block.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientBlockInput" }
+      responses:
+        "200":
+          description: Whom a block would touch, before anybody sends it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientBlockChecked" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-blocks/{id}:
+    get:
+      operationId: getClientBlock
+      summary: One block
+      x-action: limits.block.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One block
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClientBlockFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveClientBlock
+      summary: Block the clients of a district or of branches
+      x-action: limits.block.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientBlockInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-blocks/{id}/urgent:
+    put:
+      operationId: startUrgentBlock
+      summary: Block clients at once, in an emergency
+      description: It works at once and ends after a few hours when no second person confirms it.
+      x-action: limits.block.start
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientBlockInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
+  /client-blocks/{id}/change:
+    put:
+      operationId: changeClientBlock
+      summary: Change the end of a block and who is left out
+      x-action: limits.block.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClientBlockChange" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /block-rules:
+    get:
+      operationId: getBlockRules
+      summary: Which block is proposed, and how long blocks can last
+      x-action: limits.block.view
+      responses:
+        "200":
+          description: Which block is proposed, and how long blocks can last
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BlockRules" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveBlockRules
+      summary: Change the rules for blocks
+      x-action: limits.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BlockRules" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /stopped-payments:
+    get:
+      operationId: listStoppedPayments
+      summary: Payments that a limit or a block stopped, the newest first
+      x-action: limits.stopped.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/StoppedBy" }
+        - { $ref: "#/components/parameters/StoppedFrom" }
+        - { $ref: "#/components/parameters/StoppedUntil" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Payments that a limit or a block stopped, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoppedPaymentList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /clients/{id}/limits:
+    get:
+      operationId: getClientLimits
+      summary: What a client can take out now, and what limits it
+      x-action: limits.client.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/LimitAccount" }
+        - { $ref: "#/components/parameters/LimitOffice" }
+        - { $ref: "#/components/parameters/LimitCash" }
+        - { $ref: "#/components/parameters/LimitAmount" }
+      responses:
+        "200":
+          description: What a client can take out now, and what limits it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LimitAnswer" }
+        default: { $ref: "#/components/responses/Problem" }
+  /limit-trial:
+    post:
+      operationId: tryLimits
+      summary: What a client of a branch could take out, without a client
+      x-action: limits.limit.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LimitTrial" }
+      responses:
+        "200":
+          description: What a client of a branch could take out, without a client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LimitAnswer" }
+        default: { $ref: "#/components/responses/Problem" }
   /accounts/{id}/people:
     put:
       operationId: saveAccountPeople
@@ -5565,6 +6492,94 @@ components:
       name: kind
       in: query
       schema: { $ref: "#/components/schemas/AccountKind" }
+    ShareStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/ShareStatus" }
+    PayoutStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/PayoutStatus" }
+    DividendProduct:
+      name: product
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+    DividendFrom:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    DividendUntil:
+      name: until
+      in: query
+      required: true
+      description: The last day that counts
+      schema: { $ref: "#/components/schemas/Day" }
+    DividendEach:
+      name: each
+      in: query
+      description: For one share that was held all the time
+      schema: { $ref: "#/components/schemas/Amount" }
+    DividendPool:
+      name: pool
+      in: query
+      description: Or this whole amount is paid out
+      schema: { $ref: "#/components/schemas/Amount" }
+    LimitState:
+      name: state
+      in: query
+      schema: { $ref: "#/components/schemas/LimitState" }
+    LimitKindIs:
+      name: kind
+      in: query
+      schema: { $ref: "#/components/schemas/LimitKind" }
+    LimitClient:
+      name: client
+      in: query
+      schema: { type: string, format: uuid }
+    StoppedBy:
+      name: by
+      in: query
+      description: The number of the limit or block that stopped them
+      schema: { type: string, format: uuid }
+    StoppedFrom:
+      name: from
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    StoppedUntil:
+      name: until
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    LimitAccount:
+      name: account
+      in: query
+      description: The account the money comes from
+      schema: { type: string, format: uuid }
+    LimitOffice:
+      name: office
+      in: query
+      description: Where it is paid out. Without it the branch of the client
+      schema: { type: string, format: uuid }
+    LimitCash:
+      name: cash
+      in: query
+      required: true
+      description: "Cash, or a transfer to somebody else"
+      schema: { type: boolean }
+    LimitAmount:
+      name: amount
+      in: query
+      schema: { $ref: "#/components/schemas/Amount" }
+    StandingStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/StandingStatus" }
+    AccountEndsBy:
+      name: ends_by
+      in: query
+      description: Deposits whose term ends until this day
+      schema: { $ref: "#/components/schemas/Day" }
     AccountStatusIs:
       name: status
       in: query
@@ -10491,8 +11506,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]
@@ -10531,6 +11546,7 @@ components:
         currency: { type: string }
         balance: { type: string, pattern: "^-?[0-9]{1,15}([.][0-9]{1,6})?$" }
         available: { type: string, description: So much can be taken out now }
+        ends_on: { $ref: "#/components/schemas/Day" }
         opened_on: { $ref: "#/components/schemas/Day" }
         used_on: { $ref: "#/components/schemas/Day" }
     AccountList:
@@ -10616,9 +11632,224 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         when: { type: string }
+    AccountUnit:
+      type: string
+      enum: [days, weeks, months]
+      x-enum-varnames: [UnitDays, UnitWeeks, UnitMonths]
+    TermEnd:
+      type: string
+      enum: [pay_out, renew_amount, renew_all]
+      x-enum-varnames: [EndPayOut, EndRenewAmount, EndRenewAll]
+      description: "renew_amount: the same amount again, the interest is paid out; renew_all: with the interest"
+    TermStatus:
+      type: string
+      enum: [pending, open, waits, ended, renewed, early, withdrawn]
+      x-enum-varnames: [TermPending, TermOpen, TermWaits, TermEnded, TermRenewed, TermEarly, TermWithdrawn]
+      description: "waits: the last day was a day off, the money is paid on the next working day; ended: the money waits for the client"
+    AccountTerm:
+      type: object
+      required: [round, amount, term, unit, rate, on_end, status, count, late, parts]
+      description: What was agreed for a deposit
+      properties:
+        round: { type: integer, description: Above one after a renewal }
+        amount: { type: string, description: "The deposit, or each part of a recurring one" }
+        term: { type: integer }
+        unit: { $ref: "#/components/schemas/AccountUnit" }
+        rate: { type: string, description: Interest percent for a year }
+        less: { type: string, description: "Taken off the rate, because deposits were missed" }
+        on_end: { $ref: "#/components/schemas/TermEnd" }
+        to: { $ref: "#/components/schemas/AccountOther" }
+        interest_to: { $ref: "#/components/schemas/AccountOther" }
+        status: { $ref: "#/components/schemas/TermStatus" }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        pay_on: { $ref: "#/components/schemas/Day" }
+        ended_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        every: { type: integer, description: Only for recurring deposits }
+        every_unit: { $ref: "#/components/schemas/AccountUnit" }
+        count: { type: integer, description: So many deposits are agreed }
+        late: { type: integer, description: So many deposits were missed }
+        parts: { type: array, items: { $ref: "#/components/schemas/TermPart" } }
+    TermPart:
+      type: object
+      required: [number, due_on, amount, paid, late]
+      properties:
+        number: { type: integer }
+        due_on: { $ref: "#/components/schemas/Day" }
+        amount: { type: string }
+        paid: { type: string }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+    AccountTermInput:
+      type: object
+      required: [version, on_end]
+      properties:
+        version: { type: integer }
+        on_end: { $ref: "#/components/schemas/TermEnd" }
+        to_id: { type: string, format: uuid }
+        interest_to: { type: string, format: uuid }
+    TermOpening:
+      type: object
+      required: [amount, term]
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        term: { type: integer, minimum: 1, maximum: 3660 }
+        on_end: { $ref: "#/components/schemas/TermEnd" }
+        to_id: { type: string, format: uuid, description: The account that gets the money at the end }
+        interest_to: { type: string, format: uuid, description: "The account that gets the interest each time. Empty: it stays in the deposit" }
+    TermChoice:
+      type: object
+      required: [usual, term_least, term_most, unit, on_end, chart]
+      properties:
+        least: { type: string }
+        usual: { type: string }
+        most: { type: string }
+        term_least: { type: integer }
+        term_most: { type: integer }
+        term_step: { type: integer }
+        unit: { $ref: "#/components/schemas/AccountUnit" }
+        every: { type: integer }
+        every_unit: { $ref: "#/components/schemas/AccountUnit" }
+        on_end: { $ref: "#/components/schemas/TermEnd" }
+        chart: { type: array, description: "The interest for this client, with what the client gets on top", items: { $ref: "#/components/schemas/TermRate" } }
+    TermRate:
+      type: object
+      required: [term_from, amount_from, rate]
+      properties:
+        term_from: { type: integer }
+        term_to: { type: integer }
+        amount_from: { type: string }
+        amount_to: { type: string }
+        rate: { type: string }
+    AccountEnding:
+      type: object
+      required: [today]
+      properties:
+        today: { $ref: "#/components/schemas/EndingFigures" }
+        why_not: { type: string, description: Why the account cannot end today }
+        at_end: { $ref: "#/components/schemas/EndingFigures" }
+    EndingFigures:
+      type: object
+      required: [on, balance, rate, interest, tax, charges, paid_out]
+      properties:
+        on: { $ref: "#/components/schemas/Day" }
+        balance: { type: string, description: Now }
+        rate: { type: string }
+        interest: { type: string, description: Still to come. Below zero is taken back }
+        tax: { type: string }
+        charges: { type: string }
+        paid_out: { type: string }
+    AccountNotice:
+      type: object
+      required: [id, amount, used, given_on, free_on, status]
+      properties:
+        id: { type: string, format: uuid }
+        amount: { type: string }
+        used: { type: string, description: So much of it was taken out }
+        given_on: { $ref: "#/components/schemas/Day" }
+        free_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [open, used, ended], x-enum-varnames: [NoticeOpen, NoticeUsed, NoticeEnded] }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    AccountNoticeInput:
+      type: object
+      required: [amount]
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+    PaymentOrderKind: { type: string, enum: [withdrawal, transfer], x-enum-varnames: [OrderWithdrawal, OrderTransfer] }
+    PaymentOrder:
+      type: object
+      required: [id, kind, amount, status, needed, signed, written_on]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/PaymentOrderKind" }
+        amount: { type: string }
+        to: { $ref: "#/components/schemas/AccountOther" }
+        note: { type: string }
+        status: { type: string, enum: [waiting, ready, paid, ended], x-enum-varnames: [OrderWaiting, OrderReady, OrderPaid, OrderEnded] }
+        needed: { type: integer, description: So many must sign }
+        signed: { type: array, items: { $ref: "#/components/schemas/PaymentSignature" } }
+        written_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        entry_id: { type: string, format: uuid }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PaymentSignature:
+      type: object
+      required: [client, on]
+      properties:
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        on: { $ref: "#/components/schemas/Day" }
+    PaymentOrderInput:
+      type: object
+      required: [kind, amount, signed_by]
+      properties:
+        kind: { $ref: "#/components/schemas/PaymentOrderKind" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        to_id: { type: string, format: uuid, description: For a transfer }
+        note: { type: string, maxLength: 300 }
+        until_on: { $ref: "#/components/schemas/Day" }
+        signed_by: { type: array, maxItems: 40, description: Who signed already, items: { type: string, format: uuid } }
+    PaymentSignatures:
+      type: object
+      required: [signed_by]
+      properties:
+        signed_by: { type: array, minItems: 1, maxItems: 40, items: { type: string, format: uuid } }
+    StandingStatus: { type: string, enum: [active, done, ended], x-enum-varnames: [StandingActive, StandingDone, StandingEnded] }
+    Standing:
+      type: object
+      required: [id, name, from, to, office, currency, amount, every, unit, first_on, tries, status, runs]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        from: { $ref: "#/components/schemas/AccountOther" }
+        to: { $ref: "#/components/schemas/AccountOther" }
+        office: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        amount: { type: string }
+        every: { type: integer, description: "Zero: only once" }
+        unit: { $ref: "#/components/schemas/AccountUnit" }
+        first_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        next_on: { $ref: "#/components/schemas/Day" }
+        tries: { type: integer, description: So many days it is tried again when there is too little money }
+        status: { $ref: "#/components/schemas/StandingStatus" }
+        reason: { type: string }
+        runs: { type: array, description: The last ones first, items: { $ref: "#/components/schemas/StandingRun" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    StandingRun:
+      type: object
+      required: [due_on, status, tries, last_on]
+      properties:
+        due_on: { $ref: "#/components/schemas/Day" }
+        status: { type: string, enum: [again, paid, failed], x-enum-varnames: [RunAgain, RunPaid, RunFailed] }
+        tries: { type: integer }
+        last_on: { $ref: "#/components/schemas/Day" }
+        why: { type: string }
+        entry_id: { type: string, format: uuid }
+    StandingList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Standing" } }
+        next: { type: string }
+    StandingInput:
+      type: object
+      required: [name, to_id, amount, every, unit, first_on, tries]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        to_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+        every: { type: integer, minimum: 0, maximum: 366, description: "Zero: only once" }
+        unit: { $ref: "#/components/schemas/AccountUnit" }
+        first_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        tries: { type: integer, minimum: 0, maximum: 30 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
     AccountFull:
       type: object
-      required: [account, version, signing, people, child_grown, held, overdraft, interest, unclaimed, old_numbers, stops, charges, rules, inactive, waits]
+      required: [account, version, signing, people, child_grown, held, overdraft, interest, unclaimed, old_numbers, stops, charges, rules, inactive, waits, notices, payment_orders, standing]
       properties:
         account: { $ref: "#/components/schemas/Account" }
         version: { type: integer }
@@ -10641,6 +11872,10 @@ components:
         charges: { type: array, items: { $ref: "#/components/schemas/AccountCharge" } }
         rules: { $ref: "#/components/schemas/AccountRules" }
         inactive: { type: boolean, description: Not used for longer than the product allows }
+        term: { $ref: "#/components/schemas/AccountTerm" }
+        notices: { type: array, items: { $ref: "#/components/schemas/AccountNotice" } }
+        payment_orders: { type: array, items: { $ref: "#/components/schemas/PaymentOrder" } }
+        standing: { type: array, items: { $ref: "#/components/schemas/Standing" } }
         waits: { type: array, items: { $ref: "#/components/schemas/Waits" } }
     AccountChoice:
       type: object
@@ -10661,6 +11896,7 @@ components:
         signers: { type: boolean }
         child: { type: boolean }
         goal: { type: boolean }
+        deposit: { $ref: "#/components/schemas/TermChoice" }
         description: { type: string }
     AccountForm:
       type: object
@@ -10675,12 +11911,13 @@ components:
       properties:
         client_id: { type: string, format: uuid }
         product_id: { type: string, format: uuid }
-        staff_id: { type: string, format: uuid }
+        staff_id: { type: string, format: uuid, description: Without this field it is who looks after the client }
         people: { type: array, maxItems: 40, description: Other owners and people who sign, items: { $ref: "#/components/schemas/AccountPersonInput" } }
         signing: { $ref: "#/components/schemas/SigningRule" }
         all_above: { $ref: "#/components/schemas/Amount" }
         child: { $ref: "#/components/schemas/AccountChild" }
         goal: { $ref: "#/components/schemas/AccountGoal" }
+        deposit: { $ref: "#/components/schemas/TermOpening" }
         overdraft: { $ref: "#/components/schemas/Amount" }
     Movement:
       type: object
@@ -10733,6 +11970,7 @@ components:
         payment_type_id: { type: string, format: uuid }
         office_id: { type: string, format: uuid }
         signed_by: { type: array, maxItems: 40, description: Who of the owners and signers signed, items: { type: string, format: uuid } }
+        order_id: { type: string, format: uuid, description: The prepared payment with its signatures }
         reference: { type: string, maxLength: 60 }
         note: { type: string, maxLength: 300 }
     TransferInput:
@@ -10742,6 +11980,7 @@ components:
         to_id: { type: string, format: uuid }
         amount: { $ref: "#/components/schemas/Amount" }
         signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+        order_id: { type: string, format: uuid, description: The prepared payment with its signatures }
         reference: { type: string, maxLength: 60 }
         note: { type: string, maxLength: 300 }
     AccountBooked:
@@ -10752,6 +11991,660 @@ components:
         number: { type: integer, format: int64 }
         receipt: { type: string }
         balance: { type: string }
+    ShareStatus:
+      type: string
+      enum: [active, closed]
+      x-enum-varnames: [ShareActive, ShareClosed]
+    ShareMove:
+      type: string
+      enum: [purchase, return, opening]
+      x-enum-varnames: [SharesBought, SharesReturned, SharesOpening]
+    DividendStatus:
+      type: string
+      enum: [declared, paying, paid, ended]
+      x-enum-varnames: [DividendDeclared, DividendPaying, DividendPaid, DividendEnded]
+    LimitKind:
+      type: string
+      description: "Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere"
+      enum: [cash_at, clients_of]
+      x-enum-varnames: [LimitCashAt, LimitClientsOf]
+    LimitState:
+      type: string
+      description: "Waiting ones are approved and start later"
+      enum: [active, waiting, ended]
+      x-enum-varnames: [LimitActive, LimitWaiting, LimitEnded]
+    LimitReason:
+      type: string
+      enum: [security, little_cash, fraud, authority, system, other]
+      x-enum-varnames: [ReasonSecurity, ReasonLittleCash, ReasonFraud, ReasonAuthority, ReasonSystem, ReasonOther]
+    LimitHours:
+      type: string
+      enum: [all, outside]
+      x-enum-varnames: [HoursAll, HoursOutside]
+    PayChannel:
+      type: string
+      description: How a client pays or takes money. Standing instructions run at night
+      enum: [teller, standing, app, web, field, agent, card, partner]
+      x-enum-varnames: [ChannelTeller, ChannelStanding, ChannelApp, ChannelWeb, ChannelField, ChannelAgent, ChannelCard, ChannelPartner]
+    LimitMade:
+      type: object
+      description: Who asked for something and who approved it
+      required: [asked_by, approved_by]
+      properties:
+        asked_by: { type: string }
+        approved_by: { type: array, items: { type: string } }
+        request_id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+    OfficeLimitInput:
+      type: object
+      required: [offices, kind, currency, transfers, hours, temporary, reason, starts_now, tell_clients, tell_branch]
+      properties:
+        offices: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid }, description: "Branches, or a district for each branch below it" }
+        kind: { $ref: "#/components/schemas/LimitKind" }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        each: { $ref: "#/components/schemas/Amount" }
+        client_day: { $ref: "#/components/schemas/Amount" }
+        office_day: { $ref: "#/components/schemas/Amount" }
+        transfers: { type: boolean, description: "Transfers to others and bills count too, not only cash" }
+        channels: { type: array, minItems: 1, maxItems: 8, uniqueItems: true, items: { $ref: "#/components/schemas/PayChannel" }, description: Without it all channels }
+        hours: { $ref: "#/components/schemas/LimitHours" }
+        temporary: { type: boolean }
+        reason: { $ref: "#/components/schemas/LimitReason" }
+        note: { type: string, maxLength: 500 }
+        starts_now: { type: boolean, description: Right after the approval }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time, description: Of a temporary limit }
+        review_on: { $ref: "#/components/schemas/Day" }
+        replaces_id: { type: string, format: uuid, description: The limit that ends when this one starts }
+        tell_clients: { type: boolean }
+        tell_branch: { type: boolean }
+    OfficeLimit:
+      type: object
+      required: [id, version, offices, kind, currency, transfers, hours, temporary, reason, state, starts_at, stopped, made]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        offices: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        kind: { $ref: "#/components/schemas/LimitKind" }
+        currency: { type: string }
+        each: { type: string }
+        client_day: { type: string }
+        office_day: { type: string }
+        transfers: { type: boolean }
+        channels: { type: array, items: { $ref: "#/components/schemas/PayChannel" } }
+        hours: { $ref: "#/components/schemas/LimitHours" }
+        temporary: { type: boolean }
+        reason: { $ref: "#/components/schemas/LimitReason" }
+        note: { type: string }
+        state: { $ref: "#/components/schemas/LimitState" }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        review_on: { $ref: "#/components/schemas/Day" }
+        end_reason: { type: string }
+        stopped: { type: integer, description: So many payments it stopped }
+        made: { $ref: "#/components/schemas/LimitMade" }
+        ended: { $ref: "#/components/schemas/LimitMade" }
+    OfficeLimitList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/OfficeLimit" } }
+        next: { type: string }
+    LimitNumbers:
+      type: object
+      required: [limits, offices, special, blocks, stopped_today]
+      properties:
+        limits: { type: integer }
+        offices: { type: integer, description: Offices with an own limit }
+        special: { type: integer }
+        blocks: { type: integer }
+        stopped_today: { type: integer }
+    LimitAbove:
+      type: object
+      description: The limit of a higher office that a new one is compared with
+      required: [office, temporary]
+      properties:
+        office: { type: string }
+        temporary: { type: boolean }
+        each: { type: string }
+        client_day: { type: string }
+        office_day: { type: string }
+    OfficeLimitChecked:
+      type: object
+      required: [above, branches, withdrawals, clients, standing]
+      properties:
+        above: { type: array, items: { $ref: "#/components/schemas/LimitAbove" } }
+        branches: { type: integer }
+        withdrawals: { type: integer, description: Payments of the last seven days above the limit }
+        clients: { type: integer, description: Clients who made them }
+        standing: { type: integer, description: Standing instructions that would fail }
+    LimitEnd:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { type: integer, minimum: 1 }
+        reason: { type: string, maxLength: 300 }
+    NationalLimitInput:
+      type: object
+      required: [person_day, person_month, company_day, company_month, directive, starts_on, files]
+      properties:
+        person_day: { $ref: "#/components/schemas/Amount" }
+        person_month: { $ref: "#/components/schemas/Amount" }
+        company_day: { $ref: "#/components/schemas/Amount" }
+        company_month: { $ref: "#/components/schemas/Amount" }
+        directive: { type: string, maxLength: 60, example: FIS/03/2020 }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    NationalLimit:
+      type: object
+      required: [id, currency, person_day, person_month, company_day, company_month, directive, starts_on, counts, files, made]
+      properties:
+        id: { type: string, format: uuid }
+        currency: { type: string }
+        person_day: { type: string }
+        person_month: { type: string }
+        company_day: { type: string }
+        company_month: { type: string }
+        directive: { type: string }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        counts: { type: boolean, description: This one counts today }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        made: { $ref: "#/components/schemas/LimitMade" }
+    NationalLimitList:
+      type: object
+      required: [items, currency]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/NationalLimit" } }
+        currency: { type: string }
+    SpecialReason:
+      type: string
+      enum: [tax_payer, exporter, public_body, other]
+      x-enum-varnames: [SpecialTaxPayer, SpecialExporter, SpecialPublicBody, SpecialOther]
+    SpecialLimitInput:
+      type: object
+      required: [client_id, reason, permit_number, permit_on, last_on, day, month, files]
+      properties:
+        client_id: { type: string, format: uuid }
+        reason: { $ref: "#/components/schemas/SpecialReason" }
+        permit_number: { type: string, maxLength: 60 }
+        permit_on: { $ref: "#/components/schemas/Day" }
+        last_on: { $ref: "#/components/schemas/Day" }
+        day: { $ref: "#/components/schemas/Amount" }
+        month: { $ref: "#/components/schemas/Amount" }
+        channels: { type: array, minItems: 1, maxItems: 8, uniqueItems: true, items: { $ref: "#/components/schemas/PayChannel" } }
+        files: { type: array, minItems: 1, maxItems: 5, items: { type: string, format: uuid }, description: The scanned permit comes first }
+        note: { type: string, maxLength: 500 }
+    SpecialLimit:
+      type: object
+      required: [id, version, client, reason, permit_number, permit_on, last_on, currency, day, month, state, files, starts_at, made]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        reason: { $ref: "#/components/schemas/SpecialReason" }
+        permit_number: { type: string }
+        permit_on: { $ref: "#/components/schemas/Day" }
+        last_on: { $ref: "#/components/schemas/Day" }
+        currency: { type: string }
+        day: { type: string }
+        month: { type: string }
+        channels: { type: array, items: { $ref: "#/components/schemas/PayChannel" } }
+        note: { type: string }
+        state: { $ref: "#/components/schemas/LimitState" }
+        stopped_at: { type: string, format: date-time }
+        stop_reason: { type: string }
+        starts_at: { type: string, format: date-time }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        made: { $ref: "#/components/schemas/LimitMade" }
+        stopped: { $ref: "#/components/schemas/LimitMade" }
+    SpecialLimitList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SpecialLimit" } }
+        next: { type: string }
+    ExceptionReason:
+      type: string
+      enum: [hospital, funeral, business, other]
+      x-enum-varnames: [ExceptionHospital, ExceptionFuneral, ExceptionBusiness, ExceptionOther]
+    LimitExceptionInput:
+      type: object
+      required: [client_id, currency, amount, on, reason, files]
+      properties:
+        client_id: { type: string, format: uuid }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        on: { $ref: "#/components/schemas/Day" }
+        reason: { $ref: "#/components/schemas/ExceptionReason" }
+        note: { type: string, maxLength: 500 }
+        files: { type: array, maxItems: 5, items: { type: string, format: uuid } }
+    LimitException:
+      type: object
+      required: [id, client, currency, amount, on, reason, status, files, made]
+      properties:
+        id: { type: string, format: uuid }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        currency: { type: string }
+        amount: { type: string }
+        on: { $ref: "#/components/schemas/Day" }
+        reason: { $ref: "#/components/schemas/ExceptionReason" }
+        note: { type: string }
+        status:
+          type: string
+          enum: [open, used, over]
+          x-enum-varnames: [ExceptionOpen, ExceptionUsed, ExceptionOver]
+        used_at: { type: string, format: date-time }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+        made: { $ref: "#/components/schemas/LimitMade" }
+    LimitExceptionList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LimitException" } }
+        next: { type: string }
+    BlockLevel:
+      type: string
+      enum: [services, money, access]
+      x-enum-varnames: [BlockServices, BlockMoney, BlockAccess]
+    BlockWho:
+      type: string
+      enum: [all, product, level, companies]
+      x-enum-varnames: [BlockAll, BlockProduct, BlockClientLevel, BlockCompanies]
+    BlockLeftOut:
+      type: object
+      required: [client_id, reason]
+      properties:
+        client_id: { type: string, format: uuid }
+        reason: { type: string, maxLength: 200 }
+    BlockText:
+      type: object
+      required: [language, text]
+      properties:
+        language: { type: string, maxLength: 10 }
+        text: { type: string, maxLength: 300, description: "[until] and [phone] stand for the end and the help number" }
+    ClientBlockInput:
+      type: object
+      required: [offices, who, level, reason, starts_now, ends_at, pause_penalties, left_out, texts, tell]
+      properties:
+        offices: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+        who: { $ref: "#/components/schemas/BlockWho" }
+        product_id: { type: string, format: uuid }
+        client_level: { type: integer, minimum: 1, maximum: 3 }
+        level: { $ref: "#/components/schemas/BlockLevel" }
+        reason: { $ref: "#/components/schemas/LimitReason" }
+        note: { type: string, maxLength: 500, description: Only for staff }
+        starts_now: { type: boolean }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        pause_penalties: { type: boolean }
+        left_out: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/BlockLeftOut" } }
+        texts: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/BlockText" }, description: Languages without a text get the usual one }
+        tell: { type: boolean, description: Clients get the text as a message }
+    ClientBlockChange:
+      type: object
+      required: [version, reason, left_out]
+      properties:
+        version: { type: integer, minimum: 1 }
+        reason: { type: string, maxLength: 300 }
+        ends_now: { type: boolean }
+        ends_at: { type: string, format: date-time }
+        left_out: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/BlockLeftOut" }, description: Everybody who is left out from now on }
+    ClientBlock:
+      type: object
+      required: [id, version, offices, who, level, reason, state, starts_at, ends_at, urgent, pause_penalties, left_out, stopped, told, made]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        offices: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        who: { $ref: "#/components/schemas/BlockWho" }
+        product: { $ref: "#/components/schemas/Named" }
+        client_level: { type: string }
+        level: { $ref: "#/components/schemas/BlockLevel" }
+        reason: { $ref: "#/components/schemas/LimitReason" }
+        note: { type: string }
+        state: { $ref: "#/components/schemas/LimitState" }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        urgent: { type: boolean, description: One person started it and nobody confirmed it yet }
+        wanted_until: { type: string, format: date-time, description: The end of an urgent block when somebody confirms it }
+        pause_penalties: { type: boolean }
+        end_reason: { type: string }
+        left_out: { type: integer }
+        stopped: { type: integer }
+        told: { type: integer, description: Clients who got the message }
+        made: { $ref: "#/components/schemas/LimitMade" }
+        changed: { $ref: "#/components/schemas/LimitMade" }
+    ClientBlockList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ClientBlock" } }
+        next: { type: string }
+    BlockLeftOutShown:
+      type: object
+      required: [client, reason]
+      properties:
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        reason: { type: string }
+    ClientBlockFull:
+      type: object
+      required: [block, left_out, texts, clients]
+      properties:
+        block: { $ref: "#/components/schemas/ClientBlock" }
+        left_out: { type: array, items: { $ref: "#/components/schemas/BlockLeftOutShown" } }
+        texts: { type: array, items: { $ref: "#/components/schemas/BlockText" }, description: What clients read }
+        clients: { type: integer, description: Clients it touches now }
+    ClientBlockChecked:
+      type: object
+      required: [branches, clients, standing, texts]
+      properties:
+        branches: { type: integer }
+        clients: { type: integer }
+        standing: { type: integer, description: Standing instructions that would not run }
+        texts: { type: array, items: { $ref: "#/components/schemas/BlockText" } }
+    BlockRules:
+      type: object
+      required: [version, level, most_days, urgent, urgent_hours]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        level: { $ref: "#/components/schemas/BlockLevel" }
+        most_days: { type: integer, minimum: 1, maximum: 90, description: The longest time without a new approval }
+        urgent: { type: boolean, description: One person at head office can start a block }
+        urgent_hours: { type: integer, minimum: 1, maximum: 24 }
+    LimitBy:
+      type: string
+      enum: [block, national, special, clients_of, cash_at, client_level]
+      x-enum-varnames: [ByBlock, ByNational, BySpecial, ByClientsOf, ByCashAt, ByClientLevel]
+    LimitSpan:
+      type: string
+      description: What the amount counts
+      enum: [each, client_day, client_month, office_day]
+      x-enum-varnames: [SpanEach, SpanClientDay, SpanClientMonth, SpanOfficeDay]
+    LimitLine:
+      type: object
+      required: [by, span, name, set, used, left]
+      properties:
+        by: { $ref: "#/components/schemas/LimitBy" }
+        span: { $ref: "#/components/schemas/LimitSpan" }
+        id: { type: string, format: uuid }
+        name: { type: string, example: "Clients of Bole, one client in a day" }
+        temporary: { type: boolean }
+        set: { type: string }
+        used: { type: string }
+        left: { type: string }
+    LimitBlocked:
+      type: object
+      required: [id, level, until, text, reason, services, money, access]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: "#/components/schemas/BlockLevel" }
+        until: { type: string, format: date-time }
+        text: { type: string, description: What to say to the client }
+        reason: { $ref: "#/components/schemas/LimitReason" }
+        services: { type: boolean, description: New loans and accounts are possible }
+        money: { type: boolean, description: Money can go out }
+        access: { type: boolean, description: The client app and online banking open }
+    LimitAnswer:
+      type: object
+      required: [currency, possible, fits, lines, blocks]
+      properties:
+        currency: { type: string }
+        most: { type: string, description: The most that the limits let out now. Without it there is no limit }
+        possible: { type: boolean, description: Something can go out now }
+        fits: { type: boolean, description: The amount that was asked can go out }
+        by: { type: string, description: The name of the limit that decides }
+        lines: { type: array, items: { $ref: "#/components/schemas/LimitLine" } }
+        blocks: { type: array, items: { $ref: "#/components/schemas/LimitBlocked" } }
+        special: { $ref: "#/components/schemas/SpecialLimit" }
+        exception: { type: string, description: An exception for today up to this amount }
+    LimitTrial:
+      type: object
+      required: [home_id, kind, currency, cash, channel, amount, taken]
+      properties:
+        home_id: { type: string, format: uuid }
+        office_id: { type: string, format: uuid, description: Where it is paid out }
+        kind: { type: string, enum: [person, company], x-enum-varnames: [TrialPerson, TrialCompany] }
+        client_level: { type: integer, minimum: 1, maximum: 3 }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        cash: { type: boolean }
+        channel: { $ref: "#/components/schemas/PayChannel" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        taken: { type: string, pattern: "^[0-9]{1,15}([.][0-9]{1,6})?$", description: Taken out today already }
+    StoppedPayment:
+      type: object
+      required: [id, at, client, office, channel, cash, currency, amount, by, name]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        account_id: { type: string, format: uuid }
+        office: { $ref: "#/components/schemas/Named" }
+        channel: { $ref: "#/components/schemas/PayChannel" }
+        cash: { type: boolean }
+        currency: { type: string }
+        amount: { type: string }
+        possible: { type: string }
+        by: { $ref: "#/components/schemas/LimitBy" }
+        by_id: { type: string, format: uuid }
+        name: { type: string }
+        staff: { type: string, description: Who tried it }
+    StoppedPaymentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/StoppedPayment" } }
+        next: { type: string }
+    PayoutStatus:
+      type: string
+      enum: [open, waits, paid]
+      x-enum-varnames: [PayoutOpen, PayoutWaits, PayoutPaid]
+    ShareAccount:
+      type: object
+      required: [id, number, client, office, product, currency, status, shares, price, value, opened_on]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        office: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        status: { $ref: "#/components/schemas/ShareStatus" }
+        shares: { type: integer, format: int64 }
+        price: { type: string, description: "Of one share today" }
+        value: { type: string, description: "Of all shares today" }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+    ShareAccountList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ShareAccount" } }
+        next: { type: string }
+    ShareAccountFull:
+      type: object
+      required: [version, account, paid, free, dividends, waits]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        account: { $ref: "#/components/schemas/ShareAccount" }
+        money_account: { $ref: "#/components/schemas/AccountShortNumber" }
+        paid: { type: string, description: "What the client paid for the shares that are left" }
+        free: { type: integer, format: int64, description: "So many can be given back today" }
+        free_from: { $ref: "#/components/schemas/Day" }
+        dividends: { type: array, items: { $ref: "#/components/schemas/SharePayout" } }
+        waits: { type: array, items: { $ref: "#/components/schemas/Waits" } }
+    AccountShortNumber:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+    SharePayout:
+      type: object
+      required: [dividend_id, from_on, until_on, share_days, gross, tax, net, status]
+      properties:
+        dividend_id: { type: string, format: uuid }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        status: { $ref: "#/components/schemas/PayoutStatus" }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    ShareForm:
+      type: object
+      required: [client, office, products, accounts]
+      properties:
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        office: { $ref: "#/components/schemas/Named" }
+        products: { type: array, items: { $ref: "#/components/schemas/ShareChoice" } }
+        accounts: { type: array, items: { $ref: "#/components/schemas/ShareMoneyAccount" } }
+    ShareMoneyAccount:
+      type: object
+      description: An open savings account of the client
+      required: [id, number, product, currency, available]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        product: { type: string }
+        currency: { type: string }
+        available: { type: string }
+    ShareChoice:
+      type: object
+      required: [id, name, currency, price, usual, left, why_not, lock_days]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        currency: { type: string }
+        price: { type: string }
+        least: { type: integer, format: int64 }
+        usual: { type: integer, format: int64 }
+        most: { type: integer, format: int64 }
+        left: { type: integer, format: int64, description: "So many can still be issued" }
+        lock_days: { type: integer, description: "So long shares cannot be given back" }
+        why_not: { type: array, items: { type: string } }
+    ShareOpening:
+      type: object
+      required: [client_id, product_id, money_account_id, shares]
+      properties:
+        client_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        money_account_id: { type: string, format: uuid, description: "A savings account of the client. The shares are paid from it, and dividends go to it" }
+        shares: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    ShareAccountInput:
+      type: object
+      required: [version, money_account_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        money_account_id: { type: string, format: uuid }
+    ShareTrade:
+      type: object
+      required: [shares]
+      properties:
+        shares: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
+        note: { type: string, maxLength: 300 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    ShareBooked:
+      type: object
+      required: [movement_id, entry_id, number, shares, amount, charges]
+      properties:
+        movement_id: { type: string, format: uuid }
+        entry_id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        shares: { type: integer, format: int64, description: "So many the client has now" }
+        amount: { type: string, description: "Of the shares" }
+        charges: { type: string, description: "With their taxes" }
+    ShareMovement:
+      type: object
+      required: [id, entry_id, kind, shares, price, amount, charges, date, undone]
+      properties:
+        id: { type: string, format: uuid }
+        entry_id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/ShareMove" }
+        shares: { type: integer, format: int64, description: "Below zero, they went back" }
+        price: { type: string }
+        amount: { type: string }
+        charges: { type: string }
+        date: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        undoes: { type: string, format: uuid }
+        undone: { type: boolean }
+    ShareMovementList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ShareMovement" } }
+        next: { type: string }
+    DividendInput:
+      type: object
+      description: Either each or pool. The last day counts too
+      required: [product_id, from_on, until_on, paid_from]
+      properties:
+        product_id: { type: string, format: uuid }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        each: { $ref: "#/components/schemas/Amount" }
+        pool: { $ref: "#/components/schemas/Amount" }
+        paid_from: { type: string, format: uuid, description: "The account of the ledger that bears the dividend, such as retained earnings" }
+    DividendFigures:
+      type: object
+      required: [holders, left_out, share_days, gross, tax, net, currency]
+      properties:
+        holders: { type: integer }
+        left_out: { type: integer, description: "They held shares, but get nothing by the rules of the product" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        currency: { type: string }
+    Dividend:
+      type: object
+      required: [id, version, product, currency, from_on, until_on, status, declared_on, paid_from, waiting]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        each: { type: string }
+        pool: { type: string }
+        status: { $ref: "#/components/schemas/DividendStatus" }
+        declared_on: { $ref: "#/components/schemas/Day" }
+        paid_from: { $ref: "#/components/schemas/Named" }
+        figures: { $ref: "#/components/schemas/DividendFigures" }
+        waiting: { type: integer, description: "So many payouts wait, because the client has no account that can take them" }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    DividendList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Dividend" } }
+        next: { type: string }
+    DividendPayout:
+      type: object
+      required: [id, account, client, share_days, gross, tax, net, status]
+      properties:
+        id: { type: string, format: uuid }
+        account: { $ref: "#/components/schemas/AccountShortNumber" }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        status: { $ref: "#/components/schemas/PayoutStatus" }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    DividendPayoutList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/DividendPayout" } }
+        next: { type: string }
     AccountUndoing:
       type: object
       required: [reason]

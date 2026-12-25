@@ -13,6 +13,7 @@ import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { ExtraFields } from '@binas/staff-web/settings/extra';
+import { AccountsOfClient } from '../accounts/list';
 import { Actions, useActions } from '../clients/actions';
 import { History } from '../clients/history';
 import { Notes } from '../clients/notes';
@@ -40,6 +41,7 @@ function tabOf(action: string, address: string) {
 function One({ day, ...known }: Known & { day?: string }) {
   const { g, form, again } = known;
   const { group, schedule } = g;
+  const { sees } = useRights();
   const center = group.kind === 'center';
   const of = { id: group.id, version: g.version, kind: group.kind, status: group.status, office: group.office, staff: group.staff, lists: form.lists };
   const actions = useActions({ of, done: again }, group.status === 'active' ? [['groups.group.save', 'Change the name', <Rename key="name" {...known} />]] : []);
@@ -47,6 +49,7 @@ function One({ day, ...known }: Known & { day?: string }) {
     { name: center ? 'Groups' : 'Members', content: <Members {...known} /> },
     ...(center ? [] : [{ name: 'Committee', content: <Committee {...known} /> }]),
     { name: 'Meetings', content: <Meetings {...known} day={day} /> },
+    ...(!center && sees('accounts.account.view') ? [{ name: 'Accounts', content: <AccountsOfClient id={group.id} open={group.status === 'active'} /> }] : []),
     { name: 'Notes', content: <Notes id={group.id} /> },
     { name: 'Extra information', content: <ExtraFields of="clients" id={group.id} /> },
     { name: 'History', content: <History id={group.id} periods={g.staff_history} /> },

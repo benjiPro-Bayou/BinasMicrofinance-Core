@@ -21,6 +21,10 @@
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
+| 2B Clients and identity | Ready |
+| 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
+| 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
+| 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
@@ -528,19 +532,26 @@ Limits:
   the money back comes with 2D and 2K.
 - All clients of one officer go to another one by one. All at once: 2G.
 
-## 2C Savings, deposits and shares, the first part
+## 2C Savings, deposits and shares
 
-Savings accounts in the backend: opening, payments that are not cash, transfers,
-blocks, charges, overdraft, signing rules, interest with tax each night. The pages
-come with the fourth part. Decisions: `docs/decisions/0024-accounts.md`.
+Savings accounts: opening, payments that are not cash, transfers,
+blocks, charges, overdraft, signing rules, interest with tax each night. Deposits with
+a term, notices, payments that wait for signatures, standing instructions. Shares and dividends.
+Accounts of an old system come from files. Six ready reports and nine views for own ones.
+The office portal has the pages: savings, fixed and recurring deposits, shares with dividends,
+transfers, standing instructions, the accounts of a client or a group, and accounts in the
+search on top. Decisions: `docs/decisions/0024-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.11 (part) an account opens only when the rules are met; interest, holds and tax are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest` | Savings only. No accountant has checked the results yet |
-| A13.3 (part) a payment needs the signatures of the rule | `TestAccountsOfSeveralPeople` | A payment with too few is refused; waiting for the others comes with the second part |
+| A1.11 an account opens only when the rules are met; interest, holds, tax, renewal and dividends are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest`, `TestDepositsWithATerm`, `TestSharesAndDividends` | No accountant has checked the results yet |
+| A1.13 a standing instruction runs on its date once; with too little money it tries again as set and tells the client | `TestStandingInstructions` | Messages go through the test sender |
+| A13.3 a payment waits until the signing rule is complete | `TestAccountsOfSeveralPeople`, `TestSignaturesAndNotices` | A payment can wait for the other signatures. Staff write down who signed; the picture of a signature is not compared by the system |
 | A13.5 the guardian acts until the set age, then the account asks for papers | `TestAccountsOfSeveralPeople` | |
+| A13.6 end date, missed deposits and notice days work as the product says | `TestDepositsWithATerm`, `TestDepositsThatEndEarly`, `TestDepositsAndDaysOff`, `TestRecurringDeposits`, `TestSignaturesAndNotices` | Only the whole deposit can be taken early |
 | A13.9 (part) each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast` | Loans come with 2E |
 | A13.10 an account moves only as in the status rules; a blocked one accepts no debit | `TestWhatStopsAnAccount` | |
+| A5.10 (part) old accounts come in with a balance check | `TestImportOfSavings`, `TestImportOfDeposits`, `TestImportOfDepositsByParts`, `TestImportOfShares`; the report "Client money and the ledger" in `TestReportsOnAccounts` | Tried with sample files. Loans come with 2E |
 
 `TestWhoWorksOnAccounts` tries the rights: an officer opens, a teller pays, a
 supervisor checks, the compliance office writes down orders of courts, and nobody
@@ -549,14 +560,63 @@ stop the night.
 
 Limits:
 
-- Cash is refused until the drawers of 2F are there.
-- An account that needs a notice pays out nothing until the second part.
+- The pages were tried in a real browser at computer and phone size (`accounts.spec.ts`): opening,
+  payments, signatures, blocks, deposits with a term, shares, a dividend until it is declared, corrections of a request
+  that was sent back, and the automatic accessibility check. Paying a dividend, waking up a dormant
+  account and giving back unclaimed money are proven in the backend only.
+- Cash is refused until the counter works with the drawers (rest of 2F).
+- Old accounts: about 700 a second on the test machine (6,000 savings accounts), so 10 million
+  need several nights or a faster way before a really large move. An old deposit whose term is over
+  is refused; the old system must pay it out first. When an old deposit ends early, interest
+  that the old system had already added to its balance is not taken back.
+- The report "Savings movement" (start, in, out, end by product) needs sums of each day; it comes with the rest of 2J.
+- Standing instructions pay to accounts of this institution. Other banks come with
+  the partners (stage 3).
 - Money that a loan needs is held through a block that 2E sets.
-- The most that a client may pay in a day comes with 2D. The highest balance of a
-  client level counts for each account by itself.
+- The highest balance of a client level counts for each account by itself.
 - The seventeen account types of the start file are samples. The compliance office
   must confirm them, the basic account most of all.
 - The night was not measured with 10 million accounts yet (2L).
+
+## 2D Limits and client blocks
+
+Limits by office, for one payment, one client and the whole branch; the amounts of
+the National Bank; special limits with a permit; exceptions for one payment; blocks
+for the clients of branches and districts. The pages are in the office portal under
+Administration, Organization ("Office limits" and "Client blocks"), on the page of
+each client, and next to the amount of a withdrawal or transfer. A branch manager has
+"Limits and blocks" in the branch portal. Decisions: `docs/decisions/0026-limits.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A22.2, A22.3, A22.5, A22.6 a limit counts for its branch only, all branches count together for a client, the lowest limit wins and is named, a branch is never above its district | `TestLimitsOfOffices` | At the counter and in apps as soon as they exist |
+| A22.4 two withdrawals at once cannot pass the limit | `TestTwoWithdrawalsAtOnce` | |
+| A22.7 an exception works once, after a yes of a higher office | `TestPermitsAndExceptions` | |
+| A22.8, A22.12, A22.15 a block follows the clients of the district to every branch, an urgent one ends after 4 hours, blocks of the compliance office stay | `TestClientBlocks` | |
+| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan repayments come with the rest of 2E, salaries of companies with stage 4 |
+| A22.11 a reason and an end or a review date; not the own request; the standing limit counts again afterwards | `TestLimitsOfOffices`, `TestClientBlocks` | |
+| A22.13 (part) the client sees the message with the help number, never the reason | `TestClientBlocks` | In the languages in which somebody wrote the text; there is no check yet that none is missing |
+| A22.14 who asked, who approved, what was stopped | `TestLimitsOfOffices`, `TestClientBlocks` | |
+| A22.16 without an answer nothing is paid | Every payment asks in its own transaction | Tried for each channel when it is built |
+| A22.17 to A22.21 the National Bank limit, its weekly report, and the special limit with its permit | `TestLimitsOfOffices`, `TestPermitsAndExceptions` | |
+
+`limits.spec.ts` goes through the pages in a real browser at both sizes, in both portals,
+with the second person, a request that is sent back and the automatic accessibility check.
+
+Limits:
+
+- **All amounts are samples.** The compliance office must confirm the limits of the
+  National Bank and those of the client levels.
+- Channels in use are the staff in a branch and standing instructions. The others can be
+  chosen in a limit already, and count from the day they exist.
+- The number of clients before a block does not say yet how many loan payments are due (rest of 2E).
+- A limit for the whole branch makes the payments of this branch wait for each other. How
+  many a large branch can make was not measured (2L).
+- The weekly report for the National Bank is ready, but somebody must plan it under
+  "Reports by time".
+- Clients hear when a block starts, not when it ends early.
+- An installation that exists already must give its roles the new rights for limits, special
+  limits, exceptions and blocks.
 
 ## 2F Branch portal, the frame
 
@@ -669,7 +729,7 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** ready reports of accounts and loans (they need 2C and 2D), sending to
+- **Not built:** ready reports of accounts and loans (they need 2C), sending to
   a partner or a folder, and files by e-mail.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The

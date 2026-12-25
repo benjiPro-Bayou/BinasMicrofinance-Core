@@ -4,9 +4,8 @@ import { Chip, Note, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { amount } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
-import { useLoad } from '@binas/staff-web/data';
+import { useFresh, useLoad } from '@binas/staff-web/data';
 import { fullDay, fullTime } from '@binas/staff-web/parts';
-import { useFresh } from './data';
 
 type Vault = Schemas['CashVault'];
 

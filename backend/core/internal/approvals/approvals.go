@@ -86,6 +86,9 @@ func Messages() []messages.Kind {
 type Module struct {
 	access    *access.Module
 	catalogue *action.Catalogue
+	// Answered hears the last answer to something that was done at once. done
+	// is the change that did it.
+	Answered func(ctx context.Context, tx pgx.Tx, c change.Record, done uuid.UUID, yes bool) error
 }
 
 func New(a *access.Module, c *action.Catalogue) *Module { return &Module{access: a, catalogue: c} }
@@ -412,4 +415,40 @@ func Behind(ctx context.Context, q database.Querier, auditLine uuid.UUID) (*uuid
 		list = append(list, names[u])
 	}
 	return &request, &list, err
+}
+
+// Made tells who asked for changes and who approved them.
+func Made(ctx context.Context, q database.Querier, changes []uuid.UUID) (map[uuid.UUID]coreapi.LimitMade, error) {
+	rows, err := q.Query(ctx, `
+		SELECT c.id, c.actor_id, r.id, r.number, ARRAY(SELECT s.user_id FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'approved' ORDER BY s.id)
+		FROM platform.change c LEFT JOIN approvals.request r ON r.change_id = c.id WHERE c.id = ANY($1)`, changes)
+	if err != nil {
+		return nil, err
+	}
+	type made struct {
+		id, maker uuid.UUID
+		request   *uuid.UUID
+		number    *int64
+		yes       []uuid.UUID
+	}
+	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (m made, err error) {
+		return m, r.Scan(&m.id, &m.maker, &m.request, &m.number, &m.yes)
+	})
+	if err != nil {
+		return nil, err
+	}
+	var users []uuid.UUID
+	for _, m := range list {
+		users = append(append(users, m.maker), m.yes...)
+	}
+	names, err := access.Names(ctx, q, users)
+	out := map[uuid.UUID]coreapi.LimitMade{}
+	for _, m := range list {
+		x := coreapi.LimitMade{AskedBy: names[m.maker], ApprovedBy: []string{}, RequestId: m.request, Number: m.number}
+		for _, u := range m.yes {
+			x.ApprovedBy = append(x.ApprovedBy, names[u])
+		}
+		out[m.id] = x
+	}
+	return out, err
 }

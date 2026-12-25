@@ -120,7 +120,7 @@ func (m *Module) AskEmergency(ctx context.Context, tx pgx.Tx, keys *personal.Key
 	if added.RowsAffected() == 0 {
 		return record.Changed
 	}
-	if err := m.tellThose(ctx, tx, keys, r, "access.emergency.agree", c.Actor.ID, emergencyAsked, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
+	if err := m.tellThose(ctx, tx, keys, r, "access.emergency.agree", c.Actor.ID, nil, emergencyAsked, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
 		return err
 	}
 	return audit.Changed(ctx, tx, c, audit.Line{Record: "access.emergency", ID: id, Office: a.Office,
@@ -177,7 +177,7 @@ func (m *Module) AnswerEmergency(ctx context.Context, tx pgx.Tx, keys *personal.
 		if err != nil {
 			return err
 		}
-		if err := m.tellThose(ctx, tx, keys, r, "audit.line.view", uuid.Nil, emergencyStarted, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
+		if err := m.tellThose(ctx, tx, keys, r, "audit.line.view", uuid.Nil, nil, emergencyStarted, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
 			return err
 		}
 		if err := live.Tell(ctx, tx, a.ID, "session"); err != nil {

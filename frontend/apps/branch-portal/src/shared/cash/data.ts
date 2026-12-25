@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core, newNotice } from '@binas/staff-web/core';
+import { core } from '@binas/staff-web/core';
 import { correcting } from '@binas/staff-web/correcting';
-import { useLoad } from '@binas/staff-web/data';
+import { useFresh, useLoad } from '@binas/staff-web/data';
 import { useMe } from '@binas/staff-web/me';
 
 export type Money = Schemas['CashMoney'];
 export type Notes = Schemas['CashNotes'];
 export type Move = Schemas['CashMove'];
 export type Counted = Schemas['CashCountInput'];
-
-/** Reads again when something new is told, for example after somebody approved. */
-export function useFresh(again: () => void) {
-  useEffect(() => { addEventListener(newNotice, again); return () => removeEventListener(newNotice, again); }, [again]);
-}
 
 export function useMyDrawer() {
   const mine = useLoad('my-drawer', (signal) => core.GET('/my-drawer', { signal }));

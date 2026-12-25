@@ -4,7 +4,7 @@ import {
 import type { Workspace } from '@binas/ui-web';
 
 /** The approved menus of the branch portal. `waits` says what brings a page; the piece that builds the page takes it away. */
-const [cash, savings, limits, loans, manager] = ['Teller and cash', 'Savings and shares', 'Limits and client blocks', 'Loans', 'Branch manager'];
+const [cash, savings, loans, manager] = ['Teller and cash', 'Savings and shares', 'Loans', 'Branch manager'];
 const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
 
 export const branch: Workspace[] = [
@@ -80,7 +80,7 @@ export const branch: Workspace[] = [
     ] },
     { name: 'Branch', icon: Vault, pages: [
       { name: 'Branch cash', path: '/branch-manager/branch-cash', sees: ['cash.vault.view'] },
-      { name: 'Limits and blocks', path: '/branch-manager/limits-and-blocks', waits: limits },
+      { name: 'Limits and blocks', path: '/branch-manager/limits-and-blocks', sees: ['limits.limit.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
       { name: 'Reports', path: '/branch-manager/reports', sees: ['reports.report.view'] },

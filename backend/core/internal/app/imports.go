@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -29,8 +30,7 @@ import (
 )
 
 // importKinds says what a row of each file means. A record goes through the
-// same checks as one that somebody types. Savings and loans follow with their
-// pieces.
+// same checks as one that somebody types. Loans follow with their piece.
 func (a *App) importKinds() []imports.Kind {
 	list := []imports.Kind{
 		{Name: "offices", Text: "Offices", Right: "organisation.office.save", Key: []string{"Code"}, Together: true,
@@ -73,7 +73,7 @@ func (a *App) importKinds() []imports.Kind {
 		{products.FixedDeposit, "Fixed deposit products"}, {products.RecurringDeposit, "Recurring deposit products"}, {products.Share, "Share products"}} {
 		list = append(list, productFile(p.kind, p.text))
 	}
-	return append(list, a.clientFiles()...)
+	return slices.Concat(list, a.clientFiles(), accountFiles())
 }
 
 var moneyColumns = []imports.Column{

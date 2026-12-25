@@ -22,8 +22,12 @@ func Parse(text string) (Date, error) {
 	return Date{t}, nil
 }
 
-func (d Date) IsZero() bool          { return d.t.IsZero() }
-func (d Date) String() string        { return d.t.Format(time.DateOnly) }
+func (d Date) IsZero() bool   { return d.t.IsZero() }
+func (d Date) String() string { return d.t.Format(time.DateOnly) }
+
+// Words is the day as people read it, for example 7 Jul 2027.
+func (d Date) Words() string { return d.t.Format("2 Jan 2006") }
+
 func (d Date) Add(days int) Date     { return Date{d.t.AddDate(0, 0, days)} }
 func (d Date) Before(o Date) bool    { return d.t.Before(o.t) }
 func (d Date) Weekday() time.Weekday { return d.t.Weekday() }

@@ -16,8 +16,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
@@ -55,7 +57,7 @@ func (b books) interest(before func(n int64, ids []uuid.UUID) error) jobs.Step {
 
 // engine has the real steps of the day end with this one in its place.
 func (b books) engine(now string, step jobs.Step) jobs.Engine {
-	list := regularJobs()
+	list := regularJobs(&accounts.Module{}, &shares.Module{})
 	for n := range list[0].Steps {
 		if list[0].Steps[n].Name == step.Name {
 			list[0].Steps[n] = step
