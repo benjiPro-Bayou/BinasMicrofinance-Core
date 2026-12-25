@@ -74,9 +74,16 @@ func heldOn(ctx context.Context, q database.Querier, group uuid.UUID, from day.D
 	return pgx.CollectRows(rows, pgx.RowTo[day.Date])
 }
 
-// membersOn gives those who were members on a day.
-func membersOn(ctx context.Context, q database.Querier, group uuid.UUID, d day.Date) ([]uuid.UUID, error) {
+// MembersOn gives those who were members of a group on a day, or the groups of
+// a center.
+func MembersOn(ctx context.Context, q database.Querier, group uuid.UUID, d day.Date) ([]uuid.UUID, error) {
 	return ids(ctx, q, `SELECT member_id FROM groups.member WHERE group_id = $1 AND from_on <= $2 AND (until_on IS NULL OR until_on > $2)`, group, d)
+}
+
+// Came gives who came to the meeting of a group on a day, if there is a list.
+func Came(ctx context.Context, q database.Querier, group uuid.UUID, d day.Date) (map[uuid.UUID]coreapi.Attendance, bool, error) {
+	l, err := readList(ctx, q, group, d)
+	return l.came(), l.version > 0, err
 }
 
 // ListMeetings gives the meetings of a group, the newest first. Those of a
@@ -135,7 +142,7 @@ func GetMeeting(ctx context.Context, q database.Querier, id uuid.UUID, d day.Dat
 		return out, err
 	}
 	out.Note, out.Version = l.note, l.version
-	members, err := membersOn(ctx, q, id, d)
+	members, err := MembersOn(ctx, q, id, d)
 	if err != nil {
 		return out, err
 	}
@@ -221,7 +228,7 @@ func (m *Module) SaveMeeting(ctx context.Context, tx pgx.Tx, r change.Record, id
 	if err != nil {
 		return 0, err
 	}
-	members, err := membersOn(ctx, tx, id, d)
+	members, err := MembersOn(ctx, tx, id, d)
 	if err != nil {
 		return 0, err
 	}

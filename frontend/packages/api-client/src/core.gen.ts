@@ -3692,6 +3692,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collection-sheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collection sheets, the newest first */
+        get: operations["listCollectionSheets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collection-sheets/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is to be collected on a day, from a group, a center or the clients of a loan officer */
+        get: operations["startCollectionSheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collection-sheets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One collection sheet with its lines */
+        get: operations["getCollectionSheet"];
+        /** Write down what was collected. Nothing is booked before a teller takes the cash */
+        put: operations["saveCollectionSheet"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collection-sheets/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up a collection sheet that no teller took */
+        post: operations["endCollectionSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collection-sheets/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a collection sheet back, because the cash is not what it says */
+        post: operations["returnCollectionSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collection-sheets/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the cash of a collection sheet into the own drawer and book all its lines or none */
+        post: operations["receiveCollectionSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/late-loans": {
         parameters: {
             query?: never;
@@ -11186,6 +11289,133 @@ export interface components {
             who: components["schemas"]["RecoveryStepWho"];
             from: components["schemas"]["Day"];
             before: components["schemas"]["Day"];
+        };
+        /**
+         * @description returned: the cash was not what the sheet says, so its writer corrects it
+         * @enum {string}
+         */
+        CollectionState: "open" | "received" | "returned" | "ended";
+        CollectionCame: {
+            /** Format: uuid */
+            client_id: string;
+            /** Format: uuid */
+            group_id: string;
+            came: components["schemas"]["Attendance"];
+        };
+        CollectionLineInput: {
+            /** Format: uuid */
+            client_id: string;
+            /**
+             * Format: uuid
+             * @description The loan that is paid. Either this or account_id
+             */
+            loan_id?: string;
+            /**
+             * Format: uuid
+             * @description The savings account that gets the money
+             */
+            account_id?: string;
+            amount: components["schemas"]["Amount"];
+        };
+        CollectionSheetInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The group or center, if it is for one
+             */
+            group_id?: string;
+            /**
+             * Format: uuid
+             * @description The loan officer, for clients without a group
+             */
+            officer_id?: string;
+            day: components["schemas"]["Day"];
+            currency: string;
+            lines: components["schemas"]["CollectionLineInput"][];
+            /** @description Who came to the meeting. Empty: the list is written elsewhere */
+            came: components["schemas"]["CollectionCame"][];
+            note?: string;
+        };
+        CollectionSheet: {
+            /** Format: uuid */
+            id: string;
+            office: components["schemas"]["Named"];
+            group?: components["schemas"]["Named"];
+            officer?: components["schemas"]["Named"];
+            day: components["schemas"]["Day"];
+            currency: string;
+            loans: string;
+            savings: string;
+            total: string;
+            lines: number;
+            state: components["schemas"]["CollectionState"];
+            version: number;
+            by: components["schemas"]["Named"];
+            /** Format: date-time */
+            made_at: string;
+            received_by?: string;
+            /** Format: date-time */
+            received_at?: string;
+            /** @description Why it was given back or given up */
+            reason?: string;
+        };
+        CollectionSheetList: {
+            items: components["schemas"]["CollectionSheet"][];
+            next?: string;
+        };
+        CollectionLoan: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @description What is to be paid until the day */
+            due: string;
+            late_days: number;
+            balance: string;
+            /** @description What the sheet says */
+            paid?: string;
+            /**
+             * Format: uuid
+             * @description The payment at the counter
+             */
+            payment?: string;
+        };
+        CollectionSaving: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            product: string;
+            paid?: string;
+            /** Format: uuid */
+            payment?: string;
+        };
+        CollectionClient: {
+            client: components["schemas"]["Named"];
+            number: string;
+            group?: components["schemas"]["Named"];
+            came?: components["schemas"]["Attendance"];
+            loans: components["schemas"]["CollectionLoan"][];
+            savings: components["schemas"]["CollectionSaving"][];
+        };
+        CollectionStart: {
+            day: components["schemas"]["Day"];
+            currency: string;
+            office?: components["schemas"]["Named"];
+            clients: components["schemas"]["CollectionClient"][];
+        };
+        CollectionSheetFull: {
+            sheet: components["schemas"]["CollectionSheet"];
+            note?: string;
+            clients: components["schemas"]["CollectionClient"][];
+            /** @description I wrote it, so somebody else takes the cash */
+            own: boolean;
+        };
+        CollectionReason: {
+            version: components["schemas"]["Version"];
+            reason: string;
+        };
+        CollectionCash: {
+            version: components["schemas"]["Version"];
+            cash: components["schemas"]["Amount"];
         };
         LateLoan: {
             loan: components["schemas"]["Loan"];
@@ -21753,6 +21983,199 @@ export interface operations {
                     "application/json": components["schemas"]["NamedList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCollectionSheets: {
+        parameters: {
+            query?: {
+                /** @description Only in this state */
+                state?: components["schemas"]["CollectionState"];
+                /** @description Only of this office and those below it */
+                below?: string;
+                /** @description Only those that I wrote */
+                mine?: boolean;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Collection sheets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionSheetList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startCollectionSheet: {
+        parameters: {
+            query?: {
+                /** @description A group or a center */
+                group?: string;
+                /** @description A loan officer, for clients without a group */
+                officer?: string;
+                /** @description Empty: today */
+                day?: components["schemas"]["Day"];
+                /** @description Empty: the currency of the institution */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is to be collected */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionStart"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCollectionSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One collection sheet with its lines */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionSheetFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCollectionSheet: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionSheetInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endCollectionSheet: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionReason"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    returnCollectionSheet: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionReason"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    receiveCollectionSheet: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionCash"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
             default: components["responses"]["Problem"];
         };
     };

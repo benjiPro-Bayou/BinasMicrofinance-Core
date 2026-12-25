@@ -103,6 +103,15 @@ func Savings(ctx context.Context, q database.Querier, client uuid.UUID) ([]Brief
 	return briefs(ctx, q, list)
 }
 
+// SavingsOf gives the savings accounts of some clients that are in use.
+func SavingsOf(ctx context.Context, q database.Querier, who []uuid.UUID, currency string) ([]Brief, error) {
+	list, err := read(ctx, q, `WHERE a.client_id = ANY($1) AND a.kind = 'savings' AND a.status = 'active' AND a.currency = $2 ORDER BY a.id LIMIT 5000`, who, currency)
+	if err != nil {
+		return nil, err
+	}
+	return briefs(ctx, q, list)
+}
+
 func briefs(ctx context.Context, q database.Querier, list []account) ([]Brief, error) {
 	today, err := organisation.BusinessDate(ctx, q)
 	if err != nil {
