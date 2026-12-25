@@ -117,6 +117,14 @@ func (l *looker) clients() error {
 func (l *looker) product() error {
 	a, p := l.a, l.f.policy
 	some, fine := false, true
+	if p.Type == "group" && l.f.kind != coreapi.ClientGroupKind {
+		l.say(coreapi.CheckOfClient, coreapi.CheckStops, a.client, "kind_of_loan", "This product is for groups")
+	}
+	for _, x := range a.parts {
+		if p.Type == "staff" && !x.insider {
+			l.say(coreapi.CheckOfClient, coreapi.CheckStops, x.client, "kind_of_loan", "This product is for people who work here")
+		}
+	}
 	for _, x := range a.parts {
 		number := l.f.numbers[x.client]
 		c := p.Cycle(number)
@@ -191,6 +199,9 @@ func (l *looker) product() error {
 			}
 		}
 	}
+	if p.SavingsPercent.IsPositive() {
+		l.say(coreapi.CheckSavings, coreapi.CheckFine, uuid.Nil, "", l.money(savingsFor(a.total(), p.SavingsPercent, int32(l.f.currency.Decimals())))+" of the savings is held until the loan ends, also when it comes in later. Tell the client")
+	}
 	if p.FromPay {
 		if a.employer == nil {
 			l.say(coreapi.CheckEmployer, coreapi.CheckStops, uuid.Nil, "employer_missing", "The employer pays this loan from the pay, so the application needs the employer")
@@ -206,7 +217,16 @@ func (l *looker) product() error {
 		}
 	}
 	if p.BureauCheck {
-		l.say(coreapi.CheckBureau, coreapi.CheckLook, uuid.Nil, "", "The product needs a report of the credit bureau. There is no connection to it yet: get it by hand and add it to the papers")
+		for _, x := range a.parts {
+			switch {
+			case x.bureauAgreed == nil:
+				l.say(coreapi.CheckBureau, coreapi.CheckStops, x.client, "consent_missing", "The product needs a report of the credit bureau, and the client must agree to it first. Write down the day of the yes")
+			case x.bureauSays == nil:
+				l.say(coreapi.CheckBureau, coreapi.CheckLook, x.client, "", "The client agreed on "+x.bureauAgreed.String()+". There is no connection to the credit bureau yet: get the report by hand, add it to the papers and write down the answer")
+			default:
+				l.say(coreapi.CheckBureau, coreapi.CheckLook, x.client, "", "The credit bureau answered on "+x.bureauAsked.String()+": "+*x.bureauSays)
+			}
+		}
 	}
 	if p.ScoreLeast > 0 {
 		l.say(coreapi.CheckScore, coreapi.CheckLook, uuid.Nil, "", "The product needs a score of "+decimal.NewFromInt(int64(p.ScoreLeast)).String()+". There are no scores yet: judge it by hand")

@@ -199,7 +199,7 @@ func (h *held) arrives(ctx context.Context, tx pgx.Tx, c change.Record, b *booki
 
 // leaves checks that the client can take money out. The amount holds no
 // charges; they are added here. signed names who signed.
-func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, m move, signed *[]uuid.UUID) error {
+func (mod *Module) leaves(ctx context.Context, tx pgx.Tx, c change.Record, h *held, b *booking, m move, signed *[]uuid.UUID) error {
 	if err := h.usable(c.BusinessDate); err != nil {
 		return err
 	}
@@ -208,6 +208,9 @@ func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *bookin
 	}
 	amount := m.amount.Neg()
 	if err := h.free(c.BusinessDate); err != nil {
+		return err
+	}
+	if err := mod.needed(ctx, tx, h); err != nil {
 		return err
 	}
 	uses, err := h.noticed(ctx, tx, c.BusinessDate, amount)
@@ -229,16 +232,16 @@ func (h *held) leaves(ctx context.Context, tx pgx.Tx, c change.Record, b *bookin
 	if err := h.signed(ctx, tx, amount, signed); err != nil {
 		return err
 	}
-	all := amount
+	sum := amount
 	b.move(m)
 	for _, ch := range h.terms.Charges {
 		if ch.When == "withdrawal" && (m.kind == coreapi.MoveWithdrawal || m.kind == coreapi.MoveTransfer && h.terms.TransferFee) {
 			cost, taxes, _ := ch.Cost(h.terms.Rule.Rounding, amount)
-			all = all.Add(b.charge(h, ch, cost, taxes, m.value))
+			sum = sum.Add(b.charge(h, ch, cost, taxes, m.value))
 		}
 	}
-	if h.available().LessThan(all) {
-		return ledger.ErrNotEnough
+	if h.available().LessThan(sum) {
+		return h.short(sum, ledger.ErrNotEnough)
 	}
 	return nil
 }
@@ -560,7 +563,7 @@ func (m *Module) Withdraw(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if err != nil {
 		return out, err
 	}
-	if err := h.leaves(ctx, tx, c, &b, move{h: h, kind: coreapi.MoveWithdrawal, amount: amount.Neg()}, signed); err != nil {
+	if err := m.leaves(ctx, tx, c, h, &b, move{h: h, kind: coreapi.MoveWithdrawal, amount: amount.Neg()}, signed); err != nil {
 		return out, err
 	}
 	return m.pay(ctx, tx, c, &b, h, p, "withdrawal")
@@ -594,7 +597,7 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	if err != nil {
 		return out, err
 	}
-	if err := from.leaves(ctx, tx, c, &b, move{h: from, kind: coreapi.MoveTransfer, amount: amount.Neg()}, signed); err != nil {
+	if err := m.leaves(ctx, tx, c, from, &b, move{h: from, kind: coreapi.MoveTransfer, amount: amount.Neg()}, signed); err != nil {
 		return out, err
 	}
 	if err := m.enters(ctx, tx, c, &b, to, amount); err != nil {
@@ -716,7 +719,7 @@ func (m *Module) undoSince(ctx context.Context, tx pgx.Tx, c change.Record, entr
 		case sums[h].IsNegative() && h.blocks(true):
 			return out, errBlocked
 		case sums[h].IsNegative() && h.Balance.Sub(amounts(h.stops)).Sub(decimal.Min(h.floor(h.terms), decimal.Zero)).LessThan(sums[h].Neg()):
-			return out, ledger.ErrNotEnough // the smallest balance does not protect a mistake
+			return out, h.short(sums[h].Neg(), ledger.ErrNotEnough) // the smallest balance does not protect a mistake
 		}
 	}
 	if err := ledger.Moves(ctx, tx, c, one.currency, largest); err != nil {

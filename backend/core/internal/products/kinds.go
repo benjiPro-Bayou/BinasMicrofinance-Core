@@ -129,6 +129,7 @@ func init() {
 					yesNo("recalculates", "Calculate interest again after an early payment", own),
 					item("bucket", "Groups of late days", bucket), item("breach_rule", "Breach rule", breach),
 					yesNo("guarantee", "Hold guarantee funds"), percent("guarantee_percent", "Smallest guarantee %", must, when("guarantee=true")),
+					percent("savings_percent", "Savings held %", between("0", "100"), hint("So much of the loan stays in the savings of the client until the loan ends")),
 					yesNo("changeable", "Allow other terms for one loan", start("true"))),
 				section("Payment order",
 					choice("schedule", "Schedule type", []string{"cumulative: Cumulative", "progressive: Progressive"}, must, own),

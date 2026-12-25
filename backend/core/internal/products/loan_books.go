@@ -48,7 +48,9 @@ type LoanBooks struct {
 	Counts         bool                    `json:"counts"`     // in the loan cycle of the client
 	PartsMost      int                     `json:"parts_most"` // one is all at once
 	DefaultAfter   int                     `json:"default_after,omitempty"`
-	Code           int                     `json:"-"`
+	// SavingsPercent of the loan are held in the savings until it ends.
+	SavingsPercent decimal.Decimal `json:"-"`
+	Code           int             `json:"-"`
 }
 
 // LoanBooksOf gives the books of a loan product as they count on a day. The
@@ -61,7 +63,7 @@ func LoanBooksOf(ctx context.Context, q database.Querier, id uuid.UUID, version 
 	c := l.c
 	b = LoanBooks{Method: c.text("method_accounting"), Portfolio: c.id("portfolio"), Interest: c.id("interest_receivable"), Fees: c.id("fees_receivable"), Penalties: c.id("penalties_receivable"),
 		InterestIncome: c.id("interest_income"), FeeIncome: c.id("fee_income"), PenaltyIncome: c.id("penalty_income"), Recovery: c.id("recovery_income"), Losses: c.id("losses"), Goodwill: c.id("goodwill"),
-		Overpayment: c.id("overpayment"), FundSource: c.id("fund_source"), Counts: c.yes("counts_in_cycle"), PartsMost: 1, DefaultAfter: c.number("days_before_default")}
+		Overpayment: c.id("overpayment"), FundSource: c.id("fund_source"), Counts: c.yes("counts_in_cycle"), PartsMost: 1, DefaultAfter: c.number("days_before_default"), SavingsPercent: c.decimal("savings_percent")}
 	if c.yes("tranches") {
 		b.PartsMost = c.number("tranches_most")
 	}

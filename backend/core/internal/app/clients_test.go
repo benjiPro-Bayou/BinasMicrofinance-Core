@@ -1041,7 +1041,7 @@ func TestOfficesWithClients(t *testing.T) {
 	bole = s.office("Bole two", "B2", "Branch", s.top())
 	id := s.registers(person(bole, "Marta", "Ayele", "0911000001", nil))
 	s.put("/levels/"+s.level("Branch"), object{"version": 1, "name": "Branch", "position": 3, "holds_clients": false}, "clients_left")
-	s.put("/offices/"+bole+"/closing", object{"version": 1}, "clients_left")
+	s.put("/offices/"+bole+"/closing", object{"version": 1}, "office_in_use")
 	s.does("/clients/"+id+"/status", object{"version": 1, "status": "closed", "reason": "Moved away"}, "")
 	s.put("/offices/"+bole+"/closing", object{"version": 1}, "")
 }
