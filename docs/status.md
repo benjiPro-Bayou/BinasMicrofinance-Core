@@ -107,7 +107,7 @@ core tells it to and reports what became of it.
 | A5.18 the second way is used when the first fails; "delivered" only when the company reports it. Each text in the language of the person (part of A5.17) | `message/internal/app`, `core/internal/app/messages_test.go` with both real programs, `frontend/apps/office-portal/tests/messages.spec.ts` | A changed text waits for a second person since 1H. SMS and email only: push and the inbox in the app come with the client app; the inbox for staff in 1F. Only English starting texts |
 | A5.15 a test can be sent through each connection | `core/internal/app/messages_test.go` | |
 | Feature 5.24: a hook tells another system about an event, signed and in order | `core/internal/app/messages_test.go`, `message/internal/app` | Web only |
-| Codes: 6 digits, 5 minutes, only the newest, 5 wrong tries, 6 an hour | `core/internal/app/messages_test.go` | The sign in that uses them is 1F |
+| Codes: 6 digits, 5 minutes, only the newest, 5 wrong tries, 6 an hour that were not used | `core/internal/app/messages_test.go` | The sign in that uses them is 1F |
 | The core works on without the message program | `tests/end-to-end/message_test.sh`, on real containers | |
 
 Limits:
@@ -1217,3 +1217,30 @@ Repeat it with `BINAS_LOAD`; `backend/core/internal/app/load_test.go` says how. 
   the image that it does not use; take the next image when it comes.
 
 Not done: a test by an outside company, the live setup on real servers, the images for monitoring, and the phone apps.
+
+## 2L Rehearsal of a first branch
+
+`deploy/environments/try-out.sh` makes a copy from nothing and plays five weeks of a small institution in it, with
+20 staff who sign in and ask and approve like people do: the setup wizard, 60 clients with savings, deposits
+and loans of an old system, drawers and vaults each day, new clients, groups with collection sheets, loans up to
+the credit committee, money by name, complaints, promises to pay, small withdrawals, provisions, a closed month
+and every night. Guide for whoever tries it: `docs/guides/try-out.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A11.8 old loans, savings and deposits come in, and their sum is the sum in the books | The script compares savings, deposits and loans of all clients with the ledger after the import and again after five weeks, to the cent | 60 invented clients. Real files of the old system were not seen |
+| The setup wizard ends with every step done | The script stops when a step is still open | The answers are samples |
+| Every page opens for each kind of staff | All pages of 13 roles were opened in a browser at phone size, and what failed was mended | Done by hand once, not in the checks |
+| A copy can be tried without a machine of one's own | `.devcontainer/devcontainer.json`, tried with the program that GitHub uses for it: 9 minutes the first time, half a minute after a stop, over https with another name | Not tried at GitHub itself |
+
+What the rehearsal found and what was mended: files could not be imported outside of the tests, because the program
+had no right to temporary tables; the first page of both portals had no rule against foreign scripts; the
+accountant could not read the base currency; managers, loan officers and the committee saw an empty Portfolio at risk; links on Loans to approve led to a wrong address; a request that
+somebody may not open gave an empty page; after six sign ins in an hour a person had to wait although each code was
+used.
+
+Limits:
+
+- **No month in a real branch yet.** That is the owner's decision, after trying it by hand.
+- It takes ten minutes, so it does not run with every change.
+- Written for tests only: the script reads the codes from the answers, which a live copy never gives.

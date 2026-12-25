@@ -267,11 +267,16 @@ func (a *App) SaveTax(ctx context.Context, r coreapi.SaveTaxRequestObject) (core
 }
 
 func (a *App) ListCurrencies(ctx context.Context, r coreapi.ListCurrenciesRequestObject) (coreapi.ListCurrenciesResponseObject, error) {
-	list, err := organisation.Currencies(ctx, current(ctx).Pool)
+	in := current(ctx)
+	list, err := organisation.Currencies(ctx, in.Pool)
 	if err != nil {
 		return nil, err
 	}
-	return coreapi.ListCurrencies200JSONResponse{Items: list}, nil
+	home, err := organisation.Institution(ctx, in.Pool)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListCurrencies200JSONResponse{Base: home.GroupCurrency, Items: list}, nil
 }
 
 func (a *App) SaveCurrency(ctx context.Context, r coreapi.SaveCurrencyRequestObject) (coreapi.SaveCurrencyResponseObject, error) {

@@ -126,7 +126,7 @@ func (a *App) live(guard *httpapi.Guard) http.Handler {
 			guard.Refuse(w, r, err)
 			return
 		}
-		a.hubs[in.Code].Serve(w, r, user, valid)
+		a.hubs[in.Code].Serve(w, r, in.Config.Hosts, user, valid)
 	})
 }
 

@@ -16,6 +16,7 @@ import (
 	"github.com/google/uuid"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/platform/config"
 )
 
 // browser is another browser at the same system: nobody signed in there.
@@ -26,8 +27,9 @@ func (s tester) browser() tester {
 
 var phones atomic.Int64
 
-// nextPhone: two users with one phone count as one person.
-func nextPhone() string { return fmt.Sprintf("0933%06d", phones.Add(1)) }
+// nextPhone: two users with one phone count as one person. The test sender
+// takes no messages for numbers that end with 0000 or 0001.
+func nextPhone() string { return fmt.Sprintf("0933%06d", 1+phones.Add(1)) }
 
 // newUser adds a user in the portal and gives the code from the test copy.
 func (s tester) newUser(name string, change object) (id, code string) {
@@ -577,7 +579,7 @@ func TestTooManyRequests(t *testing.T) {
 
 func TestLiveUpdates(t *testing.T) {
 	t.Parallel()
-	s := signedIn(t, "2026-12-24")
+	s := signedInWith(t, "2026-12-24", func(c *config.Config) { c.Institutions[0].Hosts = append(c.Institutions[0].Hosts, "second.test") })
 	watch, stop := context.WithCancel(ctx)
 	defer stop()
 	for _, h := range s.app.hubs {
@@ -605,6 +607,12 @@ func TestLiveUpdates(t *testing.T) {
 	}
 	if _, code := open(s, "http://other.test"); code != 403 {
 		t.Errorf("from another site: %d", code)
+	}
+	// Our other address counts too, when something in front wrote the first one.
+	if c, code := open(s, "https://second.test"); c == nil {
+		t.Errorf("from our second address: %d", code)
+	} else {
+		c.CloseNow()
 	}
 	c, _ := open(s, site)
 	if c == nil {

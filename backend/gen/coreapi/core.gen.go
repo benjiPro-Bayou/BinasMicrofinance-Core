@@ -10434,6 +10434,8 @@ type CurrencyInputStatus string
 
 // CurrencyList defines model for CurrencyList.
 type CurrencyList struct {
+	// Base The currency of the institution
+	Base  string     `json:"base"`
 	Items []Currency `json:"items"`
 }
 

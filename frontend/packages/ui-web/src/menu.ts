@@ -12,8 +12,8 @@ export type MenuPage = {
 };
 /** One line of the side menu. Its pages are tabs at the top of the page. */
 export type MenuSection = { name: string; icon: LucideIcon; pages: MenuPage[] };
-/** One kind of work, such as Accounting, with its own color. */
-export type Workspace = { id: string; name: string; color: string; sections: MenuSection[] };
+/** One kind of work, such as Accounting, with its own color. `work` is an action of whoever does this kind of work. */
+export type Workspace = { id: string; name: string; color: string; work?: string; sections: MenuSection[] };
 
 export type Place = { workspace: Workspace; section: MenuSection; page: MenuPage };
 
@@ -33,6 +33,10 @@ export function startOf({ sections }: Workspace): string | undefined {
   const pages = sections.flatMap((s) => s.pages);
   return (pages.find((p) => !p.waits) ?? pages[0])?.path;
 }
+
+/** The kind of work that opens for somebody: what they do, before what they only look at. */
+export const ownWork = (workspaces: Workspace[], makes: (action: string) => boolean, sees: (action: string) => boolean) =>
+  workspaces.find((w) => w.work && makes(w.work)) ?? workspaces.find((w) => w.work && sees(w.work)) ?? workspaces[0];
 
 export type Found = { name: string; where: string; path: string };
 /** Records behind the search on top, such as clients. `base` is the address of another portal that has the page. */

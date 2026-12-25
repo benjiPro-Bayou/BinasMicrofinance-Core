@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, ButtonLink, Chip, Confirm, Figures, FindField, Note, PageHead, Pager, SearchBox, Table, Tabs, Tools, type Choice, type Column } from '@binas/ui-web';
 import { newRequestNumber, type Schemas } from '@binas/api-client';
@@ -65,7 +65,7 @@ export const MyRequests = () => (
 const what = (r: Request) => `${r.action_text}${r.name ? `, ${r.name}` : ''}`;
 
 export function List({ list, kind }: { list: 'to_check' | 'mine' | 'done'; kind?: Kind }) {
-  const { workspace } = useParams<{ workspace: string }>();
+  const workspace = usePathname().split('/')[1]!;
   const [text, setText] = useState('');
   const [below, setBelow] = useState<Choice>();
   const [chosen, setChosen] = useState<string[]>([]);

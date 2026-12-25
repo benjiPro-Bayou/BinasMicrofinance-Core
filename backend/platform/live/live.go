@@ -146,10 +146,12 @@ func (h *Hub) add(user uuid.UUID) (chan string, func()) {
 }
 
 // Serve holds the connection of one page. valid says whether the session
-// still counts; it is asked regularly and when the session was touched.
-func (h *Hub) Serve(w http.ResponseWriter, r *http.Request, user uuid.UUID, valid func(context.Context) bool) {
+// still counts; it is asked regularly and when the session was touched. hosts
+// are our own addresses: something in front of the entry can write another one
+// into the request than the page has.
+func (h *Hub) Serve(w http.ResponseWriter, r *http.Request, hosts []string, user uuid.UUID, valid func(context.Context) bool) {
 	// Accept refuses a page of another site: its Origin has another host.
-	c, err := websocket.Accept(w, r, nil)
+	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: hosts})
 	if err != nil {
 		return
 	}
