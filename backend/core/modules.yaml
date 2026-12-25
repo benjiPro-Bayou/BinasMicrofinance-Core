@@ -41,6 +41,8 @@ counter: [organisation, access, ledger, products, clients, accounts, cash, loans
 remittances: [organisation, messages, access, ledger, numbers, clients, accounts, cash, watch]
 # Statements of banks beside the ledger. How a file is read, imports know.
 matching: [organisation, ledger]
+# Guarantees and credit lines, which may become debts. Loans count them in.
+possible: [organisation, clients]
 # What is put aside for loans that may not be paid back.
 provisions: [organisation, ledger, calculation, products, loans]
 # What clients complain about, and who answers it until when.
@@ -55,7 +57,7 @@ jobs: [organisation]
 approvals: [organisation, messages, access, files]
 # Applications for loans, and who counts as one borrower. A loan account begins
 # with an application that is ready; its money goes through savings accounts.
-loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits]
+loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits, possible]
 # Loans that are paid late: what is done next, and what the client promised. No
 # letter goes out while a complaint about a loan is open.
 recovery: [organisation, messages, access, clients, collateral, loans, complaints, files]
@@ -64,4 +66,7 @@ collections: [organisation, access, clients, groups, accounts, cash, loans, coun
 # What is still to do after a client died.
 deaths: [organisation, clients, accounts, loans, files]
 # What rules find in payments, and the cases of the compliance office.
-monitoring: [organisation, messages, access, ledger, clients, accounts, files]
+monitoring: [organisation, messages, access, ledger, clients, accounts, files, cash, counter, remittances]
+# Ratios and reports that the authority wants. The figures come from the ledger
+# and from ready reports.
+authority: [organisation, messages, access, ledger, loans, reports]

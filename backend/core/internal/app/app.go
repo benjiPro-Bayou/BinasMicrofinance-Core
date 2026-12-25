@@ -15,6 +15,7 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/authority"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/collateral"
@@ -35,6 +36,7 @@ import (
 	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/possible"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/provisions"
 	"binascore.local/backend/core/internal/recovery"
@@ -87,6 +89,7 @@ type App struct {
 	collections  collections.Module
 	deaths       deaths.Module
 	monitoring   monitoring.Module
+	authority    authority.Module
 	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
@@ -96,7 +99,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -107,7 +110,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +137,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.deaths = deaths.Module{Clients: &a.clients, Accounts: &a.accounts, Loans: &a.loans}
 	deaths.Join(&a.clients)
 	a.monitoring = monitoring.Module{Staff: a.access.TellUsers, Made: approvals.Made}
-	a.monitoring.Join(&a.clients)
+	a.authority = authority.Module{Reports: &a.reports, Staff: a.access.TellUsers, Made: approvals.Made, Clock: access.Clock}
 	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
 		if record != loans.Record {
 			return uuid.Nil, nil
@@ -153,9 +156,11 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.shares.Accounts = &a.accounts
 	a.shares.Join(&a.clients)
 	a.joinLimits()
+	a.monitoring.Join(&a.clients, &a.accounts) // after the limits, which refuse for good
 	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
 	a.counter.Join(&a.accounts, &a.loans)
 	collateral.Join(&a.clients)
+	possible.Join(&a.clients)
 	surveys.Join(&a.clients)
 	loans.Join(&a.clients, &a.groups)
 	return a, nil

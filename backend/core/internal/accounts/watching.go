@@ -121,3 +121,25 @@ func Woken(ctx context.Context, q database.Querier, after, until uuid.UUID) ([]u
 	return ids(ctx, q, `SELECT DISTINCT record_id FROM platform.audit_line WHERE id > $1 AND id < $2 AND kind = 'change' AND record_type = '`+Record+`'
 		AND action = 'accounts.status.change' AND old_values->>'status' IN ('dormant', 'unclaimed') AND new_values->>'status' = 'active'`, after, until)
 }
+
+// Before is what happened to a client and an account before a payment, for
+// those who hold back a risky one.
+type Before struct {
+	First   *day.Date       // when the first account of the client began
+	In, Out decimal.Decimal // of other people or in cash, on the days that were asked
+	Today   decimal.Decimal // what left today
+	WokenOn *time.Time
+}
+
+// Earlier looks back some days from today. It reads only rows of this client.
+func Earlier(ctx context.Context, q database.Querier, client, account uuid.UUID, currency string, today day.Date, days int, wokenSince time.Time) (b Before, err error) {
+	from := today.Add(1 - days)
+	err = q.QueryRow(ctx, `SELECT (SELECT min(active_on) FROM accounts.account WHERE client_id = $1), p.came, p.went, p.today,
+			(SELECT max(uuid_extract_timestamp(l.id)) FROM platform.audit_line l WHERE l.record_type = '`+Record+`' AND l.record_id = $2 AND l.id >= platform.first_key_of($7)
+				AND l.kind = 'change' AND l.action = 'accounts.status.change' AND l.old_values->>'status' IN ('dormant', 'unclaimed') AND l.new_values->>'status' = 'active')
+		FROM (SELECT coalesce(sum(m.amount) FILTER (WHERE m.amount > 0 AND m.kind <> 'loan'), 0)::numeric AS came, coalesce(-sum(m.amount) FILTER (WHERE m.amount < 0), 0)::numeric AS went,
+				coalesce(-sum(m.amount) FILTER (WHERE m.amount < 0 AND m.business_date = $4), 0)::numeric AS today
+			`+seenFrom+`a.client_id = $1 AND a.currency = $3 AND m.business_date >= $5 AND m.id >= $6 AND m.undoes IS NULL`+notUndone+`) p`,
+		client, account, currency, today, from, since(from), wokenSince).Scan(&b.First, &b.In, &b.Out, &b.Today, &b.WokenOn)
+	return b, err
+}

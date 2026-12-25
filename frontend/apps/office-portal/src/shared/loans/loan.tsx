@@ -21,7 +21,7 @@ import { Actions, type Action } from '../clients/actions';
 import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
 import { LoanState } from './loans';
-import { HowPaid, PayLoan, Refund, Relieve } from './payments';
+import { Charge, HowPaid, PayLoan, Refund, Relieve } from './payments';
 
 type Full = Schemas['LoanFull'];
 export type Known = { a: Full; done: () => void };
@@ -42,6 +42,7 @@ function One({ a, done }: Known) {
     ...(waits ? [['loans.payout.make', 'Next part of the loan', <NextPart key="part" {...known} />]] : []),
     ...(a.cancel_until ? [['loans.payout.cancel', 'Give the loan back', <GiveBack key="back" {...known} />]] : []),
     ...(runs ? [['loans.payment.relieve', 'Help the client', <Relieve key="help" {...known} />]] : []),
+    ...(runs && !a.stopped_on ? [['loans.payment.charge', 'Add a charge', <Charge key="charge" {...known} />]] : []),
     ...(zero(a.held) ? [] : [['loans.payment.refund', 'Give money back', <Refund key="refund" {...known} />]]),
     ...(runs ? [['loans.change.make', 'New terms', <NewTerms key="terms" {...known} />]] : []),
     ...(l.status === 'written_off' && !zero(a.claim ?? '0') ? [['loans.payment.make', 'Money for a lost loan', <Recover key="recover" {...known} />]] : []),

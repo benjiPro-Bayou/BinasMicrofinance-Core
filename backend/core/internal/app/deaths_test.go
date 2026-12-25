@@ -59,6 +59,7 @@ func TestDeathOfAClient(t *testing.T) {
 	l.expect("the client", words(l.read("/clients/" + almaz)["client"].(object)["status"], l.read("/clients/" + almaz)["died_on"]), "deceased 2026-01-15")
 	l.expect("the fee came back", l.money(costly), "500.00 0.00")
 	l.withdraws(account, "10", nil, "account_blocked")
+	l.does("/loans/"+loan+"/charges", object{"version": l.read("/loans/" + loan)["version"], "what": "fee", "amount": "10", "reason": "Cost of the court"}, "death_stopped")
 	l.deposits(account, "10", nil, "")
 	l.does("/clients/"+almaz+"/status", object{"version": l.read("/clients/" + almaz)["version"], "status": "active", "reason": "Again"}, "status_wrong")
 	l.loansFit()

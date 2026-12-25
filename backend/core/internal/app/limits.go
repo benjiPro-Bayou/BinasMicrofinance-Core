@@ -14,6 +14,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/limits"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
@@ -59,6 +60,9 @@ func (a *App) stopped(ctx context.Context, i *program.Institution, why error) er
 		return why
 	}
 	if _, err := limits.Keep(ctx, i.Pool, why, &me.ID); err != nil {
+		return errors.Join(err, why)
+	}
+	if _, err := monitoring.KeepHold(ctx, i.Pool, why, &me.ID); err != nil {
 		return errors.Join(err, why)
 	}
 	return why

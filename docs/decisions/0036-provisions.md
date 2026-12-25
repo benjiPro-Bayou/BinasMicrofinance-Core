@@ -44,3 +44,20 @@ provisions of its last day are booked, a step of its own in the list of the year
 end.
 
 **Accountants see the number of a loan, not the name of the client.**
+
+# Possible debts (A4.11)
+
+**Guarantees, letters of credit and unused credit lines are written down by hand**
+by one person and checked by a second one. Nothing is booked for them. The balance
+sheet shows them in a part of its own, under its sums, together with the parts of
+running loans that are not paid out yet.
+
+**They count in the lending limits** of one client and of connected clients like a
+loan, in both directions: a loan is refused because of a guarantee, and a guarantee
+because of a loan.
+
+**One whose last day passed still counts** until a person says that it ended or
+gives it more days, because a claim may be on its way. A client who has one cannot
+be closed.
+
+**The sum of an old day stays the same**, because each change is kept with its day.
