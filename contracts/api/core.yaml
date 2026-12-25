@@ -4249,6 +4249,195 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         default: { $ref: "#/components/responses/Problem" }
+  /deaths:
+    get:
+      operationId: listDeaths
+      summary: "Clients who died, the newest first"
+      x-action: deaths.case.view
+      parameters:
+        - { name: state, in: query, description: Only in this state, schema: { $ref: "#/components/schemas/DeathState" } }
+        - { name: below, in: query, description: Only of this office and those below it, schema: { type: string, format: uuid } }
+        - { name: client, in: query, description: Only of this client, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: "Clients who died, the newest first"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeathList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}:
+    get:
+      operationId: getDeath
+      summary: "What is still to do after the death of a client"
+      x-action: deaths.case.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: "What is still to do after the death of a client"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeathFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/record:
+    post:
+      operationId: recordDeath
+      summary: "Write down the death of a client. Charges, interest and penalties stop from that day, and no money goes out"
+      x-action: deaths.case.record
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/withdrawal:
+    post:
+      operationId: withdrawDeath
+      summary: "Take back a death that was written down by mistake"
+      x-action: deaths.case.record
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathWithdrawal" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/loans/{loan}/payer:
+    post:
+      operationId: decideDeathLoan
+      summary: "Say who pays a loan of the client"
+      x-action: deaths.loan.decide
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: loan, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathPayerInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/loans/{loan}/claim:
+    post:
+      operationId: answerDeathClaim
+      summary: "Write down what the insurer paid for a loan, or that it pays nothing"
+      x-action: deaths.claim.answer
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: loan, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathClaimInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/loans/{loan}/savings:
+    post:
+      operationId: payDeathLoan
+      summary: "Pay a loan with the savings of the client"
+      x-action: deaths.family.pay
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: loan, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathSavingsInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/accounts/{account}/family:
+    post:
+      operationId: payDeathFamily
+      summary: "Close an account of the client and give everything on it to the family"
+      x-action: deaths.family.pay
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: account, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathFamilyInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/accounts/{account}/owner:
+    post:
+      operationId: keepDeathAccount
+      summary: "Let another owner go on with an account"
+      x-action: deaths.family.pay
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: account, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathOwnerInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/end:
+    post:
+      operationId: endDeath
+      summary: "Close the client when nothing is left"
+      x-action: deaths.case.record
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeathEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /late-loans:
     get:
       operationId: listLateLoans
@@ -12629,9 +12818,9 @@ components:
       x-enum-varnames: [ClientPersonKind, ClientCompanyKind, ClientGroupKind, ClientCenterKind]
     ClientStatus:
       type: string
-      enum: [pending, active, closed, rejected, withdrawn, merged]
-      x-enum-varnames: [ClientPending, ClientActive, ClientClosed, ClientRejected, ClientWithdrawn, ClientMerged]
-      description: "pending: approved by a second person, and the check by the compliance office is not over"
+      enum: [pending, active, closed, rejected, withdrawn, merged, deceased]
+      x-enum-varnames: [ClientPending, ClientActive, ClientClosed, ClientRejected, ClientWithdrawn, ClientMerged, ClientDeceased]
+      description: "pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done"
     RiskLevel:
       type: string
       enum: [low, medium, high]
@@ -12905,6 +13094,7 @@ components:
         public_office: { type: boolean }
         looked_on: { $ref: "#/components/schemas/Day" }
         active_on: { $ref: "#/components/schemas/Day" }
+        died_on: { $ref: "#/components/schemas/Day" }
         closed_on: { $ref: "#/components/schemas/Day" }
         reason: { type: string, description: "Why it was closed, rejected or withdrawn" }
         merged_into: { $ref: "#/components/schemas/Named" }
@@ -14798,6 +14988,145 @@ components:
         paid_on: { $ref: "#/components/schemas/Day" }
         note: { type: string }
         files: { type: array, items: { $ref: "#/components/schemas/File" } }
+    DeathState:
+      type: string
+      enum: [open, finished, withdrawn]
+      x-enum-varnames: [DeathOpen, DeathFinished, DeathWithdrawn]
+    DeathPayer:
+      type: string
+      enum: [insurer, guarantor, family, savings]
+      x-enum-varnames: [PayerInsurer, PayerGuarantor, PayerFamily, PayerSavings]
+    DeathClaimState:
+      type: string
+      enum: [asked, paid, refused]
+      x-enum-varnames: [ClaimAsked, ClaimPaid, ClaimRefused]
+    Death:
+      type: object
+      required: [id, client, office, died_on, state, written_at]
+      properties:
+        id: { type: string, format: uuid }
+        client: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        died_on: { $ref: "#/components/schemas/Day" }
+        state: { $ref: "#/components/schemas/DeathState" }
+        written_at: { type: string, format: date-time }
+    DeathList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Death" } }
+        next: { type: string }
+    DeathClaim:
+      type: object
+      required: [state, asked_on]
+      properties:
+        state: { $ref: "#/components/schemas/DeathClaimState" }
+        asked_on: { $ref: "#/components/schemas/Day" }
+        answered_on: { $ref: "#/components/schemas/Day" }
+        paid: { type: string }
+        note: { type: string }
+    DeathLoan:
+      type: object
+      required: [loan, stopped_on, owed, guarantors]
+      properties:
+        loan: { $ref: "#/components/schemas/Loan" }
+        stopped_on: { $ref: "#/components/schemas/Day", description: "From this day nothing is added. Later than the death when the loan was paid out or changed after it" }
+        owed: { type: string, description: "All that is left, and it does not grow" }
+        payer: { $ref: "#/components/schemas/DeathPayer" }
+        claim: { $ref: "#/components/schemas/DeathClaim" }
+        guarantors: { type: array, items: { $ref: "#/components/schemas/Named" } }
+    DeathAccount:
+      type: object
+      required: [account, owners, out]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        owners: { type: array, items: { $ref: "#/components/schemas/Named" }, description: Who else owns it }
+        out: { type: string, description: What was taken out since the day of the death }
+    DeathGuarantee:
+      type: object
+      required: [loan_id, number, client]
+      properties:
+        loan_id: { type: string, format: uuid }
+        number: { type: string }
+        client: { $ref: "#/components/schemas/Named" }
+    DeathFull:
+      type: object
+      required: [death, version, told_by, family, files, loans, accounts, guarantees, holds]
+      properties:
+        death: { $ref: "#/components/schemas/Death" }
+        version: { type: integer }
+        told_by: { type: string }
+        family: { type: string, description: Who speaks for the family }
+        relation: { type: string }
+        note: { type: string }
+        reason: { type: string, description: Why it was taken back }
+        files: { type: array, items: { type: string, format: uuid } }
+        loans: { type: array, items: { $ref: "#/components/schemas/DeathLoan" } }
+        accounts: { type: array, items: { $ref: "#/components/schemas/DeathAccount" } }
+        guarantees: { type: array, items: { $ref: "#/components/schemas/DeathGuarantee" }, description: Loans of others that need another guarantor }
+        holds: { type: array, items: { type: string }, description: What must be done before the client is closed }
+        waits: { $ref: "#/components/schemas/Waits" }
+    DeathInput:
+      type: object
+      required: [client_id, died_on, told_by, family, files]
+      properties:
+        client_id: { type: string, format: uuid }
+        died_on: { $ref: "#/components/schemas/Day" }
+        told_by: { type: string, maxLength: 120 }
+        family: { type: string, maxLength: 120 }
+        relation: { type: string, maxLength: 60 }
+        note: { type: string, maxLength: 300 }
+        files: { type: array, minItems: 1, maxItems: 10, items: { type: string, format: uuid }, description: "The paper about the death" }
+        payer: { $ref: "#/components/schemas/DeathPayer", description: "Who pays the loans of the client. It can be another one for each loan later" }
+    DeathWithdrawal:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { type: integer }
+        reason: { type: string, maxLength: 300 }
+    DeathPayerInput:
+      type: object
+      required: [version, payer]
+      properties:
+        version: { type: integer }
+        payer: { $ref: "#/components/schemas/DeathPayer" }
+        note: { type: string, maxLength: 300 }
+    DeathClaimInput:
+      type: object
+      required: [version, files]
+      properties:
+        version: { type: integer }
+        paid: { $ref: "#/components/schemas/Amount", description: "What came to the bank. Empty: the insurer pays nothing" }
+        note: { type: string, maxLength: 300 }
+        files: { type: array, maxItems: 10, items: { type: string, format: uuid } }
+    DeathSavingsInput:
+      type: object
+      required: [version, account_id, amount]
+      properties:
+        version: { type: integer }
+        account_id: { type: string, format: uuid }
+        amount: { $ref: "#/components/schemas/Amount" }
+    DeathFamilyInput:
+      type: object
+      required: [version, to_id, files]
+      properties:
+        version: { type: integer }
+        to_id: { type: string, format: uuid, description: An account of somebody who inherits }
+        note: { type: string, maxLength: 300 }
+        files: { type: array, minItems: 1, maxItems: 10, items: { type: string, format: uuid }, description: "The paper that says who inherits" }
+    DeathOwnerInput:
+      type: object
+      required: [version, client_id, files]
+      properties:
+        version: { type: integer }
+        client_id: { type: string, format: uuid }
+        note: { type: string, maxLength: 300 }
+        files: { type: array, minItems: 1, maxItems: 10, items: { type: string, format: uuid }, description: "What the owners and the family agreed" }
+    DeathEnd:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer }
     LoanFull:
       type: object
       required: [loan, version, rate, every, unit, paid_payments, payments, charged, paid, waived, open, late, accrued, held, automatic, to_come, income_stopped, plan, first_plan, start_fees, parts, guarantors, security, waits]
@@ -14849,9 +15178,9 @@ components:
         amount: { type: string, description: For this loan and the others of the same application }
     LoanMovementKind:
       type: string
-      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery, brought]
-      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery, LoanBrought]
-      description: "applied: money that waited for its day paid what was due"
+      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery, brought, stopped]
+      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery, LoanBrought, LoanStopped]
+      description: "applied: money that waited for its day paid what was due; stopped: the client died, and what was added since then is gone"
     LoanMovement:
       type: object
       required: [id, kind, date, value_on, amount, amounts, balance, undone]
@@ -15112,9 +15441,9 @@ components:
       description: "debit: no money out; credit: no money in; amount: only this much is held"
     StopSource:
       type: string
-      enum: [client, order, payment, loan, system]
-      x-enum-varnames: [StopClient, StopOrder, StopPayment, StopLoan, StopSystem]
-      description: "order: a court or an authority; system: the day end could not work on the account"
+      enum: [client, order, payment, loan, system, death]
+      x-enum-varnames: [StopClient, StopOrder, StopPayment, StopLoan, StopSystem, StopDeath]
+      description: "order: a court or an authority; system: the day end could not work on the account; death: an owner died"
     AccountRole:
       type: string
       enum: [owner, signer]

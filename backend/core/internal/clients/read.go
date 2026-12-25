@@ -426,7 +426,7 @@ func Get(ctx context.Context, q database.Querier, k *personal.Keys, today day.Da
 		return out, err
 	}
 	d := c.details
-	out = coreapi.ClientFull{Client: short[0], Version: c.version, MayDecide: c.open(), Reason: c.reason, LookedOn: c.lookedOn, ActiveOn: c.activeOn, ClosedOn: c.closedOn,
+	out = coreapi.ClientFull{Client: short[0], Version: c.version, MayDecide: c.open(), Reason: c.reason, LookedOn: c.lookedOn, ActiveOn: c.activeOn, ClosedOn: c.closedOn, DiedOn: c.details.DiedOn,
 		Missing: []coreapi.ClientMissing{}, NextLevel: []coreapi.ClientMissing{}, LevelUntil: c.levelUntil, Papers: []coreapi.ClientPaper{}, StaffHistory: []coreapi.ClientPeriod{},
 		Details: coreapi.ClientInput{Version: c.version, OfficeId: c.office, StaffId: c.staff, Person: d.Person, Company: d.Company, Language: d.Language, Classification: d.Classification,
 			ExternalId: d.ExternalID, Work: d.Work}}
@@ -600,7 +600,7 @@ func Numbers(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.
 // language, each empty when it is not known.
 func Contact(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.UUID) (mobile, email personal.Text, language string, err error) {
 	c, err := one(ctx, q, id)
-	if err != nil || c == nil {
+	if err != nil || c == nil || c.details.DiedOn != nil { // nobody writes to the dead
 		return mobile, email, "", err
 	}
 	if c.mobile != nil {

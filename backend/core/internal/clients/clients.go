@@ -107,6 +107,7 @@ type details struct {
 	Addresses      []coreapi.ClientAddress  `json:"addresses,omitempty"`
 	Family         []coreapi.ClientRelative `json:"family,omitempty"`
 	Owners         []coreapi.ClientOwner    `json:"owners,omitempty"`
+	DiedOn         *day.Date                `json:"died_on,omitempty"`
 }
 
 type client struct {
@@ -271,6 +272,7 @@ func (c client) kept(ctx context.Context, k *personal.Keys, trial bool) (map[str
 	put("risk set by hand", c.riskByHand, c.riskByHand != nil)
 	put("next check on", c.checkOn, c.checkOn != nil)
 	put("checked on", c.lookedOn, c.lookedOn != nil)
+	put("died on", d.DiedOn, d.DiedOn != nil)
 	put("joined with", c.mergedInto, c.mergedInto != nil)
 	put("public office", true, c.publicOffice)
 	put("level of the old system until", c.levelUntil, c.levelUntil != nil)

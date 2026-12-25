@@ -3795,6 +3795,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/deaths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clients who died, the newest first */
+        get: operations["listDeaths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is still to do after the death of a client */
+        get: operations["getDeath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down the death of a client. Charges, interest and penalties stop from that day, and no money goes out */
+        post: operations["recordDeath"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a death that was written down by mistake */
+        post: operations["withdrawDeath"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/loans/{loan}/payer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say who pays a loan of the client */
+        post: operations["decideDeathLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/loans/{loan}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down what the insurer paid for a loan, or that it pays nothing */
+        post: operations["answerDeathClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/loans/{loan}/savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay a loan with the savings of the client */
+        post: operations["payDeathLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/accounts/{account}/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close an account of the client and give everything on it to the family */
+        post: operations["payDeathFamily"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/accounts/{account}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let another owner go on with an account */
+        post: operations["keepDeathAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deaths/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the client when nothing is left */
+        post: operations["endDeath"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/late-loans": {
         parameters: {
             query?: never;
@@ -10836,10 +11006,10 @@ export interface components {
         /** @enum {string} */
         ClientKind: "person" | "company" | "group" | "center";
         /**
-         * @description pending: approved by a second person, and the check by the compliance office is not over
+         * @description pending: approved by a second person, and the check by the compliance office is not over; deceased: died, and something is still to be done
          * @enum {string}
          */
-        ClientStatus: "pending" | "active" | "closed" | "rejected" | "withdrawn" | "merged";
+        ClientStatus: "pending" | "active" | "closed" | "rejected" | "withdrawn" | "merged" | "deceased";
         /** @enum {string} */
         RiskLevel: "low" | "medium" | "high";
         Client: {
@@ -11129,6 +11299,7 @@ export interface components {
             public_office?: boolean;
             looked_on?: components["schemas"]["Day"];
             active_on?: components["schemas"]["Day"];
+            died_on?: components["schemas"]["Day"];
             closed_on?: components["schemas"]["Day"];
             /** @description Why it was closed, rejected or withdrawn */
             reason?: string;
@@ -13091,6 +13262,132 @@ export interface components {
             note?: string;
             files: components["schemas"]["File"][];
         };
+        /** @enum {string} */
+        DeathState: "open" | "finished" | "withdrawn";
+        /** @enum {string} */
+        DeathPayer: "insurer" | "guarantor" | "family" | "savings";
+        /** @enum {string} */
+        DeathClaimState: "asked" | "paid" | "refused";
+        Death: {
+            /** Format: uuid */
+            id: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            died_on: components["schemas"]["Day"];
+            state: components["schemas"]["DeathState"];
+            /** Format: date-time */
+            written_at: string;
+        };
+        DeathList: {
+            items: components["schemas"]["Death"][];
+            next?: string;
+        };
+        DeathClaim: {
+            state: components["schemas"]["DeathClaimState"];
+            asked_on: components["schemas"]["Day"];
+            answered_on?: components["schemas"]["Day"];
+            paid?: string;
+            note?: string;
+        };
+        DeathLoan: {
+            loan: components["schemas"]["Loan"];
+            /** @description From this day nothing is added. Later than the death when the loan was paid out or changed after it */
+            stopped_on: components["schemas"]["Day"];
+            /** @description All that is left, and it does not grow */
+            owed: string;
+            payer?: components["schemas"]["DeathPayer"];
+            claim?: components["schemas"]["DeathClaim"];
+            guarantors: components["schemas"]["Named"][];
+        };
+        DeathAccount: {
+            account: components["schemas"]["Account"];
+            /** @description Who else owns it */
+            owners: components["schemas"]["Named"][];
+            /** @description What was taken out since the day of the death */
+            out: string;
+        };
+        DeathGuarantee: {
+            /** Format: uuid */
+            loan_id: string;
+            number: string;
+            client: components["schemas"]["Named"];
+        };
+        DeathFull: {
+            death: components["schemas"]["Death"];
+            version: number;
+            told_by: string;
+            /** @description Who speaks for the family */
+            family: string;
+            relation?: string;
+            note?: string;
+            /** @description Why it was taken back */
+            reason?: string;
+            files: string[];
+            loans: components["schemas"]["DeathLoan"][];
+            accounts: components["schemas"]["DeathAccount"][];
+            /** @description Loans of others that need another guarantor */
+            guarantees: components["schemas"]["DeathGuarantee"][];
+            /** @description What must be done before the client is closed */
+            holds: string[];
+            waits?: components["schemas"]["Waits"];
+        };
+        DeathInput: {
+            /** Format: uuid */
+            client_id: string;
+            died_on: components["schemas"]["Day"];
+            told_by: string;
+            family: string;
+            relation?: string;
+            note?: string;
+            /** @description The paper about the death */
+            files: string[];
+            /** @description Who pays the loans of the client. It can be another one for each loan later */
+            payer?: components["schemas"]["DeathPayer"];
+        };
+        DeathWithdrawal: {
+            version: number;
+            reason: string;
+        };
+        DeathPayerInput: {
+            version: number;
+            payer: components["schemas"]["DeathPayer"];
+            note?: string;
+        };
+        DeathClaimInput: {
+            version: number;
+            /** @description What came to the bank. Empty: the insurer pays nothing */
+            paid?: components["schemas"]["Amount"];
+            note?: string;
+            files: string[];
+        };
+        DeathSavingsInput: {
+            version: number;
+            /** Format: uuid */
+            account_id: string;
+            amount: components["schemas"]["Amount"];
+        };
+        DeathFamilyInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description An account of somebody who inherits
+             */
+            to_id: string;
+            note?: string;
+            /** @description The paper that says who inherits */
+            files: string[];
+        };
+        DeathOwnerInput: {
+            version: number;
+            /** Format: uuid */
+            client_id: string;
+            note?: string;
+            /** @description What the owners and the family agreed */
+            files: string[];
+        };
+        DeathEnd: {
+            version: number;
+        };
         LoanFull: {
             loan: components["schemas"]["Loan"];
             version: number;
@@ -13155,10 +13452,10 @@ export interface components {
             amount: string;
         };
         /**
-         * @description applied: money that waited for its day paid what was due
+         * @description applied: money that waited for its day paid what was due; stopped: the client died, and what was added since then is gone
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought" | "stopped";
         LoanMovement: {
             /** Format: uuid */
             id: string;
@@ -13429,10 +13726,10 @@ export interface components {
          */
         StopWhat: "debit" | "credit" | "all" | "amount";
         /**
-         * @description order: a court or an authority; system: the day end could not work on the account
+         * @description order: a court or an authority; system: the day end could not work on the account; death: an owner died
          * @enum {string}
          */
-        StopSource: "client" | "order" | "payment" | "loan" | "system";
+        StopSource: "client" | "order" | "payment" | "loan" | "system" | "death";
         /** @enum {string} */
         AccountRole: "owner" | "signer";
         AccountClientShort: {
@@ -22184,6 +22481,290 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listDeaths: {
+        parameters: {
+            query?: {
+                /** @description Only in this state */
+                state?: components["schemas"]["DeathState"];
+                /** @description Only of this office and those below it */
+                below?: string;
+                /** @description Only of this client */
+                client?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clients who died, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeathList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getDeath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is still to do after the death of a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeathFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordDeath: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawDeath: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathWithdrawal"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideDeathLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                loan: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathPayerInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerDeathClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                loan: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathClaimInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    payDeathLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                loan: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathSavingsInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    payDeathFamily: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathFamilyInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    keepDeathAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                account: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathOwnerInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endDeath: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
