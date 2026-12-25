@@ -39,6 +39,8 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('loans.application.save', 'x'), '/back-office/loan-applications/x/edit');
   assert.equal(placeOf('loans.decision.approve', 'x', false, undefined, '/v1/loan-applications/x/approve'), '/back-office/loan-applications/x');
   assert.equal(placeOf('loans.answer.record', 'x', false, undefined, '/v1/loan-applications/x/facts/y'), '/back-office/loan-applications/x/facts/y');
+  assert.equal(placeOf('loans.payout.make', 'x', false, undefined, '/v1/loan-applications/x/payout'), '/back-office/loan-applications/x/payout');
+  assert.equal(placeOf('loans.payout.make', 'y', false, undefined, '/v1/loans/y/parts'), '/back-office/loans/y');
   assert.equal(placeOf('loans.connection.save', 'x'), '/back-office/loan-applications');
   assert.equal(placeOf('accounts.account.open', 'x', true, undefined, '/v1/accounts/x/opening'), '/back-office/savings/new');
   assert.equal(placeOf('accounts.transfer.make', 'other', false, undefined, '/v1/accounts/x/transfers'), '/back-office/savings/x');

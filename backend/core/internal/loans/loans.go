@@ -46,6 +46,9 @@ func Actions() []action.Definition {
 		{Name: "loans.decision.approve", Kind: action.Money, Text: "Approve a loan", Needs: see2},
 		{Name: "loans.committee.approve", Kind: action.Money, Text: "Approve a loan in the credit committee", Needs: see2, People: 2},
 		{Name: "loans.answer.record", Kind: action.Change, Text: "Record what the client said to the facts sheet of a loan", Needs: see2},
+		{Name: "loans.account.view", Kind: action.View, Text: "See loans", Needs: see},
+		{Name: "loans.payout.make", Kind: action.Money, Text: "Pay a loan out", Needs: append(slices.Clone(see2), "loans.account.view")},
+		{Name: "loans.payout.cancel", Kind: action.Money, Text: "Take a loan back in the first days", Needs: append(slices.Clone(see), "loans.account.view")},
 		{Name: "loans.connection.view", Kind: action.View, Text: "See which clients count as one borrower", Needs: see},
 		{Name: "loans.connection.save", Kind: action.Change, Text: "Say which clients count as one borrower, and who is a director", Needs: see},
 		{Name: "loans.rule.view", Kind: action.View, Text: "See the lending limits"},
@@ -216,7 +219,7 @@ func lock(ctx context.Context, tx pgx.Tx) error {
 
 // stageNames are the stages as the pages call them.
 var stageNames = map[coreapi.LoanStage]string{coreapi.StageContact: "First talk", coreapi.StageDocuments: "Papers", coreapi.StageChecks: "Checks and decision", coreapi.StageOffer: "Client reads the facts",
-	coreapi.StageReady: "Ready to pay out", coreapi.StageRejected: "Rejected", coreapi.StageWithdrawn: "Withdrawn"}
+	coreapi.StageReady: "Ready to pay out", coreapi.StageRejected: "Rejected", coreapi.StageWithdrawn: "Withdrawn", coreapi.StagePaid: "Paid out"}
 
 // kept is an application as the second person and the audit trail read it.
 func (a application) kept(name string, places int32, trial bool) map[string]any {
@@ -399,7 +402,7 @@ func Join(c *clients.Module, g *groups.Module) {
 		var both bool
 		if err := tx.QueryRow(ctx, `
 			WITH x AS (SELECT application_id, client_id, 'borrower' AS what FROM loans.part WHERE client_id IN ($1, $2) UNION ALL SELECT application_id, client_id, 'guarantor' FROM loans.guarantor WHERE client_id IN ($1, $2))
-			SELECT EXISTS (SELECT FROM x a JOIN x b USING (application_id) JOIN loans.application o ON o.id = application_id WHERE a.client_id = $1 AND b.client_id = $2 AND o.stage = ANY($3))`, from, to, open).Scan(&both); err != nil {
+			SELECT EXISTS (SELECT FROM x a JOIN x b USING (application_id) JOIN loans.application o ON o.id = application_id WHERE a.client_id = $1 AND b.client_id = $2 AND o.stage = ANY($3))`, from, to, append(slices.Clone(open), coreapi.StagePaid)).Scan(&both); err != nil {
 			return err
 		}
 		if both {
@@ -428,11 +431,12 @@ func Join(c *clients.Module, g *groups.Module) {
 		}
 		return err
 	})
+	joinLoans(c, g)
 }
 
-// Names gives the applications among these keys as people call them.
+// Names gives the applications and loans among these keys as people call them.
 func Names(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
-	return database.Names(ctx, q, `SELECT id, 'Loan application ' || number FROM loans.application WHERE id = ANY($1)`, ids)
+	return database.Names(ctx, q, `SELECT id, 'Loan application ' || number FROM loans.application WHERE id = ANY($1) UNION ALL SELECT id, 'Loan ' || number FROM loans.account WHERE id = ANY($1)`, ids)
 }
 
 func ptr[T any](v T) *T { return &v }

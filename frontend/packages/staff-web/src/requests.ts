@@ -65,11 +65,14 @@ function placeOfClients(action: string, record: string, fresh?: boolean, kind?: 
   }
 }
 
-/** Pages of loan applications. The address says which client an answer is about. */
+/** Pages of loans and their applications. The address says which client an answer is about. */
 function placeOfLoans(action: string, record: string, fresh?: boolean, address = '') {
   const home = '/back-office/loan-applications';
   if (action === 'loans.rule.save' || action === 'loans.connection.save') return home;
   if (action === 'loans.application.save') return fresh || !record ? `${home}/new` : `${home}/${record}/edit`;
+  if (address.endsWith('/payout')) return `${home}/${record}/payout`;
+  const loan = address.match(/\/loans\/([^/?]+)/)?.[1];
+  if (loan) return `/back-office/loans/${loan}`;
   const client = address.match(/\/facts\/([^/?]+)/)?.[1];
   return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
 }

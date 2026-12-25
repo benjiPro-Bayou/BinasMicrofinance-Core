@@ -19,7 +19,7 @@ export const office: Workspace[] = [
       { name: 'Bulk notifications', path: '/back-office/bulk-notifications', waits: later },
     ] },
     { name: 'Loans', icon: HandCoins, pages: [
-      { name: 'Loans', path: '/back-office/loans', waits: later },
+      { name: 'Loans', path: '/back-office/loans', sees: ['loans.account.view'] },
       { name: 'Collection sheets', path: '/back-office/collection-sheets', waits: later },
       { name: 'Late loans', path: '/back-office/late-loans', waits: later },
       { name: 'Loan applications', path: '/back-office/loan-applications', sees: ['loans.application.view'] },

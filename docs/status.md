@@ -24,7 +24,8 @@
 | 2B Clients and identity | Ready |
 | 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
-| 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
+| 2E Loan applications | Ready until the client accepts |
+| 2E Loan accounts | Paying out and the day end of loans are ready; payments, changes and the import are next |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
@@ -724,10 +725,10 @@ The decisions are in `docs/decisions/0022-loan-applications.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.5 the preview is the schedule of the loan | `TestLoanForOnePerson` | Compared with the loan account when there is one |
-| A1.9 one application of a group is one loan for each member, with the same totals | `TestLoanForAGroup` | The loan accounts come with 2C |
+| A1.5 the preview is the schedule of the loan | `TestLoanForOnePerson` | The account of the loan has the same payments, see the next section |
+| A1.9 one application of a group is one loan for each member, with the same totals | `TestLoanForAGroup`, `TestALoanOfAGroupIsPaidOut` | |
 | A1.10 one stage at a time, with days and owner | `TestLoanForOnePerson` | |
-| A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, which is not built |
+| A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, see the next section |
 | A15.6 above a lending limit there is no loan; the limits are those of the ledger | `TestLendingLimits` | |
 | A16.1 the client accepts a facts sheet with the real cost | `TestLoanForOnePerson` | |
 | A16.2 the share of debt, refused or decided higher up | `TestLoanForOnePerson`, `TestLendingLimits` | |
@@ -737,9 +738,6 @@ Limits:
 
 - The credit committee has its action, but its own page comes with the branch portal
   (2G). Until then its members answer under "To check".
-- **Not built:** paying out, payments, changes of a loan, and the report of the
-  loans to come. They need accounts (2C). Until then every loan of a client counts
-  as the first one, and only approved applications count as loans here.
 - **The lending limits, the share of debt, the days to accept and to give the money
   back are samples.** The compliance office must confirm them before real money.
 - The credit bureau and the score are only a reminder for a person. There is no
@@ -752,6 +750,41 @@ Limits:
   officers no rights for loans. Somebody gives them in the role matrix.
 - The facts sheet has words only in English. For another language somebody writes
   them under "Words of the loan facts sheet".
+
+## 2E Loan accounts
+
+A loan that the client accepted is paid out into a savings account, at once or in
+parts. The pages are in the office portal under Back office, Loans: the list, and
+one page for each loan with its balance, late days, next payment, payments,
+movements, parts, terms and security. `loans.spec.ts` goes through them at both
+sizes, also with a request that is sent back.
+The decisions are in `docs/decisions/0031-loan-accounts.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.5 the loan has the payments of the preview | `TestPayingALoanOut` | |
+| A1.6 balance, late days and next payment are those of the ledger | `TestPayingALoanOut`, `TestFeesTaxesAndPenaltiesOfALoan` | |
+| A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
+| A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
+| A12.7 the checks run once more before the money goes out | `TestPayingALoanOut` | |
+| A16.1 no money before the facts are accepted; giving back in the first days costs nothing | `TestPayingALoanOut`, `TestGivingALoanBack` | |
+
+The day end works out about 2,000 loans in a second on the small test machine, for
+one office at a time; offices run beside each other. Measured with 5,000 loans in
+their second month.
+
+Limits:
+
+- **Not built yet:** payments, changes of a loan, the import of old loans and the
+  ready reports of loans. Until payments are there, a loan can only be paid out or
+  given back in its first days.
+- Loans are paid out only into a savings account of the client. Cash comes with
+  the counter.
+- A savings product whose money is kept back while a loan runs is not checked yet
+  when money is taken out.
+- The person who asked for the yes to a loan cannot also ask for its payout.
+- An institution that exists already gives the new rights "See loans", "Pay a loan
+  out" and "Take a loan back in the first days" to its roles in the role matrix.
 
 ## 2I Closing and statements, the first half
 

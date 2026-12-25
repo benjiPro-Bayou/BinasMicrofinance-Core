@@ -105,6 +105,7 @@ type facts struct {
 	things   map[uuid.UUID]coreapi.Collateral // the securities
 	terms    []coreapi.LoanAnswer             // for each part
 	place    map[uuid.UUID]int                // of a client among the parts
+	numbers  map[uuid.UUID]int                // which loan it is for each client
 }
 
 // form brings an application from the form, with its terms.
