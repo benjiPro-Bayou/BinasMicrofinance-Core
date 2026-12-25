@@ -37,6 +37,9 @@ type Config struct {
 	// TestSender lets a copy without an SMS company show the code of a sign in
 	// in its answer, so a tester can sign in by hand. Live never starts with it.
 	TestSender bool
+	// NightsByHand lets a copy play old weeks: a day ends only when a person
+	// ends it. Never in a live copy.
+	NightsByHand bool
 	// Reachable are networks of our own that messages and hooks may be sent
 	// to, for example the mail server. Others inside are refused.
 	Reachable []netip.Prefix
@@ -135,15 +138,20 @@ func Load(env func(string) string, program string) (Config, error) {
 			return c, errors.New("live needs encrypted connections between the programs (https)")
 		}
 	}
-	switch env("BINAS_TEST_SENDER") {
-	case "", "off":
-	case "on":
-		c.TestSender = true
-	default:
-		return c, errors.New("BINAS_TEST_SENDER must be on or off")
+	for name, set := range map[string]*bool{"BINAS_TEST_SENDER": &c.TestSender, "BINAS_NIGHTS_BY_HAND": &c.NightsByHand} {
+		switch env(name) {
+		case "", "off":
+		case "on":
+			*set = true
+		default:
+			return c, fmt.Errorf("%s must be on or off", name)
+		}
 	}
 	if c.TestSender && c.Environment == "live" {
 		return c, errors.New("live does not start with BINAS_TEST_SENDER: it shows the code of every sign in")
+	}
+	if c.NightsByHand && c.Environment == "live" {
+		return c, errors.New("live does not start with BINAS_NIGHTS_BY_HAND: its days end by themselves")
 	}
 	for _, text := range strings.Fields(env("BINAS_REACHABLE")) {
 		network, err := netip.ParsePrefix(text)
