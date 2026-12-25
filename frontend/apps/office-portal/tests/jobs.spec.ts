@@ -7,8 +7,11 @@ test('somebody looks at the last night and at the order of the day end', async (
   await page.getByRole('tab', { name: 'Last night' }).click();
   await expect(page.getByText('Business date 23 Dec 2026')).toBeVisible();
   await expect(page.getByText(/^(\d+) of \1$/)).toBeVisible(); // every office is a part of its own
-  await expect(page.getByLabel('Steps and parts')
-    .locator('tbody tr').filter({ hasText: 'Calculate and book interest with tax' }).filter({ hasText: 'Head office' })).toBeVisible();
+  const interest = page.getByLabel('Steps and parts').locator('tbody tr').filter({ hasText: 'Calculate and book interest with tax' });
+  await expect(interest).toHaveCount(1); // hundreds of parts that are ready are one line
+  await expect(interest).toContainText(/\d+ parts/);
+  await interest.getByRole('button', { name: 'Show all parts' }).click();
+  await expect(interest.filter({ hasText: 'Head office' })).toBeVisible();
   await page.getByRole('tab', { name: 'Order' }).click();
   await expect(page.getByText(/^[0-9]+[.] Move to the next business date$/)).toBeVisible();
   await page.getByRole('tab', { name: 'Catch up' }).click();
