@@ -82,6 +82,7 @@ Limits:
 |---|---|---|
 | A5.2 a new country or currency without a new version; an office takes the rules of its country | `core/internal/app/organisation_test.go`: Kenya with its shilling is added, and the same Saturday payment falls due on another day than in Ethiopia; also from the screen in `frontend/apps/office-portal/tests/organisation.spec.ts` | |
 | A22.1 a level can be renamed or added; a branch moves on a date | same files: a region between head office and districts, a move that starts on its date and keeps the old district for earlier dates | Limits of a district come with limits, in a later stage. They will use the function `organisation.office_and_above` |
+| A5.8 an office that still has something is not closed, and the answer names it: clients, groups, accounts, shares, loans, applications, guarantees, drawers and the money in the vault | `TestAnOfficeThatIsNotEmpty`, `TestOfficesWithClients` | Other balances of the office in the ledger, such as rent paid in advance, are not looked at. Payments on a holiday: see 2A |
 | Size | 840 offices and 10,000 staff, read page by page | The load test is in 2L |
 
 Also there: staff with a sealed phone number that can be searched, funds, payment
@@ -455,7 +456,7 @@ backend. The pages came with the third part.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A1.1 search by name, phone or ID number shows only what the user may see, within 2 seconds | `TestFindClients`, `TestManyClients` | Account and receipt numbers come with 2C and 2F. With one million clients on the test computer the slowest answer took 0.12 seconds. Real servers: 2L |
+| A1.1 search by name, phone or ID number shows only what the user may see, within 2 seconds | `TestFindClients`, `TestManyClients` | Account numbers are found too. **Missing:** a receipt number is not found in the search on top. With one million clients on the test computer the slowest answer took 0.12 seconds. Real servers: 2L |
 | A1.2 nothing is sent while a needed field or paper is missing; a begun registration can be continued | `TestBecomeAClient`, `TestFilesAndSavedForms` | |
 | A1.3 each step follows its approval rule; a client with a loan or a balance cannot be closed | `TestChangeAClient` | Accounts and loans add their reasons with 2C and 2E |
 | A1.18 (part) a client who may be there already is shown before saving | `TestBecomeAClient`, `TestJoinTwoRecords` | Two records can be joined; accounts move with them from 2C on |
@@ -553,7 +554,7 @@ search on top. Decisions: `docs/decisions/0024-accounts.md`.
 | A13.3 a payment waits until the signing rule is complete | `TestAccountsOfSeveralPeople`, `TestSignaturesAndNotices` | A payment can wait for the other signatures. Staff write down who signed; the picture of a signature is not compared by the system |
 | A13.5 the guardian acts until the set age, then the account asks for papers | `TestAccountsOfSeveralPeople` | |
 | A13.6 end date, missed deposits and notice days work as the product says | `TestDepositsWithATerm`, `TestDepositsThatEndEarly`, `TestDepositsAndDaysOff`, `TestRecurringDeposits`, `TestSignaturesAndNotices` | Only the whole deposit can be taken early |
-| A13.9 (part) each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast` | Loans come with 2E |
+| A13.9 each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast`; loans: `TestPayingALoanOut` | |
 | A13.10 an account moves only as in the status rules; a blocked one accepts no debit | `TestWhatStopsAnAccount` | |
 | A5.10 (part) old accounts come in with a balance check | `TestImportOfSavings`, `TestImportOfDeposits`, `TestImportOfDepositsByParts`, `TestImportOfShares`; the report "Client money and the ledger" in `TestReportsOnAccounts` | Tried with sample files. Loans come with 2E |
 
@@ -576,7 +577,8 @@ Limits:
 - The report "Savings movement" (start, in, out, end by product) needs sums of each day; it comes with the rest of 2J.
 - Standing instructions pay to accounts of this institution. Other banks come with
   the partners (stage 3).
-- Money that a loan needs is held through a block that 2E sets.
+- Money that a loan holds: see A13.2 in 2E. The account page and the counter say how much can be
+  taken out. The lists of accounts still show the whole balance for a compulsory account.
 - The highest balance of a client level counts for each account by itself.
 - The seventeen account types of the start file are samples. The compliance office
   must confirm them, the basic account most of all.
@@ -907,6 +909,7 @@ The decisions are in `docs/decisions/0022-loan-applications.md`.
 | A1.10 one stage at a time, with days and owner | `TestLoanForOnePerson` | |
 | A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, see the next section |
 | A15.6 above a lending limit there is no loan; the limits are those of the ledger | `TestLendingLimits` | |
+| A5.11 a product that asks the credit bureau needs the yes of the client with its day; the day of the question and the answer stay with the application | `TestTheYesForTheCreditBureau` | **Missing:** a connection to the bureau. A person asks there and writes the answer down |
 | A16.1 the client accepts a facts sheet with the real cost | `TestLoanForOnePerson` | |
 | A16.2 the share of debt, refused or decided higher up | `TestLoanForOnePerson`, `TestLendingLimits` | |
 | A16.5 a security never counts for more than its value | `TestWhatALoanNeeds` | |
@@ -915,8 +918,7 @@ Limits:
 
 - **The lending limits, the share of debt, the days to accept and to give the money
   back are samples.** The compliance office must confirm them before real money.
-- The credit bureau and the score are only a reminder for a person. There is no
-  connection to them yet.
+- The score is only a reminder for a person. There is no connection to it yet.
 - Loans in another currency than that of the joint reports cannot be approved while
   a lending limit is set, because there are no exchange rates before 5A.
 - "Only for women" compares the gender of the client with the word "Female" of the
@@ -946,6 +948,10 @@ The decisions are in `docs/decisions/0031-loan-accounts.md`.
 | A1.7 a payment is split in the order of the product; taking it back gives exactly the earlier balance and keeps both entries | `TestPayingALoan` | |
 | A1.8 who asks for a change cannot approve it; the client gets a message | `TestNewTermsOfALoan` | No message when a loan only stops counting income |
 | A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
+| A12.1 each kind of loan is asked for, approved, paid out, paid and closed: micro, business, farm, personal, salary, school, house, vehicle, with a security, staff | `TestTheLifeOfEachKindOfLoan` | A product for groups or for staff is refused for others |
+| A12.2 the member who does not pay is seen in the group; the next step of a loan is open only after the one before was paid back well | `TestAMemberWhoDoesNotPay`, `TestALoanInSteps` | The product must say "Count in the loan cycle of the client" |
+| A12.4 a loan from pay shows the employer | `TestTheLifeOfEachKindOfLoan` | **Missing:** the employer does not send the money by itself. Company services come in a later stage; until then the loan is paid from the savings account |
+| A13.2 savings that a loan holds cannot be taken out, sent or paid by a standing instruction; the answer says how much and for which loan; they are free when the loan ends | `TestSavingsThatALoanHolds`, `TestCompulsorySavings`, `TestTheCounterKeepsHeldSavings`, `TestHeldSavingsPayALostLoan` | See the limits below |
 | A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
 | A5.10, A11.8 for loans: each wrong row is shown, good ones load alone; number and balances are those of the old system | `TestImportOfLoans`; `TestLoanThatCameInTheMiddle`: it goes on as it would have gone on there | With a real file of the institution only in 2L |
 | A12.12 a loan that replaces another keeps the link and the late days | `TestOneLoanPaysOthersBack` | |
@@ -976,8 +982,11 @@ Limits:
 - Late interest that goes into a new plan counts as income.
 - The facts sheet says "This loan pays back" in English only.
 - A client who still owes money from a loan that was written off can be closed.
-- A savings product whose money is kept back while a loan runs is not checked yet
-  when money is taken out.
+- How much is held is set for each loan product with "Savings held %". A product
+  that exists already holds nothing until somebody sets it.
+- **Missing:** savings of guarantors are not held, only their promise is counted. The
+  facts sheet does not name the held savings. Loans that came from an old system
+  hold no part of the savings.
 - The person who asked for the yes to a loan cannot also ask for its payout.
 - An institution that exists already gives the new rights "See loans", "Pay a loan
   out", "Take a loan back in the first days" and those of payments, changes and
@@ -1103,6 +1112,8 @@ office are in "Loans by late days" and "Dormant and unclaimed money" since befor
 | Criterion | Proven by | Limits |
 |---|---|---|
 | Start, what came, what went and end fit each other, also when a client pays after the day end | `TestReportsOnSavingsMovement` | The day end adds up each day; days before this version are not there |
+| A1.17 totals equal the ledger on the same day; a district is the sum of its branches | `TestReports`, `TestReportsOnAccounts`, `TestReportsOnLoans`, `TestReportsOnClients` | |
+| A1.21 each report has its own choices; the first and the last day count; days in the wrong order give a message | `TestReports`, `TestReportsOnSavingsMovement` | |
 | Each person sees only the own offices | `TestReportsOnSavingsMovement`, `TestReportsOnTheRest`: a branch manager and a second branch | |
 
 Limits:

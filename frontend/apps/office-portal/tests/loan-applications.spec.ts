@@ -32,7 +32,8 @@ async function correctIt(page: Page, browser: Browser, id: string, reason: strin
 
 test('a loan goes from the first talk to the yes of the client', async ({ page, browser }) => {
   test.slow();
-  const l = await lends(page);
+  const l = await lends(page, { bureau_check: true });
+  const { business_date: today } = await get<{ business_date: string }>(page, '/jobs');
   const almaz = await addPerson(page, 'Almaz'), hana = await addPerson(page, 'Hana');
   await open(page, home);
   await page.getByRole('link', { name: 'New application' }).click();
@@ -49,6 +50,10 @@ test('a loan goes from the first talk to the yes of the client', async ({ page, 
   await page.getByRole('button', { name: 'Go to the field' }).click();
   await expect(page.getByLabel(/^Amount/)).toHaveAccessibleDescription(/500,?000/);
   await page.getByLabel(/^Amount/).fill('40,000');
+  // The bureau is asked only after the client said yes.
+  await page.getByLabel('Client allows the credit bureau on').fill(today);
+  await page.getByLabel('Credit bureau answered on').fill(today);
+  await page.getByLabel('Answer of the credit bureau').fill('One loan, paid well');
   await next(page, 'Guarantors and security');
   await page.getByRole('button', { name: 'Add a guarantor' }).click();
   await pick(page, /^Guarantor$/, hana.name);
@@ -70,6 +75,7 @@ test('a loan goes from the first talk to the yes of the client', async ({ page, 
   await page.getByRole('link', { name: almaz.name }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(almaz.name);
   const path = at(page);
+  await expect(page.getByRole('table', { name: 'Credit bureau' })).toContainText('One loan, paid well');
   await readableTabs(page);
 
   await act(page, path, 'Stage and who works on it');

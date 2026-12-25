@@ -86,6 +86,10 @@ function Overview({ a, facts }: { a: Full; facts?: (client: string) => string })
         { name: 'Loan', cell: (r) => <Link className="num" href={placeOfLoan(r.id)}>{r.number}</Link> }, { name: 'Client', cell: (r) => r.client.name }, { name: 'Late', cell: (r) => (r.late_days ? some(r.late_days, 'day') : '') },
         { name: 'Ends today with', right: true, cell: (r) => (r.status === 'active' ? r.problem ?? amount(r.amount) : loanStates[r.status][0]) },
       ]} />}
+      {a.members.some((m) => m.bureau_agreed_on) && <Table label="Credit bureau" rows={a.members.filter((m) => m.bureau_agreed_on)} rowKey={(m) => m.client.id} columns={[
+        { name: 'Client', cell: (m) => m.client.name }, { name: 'The client allowed it on', cell: (m) => fullDay(m.bureau_agreed_on!) },
+        { name: 'Answered on', cell: (m) => (m.bureau_asked_on ? fullDay(m.bureau_asked_on) : 'Not yet') }, { name: 'Answer', cell: (m) => m.bureau_says ?? '' },
+      ]} />}
       {alone?.debt && <Card title="Income and debt, each month"><Debt of={alone.debt} /></Card>}
       <Card title="About"><Details items={[
         ['Client', <Link key="client" href={placeOfClient({ kind: h.kind, id: h.client.id })}>{h.client.name}</Link>], ['Product', h.product.name], ['Office', h.office.name], ['Loan officer', h.officer.name], ['Asked on', fullDay(h.asked_on)], ['Paid out on', fullDay(d.payout_on)],

@@ -117,6 +117,26 @@ type facts struct {
 	gone     []uuid.UUID                      // applications that are over with them
 }
 
+// bureau checks what is written about the credit bureau: nobody is asked about
+// without the yes of the client.
+func (p part) bureau(field func(string) string, today day.Date) error {
+	switch {
+	case p.bureauAgreed != nil && today.Before(*p.bureauAgreed):
+		return httpapi.Wrong(field("bureau_agreed_on"), "date_wrong", "this day has not come yet")
+	case p.bureauAsked == nil && p.bureauSays == nil:
+		return nil
+	case p.bureauAgreed == nil:
+		return httpapi.Wrong(field("bureau_agreed_on"), "consent_missing", "the credit bureau is asked only when the client agreed; write down the day")
+	case p.bureauSays == nil:
+		return httpapi.Wrong(field("bureau_says"), "field_missing", "write down what the bureau answered")
+	case p.bureauAsked == nil:
+		return httpapi.Wrong(field("bureau_asked_on"), "field_missing", "say on which day the bureau answered")
+	case today.Before(*p.bureauAsked) || p.bureauAsked.Before(*p.bureauAgreed):
+		return httpapi.Wrong(field("bureau_asked_on"), "date_wrong", "the answer comes after the yes of the client, and not after today")
+	}
+	return nil
+}
+
 // form brings an application from the form, with its terms.
 func form(ctx context.Context, q database.Querier, k *personal.Keys, today day.Date, before *application, in coreapi.LoanApplicationInput) (a application, f facts, err error) {
 	texts := map[string]*string{}
@@ -130,6 +150,11 @@ func form(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 			m.Purpose = nil
 		} else {
 			texts[fmt.Sprintf("members.%d.purpose", n)] = m.Purpose
+		}
+		if m := &in.Members[n]; text(m.BureauSays) == nil {
+			m.BureauSays = nil
+		} else {
+			texts[fmt.Sprintf("members.%d.bureau_says", n)] = m.BureauSays
 		}
 	}
 	if in.Note != nil {
@@ -232,7 +257,10 @@ func form(ctx context.Context, q database.Querier, k *personal.Keys, today day.D
 		if err := choice(field("purpose"), "purpose", m.Purpose); err != nil {
 			return a, f, err
 		}
-		p := part{client: m.ClientId, purpose: m.Purpose}
+		p := part{client: m.ClientId, purpose: m.Purpose, bureauAgreed: m.BureauAgreedOn, bureauAsked: m.BureauAskedOn, bureauSays: m.BureauSays}
+		if err := p.bureau(field, today); err != nil {
+			return a, f, err
+		}
 		if p.asked, err = more(field("amount"), m.Amount); err != nil {
 			return a, f, err
 		}

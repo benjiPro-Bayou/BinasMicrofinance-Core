@@ -10,7 +10,7 @@ const entry: Entry = {
 
 test('only members who take a loan are sent, with amounts as the core writes them', () => {
   const sent = toInput(entry, 3);
-  assert.deepEqual(sent.members, [{ client_id: 'a', amount: '10000.50', purpose: undefined, income: '30000', expenses: undefined, other_loans: undefined }]);
+  assert.deepEqual(sent.members, [{ client_id: 'a', amount: '10000.50', purpose: undefined, income: '30000', expenses: undefined, other_loans: undefined, bureau_agreed_on: undefined, bureau_asked_on: undefined, bureau_says: undefined }]);
   assert.deepEqual([sent.version, sent.count, sent.rate, sent.first_on, sent.note], [3, 12, undefined, undefined, undefined]);
 });
 

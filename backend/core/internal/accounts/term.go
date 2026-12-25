@@ -690,7 +690,7 @@ func (m *Module) Figures(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 		out.AtEnd = ptr(write(*h.term.until, balance, x.Interest, x.Tax, decimal.Zero, x.Balance))
 	}
 	out.Today = write(c.BusinessDate, balance, decimal.Zero, decimal.Zero, decimal.Zero, balance)
-	err = h.windUp(ctx, tx, c)
+	err = m.windUp(ctx, tx, c, h)
 	if why := refused(err); why != "" {
 		out.WhyNot = &why
 		return out, nil

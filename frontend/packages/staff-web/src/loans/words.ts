@@ -17,7 +17,7 @@ export const isOpen = (stage: Stage) => stage !== 'rejected' && stage !== 'withd
 export const checkNames: Record<Schemas['LoanCheck']['what'], string> = {
   client: 'Client', cycle: 'Number of the loan', active_loans: 'Loans at the same time', product_mix: 'Products together', age: 'Age', employer: 'Employer', guarantors: 'Guarantors', security: 'Security', income: 'Income',
   debt: 'Share of debt', capital: 'Own capital', one_client: 'Limit for one client', connected: 'Limit for connected clients', staff: 'Limit for staff and directors', sector: 'Limit for the business sector',
-  committee: 'Credit committee', bureau: 'Credit bureau', score: 'Score', replaces: 'Older loans', losses: 'Lost loans',
+  committee: 'Credit committee', bureau: 'Credit bureau', score: 'Score', replaces: 'Older loans', losses: 'Lost loans', savings: 'Savings held',
 };
 export const results: Record<Schemas['LoanCheck']['result'], [name: string, tone: Tone]> = { stops: ['Stops', 'bad'], higher: ['Committee decides', 'wait'], look: ['Please look', 'info'], fine: ['Fine', 'good'] };
 export const answers: Record<Schemas['LoanGuarantorAnswer'], [name: string, tone: Tone]> = { waiting: ['No answer yet', 'wait'], yes: ['Said yes', 'good'], no: ['Said no', 'bad'] };

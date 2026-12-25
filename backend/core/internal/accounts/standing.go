@@ -152,7 +152,7 @@ func (m *Module) Run(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid
 
 func (m *Module) stand(ctx context.Context, tx pgx.Tx, c change.Record, s standing, from, to *held) (uuid.UUID, error) {
 	b := booking{source: "accounts.standing", about: s.id, office: from.office, note: s.name}
-	if err := from.leaves(ctx, tx, c, &b, move{h: from, kind: coreapi.MoveTransfer, amount: s.amount.Neg()}, &s.signed); err != nil {
+	if err := m.leaves(ctx, tx, c, from, &b, move{h: from, kind: coreapi.MoveTransfer, amount: s.amount.Neg()}, &s.signed); err != nil {
 		return uuid.Nil, err
 	}
 	p := from.sends(to, s.amount)

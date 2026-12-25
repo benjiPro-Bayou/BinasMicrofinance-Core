@@ -42,7 +42,7 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines}
 	v := move{h: h, kind: o.Kind, amount: o.Amount}
 	if o.Amount.IsNegative() {
-		err = h.leaves(ctx, tx, c, &b, v, o.Signed)
+		err = m.leaves(ctx, tx, c, h, &b, v, o.Signed)
 	} else {
 		if err = h.open(ctx, tx, c.BusinessDate, o.Amount); err == nil && !o.Owed {
 			err = h.fits(ctx, tx, o.Amount)
@@ -77,6 +77,7 @@ type Brief struct {
 	Kind                      coreapi.AccountKind
 	Status                    coreapi.AccountStatus
 	Available                 decimal.Decimal
+	ForLoans                  bool // the money stays while a loan runs
 	Places                    int32
 }
 
@@ -123,7 +124,7 @@ func briefs(ctx context.Context, q database.Querier, list []account) ([]Brief, e
 	}
 	out := make([]Brief, len(all))
 	for n, s := range all {
-		out[n] = Brief{ID: s.id, ProductID: s.product, Number: s.number, Currency: s.currency, Product: s.terms.Name, Client: s.client, Office: s.office, Kind: s.kind, Status: s.status, Available: s.usable(), Places: int32(s.terms.Currency.Decimals())}
+		out[n] = Brief{ID: s.id, ProductID: s.product, Number: s.number, Currency: s.currency, Product: s.terms.Name, Client: s.client, Office: s.office, Kind: s.kind, Status: s.status, Available: s.usable(), ForLoans: ForALoan(s.terms), Places: int32(s.terms.Currency.Decimals())}
 	}
 	return out, nil
 }
