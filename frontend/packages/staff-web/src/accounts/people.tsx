@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Button, CheckField, Fields, FindField, Note, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { roles, signaturesFor, signersOf, signings, type Full } from '@binas/staff-web/accounts/words';
-import { findClients } from '@binas/staff-web/clients/find';
+import { roles, signaturesFor, signersOf, signings, type Full } from './words';
+import { findClients } from '../clients/find';
 
 export type Person = Choice & { role: Schemas['AccountRole'] };
 export type Group = { people: Person[]; signing: Schemas['SigningRule']; all_above: string };
@@ -40,17 +40,18 @@ export function PeopleFields({ value, onChange, owners, signers, within, at }: {
   );
 }
 
-/** Who signed the paper of a payment. Nothing is asked when one signature is enough. */
-export function useSigned(account: Pick<Full, 'account' | 'people' | 'signing' | 'all_above'>, sum = '') {
-  const [signed, setSigned] = useState<string[]>([]);
+/** Who signed the paper of a payment. Nothing is asked when one signature is enough. With `always`, it is asked who came as soon as several may sign. */
+export function useSigned(account: Pick<Full, 'account' | 'people' | 'signing' | 'all_above'>, sum = '', { always = false, first = [] as string[] } = {}) {
+  const [signed, setSigned] = useState<string[]>(first);
   const can = signersOf(account);
   const need = signaturesFor(account, sum);
-  const field = need < 2 ? null : (
+  const asked = need > 1 || (always && can.length > 1);
+  const field = !asked ? null : (
     <fieldset className="choose">
       <legend>Who signed the paper</legend>
       <Note>{need === can.length ? 'All of them must sign.' : `${need} of ${can.length} must sign.`} Compare the signatures with the ones in the papers of the clients.</Note>
       {can.map((c) => <CheckField key={c.id} label={c.name} checked={signed.includes(c.id)} onChange={(e) => setSigned(e.target.checked ? [...signed, c.id] : signed.filter((id) => id !== c.id))} />)}
     </fieldset>
   );
-  return { field, signed_by: need > 1 ? signed : undefined, missing: need > 1 && signed.length < need, need };
+  return { field, signed_by: asked ? signed : undefined, missing: asked && signed.length < need, need };
 }

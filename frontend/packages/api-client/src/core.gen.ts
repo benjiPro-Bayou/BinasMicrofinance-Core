@@ -5535,6 +5535,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cheques/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One cheque that a client paid in */
+        get: operations["getCheque"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cheques/{id}/end": {
         parameters: {
             query?: never;
@@ -12111,6 +12128,8 @@ export interface components {
         /** @description Without it the business date */
         CounterDay: components["schemas"]["Day"];
         CounterKind: components["schemas"]["CounterKind"];
+        /** @description The payment that came from this request */
+        CounterRequest: string;
         /** @description Only my own payments */
         CounterMine: boolean;
         ChequeStateIs: components["schemas"]["ChequeState"];
@@ -21682,6 +21701,8 @@ export interface operations {
                 kind?: components["parameters"]["CounterKind"];
                 /** @description Only my own payments */
                 mine?: components["parameters"]["CounterMine"];
+                /** @description The payment that came from this request */
+                request?: components["parameters"]["CounterRequest"];
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
@@ -21940,6 +21961,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChequeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCheque: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cheque */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cheque"];
                 };
             };
             default: components["responses"]["Problem"];

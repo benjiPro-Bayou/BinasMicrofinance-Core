@@ -13,7 +13,7 @@ import { corrected } from '@binas/staff-web/correcting';
 import { useLoad, useSaving } from '@binas/staff-web/data';
 import { newId } from '@binas/staff-web/new-id';
 import { Form, Loaded } from '@binas/staff-web/parts';
-import { useSigned } from '../accounts/people';
+import { useSigned } from '@binas/staff-web/accounts/people';
 import { home } from './words';
 
 const right = 'shares.trade.make';

@@ -8,8 +8,8 @@ import { problemOf, type Problem } from '../problems';
 import { uploading } from '../uploading';
 
 export type FileFacts = Pick<Schemas['File'], 'id' | 'name' | 'type' | 'size'>;
-/** Who has the file: a client, a request, an application for a loan, something about limits, or only the person who uploaded it. */
-export type From = { client: string } | { request: string } | { application: string } | { special: string } | { exception: string } | { national: string } | 'own';
+/** Who has the file: a client, a request, an application for a loan, something about limits, an account at the counter, or only the person who uploaded it. */
+export type From = { client: string } | { request: string } | { application: string } | { special: string } | { exception: string } | { national: string } | { counter: string } | 'own';
 
 const read = (from: From, file: string, signal?: AbortSignal) => {
   const more = { parseAs: 'blob', signal } as const;
@@ -18,6 +18,7 @@ const read = (from: From, file: string, signal?: AbortSignal) => {
   if ('application' in from) return core.GET('/loan-applications/{id}/files/{file}', { params: { path: { id: from.application, file } }, ...more });
   if ('special' in from) return core.GET('/special-limits/{id}/files/{file}', { params: { path: { id: from.special, file } }, ...more });
   if ('exception' in from) return core.GET('/limit-exceptions/{id}/files/{file}', { params: { path: { id: from.exception, file } }, ...more });
+  if ('counter' in from) return core.GET('/counter/accounts/{id}/files/{file}', { params: { path: { id: from.counter, file } }, ...more });
   if ('national' in from) return core.GET('/national-limits/{id}/files/{file}', { params: { path: { id: from.national, file } }, ...more });
   return core.GET('/requests/{id}/files/{file}', { params: { path: { id: from.request, file } }, ...more });
 };

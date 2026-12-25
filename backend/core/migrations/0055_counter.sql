@@ -44,6 +44,7 @@ CREATE TABLE counter.payment (
     unchecked     boolean NOT NULL,
     elsewhere     boolean NOT NULL,                             -- the client belongs to another branch
     undoes        uuid,
+    request_id    uuid,                                         -- the request that a second person approved
     business_date date NOT NULL,
     change_id     uuid NOT NULL REFERENCES platform.change,
     CHECK ((kind = 'transfer') = (to_id IS NOT NULL)),
@@ -55,6 +56,7 @@ CREATE INDEX payment_user ON counter.payment (user_id, id);
 CREATE INDEX payment_receipt ON counter.payment (receipt);
 CREATE INDEX payment_account ON counter.payment (account_id, id);
 CREATE INDEX payment_change ON counter.payment (change_id);
+CREATE INDEX payment_request ON counter.payment (request_id) WHERE request_id IS NOT NULL;
 CREATE INDEX payment_day ON counter.payment USING brin (business_date);
 CREATE INDEX payment_unchecked ON counter.payment (office_id, business_date, id) WHERE unchecked;
 CREATE INDEX payment_client ON counter.payment (client_id, business_date) WHERE unchecked OR elsewhere;

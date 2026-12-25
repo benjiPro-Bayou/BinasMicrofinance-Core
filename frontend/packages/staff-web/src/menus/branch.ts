@@ -4,7 +4,7 @@ import {
 import type { Workspace } from '@binas/ui-web';
 
 /** The approved menus of the branch portal. `waits` says what brings a page; the piece that builds the page takes it away. */
-const [cash, savings, loans, manager] = ['Teller and cash', 'Savings and shares', 'Loans', 'Branch manager'];
+const [loans, manager] = ['Loans', 'Branch manager'];
 const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
 
 export const branch: Workspace[] = [
@@ -13,15 +13,15 @@ export const branch: Workspace[] = [
       { name: 'My drawer', path: '/teller' },
     ] },
     { name: 'Counter', icon: ArrowDownToLine, pages: [
-      { name: 'Deposit', path: '/teller/deposit', waits: cash },
-      { name: 'Withdrawal', path: '/teller/withdrawal', waits: cash },
-      { name: 'Loan payment', path: '/teller/loan-payment', waits: cash },
-      { name: 'Transfer', path: '/teller/transfer', waits: cash },
+      { name: 'Deposit', path: '/teller/deposit', sees: ['counter.deposit.make'] },
+      { name: 'Withdrawal', path: '/teller/withdrawal', sees: ['counter.withdrawal.make'] },
+      { name: 'Loan payment', path: '/teller/loan-payment', waits: loans },
+      { name: 'Transfer', path: '/teller/transfer', sees: ['counter.transfer.make'] },
       { name: 'Bills', path: '/teller/bills', waits: bills },
       { name: 'Exchange', path: '/teller/exchange', waits: exchange },
       { name: 'Cash salary', path: '/teller/cash-salary', waits: salaries },
       { name: 'Remittance', path: '/teller/remittance', waits: bills },
-      { name: 'New savings', path: '/teller/new-savings', waits: savings },
+      { name: 'New savings', path: '/teller/new-savings', sees: ['counter.opening.make'] },
     ] },
     { name: 'Cash', icon: Coins, pages: [
       { name: 'Cash count', path: '/teller/cash-count', sees: ['cash.counter.view'] },
@@ -30,9 +30,9 @@ export const branch: Workspace[] = [
       { name: 'Teller to teller', path: '/teller/teller-to-teller', sees: ['cash.counter.view'] },
     ] },
     { name: 'Transactions', icon: History, pages: [
-      { name: 'Transactions', path: '/teller/transactions', waits: cash },
-      { name: 'Reversals', path: '/teller/reversals', waits: cash },
-      { name: 'Returned cheques', path: '/teller/returned-cheques', waits: cash },
+      { name: 'Transactions', path: '/teller/transactions', sees: ['counter.payment.view'] },
+      { name: 'Reversals', path: '/teller/reversals', sees: ['counter.payment.undo'] },
+      { name: 'Returned cheques', path: '/teller/returned-cheques', sees: ['counter.cheque.view'] },
     ] },
     { name: 'My requests', icon: Inbox, pages: [
       { name: 'My requests', path: '/teller/to-check' },
@@ -47,6 +47,8 @@ export const branch: Workspace[] = [
     ] },
     { name: 'Tellers', icon: Monitor, pages: [
       { name: 'Tellers', path: '/supervisor/tellers', sees: ['cash.drawer.view'] },
+      { name: 'Payments', path: '/supervisor/payments', sees: ['counter.payment.view'] },
+      { name: 'Small withdrawals', path: '/supervisor/small-withdrawals', sees: ['counter.unchecked.view'] },
     ] },
     { name: 'Cashiers', icon: CalendarRange, pages: [
       { name: 'Cashiers', path: '/supervisor/cashiers', sees: ['cash.drawer.view'] },
@@ -80,6 +82,7 @@ export const branch: Workspace[] = [
     ] },
     { name: 'Branch', icon: Vault, pages: [
       { name: 'Branch cash', path: '/branch-manager/branch-cash', sees: ['cash.vault.view'] },
+      { name: 'Small withdrawals', path: '/branch-manager/small-withdrawals', sees: ['counter.unchecked.view'] },
       { name: 'Limits and blocks', path: '/branch-manager/limits-and-blocks', sees: ['limits.limit.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
