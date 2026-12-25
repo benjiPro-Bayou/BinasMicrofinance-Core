@@ -276,9 +276,9 @@ func Periods(ctx context.Context, q database.Querier, id uuid.UUID) ([]coreapi.C
 	return periods(ctx, q, id)
 }
 
-// AssignAll gives clients to another member of staff together with their
-// group. Those whom somebody else looks after stay as they are.
-func AssignAll(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, ids []uuid.UUID, from, to *uuid.UUID) error {
+// assignAll gives clients to another member of staff. Those whom somebody else
+// looks after stay as they are.
+func (m *Module) assignAll(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, ids []uuid.UUID, from, to *uuid.UUID, reason string) error {
 	list, err := read(ctx, tx, `WHERE c.id = ANY($1) AND c.staff_id IS NOT DISTINCT FROM $2 AND c.status IN ('pending', 'active') ORDER BY c.id FOR UPDATE`, ids, from)
 	if err != nil {
 		return err
@@ -287,8 +287,16 @@ func AssignAll(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record
 		c := &list[n]
 		before := *c
 		c.staff = to
+		if reason != "" {
+			c.more = map[string]any{"reason of the change": reason}
+		}
 		if err := errors.Join(c.save(ctx, tx, r, k, &before), period(ctx, tx, r, c.id, coreapi.PeriodStaff, to)); err != nil {
 			return err
+		}
+		for _, assigned := range m.Assigned {
+			if err := assigned(ctx, tx, k, r, c.id, from, to); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

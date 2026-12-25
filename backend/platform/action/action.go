@@ -62,6 +62,9 @@ type Definition struct {
 	// People is the least number of persons who must check it, when it is more
 	// than one: a committee. No rule can go below it.
 	People int
+	// Votes says that each of them votes: one no does not end it, but as many
+	// as would have been needed for the yes.
+	Votes bool
 }
 
 // Record is the first two parts, for example "ledger.journal_entry".

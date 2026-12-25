@@ -11,7 +11,7 @@ import { useRights } from '@binas/staff-web/me';
 import { Connections } from './connections';
 import { home } from './edit';
 import { Limits } from './limits';
-import { days, stages, type Stage } from './words';
+import { days, stages, type Stage } from '@binas/staff-web/loans/words';
 
 export function Applications() {
   const { makes, sees } = useRights();

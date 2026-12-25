@@ -187,16 +187,11 @@ func (m *Module) Assign(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chan
 			return 0, err
 		}
 	}
-	x.staff = in.StaffId
-	if err := errors.Join(x.save(ctx, tx, r, k, &before), period(ctx, tx, r, id, coreapi.PeriodStaff, x.staff)); err != nil {
+	along, err := m.Together(ctx, tx, id)
+	if err != nil {
 		return 0, err
 	}
-	for _, assigned := range m.Assigned {
-		if err := assigned(ctx, tx, k, r, id, before.staff, x.staff); err != nil {
-			return 0, err
-		}
-	}
-	return x.version, nil
+	return before.version + 1, m.assignAll(ctx, tx, k, r, append(along, id), before.staff, in.StaffId, "")
 }
 
 // Move gives a client to another office. The manager there agrees.

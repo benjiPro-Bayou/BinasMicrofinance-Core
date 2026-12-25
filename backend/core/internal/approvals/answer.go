@@ -37,7 +37,10 @@ type Replay struct {
 // Run sends a request through its operation and gives the answer.
 type Run func(ctx context.Context, r Replay) (answer []byte, err error)
 
-var words = map[coreapi.ApprovalAnswerInputAnswer]string{coreapi.Approve: "approved", coreapi.Reject: "rejected", coreapi.SendBack: "sent back"}
+var words = map[coreapi.ApprovalAnswerInputAnswer]string{coreapi.ApprovalAnswerInputAnswerApprove: "approved", coreapi.ApprovalAnswerInputAnswerReject: "rejected", coreapi.ApprovalAnswerInputAnswerSendBack: "sent back", coreapi.ApprovalAnswerInputAnswerAgainst: "voted no", coreapi.ApprovalAnswerInputAnswerAbstain: "no opinion"}
+
+// steps are the same words in the history of a request.
+var steps = map[coreapi.ApprovalAnswerInputAnswer]string{coreapi.ApprovalAnswerInputAnswerApprove: "approved", coreapi.ApprovalAnswerInputAnswerReject: "rejected", coreapi.ApprovalAnswerInputAnswerSendBack: "sent_back", coreapi.ApprovalAnswerInputAnswerAgainst: "against", coreapi.ApprovalAnswerInputAnswerAbstain: "abstained"}
 
 // Answer is the yes or no of a second person.
 func (m *Module) Answer(ctx context.Context, i *program.Institution, id uuid.UUID, in coreapi.ApprovalAnswerInput, run Run) (coreapi.ApprovalAnswered, error) {
@@ -65,7 +68,7 @@ func (m *Module) answer(ctx context.Context, i *program.Institution, id uuid.UUI
 	if in.Reason != nil {
 		reason = strings.TrimSpace(*in.Reason)
 	}
-	if in.Answer != coreapi.Approve || reason != "" {
+	if in.Answer != coreapi.ApprovalAnswerInputAnswerApprove || reason != "" {
 		if err := record.Texts(map[string]*string{"reason": &reason}); err != nil {
 			return out, err
 		}
@@ -106,7 +109,7 @@ func (m *Module) answer(ctx context.Context, i *program.Institution, id uuid.UUI
 			return out, err
 		}
 		v := decision{m: m, keys: keys, id: id, by: p, me: me.Actor(), maker: maker, away: away, reason: reason, answer: in.Answer}
-		if in.Answer == coreapi.Approve && complete && !r.Afterwards {
+		if in.Answer == coreapi.ApprovalAnswerInputAnswerApprove && complete && !r.Afterwards {
 			content, err := keys.Open(ctx, contentPlace, r.Id.String(), r.content)
 			if err != nil {
 				return out, err
@@ -140,8 +143,7 @@ func (m *Module) answer(ctx context.Context, i *program.Institution, id uuid.UUI
 
 // answeredSame: the answer of the first try was lost on the way.
 func (m *Module) answeredSame(ctx context.Context, i *program.Institution, r request, me uuid.UUID, a coreapi.ApprovalAnswerInputAnswer) (same bool, err error) {
-	what := map[coreapi.ApprovalAnswerInputAnswer]string{coreapi.Approve: "approved", coreapi.Reject: "rejected", coreapi.SendBack: "sent_back"}[a]
-	return same, i.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT FROM approvals.step WHERE request_id = $1 AND user_id = $2 AND what = $3)`, r.Id, me, what).Scan(&same)
+	return same, i.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT FROM approvals.step WHERE request_id = $1 AND user_id = $2 AND what = $3)`, r.Id, me, steps[a]).Scan(&same)
 }
 
 type decision struct {
@@ -211,21 +213,28 @@ func (d decision) write(ctx context.Context, tx pgx.Tx) (state coreapi.ApprovalS
 		return state, false, err
 	}
 	c := change.Record{BusinessDate: date}
-	what := "approved"
 	state = coreapi.ApprovalStateWaiting
+	vote := d.answer == coreapi.ApprovalAnswerInputAnswerAgainst || d.answer == coreapi.ApprovalAnswerInputAnswerAbstain
 	switch {
-	case d.answer == coreapi.Reject:
-		what, state = "rejected", coreapi.ApprovalStateRejected
-	case d.answer == coreapi.SendBack && r.Afterwards:
+	case vote && r.Votes == nil:
+		return state, false, errNoVotes
+	case d.answer == coreapi.ApprovalAnswerInputAnswerReject && r.Votes != nil:
+		return state, false, errVotes
+	case d.answer == coreapi.ApprovalAnswerInputAnswerAgainst && r.against+1 >= len(r.who):
+		state = coreapi.ApprovalStateRejected
+	case vote:
+	case d.answer == coreapi.ApprovalAnswerInputAnswerReject:
+		state = coreapi.ApprovalStateRejected
+	case d.answer == coreapi.ApprovalAnswerInputAnswerSendBack && r.Afterwards:
 		return state, false, errNotAfter
-	case d.answer == coreapi.SendBack:
-		what, state = "sent_back", coreapi.ApprovalStateSentBack
+	case d.answer == coreapi.ApprovalAnswerInputAnswerSendBack:
+		state = coreapi.ApprovalStateSentBack
 	case complete && !r.Afterwards:
 		return state, true, nil
 	case complete:
 		state = coreapi.ApprovalStateApproved
 	}
-	if err := d.step(ctx, tx, what); err != nil {
+	if err := d.step(ctx, tx, steps[d.answer]); err != nil {
 		return state, false, err
 	}
 	if state != coreapi.ApprovalStateWaiting {
@@ -263,7 +272,7 @@ func (d decision) finish(ctx context.Context, tx pgx.Tx, r request, c change.Rec
 		if err := tx.QueryRow(ctx, `SELECT change_id FROM approvals.request WHERE id = $1`, r.Id).Scan(&done); err != nil {
 			return err
 		}
-		if err := d.m.Answered(ctx, tx, own, done, d.answer == coreapi.Approve); err != nil {
+		if err := d.m.Answered(ctx, tx, own, done, d.answer == coreapi.ApprovalAnswerInputAnswerApprove); err != nil {
 			return err
 		}
 	}
@@ -271,11 +280,15 @@ func (d decision) finish(ctx context.Context, tx pgx.Tx, r request, c change.Rec
 		return err
 	}
 	// Money moves thousands of times a day. There the page of the maker says it.
-	if k, _ := d.m.catalogue.Find(r.name); k.Kind == action.Money && d.answer == coreapi.Approve || len(r.who) > len(r.votes)+1 && d.answer == coreapi.Approve {
+	if k, _ := d.m.catalogue.Find(r.name); !over || k.Kind == action.Money && d.answer == coreapi.ApprovalAnswerInputAnswerApprove {
 		return nil
 	}
+	told := words[d.answer]
+	if d.answer == coreapi.ApprovalAnswerInputAnswerAgainst {
+		told = words[coreapi.ApprovalAnswerInputAnswerReject]
+	}
 	return d.m.access.TellUsers(ctx, tx, d.keys, []uuid.UUID{r.maker}, answered,
-		map[string]string{"number": numberText(r), "action": r.ActionText, "answer": words[d.answer]})
+		map[string]string{"number": numberText(r), "action": r.ActionText, "answer": told})
 }
 
 // TakeBack ends the own request.

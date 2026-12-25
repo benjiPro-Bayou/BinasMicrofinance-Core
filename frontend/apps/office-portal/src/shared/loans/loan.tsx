@@ -15,13 +15,13 @@ import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staff-web/parts';
 import { useEnding } from '../accounts/ending';
 import { useSigned } from '@binas/staff-web/accounts/people';
+import { zero } from '@binas/staff-web/loans/parts';
+import { loanHome, loanMoves, loanUnits, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
 import { Actions, type Action } from '../clients/actions';
 import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
 import { LoanState } from './loans';
 import { HowPaid, PayLoan, Refund, Relieve } from './payments';
-import { zero } from './parts';
-import { loanHome, loanMoves, loanUnits, partStates, placeOfLoan, some } from './words';
 
 type Full = Schemas['LoanFull'];
 export type Known = { a: Full; done: () => void };

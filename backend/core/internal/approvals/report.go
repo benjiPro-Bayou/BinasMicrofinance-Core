@@ -68,7 +68,7 @@ func (m *Module) Report(ctx context.Context, i *program.Institution, p coreapi.G
 			count(*) FILTER (WHERE r.state = 'ended'), count(*) FILTER (WHERE r.state = 'waiting'),
 			(percentile_disc(0.5) WITHIN GROUP (ORDER BY ceil(extract(epoch FROM a.at - r.asked_at) / 60)))::integer
 		FROM approvals.request r LEFT JOIN LATERAL (
-			SELECT min(s.at) AS at FROM approvals.step s WHERE s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back')) a ON true
+			SELECT min(s.at) AS at FROM approvals.step s WHERE s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back', 'against', 'abstained')) a ON true
 		WHERE`+chosen+` GROUP BY ROLLUP (r.action) ORDER BY r.action NULLS FIRST`, start, end, offices)
 	if err != nil {
 		return out, err
@@ -88,7 +88,7 @@ func (m *Module) Report(ctx context.Context, i *program.Institution, p coreapi.G
 	}
 	rows, err = i.Pool.Query(ctx, `
 		SELECT r.maker_id, s.user_id, count(*), count(*) FILTER (WHERE s.what <> 'approved')
-		FROM approvals.request r JOIN approvals.step s ON s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back')
+		FROM approvals.request r JOIN approvals.step s ON s.request_id = r.id AND s.what IN ('approved', 'rejected', 'sent_back', 'against', 'abstained')
 		WHERE`+chosen+` GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 100`, start, end, offices)
 	if err != nil {
 		return out, err
