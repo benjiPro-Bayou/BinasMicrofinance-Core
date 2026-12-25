@@ -280,7 +280,15 @@ func TestPermitsAndExceptions(t *testing.T) {
 	s.national(object{"starts_on": "2026-12-21"}, "date_past")
 	s.national(nil, "")
 	s.national(nil, "day_used")
-	s.national(object{"person_day": "250000", "starts_on": "2027-01-01"}, "")
+	directive := s.upload("letter.png", picture(), "")
+	s.national(object{"person_day": "250000", "starts_on": "2027-01-01", "files": []any{directive}}, "")
+	for _, item := range s.items("/national-limits") {
+		one := item.(object)
+		code, _ := s.file("GET", "/national-limits/"+one["id"].(string)+"/files/"+directive, "")
+		if has := len(one["files"].([]any)) == 1; has != (code == 200) {
+			t.Errorf("the letter of the limits from %v: %d", one["starts_on"], code)
+		}
+	}
 	s.limits(limit(s.bole, object{"each": "200000.01"}), "above_national")
 	s.limits(limit(s.bole, object{"client_day": "100000"}), "")
 	s.takes(other, s.bole, "100000.01", "above_limit")
