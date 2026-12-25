@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
+    "./accounts/find": "./src/accounts/find.ts",
+    "./accounts/words": "./src/accounts/words.ts",
     "./amounts": "./src/amounts.ts",
     "./changes": "./src/changes.tsx",
     "./checkers": "./src/checkers.ts",

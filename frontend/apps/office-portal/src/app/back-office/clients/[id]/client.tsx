@@ -16,6 +16,7 @@ import { useLoad } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { ExtraFields } from '@binas/staff-web/settings/extra';
+import { AccountsOfClient } from '../../../../shared/accounts/list';
 import { Actions, useActions } from '../../../../shared/clients/actions';
 import { History } from '../../../../shared/clients/history';
 import { Notes } from '../../../../shared/clients/notes';
@@ -52,6 +53,7 @@ function OneClient(known: Known) {
   const tabs = [
     { name: 'Overview', content: <Overview {...known} /> },
     { name: person ? 'Address and family' : 'Address and owners', content: <People {...known} /> },
+    ...(sees('accounts.account.view') ? [{ name: 'Accounts', content: <AccountsOfClient id={client.id} open={client.status === 'active'} /> }] : []),
     { name: 'Papers', content: <Papers {...known} /> },
     ...(tablesFor(form, person ? 'person' : 'company').length ? [{ name: 'Extra information', content: <ExtraFields of="clients" id={client.id} /> }] : []),
     ...(sees('collateral.item.view') ? [{ name: 'Securities', content: <Collateral id={client.id} open={open} /> }] : []),

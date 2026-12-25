@@ -14,7 +14,8 @@ import { Form } from '@binas/staff-web/parts';
 type To = Schemas['ClientStatusInput']['status'];
 /** A client, a group or a center. */
 export type Subject = { id: string; version: number; kind: Schemas['ClientKind']; status: Schemas['ClientStatus']; office: Schemas['Named']; staff?: Schemas['Named']; lists: ClientForm['lists'] };
-export type Action = [right: string, name: string, content: ReactNode, status?: To];
+/** With a last word, several actions share one right, such as closing and waking an account. */
+export type Action = [right: string, name: string, content: ReactNode, what?: string];
 type Props = { of: Subject; done: () => void };
 
 const steps: Record<To, [name: string, list: string | undefined, note: string]> = {
@@ -41,7 +42,7 @@ export function useActions({ of, done }: Props, more: Action[] = []): Action[] {
 
 /** One form at a time. */
 export function Actions({ items }: { items: Action[] }) {
-  const [at, setAt] = useState(() => { const back = correctedHere(); return Math.max(0, items.findIndex(([right, , , to]) => right === back?.action && (!to || to === back.content.status))); });
+  const [at, setAt] = useState(() => { const back = correctedHere(); return Math.max(0, items.findIndex(([right, , , to]) => right === back?.action && (!to || to === back.content.status || to === back.content.what))); });
   const now = items[at] ?? items[0];
   if (!now) return null;
   return (

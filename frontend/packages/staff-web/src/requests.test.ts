@@ -35,4 +35,10 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('loans.decision.approve', 'x', false, undefined, '/v1/loan-applications/x/approve'), '/back-office/loan-applications/x');
   assert.equal(placeOf('loans.answer.record', 'x', false, undefined, '/v1/loan-applications/x/facts/y'), '/back-office/loan-applications/x/facts/y');
   assert.equal(placeOf('loans.connection.save', 'x'), '/back-office/loan-applications');
+  assert.equal(placeOf('accounts.account.open', 'x', true, undefined, '/v1/accounts/x/opening'), '/back-office/savings/new');
+  assert.equal(placeOf('accounts.transfer.make', 'other', false, undefined, '/v1/accounts/x/transfers'), '/back-office/savings/x');
+  assert.equal(placeOf('accounts.movement.undo', 'x', false, undefined, '/v1/account-entries/y/undoing'), '/back-office/savings/x');
+  assert.equal(placeOf('shares.trade.make', 'x', true, undefined, '/v1/share-accounts/x/opening'), '/back-office/shares/new');
+  assert.equal(placeOf('shares.trade.make', 'x', false, undefined, '/v1/share-accounts/x/sales'), '/back-office/shares/x');
+  assert.equal(placeOf('shares.dividend.declare', 'x', true, undefined, '/v1/dividends/x'), '/back-office/shares');
 });
