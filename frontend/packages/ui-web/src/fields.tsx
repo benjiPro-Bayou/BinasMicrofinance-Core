@@ -7,10 +7,10 @@ import { useDismiss, usePick } from './hooks';
 type Named = { label: string; hint?: ReactNode; problem?: string; wide?: boolean };
 
 /** Name, control, hint and problem of one field, joined for screen readers. */
-function Frame({ id, label, hint, problem, wide, must, children }: Named & { id: string; must?: boolean; children: ReactNode }) {
+function Frame({ id, label, hint, problem, wide, must, hideLabel, children }: Named & { id: string; must?: boolean; hideLabel?: boolean; children: ReactNode }) {
   return (
     <div className={`field${wide ? ' wide' : ''}`}>
-      <label htmlFor={id}>{label}{must && <span className="must" aria-hidden> *</span>}</label>
+      <label htmlFor={id} className={hideLabel ? 'vh' : undefined}>{label}{must && <span className="must" aria-hidden> *</span>}</label>
       {children}
       {hint && <span id={`${id}-hint`}>{hint}</span>}
       {problem && <span id={`${id}-problem`} className="field-problem" role="alert">{problem}</span>}
@@ -26,10 +26,10 @@ const says = (id: string, { hint, problem }: Named) => ({
 
 export const Fields = ({ children }: { children: ReactNode }) => <div className="fields">{children}</div>;
 
-export function TextField({ label, hint, problem, wide, ...rest }: Named & Omit<ComponentProps<'input'>, 'id' | 'className'>) {
+export function TextField({ label, hint, problem, wide, hideLabel, ...rest }: Named & { hideLabel?: boolean } & Omit<ComponentProps<'input'>, 'id' | 'className'>) {
   const id = useId();
   const named = { label, hint, problem, wide };
-  return <Frame id={id} must={rest.required} {...named}><input type="text" {...rest} {...says(id, named)} /></Frame>;
+  return <Frame id={id} must={rest.required} hideLabel={hideLabel} {...named}><input type="text" {...rest} {...says(id, named)} /></Frame>;
 }
 
 export function TextArea({ label, hint, problem, wide = true, ...rest }: Named & Omit<ComponentProps<'textarea'>, 'id' | 'className'>) {
