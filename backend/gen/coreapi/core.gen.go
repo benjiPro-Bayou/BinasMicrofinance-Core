@@ -315,15 +315,18 @@ func (e ApprovalEventWhat) Valid() bool {
 
 // Defines values for ApprovalKind.
 const (
-	ApprovalKindClients ApprovalKind = "clients"
-	ApprovalKindLoans   ApprovalKind = "loans"
-	ApprovalKindOther   ApprovalKind = "other"
+	ApprovalKindClients   ApprovalKind = "clients"
+	ApprovalKindCommittee ApprovalKind = "committee"
+	ApprovalKindLoans     ApprovalKind = "loans"
+	ApprovalKindOther     ApprovalKind = "other"
 )
 
 // Valid indicates whether the value is a known member of the ApprovalKind enum.
 func (e ApprovalKind) Valid() bool {
 	switch e {
 	case ApprovalKindClients:
+		return true
+	case ApprovalKindCommittee:
 		return true
 	case ApprovalKindLoans:
 		return true
@@ -5812,7 +5815,7 @@ type ApprovalFull struct {
 	WhyNot *string `json:"why_not,omitempty"`
 }
 
-// ApprovalKind What a request is about
+// ApprovalKind What a request is about. Those of the committee are a part of those about loans
 type ApprovalKind string
 
 // ApprovalLine defines model for ApprovalLine.
@@ -5834,6 +5837,9 @@ type ApprovalList struct {
 type ApprovalNumbers struct {
 	// Clients Of those to check
 	Clients int `json:"clients"`
+
+	// Committee Of those about loans
+	Committee int `json:"committee"`
 
 	// Loans Of those to check
 	Loans  int        `json:"loans"`
@@ -6068,6 +6074,22 @@ type BlockWho string
 
 // BranchNumbers defines model for BranchNumbers.
 type BranchNumbers struct {
+	Numbers BranchSums `json:"numbers"`
+	Office  Named      `json:"office"`
+}
+
+// BranchOverview defines model for BranchOverview.
+type BranchOverview struct {
+	Currency string          `json:"currency"`
+	Items    []BranchNumbers `json:"items"`
+
+	// Offices So many branches there are. The list gives 200 at most. First come those where something waits
+	Offices int        `json:"offices"`
+	Total   BranchSums `json:"total"`
+}
+
+// BranchSums defines model for BranchSums.
+type BranchSums struct {
 	// Applications Applications for loans that are not over
 	Applications int64  `json:"applications"`
 	Cash         Amount `json:"cash"`
@@ -6075,7 +6097,6 @@ type BranchNumbers struct {
 	// Clients Active persons and companies
 	Clients int64 `json:"clients"`
 	Groups  int64 `json:"groups"`
-	Office  Named `json:"office"`
 
 	// Oldest When the oldest of them was made
 	Oldest *time.Time `json:"oldest,omitempty"`
@@ -6086,15 +6107,6 @@ type BranchNumbers struct {
 
 	// Waiting Requests that wait for a checker
 	Waiting int64 `json:"waiting"`
-}
-
-// BranchOverview defines model for BranchOverview.
-type BranchOverview struct {
-	Currency string          `json:"currency"`
-	Items    []BranchNumbers `json:"items"`
-
-	// Offices So many branches there are. The list gives the first 200
-	Offices int `json:"offices"`
 }
 
 // CalculatorProduct defines model for CalculatorProduct.
@@ -14683,7 +14695,7 @@ type RemittanceStateIs = RemittanceState
 // RequestCorrects defines model for RequestCorrects.
 type RequestCorrects = openapi_types.UUID
 
-// RequestKind What a request is about
+// RequestKind What a request is about. Those of the committee are a part of those about loans
 type RequestKind = ApprovalKind
 
 // RequestList defines model for RequestList.

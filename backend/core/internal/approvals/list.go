@@ -74,7 +74,7 @@ func (m *Module) choose(ctx context.Context, q database.Querier, p coreapi.ListR
 	if p.Kind != nil {
 		c.actions = []string{}
 		for _, d := range m.catalogue.Rows() {
-			if kindOf(d.Name) == *p.Kind && (p.Action == nil || *p.Action == string(d.Name)) {
+			if (kindOf(d.Name) == *p.Kind || d.Votes && *p.Kind == coreapi.ApprovalKindCommittee) && (p.Action == nil || *p.Action == string(d.Name)) {
 				c.actions = append(c.actions, string(d.Name))
 			}
 		}
@@ -226,6 +226,9 @@ func (m *Module) Numbers(ctx context.Context, i *program.Institution) (coreapi.A
 			out.Clients++
 		case coreapi.ApprovalKindLoans:
 			out.Loans++
+			if r.Votes != nil {
+				out.Committee++
+			}
 		default:
 			out.Other++
 		}

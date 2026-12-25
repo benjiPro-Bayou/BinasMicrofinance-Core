@@ -168,7 +168,7 @@ func (m *Module) Save(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change
 	case old == nil && in.Version > 0:
 		return 0, record.NotFound
 	case old != nil && old.office != in.OfficeId:
-		return 0, httpapi.Wrong("office_id", "office_stays", "the office of a meeting stays; plan a new one")
+		return 0, httpapi.Wrong("office_id", "meeting_office", "the office of a meeting stays; plan a new one")
 	case old != nil && old.State != coreapi.MeetingPlanned:
 		return 0, httpapi.Wrong("state", "meeting_over", "this meeting is over")
 	case in.State == coreapi.MeetingPlanned && in.HeldOn.Before(c.BusinessDate):

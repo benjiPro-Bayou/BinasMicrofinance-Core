@@ -2,16 +2,31 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button, ButtonLink, Chip, Confirm, Figures, FindField, Note, PageHead, Pager, SearchBox, Table, Tabs, Tools, type Choice, type Column } from '@binas/ui-web';
 import { newRequestNumber, type Schemas } from '@binas/api-client';
 import { core, newNotice } from '../core';
 import { findOffices, useCalm, useLoad, usePages } from '../data';
 import { fullTime } from '../parts';
 import { problemOf } from '../problems';
-import { stateOf, waitingFor } from '../requests';
+import { stateOf, votesOf, waitingFor } from '../requests';
 
 type Request = Schemas['Approval'];
+
+type Kind = Schemas['ApprovalKind'];
+
+/** One kind of requests, such as those about loans: what waits, and what this person answered. */
+export function KindToCheck({ kind, title, children }: { kind: Kind; title: string; children?: ReactNode }) {
+  return (
+    <>
+      <PageHead title={title}>{children}</PageHead>
+      <Tabs label={title} items={[
+        { name: 'To check', content: <List key="to_check" list="to_check" kind={kind} /> },
+        { name: 'Done', content: <List key="done" list="done" kind={kind} /> },
+      ]} />
+    </>
+  );
+}
 
 export function ToCheck() {
   const numbers = useLoad('numbers', (signal) => core.GET('/requests/numbers', { signal }));
@@ -47,14 +62,14 @@ export const MyRequests = () => (
 
 const what = (r: Request) => `${r.action_text}${r.name ? `, ${r.name}` : ''}`;
 
-function List({ list }: { list: 'to_check' | 'mine' | 'done' }) {
+export function List({ list, kind }: { list: 'to_check' | 'mine' | 'done'; kind?: Kind }) {
   const { workspace } = useParams<{ workspace: string }>();
   const [text, setText] = useState('');
   const [below, setBelow] = useState<Choice>();
   const [chosen, setChosen] = useState<string[]>([]);
   const [ask, setAsk] = useState(false);
   const search = useCalm(text);
-  const query = { list, search, below: below?.id, limit: 25 };
+  const query = { list, kind, search, below: below?.id, limit: 25 };
   const key = JSON.stringify(query);
   const pages = usePages(key);
   const found = useLoad(`${key}${pages.cursor}`, (signal) => core.GET('/requests', { params: { query: { ...query, cursor: pages.cursor } }, signal }));
@@ -72,7 +87,7 @@ function List({ list }: { list: 'to_check' | 'mine' | 'done' }) {
     { name: 'Office', cell: (r) => r.office?.name ?? 'Whole institution' },
     ...(list === 'mine' ? [] : [{ name: 'Maker', cell: (r: Request) => r.maker }]),
     ...(check ? [
-      { name: 'Waiting', cell: (r: Request) => <span className="row">{waitingFor(r.asked_at)}{r.afterwards && <Chip tone="bad">Done already</Chip>}{r.raised && <Chip tone="wait">Late</Chip>}{r.checkers > 1 && <Chip>{r.yes.length} of {r.checkers} agreed</Chip>}</span> },
+      { name: 'Waiting', cell: (r: Request) => <span className="row">{waitingFor(r.asked_at)}{r.afterwards && <Chip tone="bad">Done already</Chip>}{r.raised && <Chip tone="wait">Late</Chip>}{r.votes ? <Chip>{votesOf(r)}</Chip> : r.checkers > 1 && <Chip>{r.yes.length} of {r.checkers} agreed</Chip>}</span> },
       { name: '', cell: (r: Request) => (
         <div className="row">
           <input type="checkbox" className="tick" aria-label={`Choose request ${r.number}`} checked={chosen.includes(r.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, r.id] : chosen.filter((x) => x !== r.id))} />
