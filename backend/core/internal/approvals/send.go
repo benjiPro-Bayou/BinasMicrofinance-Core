@@ -141,7 +141,7 @@ func (m *Module) keep(ctx context.Context, tx pgx.Tx, c change.Record, q change.
 	if asked != uuid.Nil {
 		r.offices, r.main, r.whole = []uuid.UUID{asked}, &asked, false
 	}
-	rule, err := effective(ctx, tx, q.Action, r.main, amount)
+	rule, err := m.effective(ctx, tx, q.Action, r.main, amount)
 	if err != nil {
 		return out, err
 	}
