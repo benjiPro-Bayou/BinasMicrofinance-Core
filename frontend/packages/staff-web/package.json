@@ -30,6 +30,7 @@
     "./limits/lists": "./src/limits/lists.tsx",
     "./limits/words": "./src/limits/words.ts",
     "./loans/parts": "./src/loans/parts.tsx",
+    "./loans/payment": "./src/loans/payment.tsx",
     "./loans/short": "./src/loans/short.tsx",
     "./loans/words": "./src/loans/words.ts",
     "./look": "./src/look.ts",

@@ -16,7 +16,7 @@ import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staf
 import { useEnding } from '../accounts/ending';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import { zero } from '@binas/staff-web/loans/parts';
-import { loanHome, loanMoves, loanUnits, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
+import { loanHome, loanMoves, loanUnits, moveName, partStates, placeOfLoan, some } from '@binas/staff-web/loans/words';
 import { Actions, type Action } from '../clients/actions';
 import { Lose, NewTerms, Recover } from './changes';
 import { home as applications } from './edit';
@@ -146,10 +146,10 @@ function Movements({ a, done }: Known) {
       {undo.form('Take it back', <>{chosen && <>{loanMoves[chosen.kind].replace(/ (from|into)$/, '')}, {amount(chosen.amount)}, {fullDay(chosen.date)}. </>}The opposite is booked, and the loan is worked out as if this had never been there.</>)}
       <Table label="Movements" rows={list.data?.items} rowKey={(m) => m.id} problem={list.problem?.text} empty="Nothing was booked yet." columns={[
         { name: 'Date', cell: (m) => <>{fullDay(m.date)}{m.value_on !== m.date && <><br /><span className="soft">Counts from {fullDay(m.value_on)}</span></>}</> },
-        { name: 'What', cell: (m) => <>{loanMoves[m.kind]}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
+        { name: 'What', cell: (m) => <>{moveName(m)}{m.account && <> <Link className="num" href={`${homeOf('savings')}/${m.account.id}`}>{m.account.name}</Link></>}{m.undone && <span className="soft"> (taken back)</span>}{m.note && <><br /><span className="soft">{m.note}</span></>}</> },
         { name: 'Amount', right: true, cell: (m) => amount(m.amount) }, { name: 'Principal', right: true, cell: (m) => amount(m.amounts.principal) }, { name: 'Interest', right: true, cell: (m) => (zero(m.amounts.interest) ? '' : amount(m.amounts.interest)) },
         { name: 'Fees, penalties, taxes', right: true, cell: costs }, { name: 'Balance', right: true, cell: (m) => amount(m.balance) },
-        { name: '', cell: (m) => (undoable.includes(m.kind) && !m.undone && l.status !== 'cancelled' ? undo.button({ id: m.id }, `${loanMoves[m.kind].replace(/ (from|into)$/, '')} ${m.amount}`, 'Take back') : null) },
+        { name: '', cell: (m) => (undoable.includes(m.kind) && !m.undone && !m.receipt && l.status !== 'cancelled' ? undo.button({ id: m.id }, `${loanMoves[m.kind].replace(/ (from|into)$/, '')} ${m.amount}`, 'Take back') : null) },
       ]} />
       {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>

@@ -4,6 +4,7 @@ import { addAccount, addSavings, get } from '../../../tests/accounts';
 import { addPerson, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
+import { runs } from '../../../tests/loans';
 import { approve, change, second, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
@@ -257,6 +258,62 @@ test('transfers, a new account, a cheque that comes back and a payment that is t
   await expect(page.getByText('Came back', { exact: true })).toBeVisible();
   const { account } = await get<{ account: { balance: string; available: string } }>(page, `/accounts/${theirs.id}`);
   expect([account.balance, account.available]).toEqual(['800.00', '800.00']);
+  await closeDrawer(page);
+});
+
+test('a loan is paid in cash, corrected once and taken back', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 12);
+  const { loan, almaz } = await runs(page);
+  const { loan: { number } } = await get<{ loan: { number: string } }>(page, `/loans/${loan}`);
+  await openDrawer(page, office, 100);
+  const choose = () => pick(page, 'Client or loan', number, almaz.name);
+  const does = page.getByRole('region', { name: 'What this payment does' });
+
+  // The page says what the payment does, before the cash is taken.
+  await page.goto('/branch/teller');
+  await page.locator('main').getByRole('link', { name: 'Loan payment' }).click();
+  await choose();
+  await expect(page.getByRole('heading', { name: almaz.name })).toBeVisible();
+  await expect(page.getByText('You can take the payment here.')).toBeVisible();
+  await page.getByLabel('Amount in ETB').fill('90,000');
+  await expect(page.getByText('this payment can be at most', { exact: false })).toBeVisible();
+  await page.getByLabel('Amount in ETB').fill('5,000');
+  await expect(does).toContainText('payments left');
+  await page.getByRole('textbox', { name: 'Pieces of 200', exact: true }).fill('25');
+  await expect(page.getByText('This is the amount.')).toBeVisible();
+  await readable(page);
+
+  // It comes back once, with all that was typed.
+  await page.getByLabel('Paid in by').fill('Her brother');
+  await sendBack(await ask(page), 'The slip is missing');
+  await page.getByRole('link', { name: 'Correct it' }).click();
+  await page.getByRole('button', { name: 'Correct it' }).click();
+  await expect(page).toHaveURL(/\/teller\/loan-payment$/);
+  await expect(page.getByLabel('Amount in ETB')).toHaveValue('5000');
+  await expect(page.getByLabel('Paid in by')).toHaveValue('Her brother');
+  await approve(await ask(page));
+  await expect(page.getByText('It is booked. Print the receipt now.')).toBeVisible();
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(receipt(page)).toContainText(number);
+  await expect(receipt(page)).toContainText('Principal left after it');
+  await readable(page);
+
+  // The end before its time is only looked at.
+  await page.goto('/branch/teller/loan-payment');
+  await choose();
+  await page.getByLabel('What to pay').selectOption('close');
+  await expect(does).toContainText('The loan is paid back');
+
+  // The payment is taken back, and the client gets the cash.
+  await page.goto('/branch/teller/reversals');
+  await page.getByRole('link', { name: 'Take back' }).first().click();
+  await page.getByLabel('Reason').fill('The wrong loan');
+  await approve(await ask(page));
+  await expect(page.getByText('Pay the cash now and print the receipt.')).toBeVisible();
+  await page.goto('/branch/teller/transactions');
+  await expect(page.getByRole('table', { name: 'My transactions' })).toContainText('Loan payment, taken back');
+  await readable(page);
   await closeDrawer(page);
 });
 

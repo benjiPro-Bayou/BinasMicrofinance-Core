@@ -12,6 +12,7 @@ import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import type { Known } from './loan';
 import { zero } from '@binas/staff-web/loans/parts';
+import { duties as names, PaymentResult } from '@binas/staff-web/loans/payment';
 import { extras, read, some } from '@binas/staff-web/loans/words';
 
 export type Preview = Schemas['LoanPaymentPreview'];
@@ -75,24 +76,8 @@ function PayForm({ a, done, p }: Known & { p: Preview }) {
         <TextField label="Note" maxLength={200} value={f.note} onChange={(e) => set('note', e.target.value)} problem={saving.at('note')} />
       </Fields>
       {f.account_id && <Signers key={f.account_id} id={f.account_id} sum={typed(last ?? '')} onChange={setSigned} />}
-      {then.data?.problem ? <Note tone="bad">{read(then.data.problem)}{/[.?!]$/.test(then.data.problem) ? '' : '.'}</Note> : then.data?.result && <Result r={then.data.result} saves={closes ? then.data.close_saves : undefined} fee={closes ? then.data.close_fee : undefined} />}
+      {then.data?.problem ? <Note tone="bad">{read(then.data.problem)}{/[.?!]$/.test(then.data.problem) ? '' : '.'}</Note> : then.data?.result && <PaymentResult r={then.data.result} saves={closes ? then.data.close_saves : undefined} fee={closes ? then.data.close_fee : undefined} />}
     </Form>
-  );
-}
-
-const names = [['penalties', 'Penalties'], ['fees', 'Fees'], ['tax', 'Taxes'], ['interest', 'Interest'], ['principal', 'Principal']] as const;
-
-function Result({ r, saves, fee }: { r: NonNullable<Preview['result']>; saves?: string; fee?: string }) {
-  return (
-    <section aria-label="What this payment does" className="stack">
-      <Details items={[
-        ...names.filter(([key]) => !zero(r.amounts[key])).map(([key, name]) => [name, amount(r.amounts[key])] as [string, string]),
-        ...(zero(r.held) ? [] : [['Waits for the next payment', amount(r.held)] as [string, string]]),
-        ...(fee && !zero(fee) ? [['Of it for ending early', amount(fee)] as [string, string]] : []),
-        ...(saves && !zero(saves) ? [['Interest that is not paid any more', amount(saves)] as [string, string]] : []),
-        ['After it', r.closes ? 'The loan is paid back' : `${some(r.payments, 'payment')} left${r.next_on ? `, the next one ${amount(r.next_amount ?? '0')} on ${fullDay(r.next_on)}` : ''}${r.last_on ? `, the last one on ${fullDay(r.last_on)}` : ''}`],
-      ]} />
-    </section>
   );
 }
 

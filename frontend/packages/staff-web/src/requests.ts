@@ -48,7 +48,7 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
 const cash: Record<string, string> = {
   'cash.counter.open': '/teller', 'cash.counter.ask': '/teller/vault-requests', 'cash.counter.return': '/teller/vault-requests', 'cash.counter.give': '/teller/teller-to-teller', 'cash.counter.close': '/teller/end-of-day',
   'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
-  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'counter.opening.make': '/teller/new-savings',
+  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'counter.opening.make': '/teller/new-savings', 'counter.loan.make': '/teller/loan-payment',
   'counter.payment.undo': '/teller/reversals', 'counter.cheque.end': '/teller/returned-cheques',
   'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
 };

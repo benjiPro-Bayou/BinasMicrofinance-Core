@@ -40,13 +40,13 @@ test('without a sign in, the branch portal asks for it and goes on to the page',
 
 test('the menu of a teller shows what is still to come', async ({ page }) => {
   await page.goto('/branch/teller');
-  await page.getByRole('link', { name: 'Loan payment' }).last().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loan payment');
-  await expect(page.getByText('It comes with: Loans.')).toBeVisible();
+  await page.getByRole('link', { name: 'Bills' }).last().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bills');
+  await expect(page.getByText('It comes with: Payments to partners.')).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Counter' });
-  await expect(tabs.getByRole('link', { name: 'Loan payment' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Bills' }).click();
-  await expect(page).toHaveURL(/\/branch\/teller\/bills$/);
+  await expect(tabs.getByRole('link', { name: 'Bills' })).toHaveAttribute('aria-current', 'page');
+  await tabs.getByRole('link', { name: 'Exchange' }).click();
+  await expect(page).toHaveURL(/\/branch\/teller\/exchange$/);
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
   const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
   await box.fill('late');
