@@ -41,7 +41,7 @@ func (l *loan) adds(ctx context.Context, tx pgx.Tx, c change.Record, movement uu
 	if !e.Until.IsZero() {
 		until = &e.Until
 	}
-	l.events = append(l.events, event{id: id, Event: e})
+	l.events = append(l.events, event{id: id, movement: movement, Event: e})
 	_, err = tx.Exec(ctx, `INSERT INTO loans.event (id, loan_id, on_day, kind, amount, of, extra, until_on, terms, movement_id, change_id) VALUES ($1, $2, $3, $4, $5, nullif($6, ''), nullif($7, ''), $8, $9, $10, $11)`,
 		id, l.id, e.Date, e.Kind, e.Amount, e.Of, e.Extra, until, e.New, movement, c.ID)
 	return err
@@ -422,19 +422,29 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 		return 0, record.NotFound
 	case err != nil:
 		return 0, err
-	case !slices.Contains([]coreapi.LoanMovementKind{coreapi.LoanPayment, coreapi.LoanClosing, coreapi.LoanGoodwill, coreapi.LoanWaiver, coreapi.LoanRefund}, v.kind):
-		return 0, problem("not_undoable", "only payments, waivers and refunds are taken back here")
+	case !slices.Contains([]coreapi.LoanMovementKind{coreapi.LoanPayment, coreapi.LoanClosing, coreapi.LoanGoodwill, coreapi.LoanWaiver, coreapi.LoanRefund, coreapi.LoanNewTerms, coreapi.LoanRecovery}, v.kind):
+		return 0, problem("not_undoable", "only payments, waivers, refunds and new terms are taken back here")
 	case undone:
 		return 0, problem("already_undone", "this was taken back already")
 	case on.Before(c.BusinessDate.Add(-backDays)):
 		return 0, problem("too_old", fmt.Sprintf("this is more than %d days ago; book a new payment", backDays))
+	case l.replacedBy != nil:
+		return 0, problem("loan_replaced", "a new loan paid this one back")
+	case v.kind == coreapi.LoanRecovery && l.status == coreapi.LoanWrittenOff:
+		return m.unrecover(ctx, tx, c, l, which, v, *entry, in.Reason)
 	case l.status != coreapi.LoanRuns && l.status != coreapi.LoanPaidBack:
 		return 0, errOver
 	case office != l.office:
 		return 0, problem("office_changed", "this was booked in the office where the loan was before; book a new payment")
 	}
 	for n := range l.events {
-		if e := &l.events[n]; l.changes(e.Kind) && !e.undone && which.String() < e.id.String() {
+		e := &l.events[n]
+		if e.undone || e.movement == which || !(which.String() < e.id.String()) {
+			continue
+		}
+		// New terms were made from what was there. What came after them was
+		// worked out with them, only a night with a pause was not.
+		if e.Kind == calculation.Change || v.kind == coreapi.LoanNewTerms && e.Kind != calculation.Excuse {
 			return 0, errLater
 		}
 	}
@@ -507,9 +517,6 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id, which
 	}
 	return l.version, l.told(ctx, tx, c, "Taken back", map[string]any{"amount": l.words(v.amount), "from": v.value, "reason": in.Reason})
 }
-
-// changes says whether something gave the loan new terms.
-func (l *loan) changes(k calculation.EventKind) bool { return k == calculation.Change }
 
 // Paying says from which account a loan is paid, and whether by itself.
 func (m *Module) Paying(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.LoanPayingInput) (int, error) {
@@ -640,7 +647,7 @@ func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.Pr
 	if p.On != nil {
 		out.On = *p.On
 	}
-	if l.status != coreapi.LoanRuns && l.status != coreapi.LoanPaidBack {
+	if l.status == coreapi.LoanCancelled || l.status == coreapi.LoanSold {
 		out.Due = l.amounts(calculation.Amounts{})
 		return out, nil
 	}
@@ -666,6 +673,10 @@ func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.Pr
 			return nil
 		}
 		return err
+	}
+	if l.status == coreapi.LoanWrittenOff {
+		out.Due = l.amounts(calculation.Amounts{Principal: l.claim})
+		return out, nil
 	}
 	if err := l.countsFrom(out.On, today); err != nil {
 		out.Due = l.amounts(calculation.Amounts{})

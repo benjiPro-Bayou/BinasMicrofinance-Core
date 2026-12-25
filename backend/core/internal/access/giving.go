@@ -260,7 +260,7 @@ const administratorRole = "Administrator"
 // atBranch is what a loan officer does with clients and a manager checks.
 var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "groups.", "collateral.", "surveys.",
 	"accounts.account", "accounts.people", "accounts.staff", "accounts.block", "accounts.status", "accounts.charge", "accounts.overdraft", "accounts.term", "accounts.instruction", "shares.account", "shares.trade",
-	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection", "loans.payout", "loans.payment", "loans.account.paying"}
+	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection", "loans.payout", "loans.payment", "loans.change", "loans.account.paying"}
 
 // payments go in and out at the counter and in the back office. The order of
 // a court is only for the compliance office.
@@ -279,16 +279,16 @@ var startingRoles = []startingRole{
 		check: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule"}, both: []string{"limits.national", "watch.", "clients.risk", "clients.rule", "accounts.order", "loans.rule"}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
 		see:  []string{"limits.", "organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "jobs.", "reports.report", "loans."},
-		make: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment"}},
+		make: []string{"limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment", "loans.change"}},
 	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
 		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "organisation.employee", "cash.vault", "cash.drawer", "reports.report"},
 		make: []string{"ledger.", "matching.", "imports.", "shares.dividend", "reports.schedule", "reports.large"}},
 	{name: "Finance manager", description: "Looks after the books and checks the entries of the accountants", offices: coreapi.RoleOfficesAll, exports: true,
 		see: []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "organisation.employee", "cash.vault", "cash.drawer"}, check: []string{"ledger.", "matching.", "imports.", "shares.dividend", "reports.schedule", "reports.large"}},
 	{name: "District manager", description: "Looks after the branches of a district", offices: coreapi.RoleOfficesBelow,
-		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.product", "reports.report"}, check: slices.Concat(atBranch, payments, ofCash), both: []string{"limits.limit", "limits.exception", "limits.block.save"}},
+		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.product", "reports.report"}, check: slices.Concat(atBranch, payments, ofCash), both: []string{"limits.limit", "limits.exception", "limits.block.save", "loans.loss"}},
 	{name: "Branch manager", description: "Looks after one branch", offices: coreapi.RoleOfficesBelow,
-		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.calculator", "reports.report"}, make: []string{"limits.limit", "limits.exception", "limits.special.save"}, check: slices.Concat(atBranch, payments, ofCash)},
+		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.calculator", "reports.report"}, make: []string{"limits.limit", "limits.exception", "limits.special.save", "loans.loss"}, check: slices.Concat(atBranch, payments, ofCash)},
 	{name: "Supervisor", description: "Checks the work of the counter", offices: coreapi.RoleOfficesOwn,
 		see: []string{"limits.client", "limits.block", "limits.special", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, make: []string{"cash.drawer", "cash.vault"}, check: append(slices.Clone(payments), "cash.counter")},
 	{name: "Loan officer", description: "Looks after clients and their loans", offices: coreapi.RoleOfficesOwn,

@@ -104,6 +104,15 @@ func sheet(ctx context.Context, q database.Querier, k *personal.Keys, a *applica
 		_, has := written[l.Code]
 		out.Languages = append(out.Languages, coreapi.LoanFactsLanguage{Code: l.Code, Name: l.OwnName, There: has})
 	}
+	olds, err := replaced(ctx, q, a.replaces)
+	if err != nil {
+		return out, err
+	}
+	if olds = slices.DeleteFunc(olds, func(l *loan) bool { return l.client != p.client || l.status != coreapi.LoanRuns }); len(olds) > 0 {
+		if out.PaysBack, err = oldLoans(ctx, q, olds, today); err != nil {
+			return out, err
+		}
+	}
 	sum := func(text string) string { return a.currency + " " + text }
 	places := p.contract.Terms.Loan.Decimals
 	fees := decimal.Zero

@@ -8,9 +8,11 @@ import (
 
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/loans"
+	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
+	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/record"
 )
@@ -166,6 +168,61 @@ func (a *App) UndoLoanMovement(ctx context.Context, r coreapi.UndoLoanMovementRe
 		return nil, err
 	}
 	return coreapi.UndoLoanMovement200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) PreviewLoanTerms(ctx context.Context, r coreapi.PreviewLoanTermsRequestObject) (coreapi.PreviewLoanTermsResponseObject, error) {
+	out, err := loans.Terms(ctx, current(ctx).Pool, r.Id, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PreviewLoanTerms200JSONResponse(out), nil
+}
+
+func (a *App) ChangeLoanTerms(ctx context.Context, r coreapi.ChangeLoanTermsRequestObject) (coreapi.ChangeLoanTermsResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Change(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ChangeLoanTerms200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) LoseLoan(ctx context.Context, r coreapi.LoseLoanRequestObject) (coreapi.LoseLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Lose(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.LoseLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) RecoverLoan(ctx context.Context, r coreapi.RecoverLoanRequestObject) (coreapi.RecoverLoanResponseObject, error) {
+	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return a.loans.Recover(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.RecoverLoan200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+// loanMessages are what clients hear about their loans.
+func loanMessages() []messages.Kind {
+	field := func(name, text, sample string) messages.Field {
+		return messages.Field{Name: name, Text: text, Sample: sample}
+	}
+	kind := func(kind, name, title, body string, more ...messages.Field) messages.Kind {
+		return messages.Kind{Kind: kind, Name: name, Group: "Loans", Class: inside.PaymentClass, Fields: append([]messages.Field{field("loan", "Last digits of the loan", "0218")}, more...), First: []string{inside.SMS}, Title: title, Body: body}
+	}
+	amount := field("amount", "Amount", "ETB 1,500.00")
+	return []messages.Kind{
+		kind("loans.changed", "New terms of a loan", "Your loan has a new plan", "Your loan ending in [loan] has a new plan. Next payment: [amount] on [date]. Last payment: [until].", amount, field("date", "Next payment", "2027-01-27"), field("until", "Last payment", "2027-12-27")),
+		kind("loans.replaced", "Loan paid back with a new one", "Your old loan is paid back", "Your loan ending in [loan] is paid back with your new loan ending in [new].", field("new", "Last digits of the new loan", "0311")),
+		kind("loans.written_off", "Loan written off", "Please come to your branch", "Your loan ending in [loan] was not paid. You still owe [amount]. Please come to your branch.", amount),
+		kind("loans.sold", "Loan sold", "Your loan has a new owner", "Your loan ending in [loan] now belongs to [buyer]. Please pay there from now on.", field("buyer", "Buyer", "Example Bank")),
+	}
 }
 
 func (a *App) SaveLoanPaying(ctx context.Context, r coreapi.SaveLoanPayingRequestObject) (coreapi.SaveLoanPayingResponseObject, error) {

@@ -36,6 +36,10 @@ const AccountRecord = "loans.account"
 // next one counts as a step further.
 const wellDays = 30
 
+// cureAfter is for products that do not say after how many payments on time in
+// a row the late days from before new terms are forgotten.
+const cureAfter = 3
+
 // Module pays loans out and takes payments through the savings of clients.
 type Module struct {
 	Accounts *accounts.Module
@@ -90,9 +94,11 @@ type tranche struct {
 }
 
 type event struct {
-	id uuid.UUID
+	id, movement uuid.UUID
 	calculation.Event
 	undone bool
+	reason *string
+	files  []uuid.UUID
 }
 
 // loan is a loan that was paid out.
@@ -120,7 +126,9 @@ type loan struct {
 	nextOn, lastOn                       *day.Date
 	nextAmount                           *decimal.Decimal
 	lateDays, groupDays, lateMost        int
-	monthly                              decimal.Decimal
+	monthly, claim                       decimal.Decimal
+	replacedBy                           *uuid.UUID
+	chargedOff                           *day.Date
 	version                              int
 
 	events []event
@@ -134,7 +142,7 @@ func (l *loan) words(d decimal.Decimal) string {
 
 const loanColumns = `a.id, a.client_id, a.office_id, a.officer_id, a.product_id, a.application_id, a.group_id, a.money_id, a.control_id, a.number, a.currency, a.amount, a.contract, a.terms_from, a.books, a.booked, a.start_fees,
 	a.status, a.paid_on, a.closed_on, a.reason, a.purpose, a.sector, a.employer, a.insider, a.counts, a.well_paid, a.through, a.principal, a.to_come, a.owed, a.past, a.costs_owed, a.accrued, a.held, a.next_on, a.last_on,
-	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version, a.automatic`
+	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version, a.automatic, a.replaced_by, a.charged_off_on, a.claim`
 
 // readLoans gives loans without what happened to them.
 func readLoans(ctx context.Context, q database.Querier, rest string, args ...any) ([]*loan, error) {
@@ -150,7 +158,7 @@ func readLoans(ctx context.Context, q database.Querier, rest string, args ...any
 		var contract, from, books, booked, start []byte
 		if err := r.Scan(&l.id, &l.client, &l.office, &l.officer, &l.product, &l.application, &l.group, &l.money, &l.control, &l.number, &currency, &l.amount, &contract, &from, &books, &booked, &start,
 			&l.status, &l.paidOn, &l.closedOn, &l.reason, &l.purpose, &l.sector, &l.employer, &l.insider, &l.counts, &l.well, &l.through, &l.principal, &l.toCome, &l.owed, &l.past, &l.costs, &l.accrued, &l.held, &l.nextOn, &l.lastOn,
-			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version, &l.automatic); err != nil {
+			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version, &l.automatic, &l.replacedBy, &l.chargedOff, &l.claim); err != nil {
 			return nil, err
 		}
 		code = append(code, currency)
@@ -178,7 +186,7 @@ func whole(ctx context.Context, q database.Querier, list []*loan) error {
 	for n, l := range list {
 		byID[l.id], ids[n] = l, l.id
 	}
-	rows, err := q.Query(ctx, `SELECT loan_id, id, on_day, kind, amount, coalesce(of, ''), coalesce(extra, ''), until_on, terms, undone FROM loans.event WHERE loan_id = ANY($1) ORDER BY id`, ids)
+	rows, err := q.Query(ctx, `SELECT loan_id, id, on_day, kind, amount, coalesce(of, ''), coalesce(extra, ''), until_on, terms, undone, coalesce(movement_id, id), reason, files FROM loans.event WHERE loan_id = ANY($1) ORDER BY id`, ids)
 	if err != nil {
 		return err
 	}
@@ -186,7 +194,7 @@ func whole(ctx context.Context, q database.Querier, list []*loan) error {
 	var e event
 	var until *day.Date
 	var terms []byte
-	if _, err := pgx.ForEachRow(rows, []any{&id, &e.id, &e.Date, &e.Kind, &e.Amount, &e.Of, &e.Extra, &until, &terms, &e.undone}, func() error {
+	if _, err := pgx.ForEachRow(rows, []any{&id, &e.id, &e.Date, &e.Kind, &e.Amount, &e.Of, &e.Extra, &until, &terms, &e.undone, &e.movement, &e.reason, &e.files}, func() error {
 		x := e
 		if until != nil {
 			x.Until = *until
@@ -234,9 +242,19 @@ func holdLoan(ctx context.Context, tx pgx.Tx, id uuid.UUID, version *int) (*loan
 	return l, whole(ctx, tx, list)
 }
 
+// plan is what the client pays now: as it was agreed, or as it was changed.
+func (l *loan) plan() calculation.Loan {
+	for n := len(l.events) - 1; n >= 0; n-- {
+		if e := l.events[n]; e.Kind == calculation.Change && !e.undone {
+			return e.New.Loan
+		}
+	}
+	return l.contract.Terms.Loan
+}
+
 // end is the day of the last payment as it was agreed.
 func (l *loan) end() day.Date {
-	x := l.contract.Terms.Loan
+	x := l.plan()
 	if n := len(x.Dates); n > 0 {
 		return x.Dates[n-1].Due
 	}
@@ -291,7 +309,7 @@ func (l *loan) state(on day.Date) (calculation.State, error) {
 
 // stopped says that the loan is so late that only what is paid is income.
 func (l *loan) stopped(s calculation.State) bool {
-	return l.from.IncomeStops > 0 && s.GroupDays() >= l.from.IncomeStops
+	return l.chargedOff != nil || l.from.IncomeStops > 0 && s.GroupDays() >= l.from.IncomeStops
 }
 
 // target is what must be booked of a loan in this state. The difference to
@@ -535,9 +553,10 @@ func write(ctx context.Context, tx pgx.Tx, c change.Record, list ...*loan) error
 	b := &pgx.Batch{}
 	for _, l := range list {
 		b.Queue(`UPDATE loans.account SET client_id = $2, group_id = $3, office_id = $4, officer_id = $5, money_id = $6, booked = $7, start_fees = $8, status = $9, closed_on = $10, reason = $11, well_paid = $12, through = $13, principal = $14,
-			to_come = $15, owed = $16, past = $17, costs_owed = $18, accrued = $19, held = $20, next_on = $21, last_on = $22, next_amount = $23, late_days = $24, group_days = $25, late_most = $26, monthly = $27, version = $28, automatic = $29, change_id = $30 WHERE id = $1`,
+			to_come = $15, owed = $16, past = $17, costs_owed = $18, accrued = $19, held = $20, next_on = $21, last_on = $22, next_amount = $23, late_days = $24, group_days = $25, late_most = $26, monthly = $27, version = $28, automatic = $29,
+			replaced_by = $30, charged_off_on = $31, claim = $32, change_id = $33 WHERE id = $1`,
 			l.id, l.client, l.group, l.office, l.officer, l.money, l.booked, l.fees(), l.status, l.closedOn, l.reason, l.well, l.through, l.principal,
-			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, c.ID)
+			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, l.replacedBy, l.chargedOff, l.claim, c.ID)
 	}
 	return tx.SendBatch(ctx, b).Close()
 }
@@ -597,13 +616,13 @@ func (l *loan) told(ctx context.Context, tx pgx.Tx, c change.Record, what string
 	return events.Append(ctx, tx, c, AccountRecord+".saved", 1, record.Event{ID: &l.id, Version: l.version})
 }
 
-var statusNames = map[coreapi.LoanStatus]string{coreapi.LoanRuns: "Running", coreapi.LoanPaidBack: "Paid back", coreapi.LoanCancelled: "Given back in the first days", coreapi.LoanWrittenOff: "Written off"}
+var statusNames = map[coreapi.LoanStatus]string{coreapi.LoanRuns: "Running", coreapi.LoanPaidBack: "Paid back", coreapi.LoanCancelled: "Given back in the first days", coreapi.LoanWrittenOff: "Written off", coreapi.LoanSold: "Sold"}
 
 // ends closes a loan that is paid back.
 func (l *loan) ends(ctx context.Context, tx pgx.Tx, c change.Record, s calculation.State) error {
 	if s.Ended.IsZero() || l.toCome.IsPositive() || !s.Left.IsZero() || l.status != coreapi.LoanRuns {
 		return nil
 	}
-	l.status, l.closedOn, l.well = coreapi.LoanPaidBack, &c.BusinessDate, ptr(l.lateMost <= wellDays)
+	l.status, l.closedOn, l.well = coreapi.LoanPaidBack, &c.BusinessDate, ptr(l.lateMost <= wellDays && l.replacedBy == nil)
 	return ledger.CloseCustomer(ctx, tx, l.id)
 }
