@@ -114,9 +114,22 @@ func TestLoanPaymentsInCash(t *testing.T) {
 	}
 	l.loansFit()
 
+	// Its last cents are rounded up too.
+	l.does("/loans/"+loan+"/recoveries", object{"version": l.read("/loans/" + loan)["version"], "amount": "39998.97", "account_id": x.savings}, "")
+	pay(x.abel, loan, "1.10", nil, "too_much")
+	cents := pay(x.abel, loan, "1.05", nil, "")
+	if a := x.read("/loans/" + loan); a["claim"] != "0.00" {
+		t.Errorf("nothing is owed any more: %v", a["claim"])
+	}
+	x.rounded(2)
+	undo(cents["id"], "")
+	x.rounded(0)
+	l.loansFit()
+
 	// The last payment ends the loan.
-	end := x.abel.read("/counter/loans/" + other + "?what=close")["payment"].(object)["close"].(string)
-	pay(x.hana, other, end, object{"what": "close"}, "")
+	x.roundsUp(l, other, func(amount, expected string) object {
+		return pay(x.hana, other, amount, object{"what": "close"}, expected)
+	})
 	if a := x.read("/loans/" + other)["loan"].(object); a["status"] != "closed" {
 		t.Errorf("the end: %v", a)
 	}
@@ -126,5 +139,51 @@ func TestLoanPaymentsInCash(t *testing.T) {
 	l.loansFit()
 
 	// It waits for a second person like every other cash that comes in.
-	x.hana.alone().waits("POST", "/counter/loans", object{"loan_id": loan, "what": "pay", "amount": "10"})
+	x.hana.alone().waits("POST", "/counter/loans", object{"loan_id": loan, "what": "pay", "amount": "1"})
+}
+
+// rounded checks the income from cents that no coin pays.
+func (x *served) rounded(cents int) {
+	x.t.Helper()
+	if n := x.copy.db.Count(x.t, `SELECT (100 * coalesce(sum(credit - debit), 0))::int FROM ledger.line l JOIN ledger.account a ON a.id = l.account_id WHERE a.code = '41700'`); n != cents {
+		x.t.Errorf("rounded up: %d cents, not %d", n, cents)
+	}
+}
+
+// roundsUp ends a loan with cents that no coin pays: the client gives the next
+// amount that coins can pay, and the rest is income.
+func (x *served) roundsUp(l lent, loan string, pay func(amount, expected string) object) {
+	x.t.Helper()
+	l.paid(loan, x.other, "2026-12-24", "0.03", nil, "")
+	stood, had := l.stands(loan), cashAt(x.hana)
+	to := x.abel.read("/counter/loans/" + loan + "?what=close")
+	p := to["payment"].(object)
+	if words(to["cash_step"], p["close"], p["result"].(object)["amount"], p["result"].(object)["rounded"]) != "0.05 27999.97 27999.97 0.03" {
+		x.t.Errorf("before the last payment: %v", to)
+	}
+	pay("27999.97", "cash_step")
+	pay("27999.95", "ending_changed")
+	pay("28000.05", "ending_changed")
+	last := pay("28000.00", "")
+	receipt := x.hana.read("/counter/payments/" + last["id"].(string))
+	if words(receipt["amount"], receipt["rounded"], receipt["balance"]) != "28000.00 0.03 0.00" || l.last(loan)["amount"] != "27999.97" {
+		x.t.Errorf("the last payment: %v %v", receipt, l.last(loan))
+	}
+	x.rounded(3)
+	if a := x.read("/loans/" + loan)["loan"].(object); a["status"] != "closed" {
+		x.t.Errorf("the end: %v", a)
+	}
+	l.loansFit()
+
+	// The client gets everything back.
+	back := x.hana.does("/counter/payments/"+last["id"].(string)+"/undoing", object{"reason": "The wrong loan"}, "")
+	if first := x.hana.read("/counter/payments/" + back["id"].(string)); words(first["amount"], first["rounded"]) != "-28000.00 -0.03" {
+		x.t.Errorf("taken back: %v", first)
+	}
+	if now := words(l.stands(loan), cashAt(x.hana)); now != words(stood, had) {
+		x.t.Errorf("the loan and the drawer: %s", now)
+	}
+	x.rounded(0)
+	l.loansFit()
+	pay("28000.00", "")
 }

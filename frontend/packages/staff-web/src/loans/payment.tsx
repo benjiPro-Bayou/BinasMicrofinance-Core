@@ -16,6 +16,7 @@ export function PaymentResult({ r, saves, fee }: { r: Schemas['LoanPaymentResult
         ...(zero(r.held) ? [] : [['Waits for the next payment', amount(r.held)] as [string, string]]),
         ...(fee && !zero(fee) ? [['Of it for ending early', amount(fee)] as [string, string]] : []),
         ...(saves && !zero(saves) ? [['Interest that is not paid any more', amount(saves)] as [string, string]] : []),
+        ...(r.rounded ? [['Rounded up, no coin is smaller', amount(r.rounded)] as [string, string]] : []),
         ['After it', r.closes ? 'The loan is paid back' : `${some(r.payments, 'payment')} left${r.next_on ? `, the next one ${amount(r.next_amount ?? '0')} on ${fullDay(r.next_on)}` : ''}${r.last_on ? `, the last one on ${fullDay(r.last_on)}` : ''}`],
       ]} />
     </section>

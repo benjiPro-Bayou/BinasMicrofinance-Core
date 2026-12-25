@@ -85,6 +85,7 @@
       {"code": "41400", "name": "Penalty income", "kind": "income", "parent": "40000"},
       {"code": "41500", "name": "Recovered loans", "kind": "income", "parent": "40000"},
       {"code": "41600", "name": "Cash surplus", "kind": "income", "parent": "40000"},
+      {"code": "41700", "name": "Cash rounding", "kind": "income", "parent": "40000"},
       {"code": "50000", "name": "Expenses", "kind": "expense", "header": true},
       {"code": "51100", "name": "Interest on deposits", "kind": "expense", "parent": "50000"},
       {"code": "52100", "name": "Salaries", "kind": "expense", "parent": "50000", "tag": "Staff", "manual": "both"},
@@ -110,6 +111,7 @@
       "remittances_to_pay": "22400",
       "remittance_fees": "41300",
       "money_back": "53300",
+      "cash_rounding": "41700",
       "suspense": "22700",
       "retained_earnings": "32100"
     }

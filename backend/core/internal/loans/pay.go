@@ -131,6 +131,7 @@ type pay struct {
 	was   calculation.State // before and after it, today
 	is    calculation.State
 	early decimal.Decimal
+	most  *decimal.Decimal // what the loan takes, when this was refused
 }
 
 // tries works out what a payment does. Money that the loan does not need is
@@ -147,10 +148,12 @@ func (l *loan) tries(what coreapi.LoanPaymentWhat, on, today day.Date, amount de
 			return p, err
 		}
 		if !s.Total.Equal(amount) {
+			p.most = &s.Total
 			return p, httpapi.Wrong("amount", "ending_changed", "on "+on.String()+" the loan ends with "+l.words(s.Total))
 		}
 	}
-	return p, l.after(&p, today)
+	err = l.after(&p, today)
+	return p, err
 }
 
 // after compares the loan with and without something that happens now.
@@ -165,6 +168,7 @@ func (l *loan) after(p *pay, today day.Date) (err error) {
 	}
 	if more := p.is.Back.Sub(p.was.Back); more.IsPositive() && p.event.Kind != calculation.Return {
 		most := decimal.Max(p.event.Amount.Sub(more), decimal.Zero)
+		p.most = &most
 		return httpapi.Wrong("amount", "too_much", "this payment can be at most "+l.words(most))
 	}
 	for _, x := range p.is.Payments {
@@ -641,8 +645,9 @@ func (m *Module) takeOne(ctx context.Context, tx pgx.Tx, c change.Record, l *loa
 	return err
 }
 
-// Payment says what a loan needs on a day, and what a payment would do.
-func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.PreviewLoanPaymentParams) (out coreapi.LoanPaymentPreview, err error) {
+// Payment says what a loan needs on a day, and what a payment would do. In cash
+// it goes in steps.
+func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.PreviewLoanPaymentParams, step *decimal.Decimal) (out coreapi.LoanPaymentPreview, err error) {
 	l, err := one(ctx, q, id)
 	if err != nil {
 		return out, err
@@ -718,6 +723,7 @@ func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.Pr
 	if closes {
 		what = coreapi.LoanCloses
 		sum, err = l.asked(*out.Close, "amount")
+		sum = nextStep(sum, step)
 	} else {
 		sum, err = l.asked(*p.Amount, "amount")
 	}
@@ -727,12 +733,15 @@ func Payment(ctx context.Context, q database.Querier, id uuid.UUID, p coreapi.Pr
 	if p.Extra != nil {
 		extra = *p.Extra
 	}
-	x, err := l.tries(what, out.On, today, sum, extra)
+	x, rounded, err := l.triesCash(what, out.On, today, sum, extra, step)
 	if err != nil {
 		return out, says(err)
 	}
 	o := x.is.Outlook()
-	out.Result = &coreapi.LoanPaymentResult{Amount: l.text(sum), Amounts: l.amounts(paidIn(x.is).Sub(paidIn(x.was))), Early: l.text(x.early), Held: l.text(x.is.Held.Add(x.is.Back)), Closes: !x.is.Ended.IsZero(), Payments: o.Count, Interest: l.text(o.Interest)}
+	out.Result = &coreapi.LoanPaymentResult{Amount: l.text(x.event.Amount), Amounts: l.amounts(paidIn(x.is).Sub(paidIn(x.was))), Early: l.text(x.early), Held: l.text(x.is.Held.Add(x.is.Back)), Closes: !x.is.Ended.IsZero(), Payments: o.Count, Interest: l.text(o.Interest)}
+	if rounded.IsPositive() {
+		out.Result.Rounded = ptr(l.text(rounded))
+	}
 	if o.Count > 0 {
 		out.Result.NextOn, out.Result.NextAmount, out.Result.LastOn = &o.Next, ptr(l.text(o.NextPay)), &o.Last
 	}
