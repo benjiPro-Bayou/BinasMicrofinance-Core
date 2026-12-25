@@ -2,7 +2,7 @@ import type { Browser, Page } from '@playwright/test';
 import { newRequestNumber } from '@binas/api-client';
 import { addPerson, newFamily, open, pick } from '../../../tests/clients';
 import { ownBranch } from '../../../tests/limits';
-import { lends } from '../../../tests/loans';
+import { accepted, lends, runs } from '../../../tests/loans';
 import { approve, change, put, second, send, sendBack } from '../../../tests/people';
 import { expect, readable, readableTabs, test } from '../../../tests/quiet';
 
@@ -120,4 +120,44 @@ test('the credit committee votes and plans its meeting', async ({ page, browser 
   await change(page);
   await open(page, `${home}/committee`, 'Meetings');
   await expect(row).toContainText('One loan, not agreed');
+});
+
+test('a manager sees which loans are late, what is ready to pay out, and new terms beside the old ones', async ({ page, browser }) => {
+  test.slow();
+  const ready = await accepted(page);
+  const { loan } = await runs(page);
+  await open(page, home);
+  for (const name of ['Loans to pay out', 'New terms and losses', 'Loans', 'Portfolio at risk']) await expect(figure(page, name).first()).toContainText(/\d/);
+
+  await open(page, `${home}/portfolio-at-risk`);
+  await expect(figure(page, 'Late loans')).toContainText(/Of \d+ loans?/);
+  await expect(page.getByRole('table', { name: 'Loan officers' })).toContainText('Selam');
+  await page.getByRole('button', { name: '31 to 60 days' }).click();
+  await expect(page.getByRole('heading', { name: 'Late loans, 31 to 60 days' })).toBeVisible();
+  await expect(page.getByText('No loan is late here.')).toBeVisible();
+  await readable(page);
+
+  await open(page, `${home}/payouts`);
+  await page.getByRole('tab', { name: 'Ready to pay out' }).click();
+  await expect(page.getByRole('table', { name: 'Ready to pay out' })).toContainText(ready.almaz.name);
+  await readable(page);
+
+  // Twice as long: the client pays more in all.
+  const { version } = await get<{ version: number }>(page, `/loans/${loan}`);
+  const { business_date: today } = await get<{ business_date: string }>(page, '/jobs');
+  const first = new Date(`${today}T00:00:00Z`);
+  first.setUTCMonth(first.getUTCMonth() + 1);
+  const asked = await page.request.post(`/v1/loans/${loan}/terms`, { data: { version, count: 24, first_on: first.toISOString().slice(0, 10), everything: true, reason: 'The harvest was late', files: [] }, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  expect(asked.status(), await asked.text()).toBe(202);
+  const { request_id: id } = await asked.json() as { request_id: string };
+  const checker = await other(browser);
+  await open(checker, `${home}/new-terms`);
+  await checker.getByRole('row').filter({ has: checker.getByRole('link', { name: 'Check' }) }).last().waitFor();
+  await open(checker, `${home}/to-check/${id}`);
+  const terms = checker.getByRole('region', { name: 'What the new terms do' });
+  await expect(terms.getByRole('table', { name: 'Now and then' })).toContainText('24');
+  await expect(terms).toContainText(/\d more than now/);
+  await readable(checker);
+  await checker.context().close();
+  await approve(id);
 });

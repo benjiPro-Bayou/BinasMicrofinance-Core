@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Clock, FileSpreadsheet, FileText, Play, Printer } from 'lucide-react';
-import { Button, Card, Fields, Figures, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
+import { Bars, Button, Card, Fields, Figures, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from './core';
 import { amount } from './amounts';
@@ -71,21 +71,12 @@ export const factOf = (f: Schemas['ReportFact']) => (/^\d{4}-\d\d-\d\d$/.test(f.
 const isNumber = (c: Schemas['ReportColumn']) => c.type === 'number' || c.type === 'whole';
 
 /** The first number of each row as a bar. The table below holds every value. */
-function Bars({ of }: { of: Result }) {
+function Chart({ of }: { of: Result }) {
   const at = of.columns.findIndex(isNumber);
-  const rows = of.rows.slice(0, 40).map((r) => ({ name: shown(of.columns[0]!.type, r[0] ?? null), value: Number(r[at] ?? 0), text: shown(of.columns[at]!.type, r[at] ?? null) }));
-  const largest = Math.max(...rows.map((r) => Math.abs(r.value)), 0) || 1;
+  const rows = of.rows.slice(0, 40);
   return (
     <Card title={of.columns[at]!.name}>
-      <ul className="bars">
-        {rows.map((r, n) => (
-          <li key={n}>
-            <span>{r.name}</span>
-            <span className="bar-line"><span className="bar" style={{ width: `${Math.abs(r.value) / largest * 100}%` }} /></span>
-            <span className="num">{r.text}</span>
-          </li>
-        ))}
-      </ul>
+      <Bars items={rows.map((r) => ({ name: shown(of.columns[0]!.type, r[0] ?? null), value: Number(r[at] ?? 0), text: shown(of.columns[at]!.type, r[at] ?? null) }))} />
       {of.count > rows.length && <p className="soft">The first {rows.length} of {amount(String(of.count))}. The report holds all.</p>}
     </Card>
   );
@@ -105,7 +96,7 @@ export function Shown({ of, largeBelow }: { of: Result; largeBelow?: boolean }) 
       </p>
       {of.more && <Note tone="wait">There are more than 20,000 rows, so there is no total and no file at once. Choose fewer days or one office{largeBelow ? ', or ask for the large file below' : ''}.</Note>}
       {figure >= 0 && of.rows[0] && <Figures items={[{ name: of.columns[figure]!.name, value: shown(of.columns[figure]!.type, of.rows[0][figure] ?? null) }]} />}
-      {chart && <Bars of={of} />}
+      {chart && <Chart of={of} />}
       {letter !== undefined && of.rows.length === 0 && <Note>Nothing fits, so there is no letter.</Note>}
       {letter !== undefined && of.rows.map((r, n) => (
         <article key={n} className="letter">{letter.replace(/\{([^{}\n]+)\}/g, (_, name: string) => { const at = of.columns.findIndex((c) => c.name === name); return shown(of.columns[at]!.type, r[at] ?? null); })}</article>
@@ -298,6 +289,6 @@ function Tile({ report, choices }: { report: Report; choices: Schemas['ReportCho
   const at = of.columns.findIndex(isNumber);
   if (of.rows.length === 0) return box(<p className="soft">Nothing yet.</p>);
   if (of.kind === 'number' && at >= 0) return box(<><strong className="figure num">{shown(of.columns[at]!.type, of.rows[0]![at] ?? null)}</strong><span className="soft">{days || report.description}</span></>);
-  if (of.kind === 'chart' && at > 0) return <Bars of={{ ...of, rows: of.rows.slice(0, 12), columns: of.columns.map((c, n) => (n === at ? { ...c, name: report.name } : c)) }} />;
+  if (of.kind === 'chart' && at > 0) return <Chart of={{ ...of, rows: of.rows.slice(0, 12), columns: of.columns.map((c, n) => (n === at ? { ...c, name: report.name } : c)) }} />;
   return box(<Shown of={{ ...of, rows: of.rows.slice(0, 8) }} />);
 }

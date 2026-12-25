@@ -42,6 +42,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
 const accounting: Record<string, [path: string, own?: boolean]> = {
   'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
   'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
+  'provisions.month': ['provisions', true], 'provisions.entry': ['provisions', true], 'provisions.rule': ['provisions'],
 };
 
 /** Pages of the branch portal. */
@@ -132,6 +133,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
   if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);
+  if (action.startsWith('recovery.')) return `/back-office/late-loans${action === 'recovery.rule.save' ? '' : `/${address?.match(/\/late-loans\/([^/?]+)/)?.[1] ?? record}`}`;
   if (action === 'committee.meeting.save') return '/branch-manager/committee';
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {

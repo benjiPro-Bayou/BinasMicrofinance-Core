@@ -16,13 +16,14 @@ export const records: Record<string, string> = {
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',
   'clients.client': 'Client', 'clients.paper': 'Paper of a client', 'clients.note': 'Note', 'clients.rule': 'Rules for clients', 'groups.meeting': 'Meeting',
   'collateral.item': 'Security of a client', 'surveys.survey': 'Survey of a client',
-  'loans.application': 'Loan application', 'complaints.complaint': 'Complaint', 'complaints.rule': 'Days to answer a complaint', 'committee.meeting': 'Meeting of the credit committee', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients', 'loans.account': 'Loan',
+  'loans.application': 'Loan application', 'recovery.loan': 'Late loan', 'recovery.rule': 'Steps for late loans', 'complaints.complaint': 'Complaint', 'complaints.rule': 'Days to answer a complaint', 'committee.meeting': 'Meeting of the credit committee', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients', 'loans.account': 'Loan',
   'matching.source': 'Account at a bank or company', 'matching.line': 'Line of a statement', 'matching.match': 'Matched lines',
   'accounts.account': 'Account', 'accounts.handover': 'Unclaimed money for the authority', 'accounts.unclaimed_rule': 'Rule for unclaimed money', 'shares.account': 'Share account', 'shares.dividend': 'Dividend',
   'limits.limit': 'Limit of an office', 'limits.national': 'Limits of the National Bank', 'limits.special': 'Special limit', 'limits.exception': 'Exception', 'limits.block': 'Client block', 'limits.rule': 'Rules for blocks',
   'monitoring.alert': 'Alert', 'monitoring.case': 'Case', 'monitoring.rule': 'Rule that looks at payments', 'monitoring.payment': 'Payment that waited', 'monitoring.large': 'Large cash',
   'authority.ratio': 'Ratio', 'authority.form': 'What the authority wants', 'authority.report': 'Report for the authority',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
+  'provisions.month': 'Provisions of a month', 'provisions.rule': 'Rule for provisions',
 };
 /** Groups and centers are kept like clients, so only the action tells them apart. */
 export const recordName = (record: string, action = '') => (record === 'clients.client' && action.startsWith('groups.') ? 'Group or center' : records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' '));

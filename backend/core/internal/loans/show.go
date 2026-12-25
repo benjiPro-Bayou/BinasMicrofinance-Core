@@ -55,6 +55,15 @@ func Loans(ctx context.Context, q database.Querier, p coreapi.ListLoansParams) (
 	if p.Late != nil && *p.Late {
 		where += " AND a.status = 'active' AND a.past > 0"
 	}
+	if p.DaysFrom != nil {
+		put("a.late_days >= (", *p.DaysFrom)
+	}
+	if p.DaysTo != nil {
+		put("a.late_days <= (", *p.DaysTo)
+	}
+	if p.Currency != nil {
+		put("a.currency = (", *p.Currency)
+	}
 	if p.Officer != nil {
 		put("a.officer_id = (", *p.Officer)
 	}
