@@ -204,6 +204,7 @@ func TestCasesThatNobodyElseSees(t *testing.T) {
 	if owner.user == rahel.user {
 		other = dawit
 	}
+	s.expect("who can have it", texts(rahel.items("/monitoring/people?office="+s.bole), "name"), "dawit watch, rahel watch")
 	path := "/monitoring/alerts/" + first
 	caseID := newID()
 	decide := object{"version": 1, "state": "case", "case_id": caseID, "reason": "She has no such income"}
