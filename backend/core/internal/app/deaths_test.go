@@ -49,6 +49,9 @@ func TestDeathOfAClient(t *testing.T) {
 	l.does(d.at+"/record", in, "")
 	l.does("/deaths/"+newID()+"/record", with(in, object{"files": []any{l.upload("second.pdf", "%PDF-1.7 second", "")}}), "death_there")
 	x := l.read(d.at)
+	if code, got := l.file("GET", d.at+"/files/"+paper, ""); code != 200 || got != "%PDF-1.7 certificate" {
+		t.Errorf("the paper: %d %s", code, got)
+	}
 	first := x["loans"].([]any)[0].(object)
 	// 40,000 and the interest of 17 days.
 	l.expect("the loan", words(first["stopped_on"], first["owed"], first["payer"], first["claim"].(object)["state"], first["loan"].(object)["late_days"]), "2026-01-15 40329.03 insurer asked 0")
