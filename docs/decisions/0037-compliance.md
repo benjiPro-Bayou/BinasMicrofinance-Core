@@ -1,0 +1,48 @@
+# 37. Unusual payments and cases (piece 2K, the first part)
+
+**The rules look after the payment, never inside it.** A job reads the new payments
+every 20 seconds, adds them to one sum for each client and day, and asks the rules about the
+clients who paid. A payment never waits for it, and no row is shared by all payments. The
+job reads only what is surely finished: it takes a time, waits until every change that was open at that
+time has ended, and reads up to there. So nothing is counted twice or left out.
+
+**Four rules, all changed in the portal with a second person:**
+
+| Rule | What it finds |
+|---|---|
+| Far more than usual | A day above an amount and above a number of times the usual day of this client. With fewer than three days of history, the missing days count as nothing |
+| Many small cash deposits | Several deposits below an amount that together reach it. Very small ones are left out by a percentage |
+| Money comes in and leaves at once | Most of what came in goes out again within some days |
+| An account that slept is used | Money leaves an account some days after it was woken |
+
+They count in the currency of the institution. Transfers between accounts of the same client are
+left out, and money from a loan explains what is taken out afterwards. A payment that was taken back
+does not count. A rule tells of a client once for the days that it looks at, not for each payment.
+
+**The amounts are samples.** The file for Ethiopia comes with examples so that there is something to
+see. Nobody from compliance has confirmed them.
+
+**One owner decides.** The alert goes to the person with the fewest open alerts of those who may decide at that
+office. Only the owner decides, with a reason, and another person of the compliance office checks it.
+An alert ends with "nothing was wrong" or goes into a case.
+
+**Nobody else hears that a case exists.** The views of alerts and cases are marked as secret in
+the catalogue of actions. For somebody without them:
+
+- the audit trail, its files and the history of a record leave these lines out,
+- requests are not found, and the report about requests does not count them,
+- the page of the client shows nothing. When a case ends with "higher risk" or "block", this is only
+  written down in the case. It is done on the page of the client, as always, and nothing there names the case,
+- messages say only that something new waits under Compliance,
+- there is no report view, so the report builder cannot reach them.
+
+**Administrators do not see cases either**, and the auditor does not. But the first people of the compliance office
+need their role from somebody. So an administrator can give these rights to others, with a
+second administrator, and never to a role that they have themselves. Every such step is on the audit trail.
+An emergency right cannot open cases. The setup wizard asks for two people in the
+compliance office, because nobody else can check their work.
+
+**Nothing is sent outside.** A case that ends with a report holds the text for the authority. A person
+sends it by the way the authority wants, and writes down the day and the receipt. Only then is the case over.
+
+**The numbers of cases have no holes** (K-1, K-2), so nobody can say that one was hidden.

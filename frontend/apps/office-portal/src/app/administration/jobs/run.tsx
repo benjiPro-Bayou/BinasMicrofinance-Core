@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Chip, Figures, Note, Table, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '@binas/staff-web/core';
@@ -34,11 +34,15 @@ export function took(from: string, until?: string) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
+/** A step with a part for each office has hundreds of them, which no browser shows quickly. */
+const shownAtFirst = 20;
+
 /** One run of a job: its steps in their order and the parts of each. */
 export function Run({ id }: { id: string }) {
   const run = useLoad(`run ${id}`, (signal) => core.GET('/job-runs/{id}', { params: { path: { id } }, signal }));
   const saving = useSaving();
   const { makes } = useRights();
+  const [all, setAll] = useState(false);
   useWatch(run.data?.run.state === 'running', run.again);
   const repeat = async (part: string) => {
     await saving.save({ part }, (header) => core.POST('/job-parts/{id}/again', { params: { path: { id: part }, header } }));
@@ -47,7 +51,10 @@ export function Run({ id }: { id: string }) {
   return (
     <Loaded from={run}>{({ run: r, name, steps }) => {
       const parts = steps.flatMap((s) => s.parts);
-      const rows = steps.flatMap((s, n): Row[] => (s.parts.length ? s.parts.map((p) => ({ key: p.id, order: n + 1, step: s, part: p })) : [{ key: String(n), order: n + 1, step: s }]));
+      // Parts that are not ready are always there.
+      const shown = (s: Row['step']) => s.parts.filter((p, n) => all || n < shownAtFirst || p.state !== 'done');
+      const hidden = steps.reduce((sum, s) => sum + s.parts.length - shown(s).length, 0);
+      const rows = steps.flatMap((s, n): Row[] => (s.parts.length ? shown(s).map((p) => ({ key: p.id, order: n + 1, step: s, part: p })) : [{ key: String(n), order: n + 1, step: s }]));
       const troubles = parts.flatMap((p) => p.troubles);
       const goal = r.job === 'day_end';
       return (
@@ -69,6 +76,7 @@ export function Run({ id }: { id: string }) {
             { name: 'Result', cell: (x) => (x.step.later ? <Chip tone="off">{`Comes with: ${x.step.later}`}</Chip> : <><StateOf state={x.part?.state ?? x.step.state} troubles={x.part?.troubles.length} />{x.part?.error && <span className="soft">{x.part.error}</span>}</>) },
             { name: '', cell: (x) => (x.part?.state === 'failed' && makes('jobs.part.again') ? <Button disabled={saving.busy} aria-label={`Run again: ${x.step.text}, ${x.part.name}`} onClick={() => void repeat(x.part!.id)}>Run again</Button> : null) },
           ]} />
+          {hidden > 0 && <div className="row"><Button onClick={() => setAll(true)}>Show {hidden.toLocaleString('en-US')} more parts that are ready</Button></div>}
           {troubles.length > 0 && <Table label="Records that failed" rows={troubles} rowKey={(t) => t.record_id} columns={[{ name: 'Record', cell: (t) => <span className="num">{t.record_id}</span> }, { name: 'Why', cell: (t) => t.error }]} />}
           <Note>The work is cut into parts that run at the same time. When a part fails, only this part runs again, and nothing is done twice. When one record fails, it is listed here and the others go on.</Note>
         </>
