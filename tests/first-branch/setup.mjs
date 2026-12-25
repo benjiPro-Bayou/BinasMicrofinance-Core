@@ -100,13 +100,14 @@ export async function setUp(password, codes, list, say) {
     fee_income: accounts['41200'], penalty_income: accounts['41400'], recovery_income: accounts['41500'], losses: accounts['53200'], goodwill: accounts['53300'], overpayment: accounts['21800'],
   };
   s.products.business = await add('/products/loan', 'Business loan', 'BUS', { ...loan, amount_least: '5000', amount_usual: '40000', amount_most: '900000', count_least: 3, count_usual: 12, count_most: 36, unit: 'months', committee_above: '200000' }, sample);
-  s.products.group = await add('/products/loan', 'Group loan', 'GRP', { ...loan, amount_least: '2000', amount_usual: '15000', amount_most: '60000', count_least: 8, count_usual: 24, count_most: 52, unit: 'weeks' }, { date: s.first, amount: '15000' });
+  s.products.group = await add('/products/loan', 'Group loan', 'GRP', { ...loan, savings_percent: '10', amount_least: '2000', amount_usual: '15000', amount_most: '60000', count_least: 8, count_usual: 24, count_most: 52, unit: 'weeks' }, { date: s.first, amount: '15000' });
 
   await oldBooks(s, abel, say);
 
   say('drawers and the cash of the vaults');
   // Up to 5,000 a day a client takes out without a second person.
-  await abel.put(`/counter/rules/${newID()}`, { version: 0, alone: '5000', elsewhere: '25000', reason: 'As the board decided' });
+  const rule = (await abel.read('/counter/rules')).items.find((r) => !r.office) ?? { id: newID(), version: 0 };
+  await abel.put(`/counter/rules/${rule.id}`, { version: rule.version, alone: '5000', elsewhere: '25000', reason: 'As the board decided' });
   for (const [office, boss, cash, windows] of [['Bole', 'ruth.kebede', 900000, { 'Window 1': 'martha.assefa', 'Window 2': 'biniam.haile' }], ['Merkato', 'mikael.tadesse', 500000, { 'Window 1': 'sara.worku' }]]) {
     const at = s.offices[office];
     for (const [name, teller] of Object.entries(windows)) {

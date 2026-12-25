@@ -84,7 +84,8 @@ how late the loan is and what the payment does. `ruth.kebede` approves.
 `samuel.lema` approves.
 
 **A group.** `selam.girma`: Collection sheets, New sheet, the group "Selam savers". A
-teller counts the cash under Collection sheets.
+teller counts the cash under Collection sheets. A tenth of each loan of the group stays
+held in the savings of the member until it is paid back.
 
 **Late loans.** `selam.girma`: Late loans. Write down a call and a promise.
 
