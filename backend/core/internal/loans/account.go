@@ -112,7 +112,7 @@ type loan struct {
 	paidOn                               day.Date
 	closedOn                             *day.Date
 	reason, purpose, sector, employer    *string
-	insider, counts                      bool
+	insider, counts, automatic           bool
 	well                                 *bool
 	through                              day.Date
 	principal, toCome, owed, past        decimal.Decimal
@@ -134,7 +134,7 @@ func (l *loan) words(d decimal.Decimal) string {
 
 const loanColumns = `a.id, a.client_id, a.office_id, a.officer_id, a.product_id, a.application_id, a.group_id, a.money_id, a.control_id, a.number, a.currency, a.amount, a.contract, a.terms_from, a.books, a.booked, a.start_fees,
 	a.status, a.paid_on, a.closed_on, a.reason, a.purpose, a.sector, a.employer, a.insider, a.counts, a.well_paid, a.through, a.principal, a.to_come, a.owed, a.past, a.costs_owed, a.accrued, a.held, a.next_on, a.last_on,
-	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version`
+	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version, a.automatic`
 
 // readLoans gives loans without what happened to them.
 func readLoans(ctx context.Context, q database.Querier, rest string, args ...any) ([]*loan, error) {
@@ -150,7 +150,7 @@ func readLoans(ctx context.Context, q database.Querier, rest string, args ...any
 		var contract, from, books, booked, start []byte
 		if err := r.Scan(&l.id, &l.client, &l.office, &l.officer, &l.product, &l.application, &l.group, &l.money, &l.control, &l.number, &currency, &l.amount, &contract, &from, &books, &booked, &start,
 			&l.status, &l.paidOn, &l.closedOn, &l.reason, &l.purpose, &l.sector, &l.employer, &l.insider, &l.counts, &l.well, &l.through, &l.principal, &l.toCome, &l.owed, &l.past, &l.costs, &l.accrued, &l.held, &l.nextOn, &l.lastOn,
-			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version); err != nil {
+			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version, &l.automatic); err != nil {
 			return nil, err
 		}
 		code = append(code, currency)
@@ -304,12 +304,9 @@ func (l *loan) target(s calculation.State) (books, error) {
 		}
 	}
 	put(l.control, s.Left.Neg())
-	put(l.books.Overpayment, s.Held)
+	put(l.books.Overpayment, s.Held.Add(s.Back))
 	// What is paid, or went into new principal, is not receivable any more.
-	var gone calculation.Amounts
-	for _, p := range s.Payments {
-		gone = gone.Add(p.Paid)
-	}
+	gone := paidIn(s)
 	for _, d := range s.Dues {
 		gone = gone.Add(d.Moved)
 	}
@@ -335,6 +332,14 @@ func (l *loan) target(s calculation.State) (books, error) {
 		return nil, err
 	}
 	return out, l.divide(put, gone.Tax, l.taxTo(s), uuid.Nil)
+}
+
+// paidIn is all that was paid until now, by what it paid.
+func paidIn(s calculation.State) (a calculation.Amounts) {
+	for _, p := range s.Payments {
+		a = a.Add(p.Paid)
+	}
+	return a
 }
 
 // divide puts an amount on several accounts by their weights.
@@ -478,7 +483,7 @@ func (l *loan) feeLines(list []startFee, back bool) (out []ledger.Line, err erro
 func (l *loan) stands(s calculation.State) {
 	owed := s.Owed()
 	l.through, l.principal, l.owed, l.costs = s.On, s.Left, owed.Total(), owed.Total().Sub(owed.Principal)
-	l.past, l.accrued, l.held = past(s).Total(), s.Accrued, s.Held
+	l.past, l.accrued, l.held = past(s).Total(), s.Accrued, s.Held.Add(s.Back)
 	_, l.toCome = l.terms(s.On)
 	o := s.Outlook()
 	l.nextOn, l.nextAmount = nil, nil
@@ -503,10 +508,10 @@ func (l *loan) insert(ctx context.Context, tx pgx.Tx, c change.Record) error {
 	l.version = 1
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO loans.account (id, client_id, office_id, officer_id, product_id, application_id, group_id, money_id, control_id, number, currency, amount, contract, terms_from, books, booked, start_fees, status, paid_on, purpose, sector, employer,
-			insider, counts, through, principal, to_come, owed, past, costs_owed, accrued, held, next_on, last_on, next_amount, late_days, group_days, late_most, monthly, version, change_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, 1, $40)`,
+			insider, counts, through, principal, to_come, owed, past, costs_owed, accrued, held, next_on, last_on, next_amount, late_days, group_days, late_most, monthly, automatic, version, change_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, 1, $41)`,
 		l.id, l.client, l.office, l.officer, l.product, l.application, l.group, l.money, l.control, l.number, l.currency.Code(), l.amount, l.contract, l.from, l.books, l.booked, l.fees(), l.status, l.paidOn, l.purpose, l.sector, l.employer,
-		l.insider, l.counts, l.through, l.principal, l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, c.ID); err != nil {
+		l.insider, l.counts, l.through, l.principal, l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.automatic, c.ID); err != nil {
 		return err
 	}
 	for _, t := range l.parts {
@@ -530,9 +535,9 @@ func write(ctx context.Context, tx pgx.Tx, c change.Record, list ...*loan) error
 	b := &pgx.Batch{}
 	for _, l := range list {
 		b.Queue(`UPDATE loans.account SET client_id = $2, group_id = $3, office_id = $4, officer_id = $5, money_id = $6, booked = $7, start_fees = $8, status = $9, closed_on = $10, reason = $11, well_paid = $12, through = $13, principal = $14,
-			to_come = $15, owed = $16, past = $17, costs_owed = $18, accrued = $19, held = $20, next_on = $21, last_on = $22, next_amount = $23, late_days = $24, group_days = $25, late_most = $26, monthly = $27, version = $28, change_id = $29 WHERE id = $1`,
+			to_come = $15, owed = $16, past = $17, costs_owed = $18, accrued = $19, held = $20, next_on = $21, last_on = $22, next_amount = $23, late_days = $24, group_days = $25, late_most = $26, monthly = $27, version = $28, automatic = $29, change_id = $30 WHERE id = $1`,
 			l.id, l.client, l.group, l.office, l.officer, l.money, l.booked, l.fees(), l.status, l.closedOn, l.reason, l.well, l.through, l.principal,
-			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, c.ID)
+			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, c.ID)
 	}
 	return tx.SendBatch(ctx, b).Close()
 }
@@ -547,6 +552,7 @@ type movement struct {
 	value  day.Date
 	note   string
 	undoes *uuid.UUID
+	books  books // what it booked on the accounts of the loan
 }
 
 func (l *loan) moved(ctx context.Context, tx pgx.Tx, c change.Record, m movement) error {
@@ -559,10 +565,17 @@ func (l *loan) moved(ctx context.Context, tx pgx.Tx, c change.Record, m movement
 			return err
 		}
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO loans.movement (id, loan_id, entry_id, event_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, undoes)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, ''), $17)`,
-		m.id, l.id, m.entry, m.event, m.kind, m.amount, m.Principal, m.Interest, m.Fee, m.Penalty, m.Tax, l.principal, c.BusinessDate, m.value, m.account, m.note, m.undoes)
+	_, err := tx.Exec(ctx, `INSERT INTO loans.movement (id, loan_id, entry_id, event_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, undoes, books, office_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, ''), $17, $18, $19)`,
+		m.id, l.id, orNull(m.entry), m.event, m.kind, m.amount, m.Principal, m.Interest, m.Fee, m.Penalty, m.Tax, l.principal, c.BusinessDate, m.value, m.account, m.note, m.undoes, m.books, l.office)
 	return err
+}
+
+func orNull(id uuid.UUID) *uuid.UUID {
+	if id == uuid.Nil {
+		return nil
+	}
+	return &id
 }
 
 // told writes the line of the audit trail, and tells other programs.

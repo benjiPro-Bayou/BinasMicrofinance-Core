@@ -2479,6 +2479,33 @@ func (e LoanCheckWhat) Valid() bool {
 	}
 }
 
+// Defines values for LoanExtra.
+const (
+	ExtraAll    LoanExtra = "all"
+	ExtraHold   LoanExtra = "hold"
+	ExtraLast   LoanExtra = "last"
+	ExtraNext   LoanExtra = "next"
+	ExtraRefund LoanExtra = "refund"
+)
+
+// Valid indicates whether the value is a known member of the LoanExtra enum.
+func (e LoanExtra) Valid() bool {
+	switch e {
+	case ExtraAll:
+		return true
+	case ExtraHold:
+		return true
+	case ExtraLast:
+		return true
+	case ExtraNext:
+		return true
+	case ExtraRefund:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LoanGuarantorAnswer.
 const (
 	GuarantorNo    LoanGuarantorAnswer = "no"
@@ -2527,9 +2554,15 @@ func (e LoanLimitUseWhat) Valid() bool {
 // Defines values for LoanMovementKind.
 const (
 	LoanApplied     LoanMovementKind = "applied"
+	LoanClosing     LoanMovementKind = "closing"
 	LoanGivenBack   LoanMovementKind = "cancelled"
+	LoanGoodwill    LoanMovementKind = "goodwill"
 	LoanPaidOut     LoanMovementKind = "payout"
 	LoanPartPaidOut LoanMovementKind = "part"
+	LoanPayment     LoanMovementKind = "payment"
+	LoanRefund      LoanMovementKind = "refund"
+	LoanUndone      LoanMovementKind = "undoing"
+	LoanWaiver      LoanMovementKind = "waiver"
 )
 
 // Valid indicates whether the value is a known member of the LoanMovementKind enum.
@@ -2537,11 +2570,23 @@ func (e LoanMovementKind) Valid() bool {
 	switch e {
 	case LoanApplied:
 		return true
+	case LoanClosing:
+		return true
 	case LoanGivenBack:
+		return true
+	case LoanGoodwill:
 		return true
 	case LoanPaidOut:
 		return true
 	case LoanPartPaidOut:
+		return true
+	case LoanPayment:
+		return true
+	case LoanRefund:
+		return true
+	case LoanUndone:
+		return true
+	case LoanWaiver:
 		return true
 	default:
 		return false
@@ -2686,6 +2731,42 @@ func (e LoanPartInputWhat) Valid() bool {
 	case DropParts:
 		return true
 	case PayPart:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanPaymentWhat.
+const (
+	LoanCloses LoanPaymentWhat = "close"
+	LoanPays   LoanPaymentWhat = "pay"
+)
+
+// Valid indicates whether the value is a known member of the LoanPaymentWhat enum.
+func (e LoanPaymentWhat) Valid() bool {
+	switch e {
+	case LoanCloses:
+		return true
+	case LoanPays:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoanReliefInputWhat.
+const (
+	Goodwill LoanReliefInputWhat = "goodwill"
+	Waive    LoanReliefInputWhat = "waive"
+)
+
+// Valid indicates whether the value is a known member of the LoanReliefInputWhat enum.
+func (e LoanReliefInputWhat) Valid() bool {
+	switch e {
+	case Goodwill:
+		return true
+	case Waive:
 		return true
 	default:
 		return false
@@ -9779,6 +9860,9 @@ type LoanDebt struct {
 	ThisLoan string `json:"this_loan"`
 }
 
+// LoanExtra What more money than what is due does: next pays the next payments, last ends the loan sooner, all makes the payments smaller, hold waits for the next days, refund is not taken
+type LoanExtra string
+
 // LoanFacts defines model for LoanFacts.
 type LoanFacts struct {
 	Answer *YesOrNo `json:"answer,omitempty"`
@@ -9851,6 +9935,9 @@ type LoanFull struct {
 	// Accrued Interest until today that is not due yet
 	Accrued     string `json:"accrued"`
 	Application *Named `json:"application,omitempty"`
+
+	// Automatic Each payment is taken from the savings account on its day
+	Automatic bool `json:"automatic"`
 
 	// CancelUntil A day without a time, always in the Gregorian calendar
 	CancelUntil *Day        `json:"cancel_until,omitempty"`
@@ -10012,13 +10099,16 @@ type LoanMovement struct {
 	Balance string `json:"balance"`
 
 	// Date A day without a time, always in the Gregorian calendar
-	Date    Day                `json:"date"`
-	EntryId openapi_types.UUID `json:"entry_id"`
-	Id      openapi_types.UUID `json:"id"`
+	Date    Day                 `json:"date"`
+	EntryId *openapi_types.UUID `json:"entry_id,omitempty"`
+	Id      openapi_types.UUID  `json:"id"`
 
 	// Kind applied: money that waited for its day paid what was due
 	Kind LoanMovementKind `json:"kind"`
 	Note *string          `json:"note,omitempty"`
+
+	// Undone It was taken back later
+	Undone bool `json:"undone"`
 
 	// ValueOn A day without a time, always in the Gregorian calendar
 	ValueOn Day `json:"value_on"`
@@ -10122,6 +10212,105 @@ type LoanPartInput struct {
 // LoanPartInputWhat drop: this part and all after it are not paid out any more
 type LoanPartInputWhat string
 
+// LoanPayerAccount defines model for LoanPayerAccount.
+type LoanPayerAccount struct {
+	Available string             `json:"available"`
+	Id        openapi_types.UUID `json:"id"`
+	Number    string             `json:"number"`
+	Owner     string             `json:"owner"`
+	Product   string             `json:"product"`
+}
+
+// LoanPayingInput defines model for LoanPayingInput.
+type LoanPayingInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+
+	// Automatic Each payment is taken from this account on its day
+	Automatic bool                  `json:"automatic"`
+	SignedBy  *[]openapi_types.UUID `json:"signed_by,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// LoanPaymentInput defines model for LoanPaymentInput.
+type LoanPaymentInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    Amount             `json:"amount"`
+
+	// Extra What more money than what is due does: next pays the next payments, last ends the loan sooner, all makes the payments smaller, hold waits for the next days, refund is not taken
+	Extra *LoanExtra `json:"extra,omitempty"`
+	Note  *string    `json:"note,omitempty"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On       Day                   `json:"on"`
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// What close: everything until today is paid and the loan ends
+	What LoanPaymentWhat `json:"what"`
+}
+
+// LoanPaymentPreview defines model for LoanPaymentPreview.
+type LoanPaymentPreview struct {
+	// Accounts Which can pay this loan
+	Accounts []LoanPayerAccount `json:"accounts"`
+
+	// Close What ends the loan on this day. Empty when a part of it still comes
+	Close    *string `json:"close,omitempty"`
+	CloseFee *string `json:"close_fee,omitempty"`
+
+	// CloseSaves Interest that is not paid then
+	CloseSaves *string     `json:"close_saves,omitempty"`
+	Due        LoanAmounts `json:"due"`
+
+	// Extra What more money than what is due does: next pays the next payments, last ends the loan sooner, all makes the payments smaller, hold waits for the next days, refund is not taken
+	Extra LoanExtra `json:"extra"`
+
+	// Held Money of the client that is here already
+	Held string `json:"held"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On Day `json:"on"`
+
+	// Problem Why this payment is not possible
+	Problem *string            `json:"problem,omitempty"`
+	Result  *LoanPaymentResult `json:"result,omitempty"`
+}
+
+// LoanPaymentResult defines model for LoanPaymentResult.
+type LoanPaymentResult struct {
+	Amount  string      `json:"amount"`
+	Amounts LoanAmounts `json:"amounts"`
+	Closes  bool        `json:"closes"`
+
+	// Early Principal that is paid before its day
+	Early string `json:"early"`
+
+	// Held What waits for the next days
+	Held string `json:"held"`
+
+	// Interest Of the whole loan
+	Interest string `json:"interest"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn     *Day    `json:"last_on,omitempty"`
+	NextAmount *string `json:"next_amount,omitempty"`
+
+	// NextOn A day without a time, always in the Gregorian calendar
+	NextOn *Day `json:"next_on,omitempty"`
+
+	// Payments How many payments are left
+	Payments int `json:"payments"`
+}
+
+// LoanPaymentWhat close: everything until today is paid and the loan ends
+type LoanPaymentWhat string
+
 // LoanPayout defines model for LoanPayout.
 type LoanPayout struct {
 	Currency string `json:"currency"`
@@ -10175,6 +10364,9 @@ type LoanPayoutMember struct {
 type LoanPayoutMemberInput struct {
 	// AccountId The savings account that gets the money
 	AccountId openapi_types.UUID `json:"account_id"`
+
+	// Automatic The client agreed that each payment is taken from this account on its day
+	Automatic *bool              `json:"automatic,omitempty"`
 	ClientId  openapi_types.UUID `json:"client_id"`
 
 	// Later Parts of the loan that are paid out later; empty when all is paid out now
@@ -10182,6 +10374,9 @@ type LoanPayoutMemberInput struct {
 
 	// LoanId The number of the new loan. The sender makes it
 	LoanId openapi_types.UUID `json:"loan_id"`
+
+	// SignedBy Who signed for that
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
 }
 
 // LoanPayoutPart defines model for LoanPayoutPart.
@@ -10218,6 +10413,37 @@ type LoanQuestion struct {
 type LoanQuestionList struct {
 	Loans []LoanQuestion `json:"loans"`
 }
+
+// LoanRefundInput defines model for LoanRefundInput.
+type LoanRefundInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    Amount             `json:"amount"`
+	Reason    string             `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// LoanReliefInput defines model for LoanReliefInput.
+type LoanReliefInput struct {
+	Amount    *Amount `json:"amount,omitempty"`
+	Fees      *Amount `json:"fees,omitempty"`
+	Interest  *Amount `json:"interest,omitempty"`
+	Penalties *Amount `json:"penalties,omitempty"`
+	Reason    string  `json:"reason"`
+	Tax       *Amount `json:"tax,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// What goodwill: the institution pays, as its own cost; waive: what is due is not asked any more
+	What LoanReliefInputWhat `json:"what"`
+}
+
+// LoanReliefInputWhat goodwill: the institution pays, as its own cost; waive: what is due is not asked any more
+type LoanReliefInputWhat string
 
 // LoanRules defines model for LoanRules.
 type LoanRules struct {
@@ -10350,6 +10576,15 @@ type LoanStep struct {
 
 	// Stage contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out; paid: paid out, the rest is on the loan account
 	Stage LoanStage `json:"stage"`
+}
+
+// LoanUndoing defines model for LoanUndoing.
+type LoanUndoing struct {
+	Reason string `json:"reason"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
 }
 
 // LoanUnit defines model for LoanUnit.
@@ -15742,8 +15977,76 @@ type ListLoanMovementsParams struct {
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// UndoLoanMovementParams defines parameters for UndoLoanMovement.
+type UndoLoanMovementParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // PayLoanPartParams defines parameters for PayLoanPart.
 type PayLoanPartParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveLoanPayingParams defines parameters for SaveLoanPaying.
+type SaveLoanPayingParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// PreviewLoanPaymentParams defines parameters for PreviewLoanPayment.
+type PreviewLoanPaymentParams struct {
+	On     *Day             `form:"on,omitempty" json:"on,omitempty"`
+	What   *LoanPaymentWhat `form:"what,omitempty" json:"what,omitempty"`
+	Amount *Amount          `form:"amount,omitempty" json:"amount,omitempty"`
+	Extra  *LoanExtra       `form:"extra,omitempty" json:"extra,omitempty"`
+}
+
+// PayLoanParams defines parameters for PayLoan.
+type PayLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// RefundLoanParams defines parameters for RefundLoan.
+type RefundLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// RelieveLoanParams defines parameters for RelieveLoan.
+type RelieveLoanParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -17218,8 +17521,23 @@ type SaveLoanRulesJSONRequestBody = LoanRules
 // CancelLoanJSONRequestBody defines body for CancelLoan for application/json ContentType.
 type CancelLoanJSONRequestBody = LoanCancelInput
 
+// UndoLoanMovementJSONRequestBody defines body for UndoLoanMovement for application/json ContentType.
+type UndoLoanMovementJSONRequestBody = LoanUndoing
+
 // PayLoanPartJSONRequestBody defines body for PayLoanPart for application/json ContentType.
 type PayLoanPartJSONRequestBody = LoanPartInput
+
+// SaveLoanPayingJSONRequestBody defines body for SaveLoanPaying for application/json ContentType.
+type SaveLoanPayingJSONRequestBody = LoanPayingInput
+
+// PayLoanJSONRequestBody defines body for PayLoan for application/json ContentType.
+type PayLoanJSONRequestBody = LoanPaymentInput
+
+// RefundLoanJSONRequestBody defines body for RefundLoan for application/json ContentType.
+type RefundLoanJSONRequestBody = LoanRefundInput
+
+// RelieveLoanJSONRequestBody defines body for RelieveLoan for application/json ContentType.
+type RelieveLoanJSONRequestBody = LoanReliefInput
 
 // SaveMatchingLineJSONRequestBody defines body for SaveMatchingLine for application/json ContentType.
 type SaveMatchingLineJSONRequestBody = MatchingLineInput
@@ -18132,9 +18450,27 @@ type ServerInterface interface {
 	// ListLoanMovements What was booked on a loan, the newest first
 	// (GET /loans/{id}/movements)
 	ListLoanMovements(w http.ResponseWriter, r *http.Request, id Id, params ListLoanMovementsParams)
+	// UndoLoanMovement Take a payment of a loan back
+	// (POST /loans/{id}/movements/{movement}/undoing)
+	UndoLoanMovement(w http.ResponseWriter, r *http.Request, id Id, movement openapi_types.UUID, params UndoLoanMovementParams)
 	// PayLoanPart Pay out the next part of a loan, or say that it is not needed any more
 	// (POST /loans/{id}/parts)
 	PayLoanPart(w http.ResponseWriter, r *http.Request, id Id, params PayLoanPartParams)
+	// SaveLoanPaying Say from which account a loan is paid, and whether by itself
+	// (PUT /loans/{id}/paying)
+	SaveLoanPaying(w http.ResponseWriter, r *http.Request, id Id, params SaveLoanPayingParams)
+	// PreviewLoanPayment What a loan needs on a day, and what a payment would do
+	// (GET /loans/{id}/payment)
+	PreviewLoanPayment(w http.ResponseWriter, r *http.Request, id Id, params PreviewLoanPaymentParams)
+	// PayLoan Pay a loan from a savings account
+	// (POST /loans/{id}/payments)
+	PayLoan(w http.ResponseWriter, r *http.Request, id Id, params PayLoanParams)
+	// RefundLoan Give money back that was too much
+	// (POST /loans/{id}/refunds)
+	RefundLoan(w http.ResponseWriter, r *http.Request, id Id, params RefundLoanParams)
+	// RelieveLoan Pay for the client as goodwill, or let go of interest, fees or penalties
+	// (POST /loans/{id}/reliefs)
+	RelieveLoan(w http.ResponseWriter, r *http.Request, id Id, params RelieveLoanParams)
 	// ListMatchingLines Lines of one side of an account
 	// (GET /matching/lines)
 	ListMatchingLines(w http.ResponseWriter, r *http.Request, params ListMatchingLinesParams)
@@ -33561,6 +33897,107 @@ func (siw *ServerInterfaceWrapper) ListLoanMovements(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// UndoLoanMovement operation middleware
+func (siw *ServerInterfaceWrapper) UndoLoanMovement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "movement" -------------
+	var movement openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "movement", r.PathValue("movement"), &movement, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "movement", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UndoLoanMovementParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UndoLoanMovement(w, r, id, movement, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // PayLoanPart operation middleware
 func (siw *ServerInterfaceWrapper) PayLoanPart(w http.ResponseWriter, r *http.Request) {
 
@@ -33644,6 +34081,455 @@ func (siw *ServerInterfaceWrapper) PayLoanPart(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.PayLoanPart(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveLoanPaying operation middleware
+func (siw *ServerInterfaceWrapper) SaveLoanPaying(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveLoanPayingParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveLoanPaying(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewLoanPayment operation middleware
+func (siw *ServerInterfaceWrapper) PreviewLoanPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PreviewLoanPaymentParams
+
+	// ------------- Optional query parameter "on" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "on", r.URL.Query(), &params.On, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "on"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "on", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "what" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "what", r.URL.Query(), &params.What, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "what"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "what", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "amount" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "amount", r.URL.Query(), &params.Amount, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "amount"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "amount", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "extra" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "extra", r.URL.Query(), &params.Extra, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "extra"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "extra", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewLoanPayment(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayLoan operation middleware
+func (siw *ServerInterfaceWrapper) PayLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayLoan(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RefundLoan operation middleware
+func (siw *ServerInterfaceWrapper) RefundLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RefundLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RefundLoan(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RelieveLoan operation middleware
+func (siw *ServerInterfaceWrapper) RelieveLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RelieveLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RelieveLoan(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -43935,6 +44821,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}/files/{file}", wrapper.GetLoanFile)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/parts", wrapper.PayLoanPart)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/cancel", wrapper.CancelLoan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/loans/{id}/payment", wrapper.PreviewLoanPayment)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/payments", wrapper.PayLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/reliefs", wrapper.RelieveLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/refunds", wrapper.RefundLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/movements/{movement}/undoing", wrapper.UndoLoanMovement)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/loans/{id}/paying", wrapper.SaveLoanPaying)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/connections", wrapper.ListClientConnections)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/clients/{id}/connections/{connection}", wrapper.SaveClientConnection)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/accounts", wrapper.ListAccounts)
@@ -54438,6 +55330,62 @@ func (response ListLoanMovementsdefaultApplicationProblemPlusJSONResponse) Visit
 	return err
 }
 
+type UndoLoanMovementRequestObject struct {
+	Id       Id                 `json:"id"`
+	Movement openapi_types.UUID `json:"movement"`
+	Params   UndoLoanMovementParams
+	Body     *UndoLoanMovementJSONRequestBody
+}
+
+type UndoLoanMovementResponseObject interface {
+	VisitUndoLoanMovementResponse(w http.ResponseWriter) error
+}
+
+type UndoLoanMovement200JSONResponse struct{ SavedJSONResponse }
+
+func (response UndoLoanMovement200JSONResponse) VisitUndoLoanMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoLoanMovement202JSONResponse struct{ WaitsJSONResponse }
+
+func (response UndoLoanMovement202JSONResponse) VisitUndoLoanMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoLoanMovementdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UndoLoanMovementdefaultApplicationProblemPlusJSONResponse) VisitUndoLoanMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type PayLoanPartRequestObject struct {
 	Id     Id `json:"id"`
 	Params PayLoanPartParams
@@ -54482,6 +55430,266 @@ type PayLoanPartdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response PayLoanPartdefaultApplicationProblemPlusJSONResponse) VisitPayLoanPartResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLoanPayingRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveLoanPayingParams
+	Body   *SaveLoanPayingJSONRequestBody
+}
+
+type SaveLoanPayingResponseObject interface {
+	VisitSaveLoanPayingResponse(w http.ResponseWriter) error
+}
+
+type SaveLoanPaying200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveLoanPaying200JSONResponse) VisitSaveLoanPayingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLoanPaying202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveLoanPaying202JSONResponse) VisitSaveLoanPayingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLoanPayingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveLoanPayingdefaultApplicationProblemPlusJSONResponse) VisitSaveLoanPayingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewLoanPaymentRequestObject struct {
+	Id     Id `json:"id"`
+	Params PreviewLoanPaymentParams
+}
+
+type PreviewLoanPaymentResponseObject interface {
+	VisitPreviewLoanPaymentResponse(w http.ResponseWriter) error
+}
+
+type PreviewLoanPayment200JSONResponse LoanPaymentPreview
+
+func (response PreviewLoanPayment200JSONResponse) VisitPreviewLoanPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewLoanPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PreviewLoanPaymentdefaultApplicationProblemPlusJSONResponse) VisitPreviewLoanPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params PayLoanParams
+	Body   *PayLoanJSONRequestBody
+}
+
+type PayLoanResponseObject interface {
+	VisitPayLoanResponse(w http.ResponseWriter) error
+}
+
+type PayLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response PayLoan200JSONResponse) VisitPayLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayLoan202JSONResponse) VisitPayLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayLoandefaultApplicationProblemPlusJSONResponse) VisitPayLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefundLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params RefundLoanParams
+	Body   *RefundLoanJSONRequestBody
+}
+
+type RefundLoanResponseObject interface {
+	VisitRefundLoanResponse(w http.ResponseWriter) error
+}
+
+type RefundLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response RefundLoan200JSONResponse) VisitRefundLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefundLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response RefundLoan202JSONResponse) VisitRefundLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefundLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RefundLoandefaultApplicationProblemPlusJSONResponse) VisitRefundLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RelieveLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params RelieveLoanParams
+	Body   *RelieveLoanJSONRequestBody
+}
+
+type RelieveLoanResponseObject interface {
+	VisitRelieveLoanResponse(w http.ResponseWriter) error
+}
+
+type RelieveLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response RelieveLoan200JSONResponse) VisitRelieveLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RelieveLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response RelieveLoan202JSONResponse) VisitRelieveLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RelieveLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RelieveLoandefaultApplicationProblemPlusJSONResponse) VisitRelieveLoanResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -63063,9 +64271,27 @@ type StrictServerInterface interface {
 	// ListLoanMovements What was booked on a loan, the newest first
 	// (GET /loans/{id}/movements)
 	ListLoanMovements(ctx context.Context, request ListLoanMovementsRequestObject) (ListLoanMovementsResponseObject, error)
+	// UndoLoanMovement Take a payment of a loan back
+	// (POST /loans/{id}/movements/{movement}/undoing)
+	UndoLoanMovement(ctx context.Context, request UndoLoanMovementRequestObject) (UndoLoanMovementResponseObject, error)
 	// PayLoanPart Pay out the next part of a loan, or say that it is not needed any more
 	// (POST /loans/{id}/parts)
 	PayLoanPart(ctx context.Context, request PayLoanPartRequestObject) (PayLoanPartResponseObject, error)
+	// SaveLoanPaying Say from which account a loan is paid, and whether by itself
+	// (PUT /loans/{id}/paying)
+	SaveLoanPaying(ctx context.Context, request SaveLoanPayingRequestObject) (SaveLoanPayingResponseObject, error)
+	// PreviewLoanPayment What a loan needs on a day, and what a payment would do
+	// (GET /loans/{id}/payment)
+	PreviewLoanPayment(ctx context.Context, request PreviewLoanPaymentRequestObject) (PreviewLoanPaymentResponseObject, error)
+	// PayLoan Pay a loan from a savings account
+	// (POST /loans/{id}/payments)
+	PayLoan(ctx context.Context, request PayLoanRequestObject) (PayLoanResponseObject, error)
+	// RefundLoan Give money back that was too much
+	// (POST /loans/{id}/refunds)
+	RefundLoan(ctx context.Context, request RefundLoanRequestObject) (RefundLoanResponseObject, error)
+	// RelieveLoan Pay for the client as goodwill, or let go of interest, fees or penalties
+	// (POST /loans/{id}/reliefs)
+	RelieveLoan(ctx context.Context, request RelieveLoanRequestObject) (RelieveLoanResponseObject, error)
 	// ListMatchingLines Lines of one side of an account
 	// (GET /matching/lines)
 	ListMatchingLines(ctx context.Context, request ListMatchingLinesRequestObject) (ListMatchingLinesResponseObject, error)
@@ -70338,6 +71564,41 @@ func (sh *strictHandler) ListLoanMovements(w http.ResponseWriter, r *http.Reques
 	}
 }
 
+// UndoLoanMovement operation middleware
+func (sh *strictHandler) UndoLoanMovement(w http.ResponseWriter, r *http.Request, id Id, movement openapi_types.UUID, params UndoLoanMovementParams) {
+	var request UndoLoanMovementRequestObject
+
+	request.Id = id
+	request.Movement = movement
+	request.Params = params
+
+	var body UndoLoanMovementJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UndoLoanMovement(ctx, request.(UndoLoanMovementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UndoLoanMovement")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UndoLoanMovementResponseObject); ok {
+		if err := validResponse.VisitUndoLoanMovementResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // PayLoanPart operation middleware
 func (sh *strictHandler) PayLoanPart(w http.ResponseWriter, r *http.Request, id Id, params PayLoanPartParams) {
 	var request PayLoanPartRequestObject
@@ -70365,6 +71626,169 @@ func (sh *strictHandler) PayLoanPart(w http.ResponseWriter, r *http.Request, id 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(PayLoanPartResponseObject); ok {
 		if err := validResponse.VisitPayLoanPartResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveLoanPaying operation middleware
+func (sh *strictHandler) SaveLoanPaying(w http.ResponseWriter, r *http.Request, id Id, params SaveLoanPayingParams) {
+	var request SaveLoanPayingRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveLoanPayingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveLoanPaying(ctx, request.(SaveLoanPayingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveLoanPaying")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveLoanPayingResponseObject); ok {
+		if err := validResponse.VisitSaveLoanPayingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PreviewLoanPayment operation middleware
+func (sh *strictHandler) PreviewLoanPayment(w http.ResponseWriter, r *http.Request, id Id, params PreviewLoanPaymentParams) {
+	var request PreviewLoanPaymentRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PreviewLoanPayment(ctx, request.(PreviewLoanPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PreviewLoanPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PreviewLoanPaymentResponseObject); ok {
+		if err := validResponse.VisitPreviewLoanPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayLoan operation middleware
+func (sh *strictHandler) PayLoan(w http.ResponseWriter, r *http.Request, id Id, params PayLoanParams) {
+	var request PayLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body PayLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayLoan(ctx, request.(PayLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayLoanResponseObject); ok {
+		if err := validResponse.VisitPayLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RefundLoan operation middleware
+func (sh *strictHandler) RefundLoan(w http.ResponseWriter, r *http.Request, id Id, params RefundLoanParams) {
+	var request RefundLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body RefundLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RefundLoan(ctx, request.(RefundLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RefundLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RefundLoanResponseObject); ok {
+		if err := validResponse.VisitRefundLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RelieveLoan operation middleware
+func (sh *strictHandler) RelieveLoan(w http.ResponseWriter, r *http.Request, id Id, params RelieveLoanParams) {
+	var request RelieveLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body RelieveLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RelieveLoan(ctx, request.(RelieveLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RelieveLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RelieveLoanResponseObject); ok {
+		if err := validResponse.VisitRelieveLoanResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

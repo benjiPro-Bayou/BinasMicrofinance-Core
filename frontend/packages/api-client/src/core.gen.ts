@@ -4841,6 +4841,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loans/{id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a loan needs on a day, and what a payment would do */
+        get: operations["previewLoanPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay a loan from a savings account */
+        post: operations["payLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/reliefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay for the client as goodwill, or let go of interest, fees or penalties */
+        post: operations["relieveLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give money back that was too much */
+        post: operations["refundLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/movements/{movement}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a payment of a loan back */
+        post: operations["undoLoanMovement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/paying": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say from which account a loan is paid, and whether by itself */
+        put: operations["saveLoanPaying"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clients/{id}/connections": {
         parameters: {
             query?: never;
@@ -10911,6 +11013,10 @@ export interface components {
             account_id: string;
             /** @description Parts of the loan that are paid out later; empty when all is paid out now */
             later: components["schemas"]["LoanPayoutPart"][];
+            /** @description The client agreed that each payment is taken from this account on its day */
+            automatic?: boolean;
+            /** @description Who signed for that */
+            signed_by?: string[];
         };
         LoanPayoutInput: {
             version: components["schemas"]["Version"];
@@ -11024,6 +11130,8 @@ export interface components {
             accrued: string;
             /** @description Money of the client that waits for the next payment */
             held: string;
+            /** @description Each payment is taken from the savings account on its day */
+            automatic: boolean;
             /** @description Parts that are not paid out yet */
             to_come: string;
             /** @description The loan is so late that its interest is no income until it is paid */
@@ -11052,13 +11160,15 @@ export interface components {
          * @description applied: money that waited for its day paid what was due
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing";
         LoanMovement: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            entry_id: string;
+            entry_id?: string;
             kind: components["schemas"]["LoanMovementKind"];
+            /** @description It was taken back later */
+            undone: boolean;
             date: components["schemas"]["Day"];
             value_on: components["schemas"]["Day"];
             amount: string;
@@ -11084,6 +11194,105 @@ export interface components {
             /** @description What was checked before, such as the state of the building */
             note: string;
             files: string[];
+        };
+        /**
+         * @description close: everything until today is paid and the loan ends
+         * @enum {string}
+         */
+        LoanPaymentWhat: "pay" | "close";
+        /**
+         * @description What more money than what is due does: next pays the next payments, last ends the loan sooner, all makes the payments smaller, hold waits for the next days, refund is not taken
+         * @enum {string}
+         */
+        LoanExtra: "next" | "last" | "all" | "hold" | "refund";
+        LoanPaymentInput: {
+            version: components["schemas"]["Version"];
+            what: components["schemas"]["LoanPaymentWhat"];
+            /** @description The day from which it counts for the loan */
+            on: components["schemas"]["Day"];
+            amount: components["schemas"]["Amount"];
+            /** Format: uuid */
+            account_id: string;
+            extra?: components["schemas"]["LoanExtra"];
+            signed_by?: string[];
+            note?: string;
+        };
+        LoanReliefInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * @description goodwill: the institution pays, as its own cost; waive: what is due is not asked any more
+             * @enum {string}
+             */
+            what: "goodwill" | "waive";
+            /** @description Of goodwill */
+            amount?: components["schemas"]["Amount"];
+            /** @description This and the next ones: of a waiver */
+            interest?: components["schemas"]["Amount"];
+            fees?: components["schemas"]["Amount"];
+            penalties?: components["schemas"]["Amount"];
+            tax?: components["schemas"]["Amount"];
+            reason: string;
+        };
+        LoanRefundInput: {
+            version: components["schemas"]["Version"];
+            amount: components["schemas"]["Amount"];
+            /** Format: uuid */
+            account_id: string;
+            reason: string;
+        };
+        LoanUndoing: {
+            version: components["schemas"]["Version"];
+            reason: string;
+        };
+        LoanPayingInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            account_id: string;
+            /** @description Each payment is taken from this account on its day */
+            automatic: boolean;
+            signed_by?: string[];
+        };
+        LoanPaymentResult: {
+            amount: string;
+            amounts: components["schemas"]["LoanAmounts"];
+            /** @description Principal that is paid before its day */
+            early: string;
+            /** @description What waits for the next days */
+            held: string;
+            closes: boolean;
+            /** @description How many payments are left */
+            payments: number;
+            next_on?: components["schemas"]["Day"];
+            next_amount?: string;
+            last_on?: components["schemas"]["Day"];
+            /** @description Of the whole loan */
+            interest: string;
+        };
+        LoanPayerAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            product: string;
+            owner: string;
+            available: string;
+        };
+        LoanPaymentPreview: {
+            on: components["schemas"]["Day"];
+            due: components["schemas"]["LoanAmounts"];
+            /** @description Money of the client that is here already */
+            held: string;
+            /** @description What ends the loan on this day. Empty when a part of it still comes */
+            close?: string;
+            close_fee?: string;
+            /** @description Interest that is not paid then */
+            close_saves?: string;
+            /** @description What the product says */
+            extra: components["schemas"]["LoanExtra"];
+            /** @description Which can pay this loan */
+            accounts: components["schemas"]["LoanPayerAccount"][];
+            result?: components["schemas"]["LoanPaymentResult"];
+            /** @description Why this payment is not possible */
+            problem?: string;
         };
         LoanCancelInput: {
             version: components["schemas"]["Version"];
@@ -21292,6 +21501,176 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LoanCancelInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewLoanPayment: {
+        parameters: {
+            query?: {
+                on?: components["schemas"]["Day"];
+                what?: components["schemas"]["LoanPaymentWhat"];
+                amount?: components["schemas"]["Amount"];
+                extra?: components["schemas"]["LoanExtra"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a loan needs on a day, and what a payment would do */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanPaymentPreview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanPaymentInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    relieveLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanReliefInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    refundLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanRefundInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoLoanMovement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                movement: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanUndoing"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLoanPaying: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanPayingInput"];
             };
         };
         responses: {

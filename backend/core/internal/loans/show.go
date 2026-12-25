@@ -165,8 +165,8 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		return out, err
 	}
 	on := today
-	if l.closedOn != nil {
-		on = *l.closedOn
+	if l.status != coreapi.LoanRuns {
+		on = l.through
 	}
 	s, err := l.state(on)
 	if err != nil {
@@ -188,7 +188,7 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 	if err != nil {
 		return out, err
 	}
-	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(terms, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(s.Held),
+	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(terms, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(s.Held.Add(s.Back)), Automatic: l.automatic,
 		ToCome: l.text(l.toCome), IncomeStopped: l.status == coreapi.LoanRuns && l.stopped(s), Reason: l.reason, FirstPlan: first.Installments, Plan: []coreapi.LoanSchedulePayment{}, StartFees: []coreapi.LoanStartFee{}, Parts: []coreapi.LoanPart{},
 		Guarantors: []coreapi.LoanGuarantor{}, Security: []coreapi.LoanCover{}, Waits: []coreapi.Waits{}}
 	if until := l.cancelUntil(rules); until != nil && !until.Before(today) && len(l.happened()) == 0 {
@@ -310,7 +310,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		return out, err
 	}
 	limit := listing.Limit(p.Limit)
-	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note FROM loans.movement
+	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = m.loan_id AND u.undoes = m.id) FROM loans.movement m
 		WHERE loan_id = $1 AND ($2::uuid IS NULL OR id < $2) ORDER BY id DESC LIMIT $3`, id, after, limit+1)
 	if err != nil {
 		return out, err
@@ -320,7 +320,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		var amount, balance decimal.Decimal
 		var a calculation.Amounts
 		var account *uuid.UUID
-		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Note); err != nil {
+		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Note, &m.Undone); err != nil {
 			return m, err
 		}
 		if m.Amount, m.Amounts, m.Balance = l.text(amount), l.amounts(a), l.text(balance); account != nil {
