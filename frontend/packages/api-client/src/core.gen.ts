@@ -3641,6 +3641,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/committee/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meetings of the credit committee, the last day first */
+        get: operations["listCommitteeMeetings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/committee/meetings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Plan a meeting, change it, or write what happened */
+        put: operations["saveCommitteeMeeting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/committee/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who may vote about the applications of an office */
+        get: operations["listCommitteeMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/officers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who looks after how many clients of one office */
+        get: operations["listOfficers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/officers/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give clients of one member of staff to another one */
+        post: operations["changeOfficer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branches/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The numbers of each of the own branches, side by side */
+        get: operations["getBranchOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clients/{id}/office": {
         parameters: {
             query?: never;
@@ -9043,6 +9145,16 @@ export interface components {
         };
         /** @enum {string} */
         ApprovalState: "waiting" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "ended";
+        /**
+         * @description What a request is about. Those of the committee are a part of those about loans
+         * @enum {string}
+         */
+        ApprovalKind: "clients" | "loans" | "committee" | "other";
+        /** @description Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes */
+        ApprovalVotes: {
+            no: string[];
+            abstained: string[];
+        };
         Approval: {
             /** Format: uuid */
             id: string;
@@ -9068,6 +9180,7 @@ export interface components {
             checkers: number;
             /** @description Who agreed so far */
             yes: string[];
+            votes?: components["schemas"]["ApprovalVotes"];
             /** @description Nobody answered in time so somebody at a higher office may */
             raised: boolean;
             /** Format: date-time */
@@ -9080,6 +9193,14 @@ export interface components {
         ApprovalNumbers: {
             /** @description 100 stands for 100 or more */
             to_check: number;
+            /** @description Of those to check */
+            clients: number;
+            /** @description Of those to check */
+            loans: number;
+            /** @description Of those about loans */
+            committee: number;
+            /** @description Of those to check */
+            other: number;
             /** Format: date-time */
             oldest?: string;
             /** @description Own requests that wait */
@@ -9097,7 +9218,7 @@ export interface components {
         };
         ApprovalEvent: {
             /** @enum {string} */
-            what: "sent" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "reminded" | "raised" | "ended";
+            what: "sent" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "reminded" | "raised" | "ended" | "against" | "abstained";
             /** Format: date-time */
             at: string;
             by?: string;
@@ -9134,9 +9255,12 @@ export interface components {
             corrects?: string;
         };
         ApprovalAnswerInput: {
-            /** @enum {string} */
-            answer: "approve" | "reject" | "send_back";
-            /** @description Needed for reject and send back */
+            /**
+             * @description against and abstain only where each of them votes, and there no reject
+             * @enum {string}
+             */
+            answer: "approve" | "reject" | "send_back" | "against" | "abstain";
+            /** @description Needed for everything but the yes */
             reason?: string;
         };
         ApprovalAnswered: {
@@ -10303,6 +10427,120 @@ export interface components {
              * @description Without this field nobody looks after the client
              */
             staff_id?: string;
+        };
+        NamedList: {
+            items: components["schemas"]["Named"][];
+        };
+        /** @enum {string} */
+        CommitteeMeetingState: "planned" | "held" | "cancelled";
+        CommitteeMeeting: {
+            /** Format: uuid */
+            id: string;
+            office: components["schemas"]["Named"];
+            held_on: components["schemas"]["Day"];
+            starts_at: string;
+            place: string;
+            members: components["schemas"]["Named"][];
+            note?: string;
+            state: components["schemas"]["CommitteeMeetingState"];
+            version: number;
+        };
+        CommitteeMeetingList: {
+            items: components["schemas"]["CommitteeMeeting"][];
+            next?: string;
+        };
+        CommitteeMeetingInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            office_id: string;
+            held_on: components["schemas"]["Day"];
+            /** @description Hours and minutes, such as 09:30 */
+            starts_at: string;
+            place: string;
+            /** @description Users who may vote */
+            members: string[];
+            note?: string;
+            state: components["schemas"]["CommitteeMeetingState"];
+        };
+        Officer: {
+            staff?: components["schemas"]["Named"];
+            /**
+             * Format: int64
+             * @description Active persons and companies
+             */
+            clients: number;
+            /** Format: int64 */
+            groups: number;
+            /** Format: int64 */
+            centers: number;
+            /**
+             * Format: int64
+             * @description Not active yet
+             */
+            pending: number;
+            /**
+             * Format: int64
+             * @description Applications for loans that are not over
+             */
+            applications: number;
+        };
+        OfficerList: {
+            /** @description The first one without a name counts the clients whom nobody looks after */
+            items: components["schemas"]["Officer"][];
+        };
+        OfficerChange: {
+            /**
+             * Format: uuid
+             * @description Without this field nobody looks after them now
+             */
+            from?: string;
+            /** Format: uuid */
+            to: string;
+            /** @description Persons, companies, groups and centers. Members go along with their group */
+            clients: string[];
+            reason: string;
+        };
+        BranchOverview: {
+            currency: string;
+            /** @description So many branches there are. The list gives 200 at most. First come those where something waits */
+            offices: number;
+            total: components["schemas"]["BranchSums"];
+            items: components["schemas"]["BranchNumbers"][];
+        };
+        BranchNumbers: {
+            office: components["schemas"]["Named"];
+            numbers: components["schemas"]["BranchSums"];
+        };
+        BranchSums: {
+            /**
+             * Format: int64
+             * @description Active persons and companies
+             */
+            clients: number;
+            /** Format: int64 */
+            groups: number;
+            /**
+             * Format: int64
+             * @description Clients who are not active yet
+             */
+            pending: number;
+            savings: components["schemas"]["Amount"];
+            cash: components["schemas"]["Amount"];
+            /**
+             * Format: int64
+             * @description Applications for loans that are not over
+             */
+            applications: number;
+            /**
+             * Format: int64
+             * @description Requests that wait for a checker
+             */
+            waiting: number;
+            /**
+             * Format: date-time
+             * @description When the oldest of them was made
+             */
+            oldest?: string;
         };
         ClientMove: {
             version: components["schemas"]["Version"];
@@ -13522,6 +13760,7 @@ export interface components {
         ProofCode: string;
         From: components["schemas"]["Day"];
         Until: components["schemas"]["Day"];
+        RequestKind: components["schemas"]["ApprovalKind"];
         TrailAction: string;
         TrailRecord: string;
         RecordId: string;
@@ -16314,6 +16553,7 @@ export interface operations {
         parameters: {
             query: {
                 list: components["parameters"]["RequestList"];
+                kind?: components["parameters"]["RequestKind"];
                 /** @description Each word must be in the name or the code */
                 search?: components["parameters"]["Search"];
                 action?: components["parameters"]["TrailAction"];
@@ -19974,6 +20214,154 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCommitteeMeetings: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Meetings of the credit committee, the last day first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommitteeMeetingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCommitteeMeeting: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommitteeMeetingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listCommitteeMembers: {
+        parameters: {
+            query: {
+                office: components["parameters"]["FormOffice"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who may vote about the applications of an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NamedList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOfficers: {
+        parameters: {
+            query: {
+                office: components["parameters"]["FormOffice"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who looks after how many clients of one office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeOfficer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficerChange"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getBranchOverview: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The numbers of each of the own branches, side by side */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchOverview"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

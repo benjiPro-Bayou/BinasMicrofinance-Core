@@ -219,19 +219,25 @@ func (e AccountUnit) Valid() bool {
 
 // Defines values for ApprovalAnswerInputAnswer.
 const (
-	Approve  ApprovalAnswerInputAnswer = "approve"
-	Reject   ApprovalAnswerInputAnswer = "reject"
-	SendBack ApprovalAnswerInputAnswer = "send_back"
+	ApprovalAnswerInputAnswerAbstain  ApprovalAnswerInputAnswer = "abstain"
+	ApprovalAnswerInputAnswerAgainst  ApprovalAnswerInputAnswer = "against"
+	ApprovalAnswerInputAnswerApprove  ApprovalAnswerInputAnswer = "approve"
+	ApprovalAnswerInputAnswerReject   ApprovalAnswerInputAnswer = "reject"
+	ApprovalAnswerInputAnswerSendBack ApprovalAnswerInputAnswer = "send_back"
 )
 
 // Valid indicates whether the value is a known member of the ApprovalAnswerInputAnswer enum.
 func (e ApprovalAnswerInputAnswer) Valid() bool {
 	switch e {
-	case Approve:
+	case ApprovalAnswerInputAnswerAbstain:
 		return true
-	case Reject:
+	case ApprovalAnswerInputAnswerAgainst:
 		return true
-	case SendBack:
+	case ApprovalAnswerInputAnswerApprove:
+		return true
+	case ApprovalAnswerInputAnswerReject:
+		return true
+	case ApprovalAnswerInputAnswerSendBack:
 		return true
 	default:
 		return false
@@ -264,6 +270,8 @@ func (e ApprovalCheckCheck) Valid() bool {
 
 // Defines values for ApprovalEventWhat.
 const (
+	ApprovalEventWhatAbstained ApprovalEventWhat = "abstained"
+	ApprovalEventWhatAgainst   ApprovalEventWhat = "against"
 	ApprovalEventWhatApproved  ApprovalEventWhat = "approved"
 	ApprovalEventWhatCorrected ApprovalEventWhat = "corrected"
 	ApprovalEventWhatEnded     ApprovalEventWhat = "ended"
@@ -278,6 +286,10 @@ const (
 // Valid indicates whether the value is a known member of the ApprovalEventWhat enum.
 func (e ApprovalEventWhat) Valid() bool {
 	switch e {
+	case ApprovalEventWhatAbstained:
+		return true
+	case ApprovalEventWhatAgainst:
+		return true
 	case ApprovalEventWhatApproved:
 		return true
 	case ApprovalEventWhatCorrected:
@@ -295,6 +307,30 @@ func (e ApprovalEventWhat) Valid() bool {
 	case ApprovalEventWhatSentBack:
 		return true
 	case ApprovalEventWhatTakenBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ApprovalKind.
+const (
+	ApprovalKindClients   ApprovalKind = "clients"
+	ApprovalKindCommittee ApprovalKind = "committee"
+	ApprovalKindLoans     ApprovalKind = "loans"
+	ApprovalKindOther     ApprovalKind = "other"
+)
+
+// Valid indicates whether the value is a known member of the ApprovalKind enum.
+func (e ApprovalKind) Valid() bool {
+	switch e {
+	case ApprovalKindClients:
+		return true
+	case ApprovalKindCommittee:
+		return true
+	case ApprovalKindLoans:
+		return true
+	case ApprovalKindOther:
 		return true
 	default:
 		return false
@@ -1051,6 +1087,27 @@ func (e CollateralUnit) Valid() bool {
 	case Piece:
 		return true
 	case SquareMetre:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CommitteeMeetingState.
+const (
+	MeetingCancelled CommitteeMeetingState = "cancelled"
+	MeetingHeld      CommitteeMeetingState = "held"
+	MeetingPlanned   CommitteeMeetingState = "planned"
+)
+
+// Valid indicates whether the value is a known member of the CommitteeMeetingState enum.
+func (e CommitteeMeetingState) Valid() bool {
+	switch e {
+	case MeetingCancelled:
+		return true
+	case MeetingHeld:
+		return true
+	case MeetingPlanned:
 		return true
 	default:
 		return false
@@ -5649,6 +5706,9 @@ type Approval struct {
 	RecordId *openapi_types.UUID `json:"record_id,omitempty"`
 	State    ApprovalState       `json:"state"`
 
+	// Votes Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
+	Votes *ApprovalVotes `json:"votes,omitempty"`
+
 	// Yes Who agreed so far
 	Yes []string `json:"yes"`
 }
@@ -5661,13 +5721,14 @@ type ApprovalActionCounts struct {
 
 // ApprovalAnswerInput defines model for ApprovalAnswerInput.
 type ApprovalAnswerInput struct {
+	// Answer against and abstain only where each of them votes, and there no reject
 	Answer ApprovalAnswerInputAnswer `json:"answer"`
 
-	// Reason Needed for reject and send back
+	// Reason Needed for everything but the yes
 	Reason *string `json:"reason,omitempty"`
 }
 
-// ApprovalAnswerInputAnswer defines model for ApprovalAnswerInput.Answer.
+// ApprovalAnswerInputAnswer against and abstain only where each of them votes, and there no reject
 type ApprovalAnswerInputAnswer string
 
 // ApprovalAnswered defines model for ApprovalAnswered.
@@ -5754,6 +5815,9 @@ type ApprovalFull struct {
 	WhyNot *string `json:"why_not,omitempty"`
 }
 
+// ApprovalKind What a request is about. Those of the committee are a part of those about loans
+type ApprovalKind string
+
 // ApprovalLine defines model for ApprovalLine.
 type ApprovalLine struct {
 	Name     *string             `json:"name,omitempty"`
@@ -5771,7 +5835,18 @@ type ApprovalList struct {
 
 // ApprovalNumbers defines model for ApprovalNumbers.
 type ApprovalNumbers struct {
+	// Clients Of those to check
+	Clients int `json:"clients"`
+
+	// Committee Of those about loans
+	Committee int `json:"committee"`
+
+	// Loans Of those to check
+	Loans  int        `json:"loans"`
 	Oldest *time.Time `json:"oldest,omitempty"`
+
+	// Other Of those to check
+	Other int `json:"other"`
 
 	// SentBack Own requests to correct
 	SentBack int `json:"sent_back"`
@@ -5888,6 +5963,12 @@ type ApprovalTimesSaved struct {
 	Version int           `json:"version"`
 }
 
+// ApprovalVotes Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
+type ApprovalVotes struct {
+	Abstained []string `json:"abstained"`
+	No        []string `json:"no"`
+}
+
 // ApprovalWho defines model for ApprovalWho.
 type ApprovalWho struct {
 	Id *openapi_types.UUID `json:"id,omitempty"`
@@ -5990,6 +6071,43 @@ type BlockText struct {
 
 // BlockWho defines model for BlockWho.
 type BlockWho string
+
+// BranchNumbers defines model for BranchNumbers.
+type BranchNumbers struct {
+	Numbers BranchSums `json:"numbers"`
+	Office  Named      `json:"office"`
+}
+
+// BranchOverview defines model for BranchOverview.
+type BranchOverview struct {
+	Currency string          `json:"currency"`
+	Items    []BranchNumbers `json:"items"`
+
+	// Offices So many branches there are. The list gives 200 at most. First come those where something waits
+	Offices int        `json:"offices"`
+	Total   BranchSums `json:"total"`
+}
+
+// BranchSums defines model for BranchSums.
+type BranchSums struct {
+	// Applications Applications for loans that are not over
+	Applications int64  `json:"applications"`
+	Cash         Amount `json:"cash"`
+
+	// Clients Active persons and companies
+	Clients int64 `json:"clients"`
+	Groups  int64 `json:"groups"`
+
+	// Oldest When the oldest of them was made
+	Oldest *time.Time `json:"oldest,omitempty"`
+
+	// Pending Clients who are not active yet
+	Pending int64  `json:"pending"`
+	Savings Amount `json:"savings"`
+
+	// Waiting Requests that wait for a checker
+	Waiting int64 `json:"waiting"`
+}
 
 // CalculatorProduct defines model for CalculatorProduct.
 type CalculatorProduct struct {
@@ -7376,6 +7494,49 @@ type CollateralTypeList struct {
 
 // CollateralUnit defines model for CollateralUnit.
 type CollateralUnit string
+
+// CommitteeMeeting defines model for CommitteeMeeting.
+type CommitteeMeeting struct {
+	// HeldOn A day without a time, always in the Gregorian calendar
+	HeldOn   Day                   `json:"held_on"`
+	Id       openapi_types.UUID    `json:"id"`
+	Members  []Named               `json:"members"`
+	Note     *string               `json:"note,omitempty"`
+	Office   Named                 `json:"office"`
+	Place    string                `json:"place"`
+	StartsAt string                `json:"starts_at"`
+	State    CommitteeMeetingState `json:"state"`
+	Version  int                   `json:"version"`
+}
+
+// CommitteeMeetingInput defines model for CommitteeMeetingInput.
+type CommitteeMeetingInput struct {
+	// HeldOn A day without a time, always in the Gregorian calendar
+	HeldOn Day `json:"held_on"`
+
+	// Members Users who may vote
+	Members  []openapi_types.UUID `json:"members"`
+	Note     *string              `json:"note,omitempty"`
+	OfficeId openapi_types.UUID   `json:"office_id"`
+	Place    string               `json:"place"`
+
+	// StartsAt Hours and minutes, such as 09:30
+	StartsAt string                `json:"starts_at"`
+	State    CommitteeMeetingState `json:"state"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// CommitteeMeetingList defines model for CommitteeMeetingList.
+type CommitteeMeetingList struct {
+	Items []CommitteeMeeting `json:"items"`
+	Next  *string            `json:"next,omitempty"`
+}
+
+// CommitteeMeetingState defines model for CommitteeMeetingState.
+type CommitteeMeetingState string
 
 // Conflict defines model for Conflict.
 type Conflict struct {
@@ -11166,6 +11327,11 @@ type Named struct {
 	Name string             `json:"name"`
 }
 
+// NamedList defines model for NamedList.
+type NamedList struct {
+	Items []Named `json:"items"`
+}
+
 // NationalLimit defines model for NationalLimit.
 type NationalLimit struct {
 	CompanyDay   string `json:"company_day"`
@@ -11577,6 +11743,38 @@ type OfficePlace struct {
 	// From A day without a time, always in the Gregorian calendar
 	From   Day   `json:"from"`
 	Office Named `json:"office"`
+}
+
+// Officer defines model for Officer.
+type Officer struct {
+	// Applications Applications for loans that are not over
+	Applications int64 `json:"applications"`
+	Centers      int64 `json:"centers"`
+
+	// Clients Active persons and companies
+	Clients int64 `json:"clients"`
+	Groups  int64 `json:"groups"`
+
+	// Pending Not active yet
+	Pending int64  `json:"pending"`
+	Staff   *Named `json:"staff,omitempty"`
+}
+
+// OfficerChange defines model for OfficerChange.
+type OfficerChange struct {
+	// Clients Persons, companies, groups and centers. Members go along with their group
+	Clients []openapi_types.UUID `json:"clients"`
+
+	// From Without this field nobody looks after them now
+	From   *openapi_types.UUID `json:"from,omitempty"`
+	Reason string              `json:"reason"`
+	To     openapi_types.UUID  `json:"to"`
+}
+
+// OfficerList defines model for OfficerList.
+type OfficerList struct {
+	// Items The first one without a name counts the clients whom nobody looks after
+	Items []Officer `json:"items"`
 }
 
 // OlderTexts defines model for OlderTexts.
@@ -14497,6 +14695,9 @@ type RemittanceStateIs = RemittanceState
 // RequestCorrects defines model for RequestCorrects.
 type RequestCorrects = openapi_types.UUID
 
+// RequestKind What a request is about. Those of the committee are a part of those about loans
+type RequestKind = ApprovalKind
+
 // RequestList defines model for RequestList.
 type RequestList string
 
@@ -15024,6 +15225,12 @@ type SaveBlockRulesParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// GetBranchOverviewParams defines parameters for GetBranchOverview.
+type GetBranchOverviewParams struct {
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+}
+
 // AcceptCashParams defines parameters for AcceptCash.
 type AcceptCashParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -15384,6 +15591,30 @@ type CrossOutClientSurveyParams struct {
 
 	// RequestCorrects The request that was sent back and is replaced by this one
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListCommitteeMeetingsParams defines parameters for ListCommitteeMeetings.
+type ListCommitteeMeetingsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveCommitteeMeetingParams defines parameters for SaveCommitteeMeeting.
+type SaveCommitteeMeetingParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListCommitteeMembersParams defines parameters for ListCommitteeMembers.
+type ListCommitteeMembersParams struct {
+	Office FormOffice `form:"office" json:"office"`
 }
 
 // SaveConflictParams defines parameters for SaveConflict.
@@ -16858,6 +17089,23 @@ type ChooseOfficeParams struct {
 	WithClients *bool `form:"with_clients,omitempty" json:"with_clients,omitempty"`
 }
 
+// ListOfficersParams defines parameters for ListOfficers.
+type ListOfficersParams struct {
+	Office FormOffice `form:"office" json:"office"`
+}
+
+// ChangeOfficerParams defines parameters for ChangeOfficer.
+type ChangeOfficerParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListOfficesParams defines parameters for ListOffices.
 type ListOfficesParams struct {
 	// Search Each word must be in the name or the code
@@ -17226,6 +17474,7 @@ type AskLargeReportParams struct {
 // ListRequestsParams defines parameters for ListRequests.
 type ListRequestsParams struct {
 	List ListRequestsParamsList `form:"list" json:"list"`
+	Kind *RequestKind           `form:"kind,omitempty" json:"kind,omitempty"`
 
 	// Search Each word must be in the name or the code
 	Search *Search      `form:"search,omitempty" json:"search,omitempty"`
@@ -17964,6 +18213,9 @@ type TakeClientSurveyJSONRequestBody = ClientSurveyInput
 // CrossOutClientSurveyJSONRequestBody defines body for CrossOutClientSurvey for application/json ContentType.
 type CrossOutClientSurveyJSONRequestBody = ClientSurveyCrossOut
 
+// SaveCommitteeMeetingJSONRequestBody defines body for SaveCommitteeMeeting for application/json ContentType.
+type SaveCommitteeMeetingJSONRequestBody = CommitteeMeetingInput
+
 // SaveConflictJSONRequestBody defines body for SaveConflict for application/json ContentType.
 type SaveConflictJSONRequestBody = ConflictInput
 
@@ -18227,6 +18479,9 @@ type SaveOfficeLimitJSONRequestBody = OfficeLimitInput
 
 // EndOfficeLimitJSONRequestBody defines body for EndOfficeLimit for application/json ContentType.
 type EndOfficeLimitJSONRequestBody = LimitEnd
+
+// ChangeOfficerJSONRequestBody defines body for ChangeOfficer for application/json ContentType.
+type ChangeOfficerJSONRequestBody = OfficerChange
 
 // SaveOfficeJSONRequestBody defines body for SaveOffice for application/json ContentType.
 type SaveOfficeJSONRequestBody = OfficeInput
@@ -18551,6 +18806,9 @@ type ServerInterface interface {
 	// SaveBlockRules Change the rules for blocks
 	// (PUT /block-rules)
 	SaveBlockRules(w http.ResponseWriter, r *http.Request, params SaveBlockRulesParams)
+	// GetBranchOverview The numbers of each of the own branches, side by side
+	// (GET /branches/overview)
+	GetBranchOverview(w http.ResponseWriter, r *http.Request, params GetBranchOverviewParams)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(w http.ResponseWriter, r *http.Request, id Id, params AcceptCashParams)
@@ -18689,6 +18947,15 @@ type ServerInterface interface {
 	// ListCollateralTypes What a client can give as security, with the prices of today
 	// (GET /collateral-types)
 	ListCollateralTypes(w http.ResponseWriter, r *http.Request)
+	// ListCommitteeMeetings Meetings of the credit committee, the last day first
+	// (GET /committee/meetings)
+	ListCommitteeMeetings(w http.ResponseWriter, r *http.Request, params ListCommitteeMeetingsParams)
+	// SaveCommitteeMeeting Plan a meeting, change it, or write what happened
+	// (PUT /committee/meetings/{id})
+	SaveCommitteeMeeting(w http.ResponseWriter, r *http.Request, id Id, params SaveCommitteeMeetingParams)
+	// ListCommitteeMembers Who may vote about the applications of an office
+	// (GET /committee/members)
+	ListCommitteeMembers(w http.ResponseWriter, r *http.Request, params ListCommitteeMembersParams)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(w http.ResponseWriter, r *http.Request)
@@ -19307,6 +19574,12 @@ type ServerInterface interface {
 	// ChooseOffice Open offices of the whole institution, to choose where something goes
 	// (GET /office-names)
 	ChooseOffice(w http.ResponseWriter, r *http.Request, params ChooseOfficeParams)
+	// ListOfficers Who looks after how many clients of one office
+	// (GET /officers)
+	ListOfficers(w http.ResponseWriter, r *http.Request, params ListOfficersParams)
+	// ChangeOfficer Give clients of one member of staff to another one
+	// (POST /officers/clients)
+	ChangeOfficer(w http.ResponseWriter, r *http.Request, params ChangeOfficerParams)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(w http.ResponseWriter, r *http.Request, params ListOfficesParams)
@@ -23269,6 +23542,39 @@ func (siw *ServerInterfaceWrapper) SaveBlockRules(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetBranchOverview operation middleware
+func (siw *ServerInterfaceWrapper) GetBranchOverview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetBranchOverviewParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetBranchOverview(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AcceptCash operation middleware
 func (siw *ServerInterfaceWrapper) AcceptCash(w http.ResponseWriter, r *http.Request) {
 
@@ -26286,6 +26592,177 @@ func (siw *ServerInterfaceWrapper) ListCollateralTypes(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListCollateralTypes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCommitteeMeetings operation middleware
+func (siw *ServerInterfaceWrapper) ListCommitteeMeetings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCommitteeMeetingsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCommitteeMeetings(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveCommitteeMeeting operation middleware
+func (siw *ServerInterfaceWrapper) SaveCommitteeMeeting(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveCommitteeMeetingParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveCommitteeMeeting(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCommitteeMembers operation middleware
+func (siw *ServerInterfaceWrapper) ListCommitteeMembers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCommitteeMembersParams
+
+	// ------------- Required query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCommitteeMembers(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -38422,6 +38899,122 @@ func (siw *ServerInterfaceWrapper) ChooseOffice(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListOfficers operation middleware
+func (siw *ServerInterfaceWrapper) ListOfficers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListOfficersParams
+
+	// ------------- Required query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOfficers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeOfficer operation middleware
+func (siw *ServerInterfaceWrapper) ChangeOfficer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChangeOfficerParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeOfficer(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListOffices operation middleware
 func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Request) {
 
@@ -41759,6 +42352,19 @@ func (siw *ServerInterfaceWrapper) ListRequests(w http.ResponseWriter, r *http.R
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "list"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "list", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
 		}
 		return
 	}
@@ -46978,6 +47584,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/notes", wrapper.AddClientNote)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/status", wrapper.ChangeClientStatus)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/staff", wrapper.AssignClient)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/committee/meetings", wrapper.ListCommitteeMeetings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/committee/meetings/{id}", wrapper.SaveCommitteeMeeting)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/committee/members", wrapper.ListCommitteeMembers)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/officers", wrapper.ListOfficers)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/officers/clients", wrapper.ChangeOfficer)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/branches/overview", wrapper.GetBranchOverview)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/office", wrapper.MoveClient)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/merge", wrapper.MergeClient)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/look", wrapper.LookAtClient)
@@ -49266,6 +49878,45 @@ func (response SaveBlockRulesdefaultApplicationProblemPlusJSONResponse) VisitSav
 	return err
 }
 
+type GetBranchOverviewRequestObject struct {
+	Params GetBranchOverviewParams
+}
+
+type GetBranchOverviewResponseObject interface {
+	VisitGetBranchOverviewResponse(w http.ResponseWriter) error
+}
+
+type GetBranchOverview200JSONResponse BranchOverview
+
+func (response GetBranchOverview200JSONResponse) VisitGetBranchOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBranchOverviewdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetBranchOverviewdefaultApplicationProblemPlusJSONResponse) VisitGetBranchOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type AcceptCashRequestObject struct {
 	Id     Id `json:"id"`
 	Params AcceptCashParams
@@ -51389,6 +52040,139 @@ type ListCollateralTypesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListCollateralTypesdefaultApplicationProblemPlusJSONResponse) VisitListCollateralTypesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCommitteeMeetingsRequestObject struct {
+	Params ListCommitteeMeetingsParams
+}
+
+type ListCommitteeMeetingsResponseObject interface {
+	VisitListCommitteeMeetingsResponse(w http.ResponseWriter) error
+}
+
+type ListCommitteeMeetings200JSONResponse CommitteeMeetingList
+
+func (response ListCommitteeMeetings200JSONResponse) VisitListCommitteeMeetingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCommitteeMeetingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListCommitteeMeetingsdefaultApplicationProblemPlusJSONResponse) VisitListCommitteeMeetingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCommitteeMeetingRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveCommitteeMeetingParams
+	Body   *SaveCommitteeMeetingJSONRequestBody
+}
+
+type SaveCommitteeMeetingResponseObject interface {
+	VisitSaveCommitteeMeetingResponse(w http.ResponseWriter) error
+}
+
+type SaveCommitteeMeeting200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveCommitteeMeeting200JSONResponse) VisitSaveCommitteeMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCommitteeMeeting202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveCommitteeMeeting202JSONResponse) VisitSaveCommitteeMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCommitteeMeetingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveCommitteeMeetingdefaultApplicationProblemPlusJSONResponse) VisitSaveCommitteeMeetingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCommitteeMembersRequestObject struct {
+	Params ListCommitteeMembersParams
+}
+
+type ListCommitteeMembersResponseObject interface {
+	VisitListCommitteeMembersResponse(w http.ResponseWriter) error
+}
+
+type ListCommitteeMembers200JSONResponse NamedList
+
+func (response ListCommitteeMembers200JSONResponse) VisitListCommitteeMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListCommitteeMembersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListCommitteeMembersdefaultApplicationProblemPlusJSONResponse) VisitListCommitteeMembersResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -60664,6 +61448,99 @@ func (response ChooseOfficedefaultApplicationProblemPlusJSONResponse) VisitChoos
 	return err
 }
 
+type ListOfficersRequestObject struct {
+	Params ListOfficersParams
+}
+
+type ListOfficersResponseObject interface {
+	VisitListOfficersResponse(w http.ResponseWriter) error
+}
+
+type ListOfficers200JSONResponse OfficerList
+
+func (response ListOfficers200JSONResponse) VisitListOfficersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficersdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListOfficersdefaultApplicationProblemPlusJSONResponse) VisitListOfficersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeOfficerRequestObject struct {
+	Params ChangeOfficerParams
+	Body   *ChangeOfficerJSONRequestBody
+}
+
+type ChangeOfficerResponseObject interface {
+	VisitChangeOfficerResponse(w http.ResponseWriter) error
+}
+
+type ChangeOfficer200JSONResponse struct{ SavedJSONResponse }
+
+func (response ChangeOfficer200JSONResponse) VisitChangeOfficerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeOfficer202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ChangeOfficer202JSONResponse) VisitChangeOfficerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeOfficerdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeOfficerdefaultApplicationProblemPlusJSONResponse) VisitChangeOfficerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListOfficesRequestObject struct {
 	Params ListOfficesParams
 }
@@ -67064,6 +67941,9 @@ type StrictServerInterface interface {
 	// SaveBlockRules Change the rules for blocks
 	// (PUT /block-rules)
 	SaveBlockRules(ctx context.Context, request SaveBlockRulesRequestObject) (SaveBlockRulesResponseObject, error)
+	// GetBranchOverview The numbers of each of the own branches, side by side
+	// (GET /branches/overview)
+	GetBranchOverview(ctx context.Context, request GetBranchOverviewRequestObject) (GetBranchOverviewResponseObject, error)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(ctx context.Context, request AcceptCashRequestObject) (AcceptCashResponseObject, error)
@@ -67202,6 +68082,15 @@ type StrictServerInterface interface {
 	// ListCollateralTypes What a client can give as security, with the prices of today
 	// (GET /collateral-types)
 	ListCollateralTypes(ctx context.Context, request ListCollateralTypesRequestObject) (ListCollateralTypesResponseObject, error)
+	// ListCommitteeMeetings Meetings of the credit committee, the last day first
+	// (GET /committee/meetings)
+	ListCommitteeMeetings(ctx context.Context, request ListCommitteeMeetingsRequestObject) (ListCommitteeMeetingsResponseObject, error)
+	// SaveCommitteeMeeting Plan a meeting, change it, or write what happened
+	// (PUT /committee/meetings/{id})
+	SaveCommitteeMeeting(ctx context.Context, request SaveCommitteeMeetingRequestObject) (SaveCommitteeMeetingResponseObject, error)
+	// ListCommitteeMembers Who may vote about the applications of an office
+	// (GET /committee/members)
+	ListCommitteeMembers(ctx context.Context, request ListCommitteeMembersRequestObject) (ListCommitteeMembersResponseObject, error)
 	// ListConflicts Rights that do not fit together, and who has both
 	// (GET /conflicts)
 	ListConflicts(ctx context.Context, request ListConflictsRequestObject) (ListConflictsResponseObject, error)
@@ -67820,6 +68709,12 @@ type StrictServerInterface interface {
 	// ChooseOffice Open offices of the whole institution, to choose where something goes
 	// (GET /office-names)
 	ChooseOffice(ctx context.Context, request ChooseOfficeRequestObject) (ChooseOfficeResponseObject, error)
+	// ListOfficers Who looks after how many clients of one office
+	// (GET /officers)
+	ListOfficers(ctx context.Context, request ListOfficersRequestObject) (ListOfficersResponseObject, error)
+	// ChangeOfficer Give clients of one member of staff to another one
+	// (POST /officers/clients)
+	ChangeOfficer(ctx context.Context, request ChangeOfficerRequestObject) (ChangeOfficerResponseObject, error)
 	// ListOffices Offices by name
 	// (GET /offices)
 	ListOffices(ctx context.Context, request ListOfficesRequestObject) (ListOfficesResponseObject, error)
@@ -69593,6 +70488,32 @@ func (sh *strictHandler) SaveBlockRules(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
+// GetBranchOverview operation middleware
+func (sh *strictHandler) GetBranchOverview(w http.ResponseWriter, r *http.Request, params GetBranchOverviewParams) {
+	var request GetBranchOverviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetBranchOverview(ctx, request.(GetBranchOverviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetBranchOverview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetBranchOverviewResponseObject); ok {
+		if err := validResponse.VisitGetBranchOverviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // AcceptCash operation middleware
 func (sh *strictHandler) AcceptCash(w http.ResponseWriter, r *http.Request, id Id, params AcceptCashParams) {
 	var request AcceptCashRequestObject
@@ -70981,6 +71902,92 @@ func (sh *strictHandler) ListCollateralTypes(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListCollateralTypesResponseObject); ok {
 		if err := validResponse.VisitListCollateralTypesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCommitteeMeetings operation middleware
+func (sh *strictHandler) ListCommitteeMeetings(w http.ResponseWriter, r *http.Request, params ListCommitteeMeetingsParams) {
+	var request ListCommitteeMeetingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCommitteeMeetings(ctx, request.(ListCommitteeMeetingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCommitteeMeetings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCommitteeMeetingsResponseObject); ok {
+		if err := validResponse.VisitListCommitteeMeetingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveCommitteeMeeting operation middleware
+func (sh *strictHandler) SaveCommitteeMeeting(w http.ResponseWriter, r *http.Request, id Id, params SaveCommitteeMeetingParams) {
+	var request SaveCommitteeMeetingRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveCommitteeMeetingJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveCommitteeMeeting(ctx, request.(SaveCommitteeMeetingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCommitteeMeeting")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveCommitteeMeetingResponseObject); ok {
+		if err := validResponse.VisitSaveCommitteeMeetingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListCommitteeMembers operation middleware
+func (sh *strictHandler) ListCommitteeMembers(w http.ResponseWriter, r *http.Request, params ListCommitteeMembersParams) {
+	var request ListCommitteeMembersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListCommitteeMembers(ctx, request.(ListCommitteeMembersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCommitteeMembers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListCommitteeMembersResponseObject); ok {
+		if err := validResponse.VisitListCommitteeMembersResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -76963,6 +77970,65 @@ func (sh *strictHandler) ChooseOffice(w http.ResponseWriter, r *http.Request, pa
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ChooseOfficeResponseObject); ok {
 		if err := validResponse.VisitChooseOfficeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListOfficers operation middleware
+func (sh *strictHandler) ListOfficers(w http.ResponseWriter, r *http.Request, params ListOfficersParams) {
+	var request ListOfficersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListOfficers(ctx, request.(ListOfficersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOfficers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOfficersResponseObject); ok {
+		if err := validResponse.VisitListOfficersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeOfficer operation middleware
+func (sh *strictHandler) ChangeOfficer(w http.ResponseWriter, r *http.Request, params ChangeOfficerParams) {
+	var request ChangeOfficerRequestObject
+
+	request.Params = params
+
+	var body ChangeOfficerJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeOfficer(ctx, request.(ChangeOfficerRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeOfficer")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeOfficerResponseObject); ok {
+		if err := validResponse.VisitChangeOfficerResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -14,6 +14,9 @@ export const stateOf = (r: Request): [string, Tone] => r.afterwards ? r.state ==
 /** Kinds of work that only make requests. Their page shows the own ones and nothing to check. */
 export const ownRequests = (workspace: string) => workspace === 'teller';
 
+/** How the credit committee stands: 1 yes, 1 no, 2 needed. */
+export const votesOf = (r: Request) => [`${r.yes.length} yes`, ...(r.votes?.no.length ? [`${r.votes.no.length} no`] : []), ...(r.votes?.abstained.length ? [`${r.votes.abstained.length} without an opinion`] : []), `${r.checkers} needed`].join(', ');
+
 export const some = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`;
 
 export function waitingFor(since: string, now = Date.now()) {
@@ -114,6 +117,8 @@ function placeOfRemittances(action: string, record: string, address = '') {
 
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
+  if (action === 'clients.officer.change') return '/branch-manager/move-clients';
+  if (action === 'committee.meeting.save') return '/branch-manager/committee';
   if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
     const place = placeOfClients(action, record ?? '', fresh, kind);

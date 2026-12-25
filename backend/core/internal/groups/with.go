@@ -88,14 +88,6 @@ func (m *Module) moved(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chang
 	return m.clients.MoveAll(ctx, tx, k, r, members, w)
 }
 
-func (m *Module) assigned(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, client uuid.UUID, from, to *uuid.UUID) error {
-	members, err := everybody(ctx, tx, client)
-	if err != nil || len(members) == 0 {
-		return err
-	}
-	return clients.AssignAll(ctx, tx, k, r, members, from, to)
-}
-
 // joined gives the groups and meetings of a double record to the one that
 // stays.
 func (m *Module) joined(ctx context.Context, tx pgx.Tx, r change.Record, from, to uuid.UUID) error {

@@ -11,8 +11,8 @@ import { corrected } from '@binas/staff-web/correcting';
 import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { home, homeLink } from './edit';
-import { Schedule } from './parts';
-import { read } from './words';
+import { Schedule } from '@binas/staff-web/loans/parts';
+import { read } from '@binas/staff-web/loans/words';
 
 type Sheet = Schemas['LoanFacts'];
 const right = 'loans.answer.record';

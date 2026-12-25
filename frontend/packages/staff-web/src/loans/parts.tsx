@@ -1,12 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Details, Table } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { amount } from '@binas/staff-web/amounts';
-import { placeOfClient } from '@binas/staff-web/clients/find';
-import { fullDay } from '@binas/staff-web/parts';
+import { amount } from '../amounts';
+import { placeOfClient } from '../clients/find';
+import { fullDay } from '../parts';
+import { PortalLink } from '../portal';
 import { bySeverity, checkNames, read, results } from './words';
 
 type Member = Schemas['LoanMember'];
@@ -41,7 +41,7 @@ export function Loans({ of, currency, more }: { of: Member[]; currency: string; 
   const each = (m: Member) => m.terms.installments.find((i) => i.number > 0);
   return (
     <Table label="Loans" rows={of} rowKey={(m) => m.client.id} columns={[
-      { name: 'Client', cell: (m) => <Link href={placeOfClient({ kind: 'person', id: m.client.id })}>{m.client.name}</Link> },
+      { name: 'Client', cell: (m) => <PortalLink href={placeOfClient({ kind: 'person', id: m.client.id })}>{m.client.name}</PortalLink> },
       { name: `Asked for, ${currency}`, right: true, cell: (m) => amount(m.asked) },
       ...(of.some((m) => m.approved) ? [{ name: 'Approved', right: true, cell: (m: Member) => m.approved && <strong>{amount(m.approved)}</strong> }] : []),
       { name: 'Each payment', right: true, cell: (m) => each(m) && amount(each(m)!.payment) },
