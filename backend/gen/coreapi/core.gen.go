@@ -3181,6 +3181,27 @@ func (e PayoutStatus) Valid() bool {
 	}
 }
 
+// Defines values for RemittanceState.
+const (
+	RemittancePaid     RemittanceState = "paid"
+	RemittanceReady    RemittanceState = "ready"
+	RemittanceReturned RemittanceState = "returned"
+)
+
+// Valid indicates whether the value is a known member of the RemittanceState enum.
+func (e RemittanceState) Valid() bool {
+	switch e {
+	case RemittancePaid:
+		return true
+	case RemittanceReady:
+		return true
+	case RemittanceReturned:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReportArea.
 const (
 	AreaAccounting ReportArea = "accounting"
@@ -10729,6 +10750,192 @@ type RecoveryCodes struct {
 	Codes []string `json:"codes"`
 }
 
+// Remittance defines model for Remittance.
+type Remittance struct {
+	Amount   string    `json:"amount"`
+	At       time.Time `json:"at"`
+	Currency string    `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day            `json:"day"`
+	End *RemittanceEnd `json:"end,omitempty"`
+	Fee string         `json:"fee"`
+
+	// Held Head office looks at the names first
+	Held bool               `json:"held"`
+	Id   openapi_types.UUID `json:"id"`
+
+	// LastDay A day without a time, always in the Gregorian calendar
+	LastDay Day     `json:"last_day"`
+	Note    *string `json:"note,omitempty"`
+	Office  Named   `json:"office"`
+
+	// Over The last day has passed, so only the sender gets the money
+	Over bool `json:"over"`
+
+	// Phone Only its last digits
+	Phone   *string `json:"phone,omitempty"`
+	Receipt string  `json:"receipt"`
+
+	// Receiver Whoever finds it by its reference sees only the first letters
+	Receiver string `json:"receiver"`
+
+	// Reference The whole one for the branch that sent it while nobody fetched the money, else its last digits
+	Reference string          `json:"reference"`
+	Sender    CounterParty    `json:"sender"`
+	State     RemittanceState `json:"state"`
+	Teller    Named           `json:"teller"`
+	Version   int             `json:"version"`
+	Waits     *Waits          `json:"waits,omitempty"`
+
+	// WithId The sender gave the number of the ID paper
+	WithId *bool `json:"with_id,omitempty"`
+}
+
+// RemittanceDone defines model for RemittanceDone.
+type RemittanceDone struct {
+	// Drawer What is in the drawer now
+	Drawer *string `json:"drawer,omitempty"`
+
+	// DrawerFull More than the most that may be in the drawer
+	DrawerFull *bool              `json:"drawer_full,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+	Receipt    string             `json:"receipt"`
+}
+
+// RemittanceEnd defines model for RemittanceEnd.
+type RemittanceEnd struct {
+	At time.Time `json:"at"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// FeeBack The fee that the sender got back
+	FeeBack *string `json:"fee_back,omitempty"`
+
+	// IdNumber Only its last digits
+	IdNumber *string `json:"id_number,omitempty"`
+	IdType   *string `json:"id_type,omitempty"`
+
+	// Name The name on the ID paper
+	Name    *string `json:"name,omitempty"`
+	Office  Named   `json:"office"`
+	Reason  *string `json:"reason,omitempty"`
+	Receipt string  `json:"receipt"`
+	Teller  Named   `json:"teller"`
+}
+
+// RemittanceFound defines model for RemittanceFound.
+type RemittanceFound struct {
+	Item *Remittance `json:"item,omitempty"`
+}
+
+// RemittanceList defines model for RemittanceList.
+type RemittanceList struct {
+	Items []Remittance `json:"items"`
+	Next  *string      `json:"next,omitempty"`
+}
+
+// RemittancePayout defines model for RemittancePayout.
+type RemittancePayout struct {
+	IdNumber string `json:"id_number"`
+	IdType   string `json:"id_type"`
+
+	// Name The name as it is on the ID paper
+	Name      string  `json:"name"`
+	Note      *string `json:"note,omitempty"`
+	Reference string  `json:"reference"`
+
+	// Seen The teller compared the person with the photo on the ID paper
+	Seen bool `json:"seen"`
+}
+
+// RemittanceReceiver defines model for RemittanceReceiver.
+type RemittanceReceiver struct {
+	// IdNumber When the sender knows it, only this ID paper gets the money
+	IdNumber *string `json:"id_number,omitempty"`
+
+	// Name The name as it is on the ID paper
+	Name  string  `json:"name"`
+	Phone *string `json:"phone,omitempty"`
+}
+
+// RemittanceReceiverInput defines model for RemittanceReceiverInput.
+type RemittanceReceiverInput struct {
+	Reason   string             `json:"reason"`
+	Receiver RemittanceReceiver `json:"receiver"`
+	Version  int                `json:"version"`
+}
+
+// RemittanceRelease defines model for RemittanceRelease.
+type RemittanceRelease struct {
+	Reason  string `json:"reason"`
+	Version int    `json:"version"`
+}
+
+// RemittanceReturn defines model for RemittanceReturn.
+type RemittanceReturn struct {
+	Reason string `json:"reason"`
+
+	// Seen The teller compared the ID paper of the sender
+	Seen bool `json:"seen"`
+}
+
+// RemittanceRules defines model for RemittanceRules.
+type RemittanceRules struct {
+	Currency string `json:"currency"`
+	Days     int    `json:"days"`
+	Fee      string `json:"fee"`
+	Most     string `json:"most"`
+	MostDay  string `json:"most_day"`
+	Percent  string `json:"percent"`
+	Reason   string `json:"reason"`
+
+	// Version Zero while nobody set them. Then nothing can be sent
+	Version int    `json:"version"`
+	Waits   *Waits `json:"waits,omitempty"`
+}
+
+// RemittanceRulesInput defines model for RemittanceRulesInput.
+type RemittanceRulesInput struct {
+	// Days How long the receiver can fetch it
+	Days int `json:"days"`
+
+	// Fee The fixed part of the fee
+	Fee string `json:"fee"`
+
+	// Most The most for one remittance
+	Most string `json:"most"`
+
+	// MostDay The most that one client sends in a day
+	MostDay string `json:"most_day"`
+
+	// Percent The part of the fee that grows with the amount
+	Percent string `json:"percent"`
+	Reason  string `json:"reason"`
+	Version int    `json:"version"`
+}
+
+// RemittanceSearch defines model for RemittanceSearch.
+type RemittanceSearch struct {
+	Reference string `json:"reference"`
+}
+
+// RemittanceSending defines model for RemittanceSending.
+type RemittanceSending struct {
+	// AccountId An account of the sender. It shows who the sender is; the money is cash
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    Amount             `json:"amount"`
+	Note      *string            `json:"note,omitempty"`
+	Receiver  RemittanceReceiver `json:"receiver"`
+
+	// Seen The teller compared the ID paper of the sender
+	Seen bool `json:"seen"`
+}
+
+// RemittanceState defines model for RemittanceState.
+type RemittanceState string
+
 // Report defines model for Report.
 type Report struct {
 	Area        ReportArea         `json:"area"`
@@ -13018,6 +13225,12 @@ type PublicOffice = bool
 // RecordId defines model for RecordId.
 type RecordId = openapi_types.UUID
 
+// RemittanceHeld defines model for RemittanceHeld.
+type RemittanceHeld = bool
+
+// RemittanceStateIs defines model for RemittanceStateIs.
+type RemittanceStateIs = RemittanceState
+
 // RequestCorrects defines model for RequestCorrects.
 type RequestCorrects = openapi_types.UUID
 
@@ -15262,6 +15475,96 @@ type SaveQuietHoursParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveRemittanceRulesParams defines parameters for SaveRemittanceRules.
+type SaveRemittanceRulesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListRemittancesParams defines parameters for ListRemittances.
+type ListRemittancesParams struct {
+	Office *CounterOffice     `form:"office,omitempty" json:"office,omitempty"`
+	State  *RemittanceStateIs `form:"state,omitempty" json:"state,omitempty"`
+
+	// Held Only those that wait for a look at the names
+	Held  *RemittanceHeld `form:"held,omitempty" json:"held,omitempty"`
+	From  *CounterFrom    `form:"from,omitempty" json:"from,omitempty"`
+	Until *CounterUntil   `form:"until,omitempty" json:"until,omitempty"`
+
+	// Request The payment that came from this request
+	Request *CounterRequest `form:"request,omitempty" json:"request,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SendRemittanceParams defines parameters for SendRemittance.
+type SendRemittanceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// PayRemittanceParams defines parameters for PayRemittance.
+type PayRemittanceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// CorrectRemittanceParams defines parameters for CorrectRemittance.
+type CorrectRemittanceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ReleaseRemittanceParams defines parameters for ReleaseRemittance.
+type ReleaseRemittanceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ReturnRemittanceParams defines parameters for ReturnRemittance.
+type ReturnRemittanceParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveReportDefinitionParams defines parameters for SaveReportDefinition.
 type SaveReportDefinitionParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -16340,6 +16643,27 @@ type SaveProductItemJSONRequestBody = ItemInput
 // SaveQuietHoursJSONRequestBody defines body for SaveQuietHours for application/json ContentType.
 type SaveQuietHoursJSONRequestBody = QuietHoursInput
 
+// SaveRemittanceRulesJSONRequestBody defines body for SaveRemittanceRules for application/json ContentType.
+type SaveRemittanceRulesJSONRequestBody = RemittanceRulesInput
+
+// SendRemittanceJSONRequestBody defines body for SendRemittance for application/json ContentType.
+type SendRemittanceJSONRequestBody = RemittanceSending
+
+// FindRemittanceJSONRequestBody defines body for FindRemittance for application/json ContentType.
+type FindRemittanceJSONRequestBody = RemittanceSearch
+
+// PayRemittanceJSONRequestBody defines body for PayRemittance for application/json ContentType.
+type PayRemittanceJSONRequestBody = RemittancePayout
+
+// CorrectRemittanceJSONRequestBody defines body for CorrectRemittance for application/json ContentType.
+type CorrectRemittanceJSONRequestBody = RemittanceReceiverInput
+
+// ReleaseRemittanceJSONRequestBody defines body for ReleaseRemittance for application/json ContentType.
+type ReleaseRemittanceJSONRequestBody = RemittanceRelease
+
+// ReturnRemittanceJSONRequestBody defines body for ReturnRemittance for application/json ContentType.
+type ReturnRemittanceJSONRequestBody = RemittanceReturn
+
 // SaveReportDefinitionJSONRequestBody defines body for SaveReportDefinition for application/json ContentType.
 type SaveReportDefinitionJSONRequestBody = ReportDefinitionInput
 
@@ -17347,6 +17671,36 @@ type ServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(w http.ResponseWriter, r *http.Request, params SaveQuietHoursParams)
+	// GetRemittanceRules Amounts, fee and days for money sent by name
+	// (GET /remittance-rules)
+	GetRemittanceRules(w http.ResponseWriter, r *http.Request)
+	// SaveRemittanceRules Change the amounts, the fee and the days
+	// (PUT /remittance-rules)
+	SaveRemittanceRules(w http.ResponseWriter, r *http.Request, params SaveRemittanceRulesParams)
+	// ListRemittances Money sent by name, the newest first
+	// (GET /remittances)
+	ListRemittances(w http.ResponseWriter, r *http.Request, params ListRemittancesParams)
+	// SendRemittance Take cash from a client for somebody who fetches it at any branch
+	// (POST /remittances)
+	SendRemittance(w http.ResponseWriter, r *http.Request, params SendRemittanceParams)
+	// FindRemittance Look for one by its whole reference; it is written down who looked
+	// (POST /remittances/finding)
+	FindRemittance(w http.ResponseWriter, r *http.Request)
+	// GetRemittance One remittance, for its receipt
+	// (GET /remittances/{id})
+	GetRemittance(w http.ResponseWriter, r *http.Request, id Id)
+	// PayRemittance Pay it to the receiver, after the ID and the reference agree
+	// (POST /remittances/{id}/payout)
+	PayRemittance(w http.ResponseWriter, r *http.Request, id Id, params PayRemittanceParams)
+	// CorrectRemittance Correct who gets it
+	// (PUT /remittances/{id}/receiver)
+	CorrectRemittance(w http.ResponseWriter, r *http.Request, id Id, params CorrectRemittanceParams)
+	// ReleaseRemittance Let one go that was held for a look at the names
+	// (PUT /remittances/{id}/release)
+	ReleaseRemittance(w http.ResponseWriter, r *http.Request, id Id, params ReleaseRemittanceParams)
+	// ReturnRemittance Give the money back to the sender
+	// (POST /remittances/{id}/return)
+	ReturnRemittance(w http.ResponseWriter, r *http.Request, id Id, params ReturnRemittanceParams)
 	// ListReportDefinitions All reports with their queries
 	// (GET /report-definitions)
 	ListReportDefinitions(w http.ResponseWriter, r *http.Request)
@@ -35880,6 +36234,718 @@ func (siw *ServerInterfaceWrapper) SaveQuietHours(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetRemittanceRules operation middleware
+func (siw *ServerInterfaceWrapper) GetRemittanceRules(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRemittanceRules(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveRemittanceRules operation middleware
+func (siw *ServerInterfaceWrapper) SaveRemittanceRules(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveRemittanceRulesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveRemittanceRules(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListRemittances operation middleware
+func (siw *ServerInterfaceWrapper) ListRemittances(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListRemittancesParams
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "held" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "held", r.URL.Query(), &params.Held, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "held"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "held", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "request" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "request", r.URL.Query(), &params.Request, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "request"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "request", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRemittances(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendRemittance operation middleware
+func (siw *ServerInterfaceWrapper) SendRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SendRemittanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendRemittance(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindRemittance operation middleware
+func (siw *ServerInterfaceWrapper) FindRemittance(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindRemittance(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRemittance operation middleware
+func (siw *ServerInterfaceWrapper) GetRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRemittance(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PayRemittance operation middleware
+func (siw *ServerInterfaceWrapper) PayRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PayRemittanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PayRemittance(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CorrectRemittance operation middleware
+func (siw *ServerInterfaceWrapper) CorrectRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CorrectRemittanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CorrectRemittance(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReleaseRemittance operation middleware
+func (siw *ServerInterfaceWrapper) ReleaseRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReleaseRemittanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReleaseRemittance(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReturnRemittance operation middleware
+func (siw *ServerInterfaceWrapper) ReturnRemittance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReturnRemittanceParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReturnRemittance(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListReportDefinitions operation middleware
 func (siw *ServerInterfaceWrapper) ListReportDefinitions(w http.ResponseWriter, r *http.Request) {
 
@@ -41885,6 +42951,16 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/cheques", wrapper.ListCheques)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/cheques/{id}", wrapper.GetCheque)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/cheques/{id}/end", wrapper.EndCheque)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/remittances", wrapper.ListRemittances)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/remittances", wrapper.SendRemittance)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/remittances/finding", wrapper.FindRemittance)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/remittances/{id}", wrapper.GetRemittance)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/remittances/{id}/payout", wrapper.PayRemittance)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/remittances/{id}/return", wrapper.ReturnRemittance)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/remittances/{id}/receiver", wrapper.CorrectRemittance)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/remittances/{id}/release", wrapper.ReleaseRemittance)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/remittance-rules", wrapper.GetRemittanceRules)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/remittance-rules", wrapper.SaveRemittanceRules)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits", wrapper.ListOfficeLimits)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits/numbers", wrapper.CountLimits)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/office-limits/check", wrapper.CheckOfficeLimit)
@@ -55399,6 +56475,489 @@ func (response SaveQuietHoursdefaultApplicationProblemPlusJSONResponse) VisitSav
 	return err
 }
 
+type GetRemittanceRulesRequestObject struct {
+}
+
+type GetRemittanceRulesResponseObject interface {
+	VisitGetRemittanceRulesResponse(w http.ResponseWriter) error
+}
+
+type GetRemittanceRules200JSONResponse RemittanceRules
+
+func (response GetRemittanceRules200JSONResponse) VisitGetRemittanceRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRemittanceRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRemittanceRulesdefaultApplicationProblemPlusJSONResponse) VisitGetRemittanceRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRemittanceRulesRequestObject struct {
+	Params SaveRemittanceRulesParams
+	Body   *SaveRemittanceRulesJSONRequestBody
+}
+
+type SaveRemittanceRulesResponseObject interface {
+	VisitSaveRemittanceRulesResponse(w http.ResponseWriter) error
+}
+
+type SaveRemittanceRules200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveRemittanceRules200JSONResponse) VisitSaveRemittanceRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRemittanceRules202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveRemittanceRules202JSONResponse) VisitSaveRemittanceRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRemittanceRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveRemittanceRulesdefaultApplicationProblemPlusJSONResponse) VisitSaveRemittanceRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRemittancesRequestObject struct {
+	Params ListRemittancesParams
+}
+
+type ListRemittancesResponseObject interface {
+	VisitListRemittancesResponse(w http.ResponseWriter) error
+}
+
+type ListRemittances200JSONResponse RemittanceList
+
+func (response ListRemittances200JSONResponse) VisitListRemittancesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRemittancesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListRemittancesdefaultApplicationProblemPlusJSONResponse) VisitListRemittancesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendRemittanceRequestObject struct {
+	Params SendRemittanceParams
+	Body   *SendRemittanceJSONRequestBody
+}
+
+type SendRemittanceResponseObject interface {
+	VisitSendRemittanceResponse(w http.ResponseWriter) error
+}
+
+type SendRemittance200JSONResponse RemittanceDone
+
+func (response SendRemittance200JSONResponse) VisitSendRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendRemittance202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SendRemittance202JSONResponse) VisitSendRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendRemittancedefaultApplicationProblemPlusJSONResponse) VisitSendRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindRemittanceRequestObject struct {
+	Body *FindRemittanceJSONRequestBody
+}
+
+type FindRemittanceResponseObject interface {
+	VisitFindRemittanceResponse(w http.ResponseWriter) error
+}
+
+type FindRemittance200JSONResponse RemittanceFound
+
+func (response FindRemittance200JSONResponse) VisitFindRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response FindRemittancedefaultApplicationProblemPlusJSONResponse) VisitFindRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRemittanceRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetRemittanceResponseObject interface {
+	VisitGetRemittanceResponse(w http.ResponseWriter) error
+}
+
+type GetRemittance200JSONResponse Remittance
+
+func (response GetRemittance200JSONResponse) VisitGetRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRemittancedefaultApplicationProblemPlusJSONResponse) VisitGetRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayRemittanceRequestObject struct {
+	Id     Id `json:"id"`
+	Params PayRemittanceParams
+	Body   *PayRemittanceJSONRequestBody
+}
+
+type PayRemittanceResponseObject interface {
+	VisitPayRemittanceResponse(w http.ResponseWriter) error
+}
+
+type PayRemittance200JSONResponse RemittanceDone
+
+func (response PayRemittance200JSONResponse) VisitPayRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayRemittance202JSONResponse struct{ WaitsJSONResponse }
+
+func (response PayRemittance202JSONResponse) VisitPayRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PayRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PayRemittancedefaultApplicationProblemPlusJSONResponse) VisitPayRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectRemittanceRequestObject struct {
+	Id     Id `json:"id"`
+	Params CorrectRemittanceParams
+	Body   *CorrectRemittanceJSONRequestBody
+}
+
+type CorrectRemittanceResponseObject interface {
+	VisitCorrectRemittanceResponse(w http.ResponseWriter) error
+}
+
+type CorrectRemittance200JSONResponse struct{ SavedJSONResponse }
+
+func (response CorrectRemittance200JSONResponse) VisitCorrectRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectRemittance202JSONResponse struct{ WaitsJSONResponse }
+
+func (response CorrectRemittance202JSONResponse) VisitCorrectRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CorrectRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CorrectRemittancedefaultApplicationProblemPlusJSONResponse) VisitCorrectRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReleaseRemittanceRequestObject struct {
+	Id     Id `json:"id"`
+	Params ReleaseRemittanceParams
+	Body   *ReleaseRemittanceJSONRequestBody
+}
+
+type ReleaseRemittanceResponseObject interface {
+	VisitReleaseRemittanceResponse(w http.ResponseWriter) error
+}
+
+type ReleaseRemittance200JSONResponse struct{ SavedJSONResponse }
+
+func (response ReleaseRemittance200JSONResponse) VisitReleaseRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReleaseRemittance202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ReleaseRemittance202JSONResponse) VisitReleaseRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReleaseRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReleaseRemittancedefaultApplicationProblemPlusJSONResponse) VisitReleaseRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnRemittanceRequestObject struct {
+	Id     Id `json:"id"`
+	Params ReturnRemittanceParams
+	Body   *ReturnRemittanceJSONRequestBody
+}
+
+type ReturnRemittanceResponseObject interface {
+	VisitReturnRemittanceResponse(w http.ResponseWriter) error
+}
+
+type ReturnRemittance200JSONResponse RemittanceDone
+
+func (response ReturnRemittance200JSONResponse) VisitReturnRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnRemittance202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ReturnRemittance202JSONResponse) VisitReturnRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReturnRemittancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ReturnRemittancedefaultApplicationProblemPlusJSONResponse) VisitReturnRemittanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListReportDefinitionsRequestObject struct {
 }
 
@@ -60567,6 +62126,36 @@ type StrictServerInterface interface {
 	// SaveQuietHours Change the quiet hours
 	// (PUT /quiet-hours)
 	SaveQuietHours(ctx context.Context, request SaveQuietHoursRequestObject) (SaveQuietHoursResponseObject, error)
+	// GetRemittanceRules Amounts, fee and days for money sent by name
+	// (GET /remittance-rules)
+	GetRemittanceRules(ctx context.Context, request GetRemittanceRulesRequestObject) (GetRemittanceRulesResponseObject, error)
+	// SaveRemittanceRules Change the amounts, the fee and the days
+	// (PUT /remittance-rules)
+	SaveRemittanceRules(ctx context.Context, request SaveRemittanceRulesRequestObject) (SaveRemittanceRulesResponseObject, error)
+	// ListRemittances Money sent by name, the newest first
+	// (GET /remittances)
+	ListRemittances(ctx context.Context, request ListRemittancesRequestObject) (ListRemittancesResponseObject, error)
+	// SendRemittance Take cash from a client for somebody who fetches it at any branch
+	// (POST /remittances)
+	SendRemittance(ctx context.Context, request SendRemittanceRequestObject) (SendRemittanceResponseObject, error)
+	// FindRemittance Look for one by its whole reference; it is written down who looked
+	// (POST /remittances/finding)
+	FindRemittance(ctx context.Context, request FindRemittanceRequestObject) (FindRemittanceResponseObject, error)
+	// GetRemittance One remittance, for its receipt
+	// (GET /remittances/{id})
+	GetRemittance(ctx context.Context, request GetRemittanceRequestObject) (GetRemittanceResponseObject, error)
+	// PayRemittance Pay it to the receiver, after the ID and the reference agree
+	// (POST /remittances/{id}/payout)
+	PayRemittance(ctx context.Context, request PayRemittanceRequestObject) (PayRemittanceResponseObject, error)
+	// CorrectRemittance Correct who gets it
+	// (PUT /remittances/{id}/receiver)
+	CorrectRemittance(ctx context.Context, request CorrectRemittanceRequestObject) (CorrectRemittanceResponseObject, error)
+	// ReleaseRemittance Let one go that was held for a look at the names
+	// (PUT /remittances/{id}/release)
+	ReleaseRemittance(ctx context.Context, request ReleaseRemittanceRequestObject) (ReleaseRemittanceResponseObject, error)
+	// ReturnRemittance Give the money back to the sender
+	// (POST /remittances/{id}/return)
+	ReturnRemittance(ctx context.Context, request ReturnRemittanceRequestObject) (ReturnRemittanceResponseObject, error)
 	// ListReportDefinitions All reports with their queries
 	// (GET /report-definitions)
 	ListReportDefinitions(ctx context.Context, request ListReportDefinitionsRequestObject) (ListReportDefinitionsResponseObject, error)
@@ -69608,6 +71197,315 @@ func (sh *strictHandler) SaveQuietHours(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveQuietHoursResponseObject); ok {
 		if err := validResponse.VisitSaveQuietHoursResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRemittanceRules operation middleware
+func (sh *strictHandler) GetRemittanceRules(w http.ResponseWriter, r *http.Request) {
+	var request GetRemittanceRulesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRemittanceRules(ctx, request.(GetRemittanceRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRemittanceRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRemittanceRulesResponseObject); ok {
+		if err := validResponse.VisitGetRemittanceRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveRemittanceRules operation middleware
+func (sh *strictHandler) SaveRemittanceRules(w http.ResponseWriter, r *http.Request, params SaveRemittanceRulesParams) {
+	var request SaveRemittanceRulesRequestObject
+
+	request.Params = params
+
+	var body SaveRemittanceRulesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveRemittanceRules(ctx, request.(SaveRemittanceRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveRemittanceRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveRemittanceRulesResponseObject); ok {
+		if err := validResponse.VisitSaveRemittanceRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRemittances operation middleware
+func (sh *strictHandler) ListRemittances(w http.ResponseWriter, r *http.Request, params ListRemittancesParams) {
+	var request ListRemittancesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListRemittances(ctx, request.(ListRemittancesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRemittances")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRemittancesResponseObject); ok {
+		if err := validResponse.VisitListRemittancesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendRemittance operation middleware
+func (sh *strictHandler) SendRemittance(w http.ResponseWriter, r *http.Request, params SendRemittanceParams) {
+	var request SendRemittanceRequestObject
+
+	request.Params = params
+
+	var body SendRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendRemittance(ctx, request.(SendRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendRemittanceResponseObject); ok {
+		if err := validResponse.VisitSendRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FindRemittance operation middleware
+func (sh *strictHandler) FindRemittance(w http.ResponseWriter, r *http.Request) {
+	var request FindRemittanceRequestObject
+
+	var body FindRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FindRemittance(ctx, request.(FindRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FindRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FindRemittanceResponseObject); ok {
+		if err := validResponse.VisitFindRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRemittance operation middleware
+func (sh *strictHandler) GetRemittance(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetRemittanceRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRemittance(ctx, request.(GetRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRemittanceResponseObject); ok {
+		if err := validResponse.VisitGetRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PayRemittance operation middleware
+func (sh *strictHandler) PayRemittance(w http.ResponseWriter, r *http.Request, id Id, params PayRemittanceParams) {
+	var request PayRemittanceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body PayRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PayRemittance(ctx, request.(PayRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PayRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PayRemittanceResponseObject); ok {
+		if err := validResponse.VisitPayRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CorrectRemittance operation middleware
+func (sh *strictHandler) CorrectRemittance(w http.ResponseWriter, r *http.Request, id Id, params CorrectRemittanceParams) {
+	var request CorrectRemittanceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body CorrectRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CorrectRemittance(ctx, request.(CorrectRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CorrectRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CorrectRemittanceResponseObject); ok {
+		if err := validResponse.VisitCorrectRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReleaseRemittance operation middleware
+func (sh *strictHandler) ReleaseRemittance(w http.ResponseWriter, r *http.Request, id Id, params ReleaseRemittanceParams) {
+	var request ReleaseRemittanceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ReleaseRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReleaseRemittance(ctx, request.(ReleaseRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReleaseRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReleaseRemittanceResponseObject); ok {
+		if err := validResponse.VisitReleaseRemittanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReturnRemittance operation middleware
+func (sh *strictHandler) ReturnRemittance(w http.ResponseWriter, r *http.Request, id Id, params ReturnRemittanceParams) {
+	var request ReturnRemittanceRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ReturnRemittanceJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ReturnRemittance(ctx, request.(ReturnRemittanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReturnRemittance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ReturnRemittanceResponseObject); ok {
+		if err := validResponse.VisitReturnRemittanceResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

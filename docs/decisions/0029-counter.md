@@ -1,4 +1,4 @@
-# 27. The counter (piece 2F, the second half)
+# 29. The counter (piece 2F, the second half)
 
 **A payment at the counter is one change in four places.** The drawer, the account of
 the client, the ledger and the receipt change in one transaction, or nothing does. The
