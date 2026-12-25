@@ -8,8 +8,8 @@ import { problemOf, type Problem } from '../problems';
 import { uploading } from '../uploading';
 
 export type FileFacts = Pick<Schemas['File'], 'id' | 'name' | 'type' | 'size'>;
-/** Who has the file: a client, a request, an application for a loan, a paid out loan, something about limits, an account at the counter, or only the person who uploaded it. */
-export type From = { client: string } | { request: string } | { application: string } | { special: string } | { exception: string } | { national: string } | { counter: string } | { loan: string } | 'own';
+/** Who has the file: a client, a request, an application for a loan, a paid out loan, a complaint, something about limits, an account at the counter, or only the person who uploaded it. */
+export type From = { client: string } | { request: string } | { application: string } | { complaint: string } | { special: string } | { exception: string } | { national: string } | { counter: string } | { loan: string } | 'own';
 
 const read = (from: From, file: string, signal?: AbortSignal) => {
   const more = { parseAs: 'blob', signal } as const;
@@ -17,6 +17,7 @@ const read = (from: From, file: string, signal?: AbortSignal) => {
   if ('client' in from) return core.GET('/clients/{id}/files/{file}', { params: { path: { id: from.client, file } }, ...more });
   if ('application' in from) return core.GET('/loan-applications/{id}/files/{file}', { params: { path: { id: from.application, file } }, ...more });
   if ('loan' in from) return core.GET('/loans/{id}/files/{file}', { params: { path: { id: from.loan, file } }, ...more });
+  if ('complaint' in from) return core.GET('/complaints/{id}/files/{file}', { params: { path: { id: from.complaint, file } }, ...more });
   if ('special' in from) return core.GET('/special-limits/{id}/files/{file}', { params: { path: { id: from.special, file } }, ...more });
   if ('exception' in from) return core.GET('/limit-exceptions/{id}/files/{file}', { params: { path: { id: from.exception, file } }, ...more });
   if ('counter' in from) return core.GET('/counter/accounts/{id}/files/{file}', { params: { path: { id: from.counter, file } }, ...more });

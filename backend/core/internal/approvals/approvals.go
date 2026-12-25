@@ -92,6 +92,9 @@ type Module struct {
 	// Officer gives the member of staff whose client a record is about. That
 	// person does not vote on it.
 	Officer func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error)
+	// Hidden gives the member of staff whom a record is about, such as in a
+	// complaint. That person never sees it on the list to check.
+	Hidden func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error)
 }
 
 func New(a *access.Module, c *action.Catalogue) *Module { return &Module{access: a, catalogue: c} }
@@ -376,7 +379,15 @@ func (m *Module) may(ctx context.Context, q database.Querier, keys *personal.Key
 	case r.about(p.ID):
 		return away, false, errSubject
 	}
-	var officer uuid.UUID
+	var officer, hidden uuid.UUID
+	if r.RecordId != nil && m.Hidden != nil {
+		if hidden, err = m.Hidden(ctx, q, r.Record, *r.RecordId); err != nil {
+			return away, false, err
+		}
+	}
+	if p.Is(hidden) {
+		return away, false, errSubject
+	}
 	if r.Votes != nil && r.RecordId != nil && m.Officer != nil {
 		if officer, err = m.Officer(ctx, q, r.Record, *r.RecordId); err != nil {
 			return away, false, err
@@ -390,7 +401,7 @@ func (m *Module) may(ctx context.Context, q database.Querier, keys *personal.Key
 		return away, false, err
 	}
 	for _, c := range append([]access.Checker{p.Checker}, p.forAway...) {
-		if c.Same(maker) || r.about(c.ID) || c.Is(officer) {
+		if c.Same(maker) || r.about(c.ID) || c.Is(officer) || c.Is(hidden) {
 			continue // who is away could not answer this either
 		}
 		fits, err := m.places(ctx, q, r, c)

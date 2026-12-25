@@ -3692,6 +3692,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Complaints of clients. Those to answer first come first */
+        get: operations["listComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many complaints wait, are late and were answered */
+        get: operations["countComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can answer the complaints of an office */
+        get: operations["listComplaintPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** In how many working days a complaint is answered */
+        get: operations["getComplaintRule"];
+        /** Set in how many working days a complaint is answered */
+        put: operations["saveComplaintRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A complaint with its history */
+        get: operations["getComplaint"];
+        /** Write down a complaint of a client. It counts at once, and a second person looks at it afterwards */
+        put: operations["takeComplaint"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of a complaint */
+        get: operations["getComplaintFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a complaint to somebody else */
+        post: operations["passComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a complaint, and give money back if it is right */
+        post: operations["answerComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/officers": {
         parameters: {
             query?: never;
@@ -10616,6 +10754,137 @@ export interface components {
             note?: string;
             state: components["schemas"]["CommitteeMeetingState"];
         };
+        /** @enum {string} */
+        ComplaintAbout: "payment" | "loan" | "fee" | "account" | "person" | "other";
+        /**
+         * @description How it came. other_person: somebody else said it for the client
+         * @enum {string}
+         */
+        ComplaintCame: "branch" | "phone" | "letter" | "other_person";
+        /**
+         * @description How the client wants the answer
+         * @enum {string}
+         */
+        ComplaintWay: "sms" | "phone" | "letter";
+        /** @enum {string} */
+        ComplaintResult: "right" | "partly" | "not_right";
+        /** @enum {string} */
+        ComplaintState: "open" | "answered";
+        Complaint: {
+            /** Format: uuid */
+            id: string;
+            /** @description Such as C-2041 */
+            number: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            came: components["schemas"]["ComplaintCame"];
+            about: components["schemas"]["ComplaintAbout"];
+            person?: components["schemas"]["Named"];
+            way: components["schemas"]["ComplaintWay"];
+            owner: components["schemas"]["Named"];
+            /** Format: date-time */
+            taken_at: string;
+            due_on: components["schemas"]["Day"];
+            late: boolean;
+            state: components["schemas"]["ComplaintState"];
+            result?: components["schemas"]["ComplaintResult"];
+            answered_on?: components["schemas"]["Day"];
+            waits?: components["schemas"]["Waits"];
+            version: number;
+        };
+        ComplaintList: {
+            items: components["schemas"]["Complaint"][];
+            next?: string;
+        };
+        ComplaintFull: {
+            complaint: components["schemas"]["Complaint"];
+            /** @description In the words of the client */
+            said: string;
+            files: components["schemas"]["File"][];
+            answer?: string;
+            /** @description What changes, so that it does not happen again */
+            lesson?: string;
+            money_back?: components["schemas"]["Amount"];
+            currency?: string;
+            /** @description The account that got the money */
+            account?: string;
+            history: components["schemas"]["ComplaintEvent"][];
+            /** @description The person who asks is the one who answers it */
+            may_answer: boolean;
+        };
+        ComplaintEvent: {
+            /** @enum {string} */
+            what: "taken" | "passed" | "answered";
+            /** Format: date-time */
+            at: string;
+            by: string;
+            /** @description Who answers it from then on */
+            to?: string;
+            note?: string;
+        };
+        ComplaintNumbers: {
+            /** Format: int64 */
+            open: number;
+            /** Format: int64 */
+            mine: number;
+            /** Format: int64 */
+            late: number;
+            /**
+             * Format: int64
+             * @description In this month
+             */
+            answered: number;
+            /**
+             * Format: int64
+             * @description How many days an answer took this month
+             */
+            days?: number;
+        };
+        ComplaintRule: {
+            version: components["schemas"]["Version"];
+            /** @description Working days */
+            days: number;
+        };
+        ComplaintInput: {
+            /** Format: uuid */
+            client_id: string;
+            came: components["schemas"]["ComplaintCame"];
+            about: components["schemas"]["ComplaintAbout"];
+            /**
+             * Format: uuid
+             * @description The member of staff whom it is about
+             */
+            person_id?: string;
+            way: components["schemas"]["ComplaintWay"];
+            /** @description In the words of the client */
+            said: string;
+            /**
+             * Format: uuid
+             * @description The user who answers it
+             */
+            owner_id: string;
+            files: string[];
+        };
+        ComplaintPass: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            owner_id: string;
+            note: string;
+        };
+        ComplaintAnswer: {
+            version: components["schemas"]["Version"];
+            result: components["schemas"]["ComplaintResult"];
+            /** @description In words for the client */
+            answer: string;
+            /** @description What changes, so that it does not happen again */
+            lesson?: string;
+            money_back?: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description The account of the client that gets the money
+             */
+            account_id?: string;
+        };
         Officer: {
             staff?: components["schemas"]["Named"];
             /**
@@ -12185,7 +12454,7 @@ export interface components {
         /** @enum {string} */
         SigningRule: "any" | "two" | "all";
         /** @enum {string} */
-        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend" | "loan" | "loan_payment";
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend" | "loan" | "loan_payment" | "money_back";
         /**
          * @description debit: no money out; credit: no money in; amount: only this much is held
          * @enum {string}
@@ -20643,6 +20912,265 @@ export interface operations {
                     "application/json": components["schemas"]["NamedList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listComplaints: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Which ones */
+                list?: "open" | "mine" | "late" | "answered";
+                /** @description What they are about */
+                about?: components["schemas"]["ComplaintAbout"];
+                /** @description Of one client */
+                client?: string;
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The number of the complaint or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Complaints of clients. Those to answer first come first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countComplaints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many complaints wait, are late and were answered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listComplaintPeople: {
+        parameters: {
+            query: {
+                office: components["parameters"]["FormOffice"];
+                /** @description The member of staff whom the complaint is about */
+                about?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who can answer the complaints of an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NamedList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getComplaintRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description In how many working days a complaint is answered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveComplaintRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A complaint with its history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takeComplaint: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getComplaintFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of a complaint */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    passComplaint: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintPass"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerComplaint: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintAnswer"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
