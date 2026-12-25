@@ -4547,6 +4547,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loan-applications/{id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is paid out for an accepted application, and into which accounts */
+        get: operations["getLoanPayout"];
+        put?: never;
+        /** Pay accepted loans out into savings accounts */
+        post: operations["payOutLoans"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans, the newest first */
+        get: operations["listLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One loan */
+        get: operations["getLoan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was booked on a loan, the newest first */
+        get: operations["listLoanMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of a loan */
+        get: operations["getLoanFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay out the next part of a loan, or say that it is not needed any more */
+        post: operations["payLoanPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The client gives the loan back in the first days */
+        post: operations["cancelLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clients/{id}/connections": {
         parameters: {
             query?: never;
@@ -9872,10 +9992,10 @@ export interface components {
         /** @enum {string} */
         YesOrNo: "yes" | "no";
         /**
-         * @description contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out
+         * @description contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out; paid: paid out, the rest is on the loan account
          * @enum {string}
          */
-        LoanStage: "contact" | "documents" | "checks" | "offer" | "ready" | "rejected" | "withdrawn";
+        LoanStage: "contact" | "documents" | "checks" | "offer" | "ready" | "rejected" | "withdrawn" | "paid";
         LoanMemberInput: {
             /** Format: uuid */
             client_id: string;
@@ -10201,6 +10321,217 @@ export interface components {
             loans: string;
             items: components["schemas"]["LoanLimitUse"][];
         };
+        /**
+         * @description closed: paid back; cancelled: the client gave the money back in the first days
+         * @enum {string}
+         */
+        LoanStatus: "active" | "closed" | "cancelled" | "written_off";
+        LoanAmounts: {
+            principal: string;
+            interest: string;
+            fees: string;
+            penalties: string;
+            tax: string;
+            total: string;
+        };
+        LoanPayoutPart: {
+            on: components["schemas"]["Day"];
+            amount: components["schemas"]["Amount"];
+        };
+        LoanPayoutMemberInput: {
+            /** Format: uuid */
+            client_id: string;
+            /**
+             * Format: uuid
+             * @description The number of the new loan. The sender makes it
+             */
+            loan_id: string;
+            /**
+             * Format: uuid
+             * @description The savings account that gets the money
+             */
+            account_id: string;
+            /** @description Parts of the loan that are paid out later; empty when all is paid out now */
+            later: components["schemas"]["LoanPayoutPart"][];
+        };
+        LoanPayoutInput: {
+            version: components["schemas"]["Version"];
+            members: components["schemas"]["LoanPayoutMemberInput"][];
+            note?: string;
+        };
+        LoanMoneyAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            product: string;
+            owner: string;
+        };
+        LoanPayoutMember: {
+            client: components["schemas"]["Named"];
+            /** @description Of the client */
+            number: string;
+            amount: string;
+            /** @description What comes into the account when all is paid out at once */
+            gets: string;
+            /** @description Fees that are taken from the account right after it */
+            apart: string;
+            start_fees: components["schemas"]["LoanStartFee"][];
+            first_on?: components["schemas"]["Day"];
+            accounts: components["schemas"]["LoanMoneyAccount"][];
+            loan?: components["schemas"]["Named"];
+        };
+        LoanPayout: {
+            version: number;
+            currency: string;
+            planned_on: components["schemas"]["Day"];
+            /** @description Into so many parts a loan can be divided. One is all at once */
+            parts_most: number;
+            /** @description Who said yes */
+            members: components["schemas"]["LoanPayoutMember"][];
+            /** @description Why nothing can be paid out now */
+            problem?: string;
+        };
+        Loan: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            client: components["schemas"]["Named"];
+            group?: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            officer: components["schemas"]["Named"];
+            product: components["schemas"]["Named"];
+            currency: string;
+            status: components["schemas"]["LoanStatus"];
+            /** @description The loan that was agreed */
+            amount: string;
+            /** @description Principal that the client still has */
+            balance: string;
+            /** @description What is past its day */
+            late: string;
+            late_days: number;
+            /** @description Late days for the risk group. After new terms the old ones count until the loan is paid well again */
+            group_days: number;
+            next_on?: components["schemas"]["Day"];
+            next_amount?: string;
+            paid_on: components["schemas"]["Day"];
+            closed_on?: components["schemas"]["Day"];
+        };
+        LoanList: {
+            items: components["schemas"]["Loan"][];
+            next?: string;
+        };
+        LoanSchedulePayment: {
+            /** @description Zero is a charge by hand, a down payment or the end of the loan */
+            number: number;
+            due: components["schemas"]["Day"];
+            amounts: components["schemas"]["LoanAmounts"];
+            open: string;
+            done_on?: components["schemas"]["Day"];
+            late_days: number;
+        };
+        LoanPart: {
+            number: number;
+            on: components["schemas"]["Day"];
+            amount: string;
+            /** @enum {string} */
+            status: "waiting" | "paid" | "dropped";
+            paid_on?: components["schemas"]["Day"];
+            note?: string;
+            files: components["schemas"]["File"][];
+        };
+        LoanFull: {
+            loan: components["schemas"]["Loan"];
+            version: number;
+            application?: components["schemas"]["Named"];
+            /** @description The savings account of the loan */
+            account: components["schemas"]["Named"];
+            purpose?: string;
+            sector?: string;
+            employer?: string;
+            /** @description Interest, percent for a year */
+            rate: string;
+            every: number;
+            unit: components["schemas"]["LoanUnit"];
+            paid_payments: number;
+            /** @description All of them */
+            payments: number;
+            /** @description The whole loan as it is planned now */
+            charged: components["schemas"]["LoanAmounts"];
+            paid: components["schemas"]["LoanAmounts"];
+            waived: components["schemas"]["LoanAmounts"];
+            /** @description Everything that is still to be paid until the end */
+            open: components["schemas"]["LoanAmounts"];
+            late: components["schemas"]["LoanAmounts"];
+            /** @description Interest until today that is not due yet */
+            accrued: string;
+            /** @description Money of the client that waits for the next payment */
+            held: string;
+            /** @description Parts that are not paid out yet */
+            to_come: string;
+            /** @description The loan is so late that its interest is no income until it is paid */
+            income_stopped: boolean;
+            /** @description Until this day the client can give the money back */
+            cancel_until?: components["schemas"]["Day"];
+            reason?: string;
+            plan: components["schemas"]["LoanSchedulePayment"][];
+            /** @description As it was agreed */
+            first_plan: components["schemas"]["LoanInstallment"][];
+            start_fees: components["schemas"]["LoanStartFee"][];
+            parts: components["schemas"]["LoanPart"][];
+            guarantors: components["schemas"]["LoanGuarantor"][];
+            security: components["schemas"]["LoanCover"][];
+            waits: components["schemas"]["Waits"][];
+        };
+        LoanCover: {
+            owner: components["schemas"]["Named"];
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            /** @description For this loan and the others of the same application */
+            amount: string;
+        };
+        /**
+         * @description applied: money that waited for its day paid what was due
+         * @enum {string}
+         */
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied";
+        LoanMovement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            kind: components["schemas"]["LoanMovementKind"];
+            date: components["schemas"]["Day"];
+            value_on: components["schemas"]["Day"];
+            amount: string;
+            /** @description Below zero the client owes more */
+            amounts: components["schemas"]["LoanAmounts"];
+            /** @description Principal after it */
+            balance: string;
+            account?: components["schemas"]["Named"];
+            note?: string;
+        };
+        LoanMovementList: {
+            items: components["schemas"]["LoanMovement"][];
+            next?: string;
+        };
+        LoanPartInput: {
+            version: components["schemas"]["Version"];
+            number: number;
+            /**
+             * @description drop: this part and all after it are not paid out any more
+             * @enum {string}
+             */
+            what: "pay" | "drop";
+            /** @description What was checked before, such as the state of the building */
+            note: string;
+            files: string[];
+        };
+        LoanCancelInput: {
+            version: components["schemas"]["Version"];
+            reason: string;
+            signed_by?: string[];
+        };
         /** @enum {string} */
         ClientConnectionWhy: "same_owner" | "family" | "same_money" | "guarantee" | "director";
         ClientConnection: {
@@ -10243,7 +10574,7 @@ export interface components {
         /** @enum {string} */
         SigningRule: "any" | "two" | "all";
         /** @enum {string} */
-        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend";
+        MovementKind: "deposit" | "withdrawal" | "transfer" | "interest" | "tax" | "overdraft" | "charge" | "charge_tax" | "opening" | "unclaimed" | "shares" | "dividend" | "loan" | "loan_payment";
         /**
          * @description debit: no money out; credit: no money in; amount: only this much is held
          * @enum {string}
@@ -11545,6 +11876,10 @@ export interface components {
         AccountProduct: string;
         /** @description The number of a member of staff, or nobody */
         AccountStaff: string;
+        LoanStatusIs: components["schemas"]["LoanStatus"];
+        /** @description Only loans with a late payment */
+        LoanIsLate: boolean;
+        LoanOfficerIs: string;
         AccountFor: string;
         AccountKindWanted: components["schemas"]["AccountKind"];
         AccountItem: string;
@@ -19607,6 +19942,227 @@ export interface operations {
                     "application/json": components["schemas"]["LoanLimits"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is paid out for an accepted application, and into which accounts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanPayout"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payOutLoans: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanPayoutInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLoans: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["LoanStatusIs"];
+                /** @description Only loans with a late payment */
+                late?: components["parameters"]["LoanIsLate"];
+                officer?: components["parameters"]["LoanOfficerIs"];
+                /** @description Where this client is the borrower, a member or a guarantor */
+                client?: components["parameters"]["OfClient"];
+                product?: components["parameters"]["AccountProduct"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Loans, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One loan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLoanMovements: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was booked on a loan, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanMovementList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoanFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of a loan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payLoanPart: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanPartInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanCancelInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };

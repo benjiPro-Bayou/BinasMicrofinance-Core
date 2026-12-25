@@ -5076,6 +5076,143 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LoanLimits" }
         default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/{id}/payout:
+    get:
+      operationId: getLoanPayout
+      summary: What is paid out for an accepted application, and into which accounts
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: What is paid out for an accepted application, and into which accounts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanPayout" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: payOutLoans
+      summary: Pay accepted loans out into savings accounts
+      x-action: loans.payout.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanPayoutInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans:
+    get:
+      operationId: listLoans
+      summary: Loans, the newest first
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/LoanStatusIs" }
+        - { $ref: "#/components/parameters/LoanIsLate" }
+        - { $ref: "#/components/parameters/LoanOfficerIs" }
+        - { $ref: "#/components/parameters/OfClient" }
+        - { $ref: "#/components/parameters/AccountProduct" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Loans, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}:
+    get:
+      operationId: getLoan
+      summary: One loan
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One loan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/movements:
+    get:
+      operationId: listLoanMovements
+      summary: What was booked on a loan, the newest first
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What was booked on a loan, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanMovementList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/files/{file}:
+    get:
+      operationId: getLoanFile
+      summary: A paper of a loan
+      x-action: loans.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of a loan
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/parts:
+    post:
+      operationId: payLoanPart
+      summary: Pay out the next part of a loan, or say that it is not needed any more
+      x-action: loans.payout.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanPartInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/cancel:
+    post:
+      operationId: cancelLoan
+      summary: The client gives the loan back in the first days
+      x-action: loans.payout.cancel
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoanCancelInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /clients/{id}/connections:
     get:
       operationId: listClientConnections
@@ -6598,6 +6735,19 @@ components:
       in: query
       description: The number of a member of staff, or nobody
       schema: { type: string, maxLength: 36 }
+    LoanStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/LoanStatus" }
+    LoanIsLate:
+      name: late
+      in: query
+      description: Only loans with a late payment
+      schema: { type: boolean }
+    LoanOfficerIs:
+      name: officer
+      in: query
+      schema: { type: string, format: uuid }
     AccountFor:
       name: client
       in: query
@@ -11163,9 +11313,9 @@ components:
     YesOrNo: { type: string, enum: ["yes", "no"], x-enum-varnames: [SaidYes, SaidNo] }
     LoanStage:
       type: string
-      description: "contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out"
-      enum: [contact, documents, checks, offer, ready, rejected, withdrawn]
-      x-enum-varnames: [StageContact, StageDocuments, StageChecks, StageOffer, StageReady, StageRejected, StageWithdrawn]
+      description: "contact: first talk; documents: papers are missing; checks: ready to be looked at; offer: approved, the client reads the facts; ready: accepted, can be paid out; paid: paid out, the rest is on the loan account"
+      enum: [contact, documents, checks, offer, ready, rejected, withdrawn, paid]
+      x-enum-varnames: [StageContact, StageDocuments, StageChecks, StageOffer, StageReady, StageRejected, StageWithdrawn, StagePaid]
     LoanMemberInput:
       type: object
       required: [client_id, amount]
@@ -11462,6 +11612,205 @@ components:
         capital: { type: string, description: The own capital in the books of today }
         loans: { type: string, description: All loans and approved applications }
         items: { type: array, items: { $ref: "#/components/schemas/LoanLimitUse" } }
+    LoanStatus:
+      type: string
+      enum: [active, closed, cancelled, written_off]
+      x-enum-varnames: [LoanRuns, LoanPaidBack, LoanCancelled, LoanWrittenOff]
+      description: "closed: paid back; cancelled: the client gave the money back in the first days"
+    LoanAmounts:
+      type: object
+      required: [principal, interest, fees, penalties, tax, total]
+      properties:
+        principal: { type: string }
+        interest: { type: string }
+        fees: { type: string }
+        penalties: { type: string }
+        tax: { type: string }
+        total: { type: string }
+    LoanPayoutPart:
+      type: object
+      required: [on, amount]
+      properties:
+        on: { $ref: "#/components/schemas/Day" }
+        amount: { $ref: "#/components/schemas/Amount" }
+    LoanPayoutMemberInput:
+      type: object
+      required: [client_id, loan_id, account_id, later]
+      properties:
+        client_id: { type: string, format: uuid }
+        loan_id: { type: string, format: uuid, description: The number of the new loan. The sender makes it }
+        account_id: { type: string, format: uuid, description: The savings account that gets the money }
+        later: { type: array, maxItems: 99, items: { $ref: "#/components/schemas/LoanPayoutPart" }, description: Parts of the loan that are paid out later; empty when all is paid out now }
+    LoanPayoutInput:
+      type: object
+      required: [version, members]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        members: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/LoanPayoutMemberInput" } }
+        note: { type: string, maxLength: 200 }
+    LoanMoneyAccount:
+      type: object
+      required: [id, number, product, owner]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        product: { type: string }
+        owner: { type: string }
+    LoanPayoutMember:
+      type: object
+      required: [client, number, amount, gets, apart, start_fees, accounts]
+      properties:
+        client: { $ref: "#/components/schemas/Named" }
+        number: { type: string, description: Of the client }
+        amount: { type: string }
+        gets: { type: string, description: What comes into the account when all is paid out at once }
+        apart: { type: string, description: Fees that are taken from the account right after it }
+        start_fees: { type: array, items: { $ref: "#/components/schemas/LoanStartFee" } }
+        first_on: { $ref: "#/components/schemas/Day" }
+        accounts: { type: array, items: { $ref: "#/components/schemas/LoanMoneyAccount" } }
+        loan: { $ref: "#/components/schemas/Named" }
+    LoanPayout:
+      type: object
+      required: [version, currency, planned_on, parts_most, members]
+      properties:
+        version: { type: integer }
+        currency: { type: string }
+        planned_on: { $ref: "#/components/schemas/Day" }
+        parts_most: { type: integer, description: Into so many parts a loan can be divided. One is all at once }
+        members: { type: array, items: { $ref: "#/components/schemas/LoanPayoutMember" }, description: Who said yes }
+        problem: { type: string, description: Why nothing can be paid out now }
+    Loan:
+      type: object
+      required: [id, number, client, office, officer, product, currency, status, amount, balance, late, late_days, group_days, paid_on]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        client: { $ref: "#/components/schemas/Named" }
+        group: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        officer: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        status: { $ref: "#/components/schemas/LoanStatus" }
+        amount: { type: string, description: The loan that was agreed }
+        balance: { type: string, description: Principal that the client still has }
+        late: { type: string, description: What is past its day }
+        late_days: { type: integer }
+        group_days: { type: integer, description: "Late days for the risk group. After new terms the old ones count until the loan is paid well again" }
+        next_on: { $ref: "#/components/schemas/Day" }
+        next_amount: { type: string }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+    LoanList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Loan" } }
+        next: { type: string }
+    LoanSchedulePayment:
+      type: object
+      required: [number, due, amounts, open, late_days]
+      properties:
+        number: { type: integer, description: "Zero is a charge by hand, a down payment or the end of the loan" }
+        due: { $ref: "#/components/schemas/Day" }
+        amounts: { $ref: "#/components/schemas/LoanAmounts" }
+        open: { type: string }
+        done_on: { $ref: "#/components/schemas/Day" }
+        late_days: { type: integer }
+    LoanPart:
+      type: object
+      required: [number, on, amount, status, files]
+      properties:
+        number: { type: integer }
+        on: { $ref: "#/components/schemas/Day" }
+        amount: { type: string }
+        status: { type: string, enum: [waiting, paid, dropped], x-enum-varnames: [PartWaits, PartPaid, PartDropped] }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
+    LoanFull:
+      type: object
+      required: [loan, version, account, rate, every, unit, paid_payments, payments, charged, paid, waived, open, late, accrued, held, to_come, income_stopped, plan, first_plan, start_fees, parts, guarantors, security, waits]
+      properties:
+        loan: { $ref: "#/components/schemas/Loan" }
+        version: { type: integer }
+        application: { $ref: "#/components/schemas/Named" }
+        account: { $ref: "#/components/schemas/Named", description: The savings account of the loan }
+        purpose: { type: string }
+        sector: { type: string }
+        employer: { type: string }
+        rate: { type: string, description: "Interest, percent for a year" }
+        every: { type: integer }
+        unit: { $ref: "#/components/schemas/LoanUnit" }
+        paid_payments: { type: integer }
+        payments: { type: integer, description: All of them }
+        charged: { $ref: "#/components/schemas/LoanAmounts", description: The whole loan as it is planned now }
+        paid: { $ref: "#/components/schemas/LoanAmounts" }
+        waived: { $ref: "#/components/schemas/LoanAmounts" }
+        open: { $ref: "#/components/schemas/LoanAmounts", description: Everything that is still to be paid until the end }
+        late: { $ref: "#/components/schemas/LoanAmounts" }
+        accrued: { type: string, description: Interest until today that is not due yet }
+        held: { type: string, description: Money of the client that waits for the next payment }
+        to_come: { type: string, description: Parts that are not paid out yet }
+        income_stopped: { type: boolean, description: The loan is so late that its interest is no income until it is paid }
+        cancel_until: { $ref: "#/components/schemas/Day", description: Until this day the client can give the money back }
+        reason: { type: string }
+        plan: { type: array, items: { $ref: "#/components/schemas/LoanSchedulePayment" } }
+        first_plan: { type: array, items: { $ref: "#/components/schemas/LoanInstallment" }, description: As it was agreed }
+        start_fees: { type: array, items: { $ref: "#/components/schemas/LoanStartFee" } }
+        parts: { type: array, items: { $ref: "#/components/schemas/LoanPart" } }
+        guarantors: { type: array, items: { $ref: "#/components/schemas/LoanGuarantor" } }
+        security: { type: array, items: { $ref: "#/components/schemas/LoanCover" } }
+        waits: { type: array, items: { $ref: "#/components/schemas/Waits" } }
+    LoanCover:
+      type: object
+      required: [owner, item_id, name, amount]
+      properties:
+        owner: { $ref: "#/components/schemas/Named" }
+        item_id: { type: string, format: uuid }
+        name: { type: string }
+        amount: { type: string, description: For this loan and the others of the same application }
+    LoanMovementKind:
+      type: string
+      enum: [payout, part, cancelled, applied]
+      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied]
+      description: "applied: money that waited for its day paid what was due"
+    LoanMovement:
+      type: object
+      required: [id, entry_id, kind, date, value_on, amount, amounts, balance]
+      properties:
+        id: { type: string, format: uuid }
+        entry_id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/LoanMovementKind" }
+        date: { $ref: "#/components/schemas/Day" }
+        value_on: { $ref: "#/components/schemas/Day" }
+        amount: { type: string }
+        amounts: { $ref: "#/components/schemas/LoanAmounts", description: Below zero the client owes more }
+        balance: { type: string, description: Principal after it }
+        account: { $ref: "#/components/schemas/Named" }
+        note: { type: string }
+    LoanMovementList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LoanMovement" } }
+        next: { type: string }
+    LoanPartInput:
+      type: object
+      required: [version, number, what, note, files]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        number: { type: integer, minimum: 1, maximum: 100 }
+        what: { type: string, enum: [pay, drop], x-enum-varnames: [PayPart, DropParts], description: "drop: this part and all after it are not paid out any more" }
+        note: { type: string, minLength: 1, maxLength: 300, description: "What was checked before, such as the state of the building" }
+        files: { type: array, maxItems: 10, items: { type: string, format: uuid } }
+    LoanCancelInput:
+      type: object
+      required: [version, reason]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
     ClientConnectionWhy: { type: string, enum: [same_owner, family, same_money, guarantee, director], x-enum-varnames: [WhySameOwner, WhyFamily, WhySameMoney, WhyGuarantee, WhyDirector] }
     ClientConnection:
       type: object
@@ -11506,8 +11855,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend, loan, loan_payment]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend, MoveLoan, MoveLoanPayment]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]

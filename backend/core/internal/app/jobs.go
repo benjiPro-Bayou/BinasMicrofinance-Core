@@ -30,6 +30,9 @@ func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
 	for _, x := range shareSteps(s) {
 		own[x.Name] = x
 	}
+	for _, x := range loanSteps() {
+		own[x.Name] = x
+	}
 	return []jobs.Job{
 		{Name: jobs.DayEnd, Text: "Day end", Steps: []jobs.Step{
 			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Whole: cash.EndDay},
@@ -40,7 +43,7 @@ func regularJobs(m *accounts.Module, s *shares.Module) []jobs.Job {
 			own["standing"],
 			{Name: "automatic", Text: "Take loan payments from accounts", Later: "Loans"},
 			own["charges"],
-			{Name: "late", Text: "Count late days and add penalties", Later: "Loans"},
+			own["late"],
 			own["missed"],
 			own["interest"],
 			own["interest_out"],

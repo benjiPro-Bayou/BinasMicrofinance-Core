@@ -239,6 +239,13 @@ func Answer(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 	}
 	p := &a.parts[n]
 	yes := in.Answer == coreapi.SaidYes
+	done, err := paidParts(ctx, tx, id)
+	if err != nil {
+		return 0, err
+	}
+	if _, paid := done[client]; paid {
+		return 0, problem("loan_paid_out", "this loan is paid out already; in the first days the client can give it back")
+	}
 	if p.answer != nil && (yes || *p.answer == coreapi.SaidNo) {
 		return 0, problem("answered_already", "this client has answered; after a no the loan needs a new decision")
 	}
@@ -261,13 +268,18 @@ func Answer(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, i
 	p.answer, p.answeredOn, p.language, p.readOut, p.facts = &in.Answer, &r.BusinessDate, &in.Language, &in.ReadOut, &facts
 	p.files = append(slices.Clone(p.files), in.Files...)
 	waits := slices.ContainsFunc(a.parts, func(p part) bool { return p.answer == nil })
-	wanted := slices.ContainsFunc(a.parts, func(p part) bool { return p.answer != nil && *p.answer == coreapi.SaidYes })
+	wanted := slices.ContainsFunc(a.parts, func(p part) bool {
+		_, paid := done[p.client]
+		return !paid && p.answer != nil && *p.answer == coreapi.SaidYes
+	})
 	var reason *string
 	switch {
 	case waits || wanted && a.stage == coreapi.StageReady:
 		return a.save(ctx, tx, r, before, nil)
 	case wanted:
 		a.stage = coreapi.StageReady
+	case len(done) > 0:
+		a.stage = coreapi.StagePaid
 	default:
 		a.stage, reason = coreapi.StageWithdrawn, ptr("The client did not accept the loan")
 		a.reason = reason

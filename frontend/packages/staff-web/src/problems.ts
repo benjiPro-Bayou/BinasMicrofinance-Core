@@ -406,6 +406,18 @@ const texts: Record<string, string> = {
   head_office_only: 'Only a person at head office can do this.',
   no_urgent: 'No block starts with one person alone. Ask a second one.',
   not_confirmed: 'A second person has to confirm this block first.',
+  payout_early: 'The client accepted a later day.',
+  payout_late: 'The first payment would be due already. Take the yes back and decide again.',
+  loan_paid_out: 'This loan is paid out already.',
+  loan_over: 'This loan is not running any more.',
+  loan_late: 'Something of this loan is late. It must be paid first.',
+  account_wrong: 'Choose an active savings account of this client in the currency of the loan.',
+  too_many_parts: 'The product does not allow so many parts.',
+  parts_impossible: 'The payments cannot be worked out with these parts.',
+  above_loan: 'All parts together are the loan, and something must be paid out today.',
+  part_wrong: 'This part does not wait, or another one comes first.',
+  days_over: 'The days in which the client can give this loan back are over.',
+  paid_already: 'Something was paid on this loan already.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
@@ -413,7 +425,8 @@ const named = new Set(['person_outside', 'person_no_report', 'person_no_office',
   'balance_too_high', 'deposit_amount', 'deposit_outside', 'term_runs', 'shares_locked', 'other_order', 'compliance_first', 'client_does_not_fit', 'above_cycle', 'goal_not_reached', 'women_only', 'level_too_low', 'products_apart', 'locked_in', 'too_many_loans', 'notice_needed', 'age_outside',
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
   'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
-  'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long']);
+  'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
+  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open']);
 
 export type Problem = { code: string; text: string; field?: string };
 

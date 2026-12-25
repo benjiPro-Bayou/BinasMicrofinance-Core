@@ -140,6 +140,16 @@ func moves(ctx context.Context, q database.Querier, r change.Record, a applicati
 	return nil
 }
 
+// noneOut refuses to end what is paid out already, also when it is only for
+// some members of a group.
+func noneOut(ctx context.Context, q database.Querier, id uuid.UUID) error {
+	done, err := paidParts(ctx, q, id)
+	if err == nil && len(done) > 0 {
+		err = problem("loan_paid_out", "some loans of this application are paid out already")
+	}
+	return err
+}
+
 // Move puts an application into another stage before the decision, gives it to
 // somebody else, or takes the yes back.
 func Move(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, in coreapi.LoanStageInput) (int, error) {
@@ -154,6 +164,9 @@ func Move(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, in core
 	a := *before
 	if to := coreapi.LoanStage(in.Stage); a.stage != to {
 		if a.decided() {
+			if err := noneOut(ctx, tx, id); err != nil {
+				return 0, err
+			}
 			if in.Reason == nil {
 				return 0, httpapi.Wrong("reason", "field_missing", "say why the yes is taken back")
 			}
@@ -184,6 +197,9 @@ func End(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, in corea
 	if err != nil {
 		return 0, err
 	}
+	if err := noneOut(ctx, tx, id); err != nil {
+		return 0, err
+	}
 	a := *before
 	a.stage, a.stageOn, a.reason = coreapi.LoanStage(in.How), r.BusinessDate, &in.Reason
 	return a.save(ctx, tx, r, before, &in.Reason)
@@ -196,7 +212,7 @@ func SecurityStays(ctx context.Context, tx pgx.Tx, client, item uuid.UUID) error
 		return err
 	}
 	var needs decimal.Decimal
-	if err := tx.QueryRow(ctx, `SELECT coalesce(sum(s.amount), 0) FROM loans.security s JOIN loans.application a ON a.id = s.application_id WHERE s.item_id = $1 AND a.stage IN ('offer', 'ready')`, item).Scan(&needs); err != nil || needs.IsZero() {
+	if err := tx.QueryRow(ctx, `SELECT coalesce(sum(s.amount), 0) FROM loans.security s JOIN loans.application a ON a.id = s.application_id WHERE s.item_id = $1 AND a.id IN (SELECT application_id FROM loans.binding)`, item).Scan(&needs); err != nil || needs.IsZero() {
 		return err
 	}
 	thing, err := thingOf(ctx, tx, client, item)
