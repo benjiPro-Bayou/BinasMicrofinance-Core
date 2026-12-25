@@ -1,16 +1,18 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { FileSpreadsheet, FileText, Play, Printer } from 'lucide-react';
+import { Clock, FileSpreadsheet, FileText, Play, Printer } from 'lucide-react';
 import { Button, Card, Fields, Figures, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from './core';
 import { amount } from './amounts';
-import { findOffices, findStaff, useLoad } from './data';
+import { corrected } from './correcting';
+import { findOffices, findStaff, useForm, useLoad, useSaving } from './data';
 import { AccountField, useChart, useCurrencies } from './ledger';
-import { useRights } from './me';
-import { fullDay, fullTime, Loaded } from './parts';
+import { useMe, useRights } from './me';
+import { Form, fullDay, fullTime, Loaded } from './parts';
 import { problemOf, type Problem } from './problems';
 
 export type Report = Schemas['Report'];
@@ -63,6 +65,9 @@ const shown = (type: Schemas['ReportColumn']['type'], value: string | null) => {
   if (type === 'number' || type === 'whole') return amount(value);
   return type === 'date' ? fullDay(value) : type === 'time' ? fullTime(value) : type === 'yes_no' ? value === 'yes' ? 'Yes' : 'No' : value;
 };
+/** A choice in words: an office is only its name, a day has its month. */
+export const factOf = (f: Schemas['ReportFact']) => (/^\d{4}-\d\d-\d\d$/.test(f.value) ? `${f.name} ${fullDay(f.value)}` : f.value);
+
 const isNumber = (c: Schemas['ReportColumn']) => c.type === 'number' || c.type === 'whole';
 
 /** The first number of each row as a bar. The table below holds every value. */
@@ -86,7 +91,7 @@ function Bars({ of }: { of: Result }) {
   );
 }
 
-export function Shown({ of }: { of: Result }) {
+export function Shown({ of, largeBelow }: { of: Result; largeBelow?: boolean }) {
   const [first, ...others] = of.facts;
   const letter = of.letter;
   const rows = of.rows.map((r, n) => ({ r, n }));
@@ -98,7 +103,7 @@ export function Shown({ of }: { of: Result }) {
         <strong>{[first?.value, ...others.map((f) => `${f.name} ${/^\d{4}-\d\d-\d\d$/.test(f.value) ? fullDay(f.value) : f.value}`)].join(', ')}.</strong>{' '}
         Made {fullTime(of.made_at)} by {of.made_by}, number RP-{of.number}.{of.open_day && ' The last day is still open, so its figures can change.'}
       </p>
-      {of.more && <Note tone="wait">There are more than 20,000 rows, so there is no total and no file. Choose fewer days or one office.</Note>}
+      {of.more && <Note tone="wait">There are more than 20,000 rows, so there is no total and no file at once. Choose fewer days or one office{largeBelow ? ', or ask for the large file below' : ''}.</Note>}
       {figure >= 0 && of.rows[0] && <Figures items={[{ name: of.columns[figure]!.name, value: shown(of.columns[figure]!.type, of.rows[0][figure] ?? null) }]} />}
       {chart && <Bars of={of} />}
       {letter !== undefined && of.rows.length === 0 && <Note>Nothing fits, so there is no letter.</Note>}
@@ -115,23 +120,29 @@ export function Shown({ of }: { of: Result }) {
   );
 }
 
-/** The browser saves the file from memory, so nothing stays on a server. */
-export function keep(file: Pick<Schemas['ReportFile'], 'content' | 'type' | 'name'>) {
-  const address = URL.createObjectURL(new Blob([Uint8Array.from(atob(file.content), (c) => c.charCodeAt(0))], { type: file.type }));
+/** The browser saves the file from memory. */
+export const keep = (file: Pick<Schemas['ReportFile'], 'content' | 'type' | 'name'>) =>
+  keepBlob(new Blob([Uint8Array.from(atob(file.content), (c) => c.charCodeAt(0))], { type: file.type }), file.name);
+
+export function keepBlob(content: Blob, name: string) {
+  const address = URL.createObjectURL(content);
   const link = document.createElement('a');
   link.href = address;
-  link.download = file.name;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(address), 10_000);
 }
 
 /** One report: its choices, what it gives, and the ways out of the system. */
 export function OneReport({ report, date, currency }: { report: Report; date: string; currency: string }) {
-  const [chosen, setChosen] = useState(() => start(date, currency));
+  const [chosen, setChosen] = useState(() => ({ ...start(date, currency), ...sentChoices() }));
+  const [waits, setWaits] = useState('');
+  const { me } = useMe();
   const [result, setResult] = useState<{ of: Result; asked: string }>();
   const [busy, setBusy] = useState('');
   const [problem, setProblem] = useState<Problem>();
-  const { sees } = useRights();
+  const { sees, makes } = useRights();
+  const place = usePlace();
   const choices = choicesOf(report, chosen);
   const asked = JSON.stringify(choices);
   const path = { id: report.id };
@@ -157,9 +168,14 @@ export function OneReport({ report, date, currency }: { report: Report; date: st
     const got = await go(form, () => core.POST('/reports/{id}/file', { params: { path }, body: { choices, form } }));
     if (got) keep(got);
   };
+  const later = async () => {
+    const got = await go('later', () => core.POST('/reports/{id}/kept', { params: { path }, body: { choices, form: me?.exports ? 'excel' : 'screen' } }));
+    if (got) setWaits(asked);
+  };
   if (report.by_account && !sees('ledger.account.view')) return <Note>This report asks for a ledger account, and your role does not see the chart of accounts.</Note>;
   if (report.by_staff && !sees('organisation.employee.view')) return <Note>This report is about one member of staff, and your role does not see the staff.</Note>;
   const fresh = result?.asked === asked;
+  const large = !!me?.exports && makes('reports.large.ask') && ((fresh && result.of.more) || problem?.code === 'report_too_large' || !!corrected(askLarge));
   return (
     <div className="stack">
       <div className="no-print stack">
@@ -168,6 +184,7 @@ export function OneReport({ report, date, currency }: { report: Report; date: st
           <Card><Choices asks={report} chosen={chosen} onChange={setChosen} problem={problem} /></Card>
           <div className="row">
             <Button look="main" type="submit" icon={Play} disabled={!!busy}>{busy === 'run' ? 'Working it out' : 'Run report'}</Button>
+            <Button icon={Clock} disabled={!!busy || waits === asked} onClick={() => void later()}>Make it in the background</Button>
             {fresh && result.of.may_export && result.of.rows.length > 0 && !result.of.more && (
               <>
                 <Button icon={FileSpreadsheet} disabled={!!busy} onClick={() => void file('excel')}>Excel</Button>
@@ -178,10 +195,41 @@ export function OneReport({ report, date, currency }: { report: Report; date: st
           </div>
         </form>
         {problem && !problem.field?.startsWith('choices.') && <Note tone="bad">{problem.text}</Note>}
+        {waits === asked && <Note tone="good">This report is made in the background. A message tells you when it is ready. You find it under <Link href={`${place}?tab=kept`}>Reports, Made for me</Link>.</Note>}
+        {large && <LargeFile report={report.id} choices={choices} />}
         {result && !fresh && <Note>The choices changed. Run the report again.</Note>}
       </div>
-      {result && fresh && <Shown of={result.of} />}
+      {result && fresh && <Shown of={result.of} largeBelow={large} />}
     </div>
+  );
+}
+
+const askLarge = 'reports.large.ask';
+
+/** What stood in a request that was sent back. An office is chosen again, because only its key was sent. */
+function sentChoices(): Partial<Chosen> {
+  const sent = corrected(askLarge)?.content.choices as Schemas['ReportChoices'] | undefined;
+  if (!sent) return {};
+  const { day, from, to, currency, account_id: account } = sent;
+  return Object.fromEntries(Object.entries({ day, from, to, currency, account }).filter(([, v]) => v !== undefined));
+}
+
+/** The page with the reports of this person, in the work where they are now. */
+export function usePlace() {
+  const first = usePathname().split('/')[1];
+  return first === 'supervisor' || first === 'branch-manager' ? `/${first}/reports` : '/back-office/reports';
+}
+
+function LargeFile({ report, choices }: { report: string; choices: Schemas['ReportChoices'] }) {
+  const { f, set } = useForm({ form: 'excel' as 'excel' | 'csv' }, askLarge);
+  const saving = useSaving(askLarge);
+  return (
+    <Form right={askLarge} title="Take the large file" action="Ask a second person" saving={saving} fields={['form']} onSave={() => {
+      void saving.save({ report, choices, ...f }, (header) => core.POST('/reports/{id}/large-file', { params: { path: { id: report }, header }, body: { choices, ...f } }));
+    }}>
+      <p className="soft">A file with more than 20,000 rows leaves the system only when a second person agrees. It has at most 200,000 rows, is made in the background and then lies under Made for me.</p>
+      <Fields><SelectField label="File" value={f.form} onChange={(e) => set('form', e.target.value as 'excel' | 'csv')} options={[{ value: 'excel', name: 'Excel' }, { value: 'csv', name: 'CSV' }]} /></Fields>
+    </Form>
   );
 }
 
