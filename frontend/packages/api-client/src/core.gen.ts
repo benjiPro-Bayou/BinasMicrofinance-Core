@@ -5078,6 +5078,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/matching/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts at banks and companies */
+        get: operations["listMatchingSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One account with the balances of both sides */
+        get: operations["getMatchingSource"];
+        /** Add or change an account at a bank or a company */
+        put: operations["saveMatchingSource"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/sources/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take over what was booked and match what fits */
+        post: operations["runMatching"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lines of one side of an account */
+        get: operations["listMatchingLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One line and what it could belong to */
+        get: operations["getMatchingLine"];
+        /** Give a line another owner or last day */
+        put: operations["saveMatchingLine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/lines/{id}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book a line that the books do not have */
+        post: operations["bookMatchingLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match lines by hand */
+        post: operations["addMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/matches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lines that belong together */
+        get: operations["getMatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matching/matches/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a match */
+        post: operations["undoMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10129,6 +10284,145 @@ export interface components {
             payment_type_id?: string;
             signed_by?: string[];
         };
+        /** @enum {string} */
+        MatchingKind: "bank" | "mobile_money" | "switch";
+        /** @enum {string} */
+        MatchingSide: "statement" | "books";
+        MatchingSource: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            kind: components["schemas"]["MatchingKind"];
+            account: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            /** @description Also what the offices below book on the account */
+            below: boolean;
+            currency: string;
+            starts_on: components["schemas"]["Day"];
+            owner: components["schemas"]["Named"];
+            /** @description Days to find out what a line is */
+            days: number;
+            /** @enum {string} */
+            status: "active" | "closed";
+            /** @description Lines of the statement that the books do not have */
+            open_statement: number;
+            /** @description Lines of the books that the statement does not have */
+            open_books: number;
+            late: number;
+            /** @description Days that the oldest open line waits */
+            oldest: number;
+            last_statement?: components["schemas"]["Day"];
+        };
+        MatchingSourceList: {
+            items: components["schemas"]["MatchingSource"][];
+        };
+        MatchingSourceFull: {
+            source: components["schemas"]["MatchingSource"];
+            until: components["schemas"]["Day"];
+            /** @description The last balance that the bank gave. Missing when no line had one */
+            statement?: string;
+            /** @description The balance of the books on that day */
+            books: string;
+            open_statement: string;
+            open_books: string;
+            /** @description What is left of the difference when the open lines are counted */
+            unexplained?: string;
+        };
+        MatchingSourceInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            kind: components["schemas"]["MatchingKind"];
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            office_id: string;
+            below: boolean;
+            currency: string;
+            starts_on: components["schemas"]["Day"];
+            /** Format: uuid */
+            owner_id: string;
+            days: number;
+            /** @enum {string} */
+            status: "active" | "closed";
+        };
+        MatchingRun: {
+            /** @description New lines of the books */
+            collected: number;
+            /** @description Pairs that fit */
+            matched: number;
+        };
+        MatchingLine: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            source: components["schemas"]["Named"];
+            currency: string;
+            side: components["schemas"]["MatchingSide"];
+            date: components["schemas"]["Day"];
+            direction: components["schemas"]["SuspenseDirection"];
+            amount: string;
+            reference?: string;
+            description: string;
+            /** @description The number that the bank gave the line */
+            number?: string;
+            office: components["schemas"]["Named"];
+            entry?: components["schemas"]["LedgerBooked"];
+            owner: components["schemas"]["Named"];
+            due_on: components["schemas"]["Day"];
+            days: number;
+            late: boolean;
+            /** Format: uuid */
+            match_id?: string;
+        };
+        MatchingLineList: {
+            items: components["schemas"]["MatchingLine"][];
+            next?: string;
+        };
+        MatchingLineFull: {
+            line: components["schemas"]["MatchingLine"];
+            proposals: components["schemas"]["MatchingLine"][];
+        };
+        MatchingLineInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            owner_id: string;
+            due_on: components["schemas"]["Day"];
+        };
+        MatchingBookInput: {
+            version: components["schemas"]["Version"];
+            /**
+             * Format: uuid
+             * @description The other account of the entry. Without it, the money waits as a suspense item
+             */
+            account_id?: string;
+            comment: string;
+        };
+        MatchingMatchInput: {
+            /** Format: uuid */
+            source_id: string;
+            lines: string[];
+            comment: string;
+        };
+        MatchingMatchDone: {
+            /** Format: uuid */
+            id: string;
+        };
+        MatchingMatch: {
+            /** Format: uuid */
+            id: string;
+            source: components["schemas"]["Named"];
+            automatic: boolean;
+            comment?: string;
+            /** Format: date-time */
+            at: string;
+            by: string;
+            undone: boolean;
+            lines: components["schemas"]["MatchingLine"][];
+        };
+        MatchingUndoInput: {
+            comment: string;
+        };
     };
     responses: {
         /** @description Nothing is changed yet. The request waits for a second person */
@@ -10288,6 +10582,9 @@ export interface components {
         StatementKind: "balance" | "income" | "cash_flow";
         SuspenseState: "open" | "late" | "solved";
         OwnerIs: string;
+        MatchingSourceIs: string;
+        MatchingSideIs: components["schemas"]["MatchingSide"];
+        MatchingState: "open" | "late" | "matched";
     };
     requestBodies: never;
     headers: never;
@@ -19305,6 +19602,322 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMatchingSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts at banks and companies */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingSourceList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMatchingSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One account with the balances of both sides */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingSourceFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMatchingSource: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingSourceInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    runMatching: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Take over what was booked and match what fits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingRun"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMatchingLines: {
+        parameters: {
+            query: {
+                source: components["parameters"]["MatchingSourceIs"];
+                side: components["parameters"]["MatchingSideIs"];
+                state?: components["parameters"]["MatchingState"];
+                owner?: components["parameters"]["OwnerIs"];
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lines of one side of an account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingLineList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMatchingLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One line and what it could belong to */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingLineFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMatchingLine: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingLineInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    bookMatchingLine: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingBookInput"];
+            };
+        };
+        responses: {
+            /** @description Book a line that the books do not have */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    addMatch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingMatchInput"];
+            };
+        };
+        responses: {
+            /** @description Match lines by hand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingMatchDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lines that belong together */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingMatch"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    undoMatch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingUndoInput"];
+            };
+        };
+        responses: {
+            /** @description Undo a match */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
             202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };

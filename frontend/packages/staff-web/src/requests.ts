@@ -72,6 +72,14 @@ function placeOfLoans(action: string, record: string, fresh?: boolean, address =
   return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
 }
 
+/** Pages of statements of banks and partners. For a match by hand, the kind is the account whose lines were chosen. */
+function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, address = '') {
+  const home = '/accounting/partner-matching';
+  if (action === 'matching.match.add') return `${home}/${kind}`;
+  const [, of, record] = address.match(/\/matching\/(sources|lines|matches)\/([^/?]+)/) ?? [];
+  return !record || fresh && of === 'sources' ? home : `${home}/${of === 'sources' ? '' : `${of}/`}${record}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
@@ -79,6 +87,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
   }
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
+  if (action.startsWith('matching.')) return placeOfMatching(action, fresh, kind, address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;

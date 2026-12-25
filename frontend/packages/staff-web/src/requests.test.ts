@@ -19,6 +19,11 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('ledger.entry.book', 'x'), '/accounting/new-entry');
   assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');
   assert.equal(placeOf('imports.money.book', 'x'), '/administration/all-organization/bulk-import/files/x');
+  assert.equal(placeOf('matching.source.save', 'x', true, 'bank', '/v1/matching/sources/x'), '/accounting/partner-matching');
+  assert.equal(placeOf('matching.source.save', 'x', false, 'bank', '/v1/matching/sources/x'), '/accounting/partner-matching/x');
+  assert.equal(placeOf('matching.match.add', 'x', true, 's', '/v1/matching/matches'), '/accounting/partner-matching/s');
+  assert.equal(placeOf('matching.line.book', 'x', true, undefined, '/v1/matching/lines/y/book'), '/accounting/partner-matching/lines/y');
+  assert.equal(placeOf('matching.match.undo', 'x', false, undefined, '/v1/matching/matches/y/undo'), '/accounting/partner-matching/matches/y');
   assert.equal(placeOf('approvals.rule.save', 'x'), '/administration/maker-and-checker');
   assert.equal(placeOf('clients.client.register', 'x', true), '/back-office/clients/new');
   assert.equal(placeOf('clients.client.save', 'x', false, undefined, '/v1/clients/x'), '/back-office/clients/x/edit');

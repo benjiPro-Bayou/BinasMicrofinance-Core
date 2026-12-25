@@ -67,7 +67,7 @@ export const office: Workspace[] = [
     ] },
     { name: 'Settlement', icon: GitCompare, pages: [
       { name: 'Prefunded accounts', path: '/accounting/prefunded-accounts', waits: later },
-      { name: 'Partner matching', path: '/accounting/partner-matching', waits: later },
+      { name: 'Partner matching', path: '/accounting/partner-matching', sees: ['matching.line.view'] },
       { name: 'Billers', path: '/accounting/billers', waits: later },
       { name: 'Companies', path: '/accounting/companies', waits: later },
       { name: 'Suspense', path: '/accounting/suspense', sees: ['ledger.suspense.view', 'ledger.statement.view'] },

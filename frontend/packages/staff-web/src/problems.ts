@@ -402,6 +402,16 @@ const texts: Record<string, string> = {
   due_past: 'The last day is today or later.',
   solved_already: 'This money was moved to where it belongs already.',
   parts_not_whole: 'The parts together must be the whole amount.',
+  statement_account_closed: 'This account at the bank or company is closed here. Open it again to go on.',
+  statement_account_fixed: 'The ledger account, office, currency and first day cannot change. Close this account and add a new one.',
+  statement_account_twice: 'Another account here has the entries of these offices already.',
+  statement_too_early: 'This is before the first day of the account.',
+  statement_account_kind: 'Money at a bank or a company needs an asset or a liability account.',
+  matched_already: 'One of these lines is matched already. Look at the list again.',
+  match_undone: 'This match was undone already.',
+  match_sums: 'Both sides must have the same sum.',
+  line_twice: 'This line of the statement is here already.',
+  only_statement: 'Only a line of a statement can be booked.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',

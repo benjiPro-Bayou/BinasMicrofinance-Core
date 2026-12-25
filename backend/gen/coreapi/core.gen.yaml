@@ -5749,6 +5749,201 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /matching/sources:
+    get:
+      operationId: listMatchingSources
+      summary: Accounts at banks and companies
+      x-action: matching.line.view
+      responses:
+        "200":
+          description: Accounts at banks and companies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingSourceList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/sources/{id}:
+    get:
+      operationId: getMatchingSource
+      summary: One account with the balances of both sides
+      x-action: matching.line.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One account with the balances of both sides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingSourceFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveMatchingSource
+      summary: Add or change an account at a bank or a company
+      x-action: matching.source.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchingSourceInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/sources/{id}/run:
+    post:
+      operationId: runMatching
+      summary: Take over what was booked and match what fits
+      x-action: matching.source.run
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      responses:
+        "200":
+          description: Take over what was booked and match what fits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingRun" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/lines:
+    get:
+      operationId: listMatchingLines
+      summary: Lines of one side of an account
+      x-action: matching.line.view
+      parameters:
+        - { $ref: "#/components/parameters/MatchingSourceIs" }
+        - { $ref: "#/components/parameters/MatchingSideIs" }
+        - { $ref: "#/components/parameters/MatchingState" }
+        - { $ref: "#/components/parameters/OwnerIs" }
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Lines of one side of an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingLineList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/lines/{id}:
+    get:
+      operationId: getMatchingLine
+      summary: One line and what it could belong to
+      x-action: matching.line.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One line and what it could belong to
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingLineFull" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveMatchingLine
+      summary: Give a line another owner or last day
+      x-action: matching.line.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchingLineInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/lines/{id}/book:
+    post:
+      operationId: bookMatchingLine
+      summary: Book a line that the books do not have
+      x-action: matching.line.book
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchingBookInput" }
+      responses:
+        "200":
+          description: Book a line that the books do not have
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/matches:
+    post:
+      operationId: addMatch
+      summary: Match lines by hand
+      x-action: matching.match.add
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchingMatchInput" }
+      responses:
+        "200":
+          description: Match lines by hand
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingMatchDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/matches/{id}:
+    get:
+      operationId: getMatch
+      summary: Lines that belong together
+      x-action: matching.line.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Lines that belong together
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingMatch" }
+        default: { $ref: "#/components/responses/Problem" }
+  /matching/matches/{id}/undo:
+    post:
+      operationId: undoMatch
+      summary: Undo a match
+      x-action: matching.match.undo
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchingUndoInput" }
+      responses:
+        "200":
+          description: Undo a match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
 components:
   parameters:
     WhichFile:
@@ -6233,6 +6428,20 @@ components:
       name: owner
       in: query
       schema: { type: string, format: uuid }
+    MatchingSourceIs:
+      name: source
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+    MatchingSideIs:
+      name: side
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/MatchingSide" }
+    MatchingState:
+      name: state
+      in: query
+      schema: { type: string, enum: [open, late, matched], x-enum-varnames: [MatchingOpen, MatchingLate, MatchingDone] }
   securitySchemes:
     session:
       type: apiKey
@@ -11367,3 +11576,140 @@ components:
         to_id: { type: string, format: uuid, description: "When it closes, what is left goes to this account" }
         payment_type_id: { type: string, format: uuid, description: "Or it is paid out this way" }
         signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    MatchingKind: { type: string, enum: [bank, mobile_money, switch], x-enum-varnames: [KindBank, KindMobileMoney, KindSwitch] }
+    MatchingSide: { type: string, enum: [statement, books], x-enum-varnames: [StatementSide, BooksSide] }
+    MatchingSource:
+      type: object
+      required: [id, version, name, kind, account, office, below, currency, starts_on, owner, days, status, open_statement, open_books, late, oldest]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/MatchingKind" }
+        account: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        below: { type: boolean, description: Also what the offices below book on the account }
+        currency: { type: string }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        owner: { $ref: "#/components/schemas/Named" }
+        days: { type: integer, description: Days to find out what a line is }
+        status: { type: string, enum: [active, closed] }
+        open_statement: { type: integer, description: Lines of the statement that the books do not have }
+        open_books: { type: integer, description: Lines of the books that the statement does not have }
+        late: { type: integer }
+        oldest: { type: integer, description: Days that the oldest open line waits }
+        last_statement: { $ref: "#/components/schemas/Day" }
+    MatchingSourceList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MatchingSource" } }
+    MatchingSourceFull:
+      type: object
+      required: [source, until, books, open_statement, open_books]
+      properties:
+        source: { $ref: "#/components/schemas/MatchingSource" }
+        until: { $ref: "#/components/schemas/Day" }
+        statement: { type: string, description: "The last balance that the bank gave. Missing when no line had one" }
+        books: { type: string, description: The balance of the books on that day }
+        open_statement: { type: string }
+        open_books: { type: string }
+        unexplained: { type: string, description: What is left of the difference when the open lines are counted }
+    MatchingSourceInput:
+      type: object
+      required: [version, name, kind, account_id, office_id, below, currency, starts_on, owner_id, days, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        kind: { $ref: "#/components/schemas/MatchingKind" }
+        account_id: { type: string, format: uuid }
+        office_id: { type: string, format: uuid }
+        below: { type: boolean }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        owner_id: { type: string, format: uuid }
+        days: { type: integer, minimum: 1, maximum: 365 }
+        status: { type: string, enum: [active, closed] }
+    MatchingRun:
+      type: object
+      required: [collected, matched]
+      properties:
+        collected: { type: integer, description: New lines of the books }
+        matched: { type: integer, description: Pairs that fit }
+    MatchingLine:
+      type: object
+      required: [id, version, source, currency, side, date, direction, amount, description, office, owner, due_on, days, late]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        source: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        side: { $ref: "#/components/schemas/MatchingSide" }
+        date: { $ref: "#/components/schemas/Day" }
+        direction: { $ref: "#/components/schemas/SuspenseDirection" }
+        amount: { type: string }
+        reference: { type: string }
+        description: { type: string }
+        number: { type: string, description: The number that the bank gave the line }
+        office: { $ref: "#/components/schemas/Named" }
+        entry: { $ref: "#/components/schemas/LedgerBooked" }
+        owner: { $ref: "#/components/schemas/Named" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        days: { type: integer }
+        late: { type: boolean }
+        match_id: { type: string, format: uuid }
+    MatchingLineList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MatchingLine" } }
+        next: { type: string }
+    MatchingLineFull:
+      type: object
+      required: [line, proposals]
+      properties:
+        line: { $ref: "#/components/schemas/MatchingLine" }
+        proposals: { type: array, items: { $ref: "#/components/schemas/MatchingLine" } }
+    MatchingLineInput:
+      type: object
+      required: [version, owner_id, due_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        owner_id: { type: string, format: uuid }
+        due_on: { $ref: "#/components/schemas/Day" }
+    MatchingBookInput:
+      type: object
+      required: [version, comment]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        account_id: { type: string, format: uuid, description: "The other account of the entry. Without it, the money waits as a suspense item" }
+        comment: { type: string, minLength: 1, maxLength: 300 }
+    MatchingMatchInput:
+      type: object
+      required: [source_id, lines, comment]
+      properties:
+        source_id: { type: string, format: uuid }
+        lines: { type: array, minItems: 2, maxItems: 100, items: { type: string, format: uuid } }
+        comment: { type: string, minLength: 1, maxLength: 300 }
+    MatchingMatchDone:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    MatchingMatch:
+      type: object
+      required: [id, source, automatic, at, by, undone, lines]
+      properties:
+        id: { type: string, format: uuid }
+        source: { $ref: "#/components/schemas/Named" }
+        automatic: { type: boolean }
+        comment: { type: string }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        undone: { type: boolean }
+        lines: { type: array, items: { $ref: "#/components/schemas/MatchingLine" } }
+    MatchingUndoInput:
+      type: object
+      required: [comment]
+      properties:
+        comment: { type: string, minLength: 1, maxLength: 300 }
