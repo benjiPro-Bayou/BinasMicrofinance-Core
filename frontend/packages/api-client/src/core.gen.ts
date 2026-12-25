@@ -10216,7 +10216,10 @@ export interface components {
             client_id: string;
             /** Format: uuid */
             product_id: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Without this field it is who looks after the client
+             */
             staff_id?: string;
             /** @description Other owners and people who sign */
             people: components["schemas"]["AccountPersonInput"][];

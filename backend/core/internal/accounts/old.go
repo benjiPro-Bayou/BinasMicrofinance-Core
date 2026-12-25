@@ -1,6 +1,7 @@
 package accounts
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -139,7 +140,7 @@ func (b *bringing) read(ctx context.Context, tx pgx.Tx, n int) error {
 	if t.Version == 0 {
 		return b.no(n, httpapi.Wrong("product_id", "item_not_active", "this product does not count today"))
 	}
-	h := &held{terms: t, moved: map[coreapi.MovementKind]decimal.Decimal{}, account: account{id: b.out[n].ID, kind: coreapi.AccountKind(t.Kind), client: o.In.ClientId, office: client.Office, staff: o.In.StaffId, product: t.Product,
+	h := &held{terms: t, moved: map[coreapi.MovementKind]decimal.Decimal{}, account: account{id: b.out[n].ID, kind: coreapi.AccountKind(t.Kind), client: o.In.ClientId, office: client.Office, staff: cmp.Or(o.In.StaffId, client.Staff), product: t.Product,
 		currency: t.Currency.Code(), control: t.Books.Control, status: coreapi.AccountActive, openedOn: o.Since, activeOn: &o.Since, usedOn: today, broughtOn: &today}}
 	b.held[n] = h
 	people := asPeople(o.In.People)

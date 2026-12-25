@@ -4570,7 +4570,9 @@ type AccountOpening struct {
 	People    []AccountPersonInput `json:"people"`
 	ProductId openapi_types.UUID   `json:"product_id"`
 	Signing   *SigningRule         `json:"signing,omitempty"`
-	StaffId   *openapi_types.UUID  `json:"staff_id,omitempty"`
+
+	// StaffId Without this field it is who looks after the client
+	StaffId *openapi_types.UUID `json:"staff_id,omitempty"`
 }
 
 // AccountOther defines model for AccountOther.

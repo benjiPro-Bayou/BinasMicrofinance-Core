@@ -195,7 +195,7 @@ function OrderForm({ a, done, first }: Known & { first?: Choice }) {
         <TextField label="Counts until" type="date" value={f.until_on} onChange={(e) => set('until_on', e.target.value)} problem={at('until_on')} hint="Empty: no end" />
         <TextField label="Note" maxLength={300} value={f.note} onChange={(e) => set('note', e.target.value)} problem={at('note')} />
       </Fields>
-      <fieldset className="stack">
+      <fieldset className="choose">
         <legend>Who signed already</legend>
         {signersOf(a).map((c) => <CheckField key={c.id} label={c.name} checked={f.signed_by.includes(c.id)} onChange={(e) => set('signed_by', e.target.checked ? [...f.signed_by, c.id] : f.signed_by.filter((x) => x !== c.id))} />)}
       </fieldset>

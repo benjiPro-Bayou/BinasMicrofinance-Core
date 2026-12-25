@@ -11405,7 +11405,7 @@ components:
       properties:
         client_id: { type: string, format: uuid }
         product_id: { type: string, format: uuid }
-        staff_id: { type: string, format: uuid }
+        staff_id: { type: string, format: uuid, description: Without this field it is who looks after the client }
         people: { type: array, maxItems: 40, description: Other owners and people who sign, items: { $ref: "#/components/schemas/AccountPersonInput" } }
         signing: { $ref: "#/components/schemas/SigningRule" }
         all_above: { $ref: "#/components/schemas/Amount" }
