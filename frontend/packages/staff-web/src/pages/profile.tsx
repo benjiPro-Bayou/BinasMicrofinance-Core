@@ -1,17 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Card, Details, Fields, Note, PageHead, TextField } from '@binas/ui-web';
+import { Button, Card, Details, Fields, Note, PageHead, Pills, TextField } from '@binas/ui-web';
 import { core, signedOut } from '../core';
 import { LinkApp, NewPassword, OwnCode, passwordHint, RecoveryCodes } from '../codes';
 import { useForm, useSaving } from '../data';
 import { useMe, type Me } from '../me';
 import { fullDay, fullTime } from '../parts';
+import { setTextSize, textSizes, useTextSize, type TextSize } from '../text-size';
 
 const results = { signed_in: 'signed in', wrong_password: 'wrong password', wrong_code: 'wrong code', locked: 'locked', refused: 'refused', asked_code: 'new password asked' };
 
 export function Profile() {
   const { me, again } = useMe();
+  const size = useTextSize();
   const [open, setOpen] = useState<'app' | 'unlink' | 'codes'>();
   const [done, setDone] = useState('');
   if (!me) return null;
@@ -24,11 +26,15 @@ export function Profile() {
       {done && <Note tone="good">{done}</Note>}
       <Card title="Profile">
         <Details items={[
-          ['Name', me.name], ['Username', me.username], ['Office', me.office.name], ['Role', me.administrator ? 'Administrator' : 'No rights yet'],
+          ['Name', me.name], ['Username', me.username], ['Office', me.office.name], ['Role', me.roles.join(', ') || (me.administrator ? 'Administrator' : 'No rights yet')],
           ['Email', me.email || 'None'], ['Registered phone', me.phone],
           ['Before this', me.before ? `${fullTime(me.before.at)}, ${results[me.before.result]}, ${me.before.device}` : 'First sign in'],
         ]} />
         <p className="soft">Something wrong, or a sign in that was not yours? Tell your administrator.</p>
+      </Card>
+      <Card title="Size of the letters">
+        <Pills label="Size of the letters" value={String(size)} onChange={(v) => setTextSize(Number(v) as TextSize)} options={Object.entries(textSizes).map(([value, name]) => ({ value, name }))} />
+        <p className="soft">It counts in this browser, for all pages. The letters also follow the setting of the browser.</p>
       </Card>
       <ChangePassword me={me} done={() => finish('Your password is changed. Your other sessions ended.')} />
       <Card title="Code at sign in">

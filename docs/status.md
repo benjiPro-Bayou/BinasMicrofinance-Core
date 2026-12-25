@@ -810,6 +810,7 @@ for old clients. Decisions: `docs/decisions/0040-social-results.md`.
 | Criterion | Proven by | Limits |
 |---|---|---|
 | A16.7 social results by year and branch | `TestSocialResults` | Past years show the office where the client is today |
+| A16.7 pages about clients work with a screen reader and very large letters | `portal.spec.ts` of both portals, `readable` in every browser test | Voice and pictures for people who do not read belong to the app for clients (stage 3) |
 
 Limits:
 
