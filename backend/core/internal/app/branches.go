@@ -1,7 +1,9 @@
 package app
 
 import (
+	"cmp"
 	"context"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -52,7 +54,6 @@ func (a *App) GetBranchOverview(ctx context.Context, r coreapi.GetBranchOverview
 		return nil, err
 	}
 	out.Currency, out.Offices = home.GroupCurrency, len(offices)
-	offices = offices[:min(len(offices), mostBranches)]
 	names, err := organisation.OfficeNames(ctx, q, offices)
 	if err != nil {
 		return nil, err
@@ -90,11 +91,24 @@ func (a *App) GetBranchOverview(ctx context.Context, r coreapi.GetBranchOverview
 		return nil, err
 	}
 	text := func(d decimal.Decimal) string { return d.StringFixed(int32(currency.Decimals())) }
+	var allSavings, allCash decimal.Decimal
+	all := &out.Total
 	for _, id := range offices {
 		t, w := totals[id], queues[id]
-		out.Items = append(out.Items, coreapi.BranchNumbers{Office: coreapi.Named{Id: id, Name: names[id]}, Clients: t.Clients, Groups: t.Groups, Pending: t.Pending,
-			Savings: text(savings[id]), Cash: text(cash[id].Neg()), Applications: open[id], Waiting: w.Requests, Oldest: w.Oldest})
+		one := coreapi.BranchSums{Clients: t.Clients, Groups: t.Groups, Pending: t.Pending, Savings: text(savings[id]), Cash: text(cash[id].Neg()), Applications: open[id], Waiting: w.Requests, Oldest: w.Oldest}
+		out.Items = append(out.Items, coreapi.BranchNumbers{Office: coreapi.Named{Id: id, Name: names[id]}, Numbers: one})
+		allSavings, allCash = allSavings.Add(savings[id]), allCash.Sub(cash[id])
+		all.Clients, all.Groups, all.Pending = all.Clients+one.Clients, all.Groups+one.Groups, all.Pending+one.Pending
+		all.Applications, all.Waiting = all.Applications+one.Applications, all.Waiting+one.Waiting
+		if one.Oldest != nil && (all.Oldest == nil || one.Oldest.Before(*all.Oldest)) {
+			all.Oldest = one.Oldest
+		}
 	}
+	all.Savings, all.Cash = text(allSavings), text(allCash)
+	slices.SortFunc(out.Items, func(a, b coreapi.BranchNumbers) int {
+		return cmp.Or(cmp.Compare(b.Numbers.Waiting, a.Numbers.Waiting), cmp.Compare(a.Office.Name, b.Office.Name))
+	})
+	out.Items = out.Items[:min(len(out.Items), mostBranches)]
 	return coreapi.GetBranchOverview200JSONResponse(out), nil
 }
 

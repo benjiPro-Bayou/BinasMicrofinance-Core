@@ -6,7 +6,7 @@ import { amount, typed } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
 import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, Loaded } from '@binas/staff-web/parts';
-import { limitNames } from './words';
+import { limitNames } from '@binas/staff-web/loans/words';
 
 type Rules = Schemas['LoanRules'];
 const right = 'loans.rule.save';

@@ -9146,10 +9146,10 @@ export interface components {
         /** @enum {string} */
         ApprovalState: "waiting" | "approved" | "rejected" | "sent_back" | "corrected" | "taken_back" | "ended";
         /**
-         * @description What a request is about
+         * @description What a request is about. Those of the committee are a part of those about loans
          * @enum {string}
          */
-        ApprovalKind: "clients" | "loans" | "other";
+        ApprovalKind: "clients" | "loans" | "committee" | "other";
         /** @description Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes */
         ApprovalVotes: {
             no: string[];
@@ -9197,6 +9197,8 @@ export interface components {
             clients: number;
             /** @description Of those to check */
             loans: number;
+            /** @description Of those about loans */
+            committee: number;
             /** @description Of those to check */
             other: number;
             /** Format: date-time */
@@ -10500,12 +10502,16 @@ export interface components {
         };
         BranchOverview: {
             currency: string;
-            /** @description So many branches there are. The list gives the first 200 */
+            /** @description So many branches there are. The list gives 200 at most. First come those where something waits */
             offices: number;
+            total: components["schemas"]["BranchSums"];
             items: components["schemas"]["BranchNumbers"][];
         };
         BranchNumbers: {
             office: components["schemas"]["Named"];
+            numbers: components["schemas"]["BranchSums"];
+        };
+        BranchSums: {
             /**
              * Format: int64
              * @description Active persons and companies

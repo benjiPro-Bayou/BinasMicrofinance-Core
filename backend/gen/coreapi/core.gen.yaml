@@ -10755,9 +10755,9 @@ components:
       enum: [waiting, approved, rejected, sent_back, corrected, taken_back, ended]
     ApprovalKind:
       type: string
-      description: What a request is about
-      enum: [clients, loans, other]
-      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindOther]
+      description: What a request is about. Those of the committee are a part of those about loans
+      enum: [clients, loans, committee, other]
+      x-enum-varnames: [ApprovalKindClients, ApprovalKindLoans, ApprovalKindCommittee, ApprovalKindOther]
     ApprovalVotes:
       type: object
       description: Only when each of them votes. It ends with a no when as many voted no as would have been needed for the yes
@@ -10796,11 +10796,12 @@ components:
         next: { type: string }
     ApprovalNumbers:
       type: object
-      required: [to_check, clients, loans, other, waiting, sent_back]
+      required: [to_check, clients, loans, committee, other, waiting, sent_back]
       properties:
         to_check: { type: integer, description: 100 stands for 100 or more }
         clients: { type: integer, description: Of those to check }
         loans: { type: integer, description: Of those to check }
+        committee: { type: integer, description: Of those about loans }
         other: { type: integer, description: Of those to check }
         oldest: { type: string, format: date-time }
         waiting: { type: integer, description: Own requests that wait }
@@ -12111,16 +12112,22 @@ components:
         reason: { type: string, minLength: 1, maxLength: 300 }
     BranchOverview:
       type: object
-      required: [currency, offices, items]
+      required: [currency, offices, total, items]
       properties:
         currency: { type: string }
-        offices: { type: integer, description: So many branches there are. The list gives the first 200 }
+        offices: { type: integer, description: So many branches there are. The list gives 200 at most. First come those where something waits }
+        total: { $ref: "#/components/schemas/BranchSums" }
         items: { type: array, items: { $ref: "#/components/schemas/BranchNumbers" } }
     BranchNumbers:
       type: object
-      required: [office, clients, groups, pending, savings, cash, applications, waiting]
+      required: [office, numbers]
       properties:
         office: { $ref: "#/components/schemas/Named" }
+        numbers: { $ref: "#/components/schemas/BranchSums" }
+    BranchSums:
+      type: object
+      required: [clients, groups, pending, savings, cash, applications, waiting]
+      properties:
         clients: { type: integer, format: int64, description: Active persons and companies }
         groups: { type: integer, format: int64 }
         pending: { type: integer, format: int64, description: Clients who are not active yet }

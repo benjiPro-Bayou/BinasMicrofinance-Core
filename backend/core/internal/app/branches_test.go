@@ -73,14 +73,17 @@ func TestNumbersOfTheBranches(t *testing.T) {
 	overview := func(s tester) string {
 		var out []string
 		for _, b := range s.items("/branches/overview") {
-			b := b.(object)
-			out = append(out, words(b["office"].(object)["name"], b["clients"], b["savings"], b["cash"], b["applications"], b["waiting"]))
+			n := b.(object)["numbers"].(object)
+			out = append(out, words(b.(object)["office"].(object)["name"], n["clients"], n["savings"], n["cash"], n["applications"], n["waiting"]))
 		}
 		return strings.Join(out, ", ")
 	}
 	want := "Bole 1 100000.00 100000.00 0 0" // 20,000 in the vault and 40,000 in each drawer
 	if got := overview(x.tester); !strings.Contains(got, want) || !strings.Contains(got, "Merkato 1 100000.00 ") {
 		t.Errorf("the branches: %s, want %s", got, want)
+	}
+	if total := x.read("/branches/overview")["total"].(object); words(total["clients"], total["savings"], total["cash"]) != "2 200000.00 100000.00" {
+		t.Errorf("all branches together: %v", total)
 	}
 	if got := overview(*x.manager); got != want {
 		t.Errorf("a manager sees the own branch: %s", got)

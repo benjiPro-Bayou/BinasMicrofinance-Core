@@ -11,8 +11,8 @@ import { findStaff, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, Loaded } from '@binas/staff-web/parts';
 import { problemOf, type Problem } from '@binas/staff-web/problems';
 import { newMember, partOf, toInput, withMembers, type Entry, type Kind, type Member, type Part } from './entry';
-import { Checks, Loans, Schedule } from './parts';
-import { answers } from './words';
+import { Checks, Loans, Schedule } from '@binas/staff-web/loans/parts';
+import { answers } from '@binas/staff-web/loans/words';
 
 const right = 'loans.application.save';
 type Products = Schemas['CalculatorProductList'];

@@ -378,10 +378,10 @@ func TestCommitteeSaysNo(t *testing.T) {
 	id := l.asks(l.form(almaz, "5000", nil))
 	request := l.waits("POST", "/loan-applications/"+id+"/committee", l.approval(id, nil))
 	own.says(request, "approve", "", 409, "own_client")
-	if len(own.items("/requests?list=to_check&kind=loans")) != 0 || len(abel.items("/requests?list=to_check&kind=loans")) != 1 || len(abel.items("/requests?list=to_check&kind=clients")) != 0 {
+	if len(own.items("/requests?list=to_check&kind=loans")) != 0 || len(abel.items("/requests?list=to_check&kind=loans")) != 1 || len(abel.items("/requests?list=to_check&kind=committee")) != 1 || len(abel.items("/requests?list=to_check&kind=clients")) != 0 {
 		t.Error("what waits for the committee")
 	}
-	if n := abel.read("/requests/numbers"); words(n["to_check"], n["loans"], n["clients"], n["other"]) != "1 1 0 0" {
+	if n := abel.read("/requests/numbers"); words(n["to_check"], n["loans"], n["committee"], n["clients"], n["other"]) != "1 1 1 0 0" {
 		t.Errorf("the numbers: %v", n)
 	}
 	abel.says(request, "against", "The shop is new", 200, "waiting")

@@ -14,8 +14,8 @@ import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { Actions, type Action } from '../clients/actions';
 import { home, homeLink } from './edit';
-import { Checks, Debt, Loans, Schedule } from './parts';
-import { answers, days, early, isOpen, stages } from './words';
+import { Checks, Debt, Loans, Schedule } from '@binas/staff-web/loans/parts';
+import { answers, days, early, isOpen, stages } from '@binas/staff-web/loans/words';
 
 type Full = Schemas['LoanApplicationFull'];
 type Known = { a: Full; done: () => void };
