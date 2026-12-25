@@ -62,7 +62,7 @@ function Checks() {
             <Table label="Who checks" rows={lines} rowKey={(l) => `${l.check.action} ${l.rule?.id ?? ''} ${l.from}`} columns={[
               { name: 'Action', cell: (l) => l.check.text },
               { name: 'Checker', cell: (l) => l.who ? checkersText(l.who) : <Right check={l.check} /> },
-              { name: 'From amount', cell: (l) => l.check.money ? <span className="num">{l.from}</span> : 'Any' },
+              { name: 'From amount', cell: (l) => l.check.check === 'small' && !l.rule ? 'Above the amount that needs no checker' : l.check.money ? <span className="num">{l.from}</span> : 'Any' },
               { name: 'Offices', cell: (l) => l.rule?.office?.name ?? 'All' },
               { name: '', cell: (l) => <Link className="button" aria-label={`Change who checks: ${l.check.text}`} href={`/administration/maker-and-checker/${l.check.action}`}>Change</Link> },
             ]} />

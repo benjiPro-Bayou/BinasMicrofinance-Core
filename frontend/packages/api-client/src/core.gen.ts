@@ -9063,7 +9063,7 @@ export interface components {
             group: string;
             money: boolean;
             /** @enum {string} */
-            check: "before" | "afterwards" | "apart";
+            check: "before" | "afterwards" | "apart" | "small";
             /** @description Users who have the right to check it */
             checkers: number;
         };

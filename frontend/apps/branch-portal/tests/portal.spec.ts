@@ -71,7 +71,7 @@ test('a request made in the office is checked in the branch and corrected where 
   const list = other.getByLabel('To check', { exact: true });
   await expect(list.locator('tbody tr')).toHaveCount(1);
   await expect(list.locator('thead')).toBeVisible({ visible: !phone() }); // rows are cards on a phone
-  await other.getByRole('link', { name: 'Check', exact: true }).click();
+  await list.locator('tbody tr', { hasText: name }).getByRole('link', { name: 'Check', exact: true }).click();
   await expect(other).toHaveURL(/\/branch\/supervisor\/to-check\/.+/);
   await other.getByLabel('Reason, for reject and send back').fill('Write the year too');
   await other.getByRole('button', { name: 'Send back' }).click();
