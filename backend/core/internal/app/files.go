@@ -108,7 +108,7 @@ func (a *App) GetRequestFile(ctx context.Context, r coreapi.GetRequestFileReques
 	if out.Request.Office != nil {
 		office = out.Request.Office.Id
 	}
-	if err := noted(ctx, i, "approvals.request.view", audit.Line{Record: "approvals.request", ID: r.Id, Office: office, New: map[string]any{"name": out.Request.Number, "file": r.File}}); err != nil {
+	if err := noted(ctx, i, "approvals.request.view", audit.Line{Record: "approvals.request", ID: r.Id, Office: office, New: map[string]any{"name": out.Request.Number, "action": out.Request.Action, "file": r.File}}); err != nil {
 		return nil, err
 	}
 	content, size, err := a.files.Read(ctx, i, r.File)

@@ -249,7 +249,7 @@ func TestNewReports(t *testing.T) {
 	if names != "report.access_users report.accounts_accounts report.accounts_charges report.accounts_movements report.accounts_out report.accounts_standing report.accounts_stops report.accounts_terms "+
 		"report.cash_counts report.cash_lines report.cash_turns report.clients_clients report.clients_extra_fields report.clients_groups report.clients_numbers report.collections_sheets report.complaints_complaints report.counter_cheques report.counter_payments report.counter_readings report.deaths_deaths report.groups_meetings report.groups_members "+
 		"report.ledger_accounts report.ledger_client_money report.ledger_days report.ledger_lines report.limits_above report.limits_stopped report.loans_loans report.loans_movements report.organisation_business_date report.organisation_offices report.organisation_staff "+
-		"report.products_extra_fields report.products_items report.recovery_late report.recovery_promises report.remittances report.shares_accounts report.shares_dividends report.surveys_taken " {
+		"report.products_extra_fields report.products_items report.provisions_loans report.provisions_sums report.recovery_late report.recovery_promises report.remittances report.shares_accounts report.shares_dividends report.surveys_taken " {
 		t.Errorf("the sources: %s", names)
 	}
 

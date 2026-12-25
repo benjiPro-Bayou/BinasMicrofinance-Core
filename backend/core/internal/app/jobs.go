@@ -33,7 +33,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 	for _, x := range shareSteps(s) {
 		own[x.Name] = x
 	}
-	for _, x := range loanSteps(l) {
+	for _, x := range append(loanSteps(l), provisionSteps()...) {
 		own[x.Name] = x
 	}
 	return []jobs.Job{
@@ -54,7 +54,9 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			own["interest_out"],
 			own["deposits"],
 			own["unused"],
-			{Name: "month", Text: "Revaluation and provisions at the end of a month", Later: "Month and year end"},
+			own["provisions"],
+			own["provisions_sums"],
+			{Name: "month", Text: "Revaluation of foreign currencies at the end of a month", Later: "Exchange of currencies"},
 			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
 			{Name: "date", Text: "Move to the next business date", Moves: true, Whole: organisation.NextBusinessDate},
@@ -64,8 +66,10 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			{Name: "remove", Text: "Remove what is older than it must be kept", Whole: removeParts},
 			{Name: "imports", Text: "Remove the rows of old import files", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return imports.Forget(ctx, tx) }},
 			{Name: "forms", Text: "Remove saved forms that nobody went on with", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return approvals.ForgetDrafts(ctx, tx) }},
+			{Name: "payments", Text: "Remove old sums of payments", Whole: forgetPayments},
 			{Name: "watch", Text: "Remove files of watch lists that nobody used", Whole: func(ctx context.Context, tx pgx.Tx, _ change.Record) error { return watch.Forget(ctx, tx) }},
 		}},
+		provisionsAgain(),
 	}
 }
 
