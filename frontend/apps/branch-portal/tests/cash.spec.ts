@@ -5,7 +5,7 @@ import { addPerson, branch, open, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
 import { runs } from '../../../tests/loans';
-import { approve, change, second, send, sendBack } from '../../../tests/people';
+import { approve, change, put, second, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
 const site = 'http://127.0.0.1:3101';

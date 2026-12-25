@@ -40,14 +40,16 @@ function Choose({ today, choice }: { today: string; choice?: Choice }) {
   const later = day > today;
   return (
     <div className="stack">
-      <Card title="From whom">
-        <Fields>
-          <SelectField label="Collect from" value={kind} onChange={(e) => { setKind(e.target.value as Kind); setOf(undefined); }} options={Object.entries(kinds).map(([value, name]) => ({ value, name }))} />
-          <FindField key={kind} label={kind === 'group' ? 'Group' : kind === 'center' ? 'Center' : 'Loan officer'} required value={of} onChange={setOf} find={kind === 'officer' ? findStaff : findGroups(kind)} />
-          <TextField label="Day" type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
-        </Fields>
-        <CheckField label="Empty sheet to print, for the meeting" checked={empty || later} disabled={later} onChange={(e) => setEmpty(e.target.checked)} />
-      </Card>
+      <div className="no-print">
+        <Card title="From whom">
+          <Fields>
+            <SelectField label="Collect from" value={kind} onChange={(e) => { setKind(e.target.value as Kind); setOf(undefined); }} options={Object.entries(kinds).map(([value, name]) => ({ value, name }))} />
+            <FindField key={kind} label={kind === 'group' ? 'Group' : kind === 'center' ? 'Center' : 'Loan officer'} required value={of} onChange={setOf} find={kind === 'officer' ? findStaff : findGroups(kind)} />
+            <TextField label="Day" type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
+          </Fields>
+          <CheckField label="Empty sheet to print, for the meeting" checked={empty || later} disabled={later} onChange={(e) => setEmpty(e.target.checked)} />
+        </Card>
+      </div>
       {of && day && <Start key={`${of.id} ${day}`} from={kind === 'officer' ? { officer: of.id } : { group: of.id }} name={kind === 'officer' ? `Clients of ${of.name}` : of.name} day={day} empty={empty || later} />}
     </div>
   );
