@@ -302,7 +302,11 @@ func TestAgreementOfASystem(t *testing.T) {
 				case x.Value.In == "path":
 					address = strings.ReplaceAll(address, "{"+x.Value.Name+"}", sample(x.Value.Schema.Value))
 				case x.Value.In == "query" && x.Value.Required:
-					address += "?" + x.Value.Name + "=" + sample(x.Value.Schema.Value)
+					sign := "?"
+					if strings.Contains(address, "?") {
+						sign = "&"
+					}
+					address += sign + x.Value.Name + "=" + sample(x.Value.Schema.Value)
 				}
 			}
 			var body any

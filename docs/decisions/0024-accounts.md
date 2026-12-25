@@ -1,4 +1,4 @@
-# 23. Accounts and their interest (piece 2C, first part)
+# 24. Accounts and their interest (piece 2C, first part)
 
 **2C comes in four parts.** 1: savings accounts, payments between accounts, blocks,
 charges and interest. 2: deposits with a term, notices, standing instructions and

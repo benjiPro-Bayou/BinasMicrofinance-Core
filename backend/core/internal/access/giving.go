@@ -266,33 +266,37 @@ var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clie
 // a court is only for the compliance office.
 var payments = []string{"accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement"}
 
+// ofCash is checked by a manager: what a supervisor does with the vault and the
+// drawers, and what tellers ask while the supervisor is away.
+var ofCash = []string{"cash."}
+
 var startingRoles = []startingRole{
 	{name: "Auditor", description: "Sees everything and changes nothing", offices: coreapi.RoleOfficesAll, exports: true, see: []string{"*"}},
 	{name: "Chief executive", description: "Sees the whole institution", offices: coreapi.RoleOfficesAll,
-		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "collateral.", "surveys.", "jobs.", "reports.", "imports.", "loans."}},
+		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."}},
 	{name: "Compliance officer", description: "Watches over rules, rights, clients at risk and the audit trail", offices: coreapi.RoleOfficesAll, exports: true,
-		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "accounts.", "collateral.", "surveys.", "jobs.", "reports.", "imports.", "loans."},
+		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "accounts.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."},
 		both: []string{"watch.", "clients.risk", "clients.rule", "accounts.order", "loans.rule"}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
 		see:  []string{"organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "collateral.", "surveys.", "jobs.", "reports.report", "loans."},
 		make: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement"}},
 	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
-		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "reports.report"},
+		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "cash.vault", "cash.drawer", "reports.report"},
 		make: []string{"ledger.", "imports."}},
 	{name: "Finance manager", description: "Looks after the books and checks the entries of the accountants", offices: coreapi.RoleOfficesAll, exports: true,
-		see: []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, check: []string{"ledger.", "imports."}},
+		see: []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "cash.vault", "cash.drawer"}, check: []string{"ledger.", "imports."}},
 	{name: "District manager", description: "Looks after the branches of a district", offices: coreapi.RoleOfficesBelow,
-		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "reports.report"}, check: append(slices.Clone(atBranch), payments...)},
+		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "reports.report"}, check: slices.Concat(atBranch, payments, ofCash)},
 	{name: "Branch manager", description: "Looks after one branch", offices: coreapi.RoleOfficesBelow,
-		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "products.calculator", "reports.report"}, check: append(slices.Clone(atBranch), payments...)},
+		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "products.calculator", "reports.report"}, check: slices.Concat(atBranch, payments, ofCash)},
 	{name: "Supervisor", description: "Checks the work of the counter", offices: coreapi.RoleOfficesOwn,
-		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, check: payments},
+		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, make: []string{"cash.drawer", "cash.vault"}, check: append(slices.Clone(payments), "cash.counter")},
 	{name: "Loan officer", description: "Looks after clients and their loans", offices: coreapi.RoleOfficesOwn,
 		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "clients.number", "products.calculator"}, make: append(slices.Clone(atBranch), "loans.committee")},
 	{name: "Credit committee", description: "Decides about large loans, at least two persons together", offices: coreapi.RoleOfficesAll,
 		see: []string{"organisation.office", "organisation.employee", "clients.client", "groups.", "collateral.", "products.calculator", "loans."}, check: []string{"loans.committee"}},
 	{name: "Teller", description: "Works at the counter", offices: coreapi.RoleOfficesOwn,
-		see: []string{"organisation.office", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, make: payments},
+		see: []string{"organisation.office", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, make: append(slices.Clone(payments), "cash.counter")},
 }
 
 // AddStartingRoles gives a new institution its roles and says which one is
