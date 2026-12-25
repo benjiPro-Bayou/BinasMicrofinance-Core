@@ -214,7 +214,7 @@ func (h *held) lookNext(after day.Date) *day.Date {
 // paidIn gives what the client paid into a deposit, without what was taken
 // back.
 func paidIn(ctx context.Context, q database.Querier, id uuid.UUID, from day.Date) ([]calculation.Movement, error) {
-	rows, err := q.Query(ctx, `SELECT value_on, amount FROM accounts.movement m WHERE account_id = $1 AND id >= $2 AND value_on >= $3 AND kind IN ('deposit', 'transfer', 'opening') AND amount > 0 AND undoes IS NULL
+	rows, err := q.Query(ctx, `SELECT value_on, amount FROM accounts.movement m WHERE account_id = $1 AND id >= $2 AND value_on >= $3 AND kind IN ('deposit', 'transfer', 'opening') AND part = 0 AND amount > 0 AND undoes IS NULL
 		AND NOT EXISTS (SELECT FROM accounts.undone u WHERE u.entry_id = m.entry_id) ORDER BY id`, id, since(from), from)
 	if err != nil {
 		return nil, err
@@ -725,7 +725,21 @@ func (h *held) atEnd(ctx context.Context, tx pgx.Tx, today day.Date) (p calculat
 		}
 		paid = append(paid, out...)
 	}
-	list, err := calculation.Standing{Until: *t.until, Rule: rule}.Grow(*t.from, paid, *t.until)
+	list, err := []calculation.Posting(nil), error(nil)
+	if start := h.start(*t.from); start == *t.from {
+		list, err = calculation.Standing{Until: *t.until, Rule: rule}.Grow(start, paid, *t.until)
+	} else {
+		rows, wrong := earnings(ctx, tx, []uuid.UUID{h.id})
+		if wrong != nil {
+			return p, wrong
+		}
+		var opening decimal.Decimal
+		if err := tx.QueryRow(ctx, `SELECT coalesce(sum(amount), 0) FROM accounts.movement WHERE account_id = $1 AND id >= $2 AND kind = 'opening'`, h.id, since(start)).Scan(&opening); err != nil {
+			return p, err
+		}
+		paid = slices.DeleteFunc(paid, func(m calculation.Movement) bool { return m.Date.Before(start) }) // the opening balance has it
+		list, err = calculation.GoOn(rule, *t.from, start, *t.until, opening, h.brought(rows[h.id]), paid)
+	}
 	if err != nil {
 		return p, err
 	}

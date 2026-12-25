@@ -115,11 +115,12 @@ type account struct {
 	reason    *string
 	// A deposit keeps the version of its product that was agreed.
 	termsVersion *int
+	broughtOn    *day.Date // from another system
 	version      int
 }
 
 const columns = `a.id, a.kind, a.number, a.client_id, a.office_id, a.staff_id, a.product_id, a.currency, a.control_id, a.status, a.signing, a.all_above, a.overdraft, a.unclaimed, a.details,
-	a.opened_on, a.active_on, a.closed_on, a.used_on, a.reason, a.terms_version, a.version`
+	a.opened_on, a.active_on, a.closed_on, a.used_on, a.reason, a.terms_version, a.brought_on, a.version`
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]account, error) {
 	rows, err := q.Query(ctx, `SELECT `+columns+` FROM accounts.account a `+rest, args...)
@@ -129,7 +130,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a account, err error) {
 		var text []byte
 		if err = r.Scan(&a.id, &a.kind, &a.number, &a.client, &a.office, &a.staff, &a.product, &a.currency, &a.control, &a.status, &a.signing, &a.allAbove, &a.overdraft, &a.unclaimed, &text,
-			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.reason, &a.termsVersion, &a.version); err != nil {
+			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.reason, &a.termsVersion, &a.broughtOn, &a.version); err != nil {
 			return a, err
 		}
 		return a, json.Unmarshal(text, &a.details)

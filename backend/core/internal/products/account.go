@@ -385,3 +385,24 @@ func RuleChanges(ctx context.Context, q database.Querier, product uuid.UUID, aft
 	}
 	return days, rows.Err()
 }
+
+// Named gives the products of some kinds by their names and short names, in
+// small letters.
+func Named(ctx context.Context, q database.Querier, kinds ...string) (map[string]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id, lower(name), lower(coalesce(short_name, name)) FROM products.item WHERE kind = ANY($1)`, kinds)
+	if err != nil {
+		return nil, err
+	}
+	out, shorts := map[string]uuid.UUID{}, map[string]uuid.UUID{}
+	var id uuid.UUID
+	var name, short string
+	if _, err := pgx.ForEachRow(rows, []any{&id, &name, &short}, func() error { out[name], shorts[short] = id, id; return nil }); err != nil {
+		return nil, err
+	}
+	for short, id := range shorts {
+		if _, there := out[short]; !there {
+			out[short] = id
+		}
+	}
+	return out, nil
+}

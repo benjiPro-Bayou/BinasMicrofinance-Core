@@ -421,7 +421,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	if in.ValueOn != nil {
 		on = *in.ValueOn
 	}
-	if first := value(h.activeOn); c.BusinessDate.Before(on) || on.Before(c.BusinessDate.Add(-lateDays)) || on.Before(h.openedOn) || h.activeOn != nil && on.Before(first) {
+	if first := h.start(value(h.activeOn)); c.BusinessDate.Before(on) || on.Before(c.BusinessDate.Add(-lateDays)) || on.Before(h.openedOn) || h.activeOn != nil && on.Before(first) {
 		return out, httpapi.Wrong("value_on", "date_wrong", fmt.Sprintf("this is today or at most %d days ago, and not before the account began", lateDays))
 	}
 	if err := h.takes(ctx, tx, c.BusinessDate, amount); err != nil {

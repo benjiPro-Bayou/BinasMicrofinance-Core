@@ -292,6 +292,10 @@ func moneyAccount(ctx context.Context, q database.Querier, id, client uuid.UUID,
 	if err != nil {
 		return err
 	}
+	return moneyIn(found, id, client, currency)
+}
+
+func moneyIn(found map[uuid.UUID]accounts.Brief, id, client uuid.UUID, currency string) error {
 	b, there := found[id]
 	if !there || b.Client != client || b.Kind != coreapi.AccountSavings || b.Currency != currency || b.Status == coreapi.AccountClosed || b.Status == coreapi.AccountWithdrawn {
 		return httpapi.Wrong("money_account_id", "not_own_savings", "choose an open savings account of the same client in the same currency")

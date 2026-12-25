@@ -207,7 +207,7 @@ func TestOtherProducts(t *testing.T) {
 		t.Errorf("recurring deposit: %v %v", facts, result["rows"])
 	}
 
-	shares := object{"currency": "ETB", "total": 100000, "to_issue": 80000, "price": "100", "usual": 10, "most": 500, "difference": s.account("31000"), "market": []object{{"from": "2027-01-01", "price": "120"}},
+	shares := object{"currency": "ETB", "total": 100000, "to_issue": 80000, "price": "100", "usual": 10, "most": 500, "difference": s.account("32100"), "market": []object{{"from": "2027-01-01", "price": "120"}},
 		"reference": s.account("14100"), "suspense": s.account("21700"), "equity": s.account("31100"), "fee_income": s.account("41200")}
 	for date, expected := range map[string]string{"2026-12-31": "1000.00", "2027-01-01": "1200.00"} {
 		if _, facts := s.try("/products/share", shares, object{"shares": 10, "date": date}, ""); facts["To pay"] != expected {
