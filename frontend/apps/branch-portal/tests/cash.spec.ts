@@ -1,9 +1,15 @@
 import { newRequestNumber } from '@binas/api-client';
 import type { Page } from '@playwright/test';
-import { approve, change, second, send } from '../../../tests/people';
-import { expect, test } from '../../../tests/quiet';
+import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addPerson, pick } from '../../../tests/clients';
+import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
+import { ownBranch } from '../../../tests/limits';
+import { approve, change, second, send, sendBack } from '../../../tests/people';
+import { expect, readable, test } from '../../../tests/quiet';
 
 const site = 'http://127.0.0.1:3101';
+// One person has one open drawer at a time, so these run one after the other.
+test.describe.configure({ mode: 'default' });
 
 /** One day of a drawer, from the bank to the closed office. Each run has its own office. */
 test('a teller opens a drawer, counts, brings cash back and closes with a difference', async ({ page, browser }) => {
@@ -36,6 +42,7 @@ test('a teller opens a drawer, counts, brings cash back and closes with a differ
   await approve((await given.json() as { request_id: string }).request_id);
   await expect(page.getByRole('table', { name: 'Cashiers' }).getByRole('button', { name: /^Change the days of/ })).toBeVisible();
 
+  await closeDrawer(page);
   await page.goto('/branch/supervisor/vault');
   await page.getByRole('tab', { name: 'With the bank' }).click();
   await page.getByRole('textbox', { name: 'Pieces of 200', exact: true }).fill('20');
@@ -103,6 +110,239 @@ test('a teller opens a drawer, counts, brings cash back and closes with a differ
   await page.getByRole('button', { name: 'With a difference' }).click();
   await expect(page.getByText('One note was given by mistake')).toBeVisible();
   await noProblems(page);
+});
+
+/** Sends a payment of the counter and gives the request that the page waits for. */
+async function ask(page: Page) {
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  const link = page.getByRole('link', { name: 'Look at it or take it back' });
+  await expect(link).toBeVisible();
+  return (await link.getAttribute('href'))!.split('/').at(-1)!;
+}
+const receipt = (page: Page) => page.getByRole('table', { name: 'Receipt' });
+const compared = (page: Page) => page.getByLabel('I compared the ID paper, the photo and the signature').check();
+
+test('money comes in and goes out at the counter, and the page tells when to pay', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 8);
+  const [client, product] = [await addPerson(page, 'Counter', undefined, { office: office.id }), await addSavings(page, `Counter savings ${Date.now()}`)];
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, product, '30000');
+  await openDrawer(page, office, 100);
+
+  // A deposit: the notes on the table give the change, and the page itself says when it is booked.
+  await page.goto('/branch/teller');
+  await page.locator('main').getByRole('link', { name: 'Deposit' }).click();
+  await pick(page, 'Client or account', account.number, client.name);
+  await expect(page.getByRole('heading', { name: client.name })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Signature' })).toBeVisible();
+  await expect(page.getByText('Kebele ID')).toBeVisible();
+  await page.getByLabel('Amount in ETB').fill('1,500');
+  await page.getByRole('textbox', { name: 'Pieces of 200', exact: true }).fill('8');
+  await expect(page.getByText('Change to give')).toBeVisible();
+  await readable(page);
+  const paidIn = await ask(page);
+  await expect(page.getByText('Keep the cash and the slip in front of you.')).toBeVisible();
+  await approve(paidIn);
+  await expect(page.getByText('It is booked. Print the receipt now.')).toBeVisible();
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(page.getByText('ETB 1,500.00').first()).toBeVisible();
+  await expect(receipt(page)).toContainText('ETB 31,500.00');
+  await readable(page);
+
+  // A small withdrawal needs no second person, but a look at the ID.
+  await page.goto('/branch/teller/withdrawal');
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByLabel('Amount in ETB').fill('300');
+  await page.getByRole('button', { name: 'Book the withdrawal' }).click();
+  await expect(page.getByText('Compare the ID paper, the photo and the signature first.')).toBeVisible();
+  await compared(page);
+  await page.getByRole('button', { name: 'Book the withdrawal' }).click();
+  await expect(page.getByText('It is booked. Pay ETB 300.00 now.')).toBeVisible();
+
+  // Above it somebody checks. The request comes back once and is corrected.
+  await page.goto('/branch/teller/withdrawal');
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByLabel('Amount in ETB').fill('12,000');
+  await expect(page.getByText('A second person must approve this before you pay.')).toBeVisible();
+  await compared(page);
+  await readable(page);
+  const paidOut = await ask(page);
+  await expect(page.getByText('Do not pay the cash yet.')).toBeVisible();
+  await sendBack(paidOut, 'The signature is not clear');
+  await expect(page.getByText('Reason: The signature is not clear')).toBeVisible();
+  await page.getByRole('link', { name: 'Correct it' }).click();
+  await page.getByRole('button', { name: 'Correct it' }).click();
+  await expect(page).toHaveURL(/\/teller\/withdrawal$/);
+  await expect(page.getByLabel('Amount in ETB')).toHaveValue('12000');
+  await compared(page);
+  await approve(await ask(page));
+  await expect(page.getByText('Pay the cash now and print the receipt.')).toBeVisible();
+
+  // The list of the day has only the small one. The teller cannot confirm it, somebody else does.
+  await page.goto('/branch/teller/transactions');
+  await expect(page.getByRole('table', { name: 'My transactions' }).locator('tbody tr')).toHaveCount(3);
+  const list = async (who: Page) => { await who.goto('/branch/supervisor/small-withdrawals'); await pick(who, 'Office', office.name); };
+  await list(page);
+  await expect(page.getByRole('table', { name: 'Withdrawals that nobody checked' })).toContainText('ETB 300.00');
+  await expect(page.getByText('One of these is your own, so somebody else reads the list.')).toBeVisible();
+  const other = await (await browser.newContext({ storageState: second() })).newPage();
+  await list(other);
+  await other.getByRole('button', { name: 'I read this list' }).click();
+  await expect(other.getByText('Read', { exact: true }).first()).toBeVisible();
+  await readable(other);
+  await other.context().close();
+  await closeDrawer(page);
+});
+
+test('transfers, a new account, a cheque that comes back and a payment that is taken back', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 9);
+  const name = `Second savings ${Date.now()}`;
+  const [from, to, product] = [await addPerson(page, 'Sending', undefined, { office: office.id }), await addPerson(page, 'Getting', undefined, { office: office.id }), await addSavings(page, name)];
+  const [mine, theirs] = [await addAccount(page, from.id, product, '9000'), await addAccount(page, to.id, product, '100')];
+  await openDrawer(page, office, 50);
+
+  // The name of the receiver is on the page before anything is sent.
+  await page.goto('/branch/teller/transfer');
+  await pick(page, 'Client or account', mine.number, from.name);
+  await pick(page, 'To the account', theirs.number, to.name);
+  await expect(page.getByRole('heading', { name: 'Who gets it' })).toBeVisible();
+  await page.getByLabel('Amount in ETB').fill('700');
+  await compared(page);
+  await readable(page);
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(receipt(page)).toContainText(to.name);
+
+  // A new account with its first deposit.
+  await page.goto('/branch/teller/new-savings');
+  await pick(page, 'Client, company or group', from.mobile, from.name);
+  await page.getByLabel('Product').selectOption({ label: name });
+  await page.getByLabel('First deposit, in cash').fill('500');
+  await readable(page);
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(receipt(page)).toContainText('ETB 500.00');
+  const number = (await receipt(page).innerText()).match(/\d{15}/)![0];
+
+  // It was a mistake: a reason, a yes, and a new receipt that names the first one.
+  await page.goto('/branch/teller/reversals');
+  await page.getByRole('link', { name: `Take back ${number}` }).click();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByLabel('Reason')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Reason').fill('The wrong client');
+  await readable(page);
+  await approve(await ask(page));
+  await expect(page.getByText('Pay the cash now and print the receipt.')).toBeVisible();
+  await page.getByRole('link', { name: 'Paid, now the receipt' }).click();
+  await expect(receipt(page)).toContainText(number);
+
+  // A cheque: the money waits for the bank, and goes away again when it comes back.
+  await page.goto('/branch/teller/deposit');
+  await pick(page, 'Client or account', theirs.number, to.name);
+  await page.getByRole('button', { name: 'Cheque', exact: true }).click();
+  await page.getByLabel('Amount in ETB').fill('4000');
+  const cheque = `${Date.now()}`;
+  await page.getByLabel('Number of the cheque').fill(cheque);
+  await page.getByRole('textbox', { name: /^Bank/ }).fill('Bank of Abyssinia');
+  await approve(await ask(page));
+  await page.goto('/branch/teller/returned-cheques');
+  await page.getByRole('searchbox').fill(cheque);
+  await page.getByRole('link', { name: cheque }).click();
+  await page.getByLabel('Why it came back').fill('No money on it');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Came back', { exact: true })).toBeVisible();
+  const { account } = await get<{ account: { balance: string; available: string } }>(page, `/accounts/${theirs.id}`);
+  expect([account.balance, account.available]).toEqual(['800.00', '800.00']);
+  await closeDrawer(page);
+});
+
+test('money is sent by name, paid to the person with the reference, and given back', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 10);
+  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await addSavings(page, `Remitting ${Date.now()}`)];
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, product, '500');
+  await openDrawer(page, office, 50);
+  const seen = page.getByLabel(/^I compared/);
+  const reading = page.getByRole('table', { name: 'Remittance', exact: true });
+  const sending = async (amount: string, name: string) => {
+    await page.goto('/branch/teller/remittance');
+    await page.getByRole('link', { name: 'Send money' }).click();
+    await pick(page, 'Client or account', account.number, client.name);
+    await page.getByLabel('Name of the receiver').fill(name);
+    await page.getByLabel('Amount in ETB').fill(amount);
+    await seen.check();
+  };
+
+  // The page says what to collect, and one name is not enough.
+  await sending('2,000', 'Lulit');
+  await expect(page.getByText('ETB 2,020.00')).toBeVisible();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('Write at least two names, as on the ID paper.')).toBeVisible();
+  await page.getByLabel('Name of the receiver').fill('Lulit Abera Haile');
+  await readable(page);
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(reading).toContainText('Lulit Abera Haile');
+  await readable(page);
+  const reference = (await reading.innerText()).match(/\d{4} \d{4} \d{4}/)![0];
+
+  // The teller who pays reads the name from the ID paper, because the page hides it.
+  await page.goto('/branch/teller/remittance');
+  const search = page.getByLabel('Reference number');
+  await search.fill('1111 2222 3333');
+  await page.getByRole('button', { name: 'Find it' }).click();
+  await expect(page.getByText('There is no money with this reference.')).toBeVisible();
+  await search.fill(reference);
+  await page.getByRole('button', { name: 'Find it' }).click();
+  await expect(page.getByText('L•••• A•••• H••••')).toBeVisible();
+  await page.getByLabel('Name on the ID paper').fill('Lulit Bekele');
+  await page.getByLabel('Number of the ID paper').fill('AA-4471');
+  await seen.check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('does not fit what the sender said. Do not pay.')).toBeVisible();
+  await page.getByLabel('Name on the ID paper').fill('Lulit Abera');
+  await readable(page);
+  await approve(await ask(page));
+  await expect(page.getByText('Pay the cash now and print the receipt.')).toBeVisible();
+  await page.getByRole('link', { name: 'Paid, now the receipt' }).click();
+  await expect(page.getByRole('table', { name: 'How it ended' })).toContainText('Lulit Abera');
+  await expect(reading).not.toContainText(reference);
+
+  // Another one: the receiver is corrected, then the sender takes the money back with the fee.
+  await sending('400', 'Yonas Tadese');
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await page.getByRole('button', { name: 'Correct the receiver' }).click();
+  await page.getByLabel('Name of the receiver').fill('Yonas Tadesse');
+  await page.getByLabel('Reason').fill('Written wrong');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(reading).toContainText('Yonas Tadesse');
+  await page.getByRole('button', { name: 'Give the money back' }).click();
+  await page.getByLabel('Reason').fill('Nobody came');
+  await seen.check();
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Given back', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('table', { name: 'How it ended' })).toContainText('ETB 12.00');
+
+  // Head office sees all of them, with the amounts and the fee.
+  await page.goto('/office/back-office/remittances');
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.getByRole('table', { name: 'Remittances' })).toContainText('Yonas Tadesse');
+  await readable(page);
+  await page.getByRole('tab', { name: 'Amounts and fee' }).click();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByLabel('Reason')).toHaveAttribute('aria-invalid', 'true');
+  await readable(page);
+  await closeDrawer(page);
 });
 
 test('a cashier is found by name, and the days are sent for approval', async ({ page }) => {

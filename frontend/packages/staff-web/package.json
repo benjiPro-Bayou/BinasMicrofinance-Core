@@ -4,6 +4,8 @@
   "private": true,
   "exports": {
     "./accounts/find": "./src/accounts/find.ts",
+    "./accounts/new": "./src/accounts/new.tsx",
+    "./accounts/people": "./src/accounts/people.tsx",
     "./accounts/words": "./src/accounts/words.ts",
     "./amounts": "./src/amounts.ts",
     "./changes": "./src/changes.tsx",
@@ -47,6 +49,9 @@
     "./portal": "./src/portal.tsx",
     "./problems": "./src/problems.ts",
     "./records": "./src/records.ts",
+    "./remittances/list": "./src/remittances/list.tsx",
+    "./remittances/one": "./src/remittances/one.tsx",
+    "./remittances/words": "./src/remittances/words.ts",
     "./reports": "./src/reports.tsx",
     "./requests": "./src/requests.ts",
     "./same-portal": "./src/same-portal.ts",

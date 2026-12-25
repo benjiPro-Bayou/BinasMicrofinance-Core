@@ -91,6 +91,20 @@ type Module struct {
 	// writes the branch of the drawer into the payment.
 	// Without it no cash is paid here.
 	Cash func(ctx context.Context, tx pgx.Tx, c change.Record, p *Payment) (uuid.UUID, error)
+	// Counter is the office of the counter where the client stands. Payments
+	// belong there, with a receipt. Without it they belong to the office of the
+	// account.
+	Counter uuid.UUID
+	// Undone hears of an entry that another one took back.
+	Undone []func(ctx context.Context, tx pgx.Tx, c change.Record, entry, by uuid.UUID) error
+}
+
+// place is where a payment belongs.
+func (m *Module) place(h *held) uuid.UUID {
+	if m.Counter != uuid.Nil {
+		return m.Counter
+	}
+	return h.office
 }
 
 func problem(code, message string) error {

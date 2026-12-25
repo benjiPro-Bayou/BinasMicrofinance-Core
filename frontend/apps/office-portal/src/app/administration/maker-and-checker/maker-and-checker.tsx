@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button, Card, Chip, Fields, Figures, FindField, Note, PageHead, Pager, Pills, SelectField, Table, Tabs, TextField, Tools, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { core } from '@binas/staff-web/core';
+import { corrected } from '@binas/staff-web/correcting';
 import { checkersText } from '@binas/staff-web/checkers';
 import { findOffices, findUsers, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
 import { Can, useRights } from '@binas/staff-web/me';
@@ -12,18 +13,24 @@ import { newId } from '@binas/staff-web/new-id';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { some } from '@binas/staff-web/requests';
 import { NumberField } from '../../../shared/security';
+import { AtTheCounter } from './counter';
 
 export function MakerAndChecker() {
   const { sees } = useRights();
+  const [at, setAt] = useState<number>();
+  const items = [
+    ...(sees('approvals.rule.view') ? [{ name: 'Who checks', content: <Checks /> }, { name: 'Stop first', content: <StopFirst /> }] : []),
+    ...(sees('counter.rule.view') ? [{ name: 'At the counter', content: <AtTheCounter /> }] : []),
+    ...(sees('approvals.times.view') ? [{ name: 'Waiting time', content: <Times /> }] : []),
+    ...(sees('approvals.stand_in.view') ? [{ name: 'Stand in', content: <StandIns /> }] : []),
+    ...(sees('approvals.report.view') ? [{ name: 'Report', content: <Report /> }] : []),
+  ];
+  // A request about the amounts of the counter is corrected in its own tab.
+  const open = at ?? Math.max(0, corrected('counter.rule.save') ? items.findIndex((i) => i.name === 'At the counter') : 0);
   return (
     <>
       <PageHead title="Maker and checker" crumb="Users" />
-      <Tabs label="Maker and checker" items={[
-        ...(sees('approvals.rule.view') ? [{ name: 'Who checks', content: <Checks /> }, { name: 'Stop first', content: <StopFirst /> }] : []),
-        ...(sees('approvals.times.view') ? [{ name: 'Waiting time', content: <Times /> }] : []),
-        ...(sees('approvals.stand_in.view') ? [{ name: 'Stand in', content: <StandIns /> }] : []),
-        ...(sees('approvals.report.view') ? [{ name: 'Report', content: <Report /> }] : []),
-      ]} />
+      <Tabs label="Maker and checker" open={open} onOpen={setAt} items={items} />
     </>
   );
 }
@@ -55,7 +62,7 @@ function Checks() {
             <Table label="Who checks" rows={lines} rowKey={(l) => `${l.check.action} ${l.rule?.id ?? ''} ${l.from}`} columns={[
               { name: 'Action', cell: (l) => l.check.text },
               { name: 'Checker', cell: (l) => l.who ? checkersText(l.who) : <Right check={l.check} /> },
-              { name: 'From amount', cell: (l) => l.check.money ? <span className="num">{l.from}</span> : 'Any' },
+              { name: 'From amount', cell: (l) => l.check.check === 'small' && !l.rule ? 'Above the amount that needs no checker' : l.check.money ? <span className="num">{l.from}</span> : 'Any' },
               { name: 'Offices', cell: (l) => l.rule?.office?.name ?? 'All' },
               { name: '', cell: (l) => <Link className="button" aria-label={`Change who checks: ${l.check.text}`} href={`/administration/maker-and-checker/${l.check.action}`}>Change</Link> },
             ]} />
