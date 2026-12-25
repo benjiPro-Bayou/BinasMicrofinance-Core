@@ -23,6 +23,7 @@ test('white words can be read on the color of every workspace', () => {
 test('a page is shown to those who may see something on it', () => {
   assert.deepEqual(paths(shownMenus('office', true, { 'organisation.office.view': 'see' })), ['/back-office/to-check', '/administration', '/administration/offices', '/administration/to-check']);
   assert.deepEqual(paths(shownMenus('branch', true, {})), ['/teller', '/teller/to-check']);
+  assert.deepEqual(paths(shownMenus('branch', true, { 'cash.counter.view': 'both' })), ['/teller', '/teller/cash-count', '/teller/to-accept', '/teller/vault-requests', '/teller/teller-to-teller', '/teller/to-check', '/teller/end-of-day']);
   assert.deepEqual(shownMenus('branch', true, { 'reports.report.view': 'see' }).map((w) => w.id), ['teller', 'supervisor', 'branch-manager']);
 });
 
@@ -36,7 +37,7 @@ test('live shows only finished pages', () => {
 test('the switch offers another portal only to those who have work there', () => {
   assert.deepEqual(otherPortals('branch', true, {}), []);
   assert.deepEqual(otherPortals('branch', true, { 'organisation.office.view': 'see' }).map((p) => [p.base, p.menus.map((w) => w.id)]), [['/office', ['administration']]]);
-  assert.deepEqual(otherPortals('office', false, {}).map((p) => p.menus.map((w) => w.id)), [['teller', 'supervisor', 'branch-manager']]);
+  assert.deepEqual(otherPortals('office', false, {}).map((p) => p.menus.map((w) => w.id)), [['teller', 'branch-manager']]);
 });
 
 test('a page is found in its portal', () => {

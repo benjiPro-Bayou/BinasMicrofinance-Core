@@ -24,10 +24,10 @@ export const branch: Workspace[] = [
       { name: 'New savings', path: '/teller/new-savings', waits: savings },
     ] },
     { name: 'Cash', icon: Coins, pages: [
-      { name: 'Cash count', path: '/teller/cash-count', waits: cash },
-      { name: 'To accept', path: '/teller/to-accept', waits: cash },
-      { name: 'Vault requests', path: '/teller/vault-requests', waits: cash },
-      { name: 'Teller to teller', path: '/teller/teller-to-teller', waits: cash },
+      { name: 'Cash count', path: '/teller/cash-count', sees: ['cash.counter.view'] },
+      { name: 'To accept', path: '/teller/to-accept', sees: ['cash.counter.view'] },
+      { name: 'Vault requests', path: '/teller/vault-requests', sees: ['cash.counter.view'] },
+      { name: 'Teller to teller', path: '/teller/teller-to-teller', sees: ['cash.counter.view'] },
     ] },
     { name: 'Transactions', icon: History, pages: [
       { name: 'Transactions', path: '/teller/transactions', waits: cash },
@@ -38,7 +38,7 @@ export const branch: Workspace[] = [
       { name: 'My requests', path: '/teller/to-check' },
     ] },
     { name: 'End of day', icon: Moon, pages: [
-      { name: 'End of day', path: '/teller/end-of-day', waits: cash },
+      { name: 'End of day', path: '/teller/end-of-day', sees: ['cash.counter.view'] },
     ] },
   ] },
   { id: 'supervisor', name: 'Supervisor', color: '#0C5A94', sections: [
@@ -46,10 +46,14 @@ export const branch: Workspace[] = [
       { name: 'To check', path: '/supervisor/to-check' },
     ] },
     { name: 'Tellers', icon: Monitor, pages: [
-      { name: 'Tellers', path: '/supervisor/tellers', waits: cash },
+      { name: 'Tellers', path: '/supervisor/tellers', sees: ['cash.drawer.view'] },
     ] },
     { name: 'Cashiers', icon: CalendarRange, pages: [
-      { name: 'Cashiers', path: '/supervisor/cashiers', waits: cash },
+      { name: 'Cashiers', path: '/supervisor/cashiers', sees: ['cash.drawer.view'] },
+    ] },
+    { name: 'Vault', icon: Vault, pages: [
+      { name: 'Vault', path: '/supervisor/vault', sees: ['cash.vault.view'] },
+      { name: 'Cash book', path: '/supervisor/cash-book', sees: ['cash.vault.view'] },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [
       { name: 'Reports', path: '/supervisor/reports', sees: ['reports.report.view'] },
@@ -75,7 +79,7 @@ export const branch: Workspace[] = [
       { name: 'Move loans', path: '/branch-manager/move-loans', waits: manager },
     ] },
     { name: 'Branch', icon: Vault, pages: [
-      { name: 'Branch cash', path: '/branch-manager/branch-cash', waits: manager },
+      { name: 'Branch cash', path: '/branch-manager/branch-cash', sees: ['cash.vault.view'] },
       { name: 'Limits and blocks', path: '/branch-manager/limits-and-blocks', waits: limits },
     ] },
     { name: 'Reports', icon: FileChartColumn, pages: [

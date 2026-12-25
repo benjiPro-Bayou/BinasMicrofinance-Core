@@ -16,8 +16,9 @@ export const phone = () => test.info().project.name.startsWith('phone');
 export { expect };
 
 /** What every page must be: ready for a screen reader, and never wider than the screen. */
-export async function readable(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+export async function readable(page: Page, but?: string) {
+  const rules = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+  const { violations } = await (but ? rules.exclude(but) : rules).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 }

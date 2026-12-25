@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/ledger"
@@ -25,7 +26,7 @@ import (
 func regularJobs() []jobs.Job {
 	return []jobs.Job{
 		{Name: jobs.DayEnd, Text: "Day end", Steps: []jobs.Step{
-			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Later: "Cash and teller"},
+			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Whole: cash.EndDay},
 			{Name: "partners", Text: "Take over the last payments of partners", Later: "Partners"},
 			{Name: "automatic", Text: "Standing instructions and automatic loan payments", Later: "Savings and loans"},
 			{Name: "late", Text: "Count late days and add penalties", Later: "Loans"},
