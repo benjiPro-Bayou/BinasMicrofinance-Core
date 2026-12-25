@@ -6591,6 +6591,58 @@ paths:
               schema: { $ref: "#/components/schemas/CounterDone" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /counter/loans:
+    get:
+      operationId: findCounterLoans
+      summary: Loans for the counter by their number or by the client
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/CounterText" }
+      responses:
+        "200":
+          description: Loans for the counter by their number or by the client
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterLoans" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: payLoanAtCounter
+      summary: Take a loan payment in cash
+      x-action: counter.loan.make
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CounterLoanPayment" }
+      responses:
+        "200":
+          description: Take a loan payment in cash
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /counter/loans/{id}:
+    get:
+      operationId: getCounterLoan
+      summary: What a loan needs today, and what a payment in cash would do
+      x-action: counter.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: what, in: query, schema: { $ref: "#/components/schemas/LoanPaymentWhat" } }
+        - { name: amount, in: query, schema: { $ref: "#/components/schemas/Amount" } }
+        - { name: extra, in: query, schema: { $ref: "#/components/schemas/LoanExtra" } }
+      responses:
+        "200":
+          description: What a loan needs today, and what a payment in cash would do
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CounterLoan" }
+        default: { $ref: "#/components/responses/Problem" }
   /counter/openings/{id}:
     put:
       operationId: openAtCounter
@@ -13350,6 +13402,7 @@ components:
         amounts: { $ref: "#/components/schemas/LoanAmounts", description: Below zero the client owes more }
         balance: { type: string, description: Principal after it }
         account: { $ref: "#/components/schemas/Named" }
+        receipt: { type: string, description: It was cash at a counter }
         note: { type: string }
     LoanMovementList:
       type: object
@@ -14084,8 +14137,9 @@ components:
       x-enum-varnames: [DividendDeclared, DividendPaying, DividendPaid, DividendEnded]
     CounterKind:
       type: string
-      enum: [deposit, withdrawal, transfer]
-      x-enum-varnames: [CounterPaidIn, CounterPaidOut, CounterMoved]
+      enum: [deposit, withdrawal, transfer, loan]
+      x-enum-varnames: [CounterPaidIn, CounterPaidOut, CounterMoved, CounterLoanPaid]
+      description: "loan: a loan payment in cash"
     CounterFound:
       type: object
       required: [items]
@@ -14097,6 +14151,34 @@ components:
       properties:
         account: { $ref: "#/components/schemas/Account" }
         elsewhere: { type: boolean, description: The client belongs to another branch }
+    CounterLoans:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CounterLoanChoice" } }
+    CounterLoanChoice:
+      type: object
+      required: [loan, elsewhere]
+      properties:
+        loan: { $ref: "#/components/schemas/Loan" }
+        elsewhere: { type: boolean, description: The loan belongs to another branch }
+    CounterLoan:
+      type: object
+      required: [loan, elsewhere, payment]
+      properties:
+        loan: { $ref: "#/components/schemas/Loan" }
+        elsewhere: { type: boolean, description: The loan belongs to another branch }
+        payment: { $ref: "#/components/schemas/LoanPaymentPreview", description: No savings accounts are in it }
+    CounterLoanPayment:
+      type: object
+      required: [loan_id, what, amount]
+      properties:
+        loan_id: { type: string, format: uuid }
+        what: { $ref: "#/components/schemas/LoanPaymentWhat" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        extra: { $ref: "#/components/schemas/LoanExtra", description: What happens to more than is due. Empty takes what the product says }
+        person: { type: string, maxLength: 120, description: "Who brings it, when it is not the client" }
+        note: { type: string, maxLength: 200 }
     CounterAccount:
       type: object
       required: [account, elsewhere, signing, people, papers, orders, mobile]
@@ -14194,12 +14276,12 @@ components:
         office: { $ref: "#/components/schemas/Named" }
         teller: { $ref: "#/components/schemas/Named" }
         drawer: { type: string }
-        account: { $ref: "#/components/schemas/CounterParty" }
+        account: { $ref: "#/components/schemas/CounterParty", description: "The account, or the loan" }
         to: { $ref: "#/components/schemas/CounterParty" }
         currency: { type: string }
         amount: { type: string, pattern: "^-?[0-9]{1,15}([.][0-9]{1,6})?$", description: Below zero when it takes back another payment }
         charges: { type: string }
-        balance: { type: string, description: On the account after it }
+        balance: { type: string, description: "On the account after it. For a loan, the principal that is left" }
         cash: { type: boolean }
         cheque: { type: string, description: The number of the cheque }
         receipt: { type: string }

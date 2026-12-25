@@ -568,10 +568,12 @@ type movement struct {
 	kind           coreapi.LoanMovementKind
 	amount         decimal.Decimal
 	calculation.Amounts
-	value  day.Date
-	note   string
-	undoes *uuid.UUID
-	books  books // what it booked on the accounts of the loan
+	value day.Date
+	note  string
+	// receipt is there when it was cash at a counter.
+	receipt *string
+	undoes  *uuid.UUID
+	books   books // what it booked on the accounts of the loan
 }
 
 func (l *loan) moved(ctx context.Context, tx pgx.Tx, c change.Record, m movement) error {
@@ -584,9 +586,9 @@ func (l *loan) moved(ctx context.Context, tx pgx.Tx, c change.Record, m movement
 			return err
 		}
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO loans.movement (id, loan_id, entry_id, event_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, undoes, books, office_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, ''), $17, $18, $19)`,
-		m.id, l.id, orNull(m.entry), m.event, m.kind, m.amount, m.Principal, m.Interest, m.Fee, m.Penalty, m.Tax, l.principal, c.BusinessDate, m.value, m.account, m.note, m.undoes, m.books, l.office)
+	_, err := tx.Exec(ctx, `INSERT INTO loans.movement (id, loan_id, entry_id, event_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, undoes, books, office_id, receipt)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, nullif($16, ''), $17, $18, $19, $20)`,
+		m.id, l.id, orNull(m.entry), m.event, m.kind, m.amount, m.Principal, m.Interest, m.Fee, m.Penalty, m.Tax, l.principal, c.BusinessDate, m.value, m.account, m.note, m.undoes, m.books, l.office, m.receipt)
 	return err
 }
 

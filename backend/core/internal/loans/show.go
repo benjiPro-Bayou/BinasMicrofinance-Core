@@ -369,7 +369,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		return out, err
 	}
 	limit := listing.Limit(p.Limit)
-	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = m.loan_id AND u.undoes = m.id) FROM loans.movement m
+	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, receipt, note, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = m.loan_id AND u.undoes = m.id) FROM loans.movement m
 		WHERE loan_id = $1 AND ($2::uuid IS NULL OR id < $2) ORDER BY id DESC LIMIT $3`, id, after, limit+1)
 	if err != nil {
 		return out, err
@@ -379,7 +379,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		var amount, balance decimal.Decimal
 		var a calculation.Amounts
 		var account *uuid.UUID
-		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Note, &m.Undone); err != nil {
+		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Receipt, &m.Note, &m.Undone); err != nil {
 			return m, err
 		}
 		if m.Amount, m.Amounts, m.Balance = l.text(amount), l.amounts(a), l.text(balance); account != nil {

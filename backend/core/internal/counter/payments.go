@@ -2,6 +2,7 @@ package counter
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
@@ -42,7 +44,7 @@ type payment struct {
 	booked       coreapi.AccountBooked
 }
 
-var kindTexts = map[coreapi.CounterKind]string{coreapi.CounterPaidIn: "deposit", coreapi.CounterPaidOut: "withdrawal", coreapi.CounterMoved: "transfer"}
+var kindTexts = map[coreapi.CounterKind]string{coreapi.CounterPaidIn: "deposit", coreapi.CounterPaidOut: "withdrawal", coreapi.CounterMoved: "transfer", coreapi.CounterLoanPaid: "loan payment"}
 
 // keep moves the cash of the drawer and writes the payment down.
 func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (out coreapi.CounterDone, err error) {
@@ -56,12 +58,12 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 		return out, err
 	}
 	told := map[string]any{"what": kindTexts[p.kind], "amount": p.brief.Currency + " " + amount.String(), "account": p.brief.Number}
-	source := "counter." + kindTexts[p.kind]
+	source := "counter." + string(p.kind)
 	if p.undoes != nil {
 		told["what"], told["takes back receipt"], source = "taken back: "+kindTexts[p.kind], p.undoes.Receipt, "counter.undoing"
 	}
 	if p.cash {
-		paid, err := cash.Pay(ctx, tx, c, cash.Payment{Amount: amount, In: (p.kind == coreapi.CounterPaidIn) == p.amount.IsPositive(), Source: source, SourceID: out.Id, Reference: out.Receipt})
+		paid, err := cash.Pay(ctx, tx, c, cash.Payment{Amount: amount, In: (p.kind != coreapi.CounterPaidOut) == p.amount.IsPositive(), Source: source, SourceID: out.Id, Reference: out.Receipt})
 		if err != nil {
 			return out, err
 		}
@@ -95,7 +97,7 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 	if p.to != nil {
 		ids = append(ids, *p.to)
 	}
-	known, err := accounts.Parties(ctx, tx, ids)
+	known, err := parties(ctx, tx, ids)
 	if err != nil {
 		return out, err
 	}
@@ -120,7 +122,7 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 		}
 	}
 	put("drawer", d.Drawer, d.Drawer != "")
-	put("identity", "The teller compared the ID and the signature", p.undoes == nil && p.kind != coreapi.CounterPaidIn)
+	put("identity", "The teller compared the ID and the signature", p.undoes == nil && (p.kind == coreapi.CounterPaidOut || p.kind == coreapi.CounterMoved))
 	put("paid in by", p.person, p.person != nil)
 	put("note", p.note, p.note != nil)
 	put("receipt", out.Receipt, out.Receipt != "")
@@ -144,7 +146,7 @@ type today struct{ alone, elsewhere decimal.Decimal }
 
 func takenBy(ctx context.Context, q database.Querier, client uuid.UUID, currency string, on day.Date) (t today, err error) {
 	return t, q.QueryRow(ctx, `
-		SELECT coalesce(sum(amount) FILTER (WHERE unchecked), 0)::numeric, coalesce(sum(amount) FILTER (WHERE elsewhere AND kind <> 'deposit'), 0)::numeric
+		SELECT coalesce(sum(amount) FILTER (WHERE unchecked), 0)::numeric, coalesce(sum(amount) FILTER (WHERE elsewhere AND kind IN ('withdrawal', 'transfer')), 0)::numeric
 		FROM counter.payment p WHERE client_id = $1 AND currency = $2 AND business_date = $3 AND id >= $4 AND (unchecked OR elsewhere) AND undoes IS NULL
 			AND NOT EXISTS (SELECT FROM counter.undone u WHERE u.payment_id = p.id)`, client, currency, on, accounts.Since(on)).Scan(&t.alone, &t.elsewhere)
 }
@@ -209,6 +211,17 @@ func places(ctx context.Context, q database.Querier) (func(string, decimal.Decim
 	return func(code string, d decimal.Decimal) string { return d.StringFixed(known[code]) }, err
 }
 
+// parties names what was paid: accounts, and loans.
+func parties(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]coreapi.CounterParty, error) {
+	out, err := accounts.Parties(ctx, q, ids)
+	if err != nil {
+		return nil, err
+	}
+	lent, err := loans.Parties(ctx, q, slices.DeleteFunc(slices.Clone(ids), func(id uuid.UUID) bool { _, there := out[id]; return there }))
+	maps.Copy(out, lent)
+	return out, err
+}
+
 func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.CounterPayment, error) {
 	var about, turns, users, offices []uuid.UUID
 	for _, r := range list {
@@ -220,7 +233,7 @@ func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.Counte
 			turns = append(turns, *r.Turn)
 		}
 	}
-	parties, err := accounts.Parties(ctx, q, about)
+	named, err := parties(ctx, q, about)
 	if err != nil {
 		return nil, err
 	}
@@ -242,11 +255,11 @@ func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.Counte
 	}
 	out := make([]coreapi.CounterPayment, len(list))
 	for n, r := range list {
-		x := coreapi.CounterPayment{Id: r.ID, At: made(r.ID), Day: r.Date, Kind: r.Kind, Office: coreapi.Named{Id: r.Office, Name: at[r.Office]}, Teller: coreapi.Named{Id: r.User, Name: names[r.User]}, Account: parties[r.Account],
+		x := coreapi.CounterPayment{Id: r.ID, At: made(r.ID), Day: r.Date, Kind: r.Kind, Office: coreapi.Named{Id: r.Office, Name: at[r.Office]}, Teller: coreapi.Named{Id: r.User, Name: names[r.User]}, Account: named[r.Account],
 			Currency: r.Currency, Amount: text(r.Currency, r.Amount), Charges: text(r.Currency, r.Charges), Balance: text(r.Currency, r.Balance), Cash: r.Cash, Cheque: r.Cheque, Receipt: r.Receipt, Person: r.Person, Note: r.Note,
 			Unchecked: r.Unchecked, Elsewhere: r.Elsewhere}
 		if r.To != nil {
-			to := parties[*r.To]
+			to := named[*r.To]
 			x.To = &to
 		}
 		if r.Turn != nil {
@@ -317,6 +330,11 @@ func Payments(ctx context.Context, q database.Querier, me uuid.UUID, p coreapi.L
 		}
 		if strings.ContainsFunc(text, unicode.IsDigit) {
 			receipt = &text
+			lent, _, err := accounts.Search(ctx, q, text, coreapi.NumberLoan)
+			if err != nil {
+				return out, err
+			}
+			about = append(about, lent...)
 		}
 	}
 	limit := listing.Limit(p.Limit)
