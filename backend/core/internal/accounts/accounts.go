@@ -61,17 +61,36 @@ type Payment struct {
 	Kind                    coreapi.MovementKind
 	Currency                string
 	Amount                  decimal.Decimal // above zero comes in
-	// Way is how money comes or goes, nothing for a transfer.
-	Way uuid.UUID
+	// Way is how money comes or goes, nothing for a transfer. Cash says that
+	// it is paid with notes and coins.
+	Way  uuid.UUID
+	Cash bool
+	// Channel is where the client asks for it, Home the branch of the client,
+	// and To the client who gets a transfer.
+	Channel  coreapi.PayChannel
+	Home, To uuid.UUID
+	Product  uuid.UUID
+}
+
+// After is done once the payment is booked, in the same transaction.
+type After func(ctx context.Context, tx pgx.Tx, entry uuid.UUID) error
+
+// goesOut says that the money leaves the client.
+func (p Payment) goesOut(k coreapi.MovementKind) bool {
+	return p.Amount.IsNegative() && k == p.Kind && (k == coreapi.MoveWithdrawal || k == coreapi.MoveTransfer && p.To != p.Client)
 }
 
 // Module holds what other modules decide about payments.
 type Module struct {
 	// Checks can refuse a payment of a client, such as the limits do.
-	Checks []func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) error
-	// Cash gives the ledger account of the drawer that takes or gives cash.
+	Checks []func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) (After, error)
+	// Refused hears of a payment at night that a check refused. The answer
+	// says that it is not tried again.
+	Refused func(ctx context.Context, tx pgx.Tx, why error) (bool, error)
+	// Cash gives the ledger account of the drawer that takes or gives cash, and
+	// writes the branch of the drawer into the payment.
 	// Without it no cash is paid here.
-	Cash func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) (uuid.UUID, error)
+	Cash func(ctx context.Context, tx pgx.Tx, c change.Record, p *Payment) (uuid.UUID, error)
 }
 
 func problem(code, message string) error {

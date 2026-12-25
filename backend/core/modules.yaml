@@ -26,6 +26,8 @@ collateral: [organisation, products, clients, files]
 surveys: [organisation, products, clients]
 # Savings and deposits of clients. The ledger keeps their balances.
 accounts: [organisation, ledger, numbers, calculation, products, clients]
+# How much clients can take out, and blocks. Every payment is asked here.
+limits: [organisation, messages, access, products, clients, accounts, files]
 # Member shares are paid from an account, and dividends come into one.
 shares: [organisation, ledger, numbers, calculation, products, clients, accounts]
 # Vaults and drawers. Payments of clients take and give their cash here.

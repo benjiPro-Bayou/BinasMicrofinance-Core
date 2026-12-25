@@ -137,7 +137,13 @@ func (m *Module) Run(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid
 			}
 			all = fresh
 		}
-		if err := s.goesOn(ctx, tx, c, all[s.from], entry, why); err != nil {
+		final := false
+		if err != nil && m.Refused != nil {
+			if final, err = m.Refused(ctx, tx, err); err != nil {
+				return err
+			}
+		}
+		if err := s.goesOn(ctx, tx, c, all[s.from], entry, why, final); err != nil {
 			return err
 		}
 	}
@@ -149,7 +155,9 @@ func (m *Module) stand(ctx context.Context, tx pgx.Tx, c change.Record, s standi
 	if err := from.leaves(ctx, tx, c, &b, move{h: from, kind: coreapi.MoveTransfer, amount: s.amount.Neg()}, &s.signed); err != nil {
 		return uuid.Nil, err
 	}
-	if err := m.checks(ctx, tx, c, from.payment(coreapi.MoveTransfer, s.amount.Neg(), uuid.Nil)); err != nil {
+	p := from.sends(to, s.amount)
+	p.Channel = coreapi.ChannelStanding
+	if err := m.checks(ctx, tx, c, &b, p); err != nil {
 		return uuid.Nil, err
 	}
 	if err := m.enters(ctx, tx, c, &b, to, s.amount); err != nil {
@@ -170,10 +178,10 @@ func orNull(id uuid.UUID) *uuid.UUID {
 }
 
 // goesOn writes what became of one payment, and when the next one is.
-func (s standing) goesOn(ctx context.Context, tx pgx.Tx, c change.Record, from *held, entry uuid.UUID, why string) error {
+func (s standing) goesOn(ctx context.Context, tx pgx.Tx, c change.Record, from *held, entry uuid.UUID, why string, final bool) error {
 	state, waited := coreapi.RunPaid, s.due.DaysTo(c.BusinessDate)
 	switch {
-	case why != "" && waited < s.tries && !from.over():
+	case why != "" && waited < s.tries && !from.over() && !final:
 		state = coreapi.RunAgain
 	case why != "":
 		state = coreapi.RunFailed

@@ -6,12 +6,12 @@ import { Button, ButtonLink, Card, Chip, Details, Fields, Note, PageHead, Select
 import type { Schemas } from '@binas/api-client';
 import { amount, money, typed } from '@binas/staff-web/amounts';
 import { core } from '@binas/staff-web/core';
-import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { useFresh, useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { useRights } from '@binas/staff-web/me';
 import { Form, fullTime, Loaded } from '@binas/staff-web/parts';
 import { usePortal } from '@binas/staff-web/portal';
 import { stateOf } from '@binas/staff-web/requests';
-import { useFresh, useMyDrawer } from '../../shared/cash/data';
+import { useMyDrawer } from '../../shared/cash/data';
 import { Lines } from '../../shared/cash/lists';
 import { CurrencyField } from '../../shared/cash/notes';
 

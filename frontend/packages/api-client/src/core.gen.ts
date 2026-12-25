@@ -5245,6 +5245,429 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/office-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Limits of districts and branches */
+        get: operations["listOfficeLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many limits and blocks there are and what they stopped today */
+        get: operations["countLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a limit would have stopped, before anybody sends it */
+        post: operations["checkOfficeLimit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One limit */
+        get: operations["getOfficeLimit"];
+        /**
+         * Set a limit for a district or for branches
+         * @description A limit is never changed. A new one takes the place of the old one and keeps it in the list.
+         */
+        put: operations["saveOfficeLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/office-limits/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End a limit */
+        put: operations["endOfficeLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The most cash that a client may take out by the rules of the National Bank, the newest first */
+        get: operations["listNationalLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enter the amounts of the National Bank from a day on */
+        put: operations["saveNationalLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/national-limits/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The letter or the directive */
+        get: operations["getNationalLimitFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Special limits with a permit of the National Bank */
+        get: operations["listSpecialLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ask for a special limit for a client with a permit */
+        put: operations["saveSpecialLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Stop a special limit at once
+         * @description It works at once. A second person looks at it afterwards.
+         */
+        put: operations["stopSpecialLimit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/special-limits/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The permit. The trail keeps who opens it */
+        get: operations["getSpecialLimitFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exceptions for one client, one amount and one day */
+        get: operations["listLimitExceptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ask for an exception
+         * @description A person at a higher office decides.
+         */
+        put: operations["saveLimitException"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-exceptions/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of an exception */
+        get: operations["getLimitExceptionFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blocks of the clients of districts and branches */
+        get: operations["listClientBlocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whom a block would touch, before anybody sends it */
+        post: operations["checkClientBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One block */
+        get: operations["getClientBlock"];
+        /** Block the clients of a district or of branches */
+        put: operations["saveClientBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}/urgent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Block clients at once, in an emergency
+         * @description It works at once and ends after a few hours when no second person confirms it.
+         */
+        put: operations["startUrgentBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-blocks/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the end of a block and who is left out */
+        put: operations["changeClientBlock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/block-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which block is proposed, and how long blocks can last */
+        get: operations["getBlockRules"];
+        /** Change the rules for blocks */
+        put: operations["saveBlockRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stopped-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments that a limit or a block stopped, the newest first */
+        get: operations["listStoppedPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a client can take out now, and what limits it */
+        get: operations["getClientLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/limit-trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a client of a branch could take out, without a client */
+        post: operations["tryLimits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{id}/people": {
         parameters: {
             query?: never;
@@ -10319,6 +10742,438 @@ export interface components {
         ShareMove: "purchase" | "return" | "opening";
         /** @enum {string} */
         DividendStatus: "declared" | "paying" | "paid" | "ended";
+        /**
+         * @description Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+         * @enum {string}
+         */
+        LimitKind: "cash_at" | "clients_of";
+        /**
+         * @description Waiting ones are approved and start later
+         * @enum {string}
+         */
+        LimitState: "active" | "waiting" | "ended";
+        /** @enum {string} */
+        LimitReason: "security" | "little_cash" | "fraud" | "authority" | "system" | "other";
+        /** @enum {string} */
+        LimitHours: "all" | "outside";
+        /**
+         * @description How a client pays or takes money. Standing instructions run at night
+         * @enum {string}
+         */
+        PayChannel: "teller" | "standing" | "app" | "web" | "field" | "agent" | "card" | "partner";
+        /** @description Who asked for something and who approved it */
+        LimitMade: {
+            asked_by: string;
+            approved_by: string[];
+            /** Format: uuid */
+            request_id?: string;
+            /** Format: int64 */
+            number?: number;
+        };
+        OfficeLimitInput: {
+            /** @description Branches, or a district for each branch below it */
+            offices: string[];
+            kind: components["schemas"]["LimitKind"];
+            currency: string;
+            each?: components["schemas"]["Amount"];
+            client_day?: components["schemas"]["Amount"];
+            office_day?: components["schemas"]["Amount"];
+            /** @description Transfers to others and bills count too, not only cash */
+            transfers: boolean;
+            /** @description Without it all channels */
+            channels?: components["schemas"]["PayChannel"][];
+            hours: components["schemas"]["LimitHours"];
+            temporary: boolean;
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            /** @description Right after the approval */
+            starts_now: boolean;
+            /** Format: date-time */
+            starts_at?: string;
+            /**
+             * Format: date-time
+             * @description Of a temporary limit
+             */
+            ends_at?: string;
+            review_on?: components["schemas"]["Day"];
+            /**
+             * Format: uuid
+             * @description The limit that ends when this one starts
+             */
+            replaces_id?: string;
+            tell_clients: boolean;
+            tell_branch: boolean;
+        };
+        OfficeLimit: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            offices: components["schemas"]["Named"][];
+            kind: components["schemas"]["LimitKind"];
+            currency: string;
+            each?: string;
+            client_day?: string;
+            office_day?: string;
+            transfers: boolean;
+            channels?: components["schemas"]["PayChannel"][];
+            hours: components["schemas"]["LimitHours"];
+            temporary: boolean;
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at?: string;
+            review_on?: components["schemas"]["Day"];
+            end_reason?: string;
+            /** @description So many payments it stopped */
+            stopped: number;
+            made: components["schemas"]["LimitMade"];
+            ended?: components["schemas"]["LimitMade"];
+        };
+        OfficeLimitList: {
+            items: components["schemas"]["OfficeLimit"][];
+            next?: string;
+        };
+        LimitNumbers: {
+            limits: number;
+            /** @description Offices with an own limit */
+            offices: number;
+            special: number;
+            blocks: number;
+            stopped_today: number;
+        };
+        /** @description The limit of a higher office that a new one is compared with */
+        LimitAbove: {
+            office: string;
+            temporary: boolean;
+            each?: string;
+            client_day?: string;
+            office_day?: string;
+        };
+        OfficeLimitChecked: {
+            above: components["schemas"]["LimitAbove"][];
+            branches: number;
+            /** @description Payments of the last seven days above the limit */
+            withdrawals: number;
+            /** @description Clients who made them */
+            clients: number;
+            /** @description Standing instructions that would fail */
+            standing: number;
+        };
+        LimitEnd: {
+            version: number;
+            reason: string;
+        };
+        NationalLimitInput: {
+            person_day: components["schemas"]["Amount"];
+            person_month: components["schemas"]["Amount"];
+            company_day: components["schemas"]["Amount"];
+            company_month: components["schemas"]["Amount"];
+            /** @example FIS/03/2020 */
+            directive: string;
+            starts_on: components["schemas"]["Day"];
+            files: string[];
+        };
+        NationalLimit: {
+            /** Format: uuid */
+            id: string;
+            currency: string;
+            person_day: string;
+            person_month: string;
+            company_day: string;
+            company_month: string;
+            directive: string;
+            starts_on: components["schemas"]["Day"];
+            /** @description This one counts today */
+            counts: boolean;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+        };
+        NationalLimitList: {
+            items: components["schemas"]["NationalLimit"][];
+            currency: string;
+        };
+        /** @enum {string} */
+        SpecialReason: "tax_payer" | "exporter" | "public_body" | "other";
+        SpecialLimitInput: {
+            /** Format: uuid */
+            client_id: string;
+            reason: components["schemas"]["SpecialReason"];
+            permit_number: string;
+            permit_on: components["schemas"]["Day"];
+            last_on: components["schemas"]["Day"];
+            day: components["schemas"]["Amount"];
+            month: components["schemas"]["Amount"];
+            channels?: components["schemas"]["PayChannel"][];
+            /** @description The scanned permit comes first */
+            files: string[];
+            note?: string;
+        };
+        SpecialLimit: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            client: components["schemas"]["AccountClientShort"];
+            reason: components["schemas"]["SpecialReason"];
+            permit_number: string;
+            permit_on: components["schemas"]["Day"];
+            last_on: components["schemas"]["Day"];
+            currency: string;
+            day: string;
+            month: string;
+            channels?: components["schemas"]["PayChannel"][];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            stopped_at?: string;
+            stop_reason?: string;
+            /** Format: date-time */
+            starts_at: string;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+            stopped?: components["schemas"]["LimitMade"];
+        };
+        SpecialLimitList: {
+            items: components["schemas"]["SpecialLimit"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        ExceptionReason: "hospital" | "funeral" | "business" | "other";
+        LimitExceptionInput: {
+            /** Format: uuid */
+            client_id: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            on: components["schemas"]["Day"];
+            reason: components["schemas"]["ExceptionReason"];
+            note?: string;
+            files: string[];
+        };
+        LimitException: {
+            /** Format: uuid */
+            id: string;
+            client: components["schemas"]["AccountClientShort"];
+            currency: string;
+            amount: string;
+            on: components["schemas"]["Day"];
+            reason: components["schemas"]["ExceptionReason"];
+            note?: string;
+            /** @enum {string} */
+            status: "open" | "used" | "over";
+            /** Format: date-time */
+            used_at?: string;
+            files: components["schemas"]["File"][];
+            made: components["schemas"]["LimitMade"];
+        };
+        LimitExceptionList: {
+            items: components["schemas"]["LimitException"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        BlockLevel: "services" | "money" | "access";
+        /** @enum {string} */
+        BlockWho: "all" | "product" | "level" | "companies";
+        BlockLeftOut: {
+            /** Format: uuid */
+            client_id: string;
+            reason: string;
+        };
+        BlockText: {
+            language: string;
+            /** @description [until] and [phone] stand for the end and the help number */
+            text: string;
+        };
+        ClientBlockInput: {
+            offices: string[];
+            who: components["schemas"]["BlockWho"];
+            /** Format: uuid */
+            product_id?: string;
+            client_level?: number;
+            level: components["schemas"]["BlockLevel"];
+            reason: components["schemas"]["LimitReason"];
+            /** @description Only for staff */
+            note?: string;
+            starts_now: boolean;
+            /** Format: date-time */
+            starts_at?: string;
+            /** Format: date-time */
+            ends_at: string;
+            pause_penalties: boolean;
+            left_out: components["schemas"]["BlockLeftOut"][];
+            /** @description Languages without a text get the usual one */
+            texts: components["schemas"]["BlockText"][];
+            /** @description Clients get the text as a message */
+            tell: boolean;
+        };
+        ClientBlockChange: {
+            version: number;
+            reason: string;
+            ends_now?: boolean;
+            /** Format: date-time */
+            ends_at?: string;
+            /** @description Everybody who is left out from now on */
+            left_out: components["schemas"]["BlockLeftOut"][];
+        };
+        ClientBlock: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            offices: components["schemas"]["Named"][];
+            who: components["schemas"]["BlockWho"];
+            product?: components["schemas"]["Named"];
+            client_level?: string;
+            level: components["schemas"]["BlockLevel"];
+            reason: components["schemas"]["LimitReason"];
+            note?: string;
+            state: components["schemas"]["LimitState"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            /** @description One person started it and nobody confirmed it yet */
+            urgent: boolean;
+            /**
+             * Format: date-time
+             * @description The end of an urgent block when somebody confirms it
+             */
+            wanted_until?: string;
+            pause_penalties: boolean;
+            end_reason?: string;
+            left_out: number;
+            stopped: number;
+            /** @description Clients who got the message */
+            told: number;
+            made: components["schemas"]["LimitMade"];
+            changed?: components["schemas"]["LimitMade"];
+        };
+        ClientBlockList: {
+            items: components["schemas"]["ClientBlock"][];
+            next?: string;
+        };
+        BlockLeftOutShown: {
+            client: components["schemas"]["AccountClientShort"];
+            reason: string;
+        };
+        ClientBlockFull: {
+            block: components["schemas"]["ClientBlock"];
+            left_out: components["schemas"]["BlockLeftOutShown"][];
+            /** @description What clients read */
+            texts: components["schemas"]["BlockText"][];
+            /** @description Clients it touches now */
+            clients: number;
+        };
+        ClientBlockChecked: {
+            branches: number;
+            clients: number;
+            /** @description Standing instructions that would not run */
+            standing: number;
+            texts: components["schemas"]["BlockText"][];
+        };
+        BlockRules: {
+            version: components["schemas"]["Version"];
+            level: components["schemas"]["BlockLevel"];
+            /** @description The longest time without a new approval */
+            most_days: number;
+            /** @description One person at head office can start a block */
+            urgent: boolean;
+            urgent_hours: number;
+        };
+        /** @enum {string} */
+        LimitBy: "block" | "national" | "special" | "clients_of" | "cash_at" | "client_level";
+        /**
+         * @description What the amount counts
+         * @enum {string}
+         */
+        LimitSpan: "each" | "client_day" | "client_month" | "office_day";
+        LimitLine: {
+            by: components["schemas"]["LimitBy"];
+            span: components["schemas"]["LimitSpan"];
+            /** Format: uuid */
+            id?: string;
+            /** @example Clients of Bole, one client in a day */
+            name: string;
+            temporary?: boolean;
+            set: string;
+            used: string;
+            left: string;
+        };
+        LimitBlocked: {
+            /** Format: uuid */
+            id: string;
+            level: components["schemas"]["BlockLevel"];
+            /** Format: date-time */
+            until: string;
+            /** @description What to say to the client */
+            text: string;
+            reason: components["schemas"]["LimitReason"];
+            /** @description New loans and accounts are possible */
+            services: boolean;
+            /** @description Money can go out */
+            money: boolean;
+            /** @description The client app and online banking open */
+            access: boolean;
+        };
+        LimitAnswer: {
+            currency: string;
+            /** @description The most that the limits let out now. Without it there is no limit */
+            most?: string;
+            /** @description Something can go out now */
+            possible: boolean;
+            /** @description The amount that was asked can go out */
+            fits: boolean;
+            /** @description The name of the limit that decides */
+            by?: string;
+            lines: components["schemas"]["LimitLine"][];
+            blocks: components["schemas"]["LimitBlocked"][];
+            special?: components["schemas"]["SpecialLimit"];
+            /** @description An exception for today up to this amount */
+            exception?: string;
+        };
+        LimitTrial: {
+            /** Format: uuid */
+            home_id: string;
+            /**
+             * Format: uuid
+             * @description Where it is paid out
+             */
+            office_id?: string;
+            /** @enum {string} */
+            kind: "person" | "company";
+            client_level?: number;
+            currency: string;
+            cash: boolean;
+            channel: components["schemas"]["PayChannel"];
+            amount: components["schemas"]["Amount"];
+            /** @description Taken out today already */
+            taken: string;
+        };
+        StoppedPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            client: components["schemas"]["AccountClientShort"];
+            /** Format: uuid */
+            account_id?: string;
+            office: components["schemas"]["Named"];
+            channel: components["schemas"]["PayChannel"];
+            cash: boolean;
+            currency: string;
+            amount: string;
+            possible?: string;
+            by: components["schemas"]["LimitBy"];
+            /** Format: uuid */
+            by_id?: string;
+            name: string;
+            /** @description Who tried it */
+            staff?: string;
+        };
+        StoppedPaymentList: {
+            items: components["schemas"]["StoppedPayment"][];
+            next?: string;
+        };
         /** @enum {string} */
         PayoutStatus: "open" | "waits" | "paid";
         ShareAccount: {
@@ -10667,6 +11522,20 @@ export interface components {
         DividendEach: components["schemas"]["Amount"];
         /** @description Or this whole amount is paid out */
         DividendPool: components["schemas"]["Amount"];
+        LimitState: components["schemas"]["LimitState"];
+        LimitKindIs: components["schemas"]["LimitKind"];
+        LimitClient: string;
+        /** @description The number of the limit or block that stopped them */
+        StoppedBy: string;
+        StoppedFrom: components["schemas"]["Day"];
+        StoppedUntil: components["schemas"]["Day"];
+        /** @description The account the money comes from */
+        LimitAccount: string;
+        /** @description Where it is paid out. Without it the branch of the client */
+        LimitOffice: string;
+        /** @description Cash, or a transfer to somebody else */
+        LimitCash: boolean;
+        LimitAmount: components["schemas"]["Amount"];
         StandingStatusIs: components["schemas"]["StandingStatus"];
         /** @description Deposits whose term ends until this day */
         AccountEndsBy: components["schemas"]["Day"];
@@ -19976,6 +20845,727 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StandingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOfficeLimits: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                kind?: components["parameters"]["LimitKindIs"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Limits of districts and branches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many limits and blocks there are and what they stopped today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkOfficeLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeLimitInput"];
+            };
+        };
+        responses: {
+            /** @description What a limit would have stopped, before anybody sends it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimitChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getOfficeLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One limit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeLimit"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveOfficeLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endOfficeLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listNationalLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most cash that a client may take out by the rules of the National Bank, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NationalLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveNationalLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NationalLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getNationalLimitFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The letter or the directive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSpecialLimits: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                client?: components["parameters"]["LimitClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Special limits with a permit of the National Bank */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecialLimitList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSpecialLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecialLimitInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopSpecialLimit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSpecialLimitFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The permit. The trail keeps who opens it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLimitExceptions: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                client?: components["parameters"]["LimitClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Exceptions for one client, one amount and one day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitExceptionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLimitException: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitExceptionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLimitExceptionFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of an exception */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientBlocks: {
+        parameters: {
+            query?: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                state?: components["parameters"]["LimitState"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocks of the clients of districts and branches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    checkClientBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            /** @description Whom a block would touch, before anybody sends it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockChecked"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One block */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientBlockFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveClientBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    startUrgentBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeClientBlock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientBlockChange"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getBlockRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Which block is proposed, and how long blocks can last */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockRules"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveBlockRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockRules"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStoppedPayments: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description The number of the limit or block that stopped them */
+                by?: components["parameters"]["StoppedBy"];
+                from?: components["parameters"]["StoppedFrom"];
+                until?: components["parameters"]["StoppedUntil"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payments that a limit or a block stopped, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoppedPaymentList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientLimits: {
+        parameters: {
+            query: {
+                /** @description The account the money comes from */
+                account?: components["parameters"]["LimitAccount"];
+                /** @description Where it is paid out. Without it the branch of the client */
+                office?: components["parameters"]["LimitOffice"];
+                /** @description Cash, or a transfer to somebody else */
+                cash: components["parameters"]["LimitCash"];
+                amount?: components["parameters"]["LimitAmount"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a client can take out now, and what limits it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitAnswer"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitTrial"];
+            };
+        };
+        responses: {
+            /** @description What a client of a branch could take out, without a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitAnswer"];
                 };
             };
             default: components["responses"]["Problem"];

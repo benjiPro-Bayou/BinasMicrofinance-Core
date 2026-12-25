@@ -110,8 +110,8 @@ export const office: Workspace[] = [
     ] },
     { name: 'Organization', icon: Building2, pages: [
       { name: 'Offices', path: '/administration/offices', sees: ['organisation.office.view'] },
-      { name: 'Office limits', path: '/administration/office-limits', waits: later },
-      { name: 'Client blocks', path: '/administration/client-blocks', waits: later },
+      { name: 'Office limits', path: '/administration/office-limits', sees: ['limits.limit.view'] },
+      { name: 'Client blocks', path: '/administration/client-blocks', sees: ['limits.block.view'] },
       { name: 'Employees', path: '/administration/employees', sees: ['organisation.employee.view'] },
       { name: 'Countries', path: '/administration/countries', sees: ['organisation.country.view'] },
       { name: 'Currencies', path: '/administration/currencies', sees: ['organisation.currency.view'] },

@@ -41,4 +41,10 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('shares.trade.make', 'x', true, undefined, '/v1/share-accounts/x/opening'), '/back-office/shares/new');
   assert.equal(placeOf('shares.trade.make', 'x', false, undefined, '/v1/share-accounts/x/sales'), '/back-office/shares/x');
   assert.equal(placeOf('shares.dividend.declare', 'x', true, undefined, '/v1/dividends/x'), '/back-office/shares');
+  assert.equal(placeOf('limits.limit.save', 'x', true, 'cash_at', '/v1/office-limits/x'), '/administration/office-limits/new');
+  assert.equal(placeOf('limits.limit.save', 'x', false, undefined, '/v1/office-limits/x/end'), '/administration/office-limits/x');
+  assert.equal(placeOf('limits.national.save', 'x', true, undefined, '/v1/national-limits/x'), '/administration/office-limits');
+  assert.equal(placeOf('limits.special.save', 'x', true, undefined, '/v1/special-limits/x', 'c'), '/back-office/clients/c');
+  assert.equal(placeOf('limits.block.save', 'x', false, undefined, '/v1/client-blocks/x/change'), '/administration/client-blocks/x');
+  assert.equal(placeOf('limits.rule.save', undefined, false, undefined, '/v1/block-rules'), '/administration/client-blocks');
 });

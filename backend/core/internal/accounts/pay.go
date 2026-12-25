@@ -44,7 +44,7 @@ func texts(reference, note *string) (string, string, error) {
 }
 
 // way finds where money comes from or goes to.
-func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p Payment) (uuid.UUID, error) {
+func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p *Payment) (uuid.UUID, error) {
 	types, err := organisation.PaymentTypes(ctx, tx)
 	if err != nil {
 		return uuid.Nil, err
@@ -60,20 +60,36 @@ func (m *Module) way(ctx context.Context, tx pgx.Tx, c change.Record, h *held, p
 	case m.Cash == nil:
 		return uuid.Nil, httpapi.Wrong("payment_type_id", "cash_at_counter", "cash is taken and given at the counter, with a drawer")
 	}
+	p.Cash = true
 	return m.Cash(ctx, tx, c, p)
 }
 
-func (m *Module) checks(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) error {
+// checks asks the other modules whether a payment is possible.
+func (m *Module) checks(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, p Payment) error {
+	if p.Amount.IsNegative() {
+		b.out = &p
+	}
 	for _, check := range m.Checks {
-		if err := check(ctx, tx, c, p); err != nil {
+		after, err := check(ctx, tx, c, p)
+		if err != nil {
 			return err
+		}
+		if after != nil {
+			b.after = append(b.after, after)
 		}
 	}
 	return nil
 }
 
 func (h *held) payment(kind coreapi.MovementKind, amount decimal.Decimal, way uuid.UUID) Payment {
-	return Payment{Account: h.id, Client: h.client, Office: h.office, Kind: kind, Currency: h.currency, Amount: amount, Way: way}
+	return Payment{Account: h.id, Client: h.client, Office: h.office, Kind: kind, Currency: h.currency, Amount: amount, Way: way, Channel: coreapi.ChannelTeller, Home: h.office, Product: h.product}
+}
+
+// sends is a transfer to another account.
+func (h *held) sends(to *held, amount decimal.Decimal) Payment {
+	p := h.payment(coreapi.MoveTransfer, amount.Neg(), uuid.Nil)
+	p.To = to.client
+	return p
 }
 
 // takes checks that money can come in.
@@ -436,7 +452,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 	}
 	p := h.payment(coreapi.MoveDeposit, amount, in.PaymentTypeId)
 	p.Office = b.office
-	place, err := m.way(ctx, tx, c, h, p)
+	place, err := m.way(ctx, tx, c, h, &p)
 	if err != nil {
 		return out, err
 	}
@@ -449,7 +465,7 @@ func (m *Module) Deposit(ctx context.Context, tx pgx.Tx, c change.Record, id uui
 
 // pay does what every payment at an office needs.
 func (m *Module) pay(ctx context.Context, tx pgx.Tx, c change.Record, b *booking, h *held, p Payment, what string) (out coreapi.AccountBooked, err error) {
-	if err := m.checks(ctx, tx, c, p); err != nil {
+	if err := m.checks(ctx, tx, c, b, p); err != nil {
 		return out, err
 	}
 	if err := ledger.Moves(ctx, tx, c, h.currency, p.Amount.Abs()); err != nil {
@@ -487,7 +503,7 @@ func (m *Module) Withdraw(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	}
 	p := h.payment(coreapi.MoveWithdrawal, amount.Neg(), in.PaymentTypeId)
 	p.Office = b.office
-	place, err := m.way(ctx, tx, c, h, p)
+	place, err := m.way(ctx, tx, c, h, &p)
 	if err != nil {
 		return out, err
 	}
@@ -537,7 +553,7 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 		return out, err
 	}
 	// Who works in one office can send money to every other one.
-	return m.pay(reach.Without(ctx), tx, c, &b, from, from.payment(coreapi.MoveTransfer, amount.Neg(), uuid.Nil), "transfer")
+	return m.pay(reach.Without(ctx), tx, c, &b, from, from.sends(to, amount), "transfer")
 }
 
 // enters lets a transfer come in.
@@ -545,7 +561,7 @@ func (m *Module) enters(ctx context.Context, tx pgx.Tx, c change.Record, b *book
 	if err := to.takes(ctx, tx, c.BusinessDate, amount); err != nil {
 		return err
 	}
-	if err := m.checks(ctx, tx, c, to.payment(coreapi.MoveTransfer, amount, uuid.Nil)); err != nil {
+	if err := m.checks(ctx, tx, c, b, to.payment(coreapi.MoveTransfer, amount, uuid.Nil)); err != nil {
 		return err
 	}
 	return to.arrives(ctx, tx, c, b, move{h: to, kind: coreapi.MoveTransfer, amount: amount})

@@ -24,7 +24,7 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Employees');
   const tabs = page.getByRole('navigation', { name: 'Organization' });
   await expect(tabs.getByRole('link', { name: 'Employees' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Office limits' }).click();
+  await tabs.getByRole('link', { name: 'Exchange rules' }).click();
   await expect(page.getByText('It comes with: a later stage.')).toBeVisible();
 });
 

@@ -356,7 +356,7 @@ func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record, a
 	return h.post(ctx, tx, c, p)
 }
 
-func ids(ctx context.Context, tx pgx.Tx, sql string, args ...any) ([]uuid.UUID, error) {
+func ids(ctx context.Context, tx database.Querier, sql string, args ...any) ([]uuid.UUID, error) {
 	rows, err := tx.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err

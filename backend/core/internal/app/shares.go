@@ -100,6 +100,9 @@ func (a *App) ListDividendPayouts(ctx context.Context, r coreapi.ListDividendPay
 
 func (a *App) OpenShareAccount(ctx context.Context, r coreapi.OpenShareAccountRequestObject) (coreapi.OpenShareAccountResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		if err := a.limits.Opens(ctx, tx, r.Body.ClientId, r.Body.ProductId); err != nil {
+			return 0, err
+		}
 		return a.shares.Open(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {

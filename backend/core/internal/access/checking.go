@@ -350,6 +350,26 @@ func (m *Module) TellUsers(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 	return nil
 }
 
+// OpenNow says whether an office works at this moment: by the working hours of
+// the institution and the calendar of the office.
+func OpenNow(ctx context.Context, q database.Querier, office uuid.UUID) (bool, error) {
+	r, err := readRules(ctx, q)
+	if err != nil {
+		return false, err
+	}
+	return workingNow(ctx, q, Me{Office: office, rules: r})
+}
+
+// TellAt sends a message to those who may do an action and work at one of
+// these offices, or anywhere when there are none.
+func (m *Module) TellAt(ctx context.Context, tx pgx.Tx, keys *personal.Keys, name action.Name, offices []uuid.UUID, kind string, values map[string]string) error {
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	return m.tellThose(ctx, tx, keys, r, name, uuid.Nil, offices, kind, values)
+}
+
 // Clock gives the day and the writing of a moment as the institution has it.
 func Clock(ctx context.Context, q database.Querier) (today day.Date, zone string, err error) {
 	r, err := readRules(ctx, q)

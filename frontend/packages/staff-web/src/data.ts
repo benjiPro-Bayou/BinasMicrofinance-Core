@@ -24,6 +24,11 @@ export function useLoad<T>(key: string, read: (signal: AbortSignal) => Promise<A
   return { data: state.key === key ? state.data : undefined, problem: state.key === key ? state.problem : undefined, again };
 }
 
+/** Reads again when something new is told, for example after somebody approved. */
+export function useFresh(again: () => void) {
+  useEffect(() => { addEventListener(newNotice, again); return () => removeEventListener(newNotice, again); }, [again]);
+}
+
 /** Waits until somebody stops typing. */
 export function useCalm(text: string) {
   const [calm, setCalm] = useState(text);

@@ -13,6 +13,7 @@ import { risks, statuses } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { correctedHere } from '@binas/staff-web/correcting';
 import { useLoad } from '@binas/staff-web/data';
+import { LimitsOfClient } from '@binas/staff-web/limits/answer';
 import { useRights } from '@binas/staff-web/me';
 import { fullDay, Loaded, SentForApproval } from '@binas/staff-web/parts';
 import { ExtraFields } from '@binas/staff-web/settings/extra';
@@ -54,6 +55,7 @@ function OneClient(known: Known) {
     { name: 'Overview', content: <Overview {...known} /> },
     { name: person ? 'Address and family' : 'Address and owners', content: <People {...known} /> },
     ...(sees('accounts.account.view') ? [{ name: 'Accounts', content: <AccountsOfClient id={client.id} open={client.status === 'active'} /> }] : []),
+    ...(sees('limits.client.view') && client.status === 'active' ? [{ name: 'Limits', content: <LimitsOfClient id={client.id} /> }] : []),
     { name: 'Papers', content: <Papers {...known} /> },
     ...(tablesFor(form, person ? 'person' : 'company').length ? [{ name: 'Extra information', content: <ExtraFields of="clients" id={client.id} /> }] : []),
     ...(sees('collateral.item.view') ? [{ name: 'Securities', content: <Collateral id={client.id} open={open} /> }] : []),

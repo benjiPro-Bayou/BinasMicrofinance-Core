@@ -21,6 +21,10 @@
 | 1P Servers and recovery | Ready, proven in containers only |
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
+| 2B Clients and identity | Ready |
+| 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
+| 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
+| 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
 | 2J Reports by time and kept reports | The core is ready, the pages follow; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
 | 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
@@ -569,11 +573,50 @@ Limits:
 - Standing instructions pay to accounts of this institution. Other banks come with
   the partners (stage 3).
 - Money that a loan needs is held through a block that 2E sets.
-- The most that a client may pay in a day comes with 2D. The highest balance of a
-  client level counts for each account by itself.
+- The highest balance of a client level counts for each account by itself.
 - The seventeen account types of the start file are samples. The compliance office
   must confirm them, the basic account most of all.
 - The night was not measured with 10 million accounts yet (2L).
+
+## 2D Limits and client blocks
+
+Limits by office, for one payment, one client and the whole branch; the amounts of
+the National Bank; special limits with a permit; exceptions for one payment; blocks
+for the clients of branches and districts. The pages are in the office portal under
+Administration, Organization ("Office limits" and "Client blocks"), on the page of
+each client, and next to the amount of a withdrawal or transfer. A branch manager has
+"Limits and blocks" in the branch portal. Decisions: `docs/decisions/0026-limits.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A22.2, A22.3, A22.5, A22.6 a limit counts for its branch only, all branches count together for a client, the lowest limit wins and is named, a branch is never above its district | `TestLimitsOfOffices` | At the counter and in apps as soon as they exist |
+| A22.4 two withdrawals at once cannot pass the limit | `TestTwoWithdrawalsAtOnce` | |
+| A22.7 an exception works once, after a yes of a higher office | `TestPermitsAndExceptions` | |
+| A22.8, A22.12, A22.15 a block follows the clients of the district to every branch, an urgent one ends after 4 hours, blocks of the compliance office stay | `TestClientBlocks` | |
+| A22.9, A22.10 (part) what each level stops; incoming money always arrives | `TestClientBlocks`, `TestInstructionsAndLimits` | Loan repayments come with the rest of 2E, salaries of companies with stage 4 |
+| A22.11 a reason and an end or a review date; not the own request; the standing limit counts again afterwards | `TestLimitsOfOffices`, `TestClientBlocks` | |
+| A22.13 (part) the client sees the message with the help number, never the reason | `TestClientBlocks` | In the languages in which somebody wrote the text; there is no check yet that none is missing |
+| A22.14 who asked, who approved, what was stopped | `TestLimitsOfOffices`, `TestClientBlocks` | |
+| A22.16 without an answer nothing is paid | Every payment asks in its own transaction | Tried for each channel when it is built |
+| A22.17 to A22.21 the National Bank limit, its weekly report, and the special limit with its permit | `TestLimitsOfOffices`, `TestPermitsAndExceptions` | |
+
+`limits.spec.ts` goes through the pages in a real browser at both sizes, in both portals,
+with the second person, a request that is sent back and the automatic accessibility check.
+
+Limits:
+
+- **All amounts are samples.** The compliance office must confirm the limits of the
+  National Bank and those of the client levels.
+- Channels in use are the staff in a branch and standing instructions. The others can be
+  chosen in a limit already, and count from the day they exist.
+- The number of clients before a block does not say yet how many loan payments are due (rest of 2E).
+- A limit for the whole branch makes the payments of this branch wait for each other. How
+  many a large branch can make was not measured (2L).
+- The weekly report for the National Bank is ready, but somebody must plan it under
+  "Reports by time".
+- Clients hear when a block starts, not when it ends early.
+- An installation that exists already must give its roles the new rights for limits, special
+  limits, exceptions and blocks.
 
 ## 2F Branch portal, the frame
 
@@ -686,7 +729,7 @@ A report goes to people or roles each day, week or month and is kept. Decisions:
 
 Limits:
 
-- **Not built:** ready reports of accounts and loans (they need 2C and 2D), sending to
+- **Not built:** ready reports of accounts and loans (they need 2C), sending to
   a partner or a folder, and files by e-mail.
 - One worker makes one report after the other. 800 reports of 3 seconds each take
   40 minutes, so sendings to all branches should not all have the same time. The

@@ -583,16 +583,16 @@ func (m *Module) passes(ctx context.Context, tx pgx.Tx, c change.Record, h, to *
 	case to.status == coreapi.AccountPending:
 		return "The other account waits for its first deposit", nil
 	}
+	b := booking{source: source, about: h.id, office: h.office}
 	err := to.takes(ctx, tx, c.BusinessDate, amount)
 	if err == nil {
-		err = m.checks(ctx, tx, c, to.payment(coreapi.MoveTransfer, amount, uuid.Nil))
+		err = m.checks(ctx, tx, c, &b, to.payment(coreapi.MoveTransfer, amount, uuid.Nil))
 	}
 	if why := refused(err); why != "" {
 		return "The other account " + to.number + " takes nothing: " + why, nil
 	} else if err != nil {
 		return "", err
 	}
-	b := booking{source: source, about: h.id, office: h.office}
 	b.move(move{h: h, kind: coreapi.MoveTransfer, amount: amount.Neg(), value: on})
 	b.move(move{h: to, kind: coreapi.MoveTransfer, amount: amount, value: on})
 	if _, err := b.book(ctx, tx, c); err != nil {
