@@ -160,9 +160,9 @@ func (a *App) ReleaseRemittance(ctx context.Context, r coreapi.ReleaseRemittance
 	return coreapi.ReleaseRemittance200JSONResponse{SavedJSONResponse: s}, nil
 }
 
-func (a *App) GetRemittanceRules(ctx context.Context, _ coreapi.GetRemittanceRulesRequestObject) (coreapi.GetRemittanceRulesResponseObject, error) {
+func (a *App) GetRemittanceRules(ctx context.Context, r coreapi.GetRemittanceRulesRequestObject) (coreapi.GetRemittanceRulesResponseObject, error) {
 	i := current(ctx)
-	out, err := remittances.Rules(ctx, i.Pool)
+	out, err := remittances.Rules(ctx, i.Pool, r.Params.Amount)
 	if err != nil {
 		return nil, err
 	}

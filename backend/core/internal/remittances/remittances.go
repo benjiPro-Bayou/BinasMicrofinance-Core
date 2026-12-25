@@ -162,10 +162,11 @@ func Send(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, in 
 	if err != nil {
 		return out, err
 	}
-	amount, err := money.Parse(in.Amount, currency)
+	amount, err := amountOf(in.Amount, currency)
 	if err != nil {
-		return out, httpapi.Wrong("amount", "amount_wrong", "write an amount above zero with the decimals of the currency")
+		return out, err
 	}
+
 	if amount.Decimal().GreaterThan(r.most) {
 		return out, errMost
 	}

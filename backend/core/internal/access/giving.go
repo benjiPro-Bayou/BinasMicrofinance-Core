@@ -299,7 +299,7 @@ var startingRoles = []startingRole{
 	{name: "Credit committee", description: "Decides about large loans, at least two persons together", offices: coreapi.RoleOfficesAll,
 		see: []string{"organisation.office", "organisation.employee", "clients.client", "groups.", "collateral.", "products.calculator", "loans."}, check: []string{"loans.committee"}},
 	{name: "Teller", description: "Works at the counter", offices: coreapi.RoleOfficesOwn,
-		see: []string{"limits.client", "organisation.office", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups."}, make: slices.Concat(payments, atCounter, []string{"cash.counter"})},
+		see: []string{"limits.client", "organisation.office", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups.", "remittances.rule"}, make: slices.Concat(payments, atCounter, []string{"cash.counter"})},
 }
 
 // AddStartingRoles gives a new institution its roles and says which one is

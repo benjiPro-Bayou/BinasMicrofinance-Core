@@ -49,6 +49,8 @@ func TestRemittances(t *testing.T) {
 	x.remits(x.abel, "100", with(lulit, object{"phone": "12"}), "phone_form")
 	x.remits(x.abel, "0.001", lulit, "amount_wrong")
 	x.remits(x.tester, "100", lulit, "no_open_drawer")
+	cost := x.abel.read("/remittance-rules?amount=7850")["cost"].(object)
+	x.expect("what it costs", words(cost["fee"], cost["total"], x.abel.read("/remittance-rules")["cost"]), "49.25 7899.25 <nil>")
 	id := x.remits(x.abel, "7850", lulit, "")
 	path := "/remittances/" + id
 	same(t, "with the fee of 10 and half a percent", cashAt(x.abel), "47899.25")

@@ -28,7 +28,7 @@
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
 | 2F Branch portal, the frame | Ready |
 | 2F Cash and drawers | Ready |
-| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name (remittances) follows |
+| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
 
 ## 1A Project base
 
@@ -682,7 +682,7 @@ Deposits, withdrawals, transfers, new savings accounts, cheques and payments tha
 taken back, with a receipt for each. The pages are in the branch portal under Counter
 and Transactions, for supervisors under "Small withdrawals" and "Payments". The amounts are
 in the office portal under Administration, Maker and checker, "At the counter".
-Decisions: `docs/decisions/0029-counter.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
+Decisions: `docs/decisions/0029-counter.md` and `0030-remittances.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
 pages in a real browser at both sizes.
 
 | Criterion | Proven by | Limits |
@@ -693,14 +693,19 @@ pages in a real browser at both sizes.
 | A3.7 a returned cheque takes the amount back and adds the charge | `TestCheques` | |
 | A3.9, A3.15 a payment is taken back with a reason and an approval, and names the first receipt; both show in the cash book | `TestCashAtTheCounter` | Only today, at the same office |
 | A3.16, A25.5, A25.11 the amount without a second person, for one client, one day and each office; the daily list and who read it | `TestSmallWithdrawals` | |
+| A1.14 money sent by name is paid once, to the person with the reference and an ID paper that fits; a name like one on a watch list waits for head office | `TestRemittances`, `TestRemittancesBack`, `TestRemittancesHeld`, `cash.spec.ts` | One institution only |
 | A1.18 (part) a client is served at another branch only within the set amount | `TestClientsOfOtherBranches` | |
 
 Limits:
 
 - **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
   clients of other branches.
-- Not there yet: loan payments (rest of 2E), sending and paying out money by name and reference
-  (A1.14), closing an account with its last cash, and the receipt by SMS (2H).
+- Not there yet: loan payments (rest of 2E), closing an account with its last cash, and the
+  receipt by SMS (2H).
+- **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
+  a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
+  The sender must have an account. A payout to the wrong person cannot be taken back in the
+  program. The receiver gets no SMS yet (2H), and partners outside come in stage 3.
 - Bills, exchange and salaries in cash say on their pages that they come later.
 - A payment that was made yesterday is corrected in the back office, not at the counter.
 - An institution that exists already must give its roles the rights "Clients at the counter"

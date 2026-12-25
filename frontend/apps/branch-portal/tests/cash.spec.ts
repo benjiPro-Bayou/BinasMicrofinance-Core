@@ -260,6 +260,91 @@ test('transfers, a new account, a cheque that comes back and a payment that is t
   await closeDrawer(page);
 });
 
+test('money is sent by name, paid to the person with the reference, and given back', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 10);
+  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await addSavings(page, `Remitting ${Date.now()}`)];
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, product, '500');
+  await openDrawer(page, office, 50);
+  const seen = page.getByLabel(/^I compared/);
+  const reading = page.getByRole('table', { name: 'Remittance', exact: true });
+  const sending = async (amount: string, name: string) => {
+    await page.goto('/branch/teller/remittance');
+    await page.getByRole('link', { name: 'Send money' }).click();
+    await pick(page, 'Client or account', account.number, client.name);
+    await page.getByLabel('Name of the receiver').fill(name);
+    await page.getByLabel('Amount in ETB').fill(amount);
+    await seen.check();
+  };
+
+  // The page says what to collect, and one name is not enough.
+  await sending('2,000', 'Lulit');
+  await expect(page.getByText('ETB 2,020.00')).toBeVisible();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('Write at least two names, as on the ID paper.')).toBeVisible();
+  await page.getByLabel('Name of the receiver').fill('Lulit Abera Haile');
+  await readable(page);
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(reading).toContainText('Lulit Abera Haile');
+  await readable(page);
+  const reference = (await reading.innerText()).match(/\d{4} \d{4} \d{4}/)![0];
+
+  // The teller who pays reads the name from the ID paper, because the page hides it.
+  await page.goto('/branch/teller/remittance');
+  const search = page.getByLabel('Reference number');
+  await search.fill('1111 2222 3333');
+  await page.getByRole('button', { name: 'Find it' }).click();
+  await expect(page.getByText('There is no money with this reference.')).toBeVisible();
+  await search.fill(reference);
+  await page.getByRole('button', { name: 'Find it' }).click();
+  await expect(page.getByText('L•••• A•••• H••••')).toBeVisible();
+  await page.getByLabel('Name on the ID paper').fill('Lulit Bekele');
+  await page.getByLabel('Number of the ID paper').fill('AA-4471');
+  await seen.check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('does not fit what the sender said. Do not pay.')).toBeVisible();
+  await page.getByLabel('Name on the ID paper').fill('Lulit Abera');
+  await readable(page);
+  await approve(await ask(page));
+  await expect(page.getByText('Pay the cash now and print the receipt.')).toBeVisible();
+  await page.getByRole('link', { name: 'Paid, now the receipt' }).click();
+  await expect(page.getByRole('table', { name: 'How it ended' })).toContainText('Lulit Abera');
+  await expect(reading).not.toContainText(reference);
+
+  // Another one: the receiver is corrected, then the sender takes the money back with the fee.
+  await sending('400', 'Yonas Tadese');
+  await approve(await ask(page));
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await page.getByRole('button', { name: 'Correct the receiver' }).click();
+  await page.getByLabel('Name of the receiver').fill('Yonas Tadesse');
+  await page.getByLabel('Reason').fill('Written wrong');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(reading).toContainText('Yonas Tadesse');
+  await page.getByRole('button', { name: 'Give the money back' }).click();
+  await page.getByLabel('Reason').fill('Nobody came');
+  await seen.check();
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Given back', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('table', { name: 'How it ended' })).toContainText('ETB 12.00');
+
+  // Head office sees all of them, with the amounts and the fee.
+  await page.goto('/office/back-office/remittances');
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.getByRole('table', { name: 'Remittances' })).toContainText('Yonas Tadesse');
+  await readable(page);
+  await page.getByRole('tab', { name: 'Amounts and fee' }).click();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByLabel('Reason')).toHaveAttribute('aria-invalid', 'true');
+  await readable(page);
+  await closeDrawer(page);
+});
+
 test('a cashier is found by name, and the days are sent for approval', async ({ page }) => {
   await page.goto('/branch/supervisor/tellers');
   await expect(page.getByRole('table', { name: 'Drawers' })).toBeVisible();

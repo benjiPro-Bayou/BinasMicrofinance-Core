@@ -20,7 +20,7 @@ export const branch: Workspace[] = [
       { name: 'Bills', path: '/teller/bills', waits: bills },
       { name: 'Exchange', path: '/teller/exchange', waits: exchange },
       { name: 'Cash salary', path: '/teller/cash-salary', waits: salaries },
-      { name: 'Remittance', path: '/teller/remittance', waits: bills },
+      { name: 'Remittance', path: '/teller/remittance', sees: ['remittances.remittance.view'] },
       { name: 'New savings', path: '/teller/new-savings', sees: ['counter.opening.make'] },
     ] },
     { name: 'Cash', icon: Coins, pages: [
