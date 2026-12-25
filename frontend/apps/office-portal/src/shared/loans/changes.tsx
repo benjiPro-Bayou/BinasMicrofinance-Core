@@ -112,7 +112,7 @@ export function Recover(known: Known) {
 function RecoverForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.payment.make';
   const id = a.loan.id;
-  const { f, set } = useForm({ amount: '', account_id: usual(p, a.account.id), note: '' }, right);
+  const { f, set } = useForm({ amount: '', account_id: usual(p, a.account?.id), note: '' }, right);
   const [signed, setSigned] = useState<Signed>(nobody);
   const saving = useSaving();
   return (

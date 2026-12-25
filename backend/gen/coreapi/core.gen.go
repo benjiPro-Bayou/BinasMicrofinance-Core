@@ -2647,6 +2647,7 @@ func (e LoanLossInputWhat) Valid() bool {
 // Defines values for LoanMovementKind.
 const (
 	LoanApplied     LoanMovementKind = "applied"
+	LoanBrought     LoanMovementKind = "brought"
 	LoanClosing     LoanMovementKind = "closing"
 	LoanGivenBack   LoanMovementKind = "cancelled"
 	LoanGoodwill    LoanMovementKind = "goodwill"
@@ -2666,6 +2667,8 @@ const (
 func (e LoanMovementKind) Valid() bool {
 	switch e {
 	case LoanApplied:
+		return true
+	case LoanBrought:
 		return true
 	case LoanClosing:
 		return true
@@ -10355,7 +10358,7 @@ type LoanFactsReply struct {
 
 // LoanFull defines model for LoanFull.
 type LoanFull struct {
-	Account Named `json:"account"`
+	Account *Named `json:"account,omitempty"`
 
 	// Accrued Interest until today that is not due yet
 	Accrued     string `json:"accrued"`
@@ -10363,6 +10366,9 @@ type LoanFull struct {
 
 	// Automatic Each payment is taken from the savings account on its day
 	Automatic bool `json:"automatic"`
+
+	// BroughtOn A day without a time, always in the Gregorian calendar
+	BroughtOn *Day `json:"brought_on,omitempty"`
 
 	// CancelUntil A day without a time, always in the Gregorian calendar
 	CancelUntil *Day `json:"cancel_until,omitempty"`

@@ -98,7 +98,7 @@ func (l *loan) payer(ctx context.Context, q database.Querier, account uuid.UUID)
 
 // counts says whether a payment can count from this day.
 func (l *loan) countsFrom(on, today day.Date) error {
-	first := l.paidOn
+	first := l.since()
 	if early := today.Add(-backDays); first.Before(early) {
 		first = early
 	}

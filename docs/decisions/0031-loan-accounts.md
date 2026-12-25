@@ -88,6 +88,17 @@ once something was paid.
   district manager says yes.
 - The committee decides about a client who had a loan that was written off.
 
+## Loans from another system
+
+- A loan comes as it stands on that morning: principal, interest not due yet, the
+  payments that are late, each with its day, and the payments to come. Its contract
+  here is only the rest, with the rules of the product of that day. So the loan
+  has exactly the balances of the file, and nobody has to type old payments.
+- The opening balances of the ledger hold the principal of all clients in one sum.
+  Each loan takes its part out of it. Interest, fees and penalties not paid yet
+  are on their accounts already; the loan knows what is booked of it there.
+- The comparison shows number, principal and costs: old system, file and loaded.
+
 ## The next loan
 
 A loan that was paid back and was never more than 30 days late counts for the

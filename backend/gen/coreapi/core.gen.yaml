@@ -13284,12 +13284,13 @@ components:
         files: { type: array, items: { $ref: "#/components/schemas/File" } }
     LoanFull:
       type: object
-      required: [loan, version, account, rate, every, unit, paid_payments, payments, charged, paid, waived, open, late, accrued, held, automatic, to_come, income_stopped, plan, first_plan, start_fees, parts, guarantors, security, waits]
+      required: [loan, version, rate, every, unit, paid_payments, payments, charged, paid, waived, open, late, accrued, held, automatic, to_come, income_stopped, plan, first_plan, start_fees, parts, guarantors, security, waits]
       properties:
         loan: { $ref: "#/components/schemas/Loan" }
         version: { type: integer }
         application: { $ref: "#/components/schemas/Named" }
-        account: { $ref: "#/components/schemas/Named", description: The savings account of the loan }
+        account: { $ref: "#/components/schemas/Named", description: "The savings account of the loan. A loan from another system can be without one" }
+        brought_on: { $ref: "#/components/schemas/Day", description: The loan came from another system on this day }
         purpose: { type: string }
         sector: { type: string }
         employer: { type: string }
@@ -13332,8 +13333,8 @@ components:
         amount: { type: string, description: For this loan and the others of the same application }
     LoanMovementKind:
       type: string
-      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery]
-      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery]
+      enum: [payout, part, cancelled, applied, payment, closing, goodwill, waiver, refund, undoing, terms, written_off, sold, recovery, brought]
+      x-enum-varnames: [LoanPaidOut, LoanPartPaidOut, LoanGivenBack, LoanApplied, LoanPayment, LoanClosing, LoanGoodwill, LoanWaiver, LoanRefund, LoanUndone, LoanNewTerms, LoanLost, LoanWentToBuyer, LoanRecovery, LoanBrought]
       description: "applied: money that waited for its day paid what was due"
     LoanMovement:
       type: object

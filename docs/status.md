@@ -770,6 +770,7 @@ The decisions are in `docs/decisions/0031-loan-accounts.md`.
 | A1.8 who asks for a change cannot approve it; the client gets a message | `TestNewTermsOfALoan` | No message when a loan only stops counting income |
 | A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
 | A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
+| A5.10, A11.8 for loans: each wrong row is shown, good ones load alone; number and balances are those of the old system | `TestImportOfLoans`; `TestLoanThatCameInTheMiddle`: it goes on as it would have gone on there | With a real file of the institution only in 2L |
 | A12.12 a loan that replaces another keeps the link and the late days | `TestOneLoanPaysOthersBack` | |
 | A12.7 the checks run once more before the money goes out | `TestPayingALoanOut` | |
 | A16.1 no money before the facts are accepted; giving back in the first days costs nothing | `TestPayingALoanOut`, `TestGivingALoanBack` | |
@@ -780,8 +781,12 @@ their second month.
 
 Limits:
 
-- **Not built yet:** payments in cash at the counter, the import of old loans, the
-  ready reports of loans, and charges that a person adds by hand to a loan.
+- **Not built yet:** payments in cash at the counter, the ready reports of loans,
+  and charges that a person adds by hand to a loan.
+- Old loans come in with a file (Bulk import, Loans), each in the middle of its
+  life. Not taken over: guarantors and securities, payments that were made there,
+  the rest that a product asks with the last payment, and loans that were written
+  off there. Penalties paid there do not count for the highest sum of penalties.
 - Loans are paid out only into a savings account of the client.
 - A payment can count from a day up to 31 days back, but not from before the
   payout or the last change of the loan.

@@ -453,7 +453,9 @@ func (p *planner) shareFlat() {
 		numbers = numbers.Add(x)
 	}
 	count := whole(l.Count - l.GracePrincipal)
-	p.flat.interest = r.Divide(numbers, p.year())
+	if p.flat.interest = r.Divide(numbers, p.year()); l.FlatInterest.IsPositive() {
+		p.flat.interest = l.FlatInterest
+	}
 	p.flat.part = r.Divide(p.flat.interest, whole(l.Count-l.GraceInterest))
 	p.flat.payment = p.round(l.Principal.Add(p.flat.interest).DivRound(count, places)).Sub(p.flat.part)
 	if l.EqualPrincipal || l.GracePrincipal != 0 || l.GraceInterest != 0 {
