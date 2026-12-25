@@ -173,6 +173,15 @@
   ],
   "counter": { "alone": "10000", "elsewhere": "25000" },
   "remittances": {"most": "20000", "most_day": "50000", "fee": "10", "percent": "0.5", "days": 30},
+  "monitoring": {
+    "rules": [
+      {"rule": "unusual", "amount": "100000", "times": 5, "days": 60},
+      {"rule": "many_small", "amount": "300000", "percent": 10, "times": 3, "days": 7},
+      {"rule": "in_and_out", "amount": "100000", "percent": 80, "days": 2},
+      {"rule": "slept", "amount": "0", "days": 30}
+    ],
+    "alert_days": 2, "case_days": 10
+  },
   "watch_lists": [
     {"name": "United Nations Security Council list", "kind": "sanctions", "needed": true},
     {"name": "People with a public office", "kind": "public_office", "needed": false}
