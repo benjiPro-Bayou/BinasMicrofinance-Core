@@ -138,7 +138,7 @@ test('a new color and logo are seen by everybody after the approval', async ({ p
 });
 
 test('one office gets its own amounts for the counter, and loses them again', async ({ page }) => {
-  const office = await ownBranch(page, 10);
+  const office = await ownBranch(page, 11);
   const open = async () => { await page.goto('/office/administration/maker-and-checker'); await page.getByRole('tab', { name: 'At the counter' }).click(); };
   await open();
   await page.getByRole('button', { name: 'Rule for one office' }).click();
