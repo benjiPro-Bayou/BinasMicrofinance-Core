@@ -60,6 +60,14 @@ export async function approve(id: string) {
   await context.dispose();
   return body;
 }
+
+/** The second administrator sends a request back, so that it can be corrected. */
+export async function sendBack(id: string, reason: string) {
+  const context = await request.newContext({ storageState: second(), baseURL: 'http://127.0.0.1:3101' });
+  const answer = await context.post(`/v1/requests/${id}/answer`, { data: { answer: 'send_back', reason }, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  expect(await answer.json()).toMatchObject({ state: 'sent_back' });
+  await context.dispose();
+}
 export const change = async (page: Page, form?: Page | Locator) => approve(await send(page, form));
 
 /** Changes a record without the screens, for tests that only need it to be there. */
