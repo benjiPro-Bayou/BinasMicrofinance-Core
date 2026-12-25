@@ -659,7 +659,7 @@ Limits:
 ## 2J Reports by time and kept reports, the first half
 
 A report goes to people or roles each day, week or month and is kept. Decisions:
-`docs/decisions/0024-reports-by-time.md`.
+`docs/decisions/0025-reports-by-time.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
