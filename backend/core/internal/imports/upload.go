@@ -34,6 +34,8 @@ import (
 
 const place = "imports.row.content"
 
+const longest = 2000 // bytes of one cell. A small Excel file can hold one long text in every cell
+
 func fileProblem(code, message string) error {
 	return httpapi.Problem{Status: http.StatusUnprocessableEntity, Code: code, Message: message, Field: "file"}
 }
@@ -270,7 +272,7 @@ func (r *reader) row() (*raw, *httpapi.Problem, error) {
 				wrong = &httpapi.Problem{Field: c.Name, Message: why}
 			}
 			if why != "" {
-				good = strings.ToValidUTF8(v, "")
+				good = strings.ToValidUTF8(v[:min(len(v), longest)], "") // enough to find it in the file
 			}
 			out.values[n] = good
 			if good != "" {
@@ -328,7 +330,7 @@ func (r *reader) value(c Column, v string) (good, why string) {
 		}
 		return "", ""
 	}
-	if len(v) > 2000 || strings.ContainsRune(v, 0) || strings.ContainsRune(v, unicode.ReplacementChar) {
+	if len(v) > longest || strings.ContainsRune(v, 0) || strings.ContainsRune(v, unicode.ReplacementChar) {
 		return "", "this text is too long or has signs that cannot be read"
 	}
 	switch c.Type {

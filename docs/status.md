@@ -582,7 +582,7 @@ Limits:
 - The highest balance of a client level counts for each account by itself.
 - The seventeen account types of the start file are samples. The compliance office
   must confirm them, the basic account most of all.
-- The night was not measured with 10 million accounts yet (2L).
+- The night was measured with 2 million savings accounts, see 2L. Not yet with 10 million.
 
 ## 2D Limits and client blocks
 
@@ -757,7 +757,7 @@ Limits:
 - Reminders and letters by SMS go to the test provider only. A letter on paper is printed from the history
   and signed by hand.
 - A visit has no place on a map and no photo of the house. That comes with the app for loan officers.
-- The night with a million loans was not measured. That is part of 2L.
+- The night with a million loans was not measured, also not in 2L.
 - An institution that exists already must give its roles the rights for "Late loans".
 
 ## 2H Collection sheets
@@ -1153,14 +1153,70 @@ Limits:
   sent by name does not count, because the receiver is no client.
 - The legal amount for large cash (300,000 ETB) is a sample from a letter of 2017. The days to answer are the same as
   for alerts.
-- The time of the question inside a payment was not measured under load. That is part of 2L.
+- The question inside a payment takes well under a millisecond with 2 million clients, see 2L.
 - The rules count only in the currency of the institution. Money sent by name does not go through an
   account, so these rules do not see it.
 - The rules look at payments since the installation of this version, and at 90 days before it as history.
-- The time that the job needs with 100 million payments a month was not measured. That is part of 2L.
+- The job looked at 28,000 payments a second on the test machine (2L). It was not measured with 100 million payments a month.
 - An institution that exists already must give two people the rights under "Unusual payments and
   cases". Until then alerts have no owner.
 - Two administrators together can give somebody the rights to see cases. The audit trail shows it.
+
+## 2L Load
+
+**All figures are of one test machine** with 4 cores and 15 GB of memory. The program, the database with
+its disk, the Vault and the people who pay were all on it. They say what is slow, not what real servers
+can do. SMS receipts, limits, payment rules and the audit trail were on. Measured with 2 million
+clients, 2 million savings accounts, 800 branches and 6 million old payments:
+
+| What | Figure |
+|---|---|
+| Payments between accounts, 16 people at the same time | 525 a second; half within 30 ms, 99 of 100 within 56 ms |
+| The same beside the day end | 407 a second; 99 of 100 within 75 ms. Before 2L it was 156 |
+| Day end with 2 million accounts, beside those payments | 2 minutes 12 seconds, of which interest 1 minute 43 |
+| Job that looks at payments with the rules | 6 million in 3 minutes 31, about 28,000 a second |
+| Lists and searches of clients, accounts, entries, requests and the audit trail | 2 to 35 ms, the first time up to 95 ms |
+| The numbers above the list of clients | 175 ms, when all 2 million clients joined in this month |
+| Closing a month for 800 branches | 0.7 seconds; its trial balance and statements about 25 ms |
+
+**The aim of 1,700 payments a second is not reached on this machine.** One payment asks the database
+about 56 times, and all four cores are busy. The next steps would be real servers, with the
+database on a machine of its own, and fewer small questions in a payment.
+
+Mended:
+
+- A payment could read the outgoing payments of the whole institution, when the statistics of the database were old.
+- Records were looked up by a list of numbers, for which the database planned anew each time.
+- Reading what one account of the books holds went through all its lines. It took 0.5 seconds with 6 million
+  payments, more every month, and now takes 2 ms (migration 0094).
+
+Repeat it with `BINAS_LOAD`; `backend/core/internal/app/load_test.go` says how. Not measured:
+
+- Real servers, a second copy of the database, and lines between offices.
+- 5 or 10 million clients, a million loans, and a year of payments.
+- Cash at the counter by many tellers at once. Receipt numbers are counted for each branch, so
+  payments of one branch wait for each other for a moment.
+- Many people in the portals at the same time, and reports beside payments.
+
+## 2L Security
+
+| What | Proven by | Limits |
+|---|---|---|
+| Every operation refuses somebody who did not sign in, a wrong key and a user without a role | `TestEveryOperationAsksForARight` goes over the whole agreement, so a new operation is in it too | |
+| Somebody with all rights at one branch sees nothing of another | `TestAnotherOfficeAtTheCounter`, `TestAnotherOfficeAndLoans` read about 150 addresses. An address that is open to everybody has to be named in the test | Once, all requests of the other tests, changes too, were also repeated by such a person: nothing was open |
+| A small Excel file cannot fill the memory or the database | `TestReadRefuses` of `platform/sheet`, `TestALongTextIsCut`. Both were possible before | |
+| Passwords and codes cannot be guessed | Read again, with the tests of 1D: 5 wrong tries lock, a limit for each address, the same answer for unknown users | |
+| Queries of reports cannot leave their offices, write or call other functions | Read again: a list of allowed functions, a login that sees only views, a transaction that only reads | Who writes reports can write one that needs much memory. A time limit stops it, and a second person approves reports |
+| Headers of the portals and the core | Read: strict content rules with a new number for each page, no framing, HTTPS only | |
+
+- `govulncheck` finds nothing in the backend. Two packages with known faults that we do not reach were updated all the same.
+- `npm audit` finds nothing in the portals. In the build tools of the client app it finds 7, 2 of them high, for which there is
+  no newer version that fits. They are not in the portals.
+- Images, compared with the public list of known faults (OSV) on 26 December 2026: the images of the programs and
+  portals, PostgreSQL and the Vault have none with a mended package. HAProxy has four in `busybox`, a tool in
+  the image that it does not use; take the next image when it comes.
+
+Not done: a test by an outside company, the live setup on real servers, the images for monitoring, and the phone apps.
 
 ## 2L Rehearsal of a first branch
 

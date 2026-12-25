@@ -252,6 +252,8 @@ func sample(s *openapi3.Schema) string {
 		return fmt.Sprint(s.Enum[0])
 	case s.Type.Is("integer"):
 		return "1"
+	case s.Type.Is("boolean"):
+		return "true"
 	case s.Format == "date":
 		return "2026-12-01"
 	case s.Pattern == "^[A-Z]{2}$":

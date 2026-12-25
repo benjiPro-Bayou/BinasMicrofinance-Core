@@ -25,6 +25,11 @@ const (
 	largestPart  = 400 << 20
 	largestTexts = 150 << 20
 	mostColumns  = 200
+	// longestText is a little more than Excel lets a cell hold. A small file
+	// could otherwise fill the memory with one cell, or with one long text in
+	// each cell of a row.
+	longestText  = 40_000
+	longestPiece = 4 << 20 // between two marks of XML
 )
 
 // ErrForm says in words of the user why a file cannot be read.
@@ -123,6 +128,23 @@ type excel struct {
 	texts []string
 }
 
+// pieces ends a file that has very much text without a mark of XML in it,
+// because the reader of XML keeps such a piece in memory as a whole.
+type pieces struct {
+	r    io.Reader
+	long int
+}
+
+func (p *pieces) Read(b []byte) (int, error) {
+	n, err := p.r.Read(b)
+	if last := bytes.LastIndexByte(b[:n], '<'); last >= 0 {
+		p.long = n - last
+	} else if p.long += n; p.long > longestPiece {
+		return 0, ErrForm("this Excel file is damaged")
+	}
+	return n, err
+}
+
 func (e excel) open(name string) (*xml.Decoder, io.Closer, error) {
 	f := e.files[strings.ToLower(name)]
 	if f == nil {
@@ -132,7 +154,7 @@ func (e excel) open(name string) (*xml.Decoder, io.Closer, error) {
 	if err != nil {
 		return nil, nil, ErrForm("this Excel file is damaged")
 	}
-	return xml.NewDecoder(io.LimitReader(r, largestPart)), r, nil
+	return xml.NewDecoder(&pieces{r: io.LimitReader(r, largestPart)}), r, nil
 }
 
 func (e excel) read(name string, into any) error {
@@ -193,6 +215,40 @@ func openExcel(content []byte) (Next, error) {
 	return e.rows(d), nil
 }
 
+const errLong = ErrForm("a cell of this Excel file has too much text")
+
+// value reads a cell until its end: what it holds, and the text that some
+// programs write into the cell itself.
+func value(d *xml.Decoder) (plain, inline string, err error) {
+	var b strings.Builder
+	inside := false
+	for {
+		t, err := d.Token()
+		if err != nil {
+			return "", "", err
+		}
+		switch t := t.(type) {
+		case xml.StartElement:
+			if inside = t.Name.Local == "v"; t.Name.Local == "is" {
+				if inline, err = text(d, "is"); err != nil {
+					return "", "", err
+				}
+			}
+		case xml.EndElement:
+			if inside = false; t.Name.Local == "c" {
+				return b.String(), inline, nil
+			}
+		case xml.CharData:
+			if inside {
+				b.Write(t)
+			}
+			if b.Len() > longestText {
+				return "", "", errLong
+			}
+		}
+	}
+}
+
 // text puts the pieces of a cell with several styles together. The phonetic
 // help of some languages is left out.
 func text(d *xml.Decoder, end string) (string, error) {
@@ -221,6 +277,9 @@ func text(d *xml.Decoder, end string) (string, error) {
 			if inside {
 				b.Write(t)
 			}
+			if b.Len() > longestText {
+				return "", errLong
+			}
 		}
 	}
 }
@@ -242,6 +301,9 @@ func (e *excel) readTexts() error {
 		}
 		if s, is := t.(xml.StartElement); is && s.Name.Local == "si" {
 			v, err := text(d, "si")
+			if errors.Is(err, errLong) {
+				return err
+			}
 			if err != nil {
 				return ErrForm("this Excel file is damaged")
 			}
@@ -347,16 +409,13 @@ func (e excel) cells(d *xml.Decoder) (out []string, _ error) {
 		if r := attribute(s, "r"); r != "" {
 			at = column(r)
 		}
-		var cell struct {
-			Value  string `xml:"v"`
-			Inline struct {
-				Inner []byte `xml:",innerxml"`
-			} `xml:"is"`
+		v, inline, err := value(d)
+		if errors.Is(err, errLong) {
+			return nil, err
 		}
-		if err := d.DecodeElement(&cell, &s); err != nil {
+		if err != nil {
 			return nil, damaged
 		}
-		v := cell.Value
 		switch kind {
 		case "s":
 			n, err := strconv.Atoi(v)
@@ -365,9 +424,7 @@ func (e excel) cells(d *xml.Decoder) (out []string, _ error) {
 			}
 			v = e.texts[n]
 		case "inlineStr":
-			if v, err = text(xml.NewDecoder(io.MultiReader(strings.NewReader("<is>"), bytes.NewReader(cell.Inline.Inner), strings.NewReader("</is>"))), "is"); err != nil {
-				return nil, damaged
-			}
+			v = inline
 		case "b":
 			v = map[string]string{"1": "yes", "0": "no"}[v]
 		case "", "n":

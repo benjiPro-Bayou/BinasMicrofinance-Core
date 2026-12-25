@@ -26,9 +26,9 @@ type limited struct {
 	product                           string
 }
 
-func withLimits(t testing.TB) limited {
+func withLimits(t testing.TB, also ...func(*config.Config)) limited {
 	t.Helper()
-	s := withMessages(t, "2026-12-22", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
+	s := withMessages(t, "2026-12-22", true, append(also, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })...)
 	testSenders(s)
 	bole := s.branchForClients()
 	l := limited{tester: s, bole: bole, at: new(string)}
