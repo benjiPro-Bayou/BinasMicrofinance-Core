@@ -46,6 +46,9 @@ const (
 	ApprovalStep = "approval_step"
 	// StopFirst: something dangerous was stopped at once and is checked now.
 	StopFirst = "stop_first"
+	// SmallAmount: cash at the counter up to the amount that the back office
+	// set. It is asked for this before anybody else is.
+	SmallAmount = "small_amount"
 )
 
 // Approval names the approval, or the reason why there is none. Exactly one of
@@ -80,7 +83,9 @@ type Record struct {
 	BusinessDate day.Date
 	amount       *decimal.Decimal
 	asked        *uuid.UUID
+	served       *uuid.UUID
 	trial        bool
+	alone, small *bool
 }
 
 // Trial says that this change is only tried and then undone, so that a second
@@ -96,6 +101,44 @@ func (c Record) AskedOf(office uuid.UUID) {
 		*c.asked = office
 	}
 }
+
+// ServedAt names the office where somebody works for a client. The rights of the
+// maker count there, and a second person there looks at it, also when the
+// client belongs to another branch.
+func (c Record) ServedAt(office uuid.UUID) {
+	c.AskedOf(office)
+	if c.served != nil {
+		*c.served = office
+	}
+}
+
+// Served is what ServedAt was told, or nothing.
+func (c Record) Served() uuid.UUID {
+	if c.served == nil {
+		return uuid.Nil
+	}
+	return *c.served
+}
+
+// ErrNotSmall says that a second person has to look at a change.
+var ErrNotSmall = errors.New("change: this needs a second person")
+
+// Small says whether the change is small enough to be done without a second
+// person. Its error ends the try, and the same request is sent for approval.
+// When a second person approved it, or is asked now, nothing depends on it.
+func (c Record) Small(is bool) error {
+	if c.alone == nil || !*c.alone {
+		return nil
+	}
+	if !is {
+		return ErrNotSmall
+	}
+	*c.small = true
+	return nil
+}
+
+// Alone says that nobody else looks at this change.
+func (c Record) Alone() bool { return c.alone != nil && *c.alone }
 
 // Asked is what AskedOf was told, or nothing.
 func (c Record) Asked() uuid.UUID {
@@ -216,7 +259,8 @@ func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 		if err != nil {
 			return fmt.Errorf("business date: %w", err)
 		}
-		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID)}
+		record := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID), served: new(uuid.UUID),
+			alone: new(q.Approval.NoReason == SmallAmount), small: new(bool)}
 		var approval *uuid.UUID
 		if q.Approval.ID != uuid.Nil {
 			approval = &q.Approval.ID
@@ -235,6 +279,9 @@ func (r Runner) Do(ctx context.Context, pool *pgxpool.Pool, q Request,
 		}
 		if answer, err = work(ctx, tx, record); err != nil {
 			return err
+		}
+		if *record.alone && !*record.small {
+			return ErrNotSmall // whoever wrote the action forgot to say it
 		}
 		_, err = tx.Exec(ctx, `
 			UPDATE platform.request SET change_id = $4, answer_status = $5, answer_body = $6
@@ -275,7 +322,7 @@ func Direct(ctx context.Context, tx pgx.Tx, name action.Name, actor Actor, date 
 // Try records a change only to see what it would do. It runs in a part of a
 // transaction that is always undone; the database would not save it either.
 func Try(ctx context.Context, tx pgx.Tx, q Request, date day.Date, approval uuid.UUID) (Record, error) {
-	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID), trial: true}
+	r := Record{Action: q.Action, Actor: q.Actor, BusinessDate: date, amount: new(decimal.Decimal), asked: new(uuid.UUID), served: new(uuid.UUID), trial: true}
 	return r, tx.QueryRow(ctx, `
 		INSERT INTO platform.change (request_number, action, actor_kind, actor_id, business_date, approval_id)
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

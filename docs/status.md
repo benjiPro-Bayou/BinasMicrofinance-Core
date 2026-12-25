@@ -22,13 +22,14 @@
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
 | 2B Clients and identity | Ready |
-| 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
+| 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts |
 | 2E Loan accounts | Paying out and the day end of loans are ready; payments, changes and the import are next |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
-| 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
-| 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
+| 2F Branch portal, the frame | Ready |
+| 2F Cash and drawers | Ready |
+| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name is ready |
 | 2I Closing and statements, the first half | Done, with the matching of bank statements |
 
 ## 1A Project base
@@ -566,7 +567,7 @@ Limits:
   payments, signatures, blocks, deposits with a term, shares, a dividend until it is declared, corrections of a request
   that was sent back, and the automatic accessibility check. Paying a dividend, waking up a dormant
   account and giving back unclaimed money are proven in the backend only.
-- Cash is refused until the counter works with the drawers (rest of 2F).
+- The back office takes no cash. Cash moves only at the counter, with an open drawer.
 - Old accounts: about 700 a second on the test machine (6,000 savings accounts), so 10 million
   need several nights or a faster way before a really large move. An old deposit whose term is over
   is refused; the old system must pay it out first. When an old deposit ends early, interest
@@ -660,8 +661,8 @@ back and corrected, is tried in a real browser at computer and phone size
 |---|---|---|
 | A3.8 cash is counted by note, coin and currency; every movement needs both people; the limit of a drawer warns | `TestCashDay`, `TestCashRules` | |
 | A3.10 a drawer with a difference closes only with a reason and an approval; one open drawer for one cashier | `TestCashDay`, `TestCashRules` | |
-| A3.1 a payment needs an open drawer with enough cash, and never uses the same money twice | `TestCashRules`: eight payments at the same moment | The payments themselves come with the rest of 2F |
-| A3.15 start, in and out give the counted cash, or the difference shows | `TestCashDay` | The list of withdrawals without a checker comes with the withdrawals |
+| A3.1 a payment needs an open drawer with enough cash, and never uses the same money twice | `TestCashRules`: eight payments at the same moment | |
+| A3.15 start, in and out give the counted cash, or the difference shows | `TestCashDay` | |
 | No day ends with an open drawer | `TestDayEndWaitsForDrawers` | |
 
 Limits:
@@ -676,6 +677,41 @@ Limits:
   activities cash shortage and cash surplus.
 - Cash of the ledger that was booked by hand after a vault has started shows as a
   difference on its page. It is not corrected by itself.
+
+## 2F The counter
+
+Deposits, withdrawals, transfers, new savings accounts, cheques and payments that are
+taken back, with a receipt for each. The pages are in the branch portal under Counter
+and Transactions, for supervisors under "Small withdrawals" and "Payments". The amounts are
+in the office portal under Administration, Maker and checker, "At the counter".
+Decisions: `docs/decisions/0029-counter.md` and `0030-remittances.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
+pages in a real browser at both sizes.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A3.1 drawer, account and ledger change together; a receipt number is never used twice | `TestCashAtTheCounter` | |
+| A3.2 a withdrawal above the free money or a limit is refused; above the set amount it waits | `TestCashAtTheCounter`, `TestSmallWithdrawals` | |
+| A3.3 a new account follows the rules of the back office; a transfer shows the name of the receiver first | `TestCashAtTheCounter`, `cash.spec.ts` | |
+| A3.7 a returned cheque takes the amount back and adds the charge | `TestCheques` | |
+| A3.9, A3.15 a payment is taken back with a reason and an approval, and names the first receipt; both show in the cash book | `TestCashAtTheCounter` | Only today, at the same office |
+| A3.16, A25.5, A25.11 the amount without a second person, for one client, one day and each office; the daily list and who read it | `TestSmallWithdrawals` | |
+| A1.14 money sent by name is paid once, to the person with the reference and an ID paper that fits; a name like one on a watch list waits for head office | `TestRemittances`, `TestRemittancesBack`, `TestRemittancesHeld`, `cash.spec.ts` | One institution only |
+| A1.18 (part) a client is served at another branch only within the set amount | `TestClientsOfOtherBranches` | |
+
+Limits:
+
+- **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
+  clients of other branches.
+- Not there yet: loan payments (rest of 2E), closing an account with its last cash, and the
+  receipt by SMS (2H).
+- **Money sent by name has sample amounts too:** 20,000 for one, 50,000 a day for one client,
+  a fee of 10 and 0.5%, 30 days to fetch it. It is in the own currency and in cash only.
+  The sender must have an account. A payout to the wrong person cannot be taken back in the
+  program. The receiver gets no SMS yet (2H), and partners outside come in stage 3.
+- Bills, exchange and salaries in cash say on their pages that they come later.
+- A payment that was made yesterday is corrected in the back office, not at the counter.
+- An institution that exists already must give its roles the rights "Clients at the counter"
+  and set the two amounts. Until then every withdrawal waits for a second person.
 
 ## 2E Loan applications, the first half
 

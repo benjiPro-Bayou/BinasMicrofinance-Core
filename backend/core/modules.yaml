@@ -32,6 +32,11 @@ limits: [organisation, messages, access, products, clients, accounts, files]
 shares: [organisation, ledger, numbers, calculation, products, clients, accounts]
 # Vaults and drawers. Payments of clients take and give their cash here.
 cash: [organisation, access, ledger]
+# Clients at the counter: a payment changes the drawer, the account and the
+# ledger together.
+counter: [organisation, access, ledger, products, clients, accounts, cash]
+# Money sent by name: cash comes in at one branch and goes out at another.
+remittances: [organisation, access, ledger, numbers, clients, accounts, cash, watch]
 # Statements of banks beside the ledger. How a file is read, imports know.
 matching: [organisation, ledger]
 # A report is seen by roles, and names offices and ledger accounts. Kept ones

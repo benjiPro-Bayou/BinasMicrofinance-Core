@@ -9,7 +9,8 @@ const digits = () => String(test.info().workerIndex % 100).padStart(2, '0') + St
 export const newMobile = () => `09${digits()}`;
 /** A family name in letters, because a name has no digits. */
 export const newFamily = () => `T${[...digits()].map((d) => 'aeioubcdfg'[Number(d)]).join('')}`;
-export const newBirthday = () => { const d = digits(); return `19${50 + (Number(d.slice(6)) % 50)}-${String(1 + (Number(d.slice(4, 6)) % 12)).padStart(2, '0')}-${String(1 + (Number(d.slice(5, 7)) % 28)).padStart(2, '0')}`; };
+/** A day that no other test has. The core takes two persons with a similar name and the same birthday for one. */
+export const newBirthday = () => new Date(Date.UTC(1946, 0, 1 + (test.info().workerIndex % 30) * 730 + (count++ % 730))).toISOString().slice(0, 10);
 
 /** A small picture: a piece of the page of the moment. */
 export const picture = async (page: Page, name: string) => ({ name, mimeType: 'image/png', buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 160, height: 200 } }) });

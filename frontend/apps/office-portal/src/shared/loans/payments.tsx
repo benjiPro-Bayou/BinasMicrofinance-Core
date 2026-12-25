@@ -9,7 +9,7 @@ import { above, homeOf } from '@binas/staff-web/accounts/words';
 import { core } from '@binas/staff-web/core';
 import { useCalm, useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
-import { useSigned } from '../accounts/people';
+import { useSigned } from '@binas/staff-web/accounts/people';
 import type { Known } from './loan';
 import { zero } from './parts';
 import { extras, read, some } from './words';
