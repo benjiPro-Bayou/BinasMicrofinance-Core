@@ -98,6 +98,33 @@ func Form(ctx context.Context, q database.Querier, client uuid.UUID, kind coreap
 		if t.Type.AllAbove.IsPositive() {
 			x.AllAbove = ptr(t.Type.AllAbove.String())
 		}
+		if d := t.Deposit; d != nil {
+			who := saver(h, today)
+			y := coreapi.TermChoice{Usual: d.Usual.StringFixed(places), TermLeast: d.TermLeast, TermMost: d.TermMost, Unit: coreapi.AccountUnit(d.Unit), OnEnd: coreapi.TermEnd(d.Renewal), Chart: []coreapi.TermRate{}}
+			if d.Least.IsPositive() {
+				y.Least = ptr(d.Least.StringFixed(places))
+			}
+			if d.Most.IsPositive() {
+				y.Most = ptr(d.Most.StringFixed(places))
+			}
+			if d.TermStep > 0 {
+				y.TermStep = &d.TermStep
+			}
+			if d.Every > 0 {
+				y.Every, y.EveryUnit = &d.Every, ptr(coreapi.AccountUnit(d.EveryUnit))
+			}
+			for _, row := range d.Chart(who) {
+				z := coreapi.TermRate{TermFrom: row.TermFrom, AmountFrom: row.AmountFrom.StringFixed(places), Rate: row.Rate.String()}
+				if row.TermTo > 0 {
+					z.TermTo = &row.TermTo
+				}
+				if row.AmountTo.IsPositive() {
+					z.AmountTo = ptr(row.AmountTo.StringFixed(places))
+				}
+				y.Chart = append(y.Chart, z)
+			}
+			x.Deposit = &y
+		}
 		if t.Description != "" {
 			x.Description = &t.Description
 		}
@@ -210,9 +237,6 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 	if !open {
 		return 0, httpapi.Wrong("product_id", "item_not_active", "this product does not count today")
 	}
-	if t.Kind != products.Savings {
-		return 0, httpapi.Wrong("product_id", "not_built", "deposits with a term cannot be opened yet")
-	}
 	if why := whyNot(t.Type, client, c.BusinessDate); len(why) > 0 {
 		return 0, httpapi.Wrong("client_id", "client_does_not_fit", strings.Join(why, " "))
 	}
@@ -233,6 +257,9 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 	if err := h.special(in, c.BusinessDate); err != nil {
 		return 0, err
 	}
+	if err := h.agrees(ctx, tx, in.Deposit, saver(client, c.BusinessDate)); err != nil {
+		return 0, err
+	}
 	if in.Overdraft != nil {
 		if h.overdraft, err = h.lend(*in.Overdraft); err != nil {
 			return 0, err
@@ -249,6 +276,11 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 		}
 		if err := h.settle(ctx, tx, decimal.Zero); err != nil {
 			return err
+		}
+		if h.term != nil {
+			if err := h.writeTerm(ctx, tx); err != nil {
+				return err
+			}
 		}
 		return h.join(ctx, tx, c, people)
 	})

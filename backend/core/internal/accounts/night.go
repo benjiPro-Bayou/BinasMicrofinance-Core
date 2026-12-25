@@ -149,7 +149,7 @@ func Interest(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) 
 		if err != nil {
 			return err
 		}
-		if !c.BusinessDate.Before(e.Through) {
+		if !c.BusinessDate.Before(e.Through) && (h.term == nil || e.Through.Before(*h.term.until)) {
 			next, counted, err := h.terms.Rule.Day(e, h.Balance)
 			if err != nil {
 				return err
@@ -178,6 +178,9 @@ func (h *held) recount(ctx context.Context, tx pgx.Tx, c change.Record, row earn
 	until := row.Through
 	if until.Before(c.BusinessDate) {
 		until = c.BusinessDate
+	}
+	if h.term != nil && h.term.until.Before(until) {
+		until = *h.term.until // a deposit earns nothing after its end
 	}
 	if row.again == nil && until == row.Through {
 		return row.Earned, nil
@@ -286,17 +289,21 @@ func (h *held) versions(ctx context.Context, q database.Querier, began, from, un
 	}
 	var out []calculation.Version
 	for _, on := range append([]day.Date{first}, days...) {
-		t, _, err := products.TermsOf(ctx, q, h.product, on)
+		t, err := h.termsOn(ctx, q, on)
 		if err != nil {
 			return nil, err
+		}
+		if h.term != nil {
+			t.Rule.Bands = h.terms.Rule.Bands // the agreed rate counts for all days
 		}
 		out = append(out, calculation.Version{From: on, Rule: t.Rule})
 	}
 	return out, nil
 }
 
-// settleInterest pays the interest until today, before an account ends.
-func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record) error {
+// settleInterest pays the interest until today, before an account ends. With
+// again it goes through all days once more, because the rate is another one.
+func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record, again bool) error {
 	rows, err := earnings(ctx, tx, []uuid.UUID{h.id})
 	if err != nil {
 		return err
@@ -304,6 +311,9 @@ func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record) e
 	row, there := rows[h.id]
 	if !there {
 		return errors.New("accounts: the interest of this account is missing")
+	}
+	if again {
+		row.again = &row.Began
 	}
 	books := accruals{}
 	e, err := h.recount(ctx, tx, c, row, books)
@@ -414,7 +424,7 @@ func Rest(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) erro
 		if len(h.stops) > 0 || !h.Balance.IsPositive() || h.terms.Books.Unclaimed == uuid.Nil {
 			continue
 		}
-		if err := h.settleInterest(ctx, tx, c); err != nil {
+		if err := h.settleInterest(ctx, tx, c, false); err != nil {
 			return err
 		}
 		all := h.Balance

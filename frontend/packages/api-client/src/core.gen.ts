@@ -4699,6 +4699,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts/{id}/term": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say what happens when a deposit ends, and where its interest goes */
+        put: operations["saveAccountTerm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/ending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the client gets when the account ends today, and at the end of its term */
+        get: operations["getAccountEnding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/notices/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down that the client wants money after the days of notice */
+        put: operations["giveAccountNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/notices/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The client does not want the money any more */
+        put: operations["endAccountNotice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Prepare a payment that waits until everybody signed who must */
+        put: operations["writePaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down who signed a payment */
+        put: operations["signPaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/payment-orders/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A prepared payment is not wanted any more */
+        put: operations["endPaymentOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/instructions/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Move money to another account again and again */
+        put: operations["addStandingInstruction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}/instructions/{item}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** End a standing instruction */
+        put: operations["endStandingInstruction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/standing-instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Standing instructions, the newest first */
+        get: operations["listStandingInstructions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{id}/people": {
         parameters: {
             query?: never;
@@ -9173,6 +9343,7 @@ export interface components {
             balance: string;
             /** @description So much can be taken out now */
             available: string;
+            ends_on?: components["schemas"]["Day"];
             opened_on: components["schemas"]["Day"];
             used_on: components["schemas"]["Day"];
         };
@@ -9248,6 +9419,226 @@ export interface components {
             name: string;
             when: string;
         };
+        /** @enum {string} */
+        AccountUnit: "days" | "weeks" | "months";
+        /**
+         * @description renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+         * @enum {string}
+         */
+        TermEnd: "pay_out" | "renew_amount" | "renew_all";
+        /**
+         * @description waits: the last day was a day off, the money is paid on the next working day; ended: the money waits for the client
+         * @enum {string}
+         */
+        TermStatus: "pending" | "open" | "waits" | "ended" | "renewed" | "early" | "withdrawn";
+        /** @description What was agreed for a deposit */
+        AccountTerm: {
+            /** @description Above one after a renewal */
+            round: number;
+            /** @description The deposit, or each part of a recurring one */
+            amount: string;
+            term: number;
+            unit: components["schemas"]["AccountUnit"];
+            /** @description Interest percent for a year */
+            rate: string;
+            /** @description Taken off the rate, because deposits were missed */
+            less?: string;
+            on_end: components["schemas"]["TermEnd"];
+            to?: components["schemas"]["AccountOther"];
+            interest_to?: components["schemas"]["AccountOther"];
+            status: components["schemas"]["TermStatus"];
+            from_on?: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            pay_on?: components["schemas"]["Day"];
+            ended_on?: components["schemas"]["Day"];
+            note?: string;
+            /** @description Only for recurring deposits */
+            every?: number;
+            every_unit?: components["schemas"]["AccountUnit"];
+            /** @description So many deposits are agreed */
+            count: number;
+            /** @description So many deposits were missed */
+            late: number;
+            parts: components["schemas"]["TermPart"][];
+        };
+        TermPart: {
+            number: number;
+            due_on: components["schemas"]["Day"];
+            amount: string;
+            paid: string;
+            paid_on?: components["schemas"]["Day"];
+            late: boolean;
+        };
+        AccountTermInput: {
+            version: number;
+            on_end: components["schemas"]["TermEnd"];
+            /** Format: uuid */
+            to_id?: string;
+            /** Format: uuid */
+            interest_to?: string;
+        };
+        TermOpening: {
+            amount: components["schemas"]["Amount"];
+            term: number;
+            on_end?: components["schemas"]["TermEnd"];
+            /**
+             * Format: uuid
+             * @description The account that gets the money at the end
+             */
+            to_id?: string;
+            /**
+             * Format: uuid
+             * @description The account that gets the interest each time. Empty: it stays in the deposit
+             */
+            interest_to?: string;
+        };
+        TermChoice: {
+            least?: string;
+            usual: string;
+            most?: string;
+            term_least: number;
+            term_most: number;
+            term_step?: number;
+            unit: components["schemas"]["AccountUnit"];
+            every?: number;
+            every_unit?: components["schemas"]["AccountUnit"];
+            on_end: components["schemas"]["TermEnd"];
+            /** @description The interest for this client, with what the client gets on top */
+            chart: components["schemas"]["TermRate"][];
+        };
+        TermRate: {
+            term_from: number;
+            term_to?: number;
+            amount_from: string;
+            amount_to?: string;
+            rate: string;
+        };
+        AccountEnding: {
+            today: components["schemas"]["EndingFigures"];
+            /** @description Why the account cannot end today */
+            why_not?: string;
+            at_end?: components["schemas"]["EndingFigures"];
+        };
+        EndingFigures: {
+            on: components["schemas"]["Day"];
+            /** @description Now */
+            balance: string;
+            rate: string;
+            /** @description Still to come. Below zero is taken back */
+            interest: string;
+            tax: string;
+            charges: string;
+            paid_out: string;
+        };
+        AccountNotice: {
+            /** Format: uuid */
+            id: string;
+            amount: string;
+            /** @description So much of it was taken out */
+            used: string;
+            given_on: components["schemas"]["Day"];
+            free_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "open" | "used" | "ended";
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        AccountNoticeInput: {
+            amount: components["schemas"]["Amount"];
+        };
+        /** @enum {string} */
+        PaymentOrderKind: "withdrawal" | "transfer";
+        PaymentOrder: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PaymentOrderKind"];
+            amount: string;
+            to?: components["schemas"]["AccountOther"];
+            note?: string;
+            /** @enum {string} */
+            status: "waiting" | "ready" | "paid" | "ended";
+            /** @description So many must sign */
+            needed: number;
+            signed: components["schemas"]["PaymentSignature"][];
+            written_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            /** Format: uuid */
+            entry_id?: string;
+            reason?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        PaymentSignature: {
+            client: components["schemas"]["AccountClientShort"];
+            on: components["schemas"]["Day"];
+        };
+        PaymentOrderInput: {
+            kind: components["schemas"]["PaymentOrderKind"];
+            amount: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description For a transfer
+             */
+            to_id?: string;
+            note?: string;
+            until_on?: components["schemas"]["Day"];
+            /** @description Who signed already */
+            signed_by: string[];
+        };
+        PaymentSignatures: {
+            signed_by: string[];
+        };
+        /** @enum {string} */
+        StandingStatus: "active" | "done" | "ended";
+        Standing: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            from: components["schemas"]["AccountOther"];
+            to: components["schemas"]["AccountOther"];
+            office: components["schemas"]["Named"];
+            currency: string;
+            amount: string;
+            /** @description Zero: only once */
+            every: number;
+            unit: components["schemas"]["AccountUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            next_on?: components["schemas"]["Day"];
+            /** @description So many days it is tried again when there is too little money */
+            tries: number;
+            status: components["schemas"]["StandingStatus"];
+            reason?: string;
+            /** @description The last ones first */
+            runs: components["schemas"]["StandingRun"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        StandingRun: {
+            due_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            status: "again" | "paid" | "failed";
+            tries: number;
+            last_on: components["schemas"]["Day"];
+            why?: string;
+            /** Format: uuid */
+            entry_id?: string;
+        };
+        StandingList: {
+            items: components["schemas"]["Standing"][];
+            next?: string;
+        };
+        StandingInput: {
+            name: string;
+            /** Format: uuid */
+            to_id: string;
+            amount: components["schemas"]["Amount"];
+            /** @description Zero: only once */
+            every: number;
+            unit: components["schemas"]["AccountUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            tries: number;
+            signed_by?: string[];
+        };
         AccountFull: {
             account: components["schemas"]["Account"];
             version: number;
@@ -9275,6 +9666,10 @@ export interface components {
             rules: components["schemas"]["AccountRules"];
             /** @description Not used for longer than the product allows */
             inactive: boolean;
+            term?: components["schemas"]["AccountTerm"];
+            notices: components["schemas"]["AccountNotice"][];
+            payment_orders: components["schemas"]["PaymentOrder"][];
+            standing: components["schemas"]["Standing"][];
             waits: components["schemas"]["Waits"][];
         };
         AccountChoice: {
@@ -9295,6 +9690,7 @@ export interface components {
             signers: boolean;
             child: boolean;
             goal: boolean;
+            deposit?: components["schemas"]["TermChoice"];
             description?: string;
         };
         AccountForm: {
@@ -9315,6 +9711,7 @@ export interface components {
             all_above?: components["schemas"]["Amount"];
             child?: components["schemas"]["AccountChild"];
             goal?: components["schemas"]["AccountGoal"];
+            deposit?: components["schemas"]["TermOpening"];
             overdraft?: components["schemas"]["Amount"];
         };
         Movement: {
@@ -9371,6 +9768,11 @@ export interface components {
             office_id?: string;
             /** @description Who of the owners and signers signed */
             signed_by?: string[];
+            /**
+             * Format: uuid
+             * @description The prepared payment with its signatures
+             */
+            order_id?: string;
             reference?: string;
             note?: string;
         };
@@ -9379,6 +9781,11 @@ export interface components {
             to_id: string;
             amount: components["schemas"]["Amount"];
             signed_by?: string[];
+            /**
+             * Format: uuid
+             * @description The prepared payment with its signatures
+             */
+            order_id?: string;
             reference?: string;
             note?: string;
         };
@@ -9501,6 +9908,9 @@ export interface components {
         /** @description The business date when it is left out */
         OnDay: components["schemas"]["Day"];
         AccountKindIs: components["schemas"]["AccountKind"];
+        StandingStatusIs: components["schemas"]["StandingStatus"];
+        /** @description Deposits whose term ends until this day */
+        AccountEndsBy: components["schemas"]["Day"];
         AccountStatusIs: components["schemas"]["AccountStatus"];
         /** @description The accounts of this client, also those that the client owns together with others or signs for */
         AccountClient: string;
@@ -17393,6 +17803,8 @@ export interface operations {
                 product?: components["parameters"]["AccountProduct"];
                 /** @description The number of a member of staff, or nobody */
                 staff?: components["parameters"]["AccountStaff"];
+                /** @description Deposits whose term ends until this day */
+                ends_by?: components["parameters"]["AccountEndsBy"];
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
@@ -17837,6 +18249,293 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAccountTerm: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountTermInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccountEnding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the client gets when the account ends today, and at the end of its term */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountEnding"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveAccountNotice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountNoticeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endAccountNotice: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    writePaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentOrderInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    signPaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentSignatures"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endPaymentOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    addStandingInstruction: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandingInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    endStandingInstruction: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                item: components["parameters"]["AccountItem"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountStopEnd"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStandingInstructions: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                status?: components["parameters"]["StandingStatusIs"];
+                /** @description The accounts of this client, also those that the client owns together with others or signs for */
+                client?: components["parameters"]["AccountClient"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Standing instructions, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

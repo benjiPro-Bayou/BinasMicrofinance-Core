@@ -410,7 +410,7 @@ func TestMessageTexts(t *testing.T) {
 	if code, a := s.send("GET", "/deliveries", nil, uuid.Nil); code != 503 || a["code"] != "messages_away" {
 		t.Errorf("the message program is away: %d %v", code, a)
 	}
-	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages()) {
+	if l := s.items("/message-kinds"); len(l) != len(access.Messages())+len(approvals.Messages())+len(watch.Messages())+len(accountMessages()) {
 		t.Errorf("%d kinds", len(l))
 	}
 }

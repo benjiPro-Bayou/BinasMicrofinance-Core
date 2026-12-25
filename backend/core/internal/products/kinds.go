@@ -189,7 +189,7 @@ func init() {
 				section("Details", currency(), item("account_type", "Account type", accountType, hint("Who can have it and who signs. Empty: any one client, alone")), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
 				section("Terms", amount("deposit_least", "Smallest deposit"), amount("deposit_usual", "Usual deposit", must), amount("deposit_most", "Largest deposit"),
 					choice("compounding", "Compounding", compoundings, must), choice("posted", "Posted", append([]string{"end: At the end"}, postings...), must), choice("days_year", "Days in a year", yearDays, must)),
-				section("Rules", depositRules()...),
+				section("Rules", append(depositRules(), choice("renewal", "At the end", []string{"pay_out: Pay out", "renew_amount: Renew the deposit, pay out the interest", "renew_all: Renew with the interest"}, hint("The client can choose another one")))...),
 				section("Interest chart", chart()...),
 				section("Charges", items("charges", "Charges", charge, only("applies_to=savings"))),
 				section("Accounting", depositAccounts()...),
@@ -204,7 +204,9 @@ func init() {
 				section("Terms", amount("deposit_least", "Smallest deposit"), amount("deposit_usual", "Usual deposit", must), amount("deposit_most", "Largest deposit"),
 					number("every", "Paid in every", 1, 366, must, start("1")), choice("unit", "Unit", units, must),
 					choice("compounding", "Compounding", compoundings, must), choice("posted", "Posted", append([]string{"end: At the end"}, postings...), must), choice("days_year", "Days in a year", yearDays, must)),
-				section("Rules", append(depositRules(), yesNo("mandatory", "Deposit is mandatory"), yesNo("extra_forward", "Move extra payments forward"), yesNo("withdrawals", "Allow withdrawals"))...),
+				section("Rules", append(depositRules(), yesNo("mandatory", "Deposit is mandatory", hint("A missed one has consequences. A fee for it is a charge of the product")),
+					number("missed_days", "Days until a deposit counts as missed", 1, 90, when("mandatory=true")), yesNo("missed_longer", "Each missed deposit makes the term longer", when("mandatory=true")),
+					percent("missed_less", "Taken off the interest rate after too many", when("mandatory=true")), number("missed_from", "From so many missed deposits on", 1, 1000, when("mandatory=true")), yesNo("extra_forward", "Move extra payments forward"), yesNo("withdrawals", "Allow withdrawals"))...),
 				section("Interest chart", chart()...),
 				section("Charges", items("charges", "Charges", charge, only("applies_to=savings"))),
 				section("Accounting", depositAccounts()...),
@@ -270,7 +272,8 @@ func depositRules() []field {
 	return []field{number("term_least", "Shortest term", 1, 3660, must), number("term_multiple", "Then in multiples of", 1, 3660), number("term_most", "Longest term", 1, 3660, must),
 		choice("term_unit", "Unit of the term", units, must), number("lock_in", "Lock in period", 0, 3660, hint("In the unit of the term")),
 		yesNo("early_penalty", "Penalty on early closing"), percent("early_penalty_rate", "Penalty %", must, when("early_penalty=true"), hint("Taken off the interest rate")),
-		choice("early_penalty_on", "Penalty period", []string{"whole: Whole term", "till_closing: Till closing"}, must, when("early_penalty=true")),
+		choice("early_penalty_on", "Penalty period", []string{"whole: Whole term", "till_closing: Till closing"}, must, when("early_penalty=true"), hint("Till closing: the rate of the time the money was there")),
+		number("early_days", "No interest before so many days", 1, 366), choice("day_off", "When the last day is a day off", []string{"keep: Pay on that day", "next: Pay on the next working day", "next_earning: Pay on the next working day, with interest"}),
 		yesNo("withholding", "Tax on interest"), item("tax_group", "Tax group", taxGroup, must, when("withholding=true"))}
 }
 

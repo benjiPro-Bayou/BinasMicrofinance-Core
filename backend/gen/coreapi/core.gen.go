@@ -79,6 +79,27 @@ func (e AccountKind) Valid() bool {
 	}
 }
 
+// Defines values for AccountNoticeStatus.
+const (
+	NoticeEnded AccountNoticeStatus = "ended"
+	NoticeOpen  AccountNoticeStatus = "open"
+	NoticeUsed  AccountNoticeStatus = "used"
+)
+
+// Valid indicates whether the value is a known member of the AccountNoticeStatus enum.
+func (e AccountNoticeStatus) Valid() bool {
+	switch e {
+	case NoticeEnded:
+		return true
+	case NoticeOpen:
+		return true
+	case NoticeUsed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AccountRole.
 const (
 	RoleOwner  AccountRole = "owner"
@@ -169,6 +190,27 @@ func (e AccountStatusInputWhat) Valid() bool {
 	case WakeAccount:
 		return true
 	case WithdrawAccount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountUnit.
+const (
+	UnitDays   AccountUnit = "days"
+	UnitMonths AccountUnit = "months"
+	UnitWeeks  AccountUnit = "weeks"
+)
+
+// Valid indicates whether the value is a known member of the AccountUnit enum.
+func (e AccountUnit) Valid() bool {
+	switch e {
+	case UnitDays:
+		return true
+	case UnitMonths:
+		return true
+	case UnitWeeks:
 		return true
 	default:
 		return false
@@ -2635,6 +2677,48 @@ func (e OtherSystemInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for PaymentOrderStatus.
+const (
+	OrderEnded   PaymentOrderStatus = "ended"
+	OrderPaid    PaymentOrderStatus = "paid"
+	OrderReady   PaymentOrderStatus = "ready"
+	OrderWaiting PaymentOrderStatus = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the PaymentOrderStatus enum.
+func (e PaymentOrderStatus) Valid() bool {
+	switch e {
+	case OrderEnded:
+		return true
+	case OrderPaid:
+		return true
+	case OrderReady:
+		return true
+	case OrderWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PaymentOrderKind.
+const (
+	OrderTransfer   PaymentOrderKind = "transfer"
+	OrderWithdrawal PaymentOrderKind = "withdrawal"
+)
+
+// Valid indicates whether the value is a known member of the PaymentOrderKind enum.
+func (e PaymentOrderKind) Valid() bool {
+	switch e {
+	case OrderTransfer:
+		return true
+	case OrderWithdrawal:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentTypeStatus.
 const (
 	PaymentTypeStatusActive   PaymentTypeStatus = "active"
@@ -3232,6 +3316,48 @@ func (e StandInInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for StandingRunStatus.
+const (
+	RunAgain  StandingRunStatus = "again"
+	RunFailed StandingRunStatus = "failed"
+	RunPaid   StandingRunStatus = "paid"
+)
+
+// Valid indicates whether the value is a known member of the StandingRunStatus enum.
+func (e StandingRunStatus) Valid() bool {
+	switch e {
+	case RunAgain:
+		return true
+	case RunFailed:
+		return true
+	case RunPaid:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StandingStatus.
+const (
+	StandingActive StandingStatus = "active"
+	StandingDone   StandingStatus = "done"
+	StandingEnded  StandingStatus = "ended"
+)
+
+// Valid indicates whether the value is a known member of the StandingStatus enum.
+func (e StandingStatus) Valid() bool {
+	switch e {
+	case StandingActive:
+		return true
+	case StandingDone:
+		return true
+	case StandingEnded:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StopSource.
 const (
 	StopClient  StopSource = "client"
@@ -3343,6 +3469,60 @@ func (e SystemState) Valid() bool {
 	case SystemStateDisabled:
 		return true
 	case SystemStateNew:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TermEnd.
+const (
+	EndPayOut      TermEnd = "pay_out"
+	EndRenewAll    TermEnd = "renew_all"
+	EndRenewAmount TermEnd = "renew_amount"
+)
+
+// Valid indicates whether the value is a known member of the TermEnd enum.
+func (e TermEnd) Valid() bool {
+	switch e {
+	case EndPayOut:
+		return true
+	case EndRenewAll:
+		return true
+	case EndRenewAmount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TermStatus.
+const (
+	TermEarly     TermStatus = "early"
+	TermEnded     TermStatus = "ended"
+	TermOpen      TermStatus = "open"
+	TermPending   TermStatus = "pending"
+	TermRenewed   TermStatus = "renewed"
+	TermWaits     TermStatus = "waits"
+	TermWithdrawn TermStatus = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the TermStatus enum.
+func (e TermStatus) Valid() bool {
+	switch e {
+	case TermEarly:
+		return true
+	case TermEnded:
+		return true
+	case TermOpen:
+		return true
+	case TermPending:
+		return true
+	case TermRenewed:
+		return true
+	case TermWaits:
+		return true
+	case TermWithdrawn:
 		return true
 	default:
 		return false
@@ -3989,10 +4169,13 @@ type Account struct {
 	Blocked  bool               `json:"blocked"`
 	Client   AccountClientShort `json:"client"`
 	Currency string             `json:"currency"`
-	Id       openapi_types.UUID `json:"id"`
-	Kind     AccountKind        `json:"kind"`
-	Number   string             `json:"number"`
-	Office   Named              `json:"office"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn *Day               `json:"ends_on,omitempty"`
+	Id     openapi_types.UUID `json:"id"`
+	Kind   AccountKind        `json:"kind"`
+	Number string             `json:"number"`
+	Office Named              `json:"office"`
 
 	// OpenedOn A day without a time, always in the Gregorian calendar
 	OpenedOn Day    `json:"opened_on"`
@@ -4066,6 +4249,7 @@ type AccountChoice struct {
 	BalanceLeast  string             `json:"balance_least"`
 	Child         bool               `json:"child"`
 	Currency      string             `json:"currency"`
+	Deposit       *TermChoice        `json:"deposit,omitempty"`
 	Description   *string            `json:"description,omitempty"`
 	Goal          bool               `json:"goal"`
 	Id            openapi_types.UUID `json:"id"`
@@ -4088,6 +4272,15 @@ type AccountClientShort struct {
 	Kind   ClientKind         `json:"kind"`
 	Name   string             `json:"name"`
 	Number string             `json:"number"`
+}
+
+// AccountEnding defines model for AccountEnding.
+type AccountEnding struct {
+	AtEnd *EndingFigures `json:"at_end,omitempty"`
+	Today EndingFigures  `json:"today"`
+
+	// WhyNot Why the account cannot end today
+	WhyNot *string `json:"why_not,omitempty"`
 }
 
 // AccountForm defines model for AccountForm.
@@ -4129,15 +4322,21 @@ type AccountFull struct {
 
 	// InterestUntil A day without a time, always in the Gregorian calendar
 	InterestUntil *Day            `json:"interest_until,omitempty"`
+	Notices       []AccountNotice `json:"notices"`
 	OldNumbers    []string        `json:"old_numbers"`
 	Overdraft     string          `json:"overdraft"`
+	PaymentOrders []PaymentOrder  `json:"payment_orders"`
 	People        []AccountPerson `json:"people"`
 	Reason        *string         `json:"reason,omitempty"`
 
 	// Rules What counts for this account today
-	Rules   AccountRules  `json:"rules"`
-	Signing SigningRule   `json:"signing"`
-	Stops   []AccountStop `json:"stops"`
+	Rules    AccountRules  `json:"rules"`
+	Signing  SigningRule   `json:"signing"`
+	Standing []Standing    `json:"standing"`
+	Stops    []AccountStop `json:"stops"`
+
+	// Term What was agreed for a deposit
+	Term *AccountTerm `json:"term,omitempty"`
 
 	// Unclaimed So much waits for the client
 	Unclaimed string  `json:"unclaimed"`
@@ -4163,6 +4362,32 @@ type AccountList struct {
 	Next  *string   `json:"next,omitempty"`
 }
 
+// AccountNotice defines model for AccountNotice.
+type AccountNotice struct {
+	Amount string `json:"amount"`
+
+	// FreeOn A day without a time, always in the Gregorian calendar
+	FreeOn Day `json:"free_on"`
+
+	// GivenOn A day without a time, always in the Gregorian calendar
+	GivenOn Day                 `json:"given_on"`
+	Id      openapi_types.UUID  `json:"id"`
+	Reason  *string             `json:"reason,omitempty"`
+	Status  AccountNoticeStatus `json:"status"`
+
+	// Used So much of it was taken out
+	Used  string `json:"used"`
+	Waits *Waits `json:"waits,omitempty"`
+}
+
+// AccountNoticeStatus defines model for AccountNotice.Status.
+type AccountNoticeStatus string
+
+// AccountNoticeInput defines model for AccountNoticeInput.
+type AccountNoticeInput struct {
+	Amount Amount `json:"amount"`
+}
+
 // AccountOpening defines model for AccountOpening.
 type AccountOpening struct {
 	AllAbove *Amount `json:"all_above,omitempty"`
@@ -4170,6 +4395,7 @@ type AccountOpening struct {
 	// Child A child is no client yet; the parent or guardian is
 	Child    *AccountChild      `json:"child,omitempty"`
 	ClientId openapi_types.UUID `json:"client_id"`
+	Deposit  *TermOpening       `json:"deposit,omitempty"`
 
 	// Goal What the client saves for
 	Goal      *AccountGoal `json:"goal,omitempty"`
@@ -4328,10 +4554,72 @@ type AccountStopInput struct {
 	What StopWhat `json:"what"`
 }
 
+// AccountTerm What was agreed for a deposit
+type AccountTerm struct {
+	// Amount The deposit, or each part of a recurring one
+	Amount string `json:"amount"`
+
+	// Count So many deposits are agreed
+	Count int `json:"count"`
+
+	// EndedOn A day without a time, always in the Gregorian calendar
+	EndedOn *Day `json:"ended_on,omitempty"`
+
+	// Every Only for recurring deposits
+	Every     *int         `json:"every,omitempty"`
+	EveryUnit *AccountUnit `json:"every_unit,omitempty"`
+
+	// FromOn A day without a time, always in the Gregorian calendar
+	FromOn     *Day          `json:"from_on,omitempty"`
+	InterestTo *AccountOther `json:"interest_to,omitempty"`
+
+	// Late So many deposits were missed
+	Late int `json:"late"`
+
+	// Less Taken off the rate, because deposits were missed
+	Less *string `json:"less,omitempty"`
+	Note *string `json:"note,omitempty"`
+
+	// OnEnd renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+	OnEnd TermEnd    `json:"on_end"`
+	Parts []TermPart `json:"parts"`
+
+	// PayOn A day without a time, always in the Gregorian calendar
+	PayOn *Day `json:"pay_on,omitempty"`
+
+	// Rate Interest percent for a year
+	Rate string `json:"rate"`
+
+	// Round Above one after a renewal
+	Round int `json:"round"`
+
+	// Status waits: the last day was a day off, the money is paid on the next working day; ended: the money waits for the client
+	Status TermStatus    `json:"status"`
+	Term   int           `json:"term"`
+	To     *AccountOther `json:"to,omitempty"`
+	Unit   AccountUnit   `json:"unit"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn *Day `json:"until_on,omitempty"`
+}
+
+// AccountTermInput defines model for AccountTermInput.
+type AccountTermInput struct {
+	InterestTo *openapi_types.UUID `json:"interest_to,omitempty"`
+
+	// OnEnd renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+	OnEnd   TermEnd             `json:"on_end"`
+	ToId    *openapi_types.UUID `json:"to_id,omitempty"`
+	Version int                 `json:"version"`
+}
+
 // AccountUndoing defines model for AccountUndoing.
 type AccountUndoing struct {
 	Reason string `json:"reason"`
 }
+
+// AccountUnit defines model for AccountUnit.
+type AccountUnit string
 
 // Amount defines model for Amount.
 type Amount = string
@@ -6412,6 +6700,22 @@ type EmployeeList struct {
 	Count Count      `json:"count"`
 	Items []Employee `json:"items"`
 	Next  *string    `json:"next,omitempty"`
+}
+
+// EndingFigures defines model for EndingFigures.
+type EndingFigures struct {
+	// Balance Now
+	Balance string `json:"balance"`
+	Charges string `json:"charges"`
+
+	// Interest Still to come. Below zero is taken back
+	Interest string `json:"interest"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On      Day    `json:"on"`
+	PaidOut string `json:"paid_out"`
+	Rate    string `json:"rate"`
+	Tax     string `json:"tax"`
 }
 
 // EventType defines model for EventType.
@@ -8851,6 +9155,64 @@ type PasswordRules struct {
 	Symbol         bool `json:"symbol"`
 }
 
+// PaymentOrder defines model for PaymentOrder.
+type PaymentOrder struct {
+	Amount  string              `json:"amount"`
+	EntryId *openapi_types.UUID `json:"entry_id,omitempty"`
+	Id      openapi_types.UUID  `json:"id"`
+	Kind    PaymentOrderKind    `json:"kind"`
+
+	// Needed So many must sign
+	Needed int                `json:"needed"`
+	Note   *string            `json:"note,omitempty"`
+	Reason *string            `json:"reason,omitempty"`
+	Signed []PaymentSignature `json:"signed"`
+	Status PaymentOrderStatus `json:"status"`
+	To     *AccountOther      `json:"to,omitempty"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn *Day   `json:"until_on,omitempty"`
+	Waits   *Waits `json:"waits,omitempty"`
+
+	// WrittenOn A day without a time, always in the Gregorian calendar
+	WrittenOn Day `json:"written_on"`
+}
+
+// PaymentOrderStatus defines model for PaymentOrder.Status.
+type PaymentOrderStatus string
+
+// PaymentOrderInput defines model for PaymentOrderInput.
+type PaymentOrderInput struct {
+	Amount Amount           `json:"amount"`
+	Kind   PaymentOrderKind `json:"kind"`
+	Note   *string          `json:"note,omitempty"`
+
+	// SignedBy Who signed already
+	SignedBy []openapi_types.UUID `json:"signed_by"`
+
+	// ToId For a transfer
+	ToId *openapi_types.UUID `json:"to_id,omitempty"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn *Day `json:"until_on,omitempty"`
+}
+
+// PaymentOrderKind defines model for PaymentOrderKind.
+type PaymentOrderKind string
+
+// PaymentSignature defines model for PaymentSignature.
+type PaymentSignature struct {
+	Client AccountClientShort `json:"client"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On Day `json:"on"`
+}
+
+// PaymentSignatures defines model for PaymentSignatures.
+type PaymentSignatures struct {
+	SignedBy []openapi_types.UUID `json:"signed_by"`
+}
+
 // PaymentType defines model for PaymentType.
 type PaymentType struct {
 	Code        string             `json:"code"`
@@ -9714,6 +10076,83 @@ type StandInList struct {
 	Next  *string   `json:"next,omitempty"`
 }
 
+// Standing defines model for Standing.
+type Standing struct {
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
+
+	// Every Zero: only once
+	Every int `json:"every"`
+
+	// FirstOn A day without a time, always in the Gregorian calendar
+	FirstOn Day                `json:"first_on"`
+	From    AccountOther       `json:"from"`
+	Id      openapi_types.UUID `json:"id"`
+	Name    string             `json:"name"`
+
+	// NextOn A day without a time, always in the Gregorian calendar
+	NextOn *Day    `json:"next_on,omitempty"`
+	Office Named   `json:"office"`
+	Reason *string `json:"reason,omitempty"`
+
+	// Runs The last ones first
+	Runs   []StandingRun  `json:"runs"`
+	Status StandingStatus `json:"status"`
+	To     AccountOther   `json:"to"`
+
+	// Tries So many days it is tried again when there is too little money
+	Tries int         `json:"tries"`
+	Unit  AccountUnit `json:"unit"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn *Day   `json:"until_on,omitempty"`
+	Waits   *Waits `json:"waits,omitempty"`
+}
+
+// StandingInput defines model for StandingInput.
+type StandingInput struct {
+	Amount Amount `json:"amount"`
+
+	// Every Zero: only once
+	Every int `json:"every"`
+
+	// FirstOn A day without a time, always in the Gregorian calendar
+	FirstOn  Day                   `json:"first_on"`
+	Name     string                `json:"name"`
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
+	ToId     openapi_types.UUID    `json:"to_id"`
+	Tries    int                   `json:"tries"`
+	Unit     AccountUnit           `json:"unit"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn *Day `json:"until_on,omitempty"`
+}
+
+// StandingList defines model for StandingList.
+type StandingList struct {
+	Items []Standing `json:"items"`
+	Next  *string    `json:"next,omitempty"`
+}
+
+// StandingRun defines model for StandingRun.
+type StandingRun struct {
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn   Day                 `json:"due_on"`
+	EntryId *openapi_types.UUID `json:"entry_id,omitempty"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn Day               `json:"last_on"`
+	Status StandingRunStatus `json:"status"`
+	Tries  int               `json:"tries"`
+	Why    *string           `json:"why,omitempty"`
+}
+
+// StandingRunStatus defines model for StandingRun.Status.
+type StandingRunStatus string
+
+// StandingStatus defines model for StandingStatus.
+type StandingStatus string
+
 // StopSource order: a court or an authority; system: the day end could not work on the account
 type StopSource string
 
@@ -9838,6 +10277,68 @@ type TaxRules struct {
 	PensionStaff string `json:"pension_staff"`
 }
 
+// TermChoice defines model for TermChoice.
+type TermChoice struct {
+	// Chart The interest for this client, with what the client gets on top
+	Chart     []TermRate   `json:"chart"`
+	Every     *int         `json:"every,omitempty"`
+	EveryUnit *AccountUnit `json:"every_unit,omitempty"`
+	Least     *string      `json:"least,omitempty"`
+	Most      *string      `json:"most,omitempty"`
+
+	// OnEnd renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+	OnEnd     TermEnd     `json:"on_end"`
+	TermLeast int         `json:"term_least"`
+	TermMost  int         `json:"term_most"`
+	TermStep  *int        `json:"term_step,omitempty"`
+	Unit      AccountUnit `json:"unit"`
+	Usual     string      `json:"usual"`
+}
+
+// TermEnd renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+type TermEnd string
+
+// TermOpening defines model for TermOpening.
+type TermOpening struct {
+	Amount Amount `json:"amount"`
+
+	// InterestTo The account that gets the interest each time. Empty: it stays in the deposit
+	InterestTo *openapi_types.UUID `json:"interest_to,omitempty"`
+
+	// OnEnd renew_amount: the same amount again, the interest is paid out; renew_all: with the interest
+	OnEnd *TermEnd `json:"on_end,omitempty"`
+	Term  int      `json:"term"`
+
+	// ToId The account that gets the money at the end
+	ToId *openapi_types.UUID `json:"to_id,omitempty"`
+}
+
+// TermPart defines model for TermPart.
+type TermPart struct {
+	Amount string `json:"amount"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn  Day    `json:"due_on"`
+	Late   bool   `json:"late"`
+	Number int    `json:"number"`
+	Paid   string `json:"paid"`
+
+	// PaidOn A day without a time, always in the Gregorian calendar
+	PaidOn *Day `json:"paid_on,omitempty"`
+}
+
+// TermRate defines model for TermRate.
+type TermRate struct {
+	AmountFrom string  `json:"amount_from"`
+	AmountTo   *string `json:"amount_to,omitempty"`
+	Rate       string  `json:"rate"`
+	TermFrom   int     `json:"term_from"`
+	TermTo     *int    `json:"term_to,omitempty"`
+}
+
+// TermStatus waits: the last day was a day off, the money is paid on the next working day; ended: the money waits for the client
+type TermStatus string
+
 // TestCode The code itself. Only in a test copy whose test sender is switched on.
 type TestCode = string
 
@@ -9876,8 +10377,11 @@ type TrailKind string
 
 // TransferInput defines model for TransferInput.
 type TransferInput struct {
-	Amount    Amount                `json:"amount"`
-	Note      *string               `json:"note,omitempty"`
+	Amount Amount  `json:"amount"`
+	Note   *string `json:"note,omitempty"`
+
+	// OrderId The prepared payment with its signatures
+	OrderId   *openapi_types.UUID   `json:"order_id,omitempty"`
 	Reference *string               `json:"reference,omitempty"`
 	SignedBy  *[]openapi_types.UUID `json:"signed_by,omitempty"`
 	ToId      openapi_types.UUID    `json:"to_id"`
@@ -10370,9 +10874,12 @@ type WhoForgot struct {
 
 // WithdrawalInput defines model for WithdrawalInput.
 type WithdrawalInput struct {
-	Amount        Amount              `json:"amount"`
-	Note          *string             `json:"note,omitempty"`
-	OfficeId      *openapi_types.UUID `json:"office_id,omitempty"`
+	Amount   Amount              `json:"amount"`
+	Note     *string             `json:"note,omitempty"`
+	OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+
+	// OrderId The prepared payment with its signatures
+	OrderId       *openapi_types.UUID `json:"order_id,omitempty"`
 	PaymentTypeId openapi_types.UUID  `json:"payment_type_id"`
 	Reference     *string             `json:"reference,omitempty"`
 
@@ -10385,6 +10892,9 @@ type YesOrNo string
 
 // AccountClient defines model for AccountClient.
 type AccountClient = openapi_types.UUID
+
+// AccountEndsBy A day without a time, always in the Gregorian calendar
+type AccountEndsBy = Day
 
 // AccountFor defines model for AccountFor.
 type AccountFor = openapi_types.UUID
@@ -10611,6 +11121,9 @@ type SettingName = string
 // StaffStatus defines model for StaffStatus.
 type StaffStatus string
 
+// StandingStatusIs defines model for StandingStatusIs.
+type StandingStatusIs = StandingStatus
+
 // StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
 type StateOfDelivery = DeliveryState
 
@@ -10726,6 +11239,9 @@ type ListAccountsParams struct {
 	// Staff The number of a member of staff, or nobody
 	Staff *AccountStaff `form:"staff,omitempty" json:"staff,omitempty"`
 
+	// EndsBy Deposits whose term ends until this day
+	EndsBy *AccountEndsBy `form:"ends_by,omitempty" json:"ends_by,omitempty"`
+
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
@@ -10791,6 +11307,30 @@ type DepositMoneyParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// AddStandingInstructionParams defines parameters for AddStandingInstruction.
+type AddStandingInstructionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndStandingInstructionParams defines parameters for EndStandingInstruction.
+type EndStandingInstructionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListAccountMovementsParams defines parameters for ListAccountMovements.
 type ListAccountMovementsParams struct {
 	From  *MovementFrom   `form:"from,omitempty" json:"from,omitempty"`
@@ -10800,6 +11340,30 @@ type ListAccountMovementsParams struct {
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GiveAccountNoticeParams defines parameters for GiveAccountNotice.
+type GiveAccountNoticeParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndAccountNoticeParams defines parameters for EndAccountNotice.
+type EndAccountNoticeParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // OpenAccountParams defines parameters for OpenAccount.
@@ -10850,6 +11414,42 @@ type SaveAccountOverdraftParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// WritePaymentOrderParams defines parameters for WritePaymentOrder.
+type WritePaymentOrderParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndPaymentOrderParams defines parameters for EndPaymentOrder.
+type EndPaymentOrderParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SignPaymentOrderParams defines parameters for SignPaymentOrder.
+type SignPaymentOrderParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveAccountPeopleParams defines parameters for SaveAccountPeople.
 type SaveAccountPeopleParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -10876,6 +11476,18 @@ type AssignAccountParams struct {
 
 // ChangeAccountStatusParams defines parameters for ChangeAccountStatus.
 type ChangeAccountStatusParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveAccountTermParams defines parameters for SaveAccountTerm.
+type SaveAccountTermParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -12543,6 +13155,23 @@ type SaveStandInParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListStandingInstructionsParams defines parameters for ListStandingInstructions.
+type ListStandingInstructionsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below            `form:"below,omitempty" json:"below,omitempty"`
+	Status *StandingStatusIs `form:"status,omitempty" json:"status,omitempty"`
+
+	// Client The accounts of this client, also those that the client owns together with others or signs for
+	Client *AccountClient `form:"client,omitempty" json:"client,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // SaveOtherSystemParams defines parameters for SaveOtherSystem.
 type SaveOtherSystemParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -12791,6 +13420,18 @@ type EndAccountChargeJSONRequestBody = AccountChargeEnd
 // DepositMoneyJSONRequestBody defines body for DepositMoney for application/json ContentType.
 type DepositMoneyJSONRequestBody = DepositInput
 
+// AddStandingInstructionJSONRequestBody defines body for AddStandingInstruction for application/json ContentType.
+type AddStandingInstructionJSONRequestBody = StandingInput
+
+// EndStandingInstructionJSONRequestBody defines body for EndStandingInstruction for application/json ContentType.
+type EndStandingInstructionJSONRequestBody = AccountStopEnd
+
+// GiveAccountNoticeJSONRequestBody defines body for GiveAccountNotice for application/json ContentType.
+type GiveAccountNoticeJSONRequestBody = AccountNoticeInput
+
+// EndAccountNoticeJSONRequestBody defines body for EndAccountNotice for application/json ContentType.
+type EndAccountNoticeJSONRequestBody = AccountStopEnd
+
 // OpenAccountJSONRequestBody defines body for OpenAccount for application/json ContentType.
 type OpenAccountJSONRequestBody = AccountOpening
 
@@ -12803,6 +13444,15 @@ type EndAccountOrderJSONRequestBody = AccountStopEnd
 // SaveAccountOverdraftJSONRequestBody defines body for SaveAccountOverdraft for application/json ContentType.
 type SaveAccountOverdraftJSONRequestBody = AccountOverdraftInput
 
+// WritePaymentOrderJSONRequestBody defines body for WritePaymentOrder for application/json ContentType.
+type WritePaymentOrderJSONRequestBody = PaymentOrderInput
+
+// EndPaymentOrderJSONRequestBody defines body for EndPaymentOrder for application/json ContentType.
+type EndPaymentOrderJSONRequestBody = AccountStopEnd
+
+// SignPaymentOrderJSONRequestBody defines body for SignPaymentOrder for application/json ContentType.
+type SignPaymentOrderJSONRequestBody = PaymentSignatures
+
 // SaveAccountPeopleJSONRequestBody defines body for SaveAccountPeople for application/json ContentType.
 type SaveAccountPeopleJSONRequestBody = AccountPeopleInput
 
@@ -12811,6 +13461,9 @@ type AssignAccountJSONRequestBody = AccountStaffInput
 
 // ChangeAccountStatusJSONRequestBody defines body for ChangeAccountStatus for application/json ContentType.
 type ChangeAccountStatusJSONRequestBody = AccountStatusInput
+
+// SaveAccountTermJSONRequestBody defines body for SaveAccountTerm for application/json ContentType.
+type SaveAccountTermJSONRequestBody = AccountTermInput
 
 // TransferMoneyJSONRequestBody defines body for TransferMoney for application/json ContentType.
 type TransferMoneyJSONRequestBody = TransferInput
@@ -13243,9 +13896,24 @@ type ServerInterface interface {
 	// DepositMoney Pay money into an account
 	// (POST /accounts/{id}/deposits)
 	DepositMoney(w http.ResponseWriter, r *http.Request, id Id, params DepositMoneyParams)
+	// GetAccountEnding What the client gets when the account ends today, and at the end of its term
+	// (GET /accounts/{id}/ending)
+	GetAccountEnding(w http.ResponseWriter, r *http.Request, id Id)
+	// AddStandingInstruction Move money to another account again and again
+	// (PUT /accounts/{id}/instructions/{item})
+	AddStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params AddStandingInstructionParams)
+	// EndStandingInstruction End a standing instruction
+	// (PUT /accounts/{id}/instructions/{item}/end)
+	EndStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndStandingInstructionParams)
 	// ListAccountMovements What came in and went out, the newest first
 	// (GET /accounts/{id}/movements)
 	ListAccountMovements(w http.ResponseWriter, r *http.Request, id Id, params ListAccountMovementsParams)
+	// GiveAccountNotice Write down that the client wants money after the days of notice
+	// (PUT /accounts/{id}/notices/{item})
+	GiveAccountNotice(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params GiveAccountNoticeParams)
+	// EndAccountNotice The client does not want the money any more
+	// (PUT /accounts/{id}/notices/{item}/end)
+	EndAccountNotice(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndAccountNoticeParams)
 	// OpenAccount Open an account for a client
 	// (PUT /accounts/{id}/opening)
 	OpenAccount(w http.ResponseWriter, r *http.Request, id Id, params OpenAccountParams)
@@ -13258,6 +13926,15 @@ type ServerInterface interface {
 	// SaveAccountOverdraft Say how far an account may go below zero
 	// (PUT /accounts/{id}/overdraft)
 	SaveAccountOverdraft(w http.ResponseWriter, r *http.Request, id Id, params SaveAccountOverdraftParams)
+	// WritePaymentOrder Prepare a payment that waits until everybody signed who must
+	// (PUT /accounts/{id}/payment-orders/{item})
+	WritePaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params WritePaymentOrderParams)
+	// EndPaymentOrder A prepared payment is not wanted any more
+	// (PUT /accounts/{id}/payment-orders/{item}/end)
+	EndPaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndPaymentOrderParams)
+	// SignPaymentOrder Write down who signed a payment
+	// (PUT /accounts/{id}/payment-orders/{item}/signatures)
+	SignPaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params SignPaymentOrderParams)
 	// SaveAccountPeople Say who owns an account and who signs
 	// (PUT /accounts/{id}/people)
 	SaveAccountPeople(w http.ResponseWriter, r *http.Request, id Id, params SaveAccountPeopleParams)
@@ -13267,6 +13944,9 @@ type ServerInterface interface {
 	// ChangeAccountStatus Close an account, withdraw a new one, wake one up or give back unclaimed money
 	// (PUT /accounts/{id}/status)
 	ChangeAccountStatus(w http.ResponseWriter, r *http.Request, id Id, params ChangeAccountStatusParams)
+	// SaveAccountTerm Say what happens when a deposit ends, and where its interest goes
+	// (PUT /accounts/{id}/term)
+	SaveAccountTerm(w http.ResponseWriter, r *http.Request, id Id, params SaveAccountTermParams)
 	// TransferMoney Move money from this account to another one
 	// (POST /accounts/{id}/transfers)
 	TransferMoney(w http.ResponseWriter, r *http.Request, id Id, params TransferMoneyParams)
@@ -14032,6 +14712,9 @@ type ServerInterface interface {
 	// SaveStandIn Let somebody check for a person who is away
 	// (PUT /stand-ins/{id})
 	SaveStandIn(w http.ResponseWriter, r *http.Request, id Id, params SaveStandInParams)
+	// ListStandingInstructions Standing instructions, the newest first
+	// (GET /standing-instructions)
+	ListStandingInstructions(w http.ResponseWriter, r *http.Request, params ListStandingInstructionsParams)
 	// ListSurveys The surveys of today with their questions
 	// (GET /surveys)
 	ListSurveys(w http.ResponseWriter, r *http.Request)
@@ -14654,6 +15337,19 @@ func (siw *ServerInterfaceWrapper) ListAccounts(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	// ------------- Optional query parameter "ends_by" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ends_by", r.URL.Query(), &params.EndsBy, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ends_by"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ends_by", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "cursor" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -15213,6 +15909,234 @@ func (siw *ServerInterfaceWrapper) DepositMoney(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetAccountEnding operation middleware
+func (siw *ServerInterfaceWrapper) GetAccountEnding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAccountEnding(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddStandingInstruction operation middleware
+func (siw *ServerInterfaceWrapper) AddStandingInstruction(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddStandingInstructionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddStandingInstruction(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndStandingInstruction operation middleware
+func (siw *ServerInterfaceWrapper) EndStandingInstruction(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndStandingInstructionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndStandingInstruction(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListAccountMovements operation middleware
 func (siw *ServerInterfaceWrapper) ListAccountMovements(w http.ResponseWriter, r *http.Request) {
 
@@ -15298,6 +16222,208 @@ func (siw *ServerInterfaceWrapper) ListAccountMovements(w http.ResponseWriter, r
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListAccountMovements(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GiveAccountNotice operation middleware
+func (siw *ServerInterfaceWrapper) GiveAccountNotice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GiveAccountNoticeParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GiveAccountNotice(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndAccountNotice operation middleware
+func (siw *ServerInterfaceWrapper) EndAccountNotice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndAccountNoticeParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndAccountNotice(w, r, id, item, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -15693,6 +16819,309 @@ func (siw *ServerInterfaceWrapper) SaveAccountOverdraft(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// WritePaymentOrder operation middleware
+func (siw *ServerInterfaceWrapper) WritePaymentOrder(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params WritePaymentOrderParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.WritePaymentOrder(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndPaymentOrder operation middleware
+func (siw *ServerInterfaceWrapper) EndPaymentOrder(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndPaymentOrderParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndPaymentOrder(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SignPaymentOrder operation middleware
+func (siw *ServerInterfaceWrapper) SignPaymentOrder(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "item" -------------
+	var item AccountItem
+
+	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SignPaymentOrderParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SignPaymentOrder(w, r, id, item, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // SaveAccountPeople operation middleware
 func (siw *ServerInterfaceWrapper) SaveAccountPeople(w http.ResponseWriter, r *http.Request) {
 
@@ -15960,6 +17389,98 @@ func (siw *ServerInterfaceWrapper) ChangeAccountStatus(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ChangeAccountStatus(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAccountTerm operation middleware
+func (siw *ServerInterfaceWrapper) SaveAccountTerm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveAccountTermParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAccountTerm(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -30415,6 +31936,104 @@ func (siw *ServerInterfaceWrapper) SaveStandIn(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListStandingInstructions operation middleware
+func (siw *ServerInterfaceWrapper) ListStandingInstructions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStandingInstructionsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStandingInstructions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListSurveys operation middleware
 func (siw *ServerInterfaceWrapper) ListSurveys(w http.ResponseWriter, r *http.Request) {
 
@@ -32805,6 +34424,16 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/orders/{item}/end", wrapper.EndAccountOrder)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/charges/{item}", wrapper.AddAccountCharge)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/charges/{item}/end", wrapper.EndAccountCharge)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/term", wrapper.SaveAccountTerm)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/accounts/{id}/ending", wrapper.GetAccountEnding)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/notices/{item}", wrapper.GiveAccountNotice)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/notices/{item}/end", wrapper.EndAccountNotice)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/payment-orders/{item}", wrapper.WritePaymentOrder)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/payment-orders/{item}/signatures", wrapper.SignPaymentOrder)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/payment-orders/{item}/end", wrapper.EndPaymentOrder)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/instructions/{item}", wrapper.AddStandingInstruction)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/instructions/{item}/end", wrapper.EndStandingInstruction)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/standing-instructions", wrapper.ListStandingInstructions)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/people", wrapper.SaveAccountPeople)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/overdraft", wrapper.SaveAccountOverdraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/staff", wrapper.AssignAccount)
@@ -33441,6 +35070,157 @@ func (response DepositMoneydefaultApplicationProblemPlusJSONResponse) VisitDepos
 	return err
 }
 
+type GetAccountEndingRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetAccountEndingResponseObject interface {
+	VisitGetAccountEndingResponse(w http.ResponseWriter) error
+}
+
+type GetAccountEnding200JSONResponse AccountEnding
+
+func (response GetAccountEnding200JSONResponse) VisitGetAccountEndingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAccountEndingdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAccountEndingdefaultApplicationProblemPlusJSONResponse) VisitGetAccountEndingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddStandingInstructionRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params AddStandingInstructionParams
+	Body   *AddStandingInstructionJSONRequestBody
+}
+
+type AddStandingInstructionResponseObject interface {
+	VisitAddStandingInstructionResponse(w http.ResponseWriter) error
+}
+
+type AddStandingInstruction200JSONResponse struct{ SavedJSONResponse }
+
+func (response AddStandingInstruction200JSONResponse) VisitAddStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddStandingInstruction202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddStandingInstruction202JSONResponse) VisitAddStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddStandingInstructiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddStandingInstructiondefaultApplicationProblemPlusJSONResponse) VisitAddStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndStandingInstructionRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params EndStandingInstructionParams
+	Body   *EndStandingInstructionJSONRequestBody
+}
+
+type EndStandingInstructionResponseObject interface {
+	VisitEndStandingInstructionResponse(w http.ResponseWriter) error
+}
+
+type EndStandingInstruction200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndStandingInstruction200JSONResponse) VisitEndStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndStandingInstruction202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndStandingInstruction202JSONResponse) VisitEndStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndStandingInstructiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndStandingInstructiondefaultApplicationProblemPlusJSONResponse) VisitEndStandingInstructionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListAccountMovementsRequestObject struct {
 	Id     Id `json:"id"`
 	Params ListAccountMovementsParams
@@ -33470,6 +35250,118 @@ type ListAccountMovementsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListAccountMovementsdefaultApplicationProblemPlusJSONResponse) VisitListAccountMovementsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveAccountNoticeRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params GiveAccountNoticeParams
+	Body   *GiveAccountNoticeJSONRequestBody
+}
+
+type GiveAccountNoticeResponseObject interface {
+	VisitGiveAccountNoticeResponse(w http.ResponseWriter) error
+}
+
+type GiveAccountNotice200JSONResponse struct{ SavedJSONResponse }
+
+func (response GiveAccountNotice200JSONResponse) VisitGiveAccountNoticeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveAccountNotice202JSONResponse struct{ WaitsJSONResponse }
+
+func (response GiveAccountNotice202JSONResponse) VisitGiveAccountNoticeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveAccountNoticedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GiveAccountNoticedefaultApplicationProblemPlusJSONResponse) VisitGiveAccountNoticeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndAccountNoticeRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params EndAccountNoticeParams
+	Body   *EndAccountNoticeJSONRequestBody
+}
+
+type EndAccountNoticeResponseObject interface {
+	VisitEndAccountNoticeResponse(w http.ResponseWriter) error
+}
+
+type EndAccountNotice200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndAccountNotice200JSONResponse) VisitEndAccountNoticeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndAccountNotice202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndAccountNotice202JSONResponse) VisitEndAccountNoticeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndAccountNoticedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndAccountNoticedefaultApplicationProblemPlusJSONResponse) VisitEndAccountNoticeResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -33703,6 +35595,174 @@ func (response SaveAccountOverdraftdefaultApplicationProblemPlusJSONResponse) Vi
 	return err
 }
 
+type WritePaymentOrderRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params WritePaymentOrderParams
+	Body   *WritePaymentOrderJSONRequestBody
+}
+
+type WritePaymentOrderResponseObject interface {
+	VisitWritePaymentOrderResponse(w http.ResponseWriter) error
+}
+
+type WritePaymentOrder200JSONResponse struct{ SavedJSONResponse }
+
+func (response WritePaymentOrder200JSONResponse) VisitWritePaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WritePaymentOrder202JSONResponse struct{ WaitsJSONResponse }
+
+func (response WritePaymentOrder202JSONResponse) VisitWritePaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type WritePaymentOrderdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response WritePaymentOrderdefaultApplicationProblemPlusJSONResponse) VisitWritePaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndPaymentOrderRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params EndPaymentOrderParams
+	Body   *EndPaymentOrderJSONRequestBody
+}
+
+type EndPaymentOrderResponseObject interface {
+	VisitEndPaymentOrderResponse(w http.ResponseWriter) error
+}
+
+type EndPaymentOrder200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndPaymentOrder200JSONResponse) VisitEndPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndPaymentOrder202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndPaymentOrder202JSONResponse) VisitEndPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndPaymentOrderdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndPaymentOrderdefaultApplicationProblemPlusJSONResponse) VisitEndPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignPaymentOrderRequestObject struct {
+	Id     Id          `json:"id"`
+	Item   AccountItem `json:"item"`
+	Params SignPaymentOrderParams
+	Body   *SignPaymentOrderJSONRequestBody
+}
+
+type SignPaymentOrderResponseObject interface {
+	VisitSignPaymentOrderResponse(w http.ResponseWriter) error
+}
+
+type SignPaymentOrder200JSONResponse struct{ SavedJSONResponse }
+
+func (response SignPaymentOrder200JSONResponse) VisitSignPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignPaymentOrder202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SignPaymentOrder202JSONResponse) VisitSignPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SignPaymentOrderdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SignPaymentOrderdefaultApplicationProblemPlusJSONResponse) VisitSignPaymentOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type SaveAccountPeopleRequestObject struct {
 	Id     Id `json:"id"`
 	Params SaveAccountPeopleParams
@@ -33857,6 +35917,61 @@ type ChangeAccountStatusdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ChangeAccountStatusdefaultApplicationProblemPlusJSONResponse) VisitChangeAccountStatusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAccountTermRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveAccountTermParams
+	Body   *SaveAccountTermJSONRequestBody
+}
+
+type SaveAccountTermResponseObject interface {
+	VisitSaveAccountTermResponse(w http.ResponseWriter) error
+}
+
+type SaveAccountTerm200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveAccountTerm200JSONResponse) VisitSaveAccountTermResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAccountTerm202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveAccountTerm202JSONResponse) VisitSaveAccountTermResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAccountTermdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAccountTermdefaultApplicationProblemPlusJSONResponse) VisitSaveAccountTermResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -45340,6 +47455,45 @@ func (response SaveStandIndefaultApplicationProblemPlusJSONResponse) VisitSaveSt
 	return err
 }
 
+type ListStandingInstructionsRequestObject struct {
+	Params ListStandingInstructionsParams
+}
+
+type ListStandingInstructionsResponseObject interface {
+	VisitListStandingInstructionsResponse(w http.ResponseWriter) error
+}
+
+type ListStandingInstructions200JSONResponse StandingList
+
+func (response ListStandingInstructions200JSONResponse) VisitListStandingInstructionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStandingInstructionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListStandingInstructionsdefaultApplicationProblemPlusJSONResponse) VisitListStandingInstructionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListSurveysRequestObject struct {
 }
 
@@ -46886,9 +49040,24 @@ type StrictServerInterface interface {
 	// DepositMoney Pay money into an account
 	// (POST /accounts/{id}/deposits)
 	DepositMoney(ctx context.Context, request DepositMoneyRequestObject) (DepositMoneyResponseObject, error)
+	// GetAccountEnding What the client gets when the account ends today, and at the end of its term
+	// (GET /accounts/{id}/ending)
+	GetAccountEnding(ctx context.Context, request GetAccountEndingRequestObject) (GetAccountEndingResponseObject, error)
+	// AddStandingInstruction Move money to another account again and again
+	// (PUT /accounts/{id}/instructions/{item})
+	AddStandingInstruction(ctx context.Context, request AddStandingInstructionRequestObject) (AddStandingInstructionResponseObject, error)
+	// EndStandingInstruction End a standing instruction
+	// (PUT /accounts/{id}/instructions/{item}/end)
+	EndStandingInstruction(ctx context.Context, request EndStandingInstructionRequestObject) (EndStandingInstructionResponseObject, error)
 	// ListAccountMovements What came in and went out, the newest first
 	// (GET /accounts/{id}/movements)
 	ListAccountMovements(ctx context.Context, request ListAccountMovementsRequestObject) (ListAccountMovementsResponseObject, error)
+	// GiveAccountNotice Write down that the client wants money after the days of notice
+	// (PUT /accounts/{id}/notices/{item})
+	GiveAccountNotice(ctx context.Context, request GiveAccountNoticeRequestObject) (GiveAccountNoticeResponseObject, error)
+	// EndAccountNotice The client does not want the money any more
+	// (PUT /accounts/{id}/notices/{item}/end)
+	EndAccountNotice(ctx context.Context, request EndAccountNoticeRequestObject) (EndAccountNoticeResponseObject, error)
 	// OpenAccount Open an account for a client
 	// (PUT /accounts/{id}/opening)
 	OpenAccount(ctx context.Context, request OpenAccountRequestObject) (OpenAccountResponseObject, error)
@@ -46901,6 +49070,15 @@ type StrictServerInterface interface {
 	// SaveAccountOverdraft Say how far an account may go below zero
 	// (PUT /accounts/{id}/overdraft)
 	SaveAccountOverdraft(ctx context.Context, request SaveAccountOverdraftRequestObject) (SaveAccountOverdraftResponseObject, error)
+	// WritePaymentOrder Prepare a payment that waits until everybody signed who must
+	// (PUT /accounts/{id}/payment-orders/{item})
+	WritePaymentOrder(ctx context.Context, request WritePaymentOrderRequestObject) (WritePaymentOrderResponseObject, error)
+	// EndPaymentOrder A prepared payment is not wanted any more
+	// (PUT /accounts/{id}/payment-orders/{item}/end)
+	EndPaymentOrder(ctx context.Context, request EndPaymentOrderRequestObject) (EndPaymentOrderResponseObject, error)
+	// SignPaymentOrder Write down who signed a payment
+	// (PUT /accounts/{id}/payment-orders/{item}/signatures)
+	SignPaymentOrder(ctx context.Context, request SignPaymentOrderRequestObject) (SignPaymentOrderResponseObject, error)
 	// SaveAccountPeople Say who owns an account and who signs
 	// (PUT /accounts/{id}/people)
 	SaveAccountPeople(ctx context.Context, request SaveAccountPeopleRequestObject) (SaveAccountPeopleResponseObject, error)
@@ -46910,6 +49088,9 @@ type StrictServerInterface interface {
 	// ChangeAccountStatus Close an account, withdraw a new one, wake one up or give back unclaimed money
 	// (PUT /accounts/{id}/status)
 	ChangeAccountStatus(ctx context.Context, request ChangeAccountStatusRequestObject) (ChangeAccountStatusResponseObject, error)
+	// SaveAccountTerm Say what happens when a deposit ends, and where its interest goes
+	// (PUT /accounts/{id}/term)
+	SaveAccountTerm(ctx context.Context, request SaveAccountTermRequestObject) (SaveAccountTermResponseObject, error)
 	// TransferMoney Move money from this account to another one
 	// (POST /accounts/{id}/transfers)
 	TransferMoney(ctx context.Context, request TransferMoneyRequestObject) (TransferMoneyResponseObject, error)
@@ -47675,6 +49856,9 @@ type StrictServerInterface interface {
 	// SaveStandIn Let somebody check for a person who is away
 	// (PUT /stand-ins/{id})
 	SaveStandIn(ctx context.Context, request SaveStandInRequestObject) (SaveStandInResponseObject, error)
+	// ListStandingInstructions Standing instructions, the newest first
+	// (GET /standing-instructions)
+	ListStandingInstructions(ctx context.Context, request ListStandingInstructionsRequestObject) (ListStandingInstructionsResponseObject, error)
 	// ListSurveys The surveys of today with their questions
 	// (GET /surveys)
 	ListSurveys(ctx context.Context, request ListSurveysRequestObject) (ListSurveysResponseObject, error)
@@ -48214,6 +50398,102 @@ func (sh *strictHandler) DepositMoney(w http.ResponseWriter, r *http.Request, id
 	}
 }
 
+// GetAccountEnding operation middleware
+func (sh *strictHandler) GetAccountEnding(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetAccountEndingRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAccountEnding(ctx, request.(GetAccountEndingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAccountEnding")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAccountEndingResponseObject); ok {
+		if err := validResponse.VisitGetAccountEndingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddStandingInstruction operation middleware
+func (sh *strictHandler) AddStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params AddStandingInstructionParams) {
+	var request AddStandingInstructionRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body AddStandingInstructionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddStandingInstruction(ctx, request.(AddStandingInstructionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddStandingInstruction")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddStandingInstructionResponseObject); ok {
+		if err := validResponse.VisitAddStandingInstructionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndStandingInstruction operation middleware
+func (sh *strictHandler) EndStandingInstruction(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndStandingInstructionParams) {
+	var request EndStandingInstructionRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body EndStandingInstructionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndStandingInstruction(ctx, request.(EndStandingInstructionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndStandingInstruction")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndStandingInstructionResponseObject); ok {
+		if err := validResponse.VisitEndStandingInstructionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListAccountMovements operation middleware
 func (sh *strictHandler) ListAccountMovements(w http.ResponseWriter, r *http.Request, id Id, params ListAccountMovementsParams) {
 	var request ListAccountMovementsRequestObject
@@ -48234,6 +50514,76 @@ func (sh *strictHandler) ListAccountMovements(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListAccountMovementsResponseObject); ok {
 		if err := validResponse.VisitListAccountMovementsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GiveAccountNotice operation middleware
+func (sh *strictHandler) GiveAccountNotice(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params GiveAccountNoticeParams) {
+	var request GiveAccountNoticeRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body GiveAccountNoticeJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GiveAccountNotice(ctx, request.(GiveAccountNoticeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GiveAccountNotice")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GiveAccountNoticeResponseObject); ok {
+		if err := validResponse.VisitGiveAccountNoticeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndAccountNotice operation middleware
+func (sh *strictHandler) EndAccountNotice(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndAccountNoticeParams) {
+	var request EndAccountNoticeRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body EndAccountNoticeJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndAccountNotice(ctx, request.(EndAccountNoticeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndAccountNotice")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndAccountNoticeResponseObject); ok {
+		if err := validResponse.VisitEndAccountNoticeResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -48379,6 +50729,111 @@ func (sh *strictHandler) SaveAccountOverdraft(w http.ResponseWriter, r *http.Req
 	}
 }
 
+// WritePaymentOrder operation middleware
+func (sh *strictHandler) WritePaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params WritePaymentOrderParams) {
+	var request WritePaymentOrderRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body WritePaymentOrderJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.WritePaymentOrder(ctx, request.(WritePaymentOrderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WritePaymentOrder")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(WritePaymentOrderResponseObject); ok {
+		if err := validResponse.VisitWritePaymentOrderResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndPaymentOrder operation middleware
+func (sh *strictHandler) EndPaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params EndPaymentOrderParams) {
+	var request EndPaymentOrderRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body EndPaymentOrderJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndPaymentOrder(ctx, request.(EndPaymentOrderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndPaymentOrder")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndPaymentOrderResponseObject); ok {
+		if err := validResponse.VisitEndPaymentOrderResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SignPaymentOrder operation middleware
+func (sh *strictHandler) SignPaymentOrder(w http.ResponseWriter, r *http.Request, id Id, item AccountItem, params SignPaymentOrderParams) {
+	var request SignPaymentOrderRequestObject
+
+	request.Id = id
+	request.Item = item
+	request.Params = params
+
+	var body SignPaymentOrderJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SignPaymentOrder(ctx, request.(SignPaymentOrderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SignPaymentOrder")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SignPaymentOrderResponseObject); ok {
+		if err := validResponse.VisitSignPaymentOrderResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // SaveAccountPeople operation middleware
 func (sh *strictHandler) SaveAccountPeople(w http.ResponseWriter, r *http.Request, id Id, params SaveAccountPeopleParams) {
 	var request SaveAccountPeopleRequestObject
@@ -48474,6 +50929,40 @@ func (sh *strictHandler) ChangeAccountStatus(w http.ResponseWriter, r *http.Requ
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ChangeAccountStatusResponseObject); ok {
 		if err := validResponse.VisitChangeAccountStatusResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAccountTerm operation middleware
+func (sh *strictHandler) SaveAccountTerm(w http.ResponseWriter, r *http.Request, id Id, params SaveAccountTermParams) {
+	var request SaveAccountTermRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveAccountTermJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAccountTerm(ctx, request.(SaveAccountTermRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAccountTerm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAccountTermResponseObject); ok {
+		if err := validResponse.VisitSaveAccountTermResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -55951,6 +58440,32 @@ func (sh *strictHandler) SaveStandIn(w http.ResponseWriter, r *http.Request, id 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveStandInResponseObject); ok {
 		if err := validResponse.VisitSaveStandInResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListStandingInstructions operation middleware
+func (sh *strictHandler) ListStandingInstructions(w http.ResponseWriter, r *http.Request, params ListStandingInstructionsParams) {
+	var request ListStandingInstructionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListStandingInstructions(ctx, request.(ListStandingInstructionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStandingInstructions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListStandingInstructionsResponseObject); ok {
+		if err := validResponse.VisitListStandingInstructionsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

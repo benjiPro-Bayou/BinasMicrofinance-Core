@@ -31,6 +31,7 @@ type seen struct {
 	money ledger.Held
 	stops []stop
 	terms products.AccountTerms
+	term  *term
 }
 
 func (s seen) text(d decimal.Decimal) string {
@@ -39,7 +40,7 @@ func (s seen) text(d decimal.Decimal) string {
 
 // usable is what the client can take out now.
 func (s seen) usable() decimal.Decimal {
-	if s.status != coreapi.AccountActive || stopped(s.stops, true) {
+	if s.status != coreapi.AccountActive || stopped(s.stops, true) || s.term.runs() && !s.terms.Deposit.Withdrawals {
 		return decimal.Zero
 	}
 	return decimal.Max(available(s.money.Balance, s.floor(s.terms), s.stops), decimal.Zero)
@@ -58,12 +59,18 @@ func look(ctx context.Context, q database.Querier, list []account, today day.Dat
 	if err != nil {
 		return nil, err
 	}
+	agreed, err := termsNow(ctx, q, ids)
+	if err != nil {
+		return nil, err
+	}
 	out, known := make([]seen, len(list)), terms{}
 	for n, a := range list {
 		out[n] = seen{account: a, money: money[a.id]}
-		if out[n].terms, err = known.of(ctx, q, a.product, today); err != nil {
+		if out[n].terms, err = known.of(ctx, q, a, today); err != nil {
 			return nil, err
 		}
+		out[n].term = agreed[a.id]
+		out[n].term.agree(&out[n].terms)
 		for _, s := range open {
 			if s.account == a.id {
 				out[n].stops = append(out[n].stops, s)
@@ -97,6 +104,9 @@ func show(ctx context.Context, q database.Querier, list []seen) ([]coreapi.Accou
 		out[n] = coreapi.Account{Id: s.id, Kind: s.kind, Number: s.number, Client: short(s.client, names[s.client]), Office: coreapi.Named{Id: s.office, Name: offices[s.office]},
 			Product: coreapi.Named{Id: s.product, Name: s.terms.Name}, Status: s.status, Blocked: stopped(s.stops, true), Currency: s.currency, Balance: s.text(s.money.Balance),
 			Available: s.text(s.usable()), OpenedOn: s.openedOn, UsedOn: s.usedOn}
+		if s.term != nil {
+			out[n].EndsOn = s.term.until
+		}
 		if s.staff != nil {
 			out[n].Staff = &coreapi.Named{Id: *s.staff, Name: people[*s.staff]}
 		}
@@ -143,6 +153,9 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 	}
 	if p.Client != nil {
 		and(`(a.client_id = ? OR a.id IN (SELECT account_id FROM accounts.person WHERE client_id = ? AND until_on IS NULL))`, *p.Client)
+	}
+	if p.EndsBy != nil {
+		and(`a.id IN (SELECT account_id FROM accounts.term WHERE status = 'open' AND until_on <= ?)`, *p.EndsBy)
 	}
 	if p.Staff != nil {
 		if id, err := uuid.Parse(*p.Staff); err == nil {
@@ -315,7 +328,7 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Acc
 	for _, c := range t.Charges {
 		out.Rules.Charges = append(out.Rules.Charges, coreapi.AccountRuleCharge{Id: c.ID, Name: c.Name, When: c.When})
 	}
-	return out, nil
+	return out, s.more(ctx, q, today, &out)
 }
 
 // Movements gives what came in and went out, the newest first.
