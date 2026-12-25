@@ -14,14 +14,14 @@ import type { Known } from './loan';
 import { zero } from './parts';
 import { extras, read, some } from './words';
 
-type Preview = Schemas['LoanPaymentPreview'];
-type Signed = { ids?: string[]; missing: boolean };
-const nobody: Signed = { missing: true };
+export type Preview = Schemas['LoanPaymentPreview'];
+export type Signed = { ids?: string[]; missing: boolean };
+export const nobody: Signed = { missing: true };
 
-const usePreview = (id: string) => useLoad(`payment of ${id}`, (signal) => core.GET('/loans/{id}/payment', { params: { path: { id } }, signal }));
+export const usePreview = (id: string) => useLoad(`payment of ${id}`, (signal) => core.GET('/loans/{id}/payment', { params: { path: { id } }, signal }));
 
 /** Who signed, for an account with several people. It is read when an account is chosen. */
-function Signers({ id, sum, onChange }: { id: string; sum: string; onChange: (s: Signed) => void }) {
+export function Signers({ id, sum, onChange }: { id: string; sum: string; onChange: (s: Signed) => void }) {
   const account = useLoad(`account ${id}`, (signal) => core.GET('/accounts/{id}', { params: { path: { id } }, signal }));
   return <Loaded from={account}>{(of) => <SignersOf account={of} sum={sum} onChange={onChange} />}</Loaded>;
 }
@@ -33,12 +33,12 @@ function SignersOf({ account, sum, onChange }: { account: Schemas['AccountFull']
   return field;
 }
 
-function AccountChoice({ p, value, onChange, problem, label = 'Savings account' }: { p: Preview; value: string; onChange: (id: string) => void; problem?: string; label?: string }) {
+export function AccountChoice({ p, value, onChange, problem, label = 'Savings account' }: { p: Preview; value: string; onChange: (id: string) => void; problem?: string; label?: string }) {
   return <SelectField label={label} required value={value} onChange={(e) => onChange(e.target.value)} problem={problem} options={[{ value: '', name: 'Choose' }, ...p.accounts.map((a) => ({ value: a.id, name: `${a.number}, ${a.owner}, ${amount(a.available)}` }))]} />;
 }
 
-const usual = (p: Preview, id?: string) => p.accounts.find((a) => a.id === id)?.id ?? p.accounts[0]?.id ?? '';
-const NoAccount = ({ currency }: { currency: string }) => <Note tone="wait">Nobody of this loan has an active savings account in {currency}. <Link href="/back-office/savings/new">Open one</Link></Note>;
+export const usual = (p: Preview, id?: string) => p.accounts.find((a) => a.id === id)?.id ?? p.accounts[0]?.id ?? '';
+export const NoAccount = ({ currency }: { currency: string }) => <Note tone="wait">Nobody of this loan has an active savings account in {currency}. <Link href="/back-office/savings/new">Open one</Link></Note>;
 
 /** A payment from savings. What it does is shown before it is sent. */
 export function PayLoan(known: Known) {

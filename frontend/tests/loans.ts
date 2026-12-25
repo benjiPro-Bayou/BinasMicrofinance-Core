@@ -27,7 +27,7 @@ export async function lends(page: Page, more: object = {}) {
   const result = await tried.json() as unknown;
   const product = `Loan ${word}`;
   const id = newRequestNumber();
-  await put(page, `/products/loan/${id}`, { name: product, short_name: word.slice(-4), status: 'active', content, version: 0, tested: { sample, result } });
+  await put(page, `/products/loan/${id}`, { name: product, short_name: word.slice(-10), status: 'active', content, version: 0, tested: { sample, result } });
   return { office_id, officer, officerName: `Selam ${word}`, product, id };
 }
 
