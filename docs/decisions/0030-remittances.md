@@ -19,6 +19,10 @@ and has to read it from the paper. Each search is in the trail, also one that fo
 the database refuses everything else. There is no way to take back a payout, because the
 person with the cash has left.
 
+**What waits is compared with the books every night.** Each remittance keeps the ledger
+account where its money lies. Nobody books on that account by hand, and the day end stops
+when the open remittances and the account differ in any office.
+
 **The fee is earned when the money is sent.** It comes back only on the same day, when
 the sending was a mistake. After the last day the receiver cannot fetch it any more, and
 the sender gets the amount without the fee. It never becomes income of the institution.

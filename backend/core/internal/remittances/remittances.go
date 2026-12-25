@@ -227,9 +227,9 @@ func Send(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, in 
 	}
 	last := c.BusinessDate.Add(r.days)
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO remittances.remittance (id, office_id, user_id, account_id, client_id, currency, amount, fee, receipt, reference, reference_found, reference_end, receiver, phone, paper_found, note, business_date, last_day, held, change_id, request_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, (SELECT approval_id FROM platform.change WHERE id = $20))`,
-		id, d.Office, c.Actor.ID, account.ID, account.Client, currency.Code(), amount.Decimal(), fee.Decimal(), b.receipt, sealed, k.SearchValue(referencePlace, reference), reference[len(reference)-4:],
+		INSERT INTO remittances.remittance (id, office_id, user_id, account_id, client_id, currency, amount, fee, owed_id, receipt, reference, reference_found, reference_end, receiver, phone, paper_found, note, business_date, last_day, held, change_id, request_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, (SELECT approval_id FROM platform.change WHERE id = $21))`,
+		id, d.Office, c.Actor.ID, account.ID, account.Client, currency.Code(), amount.Decimal(), fee.Decimal(), owed, b.receipt, sealed, k.SearchValue(referencePlace, reference), reference[len(reference)-4:],
 		to.name, phone, to.paper, in.Note, c.BusinessDate, last, held, c.ID); err != nil {
 		return out, err
 	}
@@ -369,12 +369,8 @@ func end(ctx context.Context, tx pgx.Tx, c change.Record, d cash.Desk, x row, e 
 	if err != nil {
 		return out, err
 	}
-	owed, err := ledger.AccountFor(ctx, tx, ledger.RemittancesToPay)
-	if err != nil {
-		return out, err
-	}
 	// The branch that took the money owes it, wherever it is paid.
-	lines, all := []ledger.Line{{Office: x.Office, Account: owed, Debit: amount}}, amount
+	lines, all := []ledger.Line{{Office: x.Office, Account: x.owed, Debit: amount}}, amount
 	if fee.IsPositive() {
 		income, err := ledger.AccountFor(ctx, tx, ledger.RemittanceFees)
 		if err != nil {

@@ -94,7 +94,7 @@ func SaveAccount(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, 
 	}
 	if in.Manual != coreapi.LedgerManualNone {
 		for _, name := range notByHand {
-			if used, err := chosen(ctx, tx, name); err != nil {
+			if used, err := Chosen(ctx, tx, name); err != nil {
 				return 0, err
 			} else if used == id {
 				return 0, httpapi.Wrong("manual", "system_account", "only the system books on this account")
@@ -234,7 +234,7 @@ func SaveActivity(ctx context.Context, tx pgx.Tx, c change.Record, name string, 
 		if a.Manual != coreapi.LedgerManualNone {
 			return 0, httpapi.Wrong("account_id", "system_account", "only the system books on this account, so choose one that takes no entries by hand")
 		}
-		before, err := chosen(ctx, tx, activities[n].name)
+		before, err := Chosen(ctx, tx, activities[n].name)
 		if err != nil {
 			return 0, err
 		}
@@ -265,7 +265,7 @@ func SaveActivity(ctx context.Context, tx pgx.Tx, c change.Record, name string, 
 }
 
 // chosen gives the account of an activity, or nothing.
-func chosen(ctx context.Context, q database.Querier, name Activity) (id uuid.UUID, err error) {
+func Chosen(ctx context.Context, q database.Querier, name Activity) (id uuid.UUID, err error) {
 	err = q.QueryRow(ctx, `SELECT account_id FROM ledger.mapping WHERE activity = $1`, name).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return id, nil

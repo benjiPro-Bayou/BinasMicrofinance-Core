@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/remittances"
 )
 
 // teller opens a drawer with 20,000 at another branch than Bole.
@@ -54,6 +55,7 @@ func TestRemittances(t *testing.T) {
 	id := x.remits(x.abel, "7850", lulit, "")
 	path := "/remittances/" + id
 	same(t, "with the fee of 10 and half a percent", cashAt(x.abel), "47899.25")
+	x.remittancesFit()
 	x.expect("owed and earned", x.balance("22400")+", "+x.balance("41300"), "ETB 7850.00, ETB 49.25")
 
 	sent := x.abel.read(path)
@@ -118,6 +120,7 @@ func TestRemittances(t *testing.T) {
 		"\n- | - | - | - | - | - | 7850.00 | 49.25 | 0.00 | - | - | - | - | -")
 	x.balanced()
 	x.booksFit()
+	x.remittancesFit()
 }
 
 // The sender can correct the receiver or get the money back, and a day has an
@@ -159,6 +162,7 @@ func TestRemittancesBack(t *testing.T) {
 	x.hana.does("/remittances/"+last+"/return", object{"reason": "Nobody came", "seen": true}, "")
 	x.balanced()
 	x.booksFit()
+	x.remittancesFit()
 }
 
 // A name like one on a watch list is held for head office. The branch hears
@@ -189,4 +193,31 @@ func TestRemittancesHeld(t *testing.T) {
 		}
 	}
 	x.balanced()
+	x.remittancesFit()
+}
+
+func (x *served) remittancesFit() {
+	x.t.Helper()
+	wrong, err := remittances.Check(ctx, x.copy.db.App)
+	if err != nil {
+		x.t.Fatal(err)
+	}
+	if len(wrong) > 0 {
+		x.t.Errorf("what waits does not fit the books: %v", wrong)
+	}
+}
+
+// What waits is compared with the books every night.
+func TestRemittancesFitTheBooks(t *testing.T) {
+	t.Parallel()
+	x := withServed(t)
+	x.remits(x.abel, "300", object{"name": "Lulit Abera"}, "")
+	x.remittancesFit()
+	if _, err := x.copy.db.Owner.Exec(ctx, `UPDATE remittances.remittance SET amount = 290`); err != nil {
+		t.Fatal(err)
+	}
+	wrong, err := remittances.Check(ctx, x.copy.db.App)
+	if err != nil || len(wrong) != 1 || wrong[0].Left != "300" || wrong[0].Right != "290" {
+		t.Errorf("a difference: %v, %v", wrong, err)
+	}
 }
