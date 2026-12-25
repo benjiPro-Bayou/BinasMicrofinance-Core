@@ -761,8 +761,6 @@ The decisions are in `docs/decisions/0022-loan-applications.md`.
 
 Limits:
 
-- The credit committee has its action, but its own page comes with the branch portal
-  (2G). Until then its members answer under "To check".
 - **The lending limits, the share of debt, the days to accept and to give the money
   back are samples.** The compliance office must confirm them before real money.
 - The credit bureau and the score are only a reminder for a person. There is no
