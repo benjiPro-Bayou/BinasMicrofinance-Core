@@ -95,6 +95,11 @@ func (a *App) GetLoanApplication(ctx context.Context, r coreapi.GetLoanApplicati
 
 func (a *App) SaveLoanApplication(ctx context.Context, r coreapi.SaveLoanApplicationRequestObject) (coreapi.SaveLoanApplicationResponseObject, error) {
 	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
+		if r.Body.Version == 0 {
+			if err := a.limits.Opens(ctx, tx, r.Body.ClientId, r.Body.ProductId); err != nil {
+				return 0, err
+			}
+		}
 		return loans.Save(ctx, tx, k, c, r.Id, *r.Body)
 	})
 	if err != nil {

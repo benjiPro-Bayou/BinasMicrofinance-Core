@@ -9,7 +9,7 @@ func priceKinds() []kind {
 				choice("applies_to", "Applies to", []string{"loan: Loan", "savings: Savings", "client: Client", "shares: Shares"}, must),
 				currency(),
 				choice("loan_when", "When", []string{"disbursal: At disbursal", "date: On a date", "installment: With each installment", "overdue: Overdue installment", "tranche: When a part is paid out"}, must, when("applies_to=loan")),
-				choice("savings_when", "When", []string{"opening: On opening", "monthly: Monthly", "yearly: Yearly", "withdrawal: Each withdrawal", "overdraft: Overdraft", "closing: On closing"}, must, when("applies_to=savings")),
+				choice("savings_when", "When", []string{"opening: On opening", "monthly: Monthly", "yearly: Yearly", "withdrawal: Each withdrawal", "overdraft: Overdraft", "missed: Missed deposit", "closing: On closing"}, must, when("applies_to=savings")),
 				choice("client_when", "When", []string{"activation: On activation", "date: On a date"}, must, when("applies_to=client")),
 				choice("shares_when", "When", []string{"purchase: At purchase", "redeem: When shares are given back", "activation: On activation"}, must, when("applies_to=shares")),
 				choice("type", "Type", []string{"flat: Flat", "amount: Percent of amount", "interest: Percent of interest", "installment: Percent of installment"}, must),

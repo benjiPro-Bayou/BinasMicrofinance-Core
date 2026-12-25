@@ -22,17 +22,20 @@ import (
 type earning struct {
 	calculation.Earned
 	again *day.Date // days from here on are counted again
+	// All that came from another system, and the rate it was earned with.
+	came        decimal.Decimal
+	broughtRate *decimal.Decimal
 }
 
 func earnings(ctx context.Context, tx pgx.Tx, ids []uuid.UUID) (map[uuid.UUID]earning, error) {
-	rows, err := tx.Query(ctx, `SELECT account_id, began, through, inside, numbers, days, units, sum, lowest, overdrawn, booked, booked_overdraft, again_from FROM accounts.interest WHERE account_id = ANY($1) ORDER BY account_id FOR UPDATE`, ids)
+	rows, err := tx.Query(ctx, `SELECT account_id, began, through, inside, numbers, days, units, sum, lowest, overdrawn, booked, booked_overdraft, again_from, brought, waits, brought_rate FROM accounts.interest WHERE account_id = ANY($1) ORDER BY account_id FOR UPDATE`, ids)
 	if err != nil {
 		return nil, err
 	}
 	out := map[uuid.UUID]earning{}
 	var id uuid.UUID
 	var e earning
-	_, err = pgx.ForEachRow(rows, []any{&id, &e.Began, &e.Through, &e.Inside, &e.Numbers, &e.Days, &e.Units, &e.Sum, &e.Lowest, &e.Overdrawn, &e.Booked, &e.BookedOverdraft, &e.again}, func() error {
+	_, err = pgx.ForEachRow(rows, []any{&id, &e.Began, &e.Through, &e.Inside, &e.Numbers, &e.Days, &e.Units, &e.Sum, &e.Lowest, &e.Overdrawn, &e.Booked, &e.BookedOverdraft, &e.again, &e.came, &e.Brought, &e.broughtRate}, func() error {
 		out[id] = e
 		return nil
 	})
@@ -42,19 +45,19 @@ func earnings(ctx context.Context, tx pgx.Tx, ids []uuid.UUID) (map[uuid.UUID]ea
 func keep(ctx context.Context, tx pgx.Tx, all map[uuid.UUID]calculation.Earned) error {
 	n := len(all)
 	ids, through, days, units := make([]uuid.UUID, 0, n), make([]day.Date, 0, n), make([]int, 0, n), make([]int, 0, n)
-	exact := make([][]decimal.Decimal, 7)
+	exact := make([][]decimal.Decimal, 8)
 	for id, e := range all {
 		ids, through, days, units = append(ids, id), append(through, e.Through), append(days, e.Days), append(units, e.Units)
-		for i, d := range []decimal.Decimal{e.Inside, e.Numbers, e.Sum, e.Lowest, e.Overdrawn, e.Booked, e.BookedOverdraft} {
+		for i, d := range []decimal.Decimal{e.Inside, e.Numbers, e.Sum, e.Lowest, e.Overdrawn, e.Booked, e.BookedOverdraft, e.Brought} {
 			exact[i] = append(exact[i], d)
 		}
 	}
 	_, err := tx.Exec(ctx, `
 		UPDATE accounts.interest i SET through = n.through, days = n.days, units = n.units, inside = n.inside, numbers = n.numbers, sum = n.sum, lowest = n.lowest, overdrawn = n.overdrawn,
-			booked = n.booked, booked_overdraft = n.booked_overdraft, again_from = NULL
-		FROM unnest($1::uuid[], $2::date[], $3::integer[], $4::integer[], $5::numeric[], $6::numeric[], $7::numeric[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[])
-			AS n (id, through, days, units, inside, numbers, sum, lowest, overdrawn, booked, booked_overdraft) WHERE i.account_id = n.id`,
-		ids, through, days, units, exact[0], exact[1], exact[2], exact[3], exact[4], exact[5], exact[6])
+			booked = n.booked, booked_overdraft = n.booked_overdraft, waits = n.waits, again_from = NULL
+		FROM unnest($1::uuid[], $2::date[], $3::integer[], $4::integer[], $5::numeric[], $6::numeric[], $7::numeric[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[], $12::numeric[])
+			AS n (id, through, days, units, inside, numbers, sum, lowest, overdrawn, booked, booked_overdraft, waits) WHERE i.account_id = n.id`,
+		ids, through, days, units, exact[0], exact[1], exact[2], exact[3], exact[4], exact[5], exact[6], exact[7])
 	return err
 }
 
@@ -149,7 +152,7 @@ func Interest(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) 
 		if err != nil {
 			return err
 		}
-		if !c.BusinessDate.Before(e.Through) {
+		if !c.BusinessDate.Before(e.Through) && (h.term == nil || e.Through.Before(*h.term.until)) {
 			next, counted, err := h.terms.Rule.Day(e, h.Balance)
 			if err != nil {
 				return err
@@ -179,6 +182,9 @@ func (h *held) recount(ctx context.Context, tx pgx.Tx, c change.Record, row earn
 	if until.Before(c.BusinessDate) {
 		until = c.BusinessDate
 	}
+	if h.term != nil && h.term.until.Before(until) {
+		until = *h.term.until // a deposit earns nothing after its end
+	}
 	if row.again == nil && until == row.Through {
 		return row.Earned, nil
 	}
@@ -186,11 +192,15 @@ func (h *held) recount(ctx context.Context, tx pgx.Tx, c change.Record, row earn
 	if row.again != nil && row.again.Before(from) {
 		from = *row.again
 	}
-	versions, err := h.versions(ctx, tx, row.Began, from, until)
+	start := h.start(row.Began)
+	versions, err := h.versions(ctx, tx, start, from, until)
 	if err != nil {
 		return row.Earned, err
 	}
-	first := calculation.LastPosting(versions, row.Began, from)
+	first, brought := calculation.LastPosting(versions, row.Began, from), decimal.Zero
+	if !start.Before(first) {
+		first, brought = start, h.brought(row)
+	}
 	rows, err := tx.Query(ctx, `SELECT kind, amount, value_on, part FROM accounts.movement WHERE account_id = $1 AND id >= $2 AND value_on >= $3`, h.id, since(first), first)
 	if err != nil {
 		return row.Earned, err
@@ -232,7 +242,7 @@ func (h *held) recount(ctx context.Context, tx pgx.Tx, c change.Record, row earn
 	}); err != nil {
 		return row.Earned, err
 	}
-	right, e, _, err := calculation.Resume(versions, row.Began, first, until, opening, ordinary)
+	right, e, _, err := calculation.Resume(versions, row.Began, first, until, opening, brought, ordinary)
 	if err != nil {
 		return e, err
 	}
@@ -273,6 +283,24 @@ func (h *held) recount(ctx context.Context, tx pgx.Tx, c change.Record, row earn
 	return e, nil
 }
 
+// start is the first day that is counted here. An account from another system
+// began before it.
+func (a account) start(began day.Date) day.Date {
+	if a.broughtOn != nil && began.Before(*a.broughtOn) {
+		return *a.broughtOn
+	}
+	return began
+}
+
+// brought is what an account had earned in another system. When the rate of a
+// deposit goes down, it goes down for those days too.
+func (h *held) brought(row earning) decimal.Decimal {
+	if row.broughtRate == nil || !row.broughtRate.IsPositive() {
+		return row.came
+	}
+	return row.came.Mul(h.terms.Rule.Bands[0].Rate).DivRound(*row.broughtRate, 20)
+}
+
 // versions gives the rules that counted for an account: every change of its
 // product reaches it on the day it begins.
 func (h *held) versions(ctx context.Context, q database.Querier, began, from, until day.Date) ([]calculation.Version, error) {
@@ -286,17 +314,21 @@ func (h *held) versions(ctx context.Context, q database.Querier, began, from, un
 	}
 	var out []calculation.Version
 	for _, on := range append([]day.Date{first}, days...) {
-		t, _, err := products.TermsOf(ctx, q, h.product, on)
+		t, err := h.termsOn(ctx, q, on)
 		if err != nil {
 			return nil, err
+		}
+		if h.term != nil {
+			t.Rule.Bands = h.terms.Rule.Bands // the agreed rate counts for all days
 		}
 		out = append(out, calculation.Version{From: on, Rule: t.Rule})
 	}
 	return out, nil
 }
 
-// settleInterest pays the interest until today, before an account ends.
-func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record) error {
+// settleInterest pays the interest until today, before an account ends. With
+// again it goes through all days once more, because the rate is another one.
+func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record, again bool) error {
 	rows, err := earnings(ctx, tx, []uuid.UUID{h.id})
 	if err != nil {
 		return err
@@ -304,6 +336,9 @@ func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record) e
 	row, there := rows[h.id]
 	if !there {
 		return errors.New("accounts: the interest of this account is missing")
+	}
+	if again {
+		row.again = &row.Began
 	}
 	books := accruals{}
 	e, err := h.recount(ctx, tx, c, row, books)
@@ -321,7 +356,7 @@ func (h *held) settleInterest(ctx context.Context, tx pgx.Tx, c change.Record) e
 	return h.post(ctx, tx, c, p)
 }
 
-func ids(ctx context.Context, tx pgx.Tx, sql string, args ...any) ([]uuid.UUID, error) {
+func ids(ctx context.Context, tx database.Querier, sql string, args ...any) ([]uuid.UUID, error) {
 	rows, err := tx.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
@@ -414,7 +449,7 @@ func Rest(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) erro
 		if len(h.stops) > 0 || !h.Balance.IsPositive() || h.terms.Books.Unclaimed == uuid.Nil {
 			continue
 		}
-		if err := h.settleInterest(ctx, tx, c); err != nil {
+		if err := h.settleInterest(ctx, tx, c, false); err != nil {
 			return err
 		}
 		all := h.Balance

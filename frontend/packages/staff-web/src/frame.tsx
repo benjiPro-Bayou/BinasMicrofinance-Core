@@ -7,6 +7,7 @@ import { Button, Card, Note, Shell, type FindRecords } from '@binas/ui-web';
 import { type Schemas } from '@binas/api-client';
 import { core, newNotice } from './core';
 import type { Environment } from './environment';
+import { kinds, placeOfAccount, statuses as accountStatuses } from './accounts/words';
 import { placeOfClient } from './clients/find';
 import { kindNames, statuses } from './clients/words';
 import { otherPortals, portalOf, portals, shownMenus, type PortalId } from './menus';
@@ -25,16 +26,28 @@ const copies: Record<Environment, string | undefined> = {
 
 const none = { toCheck: 0, mine: 0 };
 
-/** The search on top also finds clients, groups and centers. Their pages can be in another portal. */
-const findRecords = (portal: PortalId): FindRecords => async (text, signal) => {
-  const { data } = await core.GET('/search', { params: { query: { search: text } }, signal });
-  if (!data) throw new Error('no answer');
-  return { more: data.more, items: data.items.map((c) => {
-    const path = placeOfClient(c);
+/** The search on top also finds clients, groups and centers, and with a number also accounts and shares. Their pages can be in another portal. */
+const findRecords = (portal: PortalId, may: { clients: boolean; accounts: boolean; shares: boolean }): FindRecords => async (text, signal) => {
+  const number = /\d{3}/.test(text);
+  const query = { search: text, limit: 5 };
+  const [clients, accounts, shares] = await Promise.all([
+    may.clients ? core.GET('/search', { params: { query: { search: text } }, signal }) : undefined,
+    may.accounts && number ? core.GET('/accounts', { params: { query }, signal }) : undefined,
+    may.shares && number ? core.GET('/share-accounts', { params: { query }, signal }) : undefined,
+  ]);
+  if ([clients, accounts, shares].some((a) => a && !a.data)) throw new Error('no answer');
+  const found = (name: string, what: string, office: string, status: string | undefined, path: string) => {
     const home = portalOf(path);
-    const state = c.status === 'active' ? [] : [statuses[c.status as keyof typeof statuses]?.[0].toLowerCase() ?? c.status];
-    return { name: c.name, where: [`${kindNames[c.kind as keyof typeof kindNames] ?? c.kind} ${c.number}`, c.office, ...state].join(', '), path, base: home && home.id !== portal ? home.base : undefined };
-  }) };
+    return { name, where: [what, office, ...(status ? [status.toLowerCase()] : [])].join(', '), path, base: home && home.id !== portal ? home.base : undefined };
+  };
+  return {
+    more: [clients?.data?.more, accounts?.data?.next, shares?.data?.next].some(Boolean),
+    items: [
+      ...(accounts?.data?.items ?? []).map((a) => found(a.client.name, `${kinds[a.kind][0]} ${a.number}`, a.office.name, a.status === 'active' ? undefined : accountStatuses[a.status][0], placeOfAccount(a))),
+      ...(shares?.data?.items ?? []).map((a) => found(a.client.name, `Shares ${a.number}`, a.office.name, a.status === 'active' ? undefined : 'Closed', `/back-office/shares/${a.id}`)),
+      ...(clients?.data?.items ?? []).map((c) => found(c.name, `${kindNames[c.kind as keyof typeof kindNames] ?? c.kind} ${c.number}`, c.office, c.status === 'active' ? undefined : statuses[c.status as keyof typeof statuses]?.[0] ?? c.status, placeOfClient(c))),
+    ],
+  };
 };
 
 export function Frame({ portal, environment, children }: { portal: PortalId; environment: Environment; children: ReactNode }) {
@@ -58,8 +71,11 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
     sections: w.sections.map((s) => ({ ...s, pages: s.pages.map((p) => p.path.endsWith('/to-check') ? { ...p, badge: ownRequests(w.id) ? waiting.mine : waiting.toCheck } : p) })),
   })), [portal, live, me?.rights, look.color, waiting]);
   const others = useMemo(() => me && otherPortals(portal, live, me.rights), [portal, live, me]);
-  const mayFind = me?.rights['clients.client.view'] !== undefined;
-  const find = useMemo(() => (mayFind ? findRecords(portal) : undefined), [mayFind, portal]);
+  const find = useMemo(() => {
+    const sees = (right: string) => me?.rights[right] !== undefined;
+    const may = { clients: sees('clients.client.view'), accounts: sees('accounts.account.view'), shares: sees('shares.account.view') };
+    return may.clients || may.accounts || may.shares ? findRecords(portal, may) : undefined;
+  }, [me, portal]);
   const work = me && menus.find((w) => path.split('/')[1] === w.id)?.id;
   useEffect(() => { if (work) keepWork(portal, work); }, [portal, work]);
   if (outside) {

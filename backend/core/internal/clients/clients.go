@@ -395,6 +395,7 @@ func Shorts(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.
 // Holder is what the rules of an account ask about a client.
 type Holder struct {
 	Short
+	Staff                  *uuid.UUID // who looks after the client
 	Level                  int
 	BornOn                 *day.Date
 	Gender, Classification string
@@ -407,7 +408,7 @@ func Holders(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid
 	}
 	out := map[uuid.UUID]Holder{}
 	for _, c := range list {
-		h := Holder{Short: Short{c.name, c.number, c.kind, c.status, c.office}, Level: c.level, BornOn: c.bornOn, Classification: value(c.details.Classification)}
+		h := Holder{Short: Short{c.name, c.number, c.kind, c.status, c.office}, Staff: c.staff, Level: c.level, BornOn: c.bornOn, Classification: value(c.details.Classification)}
 		if p := c.details.Person; p != nil {
 			h.Gender = value(p.Gender)
 		}

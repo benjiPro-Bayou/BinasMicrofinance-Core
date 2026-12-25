@@ -190,7 +190,7 @@ func (m *Module) People(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 				return err
 			}
 		}
-		return h.join(ctx, tx, c, fresh)
+		return h.join(ctx, tx, c, c.BusinessDate, fresh)
 	})
 }
 
@@ -277,7 +277,15 @@ func (m *Module) Status(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 	h.reason = &in.Reason
 	if in.What == coreapi.WithdrawAccount {
 		h.status, h.closedOn = coreapi.AccountWithdrawn, &c.BusinessDate
-		return h.save(ctx, tx, c, func() error { return h.ends(ctx, tx, c) })
+		return h.save(ctx, tx, c, func() error {
+			if h.term != nil {
+				h.term.status, h.term.ended = coreapi.TermWithdrawn, &c.BusinessDate
+				if err := h.writeTerm(ctx, tx); err != nil {
+					return err
+				}
+			}
+			return h.ends(ctx, tx, c)
+		})
 	}
 	h.status, h.usedOn = coreapi.AccountActive, c.BusinessDate
 	if in.What == coreapi.WakeAccount {
@@ -311,6 +319,15 @@ func (h *held) ends(ctx context.Context, tx pgx.Tx, c change.Record) error {
 	if _, err := tx.Exec(ctx, `UPDATE accounts.stop SET ended_on = $2, end_reason = 'The account is over' WHERE account_id = $1 AND ended_on IS NULL`, h.id, c.BusinessDate); err != nil {
 		return err
 	}
+	for _, sql := range []string{
+		`UPDATE accounts.standing SET status = 'ended', reason = 'The account is over' WHERE (account_id = $1 OR to_id = $1) AND status = 'active' AND $2::date IS NOT NULL`,
+		`UPDATE accounts.payment_order SET ended_on = $2, reason = 'The account is over' WHERE account_id = $1 AND ended_on IS NULL`,
+		`UPDATE accounts.notice SET ended_on = $2, reason = 'The account is over' WHERE account_id = $1 AND ended_on IS NULL`,
+	} {
+		if _, err := tx.Exec(ctx, sql, h.id, c.BusinessDate); err != nil {
+			return err
+		}
+	}
 	return ledger.CloseCustomer(ctx, tx, h.id)
 }
 
@@ -335,30 +352,7 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 	if h.version != in.Version {
 		return 0, record.Changed
 	}
-	if err := h.usable(c.BusinessDate); err != nil {
-		return 0, err
-	}
-	if len(h.stops) > 0 {
-		return 0, problem("account_held", "something still holds this account; end that first")
-	}
-	if h.terms.Type.Withdraw != "goal" { // who gives up a goal gets the money
-		if err := h.free(c.BusinessDate); err != nil {
-			return 0, err
-		}
-	}
-	if err := h.settleInterest(ctx, tx, c); err != nil {
-		return 0, err
-	}
-	for _, ch := range h.terms.Charges {
-		if ch.When == "closing" {
-			if err := h.owe(ctx, tx, c, ch, h.Balance, false); err != nil {
-				return 0, err
-			}
-		}
-	}
-	h.overdraft = decimal.Zero // from here on only what is there counts
-	h.terms.BalanceLeast = decimal.Zero
-	if err := h.payDues(ctx, tx, c); err != nil {
+	if err := h.windUp(ctx, tx, c); err != nil {
 		return 0, err
 	}
 	var owes bool
@@ -373,7 +367,7 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 	}
 	left := h.Balance
 	if left.IsPositive() {
-		b := booking{source: "accounts.closing", about: id, office: h.office, note: in.Reason}
+		b := booking{source: "accounts.closing", about: id, office: h.office, note: in.Reason, uses: h.uses}
 		var p Payment
 		switch {
 		case (in.ToId != nil) == (in.PaymentTypeId != nil):
@@ -383,14 +377,14 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 			if to.currency != h.currency {
 				return 0, small("to_id", "this account has another currency")
 			}
-			p = h.payment(coreapi.MoveTransfer, left.Neg(), uuid.Nil)
+			p = h.sends(to, left)
 			b.move(move{h: h, kind: coreapi.MoveTransfer, amount: left.Neg()})
 			if err := m.enters(ctx, tx, c, &b, to, left); err != nil {
 				return 0, err
 			}
 		default:
 			p = h.payment(coreapi.MoveWithdrawal, left.Neg(), *in.PaymentTypeId)
-			place, err := m.way(ctx, tx, c, h, p)
+			place, err := m.way(ctx, tx, c, h, &p)
 			if err != nil {
 				return 0, err
 			}
@@ -403,7 +397,59 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 		}
 	}
 	h.status, h.closedOn, h.usedOn, h.reason = coreapi.AccountClosed, &c.BusinessDate, c.BusinessDate, &in.Reason
-	return h.save(ctx, tx, c, func() error { return h.ends(ctx, tx, c) })
+	return h.save(ctx, tx, c, func() error {
+		if h.term != nil {
+			if err := h.writeTerm(ctx, tx); err != nil {
+				return err
+			}
+		}
+		return h.ends(ctx, tx, c)
+	})
+}
+
+// windUp does what comes before an account can end: the interest until today,
+// and what closing costs.
+func (h *held) windUp(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	if err := h.usable(c.BusinessDate); err != nil {
+		return err
+	}
+	if len(h.stops) > 0 {
+		return problem("account_held", "something still holds this account; end that first")
+	}
+	switch {
+	case h.term.runs():
+		if err := h.endsEarly(ctx, tx, c); err != nil {
+			return err
+		}
+	case h.term == nil:
+		if h.terms.Type.Withdraw != "goal" { // who gives up a goal gets the money
+			if err := h.free(c.BusinessDate); err != nil {
+				return err
+			}
+		}
+		uses, err := h.noticed(ctx, tx, c.BusinessDate, h.Balance)
+		if err != nil {
+			return err
+		}
+		h.uses = uses
+		if err := h.settleInterest(ctx, tx, c, false); err != nil {
+			return err
+		}
+	}
+	return h.closingCharges(ctx, tx, c)
+}
+
+func (h *held) closingCharges(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	for _, ch := range h.terms.Charges {
+		if ch.When == "closing" {
+			if err := h.owe(ctx, tx, c, ch, h.Balance, false); err != nil {
+				return err
+			}
+		}
+	}
+	h.overdraft = decimal.Zero // from here on only what is there counts
+	h.terms.BalanceLeast = decimal.Zero
+	return h.payDues(ctx, tx, c)
 }
 
 // Join makes the accounts go along with their clients.
@@ -478,7 +524,16 @@ func (m *Module) Join(c *clients.Module) {
 				OR EXISTS (SELECT FROM accounts.account a WHERE a.id = p.account_id AND a.client_id = $2))`, from, to, r.BusinessDate); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `UPDATE accounts.person SET client_id = $2 WHERE client_id = $1`, from, to)
-		return err
+		for _, sql := range []string{
+			`UPDATE accounts.person SET client_id = $2 WHERE client_id = $1`,
+			`DELETE FROM accounts.signature s WHERE client_id = $1 AND EXISTS (SELECT FROM accounts.signature o WHERE o.order_id = s.order_id AND o.client_id = $2)`,
+			`UPDATE accounts.signature SET client_id = $2 WHERE client_id = $1`,
+			`UPDATE accounts.standing SET signed_by = array_replace(signed_by, $1, $2) WHERE $1 = ANY(signed_by) AND status = 'active'`,
+		} {
+			if _, err := tx.Exec(ctx, sql, from, to); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }

@@ -94,7 +94,7 @@ func (m *Module) StartReview(ctx context.Context, tx pgx.Tx, keys *personal.Keys
 }
 
 func (m *Module) tellReview(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules) error {
-	return m.tellThose(ctx, tx, keys, r, "access.review.answer", uuid.Nil, reviewStarted, map[string]string{"time": r.moment(time.Now().AddDate(0, 0, r.ReviewDays))})
+	return m.tellThose(ctx, tx, keys, r, "access.review.answer", uuid.Nil, nil, reviewStarted, map[string]string{"time": r.moment(time.Now().AddDate(0, 0, r.ReviewDays))})
 }
 
 func (m *Module) ReviewUsers(ctx context.Context, i *program.Institution, p coreapi.ListReviewUsersParams) (coreapi.ReviewUserList, error) {

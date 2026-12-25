@@ -6,6 +6,7 @@ package accounts
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"slices"
 
@@ -43,6 +44,10 @@ func Actions() []action.Definition {
 		{Name: "accounts.people.save", Kind: action.Change, Text: "Say who owns an account and who signs", Needs: see},
 		{Name: "accounts.overdraft.save", Kind: action.Change, Text: "Let an account go below zero", Needs: see},
 		{Name: "accounts.staff.assign", Kind: action.Change, Text: "Say who looks after an account", Needs: append(slices.Clone(see), "organisation.employee.view")},
+		{Name: "accounts.term.save", Kind: action.Change, Text: "Say what happens when a deposit ends", Needs: see},
+		{Name: "accounts.notice.change", Kind: action.Change, Text: "Write down the notice of a client who wants money later", Needs: see},
+		{Name: "accounts.payment_order.change", Kind: action.Change, Text: "Prepare a payment and collect its signatures", Needs: see},
+		{Name: "accounts.instruction.change", Kind: action.Change, Text: "Begin and end standing instructions", Needs: see},
 		{Name: "accounts.status.change", Kind: action.Money, Text: "Close an account, wake it up or give back unclaimed money", Needs: see},
 	}
 }
@@ -56,17 +61,36 @@ type Payment struct {
 	Kind                    coreapi.MovementKind
 	Currency                string
 	Amount                  decimal.Decimal // above zero comes in
-	// Way is how money comes or goes, nothing for a transfer.
-	Way uuid.UUID
+	// Way is how money comes or goes, nothing for a transfer. Cash says that
+	// it is paid with notes and coins.
+	Way  uuid.UUID
+	Cash bool
+	// Channel is where the client asks for it, Home the branch of the client,
+	// and To the client who gets a transfer.
+	Channel  coreapi.PayChannel
+	Home, To uuid.UUID
+	Product  uuid.UUID
+}
+
+// After is done once the payment is booked, in the same transaction.
+type After func(ctx context.Context, tx pgx.Tx, entry uuid.UUID) error
+
+// goesOut says that the money leaves the client.
+func (p Payment) goesOut(k coreapi.MovementKind) bool {
+	return p.Amount.IsNegative() && k == p.Kind && (k == coreapi.MoveWithdrawal || k == coreapi.MoveTransfer && p.To != p.Client)
 }
 
 // Module holds what other modules decide about payments.
 type Module struct {
 	// Checks can refuse a payment of a client, such as the limits do.
-	Checks []func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) error
-	// Cash gives the ledger account of the drawer that takes or gives cash.
+	Checks []func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) (After, error)
+	// Refused hears of a payment at night that a check refused. The answer
+	// says that it is not tried again.
+	Refused func(ctx context.Context, tx pgx.Tx, why error) (bool, error)
+	// Cash gives the ledger account of the drawer that takes or gives cash, and
+	// writes the branch of the drawer into the payment.
 	// Without it no cash is paid here.
-	Cash func(ctx context.Context, tx pgx.Tx, c change.Record, p Payment) (uuid.UUID, error)
+	Cash func(ctx context.Context, tx pgx.Tx, c change.Record, p *Payment) (uuid.UUID, error)
 }
 
 func problem(code, message string) error {
@@ -108,11 +132,14 @@ type account struct {
 	closedOn  *day.Date
 	usedOn    day.Date
 	reason    *string
-	version   int
+	// A deposit keeps the version of its product that was agreed.
+	termsVersion *int
+	broughtOn    *day.Date // from another system
+	version      int
 }
 
 const columns = `a.id, a.kind, a.number, a.client_id, a.office_id, a.staff_id, a.product_id, a.currency, a.control_id, a.status, a.signing, a.all_above, a.overdraft, a.unclaimed, a.details,
-	a.opened_on, a.active_on, a.closed_on, a.used_on, a.reason, a.version`
+	a.opened_on, a.active_on, a.closed_on, a.used_on, a.reason, a.terms_version, a.brought_on, a.version`
 
 func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]account, error) {
 	rows, err := q.Query(ctx, `SELECT `+columns+` FROM accounts.account a `+rest, args...)
@@ -122,7 +149,7 @@ func read(ctx context.Context, q database.Querier, rest string, args ...any) ([]
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a account, err error) {
 		var text []byte
 		if err = r.Scan(&a.id, &a.kind, &a.number, &a.client, &a.office, &a.staff, &a.product, &a.currency, &a.control, &a.status, &a.signing, &a.allAbove, &a.overdraft, &a.unclaimed, &text,
-			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.reason, &a.version); err != nil {
+			&a.openedOn, &a.activeOn, &a.closedOn, &a.usedOn, &a.reason, &a.termsVersion, &a.broughtOn, &a.version); err != nil {
 			return a, err
 		}
 		return a, json.Unmarshal(text, &a.details)
@@ -185,6 +212,9 @@ type held struct {
 	ledger.Held
 	stops []stop
 	terms products.AccountTerms
+	term  *term                                    // only of deposits with a term
+	moved map[coreapi.MovementKind]decimal.Decimal // in this piece of work
+	uses  []noticeUse                              // when it closes
 }
 
 // blocks says whether money can go out, or come in.
@@ -239,14 +269,28 @@ func (h *held) settle(ctx context.Context, tx pgx.Tx, balance decimal.Decimal) e
 }
 
 // terms remembers the products of one piece of work.
-type terms map[uuid.UUID]products.AccountTerms
+type terms map[termsKey]products.AccountTerms
 
-func (m terms) of(ctx context.Context, q database.Querier, product uuid.UUID, on day.Date) (products.AccountTerms, error) {
-	if t, known := m[product]; known {
+type termsKey struct {
+	product uuid.UUID
+	version int // zero: the one of the day
+}
+
+func (m terms) of(ctx context.Context, q database.Querier, a account, on day.Date) (products.AccountTerms, error) {
+	k := termsKey{a.product, value(a.termsVersion)}
+	if t, known := m[k]; known {
 		return t, nil
 	}
-	t, _, err := products.TermsOf(ctx, q, product, on)
-	m[product] = t
+	t, err := a.termsOn(ctx, q, on)
+	m[k] = t
+	return t, err
+}
+
+func (a account) termsOn(ctx context.Context, q database.Querier, on day.Date) (t products.AccountTerms, err error) {
+	if a.termsVersion != nil {
+		return products.TermsAt(ctx, q, a.product, *a.termsVersion, on)
+	}
+	t, _, err = products.TermsOf(ctx, q, a.product, on)
 	return t, err
 }
 
@@ -268,12 +312,17 @@ func hold(ctx context.Context, tx pgx.Tx, on day.Date, known terms, ids ...uuid.
 	if err != nil {
 		return nil, err
 	}
+	agreed, err := termsNow(ctx, tx, ids)
+	if err != nil {
+		return nil, err
+	}
 	out := map[uuid.UUID]*held{}
 	for _, a := range list {
-		h := &held{account: a, Held: money[a.id]}
-		if h.terms, err = known.of(ctx, tx, a.product, on); err != nil {
+		h := &held{account: a, Held: money[a.id], term: agreed[a.id], moved: map[coreapi.MovementKind]decimal.Decimal{}}
+		if h.terms, err = known.of(ctx, tx, a, on); err != nil {
 			return nil, err
 		}
+		h.term.agree(&h.terms)
 		out[a.id] = h
 	}
 	for _, s := range open {
@@ -373,6 +422,31 @@ func (a account) kept(ctx context.Context, q database.Querier, t products.Accoun
 	put("active on", a.activeOn, a.activeOn != nil)
 	put("closed on", a.closedOn, a.closedOn != nil)
 	put("reason", a.reason, a.reason != nil)
+	agreed, err := termsNow(ctx, q, []uuid.UUID{a.id})
+	if err != nil {
+		return nil, err
+	}
+	if x := agreed[a.id]; x != nil {
+		out["deposit"] = fmt.Sprintf("%s %s for %d %s, %s %% a year", a.currency, x.amount.StringFixed(places), x.length, x.unit, x.rate)
+		if x.every > 0 {
+			out["deposit"] = fmt.Sprintf("%s, paid every %d %s", out["deposit"], x.every, x.everyUnit)
+		}
+		put("ends on", x.until, x.until != nil)
+		if out["at the end"] = endTexts[x.onEnd]; x.status != coreapi.TermPending && x.status != coreapi.TermOpen {
+			out["term"] = x.status
+		}
+		others := map[string]*uuid.UUID{"money goes to": x.to, "interest goes to": x.interestTo}
+		known, err := numbersOf(ctx, q, slices.DeleteFunc([]uuid.UUID{value(x.to), value(x.interestTo)}, func(id uuid.UUID) bool { return id == uuid.Nil }))
+		if err != nil {
+			return nil, err
+		}
+		for name, id := range others {
+			if id != nil {
+				out[name] = known[*id].Number
+			}
+		}
+		put("note", x.note, x.note != nil)
+	}
 	if c := a.details.Child; c != nil {
 		out["child"] = c.Name + ", born " + c.BornOn.String()
 	}
@@ -384,6 +458,8 @@ func (a account) kept(ctx context.Context, q database.Querier, t products.Accoun
 	}
 	return out, nil
 }
+
+var endTexts = map[coreapi.TermEnd]string{coreapi.EndPayOut: "paid out", coreapi.EndRenewAmount: "renewed, the interest is paid out", coreapi.EndRenewAll: "renewed with the interest"}
 
 // save writes an account with its audit line. What else changes, such as the
 // people, is written by also, between the old and the new values.
@@ -403,13 +479,13 @@ func (h *held) save(ctx context.Context, tx pgx.Tx, r change.Record, also func()
 		return &values, err
 	}, func() error {
 		if err := record.Write(ctx, tx, was, `
-			INSERT INTO accounts.account (id, client_id, office_id, staff_id, status, signing, all_above, overdraft, unclaimed, details, active_on, closed_on, used_on, reason, change_id, kind, number, product_id, currency, control_id, opened_on, version)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22::integer + 1)`, `
+			INSERT INTO accounts.account (id, client_id, office_id, staff_id, status, signing, all_above, overdraft, unclaimed, details, active_on, closed_on, used_on, reason, change_id, kind, number, product_id, currency, control_id, opened_on, terms_version, version)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23::integer + 1)`, `
 			UPDATE accounts.account SET client_id = $2, office_id = $3, staff_id = $4, status = $5, signing = $6, all_above = $7, overdraft = $8, unclaimed = $9, details = $10, active_on = $11, closed_on = $12, used_on = $13,
 				reason = $14, change_id = $15, version = version + 1
-			WHERE id = $1 AND kind = $16 AND number = $17 AND product_id = $18 AND currency = $19 AND control_id = $20 AND opened_on = $21 AND version = $22`,
+			WHERE id = $1 AND kind = $16 AND number = $17 AND product_id = $18 AND currency = $19 AND control_id = $20 AND opened_on = $21 AND terms_version IS NOT DISTINCT FROM $22::integer AND version = $23`,
 			a.id, a.client, a.office, a.staff, a.status, a.signing, a.allAbove, a.overdraft, a.unclaimed, string(text), a.activeOn, a.closedOn, a.usedOn, a.reason, r.ID,
-			a.kind, a.number, a.product, a.currency, a.control, a.openedOn); err != nil {
+			a.kind, a.number, a.product, a.currency, a.control, a.openedOn, a.termsVersion); err != nil {
 			return err
 		}
 		a.version = was + 1

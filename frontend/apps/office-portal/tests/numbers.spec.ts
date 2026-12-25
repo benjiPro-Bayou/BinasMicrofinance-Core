@@ -59,5 +59,6 @@ test('an office gets a code for its account numbers', async ({ page }) => {
   await page.getByRole('button', { name: 'Ask for one more code' }).click();
   await approve(await sent(page));
   await page.reload();
-  await expect(page.getByText(code, { exact: true })).toBeVisible();
+  // Next to the code that the office got with its first account, if a test opened one.
+  await expect(page.getByText(new RegExp(`^(\\d{4}, )*${code}(, \\d{4})*$`))).toBeVisible();
 });

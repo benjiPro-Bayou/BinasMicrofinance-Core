@@ -256,11 +256,11 @@ func (m *Module) alert(ctx context.Context, tx pgx.Tx, keys *personal.Keys, abou
 
 // tellThose tells everybody who can use an action today, at most as many as
 // read it with profit.
-func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules, name action.Name, but uuid.UUID, kind string, values map[string]string) error {
-	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND p.password IS NOT NULL AND u.id <> $2 AND u.id IN (
+func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules, name action.Name, but uuid.UUID, at []uuid.UUID, kind string, values map[string]string) error {
+	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND p.password IS NOT NULL AND u.id <> $2 AND ($5::uuid[] IS NULL OR u.office_id = ANY($5)) AND u.id IN (
 		SELECT user_id FROM access.held WHERE action = $3 AND (level IN ('make', 'both') OR $4) AND role_id IS NOT NULL
 			AND $1::date BETWEEN starts_on AND coalesce(ends_on, 'infinity'))
-		ORDER BY u.id LIMIT 2000`, but, name, m.kind(name) == action.View)
+		ORDER BY u.id LIMIT 2000`, but, name, m.kind(name) == action.View, at)
 	if err != nil {
 		return err
 	}
@@ -278,7 +278,7 @@ func (m *Module) TellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 	if err != nil {
 		return err
 	}
-	return m.tellThose(ctx, tx, keys, r, name, uuid.Nil, kind, values)
+	return m.tellThose(ctx, tx, keys, r, name, uuid.Nil, nil, kind, values)
 }
 
 func (m *Module) kind(name action.Name) action.Kind {

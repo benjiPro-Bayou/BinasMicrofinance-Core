@@ -177,7 +177,7 @@ func (m *Module) Exported(ctx context.Context, i *program.Institution, actor cha
 		if err != nil {
 			return err
 		}
-		return m.tellThose(ctx, tx, keys, r, "reports.run.view", actor.ID, largeExport,
+		return m.tellThose(ctx, tx, keys, r, "reports.run.view", actor.ID, nil, largeExport,
 			map[string]string{"user": names[actor.ID], "rows": strconv.Itoa(rows), "time": r.moment(time.Now())})
 	})
 }
