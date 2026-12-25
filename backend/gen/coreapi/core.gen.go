@@ -5821,10 +5821,16 @@ type AccountStatus string
 
 // AccountStatusInput defines model for AccountStatusInput.
 type AccountStatusInput struct {
+	// PaperId The ID paper that the client showed, to wake the account up or to give the money back
+	PaperId *openapi_types.UUID `json:"paper_id,omitempty"`
+
 	// PaymentTypeId Or it is paid out this way
-	PaymentTypeId *openapi_types.UUID   `json:"payment_type_id,omitempty"`
-	Reason        string                `json:"reason"`
-	SignedBy      *[]openapi_types.UUID `json:"signed_by,omitempty"`
+	PaymentTypeId *openapi_types.UUID `json:"payment_type_id,omitempty"`
+	Reason        string              `json:"reason"`
+
+	// Seen The person was compared with the photo on the paper
+	Seen     *bool                 `json:"seen,omitempty"`
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
 
 	// ToId When it closes, what is left goes to this account
 	ToId *openapi_types.UUID `json:"to_id,omitempty"`
@@ -9146,6 +9152,43 @@ type GroupScheduleInput struct {
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
+}
+
+// Handover defines model for Handover.
+type Handover struct {
+	Accounts  int                `json:"accounts"`
+	Amount    string             `json:"amount"`
+	Authority string             `json:"authority"`
+	Currency  string             `json:"currency"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On Day `json:"on"`
+
+	// PublishedOn A day without a time, always in the Gregorian calendar
+	PublishedOn Day    `json:"published_on"`
+	Reference   string `json:"reference"`
+}
+
+// HandoverInput defines model for HandoverInput.
+type HandoverInput struct {
+	// Accounts As the maker saw it
+	Accounts      int                `json:"accounts"`
+	Amount        Amount             `json:"amount"`
+	Currency      string             `json:"currency"`
+	PaymentTypeId openapi_types.UUID `json:"payment_type_id"`
+
+	// PublishedOn A day without a time, always in the Gregorian calendar
+	PublishedOn Day `json:"published_on"`
+
+	// Reference The number of the payment or of the letter
+	Reference string `json:"reference"`
+}
+
+// HandoverList defines model for HandoverList.
+type HandoverList struct {
+	Items []Handover `json:"items"`
+	Next  *string    `json:"next,omitempty"`
 }
 
 // Holiday defines model for Holiday.
@@ -14618,6 +14661,57 @@ type UncheckedRow struct {
 	Payment CounterPayment `json:"payment"`
 }
 
+// UnclaimedAccount defines model for UnclaimedAccount.
+type UnclaimedAccount struct {
+	Account   Account `json:"account"`
+	Unclaimed string  `json:"unclaimed"`
+}
+
+// UnclaimedMoney defines model for UnclaimedMoney.
+type UnclaimedMoney struct {
+	Currency string `json:"currency"`
+
+	// Dormant Accounts that nobody uses
+	Dormant int64 `json:"dormant"`
+
+	// Items The oldest first
+	Items []UnclaimedAccount `json:"items"`
+
+	// MayFrom A day without a time, always in the Gregorian calendar
+	MayFrom Day     `json:"may_from"`
+	Next    *string `json:"next,omitempty"`
+
+	// PublishedOn A day without a time, always in the Gregorian calendar
+	PublishedOn Day `json:"published_on"`
+
+	// Ready Accounts that can go with the next payment, 1,000 at the most
+	Ready       int64  `json:"ready"`
+	ReadyAmount string `json:"ready_amount"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
+
+	// Unclaimed Accounts whose money was moved away
+	Unclaimed       int64  `json:"unclaimed"`
+	UnclaimedAmount string `json:"unclaimed_amount"`
+}
+
+// UnclaimedRule defines model for UnclaimedRule.
+type UnclaimedRule struct {
+	// Authority Who gets the money
+	Authority string `json:"authority"`
+
+	// Days So many days pass between the notice and the payment
+	Days int `json:"days"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// Years So long nobody used the account
+	Years int `json:"years"`
+}
+
 // User defines model for User.
 type User struct {
 	// By Where the code at sign in comes from
@@ -16983,6 +17077,25 @@ type SaveGroupScheduleParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListHandoversParams defines parameters for ListHandovers.
+type ListHandoversParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// MakeHandoverParams defines parameters for MakeHandover.
+type MakeHandoverParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListHolidaysParams defines parameters for ListHolidays.
 type ListHolidaysParams struct {
 	From *HolidaysFrom `form:"from,omitempty" json:"from,omitempty"`
@@ -18811,6 +18924,33 @@ type SaveThemeParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// GetUnclaimedMoneyParams defines parameters for GetUnclaimedMoney.
+type GetUnclaimedMoneyParams struct {
+	Currency string `form:"currency" json:"currency"`
+
+	// PublishedOn The day on which the notice was published. Accounts that were old enough on that day count
+	PublishedOn *Day `form:"published_on,omitempty" json:"published_on,omitempty"`
+
+	// Handover Only the accounts of this handover
+	Handover *openapi_types.UUID `form:"handover,omitempty" json:"handover,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveUnclaimedRuleParams defines parameters for SaveUnclaimedRule.
+type SaveUnclaimedRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
 	// Search Each word must be in the name or the code
@@ -19257,6 +19397,9 @@ type SaveGroupRolesJSONRequestBody = GroupRolesInput
 // SaveGroupScheduleJSONRequestBody defines body for SaveGroupSchedule for application/json ContentType.
 type SaveGroupScheduleJSONRequestBody = GroupScheduleInput
 
+// MakeHandoverJSONRequestBody defines body for MakeHandover for application/json ContentType.
+type MakeHandoverJSONRequestBody = HandoverInput
+
 // SaveHolidayJSONRequestBody defines body for SaveHoliday for application/json ContentType.
 type SaveHolidayJSONRequestBody = HolidayInput
 
@@ -19619,6 +19762,9 @@ type AddSystemKeyJSONRequestBody = SystemKeyInput
 
 // SaveThemeJSONRequestBody defines body for SaveTheme for application/json ContentType.
 type SaveThemeJSONRequestBody = ThemeInput
+
+// SaveUnclaimedRuleJSONRequestBody defines body for SaveUnclaimedRule for application/json ContentType.
+type SaveUnclaimedRuleJSONRequestBody = UnclaimedRule
 
 // SaveUserJSONRequestBody defines body for SaveUser for application/json ContentType.
 type SaveUserJSONRequestBody = UserInput
@@ -20168,6 +20314,12 @@ type ServerInterface interface {
 	// SaveGroupSchedule Say when a group or a center meets
 	// (PUT /groups/{id}/schedule)
 	SaveGroupSchedule(w http.ResponseWriter, r *http.Request, id Id, params SaveGroupScheduleParams)
+	// ListHandovers Unclaimed money that went to the authority, the newest first
+	// (GET /handovers)
+	ListHandovers(w http.ResponseWriter, r *http.Request, params ListHandoversParams)
+	// MakeHandover Send unclaimed money to the authority
+	// (PUT /handovers/{id})
+	MakeHandover(w http.ResponseWriter, r *http.Request, id Id, params MakeHandoverParams)
 	// GetLive The program is running
 	// (GET /health/live)
 	GetLive(w http.ResponseWriter, r *http.Request)
@@ -20957,6 +21109,15 @@ type ServerInterface interface {
 	// SaveTheme Change the color and the logo
 	// (PUT /theme)
 	SaveTheme(w http.ResponseWriter, r *http.Request, params SaveThemeParams)
+	// GetUnclaimedMoney Money that nobody came for, and what can go to the authority
+	// (GET /unclaimed-money)
+	GetUnclaimedMoney(w http.ResponseWriter, r *http.Request, params GetUnclaimedMoneyParams)
+	// GetUnclaimedRule When money goes to the authority
+	// (GET /unclaimed-money/rule)
+	GetUnclaimedRule(w http.ResponseWriter, r *http.Request)
+	// SaveUnclaimedRule Set when money goes to the authority
+	// (PUT /unclaimed-money/rule)
+	SaveUnclaimedRule(w http.ResponseWriter, r *http.Request, params SaveUnclaimedRuleParams)
 	// ListUsers Users of the staff portals
 	// (GET /users)
 	ListUsers(w http.ResponseWriter, r *http.Request, params ListUsersParams)
@@ -32932,6 +33093,144 @@ func (siw *ServerInterfaceWrapper) SaveGroupSchedule(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveGroupSchedule(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHandovers operation middleware
+func (siw *ServerInterfaceWrapper) ListHandovers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListHandoversParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHandovers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeHandover operation middleware
+func (siw *ServerInterfaceWrapper) MakeHandover(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MakeHandoverParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeHandover(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -48312,6 +48611,188 @@ func (siw *ServerInterfaceWrapper) SaveTheme(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// GetUnclaimedMoney operation middleware
+func (siw *ServerInterfaceWrapper) GetUnclaimedMoney(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetUnclaimedMoneyParams
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "published_on" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "published_on", r.URL.Query(), &params.PublishedOn, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "published_on"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "published_on", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "handover" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "handover", r.URL.Query(), &params.Handover, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "handover"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "handover", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUnclaimedMoney(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetUnclaimedRule operation middleware
+func (siw *ServerInterfaceWrapper) GetUnclaimedRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUnclaimedRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveUnclaimedRule operation middleware
+func (siw *ServerInterfaceWrapper) SaveUnclaimedRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveUnclaimedRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveUnclaimedRule(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListUsers operation middleware
 func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Request) {
 
@@ -50360,6 +50841,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/overdraft", wrapper.SaveAccountOverdraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/staff", wrapper.AssignAccount)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/status", wrapper.ChangeAccountStatus)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/unclaimed-money", wrapper.GetUnclaimedMoney)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/unclaimed-money/rule", wrapper.GetUnclaimedRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/unclaimed-money/rule", wrapper.SaveUnclaimedRule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/handovers", wrapper.ListHandovers)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/handovers/{id}", wrapper.MakeHandover)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/sources", wrapper.ListMatchingSources)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/matching/sources/{id}", wrapper.GetMatchingSource)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/matching/sources/{id}", wrapper.SaveMatchingSource)
@@ -58430,6 +58916,100 @@ type SaveGroupScheduledefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveGroupScheduledefaultApplicationProblemPlusJSONResponse) VisitSaveGroupScheduleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHandoversRequestObject struct {
+	Params ListHandoversParams
+}
+
+type ListHandoversResponseObject interface {
+	VisitListHandoversResponse(w http.ResponseWriter) error
+}
+
+type ListHandovers200JSONResponse HandoverList
+
+func (response ListHandovers200JSONResponse) VisitListHandoversResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHandoversdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListHandoversdefaultApplicationProblemPlusJSONResponse) VisitListHandoversResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeHandoverRequestObject struct {
+	Id     Id `json:"id"`
+	Params MakeHandoverParams
+	Body   *MakeHandoverJSONRequestBody
+}
+
+type MakeHandoverResponseObject interface {
+	VisitMakeHandoverResponse(w http.ResponseWriter) error
+}
+
+type MakeHandover200JSONResponse struct{ SavedJSONResponse }
+
+func (response MakeHandover200JSONResponse) VisitMakeHandoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeHandover202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MakeHandover202JSONResponse) VisitMakeHandoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeHandoverdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeHandoverdefaultApplicationProblemPlusJSONResponse) VisitMakeHandoverResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -70296,6 +70876,137 @@ func (response SaveThemedefaultApplicationProblemPlusJSONResponse) VisitSaveThem
 	return err
 }
 
+type GetUnclaimedMoneyRequestObject struct {
+	Params GetUnclaimedMoneyParams
+}
+
+type GetUnclaimedMoneyResponseObject interface {
+	VisitGetUnclaimedMoneyResponse(w http.ResponseWriter) error
+}
+
+type GetUnclaimedMoney200JSONResponse UnclaimedMoney
+
+func (response GetUnclaimedMoney200JSONResponse) VisitGetUnclaimedMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetUnclaimedMoneydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetUnclaimedMoneydefaultApplicationProblemPlusJSONResponse) VisitGetUnclaimedMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetUnclaimedRuleRequestObject struct {
+}
+
+type GetUnclaimedRuleResponseObject interface {
+	VisitGetUnclaimedRuleResponse(w http.ResponseWriter) error
+}
+
+type GetUnclaimedRule200JSONResponse UnclaimedRule
+
+func (response GetUnclaimedRule200JSONResponse) VisitGetUnclaimedRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetUnclaimedRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetUnclaimedRuledefaultApplicationProblemPlusJSONResponse) VisitGetUnclaimedRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveUnclaimedRuleRequestObject struct {
+	Params SaveUnclaimedRuleParams
+	Body   *SaveUnclaimedRuleJSONRequestBody
+}
+
+type SaveUnclaimedRuleResponseObject interface {
+	VisitSaveUnclaimedRuleResponse(w http.ResponseWriter) error
+}
+
+type SaveUnclaimedRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveUnclaimedRule200JSONResponse) VisitSaveUnclaimedRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveUnclaimedRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveUnclaimedRule202JSONResponse) VisitSaveUnclaimedRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveUnclaimedRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveUnclaimedRuledefaultApplicationProblemPlusJSONResponse) VisitSaveUnclaimedRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListUsersRequestObject struct {
 	Params ListUsersParams
 }
@@ -71886,6 +72597,12 @@ type StrictServerInterface interface {
 	// SaveGroupSchedule Say when a group or a center meets
 	// (PUT /groups/{id}/schedule)
 	SaveGroupSchedule(ctx context.Context, request SaveGroupScheduleRequestObject) (SaveGroupScheduleResponseObject, error)
+	// ListHandovers Unclaimed money that went to the authority, the newest first
+	// (GET /handovers)
+	ListHandovers(ctx context.Context, request ListHandoversRequestObject) (ListHandoversResponseObject, error)
+	// MakeHandover Send unclaimed money to the authority
+	// (PUT /handovers/{id})
+	MakeHandover(ctx context.Context, request MakeHandoverRequestObject) (MakeHandoverResponseObject, error)
 	// GetLive The program is running
 	// (GET /health/live)
 	GetLive(ctx context.Context, request GetLiveRequestObject) (GetLiveResponseObject, error)
@@ -72675,6 +73392,15 @@ type StrictServerInterface interface {
 	// SaveTheme Change the color and the logo
 	// (PUT /theme)
 	SaveTheme(ctx context.Context, request SaveThemeRequestObject) (SaveThemeResponseObject, error)
+	// GetUnclaimedMoney Money that nobody came for, and what can go to the authority
+	// (GET /unclaimed-money)
+	GetUnclaimedMoney(ctx context.Context, request GetUnclaimedMoneyRequestObject) (GetUnclaimedMoneyResponseObject, error)
+	// GetUnclaimedRule When money goes to the authority
+	// (GET /unclaimed-money/rule)
+	GetUnclaimedRule(ctx context.Context, request GetUnclaimedRuleRequestObject) (GetUnclaimedRuleResponseObject, error)
+	// SaveUnclaimedRule Set when money goes to the authority
+	// (PUT /unclaimed-money/rule)
+	SaveUnclaimedRule(ctx context.Context, request SaveUnclaimedRuleRequestObject) (SaveUnclaimedRuleResponseObject, error)
 	// ListUsers Users of the staff portals
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -77987,6 +78713,66 @@ func (sh *strictHandler) SaveGroupSchedule(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveGroupScheduleResponseObject); ok {
 		if err := validResponse.VisitSaveGroupScheduleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHandovers operation middleware
+func (sh *strictHandler) ListHandovers(w http.ResponseWriter, r *http.Request, params ListHandoversParams) {
+	var request ListHandoversRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHandovers(ctx, request.(ListHandoversRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHandovers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHandoversResponseObject); ok {
+		if err := validResponse.VisitListHandoversResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeHandover operation middleware
+func (sh *strictHandler) MakeHandover(w http.ResponseWriter, r *http.Request, id Id, params MakeHandoverParams) {
+	var request MakeHandoverRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body MakeHandoverJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeHandover(ctx, request.(MakeHandoverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeHandover")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeHandoverResponseObject); ok {
+		if err := validResponse.VisitMakeHandoverResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -85679,6 +86465,89 @@ func (sh *strictHandler) SaveTheme(w http.ResponseWriter, r *http.Request, param
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveThemeResponseObject); ok {
 		if err := validResponse.VisitSaveThemeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetUnclaimedMoney operation middleware
+func (sh *strictHandler) GetUnclaimedMoney(w http.ResponseWriter, r *http.Request, params GetUnclaimedMoneyParams) {
+	var request GetUnclaimedMoneyRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetUnclaimedMoney(ctx, request.(GetUnclaimedMoneyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetUnclaimedMoney")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetUnclaimedMoneyResponseObject); ok {
+		if err := validResponse.VisitGetUnclaimedMoneyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetUnclaimedRule operation middleware
+func (sh *strictHandler) GetUnclaimedRule(w http.ResponseWriter, r *http.Request) {
+	var request GetUnclaimedRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetUnclaimedRule(ctx, request.(GetUnclaimedRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetUnclaimedRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetUnclaimedRuleResponseObject); ok {
+		if err := validResponse.VisitGetUnclaimedRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveUnclaimedRule operation middleware
+func (sh *strictHandler) SaveUnclaimedRule(w http.ResponseWriter, r *http.Request, params SaveUnclaimedRuleParams) {
+	var request SaveUnclaimedRuleRequestObject
+
+	request.Params = params
+
+	var body SaveUnclaimedRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveUnclaimedRule(ctx, request.(SaveUnclaimedRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveUnclaimedRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveUnclaimedRuleResponseObject); ok {
+		if err := validResponse.VisitSaveUnclaimedRuleResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

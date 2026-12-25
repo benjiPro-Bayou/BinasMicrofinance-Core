@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -213,6 +214,16 @@ func papers(ctx context.Context, q database.Querier, client uuid.UUID) ([]paper,
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (p paper, err error) {
 		return p, r.Scan(&p.id, &p.kind, &p.typ, &p.number, &p.numberSearch, &p.country, &p.issuedOn, &p.validUntil, &p.note, &p.files, &p.old, &p.addedOn, &p.version)
 	})
+}
+
+// Identity gives the client and the type of an ID paper that is valid today, or
+// nobody.
+func Identity(ctx context.Context, q database.Querier, id uuid.UUID, today day.Date) (client uuid.UUID, kind string, err error) {
+	err = q.QueryRow(ctx, `SELECT client_id, type FROM clients.paper WHERE id = $1 AND kind = 'identity' AND status = 'active' AND (valid_until IS NULL OR valid_until >= $2)`, id, today).Scan(&client, &kind)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = nil
+	}
+	return client, kind, err
 }
 
 // over says whether a paper has ended.

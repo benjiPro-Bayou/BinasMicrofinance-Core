@@ -92,6 +92,7 @@ function placeOfMatching(action: string, fresh?: boolean, kind?: unknown, addres
 function placeOfMoney(action: string, record: string, address = '') {
   const [module] = action.split('.');
   const home = module === 'shares' ? '/back-office/shares' : '/back-office/savings';
+  if (action.startsWith('accounts.handover')) return '/back-office/unclaimed-money';
   if (address.endsWith('/opening')) return `${home}/new`;
   if (action === 'shares.dividend.declare') return home;
   return `${home}/${address.match(/\/(?:share-)?accounts\/([^/?]+)/)?.[1] ?? record}`;

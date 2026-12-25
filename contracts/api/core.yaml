@@ -7802,6 +7802,96 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /unclaimed-money:
+    get:
+      operationId: getUnclaimedMoney
+      summary: Money that nobody came for, and what can go to the authority
+      x-action: accounts.handover.view
+      parameters:
+        - name: currency
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[A-Z]{3}$" }
+        - name: published_on
+          in: query
+          description: The day on which the notice was published. Accounts that were old enough on that day count
+          schema: { $ref: "#/components/schemas/Day" }
+        - name: handover
+          in: query
+          description: Only the accounts of this handover
+          schema: { type: string, format: uuid }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Money that nobody came for, and what can go to the authority
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UnclaimedMoney" }
+        default: { $ref: "#/components/responses/Problem" }
+  /unclaimed-money/rule:
+    get:
+      operationId: getUnclaimedRule
+      summary: When money goes to the authority
+      x-action: accounts.handover.view
+      responses:
+        "200":
+          description: When money goes to the authority
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UnclaimedRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveUnclaimedRule
+      summary: Set when money goes to the authority
+      x-action: accounts.handover_rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnclaimedRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /handovers:
+    get:
+      operationId: listHandovers
+      summary: Unclaimed money that went to the authority, the newest first
+      x-action: accounts.handover.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Unclaimed money that went to the authority, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HandoverList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /handovers/{id}:
+    put:
+      operationId: makeHandover
+      summary: Send unclaimed money to the authority
+      x-action: accounts.handover.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HandoverInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /matching/sources:
     get:
       operationId: listMatchingSources
@@ -15676,7 +15766,66 @@ components:
         reason: { type: string, minLength: 1, maxLength: 300 }
         to_id: { type: string, format: uuid, description: "When it closes, what is left goes to this account" }
         payment_type_id: { type: string, format: uuid, description: "Or it is paid out this way" }
+        paper_id: { type: string, format: uuid, description: "The ID paper that the client showed, to wake the account up or to give the money back" }
+        seen: { type: boolean, description: The person was compared with the photo on the paper }
         signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    UnclaimedRule:
+      type: object
+      required: [version, authority, years, days]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        authority: { type: string, minLength: 1, maxLength: 100, description: Who gets the money }
+        years: { type: integer, minimum: 1, maximum: 50, description: So long nobody used the account }
+        days: { type: integer, minimum: 0, maximum: 365, description: So many days pass between the notice and the payment }
+    UnclaimedAccount:
+      type: object
+      required: [account, unclaimed]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        unclaimed: { type: string }
+    UnclaimedMoney:
+      type: object
+      required: [today, currency, published_on, may_from, dormant, unclaimed, unclaimed_amount, ready, ready_amount, items]
+      properties:
+        today: { $ref: "#/components/schemas/Day" }
+        currency: { type: string }
+        published_on: { $ref: "#/components/schemas/Day" }
+        may_from: { $ref: "#/components/schemas/Day" }
+        dormant: { type: integer, format: int64, description: Accounts that nobody uses }
+        unclaimed: { type: integer, format: int64, description: Accounts whose money was moved away }
+        unclaimed_amount: { type: string }
+        ready: { type: integer, format: int64, description: "Accounts that can go with the next payment, 1,000 at the most" }
+        ready_amount: { type: string }
+        items: { type: array, description: The oldest first, items: { $ref: "#/components/schemas/UnclaimedAccount" } }
+        next: { type: string }
+    HandoverInput:
+      type: object
+      required: [currency, published_on, payment_type_id, reference, accounts, amount]
+      properties:
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        published_on: { $ref: "#/components/schemas/Day" }
+        payment_type_id: { type: string, format: uuid }
+        reference: { type: string, minLength: 1, maxLength: 100, description: The number of the payment or of the letter }
+        accounts: { type: integer, minimum: 1, maximum: 1000, description: As the maker saw it }
+        amount: { $ref: "#/components/schemas/Amount" }
+    Handover:
+      type: object
+      required: [id, on, published_on, currency, amount, accounts, authority, reference]
+      properties:
+        id: { type: string, format: uuid }
+        "on": { $ref: "#/components/schemas/Day" }
+        published_on: { $ref: "#/components/schemas/Day" }
+        currency: { type: string }
+        amount: { type: string }
+        accounts: { type: integer }
+        authority: { type: string }
+        reference: { type: string }
+    HandoverList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Handover" } }
+        next: { type: string }
     MatchingKind: { type: string, enum: [bank, mobile_money, switch], x-enum-varnames: [KindBank, KindMobileMoney, KindSwitch] }
     MatchingSide: { type: string, enum: [statement, books], x-enum-varnames: [StatementSide, BooksSide] }
     MatchingSource:
