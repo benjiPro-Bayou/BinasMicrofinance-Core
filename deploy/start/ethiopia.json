@@ -44,9 +44,9 @@
   "ledger": {
     "accounts": [
       {"code": "10000", "name": "Assets", "kind": "asset", "header": true},
-      {"code": "10100", "name": "Cash at the vault", "kind": "asset", "parent": "10000", "tag": "Cash", "manual": "both"},
-      {"code": "10110", "name": "Cash with tellers", "kind": "asset", "parent": "10000", "tag": "Cash"},
-      {"code": "10200", "name": "Bank", "kind": "asset", "parent": "10000", "tag": "Bank", "manual": "both"},
+      {"code": "10100", "name": "Cash at the vault", "kind": "asset", "parent": "10000", "tag": "Cash", "manual": "both", "cash_flow": "cash"},
+      {"code": "10110", "name": "Cash with tellers", "kind": "asset", "parent": "10000", "tag": "Cash", "cash_flow": "cash"},
+      {"code": "10200", "name": "Bank", "kind": "asset", "parent": "10000", "tag": "Bank", "manual": "both", "cash_flow": "cash"},
       {"code": "10310", "name": "Prefunded with partners", "kind": "asset", "parent": "10000"},
       {"code": "10320", "name": "Partner clearing, in", "kind": "asset", "parent": "10000", "manual": "credit"},
       {"code": "10900", "name": "Transfers in progress", "kind": "asset", "parent": "10000"},
@@ -66,10 +66,11 @@
       {"code": "21700", "name": "Shares waiting for approval", "kind": "liability", "parent": "20000"},
       {"code": "21800", "name": "Overpayments by clients", "kind": "liability", "parent": "20000"},
       {"code": "21900", "name": "Transfers in progress", "kind": "liability", "parent": "20000"},
-      {"code": "22100", "name": "Borrowings", "kind": "liability", "parent": "20000", "manual": "both"},
+      {"code": "22100", "name": "Borrowings", "kind": "liability", "parent": "20000", "manual": "both", "cash_flow": "financing"},
       {"code": "22310", "name": "Partner clearing, out", "kind": "liability", "parent": "20000", "manual": "debit"},
       {"code": "22320", "name": "Partner deposits", "kind": "liability", "parent": "20000"},
       {"code": "22330", "name": "Partners, to pay", "kind": "liability", "parent": "20000"},
+      {"code": "22700", "name": "Money not matched yet", "kind": "liability", "parent": "20000"},
       {"code": "22800", "name": "Dividends payable", "kind": "liability", "parent": "20000"},
       {"code": "22900", "name": "Tax to pay", "kind": "liability", "parent": "20000", "manual": "both"},
       {"code": "30000", "name": "Equity", "kind": "equity", "header": true},
@@ -104,7 +105,9 @@
       "opening_balances": "32900",
       "dividend_payable": "22800",
       "cash_shortage": "54500",
-      "cash_surplus": "41600"
+      "cash_surplus": "41600",
+      "suspense": "22700",
+      "retained_earnings": "32100"
     }
   },
   "numbers": {
@@ -241,7 +244,7 @@
       "query": [
         "WITH sums AS (",
         "  SELECT kind, code, account, sum(credit - debit) AS amount FROM report.ledger_days",
-        "  WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense') GROUP BY kind, code, account)",
+        "  WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense') AND NOT year_end GROUP BY kind, code, account)",
         "SELECT code AS \"Code\", account AS \"Account\", CASE WHEN kind = 'income' THEN amount END AS \"Income\",",
         "  CASE WHEN kind = 'expense' THEN -amount END AS \"Expense\", amount AS \"Result\"",
         "FROM sums WHERE amount <> 0 ORDER BY kind DESC, code"
@@ -300,10 +303,10 @@
     },
     {"name": "Result of the days", "description": "Income less expense from the first to the last day.", "area": "accounting", "kind": "number", "on_home": true, "dates": "period", "by_currency": true, "by_account": false, "totals": [],
       "query": ["SELECT coalesce(sum(credit - debit), 0) AS \"Result\" FROM report.ledger_days",
-        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense')"]},
+        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind IN ('income', 'expense') AND NOT year_end"]},
     {"name": "Largest expenses", "description": "The ten accounts with the largest expense from the first to the last day.", "area": "accounting", "kind": "chart", "on_home": true, "dates": "period", "by_currency": true, "by_account": false, "totals": ["Expense"],
       "query": ["SELECT account AS \"Account\", sum(debit - credit) AS \"Expense\" FROM report.ledger_days",
-        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind = 'expense'", "GROUP BY account HAVING sum(debit - credit) > 0 ORDER BY 2 DESC, 1 LIMIT 10"]},
+        "WHERE currency = :currency AND business_date BETWEEN :from AND :to AND kind = 'expense' AND NOT year_end", "GROUP BY account HAVING sum(debit - credit) > 0 ORDER BY 2 DESC, 1 LIMIT 10"]},
     {
       "name": "Offices and staff",
       "description": "Every open office with its district and how many people work there.",

@@ -95,12 +95,19 @@ func TestChartOfAccounts(t *testing.T) {
 	s.does("/ledger/accounts/"+s.account("18000")+"/delete", object{"version": 1}, "account_used")
 
 	// Activities: the right kind of account only.
-	if list := s.items("/ledger/activities"); len(list) != 10 {
+	if list := s.items("/ledger/activities"); len(list) != 12 {
 		t.Errorf("%d activities", len(list))
 	}
 	s.put("/ledger/activities/cash_at_vault", object{"version": 1, "account_id": s.account("21100")}, "account_kind")
 	s.put("/ledger/activities/cash_at_vault", object{"version": 1, "account_id": s.account("10000")}, "account_kind")
 	s.put("/ledger/activities/cash_at_vault", object{"version": 1, "account_id": s.account("10200")}, "")
+	// Two accounts belong to the system alone.
+	s.put("/ledger/activities/suspense", object{"version": 1, "account_id": s.account("22100")}, "system_account")
+	s.put("/ledger/activities/suspense", object{"version": 1, "account_id": s.account("22330")}, "")
+	s.put("/ledger/accounts/"+s.account("22330"), object{"version": 1, "code": "22330", "name": "Partners, to pay", "kind": "liability", "header": false, "parent_id": s.account("20000"),
+		"manual": "both", "description": "", "status": "active"}, "system_account")
+	s.put("/ledger/accounts/"+s.account("22330"), object{"version": 1, "code": "22330", "name": "Partners, to pay", "kind": "liability", "header": false, "parent_id": s.account("20000"),
+		"manual": "none", "cash_flow": "cash", "description": "", "status": "active"}, "cash_is_asset")
 	s.put("/ledger/activities/unknown_thing", object{"version": 0, "account_id": s.account("10200")}, "not_found")
 }
 
@@ -122,7 +129,6 @@ func TestEntriesByHand(t *testing.T) {
 	} {
 		s.does("/ledger/entries", with(form, change), expected)
 	}
-	s.does("/ledger/entries", with(form, object{"date": "2026-11-22"}), "entry_date_wrong")
 	s.does("/ledger/entries", with(form, object{"debit": []object{part(rent, "0.00")}}), "amount_wrong")
 	s.does("/ledger/entries", with(form, object{"debit": []object{part(rent, "-5.00")}}), "field_wrong")
 	// Credit only, debit only.

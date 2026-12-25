@@ -1828,12 +1828,37 @@ func (e LedgerAccountInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for LedgerCashFlow.
+const (
+	CashFlowCash      LedgerCashFlow = "cash"
+	CashFlowFinancing LedgerCashFlow = "financing"
+	CashFlowInvesting LedgerCashFlow = "investing"
+	CashFlowOperating LedgerCashFlow = "operating"
+)
+
+// Valid indicates whether the value is a known member of the LedgerCashFlow enum.
+func (e LedgerCashFlow) Valid() bool {
+	switch e {
+	case CashFlowCash:
+		return true
+	case CashFlowFinancing:
+		return true
+	case CashFlowInvesting:
+		return true
+	case CashFlowOperating:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LedgerEntryKind.
 const (
 	LedgerEntryKindManual   LedgerEntryKind = "manual"
 	LedgerEntryKindOpening  LedgerEntryKind = "opening"
 	LedgerEntryKindReversal LedgerEntryKind = "reversal"
 	LedgerEntryKindSystem   LedgerEntryKind = "system"
+	LedgerEntryKindYearEnd  LedgerEntryKind = "year_end"
 )
 
 // Valid indicates whether the value is a known member of the LedgerEntryKind enum.
@@ -1846,6 +1871,8 @@ func (e LedgerEntryKind) Valid() bool {
 	case LedgerEntryKindReversal:
 		return true
 	case LedgerEntryKindSystem:
+		return true
+	case LedgerEntryKindYearEnd:
 		return true
 	default:
 		return false
@@ -1951,6 +1978,78 @@ func (e LedgerRuleInputStatus) Valid() bool {
 	case LedgerRuleInputStatusActive:
 		return true
 	case LedgerRuleInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LedgerStatementPartPart.
+const (
+	PartAssets      LedgerStatementPartPart = "assets"
+	PartEnd         LedgerStatementPartPart = "end"
+	PartEquity      LedgerStatementPartPart = "equity"
+	PartExpense     LedgerStatementPartPart = "expense"
+	PartFinancing   LedgerStatementPartPart = "financing"
+	PartIncome      LedgerStatementPartPart = "income"
+	PartInvesting   LedgerStatementPartPart = "investing"
+	PartLiabilities LedgerStatementPartPart = "liabilities"
+	PartOperating   LedgerStatementPartPart = "operating"
+	PartStart       LedgerStatementPartPart = "start"
+)
+
+// Valid indicates whether the value is a known member of the LedgerStatementPartPart enum.
+func (e LedgerStatementPartPart) Valid() bool {
+	switch e {
+	case PartAssets:
+		return true
+	case PartEnd:
+		return true
+	case PartEquity:
+		return true
+	case PartExpense:
+		return true
+	case PartFinancing:
+		return true
+	case PartIncome:
+		return true
+	case PartInvesting:
+		return true
+	case PartLiabilities:
+		return true
+	case PartOperating:
+		return true
+	case PartStart:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LedgerYearStepStep.
+const (
+	YearAccount  LedgerYearStepStep = "account"
+	YearBalanced LedgerYearStepStep = "balanced"
+	YearBetween  LedgerYearStepStep = "between"
+	YearOffices  LedgerYearStepStep = "offices"
+	YearOver     LedgerYearStepStep = "over"
+	YearSuspense LedgerYearStepStep = "suspense"
+)
+
+// Valid indicates whether the value is a known member of the LedgerYearStepStep enum.
+func (e LedgerYearStepStep) Valid() bool {
+	switch e {
+	case YearAccount:
+		return true
+	case YearBalanced:
+		return true
+	case YearBetween:
+		return true
+	case YearOffices:
+		return true
+	case YearOver:
+		return true
+	case YearSuspense:
 		return true
 	default:
 		return false
@@ -3358,6 +3457,24 @@ func (e StopWhat) Valid() bool {
 	}
 }
 
+// Defines values for SuspenseDirection.
+const (
+	MoneyIn  SuspenseDirection = "in"
+	MoneyOut SuspenseDirection = "out"
+)
+
+// Valid indicates whether the value is a known member of the SuspenseDirection enum.
+func (e SuspenseDirection) Valid() bool {
+	switch e {
+	case MoneyIn:
+		return true
+	case MoneyOut:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SystemEnvironment.
 const (
 	SystemEnvironmentDev      SystemEnvironment = "dev"
@@ -3922,6 +4039,48 @@ func (e StaffStatus) Valid() bool {
 	}
 }
 
+// Defines values for StatementKind.
+const (
+	StatementKindStatementBalance  StatementKind = "balance"
+	StatementKindStatementCashFlow StatementKind = "cash_flow"
+	StatementKindStatementIncome   StatementKind = "income"
+)
+
+// Valid indicates whether the value is a known member of the StatementKind enum.
+func (e StatementKind) Valid() bool {
+	switch e {
+	case StatementKindStatementBalance:
+		return true
+	case StatementKindStatementCashFlow:
+		return true
+	case StatementKindStatementIncome:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SuspenseState.
+const (
+	SuspenseStateSuspenseLate   SuspenseState = "late"
+	SuspenseStateSuspenseOpen   SuspenseState = "open"
+	SuspenseStateSuspenseSolved SuspenseState = "solved"
+)
+
+// Valid indicates whether the value is a known member of the SuspenseState enum.
+func (e SuspenseState) Valid() bool {
+	switch e {
+	case SuspenseStateSuspenseLate:
+		return true
+	case SuspenseStateSuspenseOpen:
+		return true
+	case SuspenseStateSuspenseSolved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListReviewUsersParamsState.
 const (
 	ListReviewUsersParamsStateAnswered ListReviewUsersParamsState = "answered"
@@ -3991,6 +4150,48 @@ func (e ListEmployeesParamsStatus) Valid() bool {
 	case ListEmployeesParamsStatusActive:
 		return true
 	case ListEmployeesParamsStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLedgerStatementParamsKind.
+const (
+	GetLedgerStatementParamsKindStatementBalance  GetLedgerStatementParamsKind = "balance"
+	GetLedgerStatementParamsKindStatementCashFlow GetLedgerStatementParamsKind = "cash_flow"
+	GetLedgerStatementParamsKindStatementIncome   GetLedgerStatementParamsKind = "income"
+)
+
+// Valid indicates whether the value is a known member of the GetLedgerStatementParamsKind enum.
+func (e GetLedgerStatementParamsKind) Valid() bool {
+	switch e {
+	case GetLedgerStatementParamsKindStatementBalance:
+		return true
+	case GetLedgerStatementParamsKindStatementCashFlow:
+		return true
+	case GetLedgerStatementParamsKindStatementIncome:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSuspenseParamsState.
+const (
+	ListSuspenseParamsStateSuspenseLate   ListSuspenseParamsState = "late"
+	ListSuspenseParamsStateSuspenseOpen   ListSuspenseParamsState = "open"
+	ListSuspenseParamsStateSuspenseSolved ListSuspenseParamsState = "solved"
+)
+
+// Valid indicates whether the value is a known member of the ListSuspenseParamsState enum.
+func (e ListSuspenseParamsState) Valid() bool {
+	switch e {
+	case ListSuspenseParamsStateSuspenseLate:
+		return true
+	case ListSuspenseParamsStateSuspenseOpen:
+		return true
+	case ListSuspenseParamsStateSuspenseSolved:
 		return true
 	default:
 		return false
@@ -7377,8 +7578,10 @@ type Language struct {
 
 // LedgerAccount defines model for LedgerAccount.
 type LedgerAccount struct {
-	Code        string `json:"code"`
-	Description string `json:"description"`
+	// CashFlow Where the account stands in the cash flow statement
+	CashFlow    LedgerCashFlow `json:"cash_flow"`
+	Code        string         `json:"code"`
+	Description string         `json:"description"`
 
 	// Header Only groups others
 	Header   bool                `json:"header"`
@@ -7406,8 +7609,10 @@ type LedgerAccountFull struct {
 
 // LedgerAccountInput defines model for LedgerAccountInput.
 type LedgerAccountInput struct {
-	Code        string `json:"code"`
-	Description string `json:"description"`
+	// CashFlow Where the account stands in the cash flow statement
+	CashFlow    *LedgerCashFlow `json:"cash_flow,omitempty"`
+	Code        string          `json:"code"`
+	Description string          `json:"description"`
 
 	// Header Only groups others
 	Header   bool                     `json:"header"`
@@ -7471,10 +7676,72 @@ type LedgerBalance struct {
 	Debit    string `json:"debit"`
 }
 
+// LedgerBetween defines model for LedgerBetween.
+type LedgerBetween struct {
+	// Below Offices below that are counted with it
+	Below  *int   `json:"below,omitempty"`
+	Gets   string `json:"gets"`
+	Net    string `json:"net"`
+	Office *Named `json:"office,omitempty"`
+	Owes   string `json:"owes"`
+}
+
+// LedgerBetweenList defines model for LedgerBetweenList.
+type LedgerBetweenList struct {
+	Items []LedgerBetween `json:"items"`
+
+	// Opening The part of a difference that comes from opening balances
+	Opening *string       `json:"opening,omitempty"`
+	Total   LedgerBetween `json:"total"`
+}
+
 // LedgerBooked defines model for LedgerBooked.
 type LedgerBooked struct {
 	Id     openapi_types.UUID `json:"id"`
 	Number int64              `json:"number"`
+}
+
+// LedgerCashFlow Where the account stands in the cash flow statement
+type LedgerCashFlow string
+
+// LedgerClosing defines model for LedgerClosing.
+type LedgerClosing struct {
+	At      *time.Time `json:"at,omitempty"`
+	By      *string    `json:"by,omitempty"`
+	Comment *string    `json:"comment,omitempty"`
+	Office  Named      `json:"office"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until *Day `json:"until,omitempty"`
+}
+
+// LedgerClosingDone defines model for LedgerClosingDone.
+type LedgerClosingDone struct {
+	// Offices How many offices changed
+	Offices int `json:"offices"`
+}
+
+// LedgerClosingInput defines model for LedgerClosingInput.
+type LedgerClosingInput struct {
+	// Below Also every office below it
+	Below    bool               `json:"below"`
+	Comment  string             `json:"comment"`
+	OfficeId openapi_types.UUID `json:"office_id"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until Day `json:"until"`
+}
+
+// LedgerClosingList defines model for LedgerClosingList.
+type LedgerClosingList struct {
+	Items []LedgerClosing `json:"items"`
+
+	// LastDay A day without a time, always in the Gregorian calendar
+	LastDay Day     `json:"last_day"`
+	Next    *string `json:"next,omitempty"`
+
+	// YearUntil A day without a time, always in the Gregorian calendar
+	YearUntil *Day `json:"year_until,omitempty"`
 }
 
 // LedgerEntry defines model for LedgerEntry.
@@ -7556,6 +7823,25 @@ type LedgerLineList struct {
 // LedgerManual defines model for LedgerManual.
 type LedgerManual string
 
+// LedgerOpenAgainInput defines model for LedgerOpenAgainInput.
+type LedgerOpenAgainInput struct {
+	// Below Also every office below it
+	Below   bool   `json:"below"`
+	Comment string `json:"comment"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From     Day                `json:"from"`
+	OfficeId openapi_types.UUID `json:"office_id"`
+}
+
+// LedgerOpenOffices defines model for LedgerOpenOffices.
+type LedgerOpenOffices struct {
+	Count int `json:"count"`
+
+	// Names The first of them
+	Names []string `json:"names"`
+}
+
 // LedgerOpeningInput defines model for LedgerOpeningInput.
 type LedgerOpeningInput struct {
 	Credit   []LedgerPart `json:"credit"`
@@ -7581,6 +7867,25 @@ type LedgerPayment struct {
 	PaymentTypeId openapi_types.UUID `json:"payment_type_id"`
 	ReceiptNumber *string            `json:"receipt_number,omitempty"`
 	RoutingCode   *string            `json:"routing_code,omitempty"`
+}
+
+// LedgerResult defines model for LedgerResult.
+type LedgerResult struct {
+	Before *string `json:"before,omitempty"`
+
+	// Below Offices below that are counted with it
+	Below   *int   `json:"below,omitempty"`
+	Expense string `json:"expense"`
+	Income  string `json:"income"`
+	Office  *Named `json:"office,omitempty"`
+	Result  string `json:"result"`
+}
+
+// LedgerResultList defines model for LedgerResultList.
+type LedgerResultList struct {
+	Items []LedgerResult    `json:"items"`
+	Open  LedgerOpenOffices `json:"open"`
+	Total LedgerResult      `json:"total"`
 }
 
 // LedgerReversalInput defines model for LedgerReversalInput.
@@ -7635,6 +7940,119 @@ type LedgerRuleSide struct {
 	// Tag Every account with this tag
 	Tag *string `json:"tag,omitempty"`
 }
+
+// LedgerStatement defines model for LedgerStatement.
+type LedgerStatement struct {
+	Open  LedgerOpenOffices     `json:"open"`
+	Parts []LedgerStatementPart `json:"parts"`
+
+	// Result Income less expense that is not moved to the own capital yet
+	Result       string  `json:"result"`
+	ResultBefore *string `json:"result_before,omitempty"`
+}
+
+// LedgerStatementLine defines model for LedgerStatementLine.
+type LedgerStatementLine struct {
+	Account *LedgerAccountShort `json:"account,omitempty"`
+	Amount  string              `json:"amount"`
+	Before  *string             `json:"before,omitempty"`
+	Name    string              `json:"name"`
+}
+
+// LedgerStatementPart defines model for LedgerStatementPart.
+type LedgerStatementPart struct {
+	Before *string                 `json:"before,omitempty"`
+	Lines  []LedgerStatementLine   `json:"lines"`
+	Part   LedgerStatementPartPart `json:"part"`
+	Total  string                  `json:"total"`
+}
+
+// LedgerStatementPartPart defines model for LedgerStatementPart.Part.
+type LedgerStatementPartPart string
+
+// LedgerSum defines model for LedgerSum.
+type LedgerSum struct {
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
+}
+
+// LedgerTrialBalance defines model for LedgerTrialBalance.
+type LedgerTrialBalance struct {
+	Lines []LedgerTrialLine `json:"lines"`
+	Open  LedgerOpenOffices `json:"open"`
+	Total LedgerTrialTotal  `json:"total"`
+}
+
+// LedgerTrialLine defines model for LedgerTrialLine.
+type LedgerTrialLine struct {
+	Account      LedgerAccountShort `json:"account"`
+	BeforeCredit *string            `json:"before_credit,omitempty"`
+	BeforeDebit  *string            `json:"before_debit,omitempty"`
+	Credit       string             `json:"credit"`
+	Debit        string             `json:"debit"`
+	EndCredit    string             `json:"end_credit"`
+	EndDebit     string             `json:"end_debit"`
+
+	// Start Debit less credit before the first day
+	Start string `json:"start"`
+}
+
+// LedgerTrialTotal defines model for LedgerTrialTotal.
+type LedgerTrialTotal struct {
+	BeforeCredit *string `json:"before_credit,omitempty"`
+	BeforeDebit  *string `json:"before_debit,omitempty"`
+	Credit       string  `json:"credit"`
+	Debit        string  `json:"debit"`
+	EndCredit    string  `json:"end_credit"`
+	EndDebit     string  `json:"end_debit"`
+	Start        string  `json:"start"`
+}
+
+// LedgerYear defines model for LedgerYear.
+type LedgerYear struct {
+	Account *LedgerAccountShort `json:"account,omitempty"`
+	At      *time.Time          `json:"at,omitempty"`
+	By      *string             `json:"by,omitempty"`
+	Comment *string             `json:"comment,omitempty"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn  Day         `json:"ends_on"`
+	Results []LedgerSum `json:"results"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+}
+
+// LedgerYearInput defines model for LedgerYearInput.
+type LedgerYearInput struct {
+	Comment string `json:"comment"`
+
+	// EndsOn A day without a time, always in the Gregorian calendar
+	EndsOn Day `json:"ends_on"`
+}
+
+// LedgerYearList defines model for LedgerYearList.
+type LedgerYearList struct {
+	Items []LedgerYear `json:"items"`
+	Next  *LedgerYear  `json:"next,omitempty"`
+
+	// Steps What the next year needs before it can end
+	Steps []LedgerYearStep `json:"steps"`
+}
+
+// LedgerYearStep defines model for LedgerYearStep.
+type LedgerYearStep struct {
+	// Count How many are still in the way
+	Count int  `json:"count"`
+	Done  bool `json:"done"`
+
+	// Names The first of them
+	Names []string           `json:"names"`
+	Step  LedgerYearStepStep `json:"step"`
+}
+
+// LedgerYearStepStep defines model for LedgerYearStep.Step.
+type LedgerYearStepStep string
 
 // Level defines model for Level.
 type Level struct {
@@ -9981,6 +10399,110 @@ type SurveyQuestion struct {
 	Question string   `json:"question"`
 }
 
+// SuspenseBooked defines model for SuspenseBooked.
+type SuspenseBooked struct {
+	Entry LedgerBooked       `json:"entry"`
+	Id    openapi_types.UUID `json:"id"`
+}
+
+// SuspenseChange defines model for SuspenseChange.
+type SuspenseChange struct {
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn   Day                `json:"due_on"`
+	Known   string             `json:"known"`
+	OwnerId openapi_types.UUID `json:"owner_id"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// SuspenseDirection in: money came and nobody knows for whom; out: money is gone and nobody knows for what
+type SuspenseDirection string
+
+// SuspenseInput defines model for SuspenseInput.
+type SuspenseInput struct {
+	// AccountId Where the money lies or went from
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    MoneyText          `json:"amount"`
+	Currency  string             `json:"currency"`
+
+	// Direction in: money came and nobody knows for whom; out: money is gone and nobody knows for what
+	Direction SuspenseDirection `json:"direction"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn    Day                `json:"due_on"`
+	Known    string             `json:"known"`
+	OfficeId openapi_types.UUID `json:"office_id"`
+	OwnerId  openapi_types.UUID `json:"owner_id"`
+
+	// ReceivedOn A day without a time, always in the Gregorian calendar
+	ReceivedOn Day     `json:"received_on"`
+	Reference  *string `json:"reference,omitempty"`
+}
+
+// SuspenseItem defines model for SuspenseItem.
+type SuspenseItem struct {
+	Account  Named  `json:"account"`
+	Amount   string `json:"amount"`
+	Currency string `json:"currency"`
+
+	// Days How long it waited, or still waits
+	Days int `json:"days"`
+
+	// Direction in: money came and nobody knows for whom; out: money is gone and nobody knows for what
+	Direction SuspenseDirection `json:"direction"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn       Day                `json:"due_on"`
+	Entry       LedgerBooked       `json:"entry"`
+	FromAccount Named              `json:"from_account"`
+	Id          openapi_types.UUID `json:"id"`
+	Known       string             `json:"known"`
+	Late        bool               `json:"late"`
+	Office      Named              `json:"office"`
+	Owner       Named              `json:"owner"`
+
+	// ReceivedOn A day without a time, always in the Gregorian calendar
+	ReceivedOn  Day           `json:"received_on"`
+	Reference   *string       `json:"reference,omitempty"`
+	Solution    *string       `json:"solution,omitempty"`
+	SolvedEntry *LedgerBooked `json:"solved_entry,omitempty"`
+
+	// SolvedOn A day without a time, always in the Gregorian calendar
+	SolvedOn *Day `json:"solved_on,omitempty"`
+	Version  int  `json:"version"`
+}
+
+// SuspenseList defines model for SuspenseList.
+type SuspenseList struct {
+	Items []SuspenseItem `json:"items"`
+	Late  int            `json:"late"`
+	Next  *string        `json:"next,omitempty"`
+
+	// Oldest Days that the oldest one waits
+	Oldest int           `json:"oldest"`
+	Open   int           `json:"open"`
+	Sums   []SuspenseSum `json:"sums"`
+}
+
+// SuspenseSolution defines model for SuspenseSolution.
+type SuspenseSolution struct {
+	Comment string       `json:"comment"`
+	Parts   []LedgerPart `json:"parts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// SuspenseSum defines model for SuspenseSum.
+type SuspenseSum struct {
+	Currency string `json:"currency"`
+	In       string `json:"in"`
+	Out      string `json:"out"`
+}
+
 // System defines model for System.
 type System struct {
 	// BusinessDate A day without a time, always in the Gregorian calendar
@@ -10679,14 +11201,26 @@ type ClientStaff = string
 // ClientStatusIs pending: approved by a second person, and the check by the compliance office is not over
 type ClientStatusIs = ClientStatus
 
+// ClosedBefore A day without a time, always in the Gregorian calendar
+type ClosedBefore = Day
+
 // CollateralItem defines model for CollateralItem.
 type CollateralItem = openapi_types.UUID
+
+// CompareFrom A day without a time, always in the Gregorian calendar
+type CompareFrom = Day
+
+// CompareUntil A day without a time, always in the Gregorian calendar
+type CompareUntil = Day
 
 // CountryCode defines model for CountryCode.
 type CountryCode = string
 
 // CurrencyCode defines model for CurrencyCode.
 type CurrencyCode = string
+
+// CurrencyIs defines model for CurrencyIs.
+type CurrencyIs = string
 
 // Cursor defines model for Cursor.
 type Cursor = string
@@ -10805,6 +11339,15 @@ type OnDay = Day
 // OnlyWrong defines model for OnlyWrong.
 type OnlyWrong = bool
 
+// OwnerIs defines model for OwnerIs.
+type OwnerIs = openapi_types.UUID
+
+// PeriodFrom A day without a time, always in the Gregorian calendar
+type PeriodFrom = Day
+
+// PeriodUntil A day without a time, always in the Gregorian calendar
+type PeriodUntil = Day
+
 // ProofCode defines model for ProofCode.
 type ProofCode = string
 
@@ -10846,6 +11389,12 @@ type StaffStatus string
 
 // StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
 type StateOfDelivery = DeliveryState
+
+// StatementKind defines model for StatementKind.
+type StatementKind string
+
+// SuspenseState defines model for SuspenseState.
+type SuspenseState string
 
 // TakenSurvey defines model for TakenSurvey.
 type TakenSurvey = openapi_types.UUID
@@ -12028,6 +12577,53 @@ type SaveLedgerActivityParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListBetweenOfficesParams defines parameters for ListBetweenOffices.
+type ListBetweenOfficesParams struct {
+	// Below Only this office and all offices below it
+	Below    *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Currency CurrencyIs `form:"currency" json:"currency"`
+}
+
+// ListLedgerClosingsParams defines parameters for ListLedgerClosings.
+type ListLedgerClosingsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+
+	// Before Only offices whose books are not closed until this day
+	Before *ClosedBefore `form:"before,omitempty" json:"before,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CloseLedgerPeriodParams defines parameters for CloseLedgerPeriod.
+type CloseLedgerPeriodParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// OpenLedgerPeriodParams defines parameters for OpenLedgerPeriod.
+type OpenLedgerPeriodParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListLedgerEntriesParams defines parameters for ListLedgerEntries.
 type ListLedgerEntriesParams struct {
 	Number  *EntryNumber  `form:"number,omitempty" json:"number,omitempty"`
@@ -12080,8 +12676,125 @@ type BookOpeningBalancesParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListLedgerResultsParams defines parameters for ListLedgerResults.
+type ListLedgerResultsParams struct {
+	// Below Only this office and all offices below it
+	Below    *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Currency CurrencyIs `form:"currency" json:"currency"`
+
+	// From The first day. A balance sheet and the trial balance can go without
+	From        *PeriodFrom  `form:"from,omitempty" json:"from,omitempty"`
+	Until       PeriodUntil  `form:"until" json:"until"`
+	CompareFrom *CompareFrom `form:"compare_from,omitempty" json:"compare_from,omitempty"`
+
+	// CompareUntil The same figures of another time beside them
+	CompareUntil *CompareUntil `form:"compare_until,omitempty" json:"compare_until,omitempty"`
+}
+
 // SaveLedgerRuleParams defines parameters for SaveLedgerRule.
 type SaveLedgerRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetLedgerStatementParams defines parameters for GetLedgerStatement.
+type GetLedgerStatementParams struct {
+	Kind GetLedgerStatementParamsKind `form:"kind" json:"kind"`
+
+	// Below Only this office and all offices below it
+	Below    *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Currency CurrencyIs `form:"currency" json:"currency"`
+
+	// From The first day. A balance sheet and the trial balance can go without
+	From        *PeriodFrom  `form:"from,omitempty" json:"from,omitempty"`
+	Until       PeriodUntil  `form:"until" json:"until"`
+	CompareFrom *CompareFrom `form:"compare_from,omitempty" json:"compare_from,omitempty"`
+
+	// CompareUntil The same figures of another time beside them
+	CompareUntil *CompareUntil `form:"compare_until,omitempty" json:"compare_until,omitempty"`
+}
+
+// GetLedgerStatementParamsKind defines parameters for GetLedgerStatement.
+type GetLedgerStatementParamsKind string
+
+// ListSuspenseParams defines parameters for ListSuspense.
+type ListSuspenseParams struct {
+	State *ListSuspenseParamsState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below   `form:"below,omitempty" json:"below,omitempty"`
+	Owner *OwnerIs `form:"owner,omitempty" json:"owner,omitempty"`
+
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListSuspenseParamsState defines parameters for ListSuspense.
+type ListSuspenseParamsState string
+
+// AddSuspenseParams defines parameters for AddSuspense.
+type AddSuspenseParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveSuspenseParams defines parameters for SaveSuspense.
+type SaveSuspenseParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SolveSuspenseParams defines parameters for SolveSuspense.
+type SolveSuspenseParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetTrialBalanceParams defines parameters for GetTrialBalance.
+type GetTrialBalanceParams struct {
+	// Below Only this office and all offices below it
+	Below    *Below     `form:"below,omitempty" json:"below,omitempty"`
+	Currency CurrencyIs `form:"currency" json:"currency"`
+
+	// From The first day. A balance sheet and the trial balance can go without
+	From        *PeriodFrom  `form:"from,omitempty" json:"from,omitempty"`
+	Until       PeriodUntil  `form:"until" json:"until"`
+	CompareFrom *CompareFrom `form:"compare_from,omitempty" json:"compare_from,omitempty"`
+
+	// CompareUntil The same figures of another time beside them
+	CompareUntil *CompareUntil `form:"compare_until,omitempty" json:"compare_until,omitempty"`
+}
+
+// EndLedgerYearParams defines parameters for EndLedgerYear.
+type EndLedgerYearParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -13261,6 +13974,12 @@ type DeleteLedgerAccountJSONRequestBody = VersionOnly
 // SaveLedgerActivityJSONRequestBody defines body for SaveLedgerActivity for application/json ContentType.
 type SaveLedgerActivityJSONRequestBody = LedgerActivityInput
 
+// CloseLedgerPeriodJSONRequestBody defines body for CloseLedgerPeriod for application/json ContentType.
+type CloseLedgerPeriodJSONRequestBody = LedgerClosingInput
+
+// OpenLedgerPeriodJSONRequestBody defines body for OpenLedgerPeriod for application/json ContentType.
+type OpenLedgerPeriodJSONRequestBody = LedgerOpenAgainInput
+
 // BookLedgerEntryJSONRequestBody defines body for BookLedgerEntry for application/json ContentType.
 type BookLedgerEntryJSONRequestBody = LedgerEntryInput
 
@@ -13272,6 +13991,18 @@ type BookOpeningBalancesJSONRequestBody = LedgerOpeningInput
 
 // SaveLedgerRuleJSONRequestBody defines body for SaveLedgerRule for application/json ContentType.
 type SaveLedgerRuleJSONRequestBody = LedgerRuleInput
+
+// AddSuspenseJSONRequestBody defines body for AddSuspense for application/json ContentType.
+type AddSuspenseJSONRequestBody = SuspenseInput
+
+// SaveSuspenseJSONRequestBody defines body for SaveSuspense for application/json ContentType.
+type SaveSuspenseJSONRequestBody = SuspenseChange
+
+// SolveSuspenseJSONRequestBody defines body for SolveSuspense for application/json ContentType.
+type SolveSuspenseJSONRequestBody = SuspenseSolution
+
+// EndLedgerYearJSONRequestBody defines body for EndLedgerYear for application/json ContentType.
+type EndLedgerYearJSONRequestBody = LedgerYearInput
 
 // SaveLevelJSONRequestBody defines body for SaveLevel for application/json ContentType.
 type SaveLevelJSONRequestBody = LevelInput
@@ -13938,6 +14669,18 @@ type ServerInterface interface {
 	// SaveLedgerActivity Choose the account of an activity
 	// (PUT /ledger/activities/{activity})
 	SaveLedgerActivity(w http.ResponseWriter, r *http.Request, activity ActivityName, params SaveLedgerActivityParams)
+	// ListBetweenOffices What offices owe each other
+	// (GET /ledger/between-offices)
+	ListBetweenOffices(w http.ResponseWriter, r *http.Request, params ListBetweenOfficesParams)
+	// ListLedgerClosings Until which day the books of each office are closed
+	// (GET /ledger/closings)
+	ListLedgerClosings(w http.ResponseWriter, r *http.Request, params ListLedgerClosingsParams)
+	// CloseLedgerPeriod Close the books of offices until a day
+	// (POST /ledger/closings)
+	CloseLedgerPeriod(w http.ResponseWriter, r *http.Request, params CloseLedgerPeriodParams)
+	// OpenLedgerPeriod Open closed days again
+	// (POST /ledger/closings/open)
+	OpenLedgerPeriod(w http.ResponseWriter, r *http.Request, params OpenLedgerPeriodParams)
 	// ListLedgerEntries Entries of the ledger, the newest first
 	// (GET /ledger/entries)
 	ListLedgerEntries(w http.ResponseWriter, r *http.Request, params ListLedgerEntriesParams)
@@ -13953,12 +14696,42 @@ type ServerInterface interface {
 	// BookOpeningBalances Book the balances of the old system
 	// (POST /ledger/opening-balances)
 	BookOpeningBalances(w http.ResponseWriter, r *http.Request, params BookOpeningBalancesParams)
+	// ListLedgerResults Income, expense and result of each part of an office
+	// (GET /ledger/results)
+	ListLedgerResults(w http.ResponseWriter, r *http.Request, params ListLedgerResultsParams)
 	// ListLedgerRules Accounting rules
 	// (GET /ledger/rules)
 	ListLedgerRules(w http.ResponseWriter, r *http.Request)
 	// SaveLedgerRule Add or change an accounting rule
 	// (PUT /ledger/rules/{id})
 	SaveLedgerRule(w http.ResponseWriter, r *http.Request, id Id, params SaveLedgerRuleParams)
+	// GetLedgerStatement Balance sheet, income statement or cash flow
+	// (GET /ledger/statement)
+	GetLedgerStatement(w http.ResponseWriter, r *http.Request, params GetLedgerStatementParams)
+	// ListSuspense Money that is not matched yet
+	// (GET /ledger/suspense)
+	ListSuspense(w http.ResponseWriter, r *http.Request, params ListSuspenseParams)
+	// AddSuspense Put money aside that nobody can match yet
+	// (POST /ledger/suspense)
+	AddSuspense(w http.ResponseWriter, r *http.Request, params AddSuspenseParams)
+	// GetSuspense One amount that is not matched yet
+	// (GET /ledger/suspense/{id})
+	GetSuspense(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveSuspense Give it another owner, last day or note
+	// (PUT /ledger/suspense/{id})
+	SaveSuspense(w http.ResponseWriter, r *http.Request, id Id, params SaveSuspenseParams)
+	// SolveSuspense Move the money to where it belongs
+	// (POST /ledger/suspense/{id}/solve)
+	SolveSuspense(w http.ResponseWriter, r *http.Request, id Id, params SolveSuspenseParams)
+	// GetTrialBalance Every account at the start, its movement and at the end
+	// (GET /ledger/trial-balance)
+	GetTrialBalance(w http.ResponseWriter, r *http.Request, params GetTrialBalanceParams)
+	// ListLedgerYears The years that ended, and what the next one still needs
+	// (GET /ledger/years)
+	ListLedgerYears(w http.ResponseWriter, r *http.Request)
+	// EndLedgerYear End a year and move its result to retained earnings
+	// (POST /ledger/years)
+	EndLedgerYear(w http.ResponseWriter, r *http.Request, params EndLedgerYearParams)
 	// ListLevels Office levels from the top down
 	// (GET /levels)
 	ListLevels(w http.ResponseWriter, r *http.Request)
@@ -24107,6 +24880,303 @@ func (siw *ServerInterfaceWrapper) SaveLedgerActivity(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// ListBetweenOffices operation middleware
+func (siw *ServerInterfaceWrapper) ListBetweenOffices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListBetweenOfficesParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListBetweenOffices(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListLedgerClosings operation middleware
+func (siw *ServerInterfaceWrapper) ListLedgerClosings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLedgerClosingsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "before" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "before", r.URL.Query(), &params.Before, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "before"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "before", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLedgerClosings(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CloseLedgerPeriod operation middleware
+func (siw *ServerInterfaceWrapper) CloseLedgerPeriod(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CloseLedgerPeriodParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CloseLedgerPeriod(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenLedgerPeriod operation middleware
+func (siw *ServerInterfaceWrapper) OpenLedgerPeriod(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params OpenLedgerPeriodParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenLedgerPeriod(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListLedgerEntries operation middleware
 func (siw *ServerInterfaceWrapper) ListLedgerEntries(w http.ResponseWriter, r *http.Request) {
 
@@ -24515,6 +25585,104 @@ func (siw *ServerInterfaceWrapper) BookOpeningBalances(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// ListLedgerResults operation middleware
+func (siw *ServerInterfaceWrapper) ListLedgerResults(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLedgerResultsParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_from", r.URL.Query(), &params.CompareFrom, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_until", r.URL.Query(), &params.CompareUntil, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_until", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLedgerResults(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListLedgerRules operation middleware
 func (siw *ServerInterfaceWrapper) ListLedgerRules(w http.ResponseWriter, r *http.Request) {
 
@@ -24612,6 +25780,703 @@ func (siw *ServerInterfaceWrapper) SaveLedgerRule(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveLedgerRule(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLedgerStatement operation middleware
+func (siw *ServerInterfaceWrapper) GetLedgerStatement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetLedgerStatementParams
+
+	// ------------- Required query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_from", r.URL.Query(), &params.CompareFrom, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_until", r.URL.Query(), &params.CompareUntil, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_until", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLedgerStatement(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListSuspense operation middleware
+func (siw *ServerInterfaceWrapper) ListSuspense(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSuspenseParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "owner" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "owner", r.URL.Query(), &params.Owner, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "owner"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "owner", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSuspense(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddSuspense operation middleware
+func (siw *ServerInterfaceWrapper) AddSuspense(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddSuspenseParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddSuspense(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetSuspense operation middleware
+func (siw *ServerInterfaceWrapper) GetSuspense(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSuspense(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveSuspense operation middleware
+func (siw *ServerInterfaceWrapper) SaveSuspense(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveSuspenseParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveSuspense(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SolveSuspense operation middleware
+func (siw *ServerInterfaceWrapper) SolveSuspense(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SolveSuspenseParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SolveSuspense(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTrialBalance operation middleware
+func (siw *ServerInterfaceWrapper) GetTrialBalance(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetTrialBalanceParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_from", r.URL.Query(), &params.CompareFrom, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "compare_until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "compare_until", r.URL.Query(), &params.CompareUntil, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "compare_until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "compare_until", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTrialBalance(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListLedgerYears operation middleware
+func (siw *ServerInterfaceWrapper) ListLedgerYears(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLedgerYears(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndLedgerYear operation middleware
+func (siw *ServerInterfaceWrapper) EndLedgerYear(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndLedgerYearParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndLedgerYear(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -33444,6 +35309,20 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/entries/{id}", wrapper.GetLedgerEntry)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/entries/{id}/reverse", wrapper.ReverseLedgerEntry)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/opening-balances", wrapper.BookOpeningBalances)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/closings", wrapper.ListLedgerClosings)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/closings", wrapper.CloseLedgerPeriod)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/closings/open", wrapper.OpenLedgerPeriod)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/years", wrapper.ListLedgerYears)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/years", wrapper.EndLedgerYear)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/trial-balance", wrapper.GetTrialBalance)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/statement", wrapper.GetLedgerStatement)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/results", wrapper.ListLedgerResults)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/between-offices", wrapper.ListBetweenOffices)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/suspense", wrapper.ListSuspense)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/suspense", wrapper.AddSuspense)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ledger/suspense/{id}", wrapper.GetSuspense)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/ledger/suspense/{id}", wrapper.SaveSuspense)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/ledger/suspense/{id}/solve", wrapper.SolveSuspense)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats", wrapper.ListNumberFormats)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/number-formats/{kind}", wrapper.GetNumberFormat)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/number-formats/{kind}", wrapper.SaveNumberFormat)
@@ -40412,6 +42291,192 @@ func (response SaveLedgerActivitydefaultApplicationProblemPlusJSONResponse) Visi
 	return err
 }
 
+type ListBetweenOfficesRequestObject struct {
+	Params ListBetweenOfficesParams
+}
+
+type ListBetweenOfficesResponseObject interface {
+	VisitListBetweenOfficesResponse(w http.ResponseWriter) error
+}
+
+type ListBetweenOffices200JSONResponse LedgerBetweenList
+
+func (response ListBetweenOffices200JSONResponse) VisitListBetweenOfficesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBetweenOfficesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListBetweenOfficesdefaultApplicationProblemPlusJSONResponse) VisitListBetweenOfficesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLedgerClosingsRequestObject struct {
+	Params ListLedgerClosingsParams
+}
+
+type ListLedgerClosingsResponseObject interface {
+	VisitListLedgerClosingsResponse(w http.ResponseWriter) error
+}
+
+type ListLedgerClosings200JSONResponse LedgerClosingList
+
+func (response ListLedgerClosings200JSONResponse) VisitListLedgerClosingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLedgerClosingsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListLedgerClosingsdefaultApplicationProblemPlusJSONResponse) VisitListLedgerClosingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CloseLedgerPeriodRequestObject struct {
+	Params CloseLedgerPeriodParams
+	Body   *CloseLedgerPeriodJSONRequestBody
+}
+
+type CloseLedgerPeriodResponseObject interface {
+	VisitCloseLedgerPeriodResponse(w http.ResponseWriter) error
+}
+
+type CloseLedgerPeriod200JSONResponse LedgerClosingDone
+
+func (response CloseLedgerPeriod200JSONResponse) VisitCloseLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CloseLedgerPeriod202JSONResponse struct{ WaitsJSONResponse }
+
+func (response CloseLedgerPeriod202JSONResponse) VisitCloseLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CloseLedgerPerioddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CloseLedgerPerioddefaultApplicationProblemPlusJSONResponse) VisitCloseLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLedgerPeriodRequestObject struct {
+	Params OpenLedgerPeriodParams
+	Body   *OpenLedgerPeriodJSONRequestBody
+}
+
+type OpenLedgerPeriodResponseObject interface {
+	VisitOpenLedgerPeriodResponse(w http.ResponseWriter) error
+}
+
+type OpenLedgerPeriod200JSONResponse LedgerClosingDone
+
+func (response OpenLedgerPeriod200JSONResponse) VisitOpenLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLedgerPeriod202JSONResponse struct{ WaitsJSONResponse }
+
+func (response OpenLedgerPeriod202JSONResponse) VisitOpenLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenLedgerPerioddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenLedgerPerioddefaultApplicationProblemPlusJSONResponse) VisitOpenLedgerPeriodResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListLedgerEntriesRequestObject struct {
 	Params ListLedgerEntriesParams
 }
@@ -40653,6 +42718,45 @@ func (response BookOpeningBalancesdefaultApplicationProblemPlusJSONResponse) Vis
 	return err
 }
 
+type ListLedgerResultsRequestObject struct {
+	Params ListLedgerResultsParams
+}
+
+type ListLedgerResultsResponseObject interface {
+	VisitListLedgerResultsResponse(w http.ResponseWriter) error
+}
+
+type ListLedgerResults200JSONResponse LedgerResultList
+
+func (response ListLedgerResults200JSONResponse) VisitListLedgerResultsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLedgerResultsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListLedgerResultsdefaultApplicationProblemPlusJSONResponse) VisitListLedgerResultsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListLedgerRulesRequestObject struct {
 }
 
@@ -40735,6 +42839,418 @@ type SaveLedgerRuledefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveLedgerRuledefaultApplicationProblemPlusJSONResponse) VisitSaveLedgerRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLedgerStatementRequestObject struct {
+	Params GetLedgerStatementParams
+}
+
+type GetLedgerStatementResponseObject interface {
+	VisitGetLedgerStatementResponse(w http.ResponseWriter) error
+}
+
+type GetLedgerStatement200JSONResponse LedgerStatement
+
+func (response GetLedgerStatement200JSONResponse) VisitGetLedgerStatementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLedgerStatementdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLedgerStatementdefaultApplicationProblemPlusJSONResponse) VisitGetLedgerStatementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSuspenseRequestObject struct {
+	Params ListSuspenseParams
+}
+
+type ListSuspenseResponseObject interface {
+	VisitListSuspenseResponse(w http.ResponseWriter) error
+}
+
+type ListSuspense200JSONResponse SuspenseList
+
+func (response ListSuspense200JSONResponse) VisitListSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSuspensedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSuspensedefaultApplicationProblemPlusJSONResponse) VisitListSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSuspenseRequestObject struct {
+	Params AddSuspenseParams
+	Body   *AddSuspenseJSONRequestBody
+}
+
+type AddSuspenseResponseObject interface {
+	VisitAddSuspenseResponse(w http.ResponseWriter) error
+}
+
+type AddSuspense200JSONResponse SuspenseBooked
+
+func (response AddSuspense200JSONResponse) VisitAddSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSuspense202JSONResponse struct{ WaitsJSONResponse }
+
+func (response AddSuspense202JSONResponse) VisitAddSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddSuspensedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AddSuspensedefaultApplicationProblemPlusJSONResponse) VisitAddSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSuspenseRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetSuspenseResponseObject interface {
+	VisitGetSuspenseResponse(w http.ResponseWriter) error
+}
+
+type GetSuspense200JSONResponse SuspenseItem
+
+func (response GetSuspense200JSONResponse) VisitGetSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSuspensedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetSuspensedefaultApplicationProblemPlusJSONResponse) VisitGetSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSuspenseRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveSuspenseParams
+	Body   *SaveSuspenseJSONRequestBody
+}
+
+type SaveSuspenseResponseObject interface {
+	VisitSaveSuspenseResponse(w http.ResponseWriter) error
+}
+
+type SaveSuspense200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveSuspense200JSONResponse) VisitSaveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSuspense202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveSuspense202JSONResponse) VisitSaveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSuspensedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveSuspensedefaultApplicationProblemPlusJSONResponse) VisitSaveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SolveSuspenseRequestObject struct {
+	Id     Id `json:"id"`
+	Params SolveSuspenseParams
+	Body   *SolveSuspenseJSONRequestBody
+}
+
+type SolveSuspenseResponseObject interface {
+	VisitSolveSuspenseResponse(w http.ResponseWriter) error
+}
+
+type SolveSuspense200JSONResponse LedgerBooked
+
+func (response SolveSuspense200JSONResponse) VisitSolveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SolveSuspense202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SolveSuspense202JSONResponse) VisitSolveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SolveSuspensedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SolveSuspensedefaultApplicationProblemPlusJSONResponse) VisitSolveSuspenseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrialBalanceRequestObject struct {
+	Params GetTrialBalanceParams
+}
+
+type GetTrialBalanceResponseObject interface {
+	VisitGetTrialBalanceResponse(w http.ResponseWriter) error
+}
+
+type GetTrialBalance200JSONResponse LedgerTrialBalance
+
+func (response GetTrialBalance200JSONResponse) VisitGetTrialBalanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrialBalancedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetTrialBalancedefaultApplicationProblemPlusJSONResponse) VisitGetTrialBalanceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLedgerYearsRequestObject struct {
+}
+
+type ListLedgerYearsResponseObject interface {
+	VisitListLedgerYearsResponse(w http.ResponseWriter) error
+}
+
+type ListLedgerYears200JSONResponse LedgerYearList
+
+func (response ListLedgerYears200JSONResponse) VisitListLedgerYearsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLedgerYearsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListLedgerYearsdefaultApplicationProblemPlusJSONResponse) VisitListLedgerYearsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndLedgerYearRequestObject struct {
+	Params EndLedgerYearParams
+	Body   *EndLedgerYearJSONRequestBody
+}
+
+type EndLedgerYearResponseObject interface {
+	VisitEndLedgerYearResponse(w http.ResponseWriter) error
+}
+
+type EndLedgerYear200JSONResponse Done
+
+func (response EndLedgerYear200JSONResponse) VisitEndLedgerYearResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndLedgerYear202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndLedgerYear202JSONResponse) VisitEndLedgerYearResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndLedgerYeardefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndLedgerYeardefaultApplicationProblemPlusJSONResponse) VisitEndLedgerYearResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -48469,6 +50985,18 @@ type StrictServerInterface interface {
 	// SaveLedgerActivity Choose the account of an activity
 	// (PUT /ledger/activities/{activity})
 	SaveLedgerActivity(ctx context.Context, request SaveLedgerActivityRequestObject) (SaveLedgerActivityResponseObject, error)
+	// ListBetweenOffices What offices owe each other
+	// (GET /ledger/between-offices)
+	ListBetweenOffices(ctx context.Context, request ListBetweenOfficesRequestObject) (ListBetweenOfficesResponseObject, error)
+	// ListLedgerClosings Until which day the books of each office are closed
+	// (GET /ledger/closings)
+	ListLedgerClosings(ctx context.Context, request ListLedgerClosingsRequestObject) (ListLedgerClosingsResponseObject, error)
+	// CloseLedgerPeriod Close the books of offices until a day
+	// (POST /ledger/closings)
+	CloseLedgerPeriod(ctx context.Context, request CloseLedgerPeriodRequestObject) (CloseLedgerPeriodResponseObject, error)
+	// OpenLedgerPeriod Open closed days again
+	// (POST /ledger/closings/open)
+	OpenLedgerPeriod(ctx context.Context, request OpenLedgerPeriodRequestObject) (OpenLedgerPeriodResponseObject, error)
 	// ListLedgerEntries Entries of the ledger, the newest first
 	// (GET /ledger/entries)
 	ListLedgerEntries(ctx context.Context, request ListLedgerEntriesRequestObject) (ListLedgerEntriesResponseObject, error)
@@ -48484,12 +51012,42 @@ type StrictServerInterface interface {
 	// BookOpeningBalances Book the balances of the old system
 	// (POST /ledger/opening-balances)
 	BookOpeningBalances(ctx context.Context, request BookOpeningBalancesRequestObject) (BookOpeningBalancesResponseObject, error)
+	// ListLedgerResults Income, expense and result of each part of an office
+	// (GET /ledger/results)
+	ListLedgerResults(ctx context.Context, request ListLedgerResultsRequestObject) (ListLedgerResultsResponseObject, error)
 	// ListLedgerRules Accounting rules
 	// (GET /ledger/rules)
 	ListLedgerRules(ctx context.Context, request ListLedgerRulesRequestObject) (ListLedgerRulesResponseObject, error)
 	// SaveLedgerRule Add or change an accounting rule
 	// (PUT /ledger/rules/{id})
 	SaveLedgerRule(ctx context.Context, request SaveLedgerRuleRequestObject) (SaveLedgerRuleResponseObject, error)
+	// GetLedgerStatement Balance sheet, income statement or cash flow
+	// (GET /ledger/statement)
+	GetLedgerStatement(ctx context.Context, request GetLedgerStatementRequestObject) (GetLedgerStatementResponseObject, error)
+	// ListSuspense Money that is not matched yet
+	// (GET /ledger/suspense)
+	ListSuspense(ctx context.Context, request ListSuspenseRequestObject) (ListSuspenseResponseObject, error)
+	// AddSuspense Put money aside that nobody can match yet
+	// (POST /ledger/suspense)
+	AddSuspense(ctx context.Context, request AddSuspenseRequestObject) (AddSuspenseResponseObject, error)
+	// GetSuspense One amount that is not matched yet
+	// (GET /ledger/suspense/{id})
+	GetSuspense(ctx context.Context, request GetSuspenseRequestObject) (GetSuspenseResponseObject, error)
+	// SaveSuspense Give it another owner, last day or note
+	// (PUT /ledger/suspense/{id})
+	SaveSuspense(ctx context.Context, request SaveSuspenseRequestObject) (SaveSuspenseResponseObject, error)
+	// SolveSuspense Move the money to where it belongs
+	// (POST /ledger/suspense/{id}/solve)
+	SolveSuspense(ctx context.Context, request SolveSuspenseRequestObject) (SolveSuspenseResponseObject, error)
+	// GetTrialBalance Every account at the start, its movement and at the end
+	// (GET /ledger/trial-balance)
+	GetTrialBalance(ctx context.Context, request GetTrialBalanceRequestObject) (GetTrialBalanceResponseObject, error)
+	// ListLedgerYears The years that ended, and what the next one still needs
+	// (GET /ledger/years)
+	ListLedgerYears(ctx context.Context, request ListLedgerYearsRequestObject) (ListLedgerYearsResponseObject, error)
+	// EndLedgerYear End a year and move its result to retained earnings
+	// (POST /ledger/years)
+	EndLedgerYear(ctx context.Context, request EndLedgerYearRequestObject) (EndLedgerYearResponseObject, error)
 	// ListLevels Office levels from the top down
 	// (GET /levels)
 	ListLevels(ctx context.Context, request ListLevelsRequestObject) (ListLevelsResponseObject, error)
@@ -53393,6 +55951,124 @@ func (sh *strictHandler) SaveLedgerActivity(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// ListBetweenOffices operation middleware
+func (sh *strictHandler) ListBetweenOffices(w http.ResponseWriter, r *http.Request, params ListBetweenOfficesParams) {
+	var request ListBetweenOfficesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListBetweenOffices(ctx, request.(ListBetweenOfficesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListBetweenOffices")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListBetweenOfficesResponseObject); ok {
+		if err := validResponse.VisitListBetweenOfficesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListLedgerClosings operation middleware
+func (sh *strictHandler) ListLedgerClosings(w http.ResponseWriter, r *http.Request, params ListLedgerClosingsParams) {
+	var request ListLedgerClosingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListLedgerClosings(ctx, request.(ListLedgerClosingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLedgerClosings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLedgerClosingsResponseObject); ok {
+		if err := validResponse.VisitListLedgerClosingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CloseLedgerPeriod operation middleware
+func (sh *strictHandler) CloseLedgerPeriod(w http.ResponseWriter, r *http.Request, params CloseLedgerPeriodParams) {
+	var request CloseLedgerPeriodRequestObject
+
+	request.Params = params
+
+	var body CloseLedgerPeriodJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CloseLedgerPeriod(ctx, request.(CloseLedgerPeriodRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CloseLedgerPeriod")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CloseLedgerPeriodResponseObject); ok {
+		if err := validResponse.VisitCloseLedgerPeriodResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenLedgerPeriod operation middleware
+func (sh *strictHandler) OpenLedgerPeriod(w http.ResponseWriter, r *http.Request, params OpenLedgerPeriodParams) {
+	var request OpenLedgerPeriodRequestObject
+
+	request.Params = params
+
+	var body OpenLedgerPeriodJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenLedgerPeriod(ctx, request.(OpenLedgerPeriodRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenLedgerPeriod")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenLedgerPeriodResponseObject); ok {
+		if err := validResponse.VisitOpenLedgerPeriodResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListLedgerEntries operation middleware
 func (sh *strictHandler) ListLedgerEntries(w http.ResponseWriter, r *http.Request, params ListLedgerEntriesParams) {
 	var request ListLedgerEntriesRequestObject
@@ -53545,6 +56221,32 @@ func (sh *strictHandler) BookOpeningBalances(w http.ResponseWriter, r *http.Requ
 	}
 }
 
+// ListLedgerResults operation middleware
+func (sh *strictHandler) ListLedgerResults(w http.ResponseWriter, r *http.Request, params ListLedgerResultsParams) {
+	var request ListLedgerResultsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListLedgerResults(ctx, request.(ListLedgerResultsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLedgerResults")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLedgerResultsResponseObject); ok {
+		if err := validResponse.VisitListLedgerResultsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListLedgerRules operation middleware
 func (sh *strictHandler) ListLedgerRules(w http.ResponseWriter, r *http.Request) {
 	var request ListLedgerRulesRequestObject
@@ -53596,6 +56298,268 @@ func (sh *strictHandler) SaveLedgerRule(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveLedgerRuleResponseObject); ok {
 		if err := validResponse.VisitSaveLedgerRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLedgerStatement operation middleware
+func (sh *strictHandler) GetLedgerStatement(w http.ResponseWriter, r *http.Request, params GetLedgerStatementParams) {
+	var request GetLedgerStatementRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLedgerStatement(ctx, request.(GetLedgerStatementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLedgerStatement")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLedgerStatementResponseObject); ok {
+		if err := validResponse.VisitGetLedgerStatementResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListSuspense operation middleware
+func (sh *strictHandler) ListSuspense(w http.ResponseWriter, r *http.Request, params ListSuspenseParams) {
+	var request ListSuspenseRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSuspense(ctx, request.(ListSuspenseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSuspense")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSuspenseResponseObject); ok {
+		if err := validResponse.VisitListSuspenseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AddSuspense operation middleware
+func (sh *strictHandler) AddSuspense(w http.ResponseWriter, r *http.Request, params AddSuspenseParams) {
+	var request AddSuspenseRequestObject
+
+	request.Params = params
+
+	var body AddSuspenseJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AddSuspense(ctx, request.(AddSuspenseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddSuspense")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AddSuspenseResponseObject); ok {
+		if err := validResponse.VisitAddSuspenseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSuspense operation middleware
+func (sh *strictHandler) GetSuspense(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetSuspenseRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetSuspense(ctx, request.(GetSuspenseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSuspense")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSuspenseResponseObject); ok {
+		if err := validResponse.VisitGetSuspenseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveSuspense operation middleware
+func (sh *strictHandler) SaveSuspense(w http.ResponseWriter, r *http.Request, id Id, params SaveSuspenseParams) {
+	var request SaveSuspenseRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveSuspenseJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveSuspense(ctx, request.(SaveSuspenseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveSuspense")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveSuspenseResponseObject); ok {
+		if err := validResponse.VisitSaveSuspenseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SolveSuspense operation middleware
+func (sh *strictHandler) SolveSuspense(w http.ResponseWriter, r *http.Request, id Id, params SolveSuspenseParams) {
+	var request SolveSuspenseRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SolveSuspenseJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SolveSuspense(ctx, request.(SolveSuspenseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SolveSuspense")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SolveSuspenseResponseObject); ok {
+		if err := validResponse.VisitSolveSuspenseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTrialBalance operation middleware
+func (sh *strictHandler) GetTrialBalance(w http.ResponseWriter, r *http.Request, params GetTrialBalanceParams) {
+	var request GetTrialBalanceRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTrialBalance(ctx, request.(GetTrialBalanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTrialBalance")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTrialBalanceResponseObject); ok {
+		if err := validResponse.VisitGetTrialBalanceResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListLedgerYears operation middleware
+func (sh *strictHandler) ListLedgerYears(w http.ResponseWriter, r *http.Request) {
+	var request ListLedgerYearsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListLedgerYears(ctx, request.(ListLedgerYearsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLedgerYears")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLedgerYearsResponseObject); ok {
+		if err := validResponse.VisitListLedgerYearsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndLedgerYear operation middleware
+func (sh *strictHandler) EndLedgerYear(w http.ResponseWriter, r *http.Request, params EndLedgerYearParams) {
+	var request EndLedgerYearRequestObject
+
+	request.Params = params
+
+	var body EndLedgerYearJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndLedgerYear(ctx, request.(EndLedgerYearRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndLedgerYear")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndLedgerYearResponseObject); ok {
+		if err := validResponse.VisitEndLedgerYearResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
