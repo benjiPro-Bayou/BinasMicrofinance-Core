@@ -11,8 +11,8 @@ import { useCalm, useForm, useLoad, useSaving } from '@binas/staff-web/data';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import type { Known } from './loan';
-import { zero } from './parts';
-import { extras, read, some } from './words';
+import { zero } from '@binas/staff-web/loans/parts';
+import { extras, read, some } from '@binas/staff-web/loans/words';
 
 export type Preview = Schemas['LoanPaymentPreview'];
 export type Signed = { ids?: string[]; missing: boolean };

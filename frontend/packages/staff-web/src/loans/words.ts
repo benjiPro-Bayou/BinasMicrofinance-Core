@@ -1,7 +1,7 @@
 import type { Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { amount } from '@binas/staff-web/amounts';
-import { fullDay } from '@binas/staff-web/parts';
+import { amount } from '../amounts';
+import { fullDay } from '../parts';
 
 export { some } from '@binas/staff-web/requests';
 

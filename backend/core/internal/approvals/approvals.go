@@ -89,6 +89,9 @@ type Module struct {
 	// Answered hears the last answer to something that was done at once. done
 	// is the change that did it.
 	Answered func(ctx context.Context, tx pgx.Tx, c change.Record, done uuid.UUID, yes bool) error
+	// Officer gives the member of staff whose client a record is about. That
+	// person does not vote on it.
+	Officer func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error)
 }
 
 func New(a *access.Module, c *action.Catalogue) *Module { return &Module{access: a, catalogue: c} }
@@ -98,14 +101,17 @@ func problem(status int, code, message string) httpapi.Problem {
 }
 
 var (
-	errOwn      = problem(http.StatusConflict, "own_request", "nobody answers the own request")
-	errSubject  = problem(http.StatusConflict, "about_you", "this request is about you, so somebody else answers it")
-	errNoRight  = problem(http.StatusForbidden, "not_allowed", "this needs another right")
-	errTwice    = problem(http.StatusConflict, "answered_already", "you answered this already")
-	errOver     = problem(http.StatusConflict, "request_over", "this request has its answer already")
-	errNobody   = problem(http.StatusConflict, "nobody_checks", "nobody else has the right to check this; give it to somebody first")
-	errMaker    = problem(http.StatusForbidden, "not_yours", "only the maker can do this")
-	errNotAfter = problem(http.StatusConflict, "done_already", "this was done at once; it can be confirmed or rejected, not sent back")
+	errOwn       = problem(http.StatusConflict, "own_request", "nobody answers the own request")
+	errSubject   = problem(http.StatusConflict, "about_you", "this request is about you, so somebody else answers it")
+	errNoRight   = problem(http.StatusForbidden, "not_allowed", "this needs another right")
+	errTwice     = problem(http.StatusConflict, "answered_already", "you answered this already")
+	errOver      = problem(http.StatusConflict, "request_over", "this request has its answer already")
+	errNobody    = problem(http.StatusConflict, "nobody_checks", "nobody else has the right to check this; give it to somebody first")
+	errOwnClient = problem(http.StatusConflict, "own_client", "this is about a client of yours, so others vote")
+	errVotes     = problem(http.StatusConflict, "votes_only", "here everybody votes: yes, no or no opinion")
+	errNoVotes   = problem(http.StatusConflict, "no_votes", "this has no votes; approve it, reject it or send it back")
+	errMaker     = problem(http.StatusForbidden, "not_yours", "only the maker can do this")
+	errNotAfter  = problem(http.StatusConflict, "done_already", "this was done at once; it can be confirmed or rejected, not sent back")
 )
 
 // request is one row, with who agreed so far.
@@ -124,7 +130,9 @@ type request struct {
 	thenHigher bool
 	corrects   *uuid.UUID
 	endsAt     *time.Time
-	votes      []vote
+	votes      []vote      // who agreed
+	voted      []uuid.UUID // everybody who voted, for or against or without an opinion
+	against    int
 	sum        *string // the amount for the rules, also when nobody can value it yet
 }
 
@@ -157,15 +165,19 @@ func (m *Module) requests(ctx context.Context, q database.Querier, where string,
 		SELECT r.id, r.number, r.action, r.maker_id, r.origin, r.asked_at, r.office_id, r.offices, r.whole, r.record_type, r.record_id, r.name, r.amount::text,
 			r.note, r.content, r.lines, r.who, r.then_higher, r.afterwards, r.corrects_id, r.state, r.closed_at, r.raised_at IS NOT NULL, r.ends_at,
 			ARRAY(SELECT s.user_id FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'approved' ORDER BY s.id),
-			ARRAY(SELECT coalesce(s.for_id, '00000000-0000-0000-0000-000000000000') FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'approved' ORDER BY s.id)
+			ARRAY(SELECT coalesce(s.for_id, '00000000-0000-0000-0000-000000000000') FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'approved' ORDER BY s.id),
+			ARRAY(SELECT s.user_id FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'against' ORDER BY s.id),
+			ARRAY(SELECT s.user_id FROM approvals.step s WHERE s.request_id = r.id AND s.what = 'abstained' ORDER BY s.id)
 		FROM approvals.request r WHERE `+where, args...)
 	if err != nil {
 		return nil, err
 	}
+	against, without := map[uuid.UUID][]uuid.UUID{}, map[uuid.UUID][]uuid.UUID{}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (r request, err error) {
-		var users, away []uuid.UUID
+		var users, away, no, open []uuid.UUID
 		err = row.Scan(&r.Id, &r.Number, &r.name, &r.maker, &r.origin, &r.AskedAt, &r.main, &r.offices, &r.whole, &r.Record, &r.RecordId, &r.Approval.Name, &r.sum,
-			&r.note, &r.content, &r.lines, &r.who, &r.thenHigher, &r.Afterwards, &r.corrects, &r.State, &r.ClosedAt, &r.Raised, &r.endsAt, &users, &away)
+			&r.note, &r.content, &r.lines, &r.who, &r.thenHigher, &r.Afterwards, &r.corrects, &r.State, &r.ClosedAt, &r.Raised, &r.endsAt, &users, &away, &no, &open)
+		against[r.Id], without[r.Id], r.against, r.voted = no, open, len(no), slices.Concat(users, no, open)
 		for n := range users {
 			r.votes = append(r.votes, vote{users[n], away[n]})
 		}
@@ -180,9 +192,7 @@ func (m *Module) requests(ctx context.Context, q database.Querier, where string,
 	var people, offices []uuid.UUID
 	for _, r := range list {
 		people = append(people, r.maker)
-		for _, v := range r.votes {
-			people = append(people, v.user)
-		}
+		people = append(people, r.voted...)
 		if r.main != nil {
 			offices = append(offices, *r.main)
 		}
@@ -201,6 +211,15 @@ func (m *Module) requests(ctx context.Context, q database.Querier, where string,
 		r.Action, r.ActionText, r.Money, r.Maker, r.Checkers, r.Yes = string(r.name), m.access.TextOf(r.name), d.Kind == action.Money, names[r.maker], len(r.who), []string{}
 		for _, v := range r.votes {
 			r.Yes = append(r.Yes, names[v.user])
+		}
+		if d.Votes {
+			r.Votes = &coreapi.ApprovalVotes{No: []string{}, Abstained: []string{}}
+			for _, u := range against[r.Id] {
+				r.Votes.No = append(r.Votes.No, names[u])
+			}
+			for _, u := range without[r.Id] {
+				r.Votes.Abstained = append(r.Votes.Abstained, names[u])
+			}
 		}
 		if r.main != nil {
 			r.Office = &coreapi.Named{Id: *r.main, Name: places[*r.main]}
@@ -352,17 +371,26 @@ func (m *Module) may(ctx context.Context, q database.Querier, keys *personal.Key
 	switch {
 	case p.Same(maker):
 		return away, false, errOwn
-	case slices.ContainsFunc(r.votes, func(v vote) bool { return v.user == p.ID }):
+	case slices.Contains(r.voted, p.ID):
 		return away, false, errTwice
 	case r.about(p.ID):
 		return away, false, errSubject
+	}
+	var officer uuid.UUID
+	if r.Votes != nil && r.RecordId != nil && m.Officer != nil {
+		if officer, err = m.Officer(ctx, q, r.Record, *r.RecordId); err != nil {
+			return away, false, err
+		}
+	}
+	if p.Is(officer) {
+		return away, false, errOwnClient
 	}
 	have, err := m.valid(ctx, q, keys, r)
 	if err != nil {
 		return away, false, err
 	}
 	for _, c := range append([]access.Checker{p.Checker}, p.forAway...) {
-		if c.Same(maker) || r.about(c.ID) {
+		if c.Same(maker) || r.about(c.ID) || c.Is(officer) {
 			continue // who is away could not answer this either
 		}
 		fits, err := m.places(ctx, q, r, c)

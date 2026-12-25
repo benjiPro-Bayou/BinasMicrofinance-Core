@@ -42,6 +42,13 @@ export function useDrawers(office?: string) {
   return list;
 }
 
+/** Who looks after how many clients of an office. */
+export function useOfficers(office?: string) {
+  const list = useLoad<Schemas['OfficerList']>(`officers ${office}`, async (signal) => office ? core.GET('/officers', { params: { query: { office } }, signal }) : {});
+  useFresh(list.again);
+  return list;
+}
+
 /** The tab that opens first: the one where a request that was sent back is corrected. */
 export const tabOf = (actions: string[]) => Math.max(0, actions.indexOf(correcting()?.action ?? ''));
 

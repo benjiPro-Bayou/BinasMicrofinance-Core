@@ -24,6 +24,8 @@ groups: [organisation, products, clients]
 # types and the questions are settings of products.
 collateral: [organisation, products, clients, files]
 surveys: [organisation, products, clients]
+# When the credit committee meets. Its votes belong to the approvals.
+committee: [organisation, messages, access]
 # Savings and deposits of clients. The ledger keeps their balances.
 accounts: [organisation, ledger, numbers, calculation, products, clients]
 # How much clients can take out, and blocks. Every payment is asked here.

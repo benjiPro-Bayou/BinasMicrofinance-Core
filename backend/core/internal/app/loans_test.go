@@ -289,7 +289,7 @@ func TestWhatALoanNeeds(t *testing.T) {
 	people := l.people(l.bole, "Almaz", "Tigist", "Hana")
 	almaz, tigist, hana := people[0].(string), people[1].(string), people[2].(string)
 	committee := []tester{}
-	for _, name := range []string{"abel.committee", "beza.committee"} {
+	for _, name := range []string{"abel.committee", "beza.committee", "chala.committee", "dagim.committee"} {
 		_, code := l.newUser(name, object{"roles": []any{l.as("Credit committee")}})
 		committee = append(committee, l.begin(name, code))
 	}
@@ -315,7 +315,15 @@ func TestWhatALoanNeeds(t *testing.T) {
 	l.approves(id, "committee_needed")
 	// The committee is two persons at least, whatever the rules say.
 	asked := l.officer.waits("POST", "/loan-applications/"+id+"/committee", l.approval(id, nil))
+	// Everybody votes once, and one no does not end it (A2.5).
+	committee[2].says(asked, "reject", "Too much", 409, "votes_only")
+	committee[2].says(asked, "against", "", 422, "field_missing")
+	committee[2].says(asked, "against", "Too much for this shop", 200, "waiting")
+	committee[2].says(asked, "approve", "", 409, "answered_already")
+	committee[3].says(asked, "abstain", "I know the family", 200, "waiting")
 	committee[0].says(asked, "approve", "", 200, "waiting")
+	r := committee[0].read("/requests/" + asked)["request"].(object)
+	l.expect("the votes", words(r["yes"], r["votes"].(object)["no"], r["votes"].(object)["abstained"], r["checkers"]), "[abel committee] [chala committee] [dagim committee] 2")
 	if stage := l.loan(id)["application"].(object)["stage"]; stage != "checks" {
 		t.Errorf("after one of the committee: %v", stage)
 	}
@@ -351,6 +359,61 @@ func TestWhatALoanNeeds(t *testing.T) {
 	}
 	// Two records in the same application cannot be joined.
 	l.joinsNot(almaz, tigist)
+}
+
+// As many as were needed for the yes say no, and it is over. Who looks after
+// the client does not vote (A2.5), and the application goes along when somebody
+// else does (A2.7).
+func TestCommitteeSaysNo(t *testing.T) {
+	t.Parallel()
+	l := lends(t)
+	almaz := l.people(l.bole, "Almaz")[0].(string)
+	member := func(name string) tester {
+		_, code := l.newUser(name, object{"roles": []any{l.as("Credit committee")}})
+		return l.begin(name, code)
+	}
+	abel, beza := member("abel.committee"), member("beza.committee")
+	own := l.officer
+	l.put("/users/"+own.user.String()+"/roles", object{"version": l.read("/users/" + own.user.String())["version"], "roles": []any{l.as("Loan officer"), l.as("Credit committee")}}, "")
+	id := l.asks(l.form(almaz, "5000", nil))
+	request := l.waits("POST", "/loan-applications/"+id+"/committee", l.approval(id, nil))
+	own.says(request, "approve", "", 409, "own_client")
+	if len(own.items("/requests?list=to_check&kind=loans")) != 0 || len(abel.items("/requests?list=to_check&kind=loans")) != 1 || len(abel.items("/requests?list=to_check&kind=committee")) != 1 || len(abel.items("/requests?list=to_check&kind=clients")) != 0 {
+		t.Error("what waits for the committee")
+	}
+	if n := abel.read("/requests/numbers"); words(n["to_check"], n["loans"], n["committee"], n["clients"], n["other"]) != "1 1 1 0 0" {
+		t.Errorf("the numbers: %v", n)
+	}
+	abel.says(request, "against", "The shop is new", 200, "waiting")
+	beza.says(request, "against", "No records", 200, "rejected")
+	if stage := l.loan(id)["application"].(object)["stage"]; stage != "checks" {
+		t.Errorf("after two times no: %v", stage)
+	}
+	history := beza.read("/requests/" + request)["history"].([]any)
+	// Its meetings. Only who may vote is a member, and the members hear of it.
+	who := l.items("/committee/members?office=" + l.bole)
+	if got := names(who); !strings.Contains(got, "abel committee") || !strings.Contains(got, "beza committee") || strings.Contains(got, "manager bole") {
+		t.Errorf("who may vote: %s", got)
+	}
+	members := []any{abel.user, beza.user}
+	meeting, path := object{"version": 0, "office_id": l.bole, "held_on": "2026-12-28", "starts_at": "10:00", "place": "Bole branch", "members": members, "state": "planned"}, "/committee/meetings/"+newID()
+	l.put(path, with(meeting, object{"held_on": "2026-12-23"}), "date_wrong")
+	l.put(path, with(meeting, object{"starts_at": "25:00"}), "field_wrong")
+	l.put(path, with(meeting, object{"members": []any{members[0], members[0]}}), "people_missing")
+	l.put(path, with(meeting, object{"members": []any{members[0], l.manager.user}}), "not_in_list")
+	l.put(path, with(meeting, object{"state": "held", "note": "Two loans"}), "date_wrong")
+	l.put(path, meeting, "")
+	if got := abel.items("/me/notices"); len(got) == 0 || !strings.Contains(words(got[0]), "2026-12-28, 10:00, Bole branch") {
+		t.Errorf("the members hear of it: %v", got)
+	}
+	l.put(path, with(meeting, object{"version": 1, "held_on": "2026-12-24"}), "")
+	l.put(path, with(meeting, object{"version": 2, "held_on": "2026-12-24", "state": "held"}), "field_missing")
+	l.put(path, with(meeting, object{"version": 2, "held_on": "2026-12-24", "state": "held", "note": "One loan, two times no"}), "")
+	l.put(path, with(meeting, object{"version": 3, "held_on": "2026-12-29"}), "meeting_over")
+	if m := beza.items("/committee/meetings")[0].(object); words(m["state"], m["held_on"], m["note"], m["version"]) != "held 2026-12-24 One loan, two times no 3" {
+		t.Errorf("the meeting: %v", m)
+	}
+	l.expect("each vote with its reason", words(history[1].(object)["what"], history[1].(object)["reason"], history[2].(object)["what"], history[2].(object)["reason"]), "against The shop is new against No records")
 }
 
 func (s tester) joinsNot(goes, stays string) {
