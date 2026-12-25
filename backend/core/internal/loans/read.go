@@ -281,6 +281,9 @@ func Get(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.UUID
 			return out, err
 		}
 	}
+	if out.Replaces, err = f.shownOlds(ctx, q); err != nil {
+		return out, err
+	}
 	out.Members = l.members()
 	out.Details = a.input()
 	places := int32(f.currency.Decimals())
@@ -319,6 +322,9 @@ func (a application) input() coreapi.LoanApplicationInput {
 			return nil
 		}
 		return ptr(d.String())
+	}
+	if len(a.replaces) > 0 {
+		in.Replaces = &a.replaces
 	}
 	in.Rate = written(a.rate)
 	for _, p := range a.parts {

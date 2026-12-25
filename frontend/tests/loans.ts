@@ -1,8 +1,10 @@
 import { newRequestNumber } from '@binas/api-client';
-import type { Page } from '@playwright/test';
-import { get } from './accounts';
-import { branch, newFamily } from './clients';
-import { put } from './people';
+import { expect, request, type Page } from '@playwright/test';
+import { addAccount, addSavings, get } from './accounts';
+import { addPerson, branch, newFamily, picture } from './clients';
+import { put, second } from './people';
+
+const Origin = 'http://127.0.0.1:3101';
 
 /** An institution with own capital, a loan officer and a product that only this test has. */
 export async function lends(page: Page, more: object = {}) {
@@ -25,6 +27,46 @@ export async function lends(page: Page, more: object = {}) {
   const result = await tried.json() as unknown;
   const product = `Loan ${word}`;
   const id = newRequestNumber();
-  await put(page, `/products/loan/${id}`, { name: product, short_name: word.slice(-4), status: 'active', content, version: 0, tested: { sample, result } });
+  await put(page, `/products/loan/${id}`, { name: product, short_name: word.slice(-10), status: 'active', content, version: 0, tested: { sample, result } });
   return { office_id, officer, officerName: `Selam ${word}`, product, id };
+}
+
+/** The second administrator asks and the first one approves, because who asks for the yes cannot pay the loan out. */
+export async function theOther(page: Page, path: string, data: object) {
+  const context = await request.newContext({ storageState: second(), baseURL: Origin });
+  const asked = await context.post(`/v1${path}`, { data, headers: { 'Request-Number': newRequestNumber(), Origin } });
+  const { request_id } = await asked.json() as { request_id: string };
+  expect(asked.status()).toBe(202);
+  await context.dispose();
+  const answer = await page.request.post(`/v1/requests/${request_id}/answer`, { data: { answer: 'approve' }, headers: { 'Request-Number': newRequestNumber(), Origin } });
+  expect(await answer.json()).toMatchObject({ state: 'approved' });
+}
+
+type Application = { version: number };
+
+/** An application that the client accepted, without the screens. */
+export async function accepted(page: Page, product: object = {}) {
+  const l = await lends(page, product);
+  const almaz = await addPerson(page, 'Almaz');
+  const savings = `Savings ${newFamily()}`;
+  const account = await addAccount(page, almaz.id, await addSavings(page, savings), '100');
+  const { business_date: today } = await get<{ business_date: string }>(page, '/jobs');
+  const id = newRequestNumber();
+  const path = `/loan-applications/${id}`;
+  await put(page, path, { version: 0, client_id: almaz.id, product_id: l.id, officer_id: l.officer, payout_on: today, members: [{ client_id: almaz.id, amount: '20000', income: '30000' }], guarantors: [], security: [], files: [] });
+  const version = async () => (await get<Application>(page, path)).version;
+  await put(page, `${path}/stage`, { version: await version(), stage: 'checks', owner_id: l.officer }, 'POST');
+  await theOther(page, `${path}/approve`, { version: await version(), amounts: [{ client_id: almaz.id, amount: '20000' }], payout_on: today });
+  const file = await page.request.post('/v1/files?name=signed.png', { data: (await picture(page, 'signed.png')).buffer, headers: { 'Content-Type': 'application/octet-stream', 'Request-Number': newRequestNumber(), Origin } });
+  const signed = await file.json() as { id: string };
+  await put(page, `${path}/facts/${almaz.id}`, { version: await version(), answer: 'yes', language: 'en', read_out: false, files: [signed.id] }, 'POST');
+  return { id, almaz, account, version };
+}
+
+/** A loan of 20,000 that was paid out today, without the screens. */
+export async function runs(page: Page, product: object = {}) {
+  const { id, almaz, account, version } = await accepted(page, product);
+  const loan = newRequestNumber();
+  await put(page, `/loan-applications/${id}/payout`, { version: await version(), members: [{ client_id: almaz.id, loan_id: loan, account_id: account.id, later: [] }] }, 'POST');
+  return { loan, almaz, account };
 }

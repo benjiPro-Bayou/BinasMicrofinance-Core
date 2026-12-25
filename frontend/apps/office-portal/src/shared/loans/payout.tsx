@@ -17,7 +17,7 @@ import { home, homeLink } from './edit';
 
 type Payout = Schemas['LoanPayout'];
 type Member = Payout['members'][number];
-type Entry = { client_id: string; loan_id: string; account_id: string; later: { on: string; amount: string }[]; chosen: boolean };
+type Entry = { client_id: string; loan_id: string; account_id: string; later: { on: string; amount: string }[]; automatic: boolean; chosen: boolean };
 const right = 'loans.payout.make';
 
 export function PayoutPage({ id }: { id: string }) {
@@ -40,7 +40,7 @@ function PayoutForm({ id, p, done }: { id: string; p: Payout; done: () => void }
     const back = corrected(right)?.content as Partial<Schemas['LoanPayoutInput']> | undefined;
     return open.map((m) => {
       const sent = back?.members?.find((x) => x.client_id === m.client.id);
-      return { client_id: m.client.id, loan_id: newId(), account_id: sent?.account_id ?? m.accounts[0]?.id ?? '', later: sent?.later ?? [], chosen: back ? !!sent : m.accounts.length > 0 };
+      return { client_id: m.client.id, loan_id: newId(), account_id: sent?.account_id ?? m.accounts[0]?.id ?? '', later: sent?.later ?? [], automatic: sent?.automatic ?? false, chosen: back ? !!sent : m.accounts.length > 0 };
     });
   });
   const [note, setNote] = useState(() => (corrected(right)?.content.note as string | undefined) ?? '');
@@ -50,7 +50,7 @@ function PayoutForm({ id, p, done }: { id: string; p: Payout; done: () => void }
   if (!open.length) return null;
   return (
     <Form title={open.length > 1 ? 'Who gets the money now' : 'Into which account'} right={right} saving={saving} wrong={!chosen.length || chosen.some((e) => !e.account_id)} fields={['members.', 'note']} onSave={async () => {
-      const body = { version: p.version, members: chosen.map(({ client_id, loan_id, account_id, later }) => ({ client_id, loan_id, account_id, later: later.map((x) => ({ on: x.on, amount: typed(x.amount) })) })), note: note.trim() || undefined };
+      const body = { version: p.version, members: chosen.map(({ client_id, loan_id, account_id, later, automatic }) => ({ client_id, loan_id, account_id, automatic: automatic || undefined, later: later.map((x) => ({ on: x.on, amount: typed(x.amount) })) })), note: note.trim() || undefined };
       if (!await saving.save({ id, ...body }, (header) => core.POST('/loan-applications/{id}/payout', { params: { path: { id }, header }, body }))) return;
       if (open.length === 1) router.push(placeOfLoan(chosen[0]!.loan_id)); else done();
     }}>
@@ -75,6 +75,7 @@ function One({ m, e, p, alone, set, at }: { m: Member; e: Entry; p: Payout; alon
           {e.chosen && (
             <>
               <Fields><SelectField label="Savings account" required value={e.account_id} onChange={(x) => set({ account_id: x.target.value })} problem={at('account_id')} options={m.accounts.map((a) => ({ value: a.id, name: `${a.number}, ${a.product}, ${a.owner}` }))} /></Fields>
+              <CheckField label="The client agreed that each payment is taken from this account on its day" checked={e.automatic} onChange={(x) => set({ automatic: x.target.checked })} />
               {e.later.map((x, i) => (
                 <Fields key={i}>
                   <TextField label={`Part ${i + 2} on`} type="date" required value={x.on} onChange={(v) => part(i, { on: v.target.value })} problem={at(`later.${i}.on`)} />

@@ -5,6 +5,7 @@ import { Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, CheckField, Chip, Details, Fields, Note, PageHead, SelectField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
+import { amount } from '@binas/staff-web/amounts';
 import { FilesField, type FileFacts } from '@binas/staff-web/clients/files';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
@@ -49,7 +50,7 @@ function Paper({ of: s }: { of: Sheet }) {
         <h3>{word('cost')}</h3>
         <Details items={lines(s.cost)} />
         <h3>{word('good_to_know')}</h3>
-        <Details items={lines(s.good_to_know)} />
+        <Details items={[...(s.pays_back ? [['This loan pays back', s.pays_back.map((r) => `${r.number}, ${s.terms.currency} ${amount(r.amount)}`).join('; ')] as [string, string]] : []), ...lines(s.good_to_know)]} />
       </Card>
       <h2>{word('schedule')}</h2>
       <Schedule of={s.terms} label={word('schedule')} names={s.words} />

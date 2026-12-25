@@ -67,7 +67,7 @@ func (l lent) loansFit() {
 	l.t.Helper()
 	l.balanced()
 	if n := l.copy.db.Count(l.t, `SELECT count(*) FROM loans.account a JOIN ledger.customer_account c ON c.id = a.id
-		WHERE abs(c.balance) <> a.principal OR a.principal <> -coalesce((a.booked ->> a.control_id::text)::numeric, 0) OR c.office_id <> a.office_id OR (c.status = 'closed') <> (a.status IN ('closed', 'cancelled'))
+		WHERE abs(c.balance) <> a.principal OR a.principal <> -coalesce((a.booked ->> a.control_id::text)::numeric, 0) OR c.office_id <> a.office_id OR (c.status = 'closed') <> (a.status <> 'active')
 			OR a.principal <> coalesce((SELECT m.balance FROM loans.movement m WHERE m.loan_id = a.id ORDER BY m.id DESC LIMIT 1), 0)
 			OR a.principal <> -coalesce((SELECT sum(m.principal) FROM loans.movement m WHERE m.loan_id = a.id), 0)`); n > 0 {
 		l.t.Errorf("%d loans have another balance than the ledger or their movements", n)

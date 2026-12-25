@@ -777,18 +777,23 @@ Limits:
 ## 2E Loan accounts
 
 A loan that the client accepted is paid out into a savings account, at once or in
-parts. The pages are in the office portal under Back office, Loans: the list, and
-one page for each loan with its balance, late days, next payment, payments,
-movements, parts, terms and security. `loans.spec.ts` goes through them at both
-sizes, also with a request that is sent back.
+parts, paid back from savings accounts, changed, replaced by another loan, sold or
+written off. The pages are in the office portal under Back office, Loans: the
+list, and one page for each loan with its balance, late days, next payment,
+payments, movements, parts, terms and security. `loans.spec.ts`,
+`loan-payments.spec.ts` and `loan-changes.spec.ts` go through them at both sizes,
+also with a request that is sent back.
 The decisions are in `docs/decisions/0031-loan-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
 | A1.5 the loan has the payments of the preview | `TestPayingALoanOut` | |
 | A1.6 balance, late days and next payment are those of the ledger | `TestPayingALoanOut`, `TestFeesTaxesAndPenaltiesOfALoan` | |
+| A1.7 a payment is split in the order of the product; taking it back gives exactly the earlier balance and keeps both entries | `TestPayingALoan` | |
+| A1.8 who asks for a change cannot approve it; the client gets a message | `TestNewTermsOfALoan` | No message when a loan only stops counting income |
 | A1.9 each member of a group has an own loan | `TestALoanOfAGroupIsPaidOut` | |
 | A12.3 a loan in parts: the next part needs a person who checked the stage | `TestALoanInParts` | |
+| A12.12 a loan that replaces another keeps the link and the late days | `TestOneLoanPaysOthersBack` | |
 | A12.7 the checks run once more before the money goes out | `TestPayingALoanOut` | |
 | A16.1 no money before the facts are accepted; giving back in the first days costs nothing | `TestPayingALoanOut`, `TestGivingALoanBack` | |
 
@@ -798,16 +803,22 @@ their second month.
 
 Limits:
 
-- **Not built yet:** payments, changes of a loan, the import of old loans and the
-  ready reports of loans. Until payments are there, a loan can only be paid out or
-  given back in its first days.
-- Loans are paid out only into a savings account of the client. Cash comes with
-  the counter.
+- **Not built yet:** payments in cash at the counter, the import of old loans, the
+  ready reports of loans, and charges that a person adds by hand to a loan.
+- Loans are paid out only into a savings account of the client.
+- A payment can count from a day up to 31 days back, but not from before the
+  payout or the last change of the loan.
+- When a floating rate changes after the payout, somebody must give the loan its
+  new rate by hand.
+- Late interest that goes into a new plan counts as income.
+- The facts sheet says "This loan pays back" in English only.
+- A client who still owes money from a loan that was written off can be closed.
 - A savings product whose money is kept back while a loan runs is not checked yet
   when money is taken out.
 - The person who asked for the yes to a loan cannot also ask for its payout.
 - An institution that exists already gives the new rights "See loans", "Pay a loan
-  out" and "Take a loan back in the first days" to its roles in the role matrix.
+  out", "Take a loan back in the first days" and those of payments, changes and
+  losses to its roles in the role matrix.
 
 ## 2I Closing and statements, the first half
 

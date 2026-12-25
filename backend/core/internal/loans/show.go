@@ -165,8 +165,8 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		return out, err
 	}
 	on := today
-	if l.closedOn != nil {
-		on = *l.closedOn
+	if l.status != coreapi.LoanRuns {
+		on = l.through
 	}
 	s, err := l.state(on)
 	if err != nil {
@@ -182,13 +182,12 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 	if err != nil {
 		return out, err
 	}
-	terms, _ := l.terms(on)
-	x := l.contract.Terms.Loan
+	x := l.plan()
 	first, err := products.Explain(l.contract, l.from)
 	if err != nil {
 		return out, err
 	}
-	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(terms, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(s.Held),
+	out = coreapi.LoanFull{Loan: list[0], Version: l.version, Purpose: l.purpose, Sector: l.sector, Employer: l.employer, Rate: rateOn(x, on).String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Accrued: l.text(s.Accrued), Held: l.text(l.held), Automatic: l.automatic,
 		ToCome: l.text(l.toCome), IncomeStopped: l.status == coreapi.LoanRuns && l.stopped(s), Reason: l.reason, FirstPlan: first.Installments, Plan: []coreapi.LoanSchedulePayment{}, StartFees: []coreapi.LoanStartFee{}, Parts: []coreapi.LoanPart{},
 		Guarantors: []coreapi.LoanGuarantor{}, Security: []coreapi.LoanCover{}, Waits: []coreapi.Waits{}}
 	if until := l.cancelUntil(rules); until != nil && !until.Before(today) && len(l.happened()) == 0 {
@@ -225,21 +224,76 @@ func Loan(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lo
 		}
 		out.Account = coreapi.Named{Id: *l.money, Name: known[*l.money]}
 	}
-	if err := l.papers(ctx, q, &out); err != nil {
+	if err := errors.Join(l.papers(ctx, q, &out), l.story(ctx, q, &out)); err != nil {
 		return out, err
 	}
 	return out, l.covers(ctx, q, &out)
 }
 
 // rateOn is the yearly rate of a day.
-func rateOn(c calculation.Contract, on day.Date) decimal.Decimal {
-	rate := c.Terms.Loan.Rate
-	for _, r := range c.Terms.Loan.Rates {
+func rateOn(x calculation.Loan, on day.Date) decimal.Decimal {
+	rate := x.Rate
+	for _, r := range x.Rates {
 		if !on.Before(r.From) {
 			rate = r.Rate
 		}
 	}
 	return rate
+}
+
+// story adds what the loan was before and what became of it.
+func (l *loan) story(ctx context.Context, q database.Querier, out *coreapi.LoanFull) error {
+	if out.ChargedOffOn = l.chargedOff; l.status == coreapi.LoanWrittenOff {
+		out.Claim = ptr(l.text(l.claim))
+	}
+	rows, err := q.Query(ctx, `SELECT id, number, replaced_by IS DISTINCT FROM $1 FROM loans.account WHERE replaced_by = $1 OR id = $2 ORDER BY id`, l.id, l.replacedBy)
+	if err != nil {
+		return err
+	}
+	var x coreapi.Named
+	var newer bool
+	var older []coreapi.Named
+	if _, err := pgx.ForEachRow(rows, []any{&x.Id, &x.Name, &newer}, func() error {
+		if y := x; newer {
+			out.ReplacedBy = &y
+		} else {
+			older = append(older, y)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if len(older) > 0 {
+		out.Replaces = &older
+	}
+	var ids []uuid.UUID
+	for _, e := range l.events {
+		ids = append(ids, e.files...)
+	}
+	known, err := files.Facts(ctx, q, ids)
+	if err != nil {
+		return err
+	}
+	var changed []coreapi.LoanChanged
+	for n := len(l.events) - 1; n >= 0; n-- {
+		e := l.events[n]
+		if e.Kind != calculation.Change || e.undone {
+			continue
+		}
+		c := coreapi.LoanChanged{On: e.Date, Payments: e.New.Loan.Count, Rate: e.New.Loan.Rate.String(), Reason: e.reason}
+		if len(e.files) > 0 {
+			papers := make([]coreapi.File, len(e.files))
+			for i, id := range e.files {
+				papers[i] = known[id]
+			}
+			c.Files = &papers
+		}
+		changed = append(changed, c)
+	}
+	if len(changed) > 0 {
+		out.Changed = &changed
+	}
+	return nil
 }
 
 // papers adds the parts with the papers that were looked at.
@@ -310,7 +364,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		return out, err
 	}
 	limit := listing.Limit(p.Limit)
-	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note FROM loans.movement
+	rows, err := q.Query(ctx, `SELECT id, entry_id, kind, amount, principal, interest, fees, penalties, tax, balance, business_date, value_on, account_id, note, EXISTS (SELECT FROM loans.movement u WHERE u.loan_id = m.loan_id AND u.undoes = m.id) FROM loans.movement m
 		WHERE loan_id = $1 AND ($2::uuid IS NULL OR id < $2) ORDER BY id DESC LIMIT $3`, id, after, limit+1)
 	if err != nil {
 		return out, err
@@ -320,7 +374,7 @@ func LoanMovements(ctx context.Context, q database.Querier, id uuid.UUID, p core
 		var amount, balance decimal.Decimal
 		var a calculation.Amounts
 		var account *uuid.UUID
-		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Note); err != nil {
+		if err := r.Scan(&m.Id, &m.EntryId, &m.Kind, &amount, &a.Principal, &a.Interest, &a.Fee, &a.Penalty, &a.Tax, &balance, &m.Date, &m.ValueOn, &account, &m.Note, &m.Undone); err != nil {
 			return m, err
 		}
 		if m.Amount, m.Amounts, m.Balance = l.text(amount), l.amounts(a), l.text(balance); account != nil {

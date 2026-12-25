@@ -21,6 +21,7 @@ func joinLoans(c *clients.Module, g *groups.Module) {
 	c.Holds = append(c.Holds, func(ctx context.Context, q database.Querier, client uuid.UUID) ([]string, error) {
 		rows, err := q.Query(ctx, `
 			SELECT 'the loan ' || number || ' runs' FROM loans.account WHERE client_id = $1 AND status = 'active'
+			UNION ALL SELECT 'the loan ' || number || ' was paid with too much, which goes back to the client' FROM loans.account WHERE client_id = $1 AND status = 'closed' AND held > 0
 			UNION ALL SELECT 'the client guarantees the loan ' || l.number FROM loans.guarantor g JOIN loans.account l ON l.application_id = g.application_id
 			WHERE g.client_id = $1 AND g.answer = 'yes' AND l.status = 'active' ORDER BY 1 LIMIT 20`, client)
 		if err != nil {

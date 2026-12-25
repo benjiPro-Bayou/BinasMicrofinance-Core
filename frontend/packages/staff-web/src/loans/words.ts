@@ -17,7 +17,7 @@ export const isOpen = (stage: Stage) => stage !== 'rejected' && stage !== 'withd
 export const checkNames: Record<Schemas['LoanCheck']['what'], string> = {
   client: 'Client', cycle: 'Number of the loan', active_loans: 'Loans at the same time', product_mix: 'Products together', age: 'Age', employer: 'Employer', guarantors: 'Guarantors', security: 'Security', income: 'Income',
   debt: 'Share of debt', capital: 'Own capital', one_client: 'Limit for one client', connected: 'Limit for connected clients', staff: 'Limit for staff and directors', sector: 'Limit for the business sector',
-  committee: 'Credit committee', bureau: 'Credit bureau', score: 'Score',
+  committee: 'Credit committee', bureau: 'Credit bureau', score: 'Score', replaces: 'Older loans', losses: 'Lost loans',
 };
 export const results: Record<Schemas['LoanCheck']['result'], [name: string, tone: Tone]> = { stops: ['Stops', 'bad'], higher: ['Committee decides', 'wait'], look: ['Please look', 'info'], fine: ['Fine', 'good'] };
 export const answers: Record<Schemas['LoanGuarantorAnswer'], [name: string, tone: Tone]> = { waiting: ['No answer yet', 'wait'], yes: ['Said yes', 'good'], no: ['Said no', 'bad'] };
@@ -26,9 +26,12 @@ export const limitNames: Record<Schemas['LoanLimitUse']['what'], string> = { one
 
 export const loanHome = '/back-office/loans';
 export const placeOfLoan = (id: string) => `${loanHome}/${id}`;
-export const loanStates: Record<Schemas['LoanStatus'], [name: string, tone: Tone]> = { active: ['Running', 'good'], closed: ['Paid back', 'off'], cancelled: ['Given back', 'off'], written_off: ['Written off', 'bad'] };
+export const loanStates: Record<Schemas['LoanStatus'], [name: string, tone: Tone]> = { active: ['Running', 'good'], closed: ['Paid back', 'off'], cancelled: ['Given back', 'off'], written_off: ['Written off', 'bad'], sold: ['Sold', 'off'] };
 export const partStates: Record<Schemas['LoanPart']['status'], [name: string, tone: Tone]> = { waiting: ['Waits', 'wait'], paid: ['Paid out', 'good'], dropped: ['Not needed', 'off'] };
-export const loanMoves: Record<Schemas['LoanMovementKind'], string> = { payout: 'Paid out into', part: 'Next part paid out into', cancelled: 'Given back from', applied: 'Money paid ahead was used' };
+export const loanMoves: Record<Schemas['LoanMovementKind'], string> = { payout: 'Paid out into', part: 'Next part paid out into', cancelled: 'Given back from', applied: 'Money paid ahead was used',
+  payment: 'Payment from', closing: 'Last payment, before the end, from', goodwill: 'Paid by the institution as goodwill', waiver: 'Not asked any more', refund: 'Given back into', undoing: 'Taken back',
+  terms: 'New terms', written_off: 'Written off', sold: 'Sold', recovery: 'Paid after the loss, from' };
+export const extras: Record<Schemas['LoanExtra'], string> = { next: 'Pays the next payments', last: 'Ends the loan sooner', all: 'Makes the payments smaller', hold: 'Waits for the next days', refund: 'Is not taken' };
 export const loanUnits: Record<Schemas['LoanUnit'], [one: string, many: string]> = { days: ['day', 'days'], weeks: ['week', 'weeks'], months: ['month', 'months'] };
 
 export const days = (n: number) => (n === 0 ? 'Since today' : n === 1 ? '1 day' : `${n} days`);

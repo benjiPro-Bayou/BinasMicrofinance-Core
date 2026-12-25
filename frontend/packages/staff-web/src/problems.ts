@@ -470,6 +470,15 @@ const texts: Record<string, string> = {
   part_wrong: 'This part does not wait, or another one comes first.',
   days_over: 'The days in which the client can give this loan back are over.',
   paid_already: 'Something was paid on this loan already.',
+  later_first: 'Something that came later needs this. Take that back first.',
+  office_changed: 'This was booked in the office where the loan was before. Book a new payment.',
+  day_outside: 'A payment cannot count from this day.',
+  parts_wait: 'A part of this loan still comes. Say first that it is not needed.',
+  not_own_loan: 'This is not a loan of a borrower of this application.',
+  charged_off_same: 'The loan is in this state already.',
+  not_written_off: 'This loan is not written off.',
+  loan_replaced: 'A new loan paid this one back.',
+  ending_changed: 'The loan ends with another amount on this day. Look at it again.',
 };
 
 const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
@@ -478,7 +487,7 @@ const named = new Set(['person_outside', 'person_no_report', 'person_no_office',
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
   'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
   'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
-  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open']);
+  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside']);
 
 export type Problem = { code: string; text: string; field?: string };
 

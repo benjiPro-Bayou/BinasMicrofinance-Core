@@ -1,6 +1,6 @@
-# 0031 Loan accounts and paying out
+# 0031 Loan accounts, payments and changes
 
-Piece 2E, the second half, first part. Applications are in 0022, the
+Piece 2E, the second half. Applications are in 0022, the
 calculation of loans in 0018.
 
 ## A loan is its contract and what happened to it
@@ -56,6 +56,37 @@ whole amount from the first day.
 Within the days that the lending rules allow, the client gives back what came
 into the account. All fees come back and there is no interest. It is refused
 once something was paid.
+
+## Payments
+
+- A payment comes from a savings account of the borrower, of the group or of a
+  guarantor who said yes. No limit and no block of new services stops it.
+- It counts from the day that is written, up to 31 days back, but never from
+  before the payout or the last change. Later days are worked out again.
+- What a payment pays first, and what happens with more than is due, comes from
+  the product.
+- Taking a payment back books the opposite entry. Both stay in the list. The loan
+  has exactly the balance from before, because it is worked out from its events.
+- The day end takes payments by itself only when the client agreed to it.
+- Relief from interest, fees and penalties is an event too, with a reason.
+
+## Changes
+
+- **New terms** are an event with the new number of payments, first day, rate and
+  months without payments. They can be taken back while nothing came after them.
+  A loan that was late stays late until three payments in a row came in time,
+  when the product names no other number.
+- **A new loan that pays older ones back** covers changing the loan, adding money
+  and joining several loans. The old loans do not count in the checks of the new
+  one, and are closed with its money when it is paid out. The new loan keeps the
+  link and the late days. The old loans do not count as well paid.
+- **No more income**: the loan stays, but its income counts only when it is paid.
+- **Written off**: what the client owes goes to losses. It stays written down what
+  the client still owes, and money that comes later is income from lost loans.
+- **Sold**: the price comes in, the difference goes to losses.
+- Writing off and selling cannot be taken back. A branch manager asks and a
+  district manager says yes.
+- The committee decides about a client who had a loan that was written off.
 
 ## The next loan
 
