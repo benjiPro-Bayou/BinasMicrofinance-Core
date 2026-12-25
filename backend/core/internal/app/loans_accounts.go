@@ -10,6 +10,7 @@ import (
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/recovery"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
@@ -28,6 +29,10 @@ func loanSteps(m *loans.Module) []jobs.Step {
 		{Name: "late", Text: "Count interest and late days of loans and add penalties", Parts: officeParts, Do: loans.EndDay,
 			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
 				return loans.Running(ctx, tx, date, p.About, after, limit)
+			}},
+		{Name: "recovery", Text: "Work out the next step of each late loan, and which promises were kept", Parts: officeParts, Do: recovery.EndDay,
+			Next: func(ctx context.Context, tx pgx.Tx, _ day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
+				return recovery.Next(ctx, tx, p.About, after, limit)
 			}},
 		{Name: "portfolio", Text: "Keep how the loans of each loan officer stand", Whole: loans.KeepMonth},
 	}
