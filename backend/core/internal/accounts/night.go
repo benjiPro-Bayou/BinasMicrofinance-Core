@@ -381,7 +381,8 @@ func Charged(ctx context.Context, tx pgx.Tx, date day.Date, office, after uuid.U
 		ORDER BY a.id LIMIT $3`, office, after, limit)
 }
 
-// Charges asks the charges of a month and a year, and takes what is owed.
+// Charges asks the charges of a month and a year, and takes what is owed. The
+// account of somebody who died is asked nothing more.
 func Charges(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) error {
 	all, err := hold(ctx, tx, c.BusinessDate, terms{}, ids...)
 	if err != nil {
@@ -391,7 +392,7 @@ func Charges(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) e
 	last := endsMonth(c.BusinessDate)
 	for _, id := range ids {
 		h := all[id]
-		if last && h.activeOn != nil {
+		if _, died := h.died(uuid.Nil); last && !died && h.activeOn != nil {
 			y, m, _ := h.activeOn.Parts()
 			months := 12*(year-y) + month - m
 			for _, ch := range h.terms.Charges {

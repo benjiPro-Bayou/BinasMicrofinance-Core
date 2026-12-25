@@ -2,6 +2,7 @@ package accounts
 
 import (
 	"context"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -24,7 +25,10 @@ type ForLoan struct {
 	Lines            []ledger.Line
 	Signed           *[]uuid.UUID // who signed, when money goes out
 	// Agreed says that the client allowed it before, with the loan itself.
-	Agreed     bool
+	Agreed bool
+	// Estate says that it is a debt of the owner who died. The block of the
+	// death does not keep the money back from it.
+	Estate     bool
 	What, Note string
 }
 
@@ -37,6 +41,12 @@ func (m *Module) BookLoan(ctx context.Context, tx pgx.Tx, c change.Record, o For
 		return done, err
 	}
 	h := all[o.Account]
+	if o.Estate {
+		h.stops = slices.DeleteFunc(h.stops, func(s stop) bool { return s.source == coreapi.StopDeath })
+		if h.status == coreapi.AccountDormant {
+			h.status = coreapi.AccountActive
+		}
+	}
 	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines}
 	kind := coreapi.MoveLoan
 	if o.Money.IsNegative() {

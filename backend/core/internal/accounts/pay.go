@@ -607,7 +607,12 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	return m.undo(ctx, tx, c, entry, in.Reason, coreapi.MoveDeposit, coreapi.MoveWithdrawal, coreapi.MoveTransfer, coreapi.MoveCharge, coreapi.MoveChargeTax)
 }
 
-func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, kinds ...coreapi.MovementKind) (out coreapi.AccountBooked, err error) {
+func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, kinds ...coreapi.MovementKind) (coreapi.AccountBooked, error) {
+	return m.undoSince(ctx, tx, c, entry, reason, c.BusinessDate.Add(-lateDays), kinds...)
+}
+
+// undoSince takes back what was booked on a day or after it.
+func (m *Module) undoSince(ctx context.Context, tx pgx.Tx, c change.Record, entry uuid.UUID, reason string, first day.Date, kinds ...coreapi.MovementKind) (out coreapi.AccountBooked, err error) {
 	rows, err := tx.Query(ctx, `SELECT account_id, kind, amount, value_on, part, charge_id, business_date, payment_type, undoes IS NOT NULL FROM accounts.movement WHERE entry_id = $1 ORDER BY id`, entry)
 	if err != nil {
 		return out, err
@@ -633,7 +638,7 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 		if o.isUndoing || !slices.Contains(kinds, o.move.kind) {
 			return out, problem("not_undoable", "only payments and charges are taken back here")
 		}
-		if o.booked.Before(c.BusinessDate.Add(-lateDays)) {
+		if o.booked.Before(first) {
 			return out, problem("too_old", fmt.Sprintf("this is more than %d days ago; book a new payment", lateDays))
 		}
 		if !slices.Contains(ids, o.account) {
@@ -651,8 +656,8 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 	if there {
 		return out, errUndone
 	}
-	first := all[ids[0]]
-	if err := reach.Check(ctx, first.office); err != nil {
+	one := all[ids[0]]
+	if err := reach.Check(ctx, one.office); err != nil {
 		return out, err
 	}
 	if err := m.cashBack(ctx, tx, list[0].way); err != nil {
@@ -680,7 +685,7 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 			return out, ledger.ErrNotEnough // the smallest balance does not protect a mistake
 		}
 	}
-	if err := ledger.Moves(ctx, tx, c, first.currency, largest); err != nil {
+	if err := ledger.Moves(ctx, tx, c, one.currency, largest); err != nil {
 		return out, err
 	}
 	if m.Counter != uuid.Nil {
@@ -703,5 +708,5 @@ func (m *Module) undo(ctx context.Context, tx pgx.Tx, c change.Record, entry uui
 			return out, err
 		}
 	}
-	return b.answer(first, done), b.told(reach.Without(ctx), tx, c, "taken back")
+	return b.answer(one, done), b.told(reach.Without(ctx), tx, c, "taken back")
 }

@@ -4281,6 +4281,21 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/DeathFull" }
         default: { $ref: "#/components/responses/Problem" }
+  /deaths/{id}/files/{file}:
+    get:
+      operationId: getDeathFile
+      summary: A paper of a case
+      x-action: deaths.case.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/WhichFile" }
+      responses:
+        "200":
+          description: A paper of a case
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: "#/components/responses/Problem" }
   /deaths/{id}/record:
     post:
       operationId: recordDeath
@@ -15051,7 +15066,7 @@ components:
         client: { $ref: "#/components/schemas/Named" }
     DeathFull:
       type: object
-      required: [death, version, told_by, family, files, loans, accounts, guarantees, holds]
+      required: [death, version, told_by, family, files, loans, accounts, guarantees, holds, went]
       properties:
         death: { $ref: "#/components/schemas/Death" }
         version: { type: integer }
@@ -15060,11 +15075,12 @@ components:
         relation: { type: string }
         note: { type: string }
         reason: { type: string, description: Why it was taken back }
-        files: { type: array, items: { type: string, format: uuid } }
+        files: { type: array, items: { $ref: "#/components/schemas/File" } }
         loans: { type: array, items: { $ref: "#/components/schemas/DeathLoan" } }
         accounts: { type: array, items: { $ref: "#/components/schemas/DeathAccount" } }
         guarantees: { type: array, items: { $ref: "#/components/schemas/DeathGuarantee" }, description: Loans of others that need another guarantor }
         holds: { type: array, items: { type: string }, description: What must be done before the client is closed }
+        went: { type: boolean, description: "Money came from the insurer or went to the family, so the death is not taken back any more" }
         waits: { $ref: "#/components/schemas/Waits" }
     DeathInput:
       type: object
@@ -15153,6 +15169,7 @@ components:
         held: { type: string, description: Money of the client that waits for the next payment }
         automatic: { type: boolean, description: Each payment is taken from the savings account on its day }
         to_come: { type: string, description: Parts that are not paid out yet }
+        stopped_on: { $ref: "#/components/schemas/Day", description: "The client died, and nothing is added since this day" }
         income_stopped: { type: boolean, description: The loan is so late that its interest is no income until it is paid }
         cancel_until: { $ref: "#/components/schemas/Day", description: Until this day the client can give the money back }
         reason: { type: string }
