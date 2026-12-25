@@ -213,7 +213,11 @@ func Try(ctx context.Context, q database.Querier, group, name string, in coreapi
 	if k == nil || k.try == nil {
 		return out, record.NotFound
 	}
-	r := newReader(ctx, q, false, uuid.Nil)
+	self := uuid.Nil
+	if in.Id != nil {
+		self = *in.Id
+	}
+	r := newReader(ctx, q, false, self)
 	r.trying = true
 	c, err := r.whole(k, in.Content)
 	if err != nil {

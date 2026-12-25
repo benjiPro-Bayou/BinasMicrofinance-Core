@@ -12,9 +12,9 @@ import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import type { Known } from './loan';
 import { zero } from '@binas/staff-web/loans/parts';
 import { AccountChoice, NoAccount, nobody, Signers, usePreview, usual, type Preview, type Signed } from './payments';
+import { Compared } from '@binas/staff-web/loans/terms';
 import { loanUnits, read, some } from '@binas/staff-web/loans/words';
 
-type Figures = Schemas['LoanPlanFigures'];
 const digits = (text: string) => text.replace(/\D/g, '').slice(0, 3);
 
 /** New days, another rate or more time. The plan of now and the new one stand side by side before it is sent. */
@@ -49,23 +49,6 @@ export function NewTerms({ a, done }: Known) {
       {late && !f.everything && <Note tone="wait">{a.loan.currency} {amount(a.loan.late)} stays late beside the new payments.</Note>}
       {then.data?.problem ? <Note tone="bad">{read(then.data.problem)}.</Note> : then.data?.then && <Compared now={then.data.now} then={then.data.then} moved={then.data.moved} plan={then.data.plan} />}
     </Form>
-  );
-}
-
-function Compared({ now, then, moved, plan }: { now: Figures; then: Figures; moved?: string; plan: Schemas['LoanSchedulePayment'][] }) {
-  const rows: { name: string; cell: (f: Figures) => string }[] = [
-    { name: 'Payments', cell: (f) => String(f.payments) }, { name: 'Next payment', cell: (f) => (f.next_on ? `${amount(f.next_amount ?? '0')} on ${fullDay(f.next_on)}` : '') }, { name: 'Last payment', cell: (f) => (f.last_on ? fullDay(f.last_on) : '') },
-    { name: 'Interest of the whole loan', cell: (f) => amount(f.interest) }, { name: 'Still to pay', cell: (f) => amount(f.open) },
-  ];
-  return (
-    <section aria-label="What the new terms do" className="stack">
-      <Table label="Now and then" rows={rows} rowKey={(r) => r.name} columns={[{ name: '', cell: (r) => r.name }, { name: 'Now', right: true, cell: (r) => r.cell(now) }, { name: 'New', right: true, cell: (r) => <strong>{r.cell(then)}</strong> }]} />
-      {moved && !zero(moved) && <Details items={[['Due until now, goes into the new plan', amount(moved)]]} />}
-      <details>
-        <summary>All new payments</summary>
-        <Table label="New payments" rows={plan} rowKey={(p) => String(p.number)} columns={[{ name: 'Due', cell: (p) => fullDay(p.due) }, { name: 'Principal', right: true, cell: (p) => amount(p.amounts.principal) }, { name: 'Interest', right: true, cell: (p) => amount(p.amounts.interest) }, { name: 'Payment', right: true, cell: (p) => amount(p.open) }]} />
-      </details>
-    </section>
   );
 }
 

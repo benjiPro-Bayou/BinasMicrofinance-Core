@@ -32,6 +32,7 @@ export function Home() {
             { name: 'For you', value: many(n?.to_check), note: n?.oldest ? `Oldest: ${waitingFor(n.oldest)}` : 'Made by others', href: requests },
             ...(sees('clients.client.view') ? [{ name: 'About clients', value: many(n?.clients), href: '/branch-manager/clients' }] : []),
             ...(sees('loans.application.view') ? [{ name: 'About loans', value: many(n?.loans), href: '/branch-manager/loans' }] : []),
+            ...(sees('loans.account.view') ? [{ name: 'Loans to pay out', value: many(n?.payouts), href: '/branch-manager/payouts' }, { name: 'New terms and losses', value: many(n?.terms), href: '/branch-manager/new-terms' }] : []),
             ...(n?.committee ? [{ name: 'Votes of the committee', value: many(n.committee), href: '/branch-manager/committee' }] : []),
             { name: 'My requests', value: n ? String(n.waiting + n.sent_back) : '…', note: n?.sent_back ? `${n.sent_back} sent back` : 'Waiting or sent back', href: requests },
           ]} />
@@ -59,7 +60,8 @@ function Branches() {
         { name: 'Clients', value: n ? String(n.clients) : '…', note: n && `${some(n.groups, 'group')}, ${n.pending} not active yet`, href: place('loan-officers', 'clients.officer.view') },
         { name: 'Savings and deposits', value: n ? amount(n.savings) : '…', note: data?.currency },
         { name: 'Cash', value: n ? amount(n.cash) : '…', note: 'Vault and drawers', href: place('branch-cash', 'cash.vault.view') },
-        { name: 'Loan applications', value: n ? String(n.applications) : '…', note: 'Not over yet' },
+        { name: 'Loans', value: n ? amount(n.loans.balance) : '…', note: n && `${some(n.loans.loans, 'loan')}, ${some(n.applications, 'open application')}` },
+        { name: 'Portfolio at risk', value: n ? `${n.loans.share}%` : '…', note: n && `${some(n.loans.late_loans, 'late loan')}, ${amount(n.loans.late_balance)}`, href: place('portfolio-at-risk', 'loans.account.view') },
       ]} />
       {data && others.length > 0 && <SideBySide of={data} />}
     </>
@@ -74,11 +76,13 @@ function SideBySide({ of: { items, currency, offices, total: t } }: { of: Schema
   const count = (name: string, of: 'clients' | 'pending' | 'applications') => ({ name, right: true, cell: (r: Row) => r.numbers[of] });
   return (
     <>
-      <Table label="Branch by branch" rows={all ? items : items.slice(0, few)} rowKey={(r) => r.office.id} total={['All branches', t.clients, t.pending, amount(t.savings), amount(t.cash), t.applications, t.waiting, '']} columns={[
+      <Table label="Branch by branch" rows={all ? items : items.slice(0, few)} rowKey={(r) => r.office.id} total={['All branches', t.clients, t.pending, amount(t.savings), amount(t.cash), t.applications, amount(t.loans.balance), `${t.loans.share}%`, t.waiting, '']} columns={[
         { name: 'Branch', cell: (r) => r.office.name }, count('Clients', 'clients'), count('Not active yet', 'pending'),
         { name: `Savings, ${currency}`, right: true, cell: (r) => amount(r.numbers.savings) },
         { name: 'Cash', right: true, cell: (r) => amount(r.numbers.cash) },
         count('Loan applications', 'applications'),
+        { name: 'Loans', right: true, cell: (r) => amount(r.numbers.loans.balance) },
+        { name: 'At risk', right: true, cell: (r) => `${r.numbers.loans.share}%` },
         { name: 'Waiting requests', right: true, cell: (r) => r.numbers.waiting },
         { name: 'Oldest', cell: (r) => r.numbers.oldest && waitingFor(r.numbers.oldest) },
       ]} />

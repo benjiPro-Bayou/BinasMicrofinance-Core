@@ -48,6 +48,6 @@ export const paymentFields = [
   ['account_number', 'Account number'], ['cheque_number', 'Cheque number'], ['routing_code', 'Routing code'], ['receipt_number', 'Receipt number'], ['bank_number', 'Bank number'],
 ] as const;
 
-const sources: Record<string, string> = { 'manual.entry': 'Booked by hand', 'manual.reversal': 'Reversed by hand', 'opening.balance': 'Opening balances', 'suspense.added': 'Money not matched yet', 'suspense.solved': 'Money matched' };
+const sources: Record<string, string> = { 'manual.entry': 'Booked by hand', 'manual.reversal': 'Reversed by hand', 'opening.balance': 'Opening balances', 'suspense.added': 'Money not matched yet', 'suspense.solved': 'Money matched', 'provisions.month': 'Provisions for loans', 'provisions.back': 'Provisions taken back' };
 /** What happened, in words. */
 export const cameFrom = (source: string) => sources[source] ?? source.replaceAll(/[._]/g, ' ');

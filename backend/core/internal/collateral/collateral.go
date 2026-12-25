@@ -25,6 +25,7 @@ import (
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/money"
+	"binascore.local/backend/platform/reach"
 	"binascore.local/backend/platform/record"
 )
 
@@ -246,6 +247,35 @@ func Save(ctx context.Context, tx pgx.Tx, r change.Record, client, id uuid.UUID,
 			WHERE id = $1 AND client_id = $2 AND added_on = $16 AND version = $17`,
 			id, client, now.Type, now.Name, now.Quantity, now.ValuedAt, now.ValuedOn, now.ValueUntil, now.Insurance, now.InsuredUntil, now.Note, now.Files, now.Status, now.Reason, r.ID, now.AddedOn)
 	})
+}
+
+// Sold says that a thing of a client is gone, because a loan was not paid.
+func Sold(ctx context.Context, tx pgx.Tx, r change.Record, client, id uuid.UUID, reason string) error {
+	list, err := read(ctx, tx, `WHERE id = $1 AND client_id = $2 FOR UPDATE`, id, client)
+	if err != nil || len(list) == 0 || list[0].Status == coreapi.CollateralGone {
+		return err
+	}
+	types, err := products.CollateralTypes(ctx, tx, r.BusinessDate)
+	if err != nil {
+		return err
+	}
+	names, err := clients.Shorts(ctx, tx, []uuid.UUID{client})
+	if err != nil {
+		return err
+	}
+	i := list[0]
+	_, err = record.Save(reach.Without(ctx), tx, r, audit.Line{Record: Record, ID: client, Office: names[client].Office}, i.Version, nil, func() (*map[string]any, error) {
+		list, err := read(ctx, tx, `WHERE id = $1`, id)
+		if err != nil {
+			return nil, err
+		}
+		values, err := kept(list[0], *find(types, i.Type), names[client].Name)
+		return &values, err
+	}, func() error {
+		_, err := tx.Exec(ctx, `UPDATE collateral.item SET status = 'gone', reason = $2, change_id = $3, version = version + 1 WHERE id = $1`, id, reason, r.ID)
+		return err
+	})
+	return err
 }
 
 // check brings a thing from the form.
