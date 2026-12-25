@@ -38,6 +38,11 @@ equal.
 
 **A decision about a name stays.** "Not the same person" counts until the entry of
 the list or the name of the client changes. A new note alone does not ask again.
+When it was wrong, two people of the compliance office can decide again.
+
+**An active client who is on a list gets a high risk at once.** Nobody is rejected
+who has accounts already, because the money must be dealt with first. The branch
+sees only the risk. What is blocked comes with the limits (2D) and compliance (2K).
 
 **Search by whole words is one index over both names** (Latin letters and the
 own letters of the client). Phone and paper numbers are sealed; a keyed print of

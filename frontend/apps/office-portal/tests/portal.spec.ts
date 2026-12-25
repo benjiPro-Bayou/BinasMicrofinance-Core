@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, phone, test } from '../../../tests/quiet';
+import { expect, phone, readableTabs, test } from '../../../tests/quiet';
 
 test('the menu leads to a page and shows where one is', async ({ page }) => {
   await page.goto('/office');
@@ -32,7 +31,7 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
 test('the search finds a page with the keyboard', async ({ page }) => {
   await page.goto('/office/back-office');
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
   await box.fill('zzz');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('trial');
@@ -105,18 +104,11 @@ for (const path of ['back-office', 'administration', 'administration/setup-wizar
   'accounting/entries', 'accounting/new-entry', 'accounting/frequent-postings', 'accounting/chart-of-accounts', 'accounting/accounting-rules', 'accounting/activity-mappings', 'accounting/opening-balances', 'administration/account-numbers', 'administration/account-numbers/savings',
   'administration/loans', 'administration/all-products/loan/new', 'administration/deposits', 'administration/all-products', 'administration/all-products/provisioning', 'administration/all-products/provisioning/new',
   'administration/data-tables', 'administration/all-system/lists/code_list', 'administration/all-system/lists/survey/new', 'administration/jobs', 'administration/jobs/day_end',
+  'back-office/clients', 'back-office/clients/new', 'back-office/groups', 'back-office/groups/new', 'back-office/centers', 'back-office/centers/new', 'compliance/watch-list', 'compliance/rules', 'administration/all-organization/bulk-import/persons',
   'accounting', 'accounting/all-reports', 'accounting/trial-balance', 'back-office/reports', 'back-office/one-report', 'administration/reports', 'administration/reports/new']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
-    const views = await page.getByRole('tablist').first().getByRole('tab').allTextContents();
-    for (const view of views.length ? views : [undefined]) {
-      if (view) await page.getByRole('tab', { name: view, exact: true }).click();
-      if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    }
+    await readableTabs(page, path !== 'parts');
   });
 }

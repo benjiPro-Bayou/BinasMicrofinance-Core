@@ -61,3 +61,11 @@ export async function approve(id: string) {
   return body;
 }
 export const change = async (page: Page, form?: Page | Locator) => approve(await send(page, form));
+
+/** Changes a record without the screens, for tests that only need it to be there. */
+export async function put(page: Page, path: string, data: object, method = 'PUT') {
+  const answer = await page.request.fetch(`/v1${path}`, { method, data, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
+  const body = await answer.json() as { request_id: string };
+  expect(answer.status(), JSON.stringify(body)).toBe(202);
+  return approve(body.request_id);
+}
