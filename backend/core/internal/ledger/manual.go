@@ -20,19 +20,16 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
-// manualBack is how many days back an entry by hand may be dated. The closing
-// of periods (piece 2I) takes over from it.
-const manualBack = 31
-
-// Book books what somebody entered by hand, freely or with a rule.
+// Book books what somebody entered by hand, freely or with a rule. It may be
+// dated on any day that is still open for the office.
 func Book(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerEntryInput) (coreapi.LedgerBooked, error) {
 	var none coreapi.LedgerBooked
 	e := Entry{Source: "manual.entry", Office: in.OfficeId, Date: c.BusinessDate, kind: manual, rule: in.RuleId}
 	if in.Date != nil {
 		e.Date = *in.Date
 	}
-	if c.BusinessDate.Before(e.Date) || e.Date.Before(c.BusinessDate.Add(-manualBack)) {
-		return none, httpapi.Wrong("date", "entry_date_wrong", "choose the business date or one of the 31 days before it")
+	if c.BusinessDate.Before(e.Date) {
+		return none, httpapi.Wrong("date", "entry_date_wrong", "choose the business date or a day before it that is not closed")
 	}
 	in.Reference, in.Comment = noEmpty(in.Reference), noEmpty(in.Comment)
 	if err := record.Texts(map[string]*string{"reference": in.Reference, "comment": in.Comment}); err != nil {
@@ -131,10 +128,17 @@ func Open(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.LedgerOpen
 	if there {
 		return none, problem(http.StatusConflict, "opening_there", "this office has opening balances in this currency; reverse them first")
 	}
+	aside, err := chosen(ctx, tx, Suspense)
+	if err != nil {
+		return none, err
+	}
 	return byHand(ctx, tx, c, Entry{Source: "opening.balance", Office: in.OfficeId, Date: in.Date, kind: opening}, "Opening balances", in.Currency, in.Debit, in.Credit,
 		func(a coreapi.LedgerAccount, _ string) error {
 			if a.Header || a.Status != coreapi.LedgerAccountStatusActive {
 				return problem(http.StatusUnprocessableEntity, "account_header", "choose an active account that is no header")
+			}
+			if a.Id == aside {
+				return problem(http.StatusUnprocessableEntity, "opening_suspense", "put each amount that is not matched yet in on its own, with an owner; here use the account for opening balances")
 			}
 			return nil
 		})

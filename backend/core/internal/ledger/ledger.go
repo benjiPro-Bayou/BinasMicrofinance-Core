@@ -34,6 +34,16 @@ func Actions() []action.Definition {
 		{Name: "ledger.entry.book", Kind: action.Money, Text: "Book an entry by hand", Needs: []action.Name{accounts, offices, currencies, "ledger.rule.view", "organisation.payment_type.view"}},
 		{Name: "ledger.entry.reverse", Kind: action.Money, Text: "Reverse an entry that was booked by hand", Needs: []action.Name{accounts, offices}},
 		{Name: "ledger.opening.book", Kind: action.Money, Text: "Book opening balances", Needs: []action.Name{accounts, offices, currencies}},
+		{Name: "ledger.closing.view", Kind: action.View, Text: "See until which day the books are closed", Needs: []action.Name{offices}},
+		{Name: "ledger.closing.close", Kind: action.Change, Text: "Close the books of an office until a day", Needs: []action.Name{offices}},
+		{Name: "ledger.closing.open", Kind: action.Change, Text: "Open closed days again", Needs: []action.Name{offices}},
+		{Name: "ledger.year.view", Kind: action.View, Text: "See the years that ended"},
+		{Name: "ledger.year.close", Kind: action.Money, Text: "End a year and move its result to the own capital"},
+		{Name: "ledger.statement.view", Kind: action.View, Text: "See the trial balance and the statements", Needs: []action.Name{accounts, offices, currencies}},
+		{Name: "ledger.suspense.view", Kind: action.View, Text: "See money that is not matched yet", Needs: []action.Name{offices}},
+		{Name: "ledger.suspense.add", Kind: action.Money, Text: "Put money aside that nobody can match yet", Needs: []action.Name{accounts, offices, currencies, "organisation.employee.view"}},
+		{Name: "ledger.suspense.save", Kind: action.Change, Text: "Give unmatched money another owner or last day", Needs: []action.Name{offices, "organisation.employee.view"}},
+		{Name: "ledger.suspense.solve", Kind: action.Money, Text: "Move unmatched money to where it belongs", Needs: []action.Name{accounts, offices}},
 	}
 }
 
@@ -42,8 +52,9 @@ func problem(status int, code, message string) httpapi.Problem {
 }
 
 var (
-	ErrNotEnough = problem(http.StatusConflict, "not_enough_money", "there is not enough money on this account")
-	errInUse     = problem(http.StatusConflict, "account_used", "this account has entries or belongs to a rule or an activity, so it stays; switch it off instead")
+	ErrNotEnough    = problem(http.StatusConflict, "not_enough_money", "there is not enough money on this account")
+	errYearNotReady = problem(http.StatusConflict, "year_not_ready", "this year cannot end yet; look at what is still in the way")
+	errInUse        = problem(http.StatusConflict, "account_used", "this account has entries or belongs to a rule or an activity, so it stays; switch it off instead")
 )
 
 // The rules that the database itself holds, in words for the form.
@@ -65,6 +76,13 @@ var byConstraint = map[string]error{
 	"account_not_manual": httpapi.Wrong("lines", "account_not_manual", "an account does not take this side by hand"),
 	"customer_fits":      problem(http.StatusConflict, "customer_account", "this client account is closed or does not fit"),
 	"balance_enough":     ErrNotEnough,
+	"cash_is_asset":      httpapi.Wrong("cash_flow", "cash_is_asset", "only what the institution has can count as cash"),
+	"period_closed":      httpapi.Wrong("date", "period_closed", "the books of this office are closed on this day; choose a later day"),
+	"close_later":        httpapi.Wrong("until", "close_later", "only days before the business date can be closed"),
+	"year_closed":        httpapi.Wrong("from", "year_closed", "this year ended, so its days stay closed; correct it in the open year"),
+	"year_pkey":          record.Changed,
+	"year_order":         record.Changed,
+	"year_open":          errYearNotReady,
 }
 
 func inWords(err error) error {
