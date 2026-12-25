@@ -234,7 +234,7 @@ func TestGivingALoanBack(t *testing.T) {
 	}
 	back("loan_over")
 	l.loansFit()
-	if n := l.copy.db.Count(t, `SELECT count(*) FROM ledger.account_total t JOIN ledger.account a ON a.id = t.account_id WHERE a.code IN ('41200', '22900', '41100') AND t.debit <> t.credit`); n != 0 {
+	if n := l.copy.db.Count(t, `SELECT count(*) FROM (SELECT FROM ledger.line l JOIN ledger.account a ON a.id = l.account_id WHERE a.code IN ('41200', '22900', '41100') GROUP BY a.id HAVING sum(l.debit) <> sum(l.credit)) x`); n != 0 {
 		t.Errorf("%d accounts keep something of a loan that never was", n)
 	}
 	l.payout = "2025-12-31"

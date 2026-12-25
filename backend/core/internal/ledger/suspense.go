@@ -214,7 +214,7 @@ func PutAside(ctx context.Context, tx pgx.Tx, c change.Record, in coreapi.Suspen
 	}
 	// The other side is where the money lies, or the account that the opening
 	// balances of the old system went through.
-	opened, err := chosen(ctx, tx, OpeningBalances)
+	opened, err := Chosen(ctx, tx, OpeningBalances)
 	if err != nil {
 		return none, err
 	}

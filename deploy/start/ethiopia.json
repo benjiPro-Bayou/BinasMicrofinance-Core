@@ -70,6 +70,7 @@
       {"code": "22310", "name": "Partner clearing, out", "kind": "liability", "parent": "20000", "manual": "debit"},
       {"code": "22320", "name": "Partner deposits", "kind": "liability", "parent": "20000"},
       {"code": "22330", "name": "Partners, to pay", "kind": "liability", "parent": "20000"},
+      {"code": "22400", "name": "Remittances to pay", "kind": "liability", "parent": "20000"},
       {"code": "22700", "name": "Money not matched yet", "kind": "liability", "parent": "20000"},
       {"code": "22800", "name": "Dividends payable", "kind": "liability", "parent": "20000"},
       {"code": "22900", "name": "Tax to pay", "kind": "liability", "parent": "20000", "manual": "both"},
@@ -106,6 +107,8 @@
       "dividend_payable": "22800",
       "cash_shortage": "54500",
       "cash_surplus": "41600",
+      "remittances_to_pay": "22400",
+      "remittance_fees": "41300",
       "suspense": "22700",
       "retained_earnings": "32100"
     }
@@ -167,6 +170,8 @@
     {"key": "call", "kind": "account_type", "name": "Call deposit", "content": {"family": "deposits", "description": "Money is paid out on the next day", "owners_least": 1, "owners_most": 1, "signing": "any", "signers": false, "guardian": false, "person": true, "company": true, "group": true, "cheques": false, "standing": true, "secures": true, "withdraw": "notice", "notice_days": 1}},
     {"key": "goal", "kind": "account_type", "name": "Goal savings", "content": {"family": "deposits", "description": "For school, a house, a holiday or a pilgrimage", "owners_least": 1, "owners_most": 1, "signing": "any", "signers": false, "guardian": false, "person": true, "company": false, "group": false, "cheques": false, "standing": true, "secures": true, "withdraw": "goal"}}
   ],
+  "counter": { "alone": "10000", "elsewhere": "25000" },
+  "remittances": {"most": "20000", "most_day": "50000", "fee": "10", "percent": "0.5", "days": 30},
   "watch_lists": [
     {"name": "United Nations Security Council list", "kind": "sanctions", "needed": true},
     {"name": "People with a public office", "kind": "public_office", "needed": false}
@@ -654,6 +659,152 @@
         "SELECT o.office AS \"Branch of the client\", s.name AS \"Stopped by\", count(*) AS \"Payments\", count(DISTINCT s.client_id) AS \"Clients\", sum(s.amount) AS \"Amount\"",
         "FROM report.limits_stopped s JOIN report.organisation_offices o ON o.office_id = s.home_id",
         "WHERE s.stopped_at >= CAST(:from AS date) AND s.stopped_at < CAST(:to AS date) + 1 AND s.currency = :currency GROUP BY o.office_id, o.office, s.name ORDER BY 1, 3 DESC, 2"
+      ]
+    },
+    {
+      "name": "Withdrawals without a second person",
+      "description": "Cash that tellers paid out alone from the first to the last day, with who read the list of each day. Without a name nobody read the list yet.",
+      "area": "compliance",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Amount",
+        "Taken back"
+      ],
+      "query": [
+        "SELECT p.business_date AS \"Day\", o.office AS \"Office\", p.receipt AS \"Receipt\", u.name AS \"Teller\", c.number AS \"Client number\", c.client AS \"Client\", p.amount AS \"Amount\",",
+        "  CASE WHEN p.undone_by IS NOT NULL THEN p.amount ELSE 0 END AS \"Taken back\", r.name AS \"List read by\", l.read_at AS \"Read at\"",
+        "FROM report.counter_payments p JOIN report.organisation_offices o ON o.office_id = p.office_id LEFT JOIN report.access_users u ON u.user_id = p.user_id LEFT JOIN report.clients_clients c ON c.client_id = p.client_id",
+        "  LEFT JOIN report.counter_readings l ON l.office_id = p.office_id AND l.business_date = p.business_date AND l.read_at >= p.paid_at LEFT JOIN report.access_users r ON r.user_id = l.user_id",
+        "WHERE p.unchecked AND p.currency = :currency AND p.business_date BETWEEN :from AND :to ORDER BY 1, 2, p.payment_id"
+      ]
+    },
+    {
+      "name": "Payments that were taken back",
+      "description": "Payments at the counter that were taken back from the first to the last day, with both receipts and the reason.",
+      "area": "compliance",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Amount"
+      ],
+      "query": [
+        "SELECT b.business_date AS \"Day\", o.office AS \"Office\", p.kind AS \"Payment\", p.receipt AS \"Receipt\", b.receipt AS \"Taken back with\", p.amount AS \"Amount\", c.number AS \"Client number\", c.client AS \"Client\", u.name AS \"Teller\", b.note AS \"Reason\"",
+        "FROM report.counter_payments b JOIN report.counter_payments p ON p.payment_id = b.undoes JOIN report.organisation_offices o ON o.office_id = b.office_id LEFT JOIN report.access_users u ON u.user_id = b.user_id",
+        "  LEFT JOIN report.clients_clients c ON c.client_id = b.client_id",
+        "WHERE b.currency = :currency AND b.business_date BETWEEN :from AND :to ORDER BY 1, 2, b.payment_id"
+      ]
+    },
+    {
+      "name": "Payments of the tellers",
+      "description": "What each teller took and paid at the counter from the first to the last day. A payment that was taken back counts with its opposite.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Payments",
+        "Paid in",
+        "Paid out",
+        "Transfers"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", u.name AS \"Teller\", count(*) FILTER (WHERE p.undoes IS NULL) AS \"Payments\", coalesce(sum(p.amount) FILTER (WHERE p.kind = 'deposit'), 0) AS \"Paid in\", coalesce(sum(p.amount) FILTER (WHERE p.kind = 'withdrawal'), 0) AS \"Paid out\",",
+        "  coalesce(sum(p.amount) FILTER (WHERE p.kind = 'transfer'), 0) AS \"Transfers\", count(*) FILTER (WHERE p.undoes IS NOT NULL) AS \"Taken back\", count(*) FILTER (WHERE p.elsewhere AND p.undoes IS NULL) AS \"Clients of other branches\"",
+        "FROM report.counter_payments p JOIN report.organisation_offices o ON o.office_id = p.office_id LEFT JOIN report.access_users u ON u.user_id = p.user_id",
+        "WHERE p.currency = :currency AND p.business_date BETWEEN :from AND :to GROUP BY o.office_id, o.office, p.user_id, u.name ORDER BY 1, 2"
+      ]
+    },
+    {
+      "name": "Money sent by name",
+      "description": "Remittances that were sent from the first to the last day, with how each one ended. One without an end still waits for its receiver.",
+      "area": "savings",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Amount",
+        "Fee",
+        "Waiting"
+      ],
+      "query": [
+        "SELECT r.business_date AS \"Day\", o.office AS \"Sent at\", r.receipt AS \"Receipt\", c.number AS \"Client number\", c.client AS \"Sender\", r.receiver AS \"Receiver\", r.amount AS \"Amount\", r.fee - coalesce(r.fee_back, 0) AS \"Fee\", CASE WHEN r.state = 'ready' THEN r.amount ELSE 0 END AS \"Waiting\",",
+        "  r.last_day AS \"Last day\", r.state AS \"State\", r.end_date AS \"Ended on\", e.office AS \"Ended at\", r.end_receipt AS \"Receipt of the end\"",
+        "FROM report.remittances r LEFT JOIN report.organisation_offices o ON o.office_id = r.office_id LEFT JOIN report.organisation_offices e ON e.office_id = r.end_office_id LEFT JOIN report.clients_clients c ON c.client_id = r.client_id",
+        "WHERE r.currency = :currency AND r.business_date BETWEEN :from AND :to ORDER BY 1, 2, r.remittance_id"
+      ]
+    },
+    {
+      "name": "Cash of the drawers",
+      "description": "Each drawer from its opening to its closing: what came in, what went out, what was missing or too much, and what is left in it.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "In",
+        "Out",
+        "Difference",
+        "Left"
+      ],
+      "query": [
+        "SELECT t.business_date AS \"Day\", o.office AS \"Office\", t.drawer AS \"Drawer\", u.name AS \"Teller\", coalesce(sum(l.amount) FILTER (WHERE l.amount > 0 AND l.kind <> 'difference'), 0) AS \"In\",",
+        "  coalesce(-sum(l.amount) FILTER (WHERE l.amount < 0 AND l.kind <> 'difference'), 0) AS \"Out\", coalesce(sum(l.amount) FILTER (WHERE l.kind = 'difference'), 0) AS \"Difference\", sum(l.amount) AS \"Left\", CASE t.state WHEN 'open' THEN 'open' ELSE 'closed' END AS \"State\"",
+        "FROM report.cash_turns t JOIN report.cash_lines l ON l.turn_id = t.turn_id JOIN report.organisation_offices o ON o.office_id = t.office_id LEFT JOIN report.access_users u ON u.user_id = t.user_id",
+        "WHERE l.currency = :currency AND l.business_date BETWEEN :from AND :to GROUP BY t.turn_id, t.business_date, o.office, t.drawer, u.name, t.state ORDER BY 1, 2, 3, t.turn_id"
+      ]
+    },
+    {
+      "name": "Cash book of the vaults",
+      "description": "The vault of each office for each day with a movement: the start, what came in, what went out, what was missing or too much, and the end.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "In",
+        "Out",
+        "Difference"
+      ],
+      "query": [
+        "SELECT l.business_date AS \"Day\", o.office AS \"Office\", min(l.after - l.amount) FILTER (WHERE l.up = 1) AS \"Start\", coalesce(sum(l.amount) FILTER (WHERE l.amount > 0 AND l.kind <> 'difference'), 0) AS \"In\",",
+        "  coalesce(-sum(l.amount) FILTER (WHERE l.amount < 0 AND l.kind <> 'difference'), 0) AS \"Out\", coalesce(sum(l.amount) FILTER (WHERE l.kind = 'difference'), 0) AS \"Difference\", min(l.after) FILTER (WHERE l.down = 1) AS \"End\"",
+        "FROM (SELECT x.*, row_number() OVER (PARTITION BY x.office_id, x.business_date ORDER BY x.number) AS up,",
+        "    row_number() OVER (PARTITION BY x.office_id, x.business_date ORDER BY x.number DESC) AS down FROM report.cash_lines x",
+        "  WHERE x.turn_id IS NULL AND x.currency = :currency AND x.business_date BETWEEN :from AND :to) l",
+        "JOIN report.organisation_offices o ON o.office_id = l.office_id GROUP BY l.business_date, o.office_id, o.office ORDER BY 1, 2"
+      ]
+    },
+    {
+      "name": "Cash that was missing or too much",
+      "description": "Every count of a vault or a drawer that did not fit, from the first to the last day, with the reason that was given.",
+      "area": "accounting",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Difference"
+      ],
+      "query": [
+        "SELECT c.business_date AS \"Day\", o.office AS \"Office\", coalesce(t.drawer, 'Vault') AS \"Where\", u.name AS \"Counted by\", c.expected AS \"Expected\", c.counted AS \"Counted\", c.counted - c.expected AS \"Difference\", c.reason AS \"Reason\"",
+        "FROM report.cash_counts c JOIN report.organisation_offices o ON o.office_id = c.office_id LEFT JOIN report.cash_turns t ON t.turn_id = c.turn_id LEFT JOIN report.access_users u ON u.user_id = c.user_id",
+        "WHERE c.booked AND c.counted <> c.expected AND c.currency = :currency AND c.business_date BETWEEN :from AND :to ORDER BY 1, 2, c.counted_at"
       ]
     }
   ]

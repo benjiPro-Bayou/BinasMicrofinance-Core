@@ -276,6 +276,7 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
   .table tbody tr:hover > * { background: none; }
   .table tr > :first-child { grid-column: 1 / -1; font-size: 16px; font-weight: 600; }
   .table td[data-name]:not([data-name=""])::before { content: attr(data-name); display: block; margin-bottom: 2px; color: var(--soft); font-size: 13px; font-weight: 400; }
+  .table tr > :nth-child(2):last-child { grid-column: 1 / -1; }
   .table td:empty { display: none; }
   .table .table-message { grid-column: 1 / -1; font-size: 15px; font-weight: 400; }
 }
@@ -310,6 +311,8 @@ h3 { font-size: 15px; font-weight: 600; color: var(--main); }
 .bar-line { height: 18px; border-left: 1px solid var(--line); }
 .bar { display: block; min-width: 2px; height: 100%; border-radius: 0 4px 4px 0; background: var(--main); print-color-adjust: exact; }
 .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.whole { white-space: nowrap; }
+.receipt { display: grid; gap: 16px; width: min(560px, 100%); margin: 0 auto; }
 .figure { font-size: 34px; line-height: 1.2; font-weight: 600; }
 .letter { max-width: 760px; padding: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; white-space: pre-wrap; break-after: page; }
 .letter:last-child { break-after: auto; }
