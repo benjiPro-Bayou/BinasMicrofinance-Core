@@ -12,6 +12,7 @@ import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import { useSigned } from '@binas/staff-web/accounts/people';
 import type { Known } from './loan';
 import { zero } from '@binas/staff-web/loans/parts';
+import { duties as names, PaymentResult } from '@binas/staff-web/loans/payment';
 import { extras, read, some } from '@binas/staff-web/loans/words';
 
 export type Preview = Schemas['LoanPaymentPreview'];
@@ -50,7 +51,7 @@ function PayForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.payment.make';
   const id = a.loan.id;
   const due = p.due.total;
-  const { f, set, setForm } = useForm({ what: 'pay' as Schemas['LoanPaymentWhat'], on: p.on, amount: zero(due) ? '' : due, account_id: usual(p, a.account.id), extra: '', note: '' }, right);
+  const { f, set, setForm } = useForm({ what: 'pay' as Schemas['LoanPaymentWhat'], on: p.on, amount: zero(due) ? '' : due, account_id: usual(p, a.account?.id), extra: '', note: '' }, right);
   const [signed, setSigned] = useState<Signed>(nobody);
   const saving = useSaving();
   const closes = f.what === 'close';
@@ -75,24 +76,8 @@ function PayForm({ a, done, p }: Known & { p: Preview }) {
         <TextField label="Note" maxLength={200} value={f.note} onChange={(e) => set('note', e.target.value)} problem={saving.at('note')} />
       </Fields>
       {f.account_id && <Signers key={f.account_id} id={f.account_id} sum={typed(last ?? '')} onChange={setSigned} />}
-      {then.data?.problem ? <Note tone="bad">{read(then.data.problem)}{/[.?!]$/.test(then.data.problem) ? '' : '.'}</Note> : then.data?.result && <Result r={then.data.result} saves={closes ? then.data.close_saves : undefined} fee={closes ? then.data.close_fee : undefined} />}
+      {then.data?.problem ? <Note tone="bad">{read(then.data.problem)}{/[.?!]$/.test(then.data.problem) ? '' : '.'}</Note> : then.data?.result && <PaymentResult r={then.data.result} saves={closes ? then.data.close_saves : undefined} fee={closes ? then.data.close_fee : undefined} />}
     </Form>
-  );
-}
-
-const names = [['penalties', 'Penalties'], ['fees', 'Fees'], ['tax', 'Taxes'], ['interest', 'Interest'], ['principal', 'Principal']] as const;
-
-function Result({ r, saves, fee }: { r: NonNullable<Preview['result']>; saves?: string; fee?: string }) {
-  return (
-    <section aria-label="What this payment does" className="stack">
-      <Details items={[
-        ...names.filter(([key]) => !zero(r.amounts[key])).map(([key, name]) => [name, amount(r.amounts[key])] as [string, string]),
-        ...(zero(r.held) ? [] : [['Waits for the next payment', amount(r.held)] as [string, string]]),
-        ...(fee && !zero(fee) ? [['Of it for ending early', amount(fee)] as [string, string]] : []),
-        ...(saves && !zero(saves) ? [['Interest that is not paid any more', amount(saves)] as [string, string]] : []),
-        ['After it', r.closes ? 'The loan is paid back' : `${some(r.payments, 'payment')} left${r.next_on ? `, the next one ${amount(r.next_amount ?? '0')} on ${fullDay(r.next_on)}` : ''}${r.last_on ? `, the last one on ${fullDay(r.last_on)}` : ''}`],
-      ]} />
-    </section>
   );
 }
 
@@ -135,7 +120,7 @@ export function Refund(known: Known) {
 function RefundForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.payment.refund';
   const id = a.loan.id;
-  const { f, set } = useForm({ amount: p.held, account_id: usual(p, a.account.id), reason: '' }, right);
+  const { f, set } = useForm({ amount: p.held, account_id: usual(p, a.account?.id), reason: '' }, right);
   const saving = useSaving();
   return (
     <Form title="Give money back" right={right} saving={saving} fields={['amount', 'account_id', 'reason']} onSave={async () => {
@@ -161,7 +146,7 @@ export function HowPaid(known: Known) {
 function HowPaidForm({ a, done, p }: Known & { p: Preview }) {
   const right = 'loans.account.paying';
   const id = a.loan.id;
-  const { f, set } = useForm({ account_id: usual(p, a.account.id), automatic: a.automatic }, right);
+  const { f, set } = useForm({ account_id: usual(p, a.account?.id), automatic: a.automatic }, right);
   const [signed, setSigned] = useState<Signed>(nobody);
   const saving = useSaving();
   const next = a.plan.map((x) => x.open).reduce((most, x) => (above(x, most) ? x : most), '0');
@@ -172,7 +157,7 @@ function HowPaidForm({ a, done, p }: Known & { p: Preview }) {
     }}>
       <Fields><AccountChoice p={p} value={f.account_id} onChange={(v) => { setSigned(nobody); set('account_id', v); }} problem={saving.at('account_id')} /></Fields>
       <CheckField label="Take each payment from this account on its day" checked={f.automatic} onChange={(e) => set('automatic', e.target.checked)} />
-      <Note>{f.automatic ? 'The client agreed to this. With too little money a part is taken, and the rest on the next days.' : 'Each payment needs somebody who books it.'} Now: <Link className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>, {a.automatic ? 'by itself' : 'not by itself'}.</Note>
+      <Note>{f.automatic ? 'The client agreed to this. With too little money a part is taken, and the rest on the next days.' : 'Each payment needs somebody who books it.'} {a.account && <>Now: <Link className="num" href={`${homeOf('savings')}/${a.account.id}`}>{a.account.name}</Link>, {a.automatic ? 'by itself' : 'not by itself'}.</>}</Note>
       {f.automatic && f.account_id && <Signers key={f.account_id} id={f.account_id} sum={next} onChange={setSigned} />}
     </Form>
   );

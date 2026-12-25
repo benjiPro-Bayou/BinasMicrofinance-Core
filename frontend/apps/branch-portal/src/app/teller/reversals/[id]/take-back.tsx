@@ -11,7 +11,7 @@ import { Form, Loaded } from '@binas/staff-web/parts';
 import { useMyDrawer } from '../../../../shared/cash/data';
 import { WithDrawer } from '../../../../shared/cash/drawer';
 import { Waiting, type Way } from '../../../../shared/counter/after';
-import { nameOf, receiptPage, type Payment } from '../../../../shared/counter/data';
+import { cameIn, nameOf, receiptPage, type Payment } from '../../../../shared/counter/data';
 import { Facts, usePayment } from '../../../../shared/counter/receipt';
 
 const right = 'counter.payment.undo';
@@ -41,7 +41,7 @@ function Ask({ of: p }: { of: Payment }) {
   const router = useRouter();
   const { f, set } = useForm({ reason: '' }, right, p.id);
   const saving = useSaving(undefined, p.id);
-  const way: Way = !p.cash ? 'none' : p.kind === 'deposit' ? 'out' : 'in';
+  const way: Way = !p.cash ? 'none' : cameIn(p) ? 'out' : 'in';
   if (saving.sent) return <Waiting sent={saving.sent} way={way} back={saving.back} next={() => router.push('/teller')} />;
   return (
     <Form title="Ask to take it back" right={right} saving={saving} fields={['reason']} onSave={async () => {

@@ -23,6 +23,17 @@ export const findAtCounter = (not?: string) => async (text: string, signal: Abor
 const readAccount = async (id?: string, signal?: AbortSignal) => (id ? core.GET('/counter/accounts/{id}', { params: { path: { id } }, signal }) : { data: undefined });
 export const useServed = (id?: string) => useLoad(`served ${id}`, (signal) => readAccount(id, signal));
 
+/** Loans that somebody wants to pay. Those of other branches are found only by their whole number. */
+export async function findLoan(text: string, signal: AbortSignal): Promise<Choice[]> {
+  if (!text) return [];
+  const { data } = await core.GET('/counter/loans', { params: { query: { text } }, signal });
+  if (!data) throw new Error('no answer');
+  return data.items.map(loanChoice);
+}
+export const loanChoice = ({ loan: l, elsewhere }: Schemas['CounterLoanChoice']): Choice => ({
+  id: l.id, name: `${l.number}, ${l.client.name}`, note: `${l.product.name}, ${l.currency} ${amount(l.balance)} left, ${elsewhere ? `loan of ${l.office.name}` : l.office.name}`,
+});
+
 /** What was sent before, with the names of its accounts, when a request comes back to be corrected. */
 export function useSentBefore<T extends { account_id: string }>(right: string) {
   return useLoad('sent before', async () => {
@@ -40,14 +51,14 @@ export function usePossible(id: string, cash: boolean, sum: string) {
   return { data, asked };
 }
 
-export const kinds: Record<Payment['kind'], string> = { deposit: 'Deposit', withdrawal: 'Withdrawal', transfer: 'Transfer' };
+export const kinds: Record<Payment['kind'], string> = { deposit: 'Deposit', withdrawal: 'Withdrawal', transfer: 'Transfer', loan: 'Loan payment' };
 export const nameOf = (p: Payment) => (p.undoes ? `${kinds[p.kind]}, taken back` : p.cheque ? `${kinds[p.kind]} by cheque` : kinds[p.kind]);
 export const paymentOf = (request: string, signal: AbortSignal): Promise<{ data?: { items: { id: string }[] }; error?: unknown }> => core.GET('/counter/payments', { params: { query: { request } }, signal });
 export const remittanceOf: typeof paymentOf = (request, signal) => core.GET('/remittances', { params: { query: { request } }, signal });
 export const remittancePage = (id: string) => `/teller/remittance/${id}`;
 export const receiptPage = (id: string) => `/teller/transactions/${id}`;
 /** Whether cash came into the drawer. A deposit that is taken back goes out. */
-export const cameIn = (p: Payment) => (p.kind === 'deposit') !== p.amount.startsWith('-');
+export const cameIn = (p: Payment) => (p.kind === 'deposit' || p.kind === 'loan') !== p.amount.startsWith('-');
 export const plain = (sum: string) => sum.replace('-', '');
 
 export const chequeStates: Record<Schemas['ChequeState'], [string, Tone]> = { waiting: ['Waits for the bank', 'wait'], paid: ['Paid', 'good'], returned: ['Came back', 'bad'] };

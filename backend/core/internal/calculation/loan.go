@@ -42,6 +42,8 @@ type Loan struct {
 	// Otherwise all installments are equal.
 	EqualPrincipal bool
 	Flat           bool // interest on the whole loan until the end
+	// FlatInterest is all interest of a flat loan when it is known already.
+	FlatInterest decimal.Decimal
 	// YearDays is 360 or 365, or 0 for the real length of the year.
 	YearDays int
 	// EvenMonths counts each month with 30 days, so twelve months are a year.

@@ -807,6 +807,219 @@
         "FROM report.cash_counts c JOIN report.organisation_offices o ON o.office_id = c.office_id LEFT JOIN report.cash_turns t ON t.turn_id = c.turn_id LEFT JOIN report.access_users u ON u.user_id = c.user_id",
         "WHERE c.booked AND c.counted <> c.expected AND c.currency = :currency AND c.business_date BETWEEN :from AND :to ORDER BY 1, 2, c.counted_at"
       ]
+    },
+    {
+      "name": "Loans by product",
+      "description": "Running loans of each product, what clients still owe, and how much of it belongs to loans that are more than 30 days late.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Loans",
+        "Principal",
+        "Late",
+        "More than 30 days"
+      ],
+      "query": [
+        "SELECT p.item AS \"Product\", count(*) AS \"Loans\", sum(l.principal) AS \"Principal\", sum(l.late) AS \"Late\",",
+        "  coalesce(sum(l.principal) FILTER (WHERE l.group_days > 30), 0) AS \"More than 30 days\", round(100 * coalesce(sum(l.principal) FILTER (WHERE l.group_days > 30), 0) / nullif(sum(l.principal), 0), 1) AS \"At risk %\"",
+        "FROM report.loans_loans l JOIN report.products_items p ON p.item_id = l.product_id",
+        "WHERE l.currency = :currency AND l.status = 'active' GROUP BY 1 ORDER BY 3 DESC, 1"
+      ]
+    },
+    {
+      "name": "Loans by late days",
+      "description": "The principal of running loans by how late they are. A loan with new terms keeps its late days until it is paid well again.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Loans",
+        "Principal",
+        "Due and not paid"
+      ],
+      "query": [
+        "SELECT CASE WHEN l.group_days = 0 THEN 'Not late' WHEN l.group_days <= 30 THEN '1 to 30 days' WHEN l.group_days <= 90 THEN '31 to 90 days' WHEN l.group_days <= 180 THEN '91 to 180 days' WHEN l.group_days <= 365 THEN '181 to 365 days' ELSE 'More than a year' END AS \"Late\",",
+        "  count(*) AS \"Loans\", sum(l.principal) AS \"Principal\", sum(l.due) AS \"Due and not paid\", round(100 * sum(l.principal) / nullif(sum(sum(l.principal)) OVER (), 0), 1) AS \"Part %\"",
+        "FROM report.loans_loans l WHERE l.currency = :currency AND l.status = 'active' GROUP BY 1 ORDER BY min(l.group_days)"
+      ]
+    },
+    {
+      "name": "Loans at risk by office",
+      "description": "What clients of each office owe, and the part of it that belongs to loans more than 30 and more than 90 days late.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Loans",
+        "Principal",
+        "More than 30 days",
+        "More than 90 days"
+      ],
+      "query": [
+        "SELECT o.district AS \"District\", o.office AS \"Office\", count(*) AS \"Loans\", sum(l.principal) AS \"Principal\", coalesce(sum(l.principal) FILTER (WHERE l.group_days > 30), 0) AS \"More than 30 days\",",
+        "  coalesce(sum(l.principal) FILTER (WHERE l.group_days > 90), 0) AS \"More than 90 days\", round(100 * coalesce(sum(l.principal) FILTER (WHERE l.group_days > 30), 0) / nullif(sum(l.principal), 0), 1) AS \"At risk %\"",
+        "FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id WHERE l.currency = :currency AND l.status = 'active' GROUP BY o.office_id, o.district, o.office ORDER BY 7 DESC NULLS LAST, 2"
+      ]
+    },
+    {
+      "name": "Late loans",
+      "description": "Every loan with a payment that was due and is not paid, the latest first.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Late amount",
+        "Principal"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", s.first_name || ' ' || s.last_name AS \"Loan officer\", l.number AS \"Loan\", c.client AS \"Client\", l.late_days AS \"Days\", l.late AS \"Late amount\", l.principal AS \"Principal\"",
+        "FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id LEFT JOIN report.clients_clients c ON c.client_id = l.client_id LEFT JOIN report.organisation_staff s ON s.employee_id = l.staff_id",
+        "WHERE l.currency = :currency AND l.status = 'active' AND l.late > 0 ORDER BY l.late_days DESC, l.number"
+      ]
+    },
+    {
+      "name": "Payments of loans that come",
+      "description": "The next payment of each loan that is due from the first to the last day.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Payment"
+      ],
+      "query": [
+        "SELECT l.next_on AS \"Due on\", o.office AS \"Office\", s.first_name || ' ' || s.last_name AS \"Loan officer\", l.number AS \"Loan\", c.client AS \"Client\", l.next_amount AS \"Payment\", CASE WHEN l.automatic THEN 'From savings, by itself' ELSE 'The client pays' END AS \"How\"",
+        "FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id LEFT JOIN report.clients_clients c ON c.client_id = l.client_id LEFT JOIN report.organisation_staff s ON s.employee_id = l.staff_id",
+        "WHERE l.currency = :currency AND l.status = 'active' AND l.next_on BETWEEN :from AND :to ORDER BY l.next_on, 2, l.number"
+      ]
+    },
+    {
+      "name": "Loans paid out",
+      "description": "Every payout of the days, also parts of a loan. Loans that were given back in the first days are not in it.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Paid out"
+      ],
+      "query": [
+        "SELECT m.business_date AS \"Day\", o.office AS \"Office\", p.item AS \"Product\", l.number AS \"Loan\", c.client AS \"Client\", CASE m.kind WHEN 'part' THEN 'Part' ELSE 'Payout' END AS \"What\", m.amount AS \"Paid out\"",
+        "FROM report.loans_movements m JOIN report.loans_loans l ON l.loan_id = m.loan_id JOIN report.organisation_offices o ON o.office_id = m.office_id JOIN report.products_items p ON p.item_id = l.product_id LEFT JOIN report.clients_clients c ON c.client_id = l.client_id",
+        "WHERE m.currency = :currency AND m.business_date BETWEEN :from AND :to AND m.kind IN ('payout', 'part') AND l.status <> 'cancelled' ORDER BY m.booked_at"
+      ]
+    },
+    {
+      "name": "Payments of loans",
+      "description": "Every payment of the days and what it paid. Payments that were taken back are not in it.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Paid",
+        "Principal",
+        "Interest",
+        "Fees and taxes",
+        "Penalties"
+      ],
+      "hidden": [
+        "From account"
+      ],
+      "query": [
+        "SELECT m.business_date AS \"Day\", o.office AS \"Office\", l.number AS \"Loan\", c.client AS \"Client\", a.number AS \"From account\", m.amount AS \"Paid\", m.principal AS \"Principal\", m.interest AS \"Interest\", m.fees + m.tax AS \"Fees and taxes\", m.penalties AS \"Penalties\"",
+        "FROM report.loans_movements m JOIN report.loans_loans l ON l.loan_id = m.loan_id JOIN report.organisation_offices o ON o.office_id = m.office_id LEFT JOIN report.clients_clients c ON c.client_id = l.client_id LEFT JOIN report.accounts_accounts a ON a.account_id = m.account_id",
+        "WHERE m.currency = :currency AND m.business_date BETWEEN :from AND :to AND m.kind IN ('payment', 'closing') AND NOT m.taken_back ORDER BY m.booked_at"
+      ]
+    },
+    {
+      "name": "Loans of each officer",
+      "description": "Running loans, what clients owe and what is late, for each loan officer.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Loans",
+        "Principal",
+        "Late loans",
+        "Late amount"
+      ],
+      "query": [
+        "SELECT o.office AS \"Office\", s.first_name || ' ' || s.last_name AS \"Loan officer\", count(*) AS \"Loans\", sum(l.principal) AS \"Principal\", count(*) FILTER (WHERE l.late > 0) AS \"Late loans\", sum(l.late) AS \"Late amount\",",
+        "  round(100 * coalesce(sum(l.principal) FILTER (WHERE l.group_days > 30), 0) / nullif(sum(l.principal), 0), 1) AS \"At risk %\"",
+        "FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id LEFT JOIN report.organisation_staff s ON s.employee_id = l.staff_id WHERE l.currency = :currency AND l.status = 'active' GROUP BY o.office_id, o.office, l.staff_id, s.first_name, s.last_name ORDER BY 1, 2"
+      ]
+    },
+    {
+      "name": "Loans that were lost",
+      "description": "Loans that were written off or sold in the days, and what clients still owe of them now.",
+      "area": "loans",
+      "kind": "table",
+      "on_home": false,
+      "dates": "period",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Still owed"
+      ],
+      "query": [
+        "SELECT l.closed_on AS \"Day\", o.office AS \"Office\", l.number AS \"Loan\", c.client AS \"Client\", CASE l.status WHEN 'sold' THEN 'Sold' ELSE 'Written off' END AS \"What\", l.late_most AS \"Most days late\", l.claim AS \"Still owed\"",
+        "FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id LEFT JOIN report.clients_clients c ON c.client_id = l.client_id",
+        "WHERE l.currency = :currency AND l.status IN ('written_off', 'sold') AND l.closed_on BETWEEN :from AND :to ORDER BY l.closed_on, l.number"
+      ]
+    },
+    {
+      "name": "Money in loans",
+      "description": "What clients owe of their running loans now, without interest.",
+      "area": "loans",
+      "kind": "number",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [],
+      "query": [
+        "SELECT coalesce(sum(principal), 0) AS \"In loans\" FROM report.loans_loans WHERE currency = :currency AND status = 'active'"
+      ]
+    },
+    {
+      "name": "Loans by district",
+      "description": "The principal of running loans in each district now.",
+      "area": "loans",
+      "kind": "chart",
+      "on_home": true,
+      "dates": "none",
+      "by_currency": true,
+      "by_account": false,
+      "totals": [
+        "Principal"
+      ],
+      "query": [
+        "SELECT coalesce(o.district, o.office) AS \"District\", sum(l.principal) AS \"Principal\" FROM report.loans_loans l JOIN report.organisation_offices o ON o.office_id = l.office_id",
+        "WHERE l.currency = :currency AND l.status = 'active' GROUP BY 1 HAVING sum(l.principal) > 0 ORDER BY 2 DESC, 1"
+      ]
     }
   ]
 }

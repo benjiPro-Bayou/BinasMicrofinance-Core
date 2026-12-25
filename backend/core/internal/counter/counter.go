@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/cash"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -43,6 +44,7 @@ func Actions() []action.Definition {
 		{Name: "counter.payment.view", Kind: action.View, Text: "Find accounts at the counter and see the payments of an office", Needs: office},
 		{Name: "counter.deposit.make", Kind: action.Money, Text: "Take in money from a client", Needs: pays},
 		{Name: "counter.withdrawal.make", Kind: action.Money, Check: action.Small, Text: "Pay cash to a client", Needs: pays},
+		{Name: "counter.loan.make", Kind: action.Money, Text: "Take a loan payment in cash", Needs: pays},
 		{Name: "counter.transfer.make", Kind: action.Money, Text: "Move money to another account for a client at the counter", Needs: pays},
 		{Name: "counter.opening.make", Kind: action.Money, Text: "Open an account with a first deposit in cash", Needs: append(slices.Clone(pays), "clients.client.view", "accounts.account.view")},
 		{Name: "counter.payment.undo", Kind: action.Money, Text: "Take back a payment of today", Needs: pays},
@@ -72,7 +74,10 @@ var (
 
 // Module serves clients with the savings module of the whole program, which
 // alone takes no cash.
-type Module struct{ Accounts *accounts.Module }
+type Module struct {
+	Accounts *accounts.Module
+	Loans    *loans.Module
+}
 
 // at is one counter while it serves one client.
 type at struct {
@@ -326,6 +331,9 @@ func (m *Module) Undo(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 }
 
 func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, d at, first row, reason string) (out coreapi.CounterDone, err error) {
+	if first.Kind == coreapi.CounterLoanPaid {
+		return m.giveBack(ctx, tx, c, d, first, reason)
+	}
 	b, err := d.serve(ctx, tx, first.Account)
 	if err != nil {
 		return out, err
@@ -339,8 +347,8 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, c change.Record, d at,
 
 // Join hears of every payment that is taken back, also in the back office, so
 // that the lists of the counter know it.
-func (m *Module) Join(a *accounts.Module) {
-	m.Accounts = a
+func (m *Module) Join(a *accounts.Module, l *loans.Module) {
+	m.Accounts, m.Loans = a, l
 	a.Undone = append(a.Undone, func(ctx context.Context, tx pgx.Tx, c change.Record, entry, by uuid.UUID) error {
 		list, err := rows(ctx, tx, `p.id = $1`, entry)
 		if err != nil || len(list) == 0 {

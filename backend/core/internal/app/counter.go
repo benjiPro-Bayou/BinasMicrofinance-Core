@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/counter"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
@@ -338,4 +339,49 @@ func (a *App) EndCheque(ctx context.Context, r coreapi.EndChequeRequestObject) (
 		return nil, err
 	}
 	return coreapi.EndCheque200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+func (a *App) FindCounterLoans(ctx context.Context, r coreapi.FindCounterLoansRequestObject) (coreapi.FindCounterLoansResponseObject, error) {
+	me, err := access.Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := coreapi.CounterLoans{Items: []coreapi.CounterLoanChoice{}}
+	if r.Params.Text != nil {
+		if out, err = counter.FindLoans(ctx, current(ctx).Pool, me.ID, *r.Params.Text); err != nil {
+			return nil, err
+		}
+	}
+	return coreapi.FindCounterLoans200JSONResponse(out), nil
+}
+
+// GetCounterLoan opens a loan for whoever takes its payment. The trail keeps
+// who looks at a loan of another branch.
+func (a *App) GetCounterLoan(ctx context.Context, r coreapi.GetCounterLoanRequestObject) (coreapi.GetCounterLoanResponseObject, error) {
+	me, err := access.Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	i := current(ctx)
+	out, err := counter.Loan(ctx, i.Pool, me.ID, r.Id, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	// Only the first look is kept, not each amount that somebody tries.
+	if l := out.Loan; r.Params.Amount == nil && r.Params.What == nil && reach.Check(ctx, l.Office.Id) != nil {
+		if err := noted(ctx, i, "counter.payment.view", audit.Line{Record: loans.AccountRecord, ID: l.Id, Office: l.Office.Id, New: map[string]any{"name": l.Client.Name, "number": l.Number}}); err != nil {
+			return nil, err
+		}
+	}
+	return coreapi.GetCounterLoan200JSONResponse(out), nil
+}
+
+func (a *App) PayLoanAtCounter(ctx context.Context, r coreapi.PayLoanAtCounterRequestObject) (coreapi.PayLoanAtCounterResponseObject, error) {
+	out, err := changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.CounterDone, error) {
+		return a.counter.PayLoan(ctx, tx, c, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.PayLoanAtCounter200JSONResponse(out), nil
 }

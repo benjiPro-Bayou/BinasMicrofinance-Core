@@ -136,6 +136,8 @@ type Contract struct {
 	// LateBefore are late days of older loans that this one paid back. They
 	// count like those from before new terms.
 	LateBefore int
+	// Brought is how the loan stood when it came from another system.
+	Brought *Brought `json:",omitempty"`
 }
 
 // EventKind is what happened to a loan.
@@ -313,7 +315,7 @@ func (c Contract) valid() bool {
 		}
 	}
 	p, l := c.Penalty, c.Terms.Loan
-	return c.Terms.valid() && c.Extra.valid() && c.LateBefore >= 0 && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
+	return c.Terms.valid() && c.Brought.valid(c.Terms.Loan) && c.Extra.valid() && c.LateBefore >= 0 && slices.Contains([]Recount{Never, ByDay, ByPayments}, c.Recount) && !(l.Flat && c.Recount != Never) &&
 		!p.Amount.IsNegative() && !p.Rate.IsNegative() && !p.Percent.IsNegative() && !p.OnceLeast.IsNegative() && !p.OnceMost.IsNegative() && p.After >= 0 && !p.Most.IsNegative() && !p.MostPercent.IsNegative() &&
 		(p.Rate.IsZero() && p.Percent.IsZero() || slices.Contains([]PenaltyOn{OnPrincipal, OnInterest, OnBoth, OnAll, OnLoan}, p.On)) && (p.Rate.IsZero() || p.YearDays == 360 || p.YearDays == 365) &&
 		!c.Early.Amount.IsNegative() && !c.Early.Percent.IsNegative()
@@ -365,8 +367,7 @@ func (c Contract) run(events []Event, on day.Date) (*run, error) {
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return DaysBetween(events[b].Date, events[a].Date) })
 	slices.SortFunc(s.excused, func(a, b [2]day.Date) int { return DaysBetween(b[0], a[0]) })
-	var err error
-	if s.p, err = plan(c.Terms.loan(), decimal.Zero); err != nil {
+	if err := s.start(); err != nil {
 		return nil, err
 	}
 	if down := s.p.l.Down; down.IsPositive() {
@@ -560,7 +561,7 @@ func (s *run) countWith(until day.Date) {
 		}
 		if is > p.After {
 			if !d.fined {
-				d.fined, d.once = true, p.Amount
+				d.fined, d.once = true, d.once.Add(p.Amount)
 				if p.Percent.IsPositive() {
 					share := decimal.Max(s.r.Percent(on, p.Percent), p.OnceLeast)
 					if p.OnceMost.IsPositive() {

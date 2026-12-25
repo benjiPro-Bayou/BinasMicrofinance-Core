@@ -6052,6 +6052,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/counter/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans for the counter by their number or by the client */
+        get: operations["findCounterLoans"];
+        put?: never;
+        /** Take a loan payment in cash */
+        post: operations["payLoanAtCounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/counter/loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a loan needs today, and what a payment in cash would do */
+        get: operations["getCounterLoan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/counter/openings/{id}": {
         parameters: {
             query?: never;
@@ -12202,8 +12237,10 @@ export interface components {
             loan: components["schemas"]["Loan"];
             version: number;
             application?: components["schemas"]["Named"];
-            /** @description The savings account of the loan */
-            account: components["schemas"]["Named"];
+            /** @description The savings account of the loan. A loan from another system can be without one */
+            account?: components["schemas"]["Named"];
+            /** @description The loan came from another system on this day */
+            brought_on?: components["schemas"]["Day"];
             purpose?: string;
             sector?: string;
             employer?: string;
@@ -12263,7 +12300,7 @@ export interface components {
          * @description applied: money that waited for its day paid what was due
          * @enum {string}
          */
-        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery";
+        LoanMovementKind: "payout" | "part" | "cancelled" | "applied" | "payment" | "closing" | "goodwill" | "waiver" | "refund" | "undoing" | "terms" | "written_off" | "sold" | "recovery" | "brought";
         LoanMovement: {
             /** Format: uuid */
             id: string;
@@ -12280,6 +12317,8 @@ export interface components {
             /** @description Principal after it */
             balance: string;
             account?: components["schemas"]["Named"];
+            /** @description It was cash at a counter */
+            receipt?: string;
             note?: string;
         };
         LoanMovementList: {
@@ -13022,8 +13061,11 @@ export interface components {
         ShareMove: "purchase" | "return" | "opening";
         /** @enum {string} */
         DividendStatus: "declared" | "paying" | "paid" | "ended";
-        /** @enum {string} */
-        CounterKind: "deposit" | "withdrawal" | "transfer";
+        /**
+         * @description loan: a loan payment in cash
+         * @enum {string}
+         */
+        CounterKind: "deposit" | "withdrawal" | "transfer" | "loan";
         CounterFound: {
             items: components["schemas"]["CounterChoice"][];
         };
@@ -13031,6 +13073,32 @@ export interface components {
             account: components["schemas"]["Account"];
             /** @description The client belongs to another branch */
             elsewhere: boolean;
+        };
+        CounterLoans: {
+            items: components["schemas"]["CounterLoanChoice"][];
+        };
+        CounterLoanChoice: {
+            loan: components["schemas"]["Loan"];
+            /** @description The loan belongs to another branch */
+            elsewhere: boolean;
+        };
+        CounterLoan: {
+            loan: components["schemas"]["Loan"];
+            /** @description The loan belongs to another branch */
+            elsewhere: boolean;
+            /** @description No savings accounts are in it */
+            payment: components["schemas"]["LoanPaymentPreview"];
+        };
+        CounterLoanPayment: {
+            /** Format: uuid */
+            loan_id: string;
+            what: components["schemas"]["LoanPaymentWhat"];
+            amount: components["schemas"]["Amount"];
+            /** @description What happens to more than is due. Empty takes what the product says */
+            extra?: components["schemas"]["LoanExtra"];
+            /** @description Who brings it, when it is not the client */
+            person?: string;
+            note?: string;
         };
         CounterAccount: {
             account: components["schemas"]["Account"];
@@ -13135,13 +13203,14 @@ export interface components {
             office: components["schemas"]["Named"];
             teller: components["schemas"]["Named"];
             drawer?: string;
+            /** @description The account, or the loan */
             account: components["schemas"]["CounterParty"];
             to?: components["schemas"]["CounterParty"];
             currency: string;
             /** @description Below zero when it takes back another payment */
             amount: string;
             charges: string;
-            /** @description On the account after it */
+            /** @description On the account after it. For a loan, the principal that is left */
             balance: string;
             cash: boolean;
             /** @description The number of the cheque */
@@ -25321,6 +25390,91 @@ export interface operations {
                 };
             };
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    findCounterLoans: {
+        parameters: {
+            query?: {
+                /** @description The number of an account, a client or a receipt, or a name */
+                text?: components["parameters"]["CounterText"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Loans for the counter by their number or by the client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterLoans"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payLoanAtCounter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterLoanPayment"];
+            };
+        };
+        responses: {
+            /** @description Take a loan payment in cash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCounterLoan: {
+        parameters: {
+            query?: {
+                what?: components["schemas"]["LoanPaymentWhat"];
+                amount?: components["schemas"]["Amount"];
+                extra?: components["schemas"]["LoanExtra"];
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a loan needs today, and what a payment in cash would do */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterLoan"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

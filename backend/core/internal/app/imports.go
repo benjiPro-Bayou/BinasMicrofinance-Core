@@ -73,7 +73,7 @@ func (a *App) importKinds() []imports.Kind {
 		{products.FixedDeposit, "Fixed deposit products"}, {products.RecurringDeposit, "Recurring deposit products"}, {products.Share, "Share products"}} {
 		list = append(list, productFile(p.kind, p.text))
 	}
-	return slices.Concat(list, a.clientFiles(), accountFiles(), []imports.Kind{statementFile()})
+	return slices.Concat(list, a.clientFiles(), accountFiles(), []imports.Kind{loanFile(), statementFile()})
 }
 
 var moneyColumns = []imports.Column{

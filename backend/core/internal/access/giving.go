@@ -267,7 +267,7 @@ var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clie
 var payments = []string{"accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment.make"}
 
 // atCounter is what tellers do for clients and a supervisor checks.
-var atCounter = []string{"counter.payment", "counter.deposit", "counter.withdrawal", "counter.transfer", "counter.opening", "counter.cheque", "remittances.sending", "remittances.payout", "remittances.return", "remittances.receiver"}
+var atCounter = []string{"counter.payment", "counter.deposit", "counter.withdrawal", "counter.loan", "counter.transfer", "counter.opening", "counter.cheque", "remittances.sending", "remittances.payout", "remittances.return", "remittances.receiver"}
 
 // ofCash is checked by a manager: what a supervisor does with the vault and the
 // drawers, and what tellers ask while the supervisor is away.

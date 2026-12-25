@@ -36,7 +36,7 @@ shares: [organisation, ledger, numbers, calculation, products, clients, accounts
 cash: [organisation, access, ledger]
 # Clients at the counter: a payment changes the drawer, the account and the
 # ledger together.
-counter: [organisation, access, ledger, products, clients, accounts, cash]
+counter: [organisation, access, ledger, products, clients, accounts, cash, loans]
 # Money sent by name: cash comes in at one branch and goes out at another.
 remittances: [organisation, access, ledger, numbers, clients, accounts, cash, watch]
 # Statements of banks beside the ledger. How a file is read, imports know.
