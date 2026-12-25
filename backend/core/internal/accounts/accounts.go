@@ -90,6 +90,9 @@ type Module struct {
 	// Refused hears of a payment at night that a check refused. The answer
 	// says that it is not tried again.
 	Refused func(ctx context.Context, tx pgx.Tx, why error) (bool, error)
+	// Needs gives the numbers of the loans of a client that still run. Accounts
+	// that wait for loans keep their money until then.
+	Needs func(ctx context.Context, q database.Querier, client uuid.UUID) ([]string, error)
 	// Cash gives the ledger account of the drawer that takes or gives cash, and
 	// writes the branch of the drawer into the payment.
 	// Without it no cash is paid here.

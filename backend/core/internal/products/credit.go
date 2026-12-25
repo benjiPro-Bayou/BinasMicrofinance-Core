@@ -21,6 +21,7 @@ type LoanPolicy struct {
 	FromPay                        bool // the employer pays from the pay
 	SecurityPercent                decimal.Decimal
 	GuaranteePercent               decimal.Decimal
+	SavingsPercent                 decimal.Decimal // of the loan, held in the savings of the client
 	CommitteeAbove                 *decimal.Decimal
 	ActiveMost                     int // of loans at the same time
 	ScoreLeast                     int
@@ -74,7 +75,7 @@ func PolicyOf(ctx context.Context, q database.Querier, id uuid.UUID, on day.Date
 		return p, wrong("product_id", "item_not_active", "there are no new loans of this product any more")
 	}
 	p = LoanPolicy{Currency: c.text("currency"), Type: c.text("loan_type"), WomenOnly: c.yes("women_only"), AgeLeast: c.number("age_least"), AgeMost: c.number("age_now_most"), AgeAtTheEnd: c.number("age_most"), FromPay: c.yes("from_pay"),
-		SecurityPercent: c.decimal("security_percent"), CommitteeAbove: c.figureOf("committee_above"), ActiveMost: c.number("active_most"), ScoreLeast: c.number("score_least"), BureauCheck: c.yes("bureau_check"),
+		SecurityPercent: c.decimal("security_percent"), SavingsPercent: c.decimal("savings_percent"), CommitteeAbove: c.figureOf("committee_above"), ActiveMost: c.number("active_most"), ScoreLeast: c.number("score_least"), BureauCheck: c.yes("bureau_check"),
 		AboveAsked: c.yes("above_asked"), Changeable: c.yes("changeable"), CountUsual: c.number("count_usual"), RateUsual: c.figureOf("rate_usual")}
 	if c.yes("guarantee") {
 		p.GuaranteePercent = c.decimal("guarantee_percent")
