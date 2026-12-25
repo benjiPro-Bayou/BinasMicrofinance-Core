@@ -240,7 +240,7 @@ func Standings(ctx context.Context, q database.Querier, p coreapi.ListStandingIn
 		and(`a.client_id = ?`, *p.Client)
 	}
 	if p.Search != nil && strings.TrimSpace(*p.Search) != "" {
-		accounts, who, err := search(ctx, q, *p.Search)
+		accounts, who, err := Search(ctx, q, *p.Search, coreapi.NumberSavings)
 		if err != nil {
 			return out, err
 		}

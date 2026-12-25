@@ -259,7 +259,7 @@ const administratorRole = "Administrator"
 
 // atBranch is what a loan officer does with clients and a manager checks.
 var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "groups.", "collateral.", "surveys.",
-	"accounts.account", "accounts.people", "accounts.staff", "accounts.block", "accounts.status", "accounts.charge", "accounts.overdraft", "accounts.term", "accounts.instruction",
+	"accounts.account", "accounts.people", "accounts.staff", "accounts.block", "accounts.status", "accounts.charge", "accounts.overdraft", "accounts.term", "accounts.instruction", "shares.account", "shares.trade",
 	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection"}
 
 // payments go in and out at the counter and in the back office. The order of
@@ -273,18 +273,18 @@ var ofCash = []string{"cash."}
 var startingRoles = []startingRole{
 	{name: "Auditor", description: "Sees everything and changes nothing", offices: coreapi.RoleOfficesAll, exports: true, see: []string{"*"}},
 	{name: "Chief executive", description: "Sees the whole institution", offices: coreapi.RoleOfficesAll,
-		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."}},
+		see: []string{"organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."}},
 	{name: "Compliance officer", description: "Watches over rules, rights, clients at risk and the audit trail", offices: coreapi.RoleOfficesAll, exports: true,
-		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "accounts.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."},
+		see:  []string{"organisation.", "access.", "approvals.", "audit.", "ledger.", "numbers.", "products.", "clients.", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "jobs.", "reports.", "imports.", "loans."},
 		both: []string{"watch.", "clients.risk", "clients.rule", "accounts.order", "loans.rule"}},
 	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
-		see:  []string{"organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "collateral.", "surveys.", "jobs.", "reports.report", "loans."},
+		see:  []string{"organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "jobs.", "reports.report", "loans."},
 		make: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order"}},
 	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
 		see:  []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "cash.vault", "cash.drawer", "reports.report"},
-		make: []string{"ledger.", "imports."}},
+		make: []string{"ledger.", "imports.", "shares.dividend"}},
 	{name: "Finance manager", description: "Looks after the books and checks the entries of the accountants", offices: coreapi.RoleOfficesAll, exports: true,
-		see: []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "cash.vault", "cash.drawer"}, check: []string{"ledger.", "imports."}},
+		see: []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "cash.vault", "cash.drawer"}, check: []string{"ledger.", "imports.", "shares.dividend"}},
 	{name: "District manager", description: "Looks after the branches of a district", offices: coreapi.RoleOfficesBelow,
 		see: []string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "reports.report"}, check: slices.Concat(atBranch, payments, ofCash)},
 	{name: "Branch manager", description: "Looks after one branch", offices: coreapi.RoleOfficesBelow,

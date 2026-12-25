@@ -5434,6 +5434,279 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /share-accounts:
+    get:
+      operationId: listShareAccounts
+      summary: Share accounts, the newest first
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ShareStatusIs" }
+        - { $ref: "#/components/parameters/AccountClient" }
+        - { $ref: "#/components/parameters/AccountProduct" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Share accounts, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareAccountList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-form:
+    get:
+      operationId: getShareForm
+      summary: The shares that a client can buy, and from which accounts they are paid
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/AccountFor" }
+      responses:
+        "200":
+          description: The shares that a client can buy, and from which accounts they are paid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareForm" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}:
+    get:
+      operationId: getShareAccount
+      summary: One share account
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One share account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareAccountFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/opening:
+    put:
+      operationId: openShareAccount
+      summary: Open a share account with its first shares
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareOpening" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/account:
+    put:
+      operationId: saveShareAccount
+      summary: Say from and to which account of the client the money goes
+      x-action: shares.account.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareAccountInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/movements:
+    get:
+      operationId: listShareMovements
+      summary: Shares that were bought and given back, the newest first
+      x-action: shares.account.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Shares that were bought and given back, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareMovementList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/purchases:
+    post:
+      operationId: buyShares
+      summary: Buy more shares
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareTrade" }
+      responses:
+        "200":
+          description: Buy more shares
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-accounts/{id}/sales:
+    post:
+      operationId: sellShares
+      summary: Give shares back. When all go, the account closes
+      x-action: shares.trade.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShareTrade" }
+      responses:
+        "200":
+          description: Give shares back. When all go, the account closes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /share-movements/{id}/undoing:
+    post:
+      operationId: undoShareMovement
+      summary: Take back a wrong purchase or return of shares
+      x-action: shares.trade.undo
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountUndoing" }
+      responses:
+        "200":
+          description: Take back a wrong purchase or return of shares
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShareBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends:
+    get:
+      operationId: listDividends
+      summary: Dividends, the newest first
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/AccountProduct" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Dividends, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividend-figures:
+    get:
+      operationId: getDividendFigures
+      summary: What a dividend would cost, before anybody declares it
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/DividendProduct" }
+        - { $ref: "#/components/parameters/DividendFrom" }
+        - { $ref: "#/components/parameters/DividendUntil" }
+        - { $ref: "#/components/parameters/DividendEach" }
+        - { $ref: "#/components/parameters/DividendPool" }
+      responses:
+        "200":
+          description: What a dividend would cost, before anybody declares it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendFigures" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}:
+    get:
+      operationId: getDividend
+      summary: One dividend
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One dividend
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dividend" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: declareDividend
+      summary: Declare a dividend. The next day end works it out and pays it
+      x-action: shares.dividend.declare
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DividendInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}/end:
+    put:
+      operationId: endDividend
+      summary: Take a dividend back before it is worked out
+      x-action: shares.dividend.declare
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountStopEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /dividends/{id}/payouts:
+    get:
+      operationId: listDividendPayouts
+      summary: What each holder of shares gets
+      x-action: shares.dividend.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/PayoutStatusIs" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What each holder of shares gets
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DividendPayoutList" }
+        default: { $ref: "#/components/responses/Problem" }
   /standing-instructions:
     get:
       operationId: listStandingInstructions
@@ -5607,6 +5880,40 @@ components:
       name: kind
       in: query
       schema: { $ref: "#/components/schemas/AccountKind" }
+    ShareStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/ShareStatus" }
+    PayoutStatusIs:
+      name: status
+      in: query
+      schema: { $ref: "#/components/schemas/PayoutStatus" }
+    DividendProduct:
+      name: product
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+    DividendFrom:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    DividendUntil:
+      name: until
+      in: query
+      required: true
+      description: The last day that counts
+      schema: { $ref: "#/components/schemas/Day" }
+    DividendEach:
+      name: each
+      in: query
+      description: For one share that was held all the time
+      schema: { $ref: "#/components/schemas/Amount" }
+    DividendPool:
+      name: pool
+      in: query
+      description: Or this whole amount is paid out
+      schema: { $ref: "#/components/schemas/Amount" }
     StandingStatusIs:
       name: status
       in: query
@@ -10419,8 +10726,8 @@ components:
       x-enum-varnames: [SignAny, SignTwo, SignAll]
     MovementKind:
       type: string
-      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed]
-      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed]
+      enum: [deposit, withdrawal, transfer, interest, tax, overdraft, charge, charge_tax, opening, unclaimed, shares, dividend]
+      x-enum-varnames: [MoveDeposit, MoveWithdrawal, MoveTransfer, MoveInterest, MoveTax, MoveOverdraft, MoveCharge, MoveChargeTax, MoveOpening, MoveUnclaimed, MoveShares, MoveDividend]
     StopWhat:
       type: string
       enum: [debit, credit, all, amount]
@@ -10904,6 +11211,229 @@ components:
         number: { type: integer, format: int64 }
         receipt: { type: string }
         balance: { type: string }
+    ShareStatus:
+      type: string
+      enum: [active, closed]
+      x-enum-varnames: [ShareActive, ShareClosed]
+    ShareMove:
+      type: string
+      enum: [purchase, return, opening]
+      x-enum-varnames: [SharesBought, SharesReturned, SharesOpening]
+    DividendStatus:
+      type: string
+      enum: [declared, paying, paid, ended]
+      x-enum-varnames: [DividendDeclared, DividendPaying, DividendPaid, DividendEnded]
+    PayoutStatus:
+      type: string
+      enum: [open, waits, paid]
+      x-enum-varnames: [PayoutOpen, PayoutWaits, PayoutPaid]
+    ShareAccount:
+      type: object
+      required: [id, number, client, office, product, currency, status, shares, price, value, opened_on]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        office: { $ref: "#/components/schemas/Named" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        status: { $ref: "#/components/schemas/ShareStatus" }
+        shares: { type: integer, format: int64 }
+        price: { type: string, description: "Of one share today" }
+        value: { type: string, description: "Of all shares today" }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        closed_on: { $ref: "#/components/schemas/Day" }
+    ShareAccountList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ShareAccount" } }
+        next: { type: string }
+    ShareAccountFull:
+      type: object
+      required: [version, account, paid, free, dividends, waits]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        account: { $ref: "#/components/schemas/ShareAccount" }
+        money_account: { $ref: "#/components/schemas/AccountShortNumber" }
+        paid: { type: string, description: "What the client paid for the shares that are left" }
+        free: { type: integer, format: int64, description: "So many can be given back today" }
+        free_from: { $ref: "#/components/schemas/Day" }
+        dividends: { type: array, items: { $ref: "#/components/schemas/SharePayout" } }
+        waits: { type: array, items: { $ref: "#/components/schemas/Waits" } }
+    AccountShortNumber:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+    SharePayout:
+      type: object
+      required: [dividend_id, from_on, until_on, share_days, gross, tax, net, status]
+      properties:
+        dividend_id: { type: string, format: uuid }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        status: { $ref: "#/components/schemas/PayoutStatus" }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    ShareForm:
+      type: object
+      required: [client, office, products, accounts]
+      properties:
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        office: { $ref: "#/components/schemas/Named" }
+        products: { type: array, items: { $ref: "#/components/schemas/ShareChoice" } }
+        accounts: { type: array, items: { $ref: "#/components/schemas/ShareMoneyAccount" } }
+    ShareMoneyAccount:
+      type: object
+      description: An open savings account of the client
+      required: [id, number, product, currency, available]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        product: { type: string }
+        currency: { type: string }
+        available: { type: string }
+    ShareChoice:
+      type: object
+      required: [id, name, currency, price, usual, left, why_not, lock_days]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        currency: { type: string }
+        price: { type: string }
+        least: { type: integer, format: int64 }
+        usual: { type: integer, format: int64 }
+        most: { type: integer, format: int64 }
+        left: { type: integer, format: int64, description: "So many can still be issued" }
+        lock_days: { type: integer, description: "So long shares cannot be given back" }
+        why_not: { type: array, items: { type: string } }
+    ShareOpening:
+      type: object
+      required: [client_id, product_id, money_account_id, shares]
+      properties:
+        client_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        money_account_id: { type: string, format: uuid, description: "A savings account of the client. The shares are paid from it, and dividends go to it" }
+        shares: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    ShareAccountInput:
+      type: object
+      required: [version, money_account_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        money_account_id: { type: string, format: uuid }
+    ShareTrade:
+      type: object
+      required: [shares]
+      properties:
+        shares: { type: integer, format: int64, minimum: 1, maximum: 999999999 }
+        note: { type: string, maxLength: 300 }
+        signed_by: { type: array, maxItems: 40, items: { type: string, format: uuid } }
+    ShareBooked:
+      type: object
+      required: [movement_id, entry_id, number, shares, amount, charges]
+      properties:
+        movement_id: { type: string, format: uuid }
+        entry_id: { type: string, format: uuid }
+        number: { type: integer, format: int64 }
+        shares: { type: integer, format: int64, description: "So many the client has now" }
+        amount: { type: string, description: "Of the shares" }
+        charges: { type: string, description: "With their taxes" }
+    ShareMovement:
+      type: object
+      required: [id, entry_id, kind, shares, price, amount, charges, date, undone]
+      properties:
+        id: { type: string, format: uuid }
+        entry_id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/ShareMove" }
+        shares: { type: integer, format: int64, description: "Below zero, they went back" }
+        price: { type: string }
+        amount: { type: string }
+        charges: { type: string }
+        date: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+        undoes: { type: string, format: uuid }
+        undone: { type: boolean }
+    ShareMovementList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ShareMovement" } }
+        next: { type: string }
+    DividendInput:
+      type: object
+      description: Either each or pool. The last day counts too
+      required: [product_id, from_on, until_on, paid_from]
+      properties:
+        product_id: { type: string, format: uuid }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        each: { $ref: "#/components/schemas/Amount" }
+        pool: { $ref: "#/components/schemas/Amount" }
+        paid_from: { type: string, format: uuid, description: "The account of the ledger that bears the dividend, such as retained earnings" }
+    DividendFigures:
+      type: object
+      required: [holders, left_out, share_days, gross, tax, net, currency]
+      properties:
+        holders: { type: integer }
+        left_out: { type: integer, description: "They held shares, but get nothing by the rules of the product" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        currency: { type: string }
+    Dividend:
+      type: object
+      required: [id, version, product, currency, from_on, until_on, status, declared_on, paid_from, waiting]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        product: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        from_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        each: { type: string }
+        pool: { type: string }
+        status: { $ref: "#/components/schemas/DividendStatus" }
+        declared_on: { $ref: "#/components/schemas/Day" }
+        paid_from: { $ref: "#/components/schemas/Named" }
+        figures: { $ref: "#/components/schemas/DividendFigures" }
+        waiting: { type: integer, description: "So many payouts wait, because the client has no account that can take them" }
+        reason: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    DividendList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Dividend" } }
+        next: { type: string }
+    DividendPayout:
+      type: object
+      required: [id, account, client, share_days, gross, tax, net, status]
+      properties:
+        id: { type: string, format: uuid }
+        account: { $ref: "#/components/schemas/AccountShortNumber" }
+        client: { $ref: "#/components/schemas/AccountClientShort" }
+        share_days: { type: integer, format: int64 }
+        gross: { type: string }
+        tax: { type: string }
+        net: { type: string }
+        status: { $ref: "#/components/schemas/PayoutStatus" }
+        paid_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    DividendPayoutList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/DividendPayout" } }
+        next: { type: string }
     AccountUndoing:
       type: object
       required: [reason]

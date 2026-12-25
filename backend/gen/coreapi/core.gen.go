@@ -1366,6 +1366,30 @@ func (e DeliveryState) Valid() bool {
 	}
 }
 
+// Defines values for DividendStatus.
+const (
+	DividendDeclared DividendStatus = "declared"
+	DividendEnded    DividendStatus = "ended"
+	DividendPaid     DividendStatus = "paid"
+	DividendPaying   DividendStatus = "paying"
+)
+
+// Valid indicates whether the value is a known member of the DividendStatus enum.
+func (e DividendStatus) Valid() bool {
+	switch e {
+	case DividendDeclared:
+		return true
+	case DividendEnded:
+		return true
+	case DividendPaid:
+		return true
+	case DividendPaying:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EarlyPaymentQuestionThen.
 const (
 	ShorterTime         EarlyPaymentQuestionThen = "last"
@@ -2391,9 +2415,11 @@ const (
 	MoveCharge     MovementKind = "charge"
 	MoveChargeTax  MovementKind = "charge_tax"
 	MoveDeposit    MovementKind = "deposit"
+	MoveDividend   MovementKind = "dividend"
 	MoveInterest   MovementKind = "interest"
 	MoveOpening    MovementKind = "opening"
 	MoveOverdraft  MovementKind = "overdraft"
+	MoveShares     MovementKind = "shares"
 	MoveTax        MovementKind = "tax"
 	MoveTransfer   MovementKind = "transfer"
 	MoveUnclaimed  MovementKind = "unclaimed"
@@ -2409,11 +2435,15 @@ func (e MovementKind) Valid() bool {
 		return true
 	case MoveDeposit:
 		return true
+	case MoveDividend:
+		return true
 	case MoveInterest:
 		return true
 	case MoveOpening:
 		return true
 	case MoveOverdraft:
+		return true
+	case MoveShares:
 		return true
 	case MoveTax:
 		return true
@@ -2749,6 +2779,27 @@ func (e PaymentTypeInputStatus) Valid() bool {
 	case PaymentTypeInputStatusActive:
 		return true
 	case PaymentTypeInputStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayoutStatus.
+const (
+	PayoutOpen  PayoutStatus = "open"
+	PayoutPaid  PayoutStatus = "paid"
+	PayoutWaits PayoutStatus = "waits"
+)
+
+// Valid indicates whether the value is a known member of the PayoutStatus enum.
+func (e PayoutStatus) Valid() bool {
+	switch e {
+	case PayoutOpen:
+		return true
+	case PayoutPaid:
+		return true
+	case PayoutWaits:
 		return true
 	default:
 		return false
@@ -3205,6 +3256,45 @@ func (e SetupStepState) Valid() bool {
 	case SetupMissing:
 		return true
 	case SetupToConfirm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareMove.
+const (
+	SharesBought   ShareMove = "purchase"
+	SharesOpening  ShareMove = "opening"
+	SharesReturned ShareMove = "return"
+)
+
+// Valid indicates whether the value is a known member of the ShareMove enum.
+func (e ShareMove) Valid() bool {
+	switch e {
+	case SharesBought:
+		return true
+	case SharesOpening:
+		return true
+	case SharesReturned:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareStatus.
+const (
+	ShareActive ShareStatus = "active"
+	ShareClosed ShareStatus = "closed"
+)
+
+// Valid indicates whether the value is a known member of the ShareStatus enum.
+func (e ShareStatus) Valid() bool {
+	switch e {
+	case ShareActive:
+		return true
+	case ShareClosed:
 		return true
 	default:
 		return false
@@ -4481,6 +4571,12 @@ type AccountRules struct {
 
 // AccountRulesWithdraw defines model for AccountRules.Withdraw.
 type AccountRulesWithdraw string
+
+// AccountShortNumber defines model for AccountShortNumber.
+type AccountShortNumber struct {
+	Id     openapi_types.UUID `json:"id"`
+	Number string             `json:"number"`
+}
 
 // AccountStaffInput defines model for AccountStaffInput.
 type AccountStaffInput struct {
@@ -6537,6 +6633,96 @@ type DepositInput struct {
 	// ValueOn From this day on it counts for interest; not more than 31 days ago
 	ValueOn *Day `json:"value_on,omitempty"`
 }
+
+// Dividend defines model for Dividend.
+type Dividend struct {
+	Currency string `json:"currency"`
+
+	// DeclaredOn A day without a time, always in the Gregorian calendar
+	DeclaredOn Day              `json:"declared_on"`
+	Each       *string          `json:"each,omitempty"`
+	Figures    *DividendFigures `json:"figures,omitempty"`
+
+	// FromOn A day without a time, always in the Gregorian calendar
+	FromOn   Day                `json:"from_on"`
+	Id       openapi_types.UUID `json:"id"`
+	PaidFrom Named              `json:"paid_from"`
+	Pool     *string            `json:"pool,omitempty"`
+	Product  Named              `json:"product"`
+	Reason   *string            `json:"reason,omitempty"`
+	Status   DividendStatus     `json:"status"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn Day `json:"until_on"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// Waiting So many payouts wait, because the client has no account that can take them
+	Waiting int    `json:"waiting"`
+	Waits   *Waits `json:"waits,omitempty"`
+}
+
+// DividendFigures defines model for DividendFigures.
+type DividendFigures struct {
+	Currency string `json:"currency"`
+	Gross    string `json:"gross"`
+	Holders  int    `json:"holders"`
+
+	// LeftOut They held shares, but get nothing by the rules of the product
+	LeftOut   int    `json:"left_out"`
+	Net       string `json:"net"`
+	ShareDays int64  `json:"share_days"`
+	Tax       string `json:"tax"`
+}
+
+// DividendInput Either each or pool. The last day counts too
+type DividendInput struct {
+	Each *Amount `json:"each,omitempty"`
+
+	// FromOn A day without a time, always in the Gregorian calendar
+	FromOn Day `json:"from_on"`
+
+	// PaidFrom The account of the ledger that bears the dividend, such as retained earnings
+	PaidFrom  openapi_types.UUID `json:"paid_from"`
+	Pool      *Amount            `json:"pool,omitempty"`
+	ProductId openapi_types.UUID `json:"product_id"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn Day `json:"until_on"`
+}
+
+// DividendList defines model for DividendList.
+type DividendList struct {
+	Items []Dividend `json:"items"`
+	Next  *string    `json:"next,omitempty"`
+}
+
+// DividendPayout defines model for DividendPayout.
+type DividendPayout struct {
+	Account AccountShortNumber `json:"account"`
+	Client  AccountClientShort `json:"client"`
+	Gross   string             `json:"gross"`
+	Id      openapi_types.UUID `json:"id"`
+	Net     string             `json:"net"`
+	Note    *string            `json:"note,omitempty"`
+
+	// PaidOn A day without a time, always in the Gregorian calendar
+	PaidOn    *Day         `json:"paid_on,omitempty"`
+	ShareDays int64        `json:"share_days"`
+	Status    PayoutStatus `json:"status"`
+	Tax       string       `json:"tax"`
+}
+
+// DividendPayoutList defines model for DividendPayoutList.
+type DividendPayoutList struct {
+	Items []DividendPayout `json:"items"`
+	Next  *string          `json:"next,omitempty"`
+}
+
+// DividendStatus defines model for DividendStatus.
+type DividendStatus string
 
 // Done defines model for Done.
 type Done struct {
@@ -9250,6 +9436,9 @@ type PaymentTypeList struct {
 	Items []PaymentType `json:"items"`
 }
 
+// PayoutStatus defines model for PayoutStatus.
+type PayoutStatus string
+
 // Problem defines model for Problem.
 type Problem struct {
 	// Code Never changes, so that a screen can show its own text
@@ -9984,6 +10173,186 @@ type SetupStepInput struct {
 	// Version 0 for a new record, otherwise the version that was read. When somebody
 	// else changed the record since, the change is refused.
 	Version Version `json:"version"`
+}
+
+// ShareAccount defines model for ShareAccount.
+type ShareAccount struct {
+	Client AccountClientShort `json:"client"`
+
+	// ClosedOn A day without a time, always in the Gregorian calendar
+	ClosedOn *Day               `json:"closed_on,omitempty"`
+	Currency string             `json:"currency"`
+	Id       openapi_types.UUID `json:"id"`
+	Number   string             `json:"number"`
+	Office   Named              `json:"office"`
+
+	// OpenedOn A day without a time, always in the Gregorian calendar
+	OpenedOn Day `json:"opened_on"`
+
+	// Price Of one share today
+	Price   string      `json:"price"`
+	Product Named       `json:"product"`
+	Shares  int64       `json:"shares"`
+	Status  ShareStatus `json:"status"`
+
+	// Value Of all shares today
+	Value string `json:"value"`
+}
+
+// ShareAccountFull defines model for ShareAccountFull.
+type ShareAccountFull struct {
+	Account   ShareAccount  `json:"account"`
+	Dividends []SharePayout `json:"dividends"`
+
+	// Free So many can be given back today
+	Free int64 `json:"free"`
+
+	// FreeFrom A day without a time, always in the Gregorian calendar
+	FreeFrom     *Day                `json:"free_from,omitempty"`
+	MoneyAccount *AccountShortNumber `json:"money_account,omitempty"`
+
+	// Paid What the client paid for the shares that are left
+	Paid string `json:"paid"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   []Waits `json:"waits"`
+}
+
+// ShareAccountInput defines model for ShareAccountInput.
+type ShareAccountInput struct {
+	MoneyAccountId openapi_types.UUID `json:"money_account_id"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// ShareAccountList defines model for ShareAccountList.
+type ShareAccountList struct {
+	Items []ShareAccount `json:"items"`
+	Next  *string        `json:"next,omitempty"`
+}
+
+// ShareBooked defines model for ShareBooked.
+type ShareBooked struct {
+	// Amount Of the shares
+	Amount string `json:"amount"`
+
+	// Charges With their taxes
+	Charges    string             `json:"charges"`
+	EntryId    openapi_types.UUID `json:"entry_id"`
+	MovementId openapi_types.UUID `json:"movement_id"`
+	Number     int64              `json:"number"`
+
+	// Shares So many the client has now
+	Shares int64 `json:"shares"`
+}
+
+// ShareChoice defines model for ShareChoice.
+type ShareChoice struct {
+	Currency    string             `json:"currency"`
+	Description *string            `json:"description,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	Least       *int64             `json:"least,omitempty"`
+
+	// Left So many can still be issued
+	Left int64 `json:"left"`
+
+	// LockDays So long shares cannot be given back
+	LockDays int      `json:"lock_days"`
+	Most     *int64   `json:"most,omitempty"`
+	Name     string   `json:"name"`
+	Price    string   `json:"price"`
+	Usual    int64    `json:"usual"`
+	WhyNot   []string `json:"why_not"`
+}
+
+// ShareForm defines model for ShareForm.
+type ShareForm struct {
+	Accounts []ShareMoneyAccount `json:"accounts"`
+	Client   AccountClientShort  `json:"client"`
+	Office   Named               `json:"office"`
+	Products []ShareChoice       `json:"products"`
+}
+
+// ShareMoneyAccount An open savings account of the client
+type ShareMoneyAccount struct {
+	Available string             `json:"available"`
+	Currency  string             `json:"currency"`
+	Id        openapi_types.UUID `json:"id"`
+	Number    string             `json:"number"`
+	Product   string             `json:"product"`
+}
+
+// ShareMove defines model for ShareMove.
+type ShareMove string
+
+// ShareMovement defines model for ShareMovement.
+type ShareMovement struct {
+	Amount  string `json:"amount"`
+	Charges string `json:"charges"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date    Day                `json:"date"`
+	EntryId openapi_types.UUID `json:"entry_id"`
+	Id      openapi_types.UUID `json:"id"`
+	Kind    ShareMove          `json:"kind"`
+	Note    *string            `json:"note,omitempty"`
+	Price   string             `json:"price"`
+
+	// Shares Below zero, they went back
+	Shares int64               `json:"shares"`
+	Undoes *openapi_types.UUID `json:"undoes,omitempty"`
+	Undone bool                `json:"undone"`
+}
+
+// ShareMovementList defines model for ShareMovementList.
+type ShareMovementList struct {
+	Items []ShareMovement `json:"items"`
+	Next  *string         `json:"next,omitempty"`
+}
+
+// ShareOpening defines model for ShareOpening.
+type ShareOpening struct {
+	ClientId openapi_types.UUID `json:"client_id"`
+
+	// MoneyAccountId A savings account of the client. The shares are paid from it, and dividends go to it
+	MoneyAccountId openapi_types.UUID    `json:"money_account_id"`
+	ProductId      openapi_types.UUID    `json:"product_id"`
+	Shares         int64                 `json:"shares"`
+	SignedBy       *[]openapi_types.UUID `json:"signed_by,omitempty"`
+}
+
+// SharePayout defines model for SharePayout.
+type SharePayout struct {
+	DividendId openapi_types.UUID `json:"dividend_id"`
+
+	// FromOn A day without a time, always in the Gregorian calendar
+	FromOn Day     `json:"from_on"`
+	Gross  string  `json:"gross"`
+	Net    string  `json:"net"`
+	Note   *string `json:"note,omitempty"`
+
+	// PaidOn A day without a time, always in the Gregorian calendar
+	PaidOn    *Day         `json:"paid_on,omitempty"`
+	ShareDays int64        `json:"share_days"`
+	Status    PayoutStatus `json:"status"`
+	Tax       string       `json:"tax"`
+
+	// UntilOn A day without a time, always in the Gregorian calendar
+	UntilOn Day `json:"until_on"`
+}
+
+// ShareStatus defines model for ShareStatus.
+type ShareStatus string
+
+// ShareTrade defines model for ShareTrade.
+type ShareTrade struct {
+	Note     *string               `json:"note,omitempty"`
+	Shares   int64                 `json:"shares"`
+	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
 }
 
 // ShortCode defines model for ShortCode.
@@ -10971,6 +11340,21 @@ type Cursor = string
 // DeliveryConnection sms_second is the second SMS company
 type DeliveryConnection = MessageChannel
 
+// DividendEach defines model for DividendEach.
+type DividendEach = Amount
+
+// DividendFrom A day without a time, always in the Gregorian calendar
+type DividendFrom = Day
+
+// DividendPool defines model for DividendPool.
+type DividendPool = Amount
+
+// DividendProduct defines model for DividendProduct.
+type DividendProduct = openapi_types.UUID
+
+// DividendUntil A day without a time, always in the Gregorian calendar
+type DividendUntil = Day
+
 // DraftKind defines model for DraftKind.
 type DraftKind = string
 
@@ -11082,6 +11466,9 @@ type OnDay = Day
 // OnlyWrong defines model for OnlyWrong.
 type OnlyWrong = bool
 
+// PayoutStatusIs defines model for PayoutStatusIs.
+type PayoutStatusIs = PayoutStatus
+
 // ProofCode defines model for ProofCode.
 type ProofCode = string
 
@@ -11117,6 +11504,9 @@ type SearchText = string
 
 // SettingName defines model for SettingName.
 type SettingName = string
+
+// ShareStatusIs defines model for ShareStatusIs.
+type ShareStatusIs = ShareStatus
 
 // StaffStatus defines model for StaffStatus.
 type StaffStatus string
@@ -11948,6 +12338,63 @@ type ListDeliveriesParams struct {
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// GetDividendFiguresParams defines parameters for GetDividendFigures.
+type GetDividendFiguresParams struct {
+	Product DividendProduct `form:"product" json:"product"`
+	From    DividendFrom    `form:"from" json:"from"`
+
+	// Until The last day that counts
+	Until DividendUntil `form:"until" json:"until"`
+
+	// Each For one share that was held all the time
+	Each *DividendEach `form:"each,omitempty" json:"each,omitempty"`
+
+	// Pool Or this whole amount is paid out
+	Pool *DividendPool `form:"pool,omitempty" json:"pool,omitempty"`
+}
+
+// ListDividendsParams defines parameters for ListDividends.
+type ListDividendsParams struct {
+	Product *AccountProduct `form:"product,omitempty" json:"product,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeclareDividendParams defines parameters for DeclareDividend.
+type DeclareDividendParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndDividendParams defines parameters for EndDividend.
+type EndDividendParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListDividendPayoutsParams defines parameters for ListDividendPayouts.
+type ListDividendPayoutsParams struct {
+	Status *PayoutStatusIs `form:"status,omitempty" json:"status,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListDraftsParams defines parameters for ListDrafts.
@@ -13136,6 +13583,96 @@ type SaveSetupStepParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListShareAccountsParams defines parameters for ListShareAccounts.
+type ListShareAccountsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below         `form:"below,omitempty" json:"below,omitempty"`
+	Status *ShareStatusIs `form:"status,omitempty" json:"status,omitempty"`
+
+	// Client The accounts of this client, also those that the client owns together with others or signs for
+	Client  *AccountClient  `form:"client,omitempty" json:"client,omitempty"`
+	Product *AccountProduct `form:"product,omitempty" json:"product,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveShareAccountParams defines parameters for SaveShareAccount.
+type SaveShareAccountParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListShareMovementsParams defines parameters for ListShareMovements.
+type ListShareMovementsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// OpenShareAccountParams defines parameters for OpenShareAccount.
+type OpenShareAccountParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// BuySharesParams defines parameters for BuyShares.
+type BuySharesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SellSharesParams defines parameters for SellShares.
+type SellSharesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetShareFormParams defines parameters for GetShareForm.
+type GetShareFormParams struct {
+	Client AccountFor `form:"client" json:"client"`
+}
+
+// UndoShareMovementParams defines parameters for UndoShareMovement.
+type UndoShareMovementParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListStandInsParams defines parameters for ListStandIns.
 type ListStandInsParams struct {
 	// Cursor The value "next" of the list before
@@ -13555,6 +14092,12 @@ type SaveTaxJSONRequestBody = Tax
 // SaveCurrencyJSONRequestBody defines body for SaveCurrency for application/json ContentType.
 type SaveCurrencyJSONRequestBody = CurrencyInput
 
+// DeclareDividendJSONRequestBody defines body for DeclareDividend for application/json ContentType.
+type DeclareDividendJSONRequestBody = DividendInput
+
+// EndDividendJSONRequestBody defines body for EndDividend for application/json ContentType.
+type EndDividendJSONRequestBody = AccountStopEnd
+
 // SaveDraftJSONRequestBody defines body for SaveDraft for application/json ContentType.
 type SaveDraftJSONRequestBody = DraftInput
 
@@ -13809,6 +14352,21 @@ type SaveSettingJSONRequestBody = SettingInput
 
 // SaveSetupStepJSONRequestBody defines body for SaveSetupStep for application/json ContentType.
 type SaveSetupStepJSONRequestBody = SetupStepInput
+
+// SaveShareAccountJSONRequestBody defines body for SaveShareAccount for application/json ContentType.
+type SaveShareAccountJSONRequestBody = ShareAccountInput
+
+// OpenShareAccountJSONRequestBody defines body for OpenShareAccount for application/json ContentType.
+type OpenShareAccountJSONRequestBody = ShareOpening
+
+// BuySharesJSONRequestBody defines body for BuyShares for application/json ContentType.
+type BuySharesJSONRequestBody = ShareTrade
+
+// SellSharesJSONRequestBody defines body for SellShares for application/json ContentType.
+type SellSharesJSONRequestBody = ShareTrade
+
+// UndoShareMovementJSONRequestBody defines body for UndoShareMovement for application/json ContentType.
+type UndoShareMovementJSONRequestBody = AccountUndoing
 
 // StartSignInJSONRequestBody defines body for StartSignIn for application/json ContentType.
 type StartSignInJSONRequestBody = PasswordProof
@@ -14124,6 +14682,24 @@ type ServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(w http.ResponseWriter, r *http.Request)
+	// GetDividendFigures What a dividend would cost, before anybody declares it
+	// (GET /dividend-figures)
+	GetDividendFigures(w http.ResponseWriter, r *http.Request, params GetDividendFiguresParams)
+	// ListDividends Dividends, the newest first
+	// (GET /dividends)
+	ListDividends(w http.ResponseWriter, r *http.Request, params ListDividendsParams)
+	// GetDividend One dividend
+	// (GET /dividends/{id})
+	GetDividend(w http.ResponseWriter, r *http.Request, id Id)
+	// DeclareDividend Declare a dividend. The next day end works it out and pays it
+	// (PUT /dividends/{id})
+	DeclareDividend(w http.ResponseWriter, r *http.Request, id Id, params DeclareDividendParams)
+	// EndDividend Take a dividend back before it is worked out
+	// (PUT /dividends/{id}/end)
+	EndDividend(w http.ResponseWriter, r *http.Request, id Id, params EndDividendParams)
+	// ListDividendPayouts What each holder of shares gets
+	// (GET /dividends/{id}/payouts)
+	ListDividendPayouts(w http.ResponseWriter, r *http.Request, id Id, params ListDividendPayoutsParams)
 	// ListDrafts Own forms that were not sent yet, the last one first
 	// (GET /drafts)
 	ListDrafts(w http.ResponseWriter, r *http.Request, params ListDraftsParams)
@@ -14697,6 +15273,33 @@ type ServerInterface interface {
 	// SaveSetupStep Say that the values of a step are right, or open the step again
 	// (PUT /setup/{step})
 	SaveSetupStep(w http.ResponseWriter, r *http.Request, step WhichStep, params SaveSetupStepParams)
+	// ListShareAccounts Share accounts, the newest first
+	// (GET /share-accounts)
+	ListShareAccounts(w http.ResponseWriter, r *http.Request, params ListShareAccountsParams)
+	// GetShareAccount One share account
+	// (GET /share-accounts/{id})
+	GetShareAccount(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveShareAccount Say from and to which account of the client the money goes
+	// (PUT /share-accounts/{id}/account)
+	SaveShareAccount(w http.ResponseWriter, r *http.Request, id Id, params SaveShareAccountParams)
+	// ListShareMovements Shares that were bought and given back, the newest first
+	// (GET /share-accounts/{id}/movements)
+	ListShareMovements(w http.ResponseWriter, r *http.Request, id Id, params ListShareMovementsParams)
+	// OpenShareAccount Open a share account with its first shares
+	// (PUT /share-accounts/{id}/opening)
+	OpenShareAccount(w http.ResponseWriter, r *http.Request, id Id, params OpenShareAccountParams)
+	// BuyShares Buy more shares
+	// (POST /share-accounts/{id}/purchases)
+	BuyShares(w http.ResponseWriter, r *http.Request, id Id, params BuySharesParams)
+	// SellShares Give shares back. When all go, the account closes
+	// (POST /share-accounts/{id}/sales)
+	SellShares(w http.ResponseWriter, r *http.Request, id Id, params SellSharesParams)
+	// GetShareForm The shares that a client can buy, and from which accounts they are paid
+	// (GET /share-form)
+	GetShareForm(w http.ResponseWriter, r *http.Request, params GetShareFormParams)
+	// UndoShareMovement Take back a wrong purchase or return of shares
+	// (POST /share-movements/{id}/undoing)
+	UndoShareMovement(w http.ResponseWriter, r *http.Request, id Id, params UndoShareMovementParams)
 	// StartSignIn Sign in with a password
 	// (POST /sign-in)
 	StartSignIn(w http.ResponseWriter, r *http.Request)
@@ -21336,6 +21939,428 @@ func (siw *ServerInterfaceWrapper) CountDeliveries(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CountDeliveries(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDividendFigures operation middleware
+func (siw *ServerInterfaceWrapper) GetDividendFigures(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetDividendFiguresParams
+
+	// ------------- Required query parameter "product" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "product", r.URL.Query(), &params.Product, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "product"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "product", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "each" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "each", r.URL.Query(), &params.Each, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "each"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "each", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pool" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pool", r.URL.Query(), &params.Pool, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pool"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pool", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDividendFigures(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDividends operation middleware
+func (siw *ServerInterfaceWrapper) ListDividends(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDividendsParams
+
+	// ------------- Optional query parameter "product" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "product", r.URL.Query(), &params.Product, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "product"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "product", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDividends(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDividend operation middleware
+func (siw *ServerInterfaceWrapper) GetDividend(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDividend(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeclareDividend operation middleware
+func (siw *ServerInterfaceWrapper) DeclareDividend(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeclareDividendParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeclareDividend(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndDividend operation middleware
+func (siw *ServerInterfaceWrapper) EndDividend(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndDividendParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndDividend(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDividendPayouts operation middleware
+func (siw *ServerInterfaceWrapper) ListDividendPayouts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDividendPayoutsParams
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDividendPayouts(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -31756,6 +32781,691 @@ func (siw *ServerInterfaceWrapper) SaveSetupStep(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListShareAccounts operation middleware
+func (siw *ServerInterfaceWrapper) ListShareAccounts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListShareAccountsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "product" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "product", r.URL.Query(), &params.Product, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "product"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "product", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListShareAccounts(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetShareAccount operation middleware
+func (siw *ServerInterfaceWrapper) GetShareAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetShareAccount(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveShareAccount operation middleware
+func (siw *ServerInterfaceWrapper) SaveShareAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveShareAccountParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveShareAccount(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListShareMovements operation middleware
+func (siw *ServerInterfaceWrapper) ListShareMovements(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListShareMovementsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListShareMovements(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenShareAccount operation middleware
+func (siw *ServerInterfaceWrapper) OpenShareAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params OpenShareAccountParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenShareAccount(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BuyShares operation middleware
+func (siw *ServerInterfaceWrapper) BuyShares(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BuySharesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BuyShares(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SellShares operation middleware
+func (siw *ServerInterfaceWrapper) SellShares(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SellSharesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SellShares(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetShareForm operation middleware
+func (siw *ServerInterfaceWrapper) GetShareForm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetShareFormParams
+
+	// ------------- Required query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetShareForm(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UndoShareMovement operation middleware
+func (siw *ServerInterfaceWrapper) UndoShareMovement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UndoShareMovementParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UndoShareMovement(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // StartSignIn operation middleware
 func (siw *ServerInterfaceWrapper) StartSignIn(w http.ResponseWriter, r *http.Request) {
 
@@ -34433,6 +36143,21 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/payment-orders/{item}/end", wrapper.EndPaymentOrder)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/instructions/{item}", wrapper.AddStandingInstruction)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/instructions/{item}/end", wrapper.EndStandingInstruction)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share-accounts", wrapper.ListShareAccounts)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share-form", wrapper.GetShareForm)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share-accounts/{id}", wrapper.GetShareAccount)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/share-accounts/{id}/opening", wrapper.OpenShareAccount)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/share-accounts/{id}/account", wrapper.SaveShareAccount)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share-accounts/{id}/movements", wrapper.ListShareMovements)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/share-accounts/{id}/purchases", wrapper.BuyShares)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/share-accounts/{id}/sales", wrapper.SellShares)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/share-movements/{id}/undoing", wrapper.UndoShareMovement)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/dividends", wrapper.ListDividends)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/dividend-figures", wrapper.GetDividendFigures)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/dividends/{id}", wrapper.GetDividend)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/dividends/{id}", wrapper.DeclareDividend)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/dividends/{id}/end", wrapper.EndDividend)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/dividends/{id}/payouts", wrapper.ListDividendPayouts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/standing-instructions", wrapper.ListStandingInstructions)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/people", wrapper.SaveAccountPeople)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/overdraft", wrapper.SaveAccountOverdraft)
@@ -38707,6 +40432,273 @@ type CountDeliveriesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response CountDeliveriesdefaultApplicationProblemPlusJSONResponse) VisitCountDeliveriesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDividendFiguresRequestObject struct {
+	Params GetDividendFiguresParams
+}
+
+type GetDividendFiguresResponseObject interface {
+	VisitGetDividendFiguresResponse(w http.ResponseWriter) error
+}
+
+type GetDividendFigures200JSONResponse DividendFigures
+
+func (response GetDividendFigures200JSONResponse) VisitGetDividendFiguresResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDividendFiguresdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetDividendFiguresdefaultApplicationProblemPlusJSONResponse) VisitGetDividendFiguresResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDividendsRequestObject struct {
+	Params ListDividendsParams
+}
+
+type ListDividendsResponseObject interface {
+	VisitListDividendsResponse(w http.ResponseWriter) error
+}
+
+type ListDividends200JSONResponse DividendList
+
+func (response ListDividends200JSONResponse) VisitListDividendsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDividendsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListDividendsdefaultApplicationProblemPlusJSONResponse) VisitListDividendsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDividendRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetDividendResponseObject interface {
+	VisitGetDividendResponse(w http.ResponseWriter) error
+}
+
+type GetDividend200JSONResponse Dividend
+
+func (response GetDividend200JSONResponse) VisitGetDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetDividenddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetDividenddefaultApplicationProblemPlusJSONResponse) VisitGetDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeclareDividendRequestObject struct {
+	Id     Id `json:"id"`
+	Params DeclareDividendParams
+	Body   *DeclareDividendJSONRequestBody
+}
+
+type DeclareDividendResponseObject interface {
+	VisitDeclareDividendResponse(w http.ResponseWriter) error
+}
+
+type DeclareDividend200JSONResponse struct{ SavedJSONResponse }
+
+func (response DeclareDividend200JSONResponse) VisitDeclareDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeclareDividend202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DeclareDividend202JSONResponse) VisitDeclareDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeclareDividenddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DeclareDividenddefaultApplicationProblemPlusJSONResponse) VisitDeclareDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDividendRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndDividendParams
+	Body   *EndDividendJSONRequestBody
+}
+
+type EndDividendResponseObject interface {
+	VisitEndDividendResponse(w http.ResponseWriter) error
+}
+
+type EndDividend200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndDividend200JSONResponse) VisitEndDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDividend202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndDividend202JSONResponse) VisitEndDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndDividenddefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndDividenddefaultApplicationProblemPlusJSONResponse) VisitEndDividendResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDividendPayoutsRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListDividendPayoutsParams
+}
+
+type ListDividendPayoutsResponseObject interface {
+	VisitListDividendPayoutsResponse(w http.ResponseWriter) error
+}
+
+type ListDividendPayouts200JSONResponse DividendPayoutList
+
+func (response ListDividendPayouts200JSONResponse) VisitListDividendPayoutsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDividendPayoutsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListDividendPayoutsdefaultApplicationProblemPlusJSONResponse) VisitListDividendPayoutsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -47245,6 +49237,438 @@ func (response SaveSetupStepdefaultApplicationProblemPlusJSONResponse) VisitSave
 	return err
 }
 
+type ListShareAccountsRequestObject struct {
+	Params ListShareAccountsParams
+}
+
+type ListShareAccountsResponseObject interface {
+	VisitListShareAccountsResponse(w http.ResponseWriter) error
+}
+
+type ListShareAccounts200JSONResponse ShareAccountList
+
+func (response ListShareAccounts200JSONResponse) VisitListShareAccountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListShareAccountsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListShareAccountsdefaultApplicationProblemPlusJSONResponse) VisitListShareAccountsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareAccountRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetShareAccountResponseObject interface {
+	VisitGetShareAccountResponse(w http.ResponseWriter) error
+}
+
+type GetShareAccount200JSONResponse ShareAccountFull
+
+func (response GetShareAccount200JSONResponse) VisitGetShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareAccountdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetShareAccountdefaultApplicationProblemPlusJSONResponse) VisitGetShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveShareAccountRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveShareAccountParams
+	Body   *SaveShareAccountJSONRequestBody
+}
+
+type SaveShareAccountResponseObject interface {
+	VisitSaveShareAccountResponse(w http.ResponseWriter) error
+}
+
+type SaveShareAccount200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveShareAccount200JSONResponse) VisitSaveShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveShareAccount202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveShareAccount202JSONResponse) VisitSaveShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveShareAccountdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveShareAccountdefaultApplicationProblemPlusJSONResponse) VisitSaveShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListShareMovementsRequestObject struct {
+	Id     Id `json:"id"`
+	Params ListShareMovementsParams
+}
+
+type ListShareMovementsResponseObject interface {
+	VisitListShareMovementsResponse(w http.ResponseWriter) error
+}
+
+type ListShareMovements200JSONResponse ShareMovementList
+
+func (response ListShareMovements200JSONResponse) VisitListShareMovementsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListShareMovementsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListShareMovementsdefaultApplicationProblemPlusJSONResponse) VisitListShareMovementsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenShareAccountRequestObject struct {
+	Id     Id `json:"id"`
+	Params OpenShareAccountParams
+	Body   *OpenShareAccountJSONRequestBody
+}
+
+type OpenShareAccountResponseObject interface {
+	VisitOpenShareAccountResponse(w http.ResponseWriter) error
+}
+
+type OpenShareAccount200JSONResponse struct{ SavedJSONResponse }
+
+func (response OpenShareAccount200JSONResponse) VisitOpenShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenShareAccount202JSONResponse struct{ WaitsJSONResponse }
+
+func (response OpenShareAccount202JSONResponse) VisitOpenShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenShareAccountdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenShareAccountdefaultApplicationProblemPlusJSONResponse) VisitOpenShareAccountResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BuySharesRequestObject struct {
+	Id     Id `json:"id"`
+	Params BuySharesParams
+	Body   *BuySharesJSONRequestBody
+}
+
+type BuySharesResponseObject interface {
+	VisitBuySharesResponse(w http.ResponseWriter) error
+}
+
+type BuyShares200JSONResponse ShareBooked
+
+func (response BuyShares200JSONResponse) VisitBuySharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BuyShares202JSONResponse struct{ WaitsJSONResponse }
+
+func (response BuyShares202JSONResponse) VisitBuySharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BuySharesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BuySharesdefaultApplicationProblemPlusJSONResponse) VisitBuySharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellSharesRequestObject struct {
+	Id     Id `json:"id"`
+	Params SellSharesParams
+	Body   *SellSharesJSONRequestBody
+}
+
+type SellSharesResponseObject interface {
+	VisitSellSharesResponse(w http.ResponseWriter) error
+}
+
+type SellShares200JSONResponse ShareBooked
+
+func (response SellShares200JSONResponse) VisitSellSharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellShares202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SellShares202JSONResponse) VisitSellSharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SellSharesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SellSharesdefaultApplicationProblemPlusJSONResponse) VisitSellSharesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFormRequestObject struct {
+	Params GetShareFormParams
+}
+
+type GetShareFormResponseObject interface {
+	VisitGetShareFormResponse(w http.ResponseWriter) error
+}
+
+type GetShareForm200JSONResponse ShareForm
+
+func (response GetShareForm200JSONResponse) VisitGetShareFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetShareFormdefaultApplicationProblemPlusJSONResponse) VisitGetShareFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoShareMovementRequestObject struct {
+	Id     Id `json:"id"`
+	Params UndoShareMovementParams
+	Body   *UndoShareMovementJSONRequestBody
+}
+
+type UndoShareMovementResponseObject interface {
+	VisitUndoShareMovementResponse(w http.ResponseWriter) error
+}
+
+type UndoShareMovement200JSONResponse ShareBooked
+
+func (response UndoShareMovement200JSONResponse) VisitUndoShareMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoShareMovement202JSONResponse struct{ WaitsJSONResponse }
+
+func (response UndoShareMovement202JSONResponse) VisitUndoShareMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UndoShareMovementdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response UndoShareMovementdefaultApplicationProblemPlusJSONResponse) VisitUndoShareMovementResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type StartSignInRequestObject struct {
 	Body *StartSignInJSONRequestBody
 }
@@ -49268,6 +51692,24 @@ type StrictServerInterface interface {
 	// CountDeliveries Messages since midnight
 	// (GET /deliveries/today)
 	CountDeliveries(ctx context.Context, request CountDeliveriesRequestObject) (CountDeliveriesResponseObject, error)
+	// GetDividendFigures What a dividend would cost, before anybody declares it
+	// (GET /dividend-figures)
+	GetDividendFigures(ctx context.Context, request GetDividendFiguresRequestObject) (GetDividendFiguresResponseObject, error)
+	// ListDividends Dividends, the newest first
+	// (GET /dividends)
+	ListDividends(ctx context.Context, request ListDividendsRequestObject) (ListDividendsResponseObject, error)
+	// GetDividend One dividend
+	// (GET /dividends/{id})
+	GetDividend(ctx context.Context, request GetDividendRequestObject) (GetDividendResponseObject, error)
+	// DeclareDividend Declare a dividend. The next day end works it out and pays it
+	// (PUT /dividends/{id})
+	DeclareDividend(ctx context.Context, request DeclareDividendRequestObject) (DeclareDividendResponseObject, error)
+	// EndDividend Take a dividend back before it is worked out
+	// (PUT /dividends/{id}/end)
+	EndDividend(ctx context.Context, request EndDividendRequestObject) (EndDividendResponseObject, error)
+	// ListDividendPayouts What each holder of shares gets
+	// (GET /dividends/{id}/payouts)
+	ListDividendPayouts(ctx context.Context, request ListDividendPayoutsRequestObject) (ListDividendPayoutsResponseObject, error)
 	// ListDrafts Own forms that were not sent yet, the last one first
 	// (GET /drafts)
 	ListDrafts(ctx context.Context, request ListDraftsRequestObject) (ListDraftsResponseObject, error)
@@ -49841,6 +52283,33 @@ type StrictServerInterface interface {
 	// SaveSetupStep Say that the values of a step are right, or open the step again
 	// (PUT /setup/{step})
 	SaveSetupStep(ctx context.Context, request SaveSetupStepRequestObject) (SaveSetupStepResponseObject, error)
+	// ListShareAccounts Share accounts, the newest first
+	// (GET /share-accounts)
+	ListShareAccounts(ctx context.Context, request ListShareAccountsRequestObject) (ListShareAccountsResponseObject, error)
+	// GetShareAccount One share account
+	// (GET /share-accounts/{id})
+	GetShareAccount(ctx context.Context, request GetShareAccountRequestObject) (GetShareAccountResponseObject, error)
+	// SaveShareAccount Say from and to which account of the client the money goes
+	// (PUT /share-accounts/{id}/account)
+	SaveShareAccount(ctx context.Context, request SaveShareAccountRequestObject) (SaveShareAccountResponseObject, error)
+	// ListShareMovements Shares that were bought and given back, the newest first
+	// (GET /share-accounts/{id}/movements)
+	ListShareMovements(ctx context.Context, request ListShareMovementsRequestObject) (ListShareMovementsResponseObject, error)
+	// OpenShareAccount Open a share account with its first shares
+	// (PUT /share-accounts/{id}/opening)
+	OpenShareAccount(ctx context.Context, request OpenShareAccountRequestObject) (OpenShareAccountResponseObject, error)
+	// BuyShares Buy more shares
+	// (POST /share-accounts/{id}/purchases)
+	BuyShares(ctx context.Context, request BuySharesRequestObject) (BuySharesResponseObject, error)
+	// SellShares Give shares back. When all go, the account closes
+	// (POST /share-accounts/{id}/sales)
+	SellShares(ctx context.Context, request SellSharesRequestObject) (SellSharesResponseObject, error)
+	// GetShareForm The shares that a client can buy, and from which accounts they are paid
+	// (GET /share-form)
+	GetShareForm(ctx context.Context, request GetShareFormRequestObject) (GetShareFormResponseObject, error)
+	// UndoShareMovement Take back a wrong purchase or return of shares
+	// (POST /share-movements/{id}/undoing)
+	UndoShareMovement(ctx context.Context, request UndoShareMovementRequestObject) (UndoShareMovementResponseObject, error)
 	// StartSignIn Sign in with a password
 	// (POST /sign-in)
 	StartSignIn(ctx context.Context, request StartSignInRequestObject) (StartSignInResponseObject, error)
@@ -52724,6 +55193,179 @@ func (sh *strictHandler) CountDeliveries(w http.ResponseWriter, r *http.Request)
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CountDeliveriesResponseObject); ok {
 		if err := validResponse.VisitCountDeliveriesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetDividendFigures operation middleware
+func (sh *strictHandler) GetDividendFigures(w http.ResponseWriter, r *http.Request, params GetDividendFiguresParams) {
+	var request GetDividendFiguresRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetDividendFigures(ctx, request.(GetDividendFiguresRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDividendFigures")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetDividendFiguresResponseObject); ok {
+		if err := validResponse.VisitGetDividendFiguresResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListDividends operation middleware
+func (sh *strictHandler) ListDividends(w http.ResponseWriter, r *http.Request, params ListDividendsParams) {
+	var request ListDividendsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDividends(ctx, request.(ListDividendsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDividends")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDividendsResponseObject); ok {
+		if err := validResponse.VisitListDividendsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetDividend operation middleware
+func (sh *strictHandler) GetDividend(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetDividendRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetDividend(ctx, request.(GetDividendRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDividend")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetDividendResponseObject); ok {
+		if err := validResponse.VisitGetDividendResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeclareDividend operation middleware
+func (sh *strictHandler) DeclareDividend(w http.ResponseWriter, r *http.Request, id Id, params DeclareDividendParams) {
+	var request DeclareDividendRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body DeclareDividendJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeclareDividend(ctx, request.(DeclareDividendRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeclareDividend")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeclareDividendResponseObject); ok {
+		if err := validResponse.VisitDeclareDividendResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndDividend operation middleware
+func (sh *strictHandler) EndDividend(w http.ResponseWriter, r *http.Request, id Id, params EndDividendParams) {
+	var request EndDividendRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body EndDividendJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndDividend(ctx, request.(EndDividendRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndDividend")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndDividendResponseObject); ok {
+		if err := validResponse.VisitEndDividendResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListDividendPayouts operation middleware
+func (sh *strictHandler) ListDividendPayouts(w http.ResponseWriter, r *http.Request, id Id, params ListDividendPayoutsParams) {
+	var request ListDividendPayoutsRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDividendPayouts(ctx, request.(ListDividendPayoutsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDividendPayouts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDividendPayoutsResponseObject); ok {
+		if err := validResponse.VisitListDividendPayoutsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -58294,6 +60936,281 @@ func (sh *strictHandler) SaveSetupStep(w http.ResponseWriter, r *http.Request, s
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveSetupStepResponseObject); ok {
 		if err := validResponse.VisitSaveSetupStepResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListShareAccounts operation middleware
+func (sh *strictHandler) ListShareAccounts(w http.ResponseWriter, r *http.Request, params ListShareAccountsParams) {
+	var request ListShareAccountsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListShareAccounts(ctx, request.(ListShareAccountsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListShareAccounts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListShareAccountsResponseObject); ok {
+		if err := validResponse.VisitListShareAccountsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetShareAccount operation middleware
+func (sh *strictHandler) GetShareAccount(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetShareAccountRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetShareAccount(ctx, request.(GetShareAccountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetShareAccount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetShareAccountResponseObject); ok {
+		if err := validResponse.VisitGetShareAccountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveShareAccount operation middleware
+func (sh *strictHandler) SaveShareAccount(w http.ResponseWriter, r *http.Request, id Id, params SaveShareAccountParams) {
+	var request SaveShareAccountRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveShareAccountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveShareAccount(ctx, request.(SaveShareAccountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveShareAccount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveShareAccountResponseObject); ok {
+		if err := validResponse.VisitSaveShareAccountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListShareMovements operation middleware
+func (sh *strictHandler) ListShareMovements(w http.ResponseWriter, r *http.Request, id Id, params ListShareMovementsParams) {
+	var request ListShareMovementsRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListShareMovements(ctx, request.(ListShareMovementsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListShareMovements")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListShareMovementsResponseObject); ok {
+		if err := validResponse.VisitListShareMovementsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenShareAccount operation middleware
+func (sh *strictHandler) OpenShareAccount(w http.ResponseWriter, r *http.Request, id Id, params OpenShareAccountParams) {
+	var request OpenShareAccountRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body OpenShareAccountJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenShareAccount(ctx, request.(OpenShareAccountRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenShareAccount")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenShareAccountResponseObject); ok {
+		if err := validResponse.VisitOpenShareAccountResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BuyShares operation middleware
+func (sh *strictHandler) BuyShares(w http.ResponseWriter, r *http.Request, id Id, params BuySharesParams) {
+	var request BuySharesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BuySharesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BuyShares(ctx, request.(BuySharesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BuyShares")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BuySharesResponseObject); ok {
+		if err := validResponse.VisitBuySharesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SellShares operation middleware
+func (sh *strictHandler) SellShares(w http.ResponseWriter, r *http.Request, id Id, params SellSharesParams) {
+	var request SellSharesRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SellSharesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SellShares(ctx, request.(SellSharesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SellShares")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SellSharesResponseObject); ok {
+		if err := validResponse.VisitSellSharesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetShareForm operation middleware
+func (sh *strictHandler) GetShareForm(w http.ResponseWriter, r *http.Request, params GetShareFormParams) {
+	var request GetShareFormRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetShareForm(ctx, request.(GetShareFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetShareForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetShareFormResponseObject); ok {
+		if err := validResponse.VisitGetShareFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UndoShareMovement operation middleware
+func (sh *strictHandler) UndoShareMovement(w http.ResponseWriter, r *http.Request, id Id, params UndoShareMovementParams) {
+	var request UndoShareMovementRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body UndoShareMovementJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.UndoShareMovement(ctx, request.(UndoShareMovementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UndoShareMovement")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UndoShareMovementResponseObject); ok {
+		if err := validResponse.VisitUndoShareMovementResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

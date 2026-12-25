@@ -1,4 +1,4 @@
-# 24. Accounts, deposits and their interest (piece 2C, first two parts)
+# 24. Accounts, deposits and their interest (piece 2C)
 
 **2C comes in four parts.** 1: savings accounts, payments between accounts, blocks,
 charges and interest. 2: deposits with a term, notices, standing instructions and
@@ -91,3 +91,29 @@ night, so a slow SMS company never holds up the day end.
 
 **A transfer costs the withdrawal fee only when the product says so.** Charges on a client
 are taken from one of the accounts of the client.
+
+## Shares and dividends (third part)
+
+**Shares are paid from a savings account of the client, and money comes back there.** So
+all rules of that account count, such as its signatures and blocks. Cash first goes into the account.
+
+**The ledger keeps what was paid, the module `shares` keeps the number.** A share account is
+a client account of the ledger under the equity account of the product. When shares come back
+at another price than was paid, the difference goes to an own account, which a
+product with market prices must name. The oldest shares go back first, and only
+those whose lock in period is over. Who gives all shares back has no account any more.
+
+**A second person checks before anything is booked.** So no shares wait for an approval in the ledger, and
+the account "Shares waiting" of a product is optional.
+
+**A dividend counts the days.** Each share counts for each day on which the client had it.
+A dividend is an amount for one share or one amount for all together; then
+the parts add up to it, to the cent. No day of a product is paid twice; the database refuses it.
+Clients who are not active, and accounts that are too young, get nothing when the product says so,
+and the page shows how many these are before anybody declares it.
+
+**The night pays.** It works out all parts at once and books what the institution owes, with the tax,
+in one entry for each office. Then it pays account by account. When an account cannot take the money,
+that part waits as a debt until somebody chooses another account.
+
+**A mistake is taken back only as the newest movement**, and not after a dividend counted it.

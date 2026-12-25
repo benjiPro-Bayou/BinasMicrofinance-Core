@@ -167,7 +167,7 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 		}
 	}
 	if p.Search != nil && strings.TrimSpace(*p.Search) != "" {
-		accounts, who, err := search(ctx, q, *p.Search)
+		accounts, who, err := Search(ctx, q, *p.Search, coreapi.NumberSavings)
 		if err != nil {
 			return out, err
 		}
@@ -198,8 +198,9 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListAccountsParams)
 	return out, err
 }
 
-// search finds accounts by their number, and clients by theirs or by a name.
-func search(ctx context.Context, q database.Querier, text string) (accounts, who []uuid.UUID, err error) {
+// Search finds accounts of a kind by their number, and clients by theirs or by
+// a name.
+func Search(ctx context.Context, q database.Querier, text string, kind coreapi.NumberKind) (accounts, who []uuid.UUID, err error) {
 	accounts, who = []uuid.UUID{}, []uuid.UUID{}
 	if strings.ContainsFunc(text, unicode.IsDigit) {
 		found, err := numbers.Find(ctx, q, strings.TrimSpace(text))
@@ -208,7 +209,7 @@ func search(ctx context.Context, q database.Querier, text string) (accounts, who
 		}
 		for _, f := range found {
 			switch f.Kind {
-			case coreapi.NumberSavings:
+			case kind:
 				accounts = append(accounts, f.Record)
 			case coreapi.NumberClient, coreapi.NumberCompany:
 				who = append(who, f.Record)
