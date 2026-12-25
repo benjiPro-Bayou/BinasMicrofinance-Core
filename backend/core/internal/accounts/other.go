@@ -48,7 +48,7 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 	if err != nil {
 		return done, err
 	}
-	if err := m.checks(ctx, tx, c, h.payment(o.Kind, o.Amount, uuid.Nil)); err != nil {
+	if err := m.checks(ctx, tx, c, &b, h.payment(o.Kind, o.Amount, uuid.Nil)); err != nil {
 		return done, err
 	}
 	if done, err = b.book(ctx, tx, c); err != nil {
@@ -65,7 +65,7 @@ func (m *Module) TakeBack(ctx context.Context, tx pgx.Tx, c change.Record, entry
 
 // Brief is what other modules know of an account.
 type Brief struct {
-	ID                        uuid.UUID
+	ID, ProductID             uuid.UUID
 	Number, Currency, Product string
 	Client, Office            uuid.UUID
 	Kind                      coreapi.AccountKind
@@ -108,7 +108,7 @@ func briefs(ctx context.Context, q database.Querier, list []account) ([]Brief, e
 	}
 	out := make([]Brief, len(all))
 	for n, s := range all {
-		out[n] = Brief{ID: s.id, Number: s.number, Currency: s.currency, Product: s.terms.Name, Client: s.client, Office: s.office, Kind: s.kind, Status: s.status, Available: s.usable(), Places: int32(s.terms.Currency.Decimals())}
+		out[n] = Brief{ID: s.id, ProductID: s.product, Number: s.number, Currency: s.currency, Product: s.terms.Name, Client: s.client, Office: s.office, Kind: s.kind, Status: s.status, Available: s.usable(), Places: int32(s.terms.Currency.Decimals())}
 	}
 	return out, nil
 }

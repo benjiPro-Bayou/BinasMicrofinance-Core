@@ -80,8 +80,18 @@ function placeOfMoney(action: string, record: string, address = '') {
   return `${home}/${address.match(/\/(?:share-)?accounts\/([^/?]+)/)?.[1] ?? record}`;
 }
 
+/** Pages of limits and blocks. What is asked for one client stands on the page of the client. */
+function placeOfLimits(action: string, record: string, address = '', client?: unknown) {
+  if (typeof client === 'string') return `/back-office/clients/${client}`;
+  const part = /\/(end|change)$/.test(address) ? record : 'new';
+  if (action.startsWith('limits.limit.')) return `/administration/office-limits/${part}`;
+  if (action.startsWith('limits.block.')) return `/administration/client-blocks/${part}`;
+  return `/administration/${action === 'limits.rule.save' ? 'client-blocks' : 'office-limits'}`;
+}
+
 /** Where the maker made a request, to correct it there. */
-export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
+export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
+  if (action.startsWith('limits.')) return placeOfLimits(action, record ?? '', address, client);
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
     const place = placeOfClients(action, record ?? '', fresh, kind);
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;

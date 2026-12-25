@@ -80,7 +80,7 @@ func changed[T any](ctx context.Context, a *App, work func(ctx context.Context, 
 			return answerOf(v)
 		})
 		if err != nil {
-			return done, err
+			return done, a.stopped(ctx, in, err)
 		}
 		return done, json.Unmarshal(answer.Body, &done)
 	}
@@ -113,7 +113,7 @@ func changed[T any](ctx context.Context, a *App, work func(ctx context.Context, 
 		return change.Answer{Status: http.StatusAccepted, Body: body}, err
 	})
 	if err != nil {
-		return done, err
+		return done, a.stopped(ctx, in, err)
 	}
 	var w waits
 	if err := json.Unmarshal(answer.Body, &w.Waits); err != nil {

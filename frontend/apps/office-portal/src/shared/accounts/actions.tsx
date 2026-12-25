@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { CheckField, Fields, FindField, Note, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { amount, isNothing, typed } from '@binas/staff-web/amounts';
-import { accountOf, findAccounts } from '@binas/staff-web/accounts/find';
+import { accountOf, findAccounts, type AccountChoice } from '@binas/staff-web/accounts/find';
 import { ends, isOver, signersOf, stopWhats, sum, units, type Full } from '@binas/staff-web/accounts/words';
 import { clientsOf, findClients } from '@binas/staff-web/clients/find';
 import { core } from '@binas/staff-web/core';
 import { corrected } from '@binas/staff-web/correcting';
 import { findStaff, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { LimitsNow } from '@binas/staff-web/limits/answer';
 import { useRights } from '@binas/staff-web/me';
 import { newId } from '@binas/staff-web/new-id';
 import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
@@ -110,6 +111,7 @@ function Withdraw({ a, done }: Known) {
         <TextField label="Reference" maxLength={60} value={f.reference} onChange={(e) => set('reference', e.target.value)} problem={at('reference')} />
         <TextField label="Note" maxLength={300} value={f.note} onChange={(e) => set('note', e.target.value)} problem={at('note')} />
       </Fields>
+      <LimitsNow client={a.account.client.id} account={id} sum={f.amount} />
       {!f.order_id && signed.field}
     </Form>
   );
@@ -125,9 +127,9 @@ export function Transfer(known: Known) {
   const first = useChosen('accounts.transfer.make', 'to_id');
   return <Loaded from={first}>{({ account }) => <SendMoney {...known} first={account} />}</Loaded>;
 }
-function SendMoney({ a, done, first }: Known & { first?: Choice }) {
+function SendMoney({ a, done, first }: Known & { first?: AccountChoice }) {
   const right = 'accounts.transfer.make';
-  const { id, currency } = a.account;
+  const { id, currency, client } = a.account;
   const [to, setTo] = useState(first);
   const { f, set, setForm } = useForm({ amount: '', order_id: '', reference: '', note: '' }, right);
   const saving = useSaving();
@@ -147,6 +149,7 @@ function SendMoney({ a, done, first }: Known & { first?: Choice }) {
         <TextField label="Reference" maxLength={60} value={f.reference} onChange={(e) => set('reference', e.target.value)} problem={at('reference')} />
         <TextField label="Note" maxLength={300} value={f.note} onChange={(e) => set('note', e.target.value)} problem={at('note')} />
       </Fields>
+      {to && to.client !== client.id && <LimitsNow client={client.id} account={id} sum={f.amount} />}
       {!f.order_id && signed.field}
     </Form>
   );

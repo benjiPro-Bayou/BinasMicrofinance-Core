@@ -7,16 +7,21 @@ import { findClients } from '@binas/staff-web/clients/find';
 import { risks } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
 import { useForm, useSaving } from '@binas/staff-web/data';
+import { ExceptionForm, SpecialForm } from '@binas/staff-web/limits/forms';
 import { Form, fullDay } from '@binas/staff-web/parts';
 import type { Action } from '../../../../shared/clients/actions';
 import type { Known } from './client';
 
 /** What is done only with persons and companies. */
 export function useOwnActions(known: Known): Action[] {
-  const { status } = known.c.client;
+  const { status, id, name } = known.c.client;
+  const client = { id, name };
   const open = status === 'active' || status === 'pending';
   return [
-    ...(status === 'active' ? [['clients.look.save', 'Checked again', <Look key="look" {...known} />] as Action] : []),
+    ...(status === 'active' ? [
+      ['clients.look.save', 'Checked again', <Look key="look" {...known} />], ['limits.special.save', 'Ask for a special limit', <SpecialForm key="special" client={client} done={known.again} />],
+      ['limits.exception.save', 'Ask for an exception', <ExceptionForm key="exception" client={client} done={known.again} />],
+    ] as Action[] : []),
     ...(open ? [['clients.risk.set', 'Set the risk', <Risk key="risk" {...known} />], ['clients.record.merge', 'Join two records', <Join key="join" {...known} />]] as Action[] : []),
   ];
 }

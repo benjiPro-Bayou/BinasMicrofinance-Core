@@ -415,6 +415,51 @@ func (e Attendance) Valid() bool {
 	}
 }
 
+// Defines values for BlockLevel.
+const (
+	BlockAccess   BlockLevel = "access"
+	BlockMoney    BlockLevel = "money"
+	BlockServices BlockLevel = "services"
+)
+
+// Valid indicates whether the value is a known member of the BlockLevel enum.
+func (e BlockLevel) Valid() bool {
+	switch e {
+	case BlockAccess:
+		return true
+	case BlockMoney:
+		return true
+	case BlockServices:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BlockWho.
+const (
+	BlockAll         BlockWho = "all"
+	BlockClientLevel BlockWho = "level"
+	BlockCompanies   BlockWho = "companies"
+	BlockProduct     BlockWho = "product"
+)
+
+// Valid indicates whether the value is a known member of the BlockWho enum.
+func (e BlockWho) Valid() bool {
+	switch e {
+	case BlockAll:
+		return true
+	case BlockClientLevel:
+		return true
+	case BlockCompanies:
+		return true
+	case BlockProduct:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CalculatorProductRateKind.
 const (
 	RateFixed    CalculatorProductRateKind = "fixed"
@@ -1471,6 +1516,30 @@ func (e EmployeeInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for ExceptionReason.
+const (
+	ExceptionBusiness ExceptionReason = "business"
+	ExceptionFuneral  ExceptionReason = "funeral"
+	ExceptionHospital ExceptionReason = "hospital"
+	ExceptionOther    ExceptionReason = "other"
+)
+
+// Valid indicates whether the value is a known member of the ExceptionReason enum.
+func (e ExceptionReason) Valid() bool {
+	switch e {
+	case ExceptionBusiness:
+		return true
+	case ExceptionFuneral:
+		return true
+	case ExceptionHospital:
+		return true
+	case ExceptionOther:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FileType.
 const (
 	FileJPEG FileType = "image/jpeg"
@@ -2017,6 +2086,186 @@ func (e LedgerRuleInputStatus) Valid() bool {
 	case LedgerRuleInputStatusActive:
 		return true
 	case LedgerRuleInputStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitBy.
+const (
+	ByBlock       LimitBy = "block"
+	ByCashAt      LimitBy = "cash_at"
+	ByClientLevel LimitBy = "client_level"
+	ByClientsOf   LimitBy = "clients_of"
+	ByNational    LimitBy = "national"
+	BySpecial     LimitBy = "special"
+)
+
+// Valid indicates whether the value is a known member of the LimitBy enum.
+func (e LimitBy) Valid() bool {
+	switch e {
+	case ByBlock:
+		return true
+	case ByCashAt:
+		return true
+	case ByClientLevel:
+		return true
+	case ByClientsOf:
+		return true
+	case ByNational:
+		return true
+	case BySpecial:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitExceptionStatus.
+const (
+	ExceptionOpen LimitExceptionStatus = "open"
+	ExceptionOver LimitExceptionStatus = "over"
+	ExceptionUsed LimitExceptionStatus = "used"
+)
+
+// Valid indicates whether the value is a known member of the LimitExceptionStatus enum.
+func (e LimitExceptionStatus) Valid() bool {
+	switch e {
+	case ExceptionOpen:
+		return true
+	case ExceptionOver:
+		return true
+	case ExceptionUsed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitHours.
+const (
+	HoursAll     LimitHours = "all"
+	HoursOutside LimitHours = "outside"
+)
+
+// Valid indicates whether the value is a known member of the LimitHours enum.
+func (e LimitHours) Valid() bool {
+	switch e {
+	case HoursAll:
+		return true
+	case HoursOutside:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitKind.
+const (
+	LimitCashAt    LimitKind = "cash_at"
+	LimitClientsOf LimitKind = "clients_of"
+)
+
+// Valid indicates whether the value is a known member of the LimitKind enum.
+func (e LimitKind) Valid() bool {
+	switch e {
+	case LimitCashAt:
+		return true
+	case LimitClientsOf:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitReason.
+const (
+	ReasonAuthority  LimitReason = "authority"
+	ReasonFraud      LimitReason = "fraud"
+	ReasonLittleCash LimitReason = "little_cash"
+	ReasonOther      LimitReason = "other"
+	ReasonSecurity   LimitReason = "security"
+	ReasonSystem     LimitReason = "system"
+)
+
+// Valid indicates whether the value is a known member of the LimitReason enum.
+func (e LimitReason) Valid() bool {
+	switch e {
+	case ReasonAuthority:
+		return true
+	case ReasonFraud:
+		return true
+	case ReasonLittleCash:
+		return true
+	case ReasonOther:
+		return true
+	case ReasonSecurity:
+		return true
+	case ReasonSystem:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitSpan.
+const (
+	SpanClientDay   LimitSpan = "client_day"
+	SpanClientMonth LimitSpan = "client_month"
+	SpanEach        LimitSpan = "each"
+	SpanOfficeDay   LimitSpan = "office_day"
+)
+
+// Valid indicates whether the value is a known member of the LimitSpan enum.
+func (e LimitSpan) Valid() bool {
+	switch e {
+	case SpanClientDay:
+		return true
+	case SpanClientMonth:
+		return true
+	case SpanEach:
+		return true
+	case SpanOfficeDay:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitState.
+const (
+	LimitActive  LimitState = "active"
+	LimitEnded   LimitState = "ended"
+	LimitWaiting LimitState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the LimitState enum.
+func (e LimitState) Valid() bool {
+	switch e {
+	case LimitActive:
+		return true
+	case LimitEnded:
+		return true
+	case LimitWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LimitTrialKind.
+const (
+	TrialCompany LimitTrialKind = "company"
+	TrialPerson  LimitTrialKind = "person"
+)
+
+// Valid indicates whether the value is a known member of the LimitTrialKind enum.
+func (e LimitTrialKind) Valid() bool {
+	switch e {
+	case TrialCompany:
+		return true
+	case TrialPerson:
 		return true
 	default:
 		return false
@@ -2737,6 +2986,42 @@ func (e OtherSystemInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for PayChannel.
+const (
+	ChannelAgent    PayChannel = "agent"
+	ChannelApp      PayChannel = "app"
+	ChannelCard     PayChannel = "card"
+	ChannelField    PayChannel = "field"
+	ChannelPartner  PayChannel = "partner"
+	ChannelStanding PayChannel = "standing"
+	ChannelTeller   PayChannel = "teller"
+	ChannelWeb      PayChannel = "web"
+)
+
+// Valid indicates whether the value is a known member of the PayChannel enum.
+func (e PayChannel) Valid() bool {
+	switch e {
+	case ChannelAgent:
+		return true
+	case ChannelApp:
+		return true
+	case ChannelCard:
+		return true
+	case ChannelField:
+		return true
+	case ChannelPartner:
+		return true
+	case ChannelStanding:
+		return true
+	case ChannelTeller:
+		return true
+	case ChannelWeb:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PaymentOrderStatus.
 const (
 	OrderEnded   PaymentOrderStatus = "ended"
@@ -3439,6 +3724,30 @@ func (e SigningRule) Valid() bool {
 	case SignAny:
 		return true
 	case SignTwo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SpecialReason.
+const (
+	SpecialExporter   SpecialReason = "exporter"
+	SpecialOther      SpecialReason = "other"
+	SpecialPublicBody SpecialReason = "public_body"
+	SpecialTaxPayer   SpecialReason = "tax_payer"
+)
+
+// Valid indicates whether the value is a known member of the SpecialReason enum.
+func (e SpecialReason) Valid() bool {
+	switch e {
+	case SpecialExporter:
+		return true
+	case SpecialOther:
+		return true
+	case SpecialPublicBody:
+		return true
+	case SpecialTaxPayer:
 		return true
 	default:
 		return false
@@ -5142,6 +5451,48 @@ type AuditValue struct {
 	Old   *string `json:"old,omitempty"`
 }
 
+// BlockLeftOut defines model for BlockLeftOut.
+type BlockLeftOut struct {
+	ClientId openapi_types.UUID `json:"client_id"`
+	Reason   string             `json:"reason"`
+}
+
+// BlockLeftOutShown defines model for BlockLeftOutShown.
+type BlockLeftOutShown struct {
+	Client AccountClientShort `json:"client"`
+	Reason string             `json:"reason"`
+}
+
+// BlockLevel defines model for BlockLevel.
+type BlockLevel string
+
+// BlockRules defines model for BlockRules.
+type BlockRules struct {
+	Level BlockLevel `json:"level"`
+
+	// MostDays The longest time without a new approval
+	MostDays int `json:"most_days"`
+
+	// Urgent One person at head office can start a block
+	Urgent      bool `json:"urgent"`
+	UrgentHours int  `json:"urgent_hours"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// BlockText defines model for BlockText.
+type BlockText struct {
+	Language string `json:"language"`
+
+	// Text [until] and [phone] stand for the end and the help number
+	Text string `json:"text"`
+}
+
+// BlockWho defines model for BlockWho.
+type BlockWho string
+
 // CalculatorProduct defines model for CalculatorProduct.
 type CalculatorProduct struct {
 	AmountLeast *string `json:"amount_least,omitempty"`
@@ -5617,6 +5968,105 @@ type ClientAlike struct {
 
 // ClientAlikeSame defines model for ClientAlike.Same.
 type ClientAlikeSame string
+
+// ClientBlock defines model for ClientBlock.
+type ClientBlock struct {
+	// Changed Who asked for something and who approved it
+	Changed     *LimitMade         `json:"changed,omitempty"`
+	ClientLevel *string            `json:"client_level,omitempty"`
+	EndReason   *string            `json:"end_reason,omitempty"`
+	EndsAt      time.Time          `json:"ends_at"`
+	Id          openapi_types.UUID `json:"id"`
+	LeftOut     int                `json:"left_out"`
+	Level       BlockLevel         `json:"level"`
+
+	// Made Who asked for something and who approved it
+	Made           LimitMade   `json:"made"`
+	Note           *string     `json:"note,omitempty"`
+	Offices        []Named     `json:"offices"`
+	PausePenalties bool        `json:"pause_penalties"`
+	Product        *Named      `json:"product,omitempty"`
+	Reason         LimitReason `json:"reason"`
+	StartsAt       time.Time   `json:"starts_at"`
+
+	// State Waiting ones are approved and start later
+	State   LimitState `json:"state"`
+	Stopped int        `json:"stopped"`
+
+	// Told Clients who got the message
+	Told int `json:"told"`
+
+	// Urgent One person started it and nobody confirmed it yet
+	Urgent  bool `json:"urgent"`
+	Version int  `json:"version"`
+
+	// WantedUntil The end of an urgent block when somebody confirms it
+	WantedUntil *time.Time `json:"wanted_until,omitempty"`
+	Who         BlockWho   `json:"who"`
+}
+
+// ClientBlockChange defines model for ClientBlockChange.
+type ClientBlockChange struct {
+	EndsAt  *time.Time `json:"ends_at,omitempty"`
+	EndsNow *bool      `json:"ends_now,omitempty"`
+
+	// LeftOut Everybody who is left out from now on
+	LeftOut []BlockLeftOut `json:"left_out"`
+	Reason  string         `json:"reason"`
+	Version int            `json:"version"`
+}
+
+// ClientBlockChecked defines model for ClientBlockChecked.
+type ClientBlockChecked struct {
+	Branches int `json:"branches"`
+	Clients  int `json:"clients"`
+
+	// Standing Standing instructions that would not run
+	Standing int         `json:"standing"`
+	Texts    []BlockText `json:"texts"`
+}
+
+// ClientBlockFull defines model for ClientBlockFull.
+type ClientBlockFull struct {
+	Block ClientBlock `json:"block"`
+
+	// Clients Clients it touches now
+	Clients int                 `json:"clients"`
+	LeftOut []BlockLeftOutShown `json:"left_out"`
+
+	// Texts What clients read
+	Texts []BlockText `json:"texts"`
+}
+
+// ClientBlockInput defines model for ClientBlockInput.
+type ClientBlockInput struct {
+	ClientLevel *int           `json:"client_level,omitempty"`
+	EndsAt      time.Time      `json:"ends_at"`
+	LeftOut     []BlockLeftOut `json:"left_out"`
+	Level       BlockLevel     `json:"level"`
+
+	// Note Only for staff
+	Note           *string              `json:"note,omitempty"`
+	Offices        []openapi_types.UUID `json:"offices"`
+	PausePenalties bool                 `json:"pause_penalties"`
+	ProductId      *openapi_types.UUID  `json:"product_id,omitempty"`
+	Reason         LimitReason          `json:"reason"`
+	StartsAt       *time.Time           `json:"starts_at,omitempty"`
+	StartsNow      bool                 `json:"starts_now"`
+
+	// Tell Clients get the text as a message
+	Tell bool `json:"tell"`
+
+	// Texts Languages without a text get the usual one
+	Texts []BlockText `json:"texts"`
+	Who   BlockWho    `json:"who"`
+}
+
+// ClientBlockList defines model for ClientBlockList.
+type ClientBlockList struct {
+	Items []ClientBlock `json:"items"`
+	Next  *string       `json:"next,omitempty"`
+}
 
 // ClientChecked defines model for ClientChecked.
 type ClientChecked struct {
@@ -6989,6 +7439,9 @@ type EventType struct {
 	Type string `json:"type"`
 }
 
+// ExceptionReason defines model for ExceptionReason.
+type ExceptionReason string
+
 // ExtraColumn defines model for ExtraColumn.
 type ExtraColumn struct {
 	Key  string `json:"key"`
@@ -8158,6 +8611,179 @@ type LevelList struct {
 	Items []Level `json:"items"`
 }
 
+// LimitAbove The limit of a higher office that a new one is compared with
+type LimitAbove struct {
+	ClientDay *string `json:"client_day,omitempty"`
+	Each      *string `json:"each,omitempty"`
+	Office    string  `json:"office"`
+	OfficeDay *string `json:"office_day,omitempty"`
+	Temporary bool    `json:"temporary"`
+}
+
+// LimitAnswer defines model for LimitAnswer.
+type LimitAnswer struct {
+	Blocks []LimitBlocked `json:"blocks"`
+
+	// By The name of the limit that decides
+	By       *string `json:"by,omitempty"`
+	Currency string  `json:"currency"`
+
+	// Exception An exception for today up to this amount
+	Exception *string `json:"exception,omitempty"`
+
+	// Fits The amount that was asked can go out
+	Fits  bool        `json:"fits"`
+	Lines []LimitLine `json:"lines"`
+
+	// Most The most that the limits let out now. Without it there is no limit
+	Most *string `json:"most,omitempty"`
+
+	// Possible Something can go out now
+	Possible bool          `json:"possible"`
+	Special  *SpecialLimit `json:"special,omitempty"`
+}
+
+// LimitBlocked defines model for LimitBlocked.
+type LimitBlocked struct {
+	// Access The client app and online banking open
+	Access bool               `json:"access"`
+	Id     openapi_types.UUID `json:"id"`
+	Level  BlockLevel         `json:"level"`
+
+	// Money Money can go out
+	Money  bool        `json:"money"`
+	Reason LimitReason `json:"reason"`
+
+	// Services New loans and accounts are possible
+	Services bool `json:"services"`
+
+	// Text What to say to the client
+	Text  string    `json:"text"`
+	Until time.Time `json:"until"`
+}
+
+// LimitBy defines model for LimitBy.
+type LimitBy string
+
+// LimitEnd defines model for LimitEnd.
+type LimitEnd struct {
+	Reason  string `json:"reason"`
+	Version int    `json:"version"`
+}
+
+// LimitException defines model for LimitException.
+type LimitException struct {
+	Amount   string             `json:"amount"`
+	Client   AccountClientShort `json:"client"`
+	Currency string             `json:"currency"`
+	Files    []File             `json:"files"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// Made Who asked for something and who approved it
+	Made LimitMade `json:"made"`
+	Note *string   `json:"note,omitempty"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On     Day                  `json:"on"`
+	Reason ExceptionReason      `json:"reason"`
+	Status LimitExceptionStatus `json:"status"`
+	UsedAt *time.Time           `json:"used_at,omitempty"`
+}
+
+// LimitExceptionStatus defines model for LimitException.Status.
+type LimitExceptionStatus string
+
+// LimitExceptionInput defines model for LimitExceptionInput.
+type LimitExceptionInput struct {
+	Amount   Amount               `json:"amount"`
+	ClientId openapi_types.UUID   `json:"client_id"`
+	Currency string               `json:"currency"`
+	Files    []openapi_types.UUID `json:"files"`
+	Note     *string              `json:"note,omitempty"`
+
+	// On A day without a time, always in the Gregorian calendar
+	On     Day             `json:"on"`
+	Reason ExceptionReason `json:"reason"`
+}
+
+// LimitExceptionList defines model for LimitExceptionList.
+type LimitExceptionList struct {
+	Items []LimitException `json:"items"`
+	Next  *string          `json:"next,omitempty"`
+}
+
+// LimitHours defines model for LimitHours.
+type LimitHours string
+
+// LimitKind Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+type LimitKind string
+
+// LimitLine defines model for LimitLine.
+type LimitLine struct {
+	By   LimitBy             `json:"by"`
+	Id   *openapi_types.UUID `json:"id,omitempty"`
+	Left string              `json:"left"`
+
+	// Name Example: Clients of Bole, one client in a day
+	Name string `json:"name"`
+	Set  string `json:"set"`
+
+	// Span What the amount counts
+	Span      LimitSpan `json:"span"`
+	Temporary *bool     `json:"temporary,omitempty"`
+	Used      string    `json:"used"`
+}
+
+// LimitMade Who asked for something and who approved it
+type LimitMade struct {
+	ApprovedBy []string            `json:"approved_by"`
+	AskedBy    string              `json:"asked_by"`
+	Number     *int64              `json:"number,omitempty"`
+	RequestId  *openapi_types.UUID `json:"request_id,omitempty"`
+}
+
+// LimitNumbers defines model for LimitNumbers.
+type LimitNumbers struct {
+	Blocks int `json:"blocks"`
+	Limits int `json:"limits"`
+
+	// Offices Offices with an own limit
+	Offices      int `json:"offices"`
+	Special      int `json:"special"`
+	StoppedToday int `json:"stopped_today"`
+}
+
+// LimitReason defines model for LimitReason.
+type LimitReason string
+
+// LimitSpan What the amount counts
+type LimitSpan string
+
+// LimitState Waiting ones are approved and start later
+type LimitState string
+
+// LimitTrial defines model for LimitTrial.
+type LimitTrial struct {
+	Amount Amount `json:"amount"`
+	Cash   bool   `json:"cash"`
+
+	// Channel How a client pays or takes money. Standing instructions run at night
+	Channel     PayChannel         `json:"channel"`
+	ClientLevel *int               `json:"client_level,omitempty"`
+	Currency    string             `json:"currency"`
+	HomeId      openapi_types.UUID `json:"home_id"`
+	Kind        LimitTrialKind     `json:"kind"`
+
+	// OfficeId Where it is paid out
+	OfficeId *openapi_types.UUID `json:"office_id,omitempty"`
+
+	// Taken Taken out today already
+	Taken string `json:"taken"`
+}
+
+// LimitTrialKind defines model for LimitTrial.Kind.
+type LimitTrialKind string
+
 // Live defines model for Live.
 type Live struct {
 	Release string `json:"release"`
@@ -9068,6 +9694,48 @@ type Named struct {
 	Name string             `json:"name"`
 }
 
+// NationalLimit defines model for NationalLimit.
+type NationalLimit struct {
+	CompanyDay   string `json:"company_day"`
+	CompanyMonth string `json:"company_month"`
+
+	// Counts This one counts today
+	Counts    bool               `json:"counts"`
+	Currency  string             `json:"currency"`
+	Directive string             `json:"directive"`
+	Files     []File             `json:"files"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Made Who asked for something and who approved it
+	Made        LimitMade `json:"made"`
+	PersonDay   string    `json:"person_day"`
+	PersonMonth string    `json:"person_month"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+}
+
+// NationalLimitInput defines model for NationalLimitInput.
+type NationalLimitInput struct {
+	CompanyDay   Amount `json:"company_day"`
+	CompanyMonth Amount `json:"company_month"`
+
+	// Directive Example: FIS/03/2020
+	Directive   string               `json:"directive"`
+	Files       []openapi_types.UUID `json:"files"`
+	PersonDay   Amount               `json:"person_day"`
+	PersonMonth Amount               `json:"person_month"`
+
+	// StartsOn A day without a time, always in the Gregorian calendar
+	StartsOn Day `json:"starts_on"`
+}
+
+// NationalLimitList defines model for NationalLimitList.
+type NationalLimitList struct {
+	Currency string          `json:"currency"`
+	Items    []NationalLimit `json:"items"`
+}
+
 // Need defines model for Need.
 type Need string
 
@@ -9302,6 +9970,103 @@ type OfficeInput struct {
 	Version Version `json:"version"`
 }
 
+// OfficeLimit defines model for OfficeLimit.
+type OfficeLimit struct {
+	Channels  *[]PayChannel `json:"channels,omitempty"`
+	ClientDay *string       `json:"client_day,omitempty"`
+	Currency  string        `json:"currency"`
+	Each      *string       `json:"each,omitempty"`
+	EndReason *string       `json:"end_reason,omitempty"`
+
+	// Ended Who asked for something and who approved it
+	Ended  *LimitMade         `json:"ended,omitempty"`
+	EndsAt *time.Time         `json:"ends_at,omitempty"`
+	Hours  LimitHours         `json:"hours"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Kind Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+	Kind LimitKind `json:"kind"`
+
+	// Made Who asked for something and who approved it
+	Made      LimitMade   `json:"made"`
+	Note      *string     `json:"note,omitempty"`
+	OfficeDay *string     `json:"office_day,omitempty"`
+	Offices   []Named     `json:"offices"`
+	Reason    LimitReason `json:"reason"`
+
+	// ReviewOn A day without a time, always in the Gregorian calendar
+	ReviewOn *Day      `json:"review_on,omitempty"`
+	StartsAt time.Time `json:"starts_at"`
+
+	// State Waiting ones are approved and start later
+	State LimitState `json:"state"`
+
+	// Stopped So many payments it stopped
+	Stopped   int  `json:"stopped"`
+	Temporary bool `json:"temporary"`
+	Transfers bool `json:"transfers"`
+	Version   int  `json:"version"`
+}
+
+// OfficeLimitChecked defines model for OfficeLimitChecked.
+type OfficeLimitChecked struct {
+	Above    []LimitAbove `json:"above"`
+	Branches int          `json:"branches"`
+
+	// Clients Clients who made them
+	Clients int `json:"clients"`
+
+	// Standing Standing instructions that would fail
+	Standing int `json:"standing"`
+
+	// Withdrawals Payments of the last seven days above the limit
+	Withdrawals int `json:"withdrawals"`
+}
+
+// OfficeLimitInput defines model for OfficeLimitInput.
+type OfficeLimitInput struct {
+	// Channels Without it all channels
+	Channels  *[]PayChannel `json:"channels,omitempty"`
+	ClientDay *Amount       `json:"client_day,omitempty"`
+	Currency  string        `json:"currency"`
+	Each      *Amount       `json:"each,omitempty"`
+
+	// EndsAt Of a temporary limit
+	EndsAt *time.Time `json:"ends_at,omitempty"`
+	Hours  LimitHours `json:"hours"`
+
+	// Kind Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+	Kind      LimitKind `json:"kind"`
+	Note      *string   `json:"note,omitempty"`
+	OfficeDay *Amount   `json:"office_day,omitempty"`
+
+	// Offices Branches, or a district for each branch below it
+	Offices []openapi_types.UUID `json:"offices"`
+	Reason  LimitReason          `json:"reason"`
+
+	// ReplacesId The limit that ends when this one starts
+	ReplacesId *openapi_types.UUID `json:"replaces_id,omitempty"`
+
+	// ReviewOn A day without a time, always in the Gregorian calendar
+	ReviewOn *Day       `json:"review_on,omitempty"`
+	StartsAt *time.Time `json:"starts_at,omitempty"`
+
+	// StartsNow Right after the approval
+	StartsNow   bool `json:"starts_now"`
+	TellBranch  bool `json:"tell_branch"`
+	TellClients bool `json:"tell_clients"`
+	Temporary   bool `json:"temporary"`
+
+	// Transfers Transfers to others and bills count too, not only cash
+	Transfers bool `json:"transfers"`
+}
+
+// OfficeLimitList defines model for OfficeLimitList.
+type OfficeLimitList struct {
+	Items []OfficeLimit `json:"items"`
+	Next  *string       `json:"next,omitempty"`
+}
+
 // OfficeList defines model for OfficeList.
 type OfficeList struct {
 	// Count How many fit the search; 1001 means more than 1,000
@@ -9463,6 +10228,9 @@ type PasswordRules struct {
 	Shortest       int  `json:"shortest"`
 	Symbol         bool `json:"symbol"`
 }
+
+// PayChannel How a client pays or takes money. Standing instructions run at night
+type PayChannel string
 
 // PaymentOrder defines model for PaymentOrder.
 type PaymentOrder struct {
@@ -10631,6 +11399,68 @@ type SignInTryResult string
 // SigningRule defines model for SigningRule.
 type SigningRule string
 
+// SpecialLimit defines model for SpecialLimit.
+type SpecialLimit struct {
+	Channels *[]PayChannel      `json:"channels,omitempty"`
+	Client   AccountClientShort `json:"client"`
+	Currency string             `json:"currency"`
+	Day      string             `json:"day"`
+	Files    []File             `json:"files"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn Day `json:"last_on"`
+
+	// Made Who asked for something and who approved it
+	Made         LimitMade `json:"made"`
+	Month        string    `json:"month"`
+	Note         *string   `json:"note,omitempty"`
+	PermitNumber string    `json:"permit_number"`
+
+	// PermitOn A day without a time, always in the Gregorian calendar
+	PermitOn Day           `json:"permit_on"`
+	Reason   SpecialReason `json:"reason"`
+	StartsAt time.Time     `json:"starts_at"`
+
+	// State Waiting ones are approved and start later
+	State      LimitState `json:"state"`
+	StopReason *string    `json:"stop_reason,omitempty"`
+
+	// Stopped Who asked for something and who approved it
+	Stopped   *LimitMade `json:"stopped,omitempty"`
+	StoppedAt *time.Time `json:"stopped_at,omitempty"`
+	Version   int        `json:"version"`
+}
+
+// SpecialLimitInput defines model for SpecialLimitInput.
+type SpecialLimitInput struct {
+	Channels *[]PayChannel      `json:"channels,omitempty"`
+	ClientId openapi_types.UUID `json:"client_id"`
+	Day      Amount             `json:"day"`
+
+	// Files The scanned permit comes first
+	Files []openapi_types.UUID `json:"files"`
+
+	// LastOn A day without a time, always in the Gregorian calendar
+	LastOn       Day     `json:"last_on"`
+	Month        Amount  `json:"month"`
+	Note         *string `json:"note,omitempty"`
+	PermitNumber string  `json:"permit_number"`
+
+	// PermitOn A day without a time, always in the Gregorian calendar
+	PermitOn Day           `json:"permit_on"`
+	Reason   SpecialReason `json:"reason"`
+}
+
+// SpecialLimitList defines model for SpecialLimitList.
+type SpecialLimitList struct {
+	Items []SpecialLimit `json:"items"`
+	Next  *string        `json:"next,omitempty"`
+}
+
+// SpecialReason defines model for SpecialReason.
+type SpecialReason string
+
 // StandIn defines model for StandIn.
 type StandIn struct {
 	Away Named `json:"away"`
@@ -10762,6 +11592,34 @@ type StopSource string
 
 // StopWhat debit: no money out; credit: no money in; amount: only this much is held
 type StopWhat string
+
+// StoppedPayment defines model for StoppedPayment.
+type StoppedPayment struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Amount    string              `json:"amount"`
+	At        time.Time           `json:"at"`
+	By        LimitBy             `json:"by"`
+	ById      *openapi_types.UUID `json:"by_id,omitempty"`
+	Cash      bool                `json:"cash"`
+
+	// Channel How a client pays or takes money. Standing instructions run at night
+	Channel  PayChannel         `json:"channel"`
+	Client   AccountClientShort `json:"client"`
+	Currency string             `json:"currency"`
+	Id       openapi_types.UUID `json:"id"`
+	Name     string             `json:"name"`
+	Office   Named              `json:"office"`
+	Possible *string            `json:"possible,omitempty"`
+
+	// Staff Who tried it
+	Staff *string `json:"staff,omitempty"`
+}
+
+// StoppedPaymentList defines model for StoppedPaymentList.
+type StoppedPaymentList struct {
+	Items []StoppedPayment `json:"items"`
+	Next  *string          `json:"next,omitempty"`
+}
 
 // Survey defines model for Survey.
 type Survey struct {
@@ -11668,6 +12526,24 @@ type LevelId = openapi_types.UUID
 // Limit defines model for Limit.
 type Limit = int
 
+// LimitAccount defines model for LimitAccount.
+type LimitAccount = openapi_types.UUID
+
+// LimitAmount defines model for LimitAmount.
+type LimitAmount = Amount
+
+// LimitCash defines model for LimitCash.
+type LimitCash = bool
+
+// LimitClient defines model for LimitClient.
+type LimitClient = openapi_types.UUID
+
+// LimitKindIs Cash that a branch pays out, also to clients of other branches, or all money that the clients of a branch take out anywhere
+type LimitKindIs = LimitKind
+
+// LimitOffice defines model for LimitOffice.
+type LimitOffice = openapi_types.UUID
+
 // LoanOwner defines model for LoanOwner.
 type LoanOwner = openapi_types.UUID
 
@@ -11751,6 +12627,15 @@ type StandingStatusIs = StandingStatus
 
 // StateOfDelivery sent: the company took it. delivered: the company says that it arrived.
 type StateOfDelivery = DeliveryState
+
+// StoppedBy defines model for StoppedBy.
+type StoppedBy = openapi_types.UUID
+
+// StoppedFrom A day without a time, always in the Gregorian calendar
+type StoppedFrom = Day
+
+// StoppedUntil A day without a time, always in the Gregorian calendar
+type StoppedUntil = Day
 
 // TakenSurvey defines model for TakenSurvey.
 type TakenSurvey = openapi_types.UUID
@@ -12216,6 +13101,18 @@ type ExportAuditLinesParams struct {
 	Kind  *TrailKind `form:"kind,omitempty" json:"kind,omitempty"`
 }
 
+// SaveBlockRulesParams defines parameters for SaveBlockRules.
+type SaveBlockRulesParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // AcceptCashParams defines parameters for AcceptCash.
 type AcceptCashParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -12226,6 +13123,53 @@ type AcceptCashParams struct {
 type RefuseCashParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
+}
+
+// ListClientBlocksParams defines parameters for ListClientBlocks.
+type ListClientBlocksParams struct {
+	// Below Only this office and all offices below it
+	Below *Below      `form:"below,omitempty" json:"below,omitempty"`
+	State *LimitState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveClientBlockParams defines parameters for SaveClientBlock.
+type SaveClientBlockParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ChangeClientBlockParams defines parameters for ChangeClientBlock.
+type ChangeClientBlockParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StartUrgentBlockParams defines parameters for StartUrgentBlock.
+type StartUrgentBlockParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // GetClientFormParams defines parameters for GetClientForm.
@@ -12345,6 +13289,19 @@ type ListClientHistoryParams struct {
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetClientLimitsParams defines parameters for GetClientLimits.
+type GetClientLimitsParams struct {
+	// Account The account the money comes from
+	Account *LimitAccount `form:"account,omitempty" json:"account,omitempty"`
+
+	// Office Where it is paid out. Without it the branch of the client
+	Office *LimitOffice `form:"office,omitempty" json:"office,omitempty"`
+
+	// Cash Cash, or a transfer to somebody else
+	Cash   LimitCash    `form:"cash" json:"cash"`
+	Amount *LimitAmount `form:"amount,omitempty" json:"amount,omitempty"`
 }
 
 // LookAtClientParams defines parameters for LookAtClient.
@@ -13165,6 +14122,32 @@ type SaveLevelParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListLimitExceptionsParams defines parameters for ListLimitExceptions.
+type ListLimitExceptionsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below       `form:"below,omitempty" json:"below,omitempty"`
+	Client *LimitClient `form:"client,omitempty" json:"client,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveLimitExceptionParams defines parameters for SaveLimitException.
+type SaveLimitExceptionParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListLoanApplicationsParams defines parameters for ListLoanApplications.
 type ListLoanApplicationsParams struct {
 	// Search Each word must be in the name or the code
@@ -13399,6 +14382,18 @@ type ReturnToVaultParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SaveNationalLimitParams defines parameters for SaveNationalLimit.
+type SaveNationalLimitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveNumberFormatParams defines parameters for SaveNumberFormat.
 type SaveNumberFormatParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -13414,6 +14409,42 @@ type SaveNumberFormatParams struct {
 // TryNumberParams defines parameters for TryNumber.
 type TryNumberParams struct {
 	Number string `form:"number" json:"number"`
+}
+
+// ListOfficeLimitsParams defines parameters for ListOfficeLimits.
+type ListOfficeLimitsParams struct {
+	// Below Only this office and all offices below it
+	Below *Below       `form:"below,omitempty" json:"below,omitempty"`
+	State *LimitState  `form:"state,omitempty" json:"state,omitempty"`
+	Kind  *LimitKindIs `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveOfficeLimitParams defines parameters for SaveOfficeLimit.
+type SaveOfficeLimitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// EndOfficeLimitParams defines parameters for EndOfficeLimit.
+type EndOfficeLimitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // ChooseOfficeParams defines parameters for ChooseOffice.
@@ -13959,6 +14990,45 @@ type UndoShareMovementParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListSpecialLimitsParams defines parameters for ListSpecialLimits.
+type ListSpecialLimitsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below  *Below       `form:"below,omitempty" json:"below,omitempty"`
+	State  *LimitState  `form:"state,omitempty" json:"state,omitempty"`
+	Client *LimitClient `form:"client,omitempty" json:"client,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SaveSpecialLimitParams defines parameters for SaveSpecialLimit.
+type SaveSpecialLimitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopSpecialLimitParams defines parameters for StopSpecialLimit.
+type StopSpecialLimitParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListStandInsParams defines parameters for ListStandIns.
 type ListStandInsParams struct {
 	// Cursor The value "next" of the list before
@@ -13989,6 +15059,24 @@ type ListStandingInstructionsParams struct {
 
 	// Client The accounts of this client, also those that the client owns together with others or signs for
 	Client *AccountClient `form:"client,omitempty" json:"client,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListStoppedPaymentsParams defines parameters for ListStoppedPayments.
+type ListStoppedPaymentsParams struct {
+	// Search Each word must be in the name or the code
+	Search *Search `form:"search,omitempty" json:"search,omitempty"`
+
+	// Below Only this office and all offices below it
+	Below *Below `form:"below,omitempty" json:"below,omitempty"`
+
+	// By The number of the limit or block that stopped them
+	By    *StoppedBy    `form:"by,omitempty" json:"by,omitempty"`
+	From  *StoppedFrom  `form:"from,omitempty" json:"from,omitempty"`
+	Until *StoppedUntil `form:"until,omitempty" json:"until,omitempty"`
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -14300,11 +15388,26 @@ type SaveApprovalRuleJSONRequestBody = ApprovalRuleInput
 // SaveApprovalTimesJSONRequestBody defines body for SaveApprovalTimes for application/json ContentType.
 type SaveApprovalTimesJSONRequestBody = ApprovalTimesInput
 
+// SaveBlockRulesJSONRequestBody defines body for SaveBlockRules for application/json ContentType.
+type SaveBlockRulesJSONRequestBody = BlockRules
+
 // AcceptCashJSONRequestBody defines body for AcceptCash for application/json ContentType.
 type AcceptCashJSONRequestBody = CashAccept
 
 // RefuseCashJSONRequestBody defines body for RefuseCash for application/json ContentType.
 type RefuseCashJSONRequestBody = CashRefuse
+
+// CheckClientBlockJSONRequestBody defines body for CheckClientBlock for application/json ContentType.
+type CheckClientBlockJSONRequestBody = ClientBlockInput
+
+// SaveClientBlockJSONRequestBody defines body for SaveClientBlock for application/json ContentType.
+type SaveClientBlockJSONRequestBody = ClientBlockInput
+
+// ChangeClientBlockJSONRequestBody defines body for ChangeClientBlock for application/json ContentType.
+type ChangeClientBlockJSONRequestBody = ClientBlockChange
+
+// StartUrgentBlockJSONRequestBody defines body for StartUrgentBlock for application/json ContentType.
+type StartUrgentBlockJSONRequestBody = ClientBlockInput
 
 // SaveClientRiskRulesJSONRequestBody defines body for SaveClientRiskRules for application/json ContentType.
 type SaveClientRiskRulesJSONRequestBody = RiskRules
@@ -14474,6 +15577,12 @@ type SaveLedgerRuleJSONRequestBody = LedgerRuleInput
 // SaveLevelJSONRequestBody defines body for SaveLevel for application/json ContentType.
 type SaveLevelJSONRequestBody = LevelInput
 
+// SaveLimitExceptionJSONRequestBody defines body for SaveLimitException for application/json ContentType.
+type SaveLimitExceptionJSONRequestBody = LimitExceptionInput
+
+// TryLimitsJSONRequestBody defines body for TryLimits for application/json ContentType.
+type TryLimitsJSONRequestBody = LimitTrial
+
 // CheckLoanApplicationJSONRequestBody defines body for CheckLoanApplication for application/json ContentType.
 type CheckLoanApplicationJSONRequestBody = LoanApplicationInput
 
@@ -14537,8 +15646,20 @@ type OpenMyDrawerJSONRequestBody = CashOpen
 // ReturnToVaultJSONRequestBody defines body for ReturnToVault for application/json ContentType.
 type ReturnToVaultJSONRequestBody = CashReturn
 
+// SaveNationalLimitJSONRequestBody defines body for SaveNationalLimit for application/json ContentType.
+type SaveNationalLimitJSONRequestBody = NationalLimitInput
+
 // SaveNumberFormatJSONRequestBody defines body for SaveNumberFormat for application/json ContentType.
 type SaveNumberFormatJSONRequestBody = NumberFormatInput
+
+// CheckOfficeLimitJSONRequestBody defines body for CheckOfficeLimit for application/json ContentType.
+type CheckOfficeLimitJSONRequestBody = OfficeLimitInput
+
+// SaveOfficeLimitJSONRequestBody defines body for SaveOfficeLimit for application/json ContentType.
+type SaveOfficeLimitJSONRequestBody = OfficeLimitInput
+
+// EndOfficeLimitJSONRequestBody defines body for EndOfficeLimit for application/json ContentType.
+type EndOfficeLimitJSONRequestBody = LimitEnd
 
 // SaveOfficeJSONRequestBody defines body for SaveOffice for application/json ContentType.
 type SaveOfficeJSONRequestBody = OfficeInput
@@ -14668,6 +15789,12 @@ type StartSignInJSONRequestBody = PasswordProof
 
 // ProveSignInJSONRequestBody defines body for ProveSignIn for application/json ContentType.
 type ProveSignInJSONRequestBody = CodeProof
+
+// SaveSpecialLimitJSONRequestBody defines body for SaveSpecialLimit for application/json ContentType.
+type SaveSpecialLimitJSONRequestBody = SpecialLimitInput
+
+// StopSpecialLimitJSONRequestBody defines body for StopSpecialLimit for application/json ContentType.
+type StopSpecialLimitJSONRequestBody = LimitEnd
 
 // SaveStandInJSONRequestBody defines body for SaveStandIn for application/json ContentType.
 type SaveStandInJSONRequestBody = StandInInput
@@ -14830,12 +15957,36 @@ type ServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(w http.ResponseWriter, r *http.Request, id Id)
+	// GetBlockRules Which block is proposed, and how long blocks can last
+	// (GET /block-rules)
+	GetBlockRules(w http.ResponseWriter, r *http.Request)
+	// SaveBlockRules Change the rules for blocks
+	// (PUT /block-rules)
+	SaveBlockRules(w http.ResponseWriter, r *http.Request, params SaveBlockRulesParams)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(w http.ResponseWriter, r *http.Request, id Id, params AcceptCashParams)
 	// RefuseCash Say no to cash on its way; it stays where it was
 	// (POST /cash-moves/{id}/refuse)
 	RefuseCash(w http.ResponseWriter, r *http.Request, id Id, params RefuseCashParams)
+	// ListClientBlocks Blocks of the clients of districts and branches
+	// (GET /client-blocks)
+	ListClientBlocks(w http.ResponseWriter, r *http.Request, params ListClientBlocksParams)
+	// CheckClientBlock Whom a block would touch, before anybody sends it
+	// (POST /client-blocks/check)
+	CheckClientBlock(w http.ResponseWriter, r *http.Request)
+	// GetClientBlock One block
+	// (GET /client-blocks/{id})
+	GetClientBlock(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveClientBlock Block the clients of a district or of branches
+	// (PUT /client-blocks/{id})
+	SaveClientBlock(w http.ResponseWriter, r *http.Request, id Id, params SaveClientBlockParams)
+	// ChangeClientBlock Change the end of a block and who is left out
+	// (PUT /client-blocks/{id}/change)
+	ChangeClientBlock(w http.ResponseWriter, r *http.Request, id Id, params ChangeClientBlockParams)
+	// StartUrgentBlock Block clients at once, in an emergency
+	// (PUT /client-blocks/{id}/urgent)
+	StartUrgentBlock(w http.ResponseWriter, r *http.Request, id Id, params StartUrgentBlockParams)
 	// GetClientForm What a new client needs in an office
 	// (GET /client-form)
 	GetClientForm(w http.ResponseWriter, r *http.Request, params GetClientFormParams)
@@ -14893,6 +16044,9 @@ type ServerInterface interface {
 	// ListClientHistory What happened to a client, the newest first
 	// (GET /clients/{id}/history)
 	ListClientHistory(w http.ResponseWriter, r *http.Request, id Id, params ListClientHistoryParams)
+	// GetClientLimits What a client can take out now, and what limits it
+	// (GET /clients/{id}/limits)
+	GetClientLimits(w http.ResponseWriter, r *http.Request, id Id, params GetClientLimitsParams)
 	// LookAtClient Record that the data and papers were checked again
 	// (POST /clients/{id}/look)
 	LookAtClient(w http.ResponseWriter, r *http.Request, id Id, params LookAtClientParams)
@@ -15223,6 +16377,18 @@ type ServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(w http.ResponseWriter, r *http.Request, id Id, params SaveLevelParams)
+	// ListLimitExceptions Exceptions for one client, one amount and one day
+	// (GET /limit-exceptions)
+	ListLimitExceptions(w http.ResponseWriter, r *http.Request, params ListLimitExceptionsParams)
+	// SaveLimitException Ask for an exception
+	// (PUT /limit-exceptions/{id})
+	SaveLimitException(w http.ResponseWriter, r *http.Request, id Id, params SaveLimitExceptionParams)
+	// GetLimitExceptionFile A paper of an exception
+	// (GET /limit-exceptions/{id}/files/{file})
+	GetLimitExceptionFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
+	// TryLimits What a client of a branch could take out, without a client
+	// (POST /limit-trial)
+	TryLimits(w http.ResponseWriter, r *http.Request)
 	// ListLoanApplications Applications for loans, the newest first
 	// (GET /loan-applications)
 	ListLoanApplications(w http.ResponseWriter, r *http.Request, params ListLoanApplicationsParams)
@@ -15352,6 +16518,15 @@ type ServerInterface interface {
 	// ReturnToVault Bring cash back to the vault; whoever approves takes it
 	// (POST /my-drawer/return)
 	ReturnToVault(w http.ResponseWriter, r *http.Request, params ReturnToVaultParams)
+	// ListNationalLimits The most cash that a client may take out by the rules of the National Bank, the newest first
+	// (GET /national-limits)
+	ListNationalLimits(w http.ResponseWriter, r *http.Request)
+	// SaveNationalLimit Enter the amounts of the National Bank from a day on
+	// (PUT /national-limits/{id})
+	SaveNationalLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveNationalLimitParams)
+	// GetNationalLimitFile The letter or the directive
+	// (GET /national-limits/{id}/files/{file})
+	GetNationalLimitFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
 	// ListNumberFormats How each kind of number is built
 	// (GET /number-formats)
 	ListNumberFormats(w http.ResponseWriter, r *http.Request)
@@ -15364,6 +16539,24 @@ type ServerInterface interface {
 	// TryNumber Is this number right
 	// (GET /number-formats/{kind}/try)
 	TryNumber(w http.ResponseWriter, r *http.Request, kind NumberKind, params TryNumberParams)
+	// ListOfficeLimits Limits of districts and branches
+	// (GET /office-limits)
+	ListOfficeLimits(w http.ResponseWriter, r *http.Request, params ListOfficeLimitsParams)
+	// CheckOfficeLimit What a limit would have stopped, before anybody sends it
+	// (POST /office-limits/check)
+	CheckOfficeLimit(w http.ResponseWriter, r *http.Request)
+	// CountLimits How many limits and blocks there are and what they stopped today
+	// (GET /office-limits/numbers)
+	CountLimits(w http.ResponseWriter, r *http.Request)
+	// GetOfficeLimit One limit
+	// (GET /office-limits/{id})
+	GetOfficeLimit(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveOfficeLimit Set a limit for a district or for branches
+	// (PUT /office-limits/{id})
+	SaveOfficeLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveOfficeLimitParams)
+	// EndOfficeLimit End a limit
+	// (PUT /office-limits/{id}/end)
+	EndOfficeLimit(w http.ResponseWriter, r *http.Request, id Id, params EndOfficeLimitParams)
 	// ChooseOffice Open offices of the whole institution, to choose where something goes
 	// (GET /office-names)
 	ChooseOffice(w http.ResponseWriter, r *http.Request, params ChooseOfficeParams)
@@ -15631,6 +16824,18 @@ type ServerInterface interface {
 	// ProveSignIn Sign in with a code
 	// (POST /sign-in/code)
 	ProveSignIn(w http.ResponseWriter, r *http.Request)
+	// ListSpecialLimits Special limits with a permit of the National Bank
+	// (GET /special-limits)
+	ListSpecialLimits(w http.ResponseWriter, r *http.Request, params ListSpecialLimitsParams)
+	// SaveSpecialLimit Ask for a special limit for a client with a permit
+	// (PUT /special-limits/{id})
+	SaveSpecialLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveSpecialLimitParams)
+	// GetSpecialLimitFile The permit. The trail keeps who opens it
+	// (GET /special-limits/{id}/files/{file})
+	GetSpecialLimitFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
+	// StopSpecialLimit Stop a special limit at once
+	// (PUT /special-limits/{id}/stop)
+	StopSpecialLimit(w http.ResponseWriter, r *http.Request, id Id, params StopSpecialLimitParams)
 	// ListStandIns Who checks for whom
 	// (GET /stand-ins)
 	ListStandIns(w http.ResponseWriter, r *http.Request, params ListStandInsParams)
@@ -15640,6 +16845,9 @@ type ServerInterface interface {
 	// ListStandingInstructions Standing instructions, the newest first
 	// (GET /standing-instructions)
 	ListStandingInstructions(w http.ResponseWriter, r *http.Request, params ListStandingInstructionsParams)
+	// ListStoppedPayments Payments that a limit or a block stopped, the newest first
+	// (GET /stopped-payments)
+	ListStoppedPayments(w http.ResponseWriter, r *http.Request, params ListStoppedPaymentsParams)
 	// ListSurveys The surveys of today with their questions
 	// (GET /surveys)
 	ListSurveys(w http.ResponseWriter, r *http.Request)
@@ -19187,6 +20395,103 @@ func (siw *ServerInterfaceWrapper) GetAuditLine(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetBlockRules operation middleware
+func (siw *ServerInterfaceWrapper) GetBlockRules(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetBlockRules(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveBlockRules operation middleware
+func (siw *ServerInterfaceWrapper) SaveBlockRules(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveBlockRulesParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveBlockRules(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AcceptCash operation middleware
 func (siw *ServerInterfaceWrapper) AcceptCash(w http.ResponseWriter, r *http.Request) {
 
@@ -19286,6 +20591,394 @@ func (siw *ServerInterfaceWrapper) RefuseCash(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RefuseCash(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientBlocks operation middleware
+func (siw *ServerInterfaceWrapper) ListClientBlocks(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientBlocksParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientBlocks(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckClientBlock operation middleware
+func (siw *ServerInterfaceWrapper) CheckClientBlock(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckClientBlock(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientBlock operation middleware
+func (siw *ServerInterfaceWrapper) GetClientBlock(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientBlock(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveClientBlock operation middleware
+func (siw *ServerInterfaceWrapper) SaveClientBlock(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveClientBlockParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveClientBlock(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ChangeClientBlock operation middleware
+func (siw *ServerInterfaceWrapper) ChangeClientBlock(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ChangeClientBlockParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ChangeClientBlock(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartUrgentBlock operation middleware
+func (siw *ServerInterfaceWrapper) StartUrgentBlock(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartUrgentBlockParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartUrgentBlock(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -20334,6 +22027,87 @@ func (siw *ServerInterfaceWrapper) ListClientHistory(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListClientHistory(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientLimits operation middleware
+func (siw *ServerInterfaceWrapper) GetClientLimits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetClientLimitsParams
+
+	// ------------- Optional query parameter "account" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "account", r.URL.Query(), &params.Account, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "account"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Required query parameter "cash" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "cash", r.URL.Query(), &params.Cash, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cash"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cash", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "amount" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "amount", r.URL.Query(), &params.Amount, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "amount"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "amount", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientLimits(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -27275,6 +29049,232 @@ func (siw *ServerInterfaceWrapper) SaveLevel(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// ListLimitExceptions operation middleware
+func (siw *ServerInterfaceWrapper) ListLimitExceptions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLimitExceptionsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListLimitExceptions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveLimitException operation middleware
+func (siw *ServerInterfaceWrapper) SaveLimitException(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveLimitExceptionParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveLimitException(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLimitExceptionFile operation middleware
+func (siw *ServerInterfaceWrapper) GetLimitExceptionFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLimitExceptionFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryLimits operation middleware
+func (siw *ServerInterfaceWrapper) TryLimits(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryLimits(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListLoanApplications operation middleware
 func (siw *ServerInterfaceWrapper) ListLoanApplications(w http.ResponseWriter, r *http.Request) {
 
@@ -29234,6 +31234,147 @@ func (siw *ServerInterfaceWrapper) ReturnToVault(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListNationalLimits operation middleware
+func (siw *ServerInterfaceWrapper) ListNationalLimits(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListNationalLimits(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveNationalLimit operation middleware
+func (siw *ServerInterfaceWrapper) SaveNationalLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveNationalLimitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveNationalLimit(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetNationalLimitFile operation middleware
+func (siw *ServerInterfaceWrapper) GetNationalLimitFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetNationalLimitFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListNumberFormats operation middleware
 func (siw *ServerInterfaceWrapper) ListNumberFormats(w http.ResponseWriter, r *http.Request) {
 
@@ -29399,6 +31540,329 @@ func (siw *ServerInterfaceWrapper) TryNumber(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.TryNumber(w, r, kind, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListOfficeLimits operation middleware
+func (siw *ServerInterfaceWrapper) ListOfficeLimits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListOfficeLimitsParams
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", r.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "kind"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kind", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOfficeLimits(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckOfficeLimit operation middleware
+func (siw *ServerInterfaceWrapper) CheckOfficeLimit(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckOfficeLimit(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountLimits operation middleware
+func (siw *ServerInterfaceWrapper) CountLimits(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountLimits(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOfficeLimit operation middleware
+func (siw *ServerInterfaceWrapper) GetOfficeLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOfficeLimit(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveOfficeLimit operation middleware
+func (siw *ServerInterfaceWrapper) SaveOfficeLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveOfficeLimitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveOfficeLimit(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EndOfficeLimit operation middleware
+func (siw *ServerInterfaceWrapper) EndOfficeLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EndOfficeLimitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EndOfficeLimit(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -34291,6 +36755,323 @@ func (siw *ServerInterfaceWrapper) ProveSignIn(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListSpecialLimits operation middleware
+func (siw *ServerInterfaceWrapper) ListSpecialLimits(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSpecialLimitsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "client" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "client", r.URL.Query(), &params.Client, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "client"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "client", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSpecialLimits(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveSpecialLimit operation middleware
+func (siw *ServerInterfaceWrapper) SaveSpecialLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveSpecialLimitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveSpecialLimit(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetSpecialLimitFile operation middleware
+func (siw *ServerInterfaceWrapper) GetSpecialLimitFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSpecialLimitFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopSpecialLimit operation middleware
+func (siw *ServerInterfaceWrapper) StopSpecialLimit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopSpecialLimitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopSpecialLimit(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListStandIns operation middleware
 func (siw *ServerInterfaceWrapper) ListStandIns(w http.ResponseWriter, r *http.Request) {
 
@@ -34518,6 +37299,117 @@ func (siw *ServerInterfaceWrapper) ListStandingInstructions(w http.ResponseWrite
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListStandingInstructions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListStoppedPayments operation middleware
+func (siw *ServerInterfaceWrapper) ListStoppedPayments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStoppedPaymentsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "below" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "below", r.URL.Query(), &params.Below, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "below"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "below", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "by" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "by", r.URL.Query(), &params.By, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "by"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "by", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "until" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "until", r.URL.Query(), &params.Until, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "until"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "until", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListStoppedPayments(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -36951,6 +39843,33 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/dividends/{id}/end", wrapper.EndDividend)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/dividends/{id}/payouts", wrapper.ListDividendPayouts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/standing-instructions", wrapper.ListStandingInstructions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits", wrapper.ListOfficeLimits)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits/numbers", wrapper.CountLimits)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/office-limits/check", wrapper.CheckOfficeLimit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits/{id}", wrapper.GetOfficeLimit)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/office-limits/{id}", wrapper.SaveOfficeLimit)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/office-limits/{id}/end", wrapper.EndOfficeLimit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/national-limits", wrapper.ListNationalLimits)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/national-limits/{id}", wrapper.SaveNationalLimit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/national-limits/{id}/files/{file}", wrapper.GetNationalLimitFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/special-limits", wrapper.ListSpecialLimits)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/special-limits/{id}", wrapper.SaveSpecialLimit)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/special-limits/{id}/stop", wrapper.StopSpecialLimit)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/special-limits/{id}/files/{file}", wrapper.GetSpecialLimitFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/limit-exceptions", wrapper.ListLimitExceptions)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/limit-exceptions/{id}", wrapper.SaveLimitException)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/limit-exceptions/{id}/files/{file}", wrapper.GetLimitExceptionFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-blocks", wrapper.ListClientBlocks)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-blocks/check", wrapper.CheckClientBlock)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-blocks/{id}", wrapper.GetClientBlock)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-blocks/{id}", wrapper.SaveClientBlock)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-blocks/{id}/urgent", wrapper.StartUrgentBlock)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-blocks/{id}/change", wrapper.ChangeClientBlock)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/block-rules", wrapper.GetBlockRules)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/block-rules", wrapper.SaveBlockRules)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/stopped-payments", wrapper.ListStoppedPayments)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/limits", wrapper.GetClientLimits)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/limit-trial", wrapper.TryLimits)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/people", wrapper.SaveAccountPeople)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/overdraft", wrapper.SaveAccountOverdraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/accounts/{id}/staff", wrapper.AssignAccount)
@@ -38957,6 +41876,98 @@ func (response GetAuditLinedefaultApplicationProblemPlusJSONResponse) VisitGetAu
 	return err
 }
 
+type GetBlockRulesRequestObject struct {
+}
+
+type GetBlockRulesResponseObject interface {
+	VisitGetBlockRulesResponse(w http.ResponseWriter) error
+}
+
+type GetBlockRules200JSONResponse BlockRules
+
+func (response GetBlockRules200JSONResponse) VisitGetBlockRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBlockRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetBlockRulesdefaultApplicationProblemPlusJSONResponse) VisitGetBlockRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBlockRulesRequestObject struct {
+	Params SaveBlockRulesParams
+	Body   *SaveBlockRulesJSONRequestBody
+}
+
+type SaveBlockRulesResponseObject interface {
+	VisitSaveBlockRulesResponse(w http.ResponseWriter) error
+}
+
+type SaveBlockRules200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveBlockRules200JSONResponse) VisitSaveBlockRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBlockRules202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveBlockRules202JSONResponse) VisitSaveBlockRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBlockRulesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveBlockRulesdefaultApplicationProblemPlusJSONResponse) VisitSaveBlockRulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type AcceptCashRequestObject struct {
 	Id     Id `json:"id"`
 	Params AcceptCashParams
@@ -39028,6 +42039,288 @@ type RefuseCashdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response RefuseCashdefaultApplicationProblemPlusJSONResponse) VisitRefuseCashResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientBlocksRequestObject struct {
+	Params ListClientBlocksParams
+}
+
+type ListClientBlocksResponseObject interface {
+	VisitListClientBlocksResponse(w http.ResponseWriter) error
+}
+
+type ListClientBlocks200JSONResponse ClientBlockList
+
+func (response ListClientBlocks200JSONResponse) VisitListClientBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientBlocksdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientBlocksdefaultApplicationProblemPlusJSONResponse) VisitListClientBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckClientBlockRequestObject struct {
+	Body *CheckClientBlockJSONRequestBody
+}
+
+type CheckClientBlockResponseObject interface {
+	VisitCheckClientBlockResponse(w http.ResponseWriter) error
+}
+
+type CheckClientBlock200JSONResponse ClientBlockChecked
+
+func (response CheckClientBlock200JSONResponse) VisitCheckClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckClientBlockdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CheckClientBlockdefaultApplicationProblemPlusJSONResponse) VisitCheckClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientBlockRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientBlockResponseObject interface {
+	VisitGetClientBlockResponse(w http.ResponseWriter) error
+}
+
+type GetClientBlock200JSONResponse ClientBlockFull
+
+func (response GetClientBlock200JSONResponse) VisitGetClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientBlockdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientBlockdefaultApplicationProblemPlusJSONResponse) VisitGetClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientBlockRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveClientBlockParams
+	Body   *SaveClientBlockJSONRequestBody
+}
+
+type SaveClientBlockResponseObject interface {
+	VisitSaveClientBlockResponse(w http.ResponseWriter) error
+}
+
+type SaveClientBlock200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveClientBlock200JSONResponse) VisitSaveClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientBlock202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveClientBlock202JSONResponse) VisitSaveClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveClientBlockdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveClientBlockdefaultApplicationProblemPlusJSONResponse) VisitSaveClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientBlockRequestObject struct {
+	Id     Id `json:"id"`
+	Params ChangeClientBlockParams
+	Body   *ChangeClientBlockJSONRequestBody
+}
+
+type ChangeClientBlockResponseObject interface {
+	VisitChangeClientBlockResponse(w http.ResponseWriter) error
+}
+
+type ChangeClientBlock200JSONResponse struct{ SavedJSONResponse }
+
+func (response ChangeClientBlock200JSONResponse) VisitChangeClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientBlock202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ChangeClientBlock202JSONResponse) VisitChangeClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeClientBlockdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ChangeClientBlockdefaultApplicationProblemPlusJSONResponse) VisitChangeClientBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartUrgentBlockRequestObject struct {
+	Id     Id `json:"id"`
+	Params StartUrgentBlockParams
+	Body   *StartUrgentBlockJSONRequestBody
+}
+
+type StartUrgentBlockResponseObject interface {
+	VisitStartUrgentBlockResponse(w http.ResponseWriter) error
+}
+
+type StartUrgentBlock200JSONResponse struct{ SavedJSONResponse }
+
+func (response StartUrgentBlock200JSONResponse) VisitStartUrgentBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartUrgentBlock202JSONResponse struct{ WaitsJSONResponse }
+
+func (response StartUrgentBlock202JSONResponse) VisitStartUrgentBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartUrgentBlockdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StartUrgentBlockdefaultApplicationProblemPlusJSONResponse) VisitStartUrgentBlockResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -39873,6 +43166,46 @@ type ListClientHistorydefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListClientHistorydefaultApplicationProblemPlusJSONResponse) VisitListClientHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientLimitsRequestObject struct {
+	Id     Id `json:"id"`
+	Params GetClientLimitsParams
+}
+
+type GetClientLimitsResponseObject interface {
+	VisitGetClientLimitsResponse(w http.ResponseWriter) error
+}
+
+type GetClientLimits200JSONResponse LimitAnswer
+
+func (response GetClientLimits200JSONResponse) VisitGetClientLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientLimitsdefaultApplicationProblemPlusJSONResponse) VisitGetClientLimitsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -44948,6 +48281,185 @@ func (response SaveLeveldefaultApplicationProblemPlusJSONResponse) VisitSaveLeve
 	return err
 }
 
+type ListLimitExceptionsRequestObject struct {
+	Params ListLimitExceptionsParams
+}
+
+type ListLimitExceptionsResponseObject interface {
+	VisitListLimitExceptionsResponse(w http.ResponseWriter) error
+}
+
+type ListLimitExceptions200JSONResponse LimitExceptionList
+
+func (response ListLimitExceptions200JSONResponse) VisitListLimitExceptionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListLimitExceptionsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListLimitExceptionsdefaultApplicationProblemPlusJSONResponse) VisitListLimitExceptionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLimitExceptionRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveLimitExceptionParams
+	Body   *SaveLimitExceptionJSONRequestBody
+}
+
+type SaveLimitExceptionResponseObject interface {
+	VisitSaveLimitExceptionResponse(w http.ResponseWriter) error
+}
+
+type SaveLimitException200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveLimitException200JSONResponse) VisitSaveLimitExceptionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLimitException202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveLimitException202JSONResponse) VisitSaveLimitExceptionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveLimitExceptiondefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveLimitExceptiondefaultApplicationProblemPlusJSONResponse) VisitSaveLimitExceptionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetLimitExceptionFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetLimitExceptionFileResponseObject interface {
+	VisitGetLimitExceptionFileResponse(w http.ResponseWriter) error
+}
+
+type GetLimitExceptionFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetLimitExceptionFile200ApplicationoctetStreamResponse) VisitGetLimitExceptionFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetLimitExceptionFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetLimitExceptionFiledefaultApplicationProblemPlusJSONResponse) VisitGetLimitExceptionFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryLimitsRequestObject struct {
+	Body *TryLimitsJSONRequestBody
+}
+
+type TryLimitsResponseObject interface {
+	VisitTryLimitsResponse(w http.ResponseWriter) error
+}
+
+type TryLimits200JSONResponse LimitAnswer
+
+func (response TryLimits200JSONResponse) VisitTryLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryLimitsdefaultApplicationProblemPlusJSONResponse) VisitTryLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListLoanApplicationsRequestObject struct {
 	Params ListLoanApplicationsParams
 }
@@ -46827,6 +50339,145 @@ func (response ReturnToVaultdefaultApplicationProblemPlusJSONResponse) VisitRetu
 	return err
 }
 
+type ListNationalLimitsRequestObject struct {
+}
+
+type ListNationalLimitsResponseObject interface {
+	VisitListNationalLimitsResponse(w http.ResponseWriter) error
+}
+
+type ListNationalLimits200JSONResponse NationalLimitList
+
+func (response ListNationalLimits200JSONResponse) VisitListNationalLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListNationalLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListNationalLimitsdefaultApplicationProblemPlusJSONResponse) VisitListNationalLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNationalLimitRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveNationalLimitParams
+	Body   *SaveNationalLimitJSONRequestBody
+}
+
+type SaveNationalLimitResponseObject interface {
+	VisitSaveNationalLimitResponse(w http.ResponseWriter) error
+}
+
+type SaveNationalLimit200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveNationalLimit200JSONResponse) VisitSaveNationalLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNationalLimit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveNationalLimit202JSONResponse) VisitSaveNationalLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveNationalLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveNationalLimitdefaultApplicationProblemPlusJSONResponse) VisitSaveNationalLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetNationalLimitFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetNationalLimitFileResponseObject interface {
+	VisitGetNationalLimitFileResponse(w http.ResponseWriter) error
+}
+
+type GetNationalLimitFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetNationalLimitFile200ApplicationoctetStreamResponse) VisitGetNationalLimitFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetNationalLimitFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetNationalLimitFiledefaultApplicationProblemPlusJSONResponse) VisitGetNationalLimitFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListNumberFormatsRequestObject struct {
 }
 
@@ -46988,6 +50639,271 @@ type TryNumberdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response TryNumberdefaultApplicationProblemPlusJSONResponse) VisitTryNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficeLimitsRequestObject struct {
+	Params ListOfficeLimitsParams
+}
+
+type ListOfficeLimitsResponseObject interface {
+	VisitListOfficeLimitsResponse(w http.ResponseWriter) error
+}
+
+type ListOfficeLimits200JSONResponse OfficeLimitList
+
+func (response ListOfficeLimits200JSONResponse) VisitListOfficeLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListOfficeLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListOfficeLimitsdefaultApplicationProblemPlusJSONResponse) VisitListOfficeLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckOfficeLimitRequestObject struct {
+	Body *CheckOfficeLimitJSONRequestBody
+}
+
+type CheckOfficeLimitResponseObject interface {
+	VisitCheckOfficeLimitResponse(w http.ResponseWriter) error
+}
+
+type CheckOfficeLimit200JSONResponse OfficeLimitChecked
+
+func (response CheckOfficeLimit200JSONResponse) VisitCheckOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CheckOfficeLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CheckOfficeLimitdefaultApplicationProblemPlusJSONResponse) VisitCheckOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountLimitsRequestObject struct {
+}
+
+type CountLimitsResponseObject interface {
+	VisitCountLimitsResponse(w http.ResponseWriter) error
+}
+
+type CountLimits200JSONResponse LimitNumbers
+
+func (response CountLimits200JSONResponse) VisitCountLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CountLimitsdefaultApplicationProblemPlusJSONResponse) VisitCountLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOfficeLimitRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetOfficeLimitResponseObject interface {
+	VisitGetOfficeLimitResponse(w http.ResponseWriter) error
+}
+
+type GetOfficeLimit200JSONResponse OfficeLimit
+
+func (response GetOfficeLimit200JSONResponse) VisitGetOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOfficeLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetOfficeLimitdefaultApplicationProblemPlusJSONResponse) VisitGetOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeLimitRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveOfficeLimitParams
+	Body   *SaveOfficeLimitJSONRequestBody
+}
+
+type SaveOfficeLimitResponseObject interface {
+	VisitSaveOfficeLimitResponse(w http.ResponseWriter) error
+}
+
+type SaveOfficeLimit200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveOfficeLimit200JSONResponse) VisitSaveOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeLimit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveOfficeLimit202JSONResponse) VisitSaveOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveOfficeLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveOfficeLimitdefaultApplicationProblemPlusJSONResponse) VisitSaveOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndOfficeLimitRequestObject struct {
+	Id     Id `json:"id"`
+	Params EndOfficeLimitParams
+	Body   *EndOfficeLimitJSONRequestBody
+}
+
+type EndOfficeLimitResponseObject interface {
+	VisitEndOfficeLimitResponse(w http.ResponseWriter) error
+}
+
+type EndOfficeLimit200JSONResponse struct{ SavedJSONResponse }
+
+func (response EndOfficeLimit200JSONResponse) VisitEndOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndOfficeLimit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response EndOfficeLimit202JSONResponse) VisitEndOfficeLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type EndOfficeLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response EndOfficeLimitdefaultApplicationProblemPlusJSONResponse) VisitEndOfficeLimitResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -50968,6 +54884,201 @@ func (response ProveSignIndefaultApplicationProblemPlusJSONResponse) VisitProveS
 	return err
 }
 
+type ListSpecialLimitsRequestObject struct {
+	Params ListSpecialLimitsParams
+}
+
+type ListSpecialLimitsResponseObject interface {
+	VisitListSpecialLimitsResponse(w http.ResponseWriter) error
+}
+
+type ListSpecialLimits200JSONResponse SpecialLimitList
+
+func (response ListSpecialLimits200JSONResponse) VisitListSpecialLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSpecialLimitsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListSpecialLimitsdefaultApplicationProblemPlusJSONResponse) VisitListSpecialLimitsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSpecialLimitRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveSpecialLimitParams
+	Body   *SaveSpecialLimitJSONRequestBody
+}
+
+type SaveSpecialLimitResponseObject interface {
+	VisitSaveSpecialLimitResponse(w http.ResponseWriter) error
+}
+
+type SaveSpecialLimit200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveSpecialLimit200JSONResponse) VisitSaveSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSpecialLimit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveSpecialLimit202JSONResponse) VisitSaveSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveSpecialLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveSpecialLimitdefaultApplicationProblemPlusJSONResponse) VisitSaveSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSpecialLimitFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetSpecialLimitFileResponseObject interface {
+	VisitGetSpecialLimitFileResponse(w http.ResponseWriter) error
+}
+
+type GetSpecialLimitFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetSpecialLimitFile200ApplicationoctetStreamResponse) VisitGetSpecialLimitFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetSpecialLimitFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetSpecialLimitFiledefaultApplicationProblemPlusJSONResponse) VisitGetSpecialLimitFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopSpecialLimitRequestObject struct {
+	Id     Id `json:"id"`
+	Params StopSpecialLimitParams
+	Body   *StopSpecialLimitJSONRequestBody
+}
+
+type StopSpecialLimitResponseObject interface {
+	VisitStopSpecialLimitResponse(w http.ResponseWriter) error
+}
+
+type StopSpecialLimit200JSONResponse struct{ SavedJSONResponse }
+
+func (response StopSpecialLimit200JSONResponse) VisitStopSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopSpecialLimit202JSONResponse struct{ WaitsJSONResponse }
+
+func (response StopSpecialLimit202JSONResponse) VisitStopSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopSpecialLimitdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopSpecialLimitdefaultApplicationProblemPlusJSONResponse) VisitStopSpecialLimitResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListStandInsRequestObject struct {
 	Params ListStandInsParams
 }
@@ -51090,6 +55201,45 @@ type ListStandingInstructionsdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListStandingInstructionsdefaultApplicationProblemPlusJSONResponse) VisitListStandingInstructionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStoppedPaymentsRequestObject struct {
+	Params ListStoppedPaymentsParams
+}
+
+type ListStoppedPaymentsResponseObject interface {
+	VisitListStoppedPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListStoppedPayments200JSONResponse StoppedPaymentList
+
+func (response ListStoppedPayments200JSONResponse) VisitListStoppedPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStoppedPaymentsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListStoppedPaymentsdefaultApplicationProblemPlusJSONResponse) VisitListStoppedPaymentsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -52728,12 +56878,36 @@ type StrictServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(ctx context.Context, request GetAuditLineRequestObject) (GetAuditLineResponseObject, error)
+	// GetBlockRules Which block is proposed, and how long blocks can last
+	// (GET /block-rules)
+	GetBlockRules(ctx context.Context, request GetBlockRulesRequestObject) (GetBlockRulesResponseObject, error)
+	// SaveBlockRules Change the rules for blocks
+	// (PUT /block-rules)
+	SaveBlockRules(ctx context.Context, request SaveBlockRulesRequestObject) (SaveBlockRulesResponseObject, error)
 	// AcceptCash Count the cash that came to my drawer, and take it
 	// (POST /cash-moves/{id}/accept)
 	AcceptCash(ctx context.Context, request AcceptCashRequestObject) (AcceptCashResponseObject, error)
 	// RefuseCash Say no to cash on its way; it stays where it was
 	// (POST /cash-moves/{id}/refuse)
 	RefuseCash(ctx context.Context, request RefuseCashRequestObject) (RefuseCashResponseObject, error)
+	// ListClientBlocks Blocks of the clients of districts and branches
+	// (GET /client-blocks)
+	ListClientBlocks(ctx context.Context, request ListClientBlocksRequestObject) (ListClientBlocksResponseObject, error)
+	// CheckClientBlock Whom a block would touch, before anybody sends it
+	// (POST /client-blocks/check)
+	CheckClientBlock(ctx context.Context, request CheckClientBlockRequestObject) (CheckClientBlockResponseObject, error)
+	// GetClientBlock One block
+	// (GET /client-blocks/{id})
+	GetClientBlock(ctx context.Context, request GetClientBlockRequestObject) (GetClientBlockResponseObject, error)
+	// SaveClientBlock Block the clients of a district or of branches
+	// (PUT /client-blocks/{id})
+	SaveClientBlock(ctx context.Context, request SaveClientBlockRequestObject) (SaveClientBlockResponseObject, error)
+	// ChangeClientBlock Change the end of a block and who is left out
+	// (PUT /client-blocks/{id}/change)
+	ChangeClientBlock(ctx context.Context, request ChangeClientBlockRequestObject) (ChangeClientBlockResponseObject, error)
+	// StartUrgentBlock Block clients at once, in an emergency
+	// (PUT /client-blocks/{id}/urgent)
+	StartUrgentBlock(ctx context.Context, request StartUrgentBlockRequestObject) (StartUrgentBlockResponseObject, error)
 	// GetClientForm What a new client needs in an office
 	// (GET /client-form)
 	GetClientForm(ctx context.Context, request GetClientFormRequestObject) (GetClientFormResponseObject, error)
@@ -52791,6 +56965,9 @@ type StrictServerInterface interface {
 	// ListClientHistory What happened to a client, the newest first
 	// (GET /clients/{id}/history)
 	ListClientHistory(ctx context.Context, request ListClientHistoryRequestObject) (ListClientHistoryResponseObject, error)
+	// GetClientLimits What a client can take out now, and what limits it
+	// (GET /clients/{id}/limits)
+	GetClientLimits(ctx context.Context, request GetClientLimitsRequestObject) (GetClientLimitsResponseObject, error)
 	// LookAtClient Record that the data and papers were checked again
 	// (POST /clients/{id}/look)
 	LookAtClient(ctx context.Context, request LookAtClientRequestObject) (LookAtClientResponseObject, error)
@@ -53121,6 +57298,18 @@ type StrictServerInterface interface {
 	// SaveLevel Add or change an office level
 	// (PUT /levels/{id})
 	SaveLevel(ctx context.Context, request SaveLevelRequestObject) (SaveLevelResponseObject, error)
+	// ListLimitExceptions Exceptions for one client, one amount and one day
+	// (GET /limit-exceptions)
+	ListLimitExceptions(ctx context.Context, request ListLimitExceptionsRequestObject) (ListLimitExceptionsResponseObject, error)
+	// SaveLimitException Ask for an exception
+	// (PUT /limit-exceptions/{id})
+	SaveLimitException(ctx context.Context, request SaveLimitExceptionRequestObject) (SaveLimitExceptionResponseObject, error)
+	// GetLimitExceptionFile A paper of an exception
+	// (GET /limit-exceptions/{id}/files/{file})
+	GetLimitExceptionFile(ctx context.Context, request GetLimitExceptionFileRequestObject) (GetLimitExceptionFileResponseObject, error)
+	// TryLimits What a client of a branch could take out, without a client
+	// (POST /limit-trial)
+	TryLimits(ctx context.Context, request TryLimitsRequestObject) (TryLimitsResponseObject, error)
 	// ListLoanApplications Applications for loans, the newest first
 	// (GET /loan-applications)
 	ListLoanApplications(ctx context.Context, request ListLoanApplicationsRequestObject) (ListLoanApplicationsResponseObject, error)
@@ -53250,6 +57439,15 @@ type StrictServerInterface interface {
 	// ReturnToVault Bring cash back to the vault; whoever approves takes it
 	// (POST /my-drawer/return)
 	ReturnToVault(ctx context.Context, request ReturnToVaultRequestObject) (ReturnToVaultResponseObject, error)
+	// ListNationalLimits The most cash that a client may take out by the rules of the National Bank, the newest first
+	// (GET /national-limits)
+	ListNationalLimits(ctx context.Context, request ListNationalLimitsRequestObject) (ListNationalLimitsResponseObject, error)
+	// SaveNationalLimit Enter the amounts of the National Bank from a day on
+	// (PUT /national-limits/{id})
+	SaveNationalLimit(ctx context.Context, request SaveNationalLimitRequestObject) (SaveNationalLimitResponseObject, error)
+	// GetNationalLimitFile The letter or the directive
+	// (GET /national-limits/{id}/files/{file})
+	GetNationalLimitFile(ctx context.Context, request GetNationalLimitFileRequestObject) (GetNationalLimitFileResponseObject, error)
 	// ListNumberFormats How each kind of number is built
 	// (GET /number-formats)
 	ListNumberFormats(ctx context.Context, request ListNumberFormatsRequestObject) (ListNumberFormatsResponseObject, error)
@@ -53262,6 +57460,24 @@ type StrictServerInterface interface {
 	// TryNumber Is this number right
 	// (GET /number-formats/{kind}/try)
 	TryNumber(ctx context.Context, request TryNumberRequestObject) (TryNumberResponseObject, error)
+	// ListOfficeLimits Limits of districts and branches
+	// (GET /office-limits)
+	ListOfficeLimits(ctx context.Context, request ListOfficeLimitsRequestObject) (ListOfficeLimitsResponseObject, error)
+	// CheckOfficeLimit What a limit would have stopped, before anybody sends it
+	// (POST /office-limits/check)
+	CheckOfficeLimit(ctx context.Context, request CheckOfficeLimitRequestObject) (CheckOfficeLimitResponseObject, error)
+	// CountLimits How many limits and blocks there are and what they stopped today
+	// (GET /office-limits/numbers)
+	CountLimits(ctx context.Context, request CountLimitsRequestObject) (CountLimitsResponseObject, error)
+	// GetOfficeLimit One limit
+	// (GET /office-limits/{id})
+	GetOfficeLimit(ctx context.Context, request GetOfficeLimitRequestObject) (GetOfficeLimitResponseObject, error)
+	// SaveOfficeLimit Set a limit for a district or for branches
+	// (PUT /office-limits/{id})
+	SaveOfficeLimit(ctx context.Context, request SaveOfficeLimitRequestObject) (SaveOfficeLimitResponseObject, error)
+	// EndOfficeLimit End a limit
+	// (PUT /office-limits/{id}/end)
+	EndOfficeLimit(ctx context.Context, request EndOfficeLimitRequestObject) (EndOfficeLimitResponseObject, error)
 	// ChooseOffice Open offices of the whole institution, to choose where something goes
 	// (GET /office-names)
 	ChooseOffice(ctx context.Context, request ChooseOfficeRequestObject) (ChooseOfficeResponseObject, error)
@@ -53529,6 +57745,18 @@ type StrictServerInterface interface {
 	// ProveSignIn Sign in with a code
 	// (POST /sign-in/code)
 	ProveSignIn(ctx context.Context, request ProveSignInRequestObject) (ProveSignInResponseObject, error)
+	// ListSpecialLimits Special limits with a permit of the National Bank
+	// (GET /special-limits)
+	ListSpecialLimits(ctx context.Context, request ListSpecialLimitsRequestObject) (ListSpecialLimitsResponseObject, error)
+	// SaveSpecialLimit Ask for a special limit for a client with a permit
+	// (PUT /special-limits/{id})
+	SaveSpecialLimit(ctx context.Context, request SaveSpecialLimitRequestObject) (SaveSpecialLimitResponseObject, error)
+	// GetSpecialLimitFile The permit. The trail keeps who opens it
+	// (GET /special-limits/{id}/files/{file})
+	GetSpecialLimitFile(ctx context.Context, request GetSpecialLimitFileRequestObject) (GetSpecialLimitFileResponseObject, error)
+	// StopSpecialLimit Stop a special limit at once
+	// (PUT /special-limits/{id}/stop)
+	StopSpecialLimit(ctx context.Context, request StopSpecialLimitRequestObject) (StopSpecialLimitResponseObject, error)
 	// ListStandIns Who checks for whom
 	// (GET /stand-ins)
 	ListStandIns(ctx context.Context, request ListStandInsRequestObject) (ListStandInsResponseObject, error)
@@ -53538,6 +57766,9 @@ type StrictServerInterface interface {
 	// ListStandingInstructions Standing instructions, the newest first
 	// (GET /standing-instructions)
 	ListStandingInstructions(ctx context.Context, request ListStandingInstructionsRequestObject) (ListStandingInstructionsResponseObject, error)
+	// ListStoppedPayments Payments that a limit or a block stopped, the newest first
+	// (GET /stopped-payments)
+	ListStoppedPayments(ctx context.Context, request ListStoppedPaymentsRequestObject) (ListStoppedPaymentsResponseObject, error)
 	// ListSurveys The surveys of today with their questions
 	// (GET /surveys)
 	ListSurveys(ctx context.Context, request ListSurveysRequestObject) (ListSurveysResponseObject, error)
@@ -54936,6 +59167,63 @@ func (sh *strictHandler) GetAuditLine(w http.ResponseWriter, r *http.Request, id
 	}
 }
 
+// GetBlockRules operation middleware
+func (sh *strictHandler) GetBlockRules(w http.ResponseWriter, r *http.Request) {
+	var request GetBlockRulesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetBlockRules(ctx, request.(GetBlockRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetBlockRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetBlockRulesResponseObject); ok {
+		if err := validResponse.VisitGetBlockRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveBlockRules operation middleware
+func (sh *strictHandler) SaveBlockRules(w http.ResponseWriter, r *http.Request, params SaveBlockRulesParams) {
+	var request SaveBlockRulesRequestObject
+
+	request.Params = params
+
+	var body SaveBlockRulesJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveBlockRules(ctx, request.(SaveBlockRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveBlockRules")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveBlockRulesResponseObject); ok {
+		if err := validResponse.VisitSaveBlockRulesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // AcceptCash operation middleware
 func (sh *strictHandler) AcceptCash(w http.ResponseWriter, r *http.Request, id Id, params AcceptCashParams) {
 	var request AcceptCashRequestObject
@@ -54997,6 +59285,191 @@ func (sh *strictHandler) RefuseCash(w http.ResponseWriter, r *http.Request, id I
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RefuseCashResponseObject); ok {
 		if err := validResponse.VisitRefuseCashResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientBlocks operation middleware
+func (sh *strictHandler) ListClientBlocks(w http.ResponseWriter, r *http.Request, params ListClientBlocksParams) {
+	var request ListClientBlocksRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientBlocks(ctx, request.(ListClientBlocksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientBlocks")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientBlocksResponseObject); ok {
+		if err := validResponse.VisitListClientBlocksResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckClientBlock operation middleware
+func (sh *strictHandler) CheckClientBlock(w http.ResponseWriter, r *http.Request) {
+	var request CheckClientBlockRequestObject
+
+	var body CheckClientBlockJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CheckClientBlock(ctx, request.(CheckClientBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckClientBlock")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckClientBlockResponseObject); ok {
+		if err := validResponse.VisitCheckClientBlockResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientBlock operation middleware
+func (sh *strictHandler) GetClientBlock(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientBlockRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientBlock(ctx, request.(GetClientBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientBlock")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientBlockResponseObject); ok {
+		if err := validResponse.VisitGetClientBlockResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveClientBlock operation middleware
+func (sh *strictHandler) SaveClientBlock(w http.ResponseWriter, r *http.Request, id Id, params SaveClientBlockParams) {
+	var request SaveClientBlockRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveClientBlockJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveClientBlock(ctx, request.(SaveClientBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveClientBlock")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveClientBlockResponseObject); ok {
+		if err := validResponse.VisitSaveClientBlockResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeClientBlock operation middleware
+func (sh *strictHandler) ChangeClientBlock(w http.ResponseWriter, r *http.Request, id Id, params ChangeClientBlockParams) {
+	var request ChangeClientBlockRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ChangeClientBlockJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ChangeClientBlock(ctx, request.(ChangeClientBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeClientBlock")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ChangeClientBlockResponseObject); ok {
+		if err := validResponse.VisitChangeClientBlockResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartUrgentBlock operation middleware
+func (sh *strictHandler) StartUrgentBlock(w http.ResponseWriter, r *http.Request, id Id, params StartUrgentBlockParams) {
+	var request StartUrgentBlockRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StartUrgentBlockJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartUrgentBlock(ctx, request.(StartUrgentBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartUrgentBlock")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartUrgentBlockResponseObject); ok {
+		if err := validResponse.VisitStartUrgentBlockResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -55544,6 +60017,33 @@ func (sh *strictHandler) ListClientHistory(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListClientHistoryResponseObject); ok {
 		if err := validResponse.VisitListClientHistoryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientLimits operation middleware
+func (sh *strictHandler) GetClientLimits(w http.ResponseWriter, r *http.Request, id Id, params GetClientLimitsParams) {
+	var request GetClientLimitsRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientLimits(ctx, request.(GetClientLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientLimitsResponseObject); ok {
+		if err := validResponse.VisitGetClientLimitsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -58794,6 +63294,124 @@ func (sh *strictHandler) SaveLevel(w http.ResponseWriter, r *http.Request, id Id
 	}
 }
 
+// ListLimitExceptions operation middleware
+func (sh *strictHandler) ListLimitExceptions(w http.ResponseWriter, r *http.Request, params ListLimitExceptionsParams) {
+	var request ListLimitExceptionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListLimitExceptions(ctx, request.(ListLimitExceptionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLimitExceptions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListLimitExceptionsResponseObject); ok {
+		if err := validResponse.VisitListLimitExceptionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveLimitException operation middleware
+func (sh *strictHandler) SaveLimitException(w http.ResponseWriter, r *http.Request, id Id, params SaveLimitExceptionParams) {
+	var request SaveLimitExceptionRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveLimitExceptionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveLimitException(ctx, request.(SaveLimitExceptionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveLimitException")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveLimitExceptionResponseObject); ok {
+		if err := validResponse.VisitSaveLimitExceptionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetLimitExceptionFile operation middleware
+func (sh *strictHandler) GetLimitExceptionFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetLimitExceptionFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetLimitExceptionFile(ctx, request.(GetLimitExceptionFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLimitExceptionFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetLimitExceptionFileResponseObject); ok {
+		if err := validResponse.VisitGetLimitExceptionFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryLimits operation middleware
+func (sh *strictHandler) TryLimits(w http.ResponseWriter, r *http.Request) {
+	var request TryLimitsRequestObject
+
+	var body TryLimitsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryLimits(ctx, request.(TryLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryLimitsResponseObject); ok {
+		if err := validResponse.VisitTryLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListLoanApplications operation middleware
 func (sh *strictHandler) ListLoanApplications(w http.ResponseWriter, r *http.Request, params ListLoanApplicationsParams) {
 	var request ListLoanApplicationsRequestObject
@@ -60034,6 +64652,91 @@ func (sh *strictHandler) ReturnToVault(w http.ResponseWriter, r *http.Request, p
 	}
 }
 
+// ListNationalLimits operation middleware
+func (sh *strictHandler) ListNationalLimits(w http.ResponseWriter, r *http.Request) {
+	var request ListNationalLimitsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListNationalLimits(ctx, request.(ListNationalLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListNationalLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListNationalLimitsResponseObject); ok {
+		if err := validResponse.VisitListNationalLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveNationalLimit operation middleware
+func (sh *strictHandler) SaveNationalLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveNationalLimitParams) {
+	var request SaveNationalLimitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveNationalLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveNationalLimit(ctx, request.(SaveNationalLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveNationalLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveNationalLimitResponseObject); ok {
+		if err := validResponse.VisitSaveNationalLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetNationalLimitFile operation middleware
+func (sh *strictHandler) GetNationalLimitFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetNationalLimitFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetNationalLimitFile(ctx, request.(GetNationalLimitFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetNationalLimitFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetNationalLimitFileResponseObject); ok {
+		if err := validResponse.VisitGetNationalLimitFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListNumberFormats operation middleware
 func (sh *strictHandler) ListNumberFormats(w http.ResponseWriter, r *http.Request) {
 	var request ListNumberFormatsRequestObject
@@ -60138,6 +64841,181 @@ func (sh *strictHandler) TryNumber(w http.ResponseWriter, r *http.Request, kind 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(TryNumberResponseObject); ok {
 		if err := validResponse.VisitTryNumberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListOfficeLimits operation middleware
+func (sh *strictHandler) ListOfficeLimits(w http.ResponseWriter, r *http.Request, params ListOfficeLimitsParams) {
+	var request ListOfficeLimitsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListOfficeLimits(ctx, request.(ListOfficeLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOfficeLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListOfficeLimitsResponseObject); ok {
+		if err := validResponse.VisitListOfficeLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CheckOfficeLimit operation middleware
+func (sh *strictHandler) CheckOfficeLimit(w http.ResponseWriter, r *http.Request) {
+	var request CheckOfficeLimitRequestObject
+
+	var body CheckOfficeLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CheckOfficeLimit(ctx, request.(CheckOfficeLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckOfficeLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CheckOfficeLimitResponseObject); ok {
+		if err := validResponse.VisitCheckOfficeLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountLimits operation middleware
+func (sh *strictHandler) CountLimits(w http.ResponseWriter, r *http.Request) {
+	var request CountLimitsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountLimits(ctx, request.(CountLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountLimitsResponseObject); ok {
+		if err := validResponse.VisitCountLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetOfficeLimit operation middleware
+func (sh *strictHandler) GetOfficeLimit(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetOfficeLimitRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetOfficeLimit(ctx, request.(GetOfficeLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOfficeLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetOfficeLimitResponseObject); ok {
+		if err := validResponse.VisitGetOfficeLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveOfficeLimit operation middleware
+func (sh *strictHandler) SaveOfficeLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveOfficeLimitParams) {
+	var request SaveOfficeLimitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveOfficeLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveOfficeLimit(ctx, request.(SaveOfficeLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveOfficeLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveOfficeLimitResponseObject); ok {
+		if err := validResponse.VisitSaveOfficeLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// EndOfficeLimit operation middleware
+func (sh *strictHandler) EndOfficeLimit(w http.ResponseWriter, r *http.Request, id Id, params EndOfficeLimitParams) {
+	var request EndOfficeLimitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body EndOfficeLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.EndOfficeLimit(ctx, request.(EndOfficeLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "EndOfficeLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(EndOfficeLimitResponseObject); ok {
+		if err := validResponse.VisitEndOfficeLimitResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -62772,6 +67650,127 @@ func (sh *strictHandler) ProveSignIn(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// ListSpecialLimits operation middleware
+func (sh *strictHandler) ListSpecialLimits(w http.ResponseWriter, r *http.Request, params ListSpecialLimitsParams) {
+	var request ListSpecialLimitsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListSpecialLimits(ctx, request.(ListSpecialLimitsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSpecialLimits")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSpecialLimitsResponseObject); ok {
+		if err := validResponse.VisitListSpecialLimitsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveSpecialLimit operation middleware
+func (sh *strictHandler) SaveSpecialLimit(w http.ResponseWriter, r *http.Request, id Id, params SaveSpecialLimitParams) {
+	var request SaveSpecialLimitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveSpecialLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveSpecialLimit(ctx, request.(SaveSpecialLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveSpecialLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveSpecialLimitResponseObject); ok {
+		if err := validResponse.VisitSaveSpecialLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSpecialLimitFile operation middleware
+func (sh *strictHandler) GetSpecialLimitFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetSpecialLimitFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetSpecialLimitFile(ctx, request.(GetSpecialLimitFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSpecialLimitFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSpecialLimitFileResponseObject); ok {
+		if err := validResponse.VisitGetSpecialLimitFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopSpecialLimit operation middleware
+func (sh *strictHandler) StopSpecialLimit(w http.ResponseWriter, r *http.Request, id Id, params StopSpecialLimitParams) {
+	var request StopSpecialLimitRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StopSpecialLimitJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopSpecialLimit(ctx, request.(StopSpecialLimitRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopSpecialLimit")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopSpecialLimitResponseObject); ok {
+		if err := validResponse.VisitStopSpecialLimitResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListStandIns operation middleware
 func (sh *strictHandler) ListStandIns(w http.ResponseWriter, r *http.Request, params ListStandInsParams) {
 	var request ListStandInsRequestObject
@@ -62851,6 +67850,32 @@ func (sh *strictHandler) ListStandingInstructions(w http.ResponseWriter, r *http
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListStandingInstructionsResponseObject); ok {
 		if err := validResponse.VisitListStandingInstructionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListStoppedPayments operation middleware
+func (sh *strictHandler) ListStoppedPayments(w http.ResponseWriter, r *http.Request, params ListStoppedPaymentsParams) {
+	var request ListStoppedPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListStoppedPayments(ctx, request.(ListStoppedPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStoppedPayments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListStoppedPaymentsResponseObject); ok {
+		if err := validResponse.VisitListStoppedPaymentsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

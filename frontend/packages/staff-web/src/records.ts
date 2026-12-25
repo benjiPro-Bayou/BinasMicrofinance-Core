@@ -17,6 +17,7 @@ export const records: Record<string, string> = {
   'collateral.item': 'Security of a client', 'surveys.survey': 'Survey of a client',
   'loans.application': 'Loan application', 'loans.rule': 'Rules for loans', 'loans.connection': 'Connected clients',
   'accounts.account': 'Account', 'shares.account': 'Share account', 'shares.dividend': 'Dividend',
+  'limits.limit': 'Limit of an office', 'limits.national': 'Limits of the National Bank', 'limits.special': 'Special limit', 'limits.exception': 'Exception', 'limits.block': 'Client block', 'limits.rule': 'Rules for blocks',
   'watch.list': 'Watch list', 'watch.load': 'File with names', 'watch.rule': 'When names are alike', 'watch.hit': 'Name like one on a list', 'watch.found': 'Names like those on a list',
 };
 /** Groups and centers are kept like clients, so only the action tells them apart. */

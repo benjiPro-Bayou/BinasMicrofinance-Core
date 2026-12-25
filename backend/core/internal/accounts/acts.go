@@ -377,14 +377,14 @@ func (m *Module) close(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.
 			if to.currency != h.currency {
 				return 0, small("to_id", "this account has another currency")
 			}
-			p = h.payment(coreapi.MoveTransfer, left.Neg(), uuid.Nil)
+			p = h.sends(to, left)
 			b.move(move{h: h, kind: coreapi.MoveTransfer, amount: left.Neg()})
 			if err := m.enters(ctx, tx, c, &b, to, left); err != nil {
 				return 0, err
 			}
 		default:
 			p = h.payment(coreapi.MoveWithdrawal, left.Neg(), *in.PaymentTypeId)
-			place, err := m.way(ctx, tx, c, h, p)
+			place, err := m.way(ctx, tx, c, h, &p)
 			if err != nil {
 				return 0, err
 			}

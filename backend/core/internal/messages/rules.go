@@ -3,6 +3,7 @@ package messages
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"regexp"
 	"slices"
@@ -444,4 +445,15 @@ func (m *Module) Today(ctx context.Context, i Institution) (coreapi.DeliveryCoun
 	defer cancel()
 	c, err := inside.Ask[inside.DayCount](ctx, m.message, i, "GET", "/deliveries/today", nil)
 	return coreapi.DeliveryCount{Sent: c.Sent, Delivered: c.Delivered, Second: c.Second, Failed: c.Failed}, away(err)
+}
+
+// Texts gives the text of a message in all languages that have one, for a
+// module that lets somebody change it for one time.
+func (m *Module) Texts(ctx context.Context, q database.Querier, kind string) ([]coreapi.MessageText, error) {
+	k, known := m.find(kind)
+	if !known {
+		return nil, fmt.Errorf("messages: there is no %q", kind)
+	}
+	r, err := m.rule(ctx, q, k)
+	return r.texts, err
 }

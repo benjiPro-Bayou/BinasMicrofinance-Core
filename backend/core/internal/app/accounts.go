@@ -142,6 +142,9 @@ func (a *App) ListStandingInstructions(ctx context.Context, r coreapi.ListStandi
 
 func (a *App) OpenAccount(ctx context.Context, r coreapi.OpenAccountRequestObject) (coreapi.OpenAccountResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		if err := a.limits.Opens(ctx, tx, r.Body.ClientId, r.Body.ProductId); err != nil {
+			return 0, err
+		}
 		return a.accounts.Open(ctx, tx, c, r.Id, *r.Body)
 	})
 	if err != nil {
