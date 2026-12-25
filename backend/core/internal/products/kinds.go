@@ -156,7 +156,7 @@ func init() {
 		{ItemDescription: coreapi.ItemDescription{Kind: Savings, Group: GroupProduct, Name: "Savings product", Plural: "Savings products", ShortName: true,
 			Columns: []string{"rate", "opening_least", "overdraft"},
 			Sections: []coreapi.ItemSection{
-				section("Details", currency(), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
+				section("Details", currency(), item("account_type", "Account type", accountType, hint("Who can have it and who signs. Empty: any one client, alone")), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
 				section("Interest",
 					percent("rate", "Interest % a year", must), choice("compounding", "Compounding", compoundings, must), choice("posted", "Posted", postings, must),
 					choice("calculated_on", "Calculated on", []string{"daily: Daily balance", "average: Average daily balance"}, must), choice("days_year", "Days in a year", yearDays, must)),
@@ -179,7 +179,7 @@ func init() {
 		{ItemDescription: coreapi.ItemDescription{Kind: FixedDeposit, Group: GroupProduct, Name: "Fixed deposit", Plural: "Fixed deposits", ShortName: true,
 			Columns: []string{"deposit_least", "deposit_most", "term_least", "term_most", "term_unit"},
 			Sections: []coreapi.ItemSection{
-				section("Details", currency(), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
+				section("Details", currency(), item("account_type", "Account type", accountType, hint("Who can have it and who signs. Empty: any one client, alone")), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
 				section("Terms", amount("deposit_least", "Smallest deposit"), amount("deposit_usual", "Usual deposit", must), amount("deposit_most", "Largest deposit"),
 					choice("compounding", "Compounding", compoundings, must), choice("posted", "Posted", append([]string{"end: At the end"}, postings...), must), choice("days_year", "Days in a year", yearDays, must)),
 				section("Rules", depositRules()...),
@@ -193,7 +193,7 @@ func init() {
 		{ItemDescription: coreapi.ItemDescription{Kind: RecurringDeposit, Group: GroupProduct, Name: "Recurring deposit", Plural: "Recurring deposits", ShortName: true,
 			Columns: []string{"deposit_least", "deposit_most", "every", "unit", "term_least", "term_most", "term_unit"},
 			Sections: []coreapi.ItemSection{
-				section("Details", currency(), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
+				section("Details", currency(), item("account_type", "Account type", accountType, hint("Who can have it and who signs. Empty: any one client, alone")), with("description", "Description", coreapi.FieldLongText, []option{func(f *field) { n := 500; f.Longest = &n }})),
 				section("Terms", amount("deposit_least", "Smallest deposit"), amount("deposit_usual", "Usual deposit", must), amount("deposit_most", "Largest deposit"),
 					number("every", "Paid in every", 1, 366, must, start("1")), choice("unit", "Unit", units, must),
 					choice("compounding", "Compounding", compoundings, must), choice("posted", "Posted", append([]string{"end: At the end"}, postings...), must), choice("days_year", "Days in a year", yearDays, must)),
@@ -219,6 +219,7 @@ func init() {
 			Sample: []field{number("shares", "Shares", 1, 999999999, must, start("10")), dated("date", "On", must)}},
 			check: checkShare, try: tryShare},
 	}
+	kinds = append(kinds, accountTypeKind())
 	kinds = append(kinds, priceKinds()...)
 	kinds = append(kinds, ruleKind())
 	kinds = append(kinds, riskKinds()...)

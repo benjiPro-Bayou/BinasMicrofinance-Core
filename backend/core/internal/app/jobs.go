@@ -23,13 +23,17 @@ import (
 // order is part of the program: a wrong one would take wrong interest and
 // penalties. The empty places are filled by the modules of the later stages.
 func regularJobs() []jobs.Job {
+	own := accountSteps()
 	return []jobs.Job{
 		{Name: jobs.DayEnd, Text: "Day end", Steps: []jobs.Step{
 			{Name: "cash", Text: "Check that all cash drawers are closed and counted", Later: "Cash and teller"},
+			own["stops"],
 			{Name: "partners", Text: "Take over the last payments of partners", Later: "Partners"},
 			{Name: "automatic", Text: "Standing instructions and automatic loan payments", Later: "Savings and loans"},
+			own["charges"],
 			{Name: "late", Text: "Count late days and add penalties", Later: "Loans"},
-			{Name: "interest", Text: "Calculate and book interest with tax", Later: "Savings and loans"},
+			own["interest"],
+			own["unused"],
 			{Name: "month", Text: "Revaluation and provisions at the end of a month", Later: "Month and year end"},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
 			{Name: "date", Text: "Move to the next business date", Moves: true, Whole: organisation.NextBusinessDate},

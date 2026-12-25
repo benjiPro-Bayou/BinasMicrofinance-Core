@@ -24,6 +24,8 @@ groups: [organisation, products, clients]
 # types and the questions are settings of products.
 collateral: [organisation, products, clients, files]
 surveys: [organisation, products, clients]
+# Savings and deposits of clients. The ledger keeps their balances.
+accounts: [organisation, ledger, numbers, calculation, products, clients]
 # A report is seen by roles, and names offices and ledger accounts.
 reports: [organisation, access, ledger]
 # What a row of a file means comes from outside, as with a job.
