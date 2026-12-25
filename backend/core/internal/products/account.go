@@ -406,3 +406,13 @@ func Named(ctx context.Context, q database.Querier, kinds ...string) (map[string
 	}
 	return out, nil
 }
+
+// ControlAccounts gives the accounts in the ledger that hold the savings and
+// deposits of clients, also those that a product had earlier.
+func ControlAccounts(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT (content->>'control')::uuid FROM products.version WHERE content->>'control' IS NOT NULL`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
