@@ -948,11 +948,18 @@ far. Decisions: `docs/decisions/0037-compliance.md`.
 | Criterion | Proven by | Limits |
 |---|---|---|
 | A15.4 a rule is changed in the portal; each alert has an owner, a decision and a reason; other staff do not see the case | `TestRulesThatLookAtPayments`, `TestCasesThatNobodyElseSees`: with a teller, a loan officer, a branch manager, an administrator and an auditor | No pages yet |
+| A15.5 a risky payment waits before money leaves | `TestRiskyPaymentsWait`: cash, a transfer, a woken account and money sent by name | The four rules are off until compliance turns them on. Cards and apps come in stages 3 and 4 |
+| A15.8 the first and the corrected file both stay, with receipt and both names (large cash) | `TestLargeCash` | |
 
 Limits:
 
 - **The amounts are samples** until somebody from compliance confirms them.
-- Not built yet: large cash, payments that wait for a risk, ratios, and reports for the authority.
+- Not built yet: ratios, and reports for the authority.
+- Large cash counts only in the currency of the institution. Cash that is paid to the receiver of money
+  sent by name does not count, because the receiver is no client.
+- The legal amount for large cash (300,000 ETB) is a sample from a letter of 2017. The days to answer are the same as
+  for alerts.
+- The time of the question inside a payment was not measured under load. That is part of 2L.
 - The rules count only in the currency of the institution. Money sent by name does not go through an
   account, so these rules do not see it.
 - The rules look at payments since the installation of this version, and at 90 days before it as history.

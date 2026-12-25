@@ -55,4 +55,4 @@ approvals: [organisation, messages, access, files]
 # with an application that is ready; its money goes through savings accounts.
 loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits]
 # What rules find in payments, and the cases of the compliance office.
-monitoring: [organisation, messages, access, ledger, clients, accounts, files]
+monitoring: [organisation, messages, access, ledger, clients, accounts, files, cash, counter, remittances]

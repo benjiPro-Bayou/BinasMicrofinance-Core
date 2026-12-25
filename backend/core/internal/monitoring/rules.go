@@ -17,15 +17,19 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
-var kinds = []coreapi.MonitoringRuleKind{coreapi.RuleUnusual, coreapi.RuleManySmall, coreapi.RuleInAndOut, coreapi.RuleSlept}
+var kinds = []coreapi.MonitoringRuleKind{coreapi.RuleUnusual, coreapi.RuleManySmall, coreapi.RuleInAndOut, coreapi.RuleSlept, coreapi.RuleLargeCash,
+	coreapi.RuleHoldNew, coreapi.RuleHoldFast, coreapi.RuleHoldSlept, coreapi.RuleHoldSent}
 
 var ruleNames = map[coreapi.MonitoringRuleKind]string{
 	coreapi.RuleUnusual: "Far more than usual", coreapi.RuleManySmall: "Many small cash deposits",
 	coreapi.RuleInAndOut: "Money comes in and leaves at once", coreapi.RuleSlept: "An account that slept is used",
+	coreapi.RuleLargeCash: "Large cash on one day",
+	coreapi.RuleHoldNew:   "Payment waits: much money leaves a new client", coreapi.RuleHoldFast: "Payment waits: money that just came leaves",
+	coreapi.RuleHoldSlept: "Payment waits: an account that slept is used", coreapi.RuleHoldSent: "Payment waits: money sent by name is fetched soon",
 }
 
 func hasPercent(k coreapi.MonitoringRuleKind) bool {
-	return k == coreapi.RuleManySmall || k == coreapi.RuleInAndOut
+	return k == coreapi.RuleManySmall || k == coreapi.RuleInAndOut || k == coreapi.RuleHoldFast
 }
 func hasTimes(k coreapi.MonitoringRuleKind) bool {
 	return k == coreapi.RuleUnusual || k == coreapi.RuleManySmall
@@ -120,7 +124,7 @@ func SaveRule(ctx context.Context, tx pgx.Tx, c change.Record, kind coreapi.Moni
 		return 0, err
 	}
 	amount, err := money.Parse(in.Amount, currency)
-	if err != nil || amount.Decimal().IsNegative() || !amount.IsPositive() && kind != coreapi.RuleSlept {
+	if err != nil || amount.Decimal().IsNegative() || !amount.IsPositive() && kind != coreapi.RuleSlept && kind != coreapi.RuleHoldSlept {
 		return 0, httpapi.Wrong("amount", "amount_wrong", "write an amount above zero with the decimals of the currency")
 	}
 	return record.Save(ctx, tx, c, audit.Line{Record: ruleRecord}, in.Version, map[string]error{"rule_pkey": record.Changed}, func() (*map[string]any, error) {
@@ -178,6 +182,8 @@ type Start struct {
 		Percent *int                       `json:"percent"`
 		Times   *int                       `json:"times"`
 		Days    int                        `json:"days"`
+		// Off: a sample must not stop real payments before somebody looked at it.
+		Off bool `json:"off"`
 	} `json:"rules"`
 	Alerts int `json:"alert_days"`
 	Cases  int `json:"case_days"`
@@ -185,7 +191,7 @@ type Start struct {
 
 func Install(ctx context.Context, tx pgx.Tx, c change.Record, s Start) error {
 	for _, r := range s.Rules {
-		if _, err := SaveRule(ctx, tx, c, r.Rule, coreapi.MonitoringRuleInput{Active: true, Amount: r.Amount, Percent: r.Percent, Times: r.Times, Days: r.Days, Reason: "Sample of the start file"}); err != nil {
+		if _, err := SaveRule(ctx, tx, c, r.Rule, coreapi.MonitoringRuleInput{Active: !r.Off, Amount: r.Amount, Percent: r.Percent, Times: r.Times, Days: r.Days, Reason: "Sample of the start file"}); err != nil {
 			return err
 		}
 	}

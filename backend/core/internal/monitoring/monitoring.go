@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
@@ -34,6 +35,8 @@ import (
 const (
 	AlertRecord = "monitoring.alert"
 	CaseRecord  = "monitoring.case"
+	LargeRecord = "monitoring.large"
+	HeldRecord  = "monitoring.payment"
 	ruleRecord  = "monitoring.rule"
 )
 
@@ -41,11 +44,17 @@ const (
 const (
 	decidesAlerts action.Name = "monitoring.alert.decide"
 	decidesCases  action.Name = "monitoring.case.decide"
+	decidesHeld   action.Name = "monitoring.payment.decide"
+	savesLarge    action.Name = "monitoring.large.save"
 )
 
 const (
-	yours = "monitoring.yours"
-	late  = "monitoring.late"
+	yours    = "monitoring.yours"
+	late     = "monitoring.late"
+	lateCash = "monitoring.late_cash"
+	waiting  = "monitoring.waiting"
+	letGo    = "monitoring.let_go"
+	notDone  = "monitoring.refused"
 )
 
 func Actions() []action.Definition {
@@ -63,18 +72,29 @@ func Actions() []action.Definition {
 		{Name: "monitoring.case.pass", Kind: action.Change, Text: "Give a case to somebody else", Needs: both},
 		{Name: decidesCases, Kind: action.Change, Text: "Decide about a case, and write the report for the authority", Needs: both},
 		{Name: "monitoring.case.receipt", Kind: action.Change, Text: "Write down that the authority has a report about a case", Needs: both},
+		{Name: "monitoring.payment.view", Kind: action.View, Secret: true, Text: "See payments that wait because a rule calls them risky", Needs: see},
+		{Name: decidesHeld, Kind: action.Change, Text: "Let a risky payment go, or refuse it", Needs: append([]action.Name{"monitoring.payment.view"}, see...)},
+		{Name: "monitoring.large.view", Kind: action.View, Secret: true, Text: "See days with large cash", Needs: see},
+		{Name: "monitoring.large.file", Kind: action.View, Text: "Take out the file about large cash, with all numbers of the client", Needs: append([]action.Name{"monitoring.large.view"}, see...)},
+		{Name: savesLarge, Kind: action.Change, Text: "Write the facts about large cash and make the file", Needs: append([]action.Name{"monitoring.large.view"}, see...)},
+		{Name: "monitoring.large.receipt", Kind: action.Change, Text: "Write down that the authority has a file about large cash", Needs: append([]action.Name{"monitoring.large.view"}, see...)},
 	}
 }
 
 // Messages name no client and no case: others see on their screens and in the
 // list of deliveries that a message went out.
 func Messages() []messages.Kind {
-	kind := func(kind, name, title, body string) messages.Kind {
-		return messages.Kind{Kind: kind, Name: name, Group: "Compliance", Class: inside.SecurityClass, First: []string{inside.Email}, Title: title, Body: body}
+	amount := messages.Field{Name: "amount", Text: "Currency and amount", Sample: "ETB 45,000.00"}
+	kind := func(kind, name, title, body string, fields ...messages.Field) messages.Kind {
+		return messages.Kind{Kind: kind, Name: name, Group: "Compliance", Class: inside.SecurityClass, Fields: fields, First: []string{inside.Email}, Title: title, Body: body}
 	}
 	return []messages.Kind{
 		kind(yours, "Something new under Compliance", "Something new for you", "Something new waits for you under Compliance in the office portal."),
 		kind(late, "Something is late under Compliance", "Something of yours is late", "Something under Compliance in the office portal should be done by now."),
+		kind(lateCash, "A report about large cash is late", "A report about large cash is late", "The authority should have a report about large cash by now. Look under Compliance in the office portal."),
+		kind(waiting, "A payment waits for compliance", "A payment waits for you", "A payment waits for an answer under Compliance in the office portal. After 4 hours it is refused."),
+		kind(letGo, "A payment that waited can be done", "The payment can be done now", "The payment of [amount] that waited can be done now. Do it again today, with the client.", amount),
+		kind(notDone, "A payment that waited was refused", "The payment was refused", "Head office refused the payment of [amount]. Do not pay it.", amount),
 	}
 }
 
@@ -99,11 +119,21 @@ type Module struct {
 
 // Join makes alerts and cases go along when a client moves or two records are
 // joined.
-func (m *Module) Join(c *clients.Module) {
+func (m *Module) Join(c *clients.Module, a *accounts.Module) {
+	a.Checks = append(a.Checks, m.Before)
+	limits := a.Refused
+	a.Refused = func(ctx context.Context, tx pgx.Tx, why error) (bool, error) {
+		if held, err := KeepHold(ctx, tx, why, nil); held || err != nil {
+			return false, err // the next night tries it again
+		}
+		return limits(ctx, tx, why)
+	}
 	c.Joined = append(c.Joined, func(ctx context.Context, tx pgx.Tx, _ change.Record, from, to uuid.UUID) error {
 		for _, sql := range []string{
 			`UPDATE monitoring.alert SET client_id = $2 WHERE client_id = $1`,
 			`UPDATE monitoring.inquiry SET client_id = $2 WHERE client_id = $1`,
+			`UPDATE monitoring.held SET client_id = $2 WHERE client_id = $1`,
+			`UPDATE monitoring.large l SET client_id = $2 WHERE client_id = $1 AND NOT EXISTS (SELECT FROM monitoring.large o WHERE o.client_id = $2 AND o.currency = l.currency AND o.on_day = l.on_day)`,
 			`WITH old AS (DELETE FROM monitoring.day WHERE client_id = $1 RETURNING *)
 				INSERT INTO monitoring.day AS d SELECT $2::uuid, currency, on_day, money_in, money_out, cash_in, cash_out, lent, payments FROM old ` + adds,
 		} {
@@ -114,7 +144,7 @@ func (m *Module) Join(c *clients.Module) {
 		return nil
 	})
 	c.Moved = append(c.Moved, func(ctx context.Context, tx pgx.Tx, _ *personal.Keys, _ change.Record, client uuid.UUID, w clients.Way) error {
-		for _, table := range []string{"alert", "inquiry"} {
+		for _, table := range []string{"alert", "inquiry", "large"} {
 			if _, err := tx.Exec(ctx, `UPDATE monitoring.`+table+` SET office_id = $2 WHERE client_id = $1`, client, w.To); err != nil {
 				return err
 			}
@@ -181,7 +211,7 @@ func (w *chosen) about(ctx context.Context, q database.Querier, letter string, c
 		return nil
 	}
 	words := strings.ToUpper(strings.TrimSpace(*search))
-	if number, err := strconv.ParseInt(strings.TrimPrefix(words, letter+"-"), 10, 64); err == nil {
+	if number, err := strconv.ParseInt(strings.TrimPrefix(words, letter+"-"), 10, 64); err == nil && letter != "" {
 		w.and(`x.number = ?`, number)
 		return nil
 	}
@@ -234,10 +264,12 @@ func Numbers(ctx context.Context, q database.Querier) (out coreapi.MonitoringNum
 	}
 	_, _, n := today.Parts()
 	err = q.QueryRow(ctx, `
-		SELECT a.*, c.*, r.* FROM
+		SELECT a.*, c.*, r.*, h.*, l.* FROM
 			(SELECT count(*), count(*) FILTER (WHERE owner_id = $2), count(*) FILTER (WHERE due_on < $3) FROM monitoring.alert WHERE state = 'open' AND ($1::uuid[] IS NULL OR office_id = ANY($1))) a,
 			(SELECT count(*), count(*) FILTER (WHERE owner_id = $2), count(*) FILTER (WHERE due_on < $3) FROM monitoring.inquiry WHERE state <> 'closed' AND ($1::uuid[] IS NULL OR office_id = ANY($1))) c,
-			(SELECT count(*) FROM monitoring.inquiry WHERE sent_on >= $4 AND ($1::uuid[] IS NULL OR office_id = ANY($1))) r`,
-		reach.List(ctx), me.ID, today, today.Add(1-n)).Scan(&out.Alerts, &out.AlertsMine, &out.AlertsLate, &out.Cases, &out.CasesMine, &out.CasesLate, &out.Reported)
+			(SELECT count(*) FROM monitoring.inquiry WHERE sent_on >= $4 AND ($1::uuid[] IS NULL OR office_id = ANY($1))) r,
+			(SELECT count(*) FROM monitoring.held WHERE state = 'waiting' AND held_at > clock_timestamp() - interval '4 hours' AND ($1::uuid[] IS NULL OR office_id = ANY($1))) h,
+			(SELECT count(*), count(*) FILTER (WHERE due_on < $3) FROM monitoring.large WHERE state IN ('open', 'ready') AND ($1::uuid[] IS NULL OR office_id = ANY($1))) l`,
+		reach.List(ctx), me.ID, today, today.Add(1-n)).Scan(&out.Alerts, &out.AlertsMine, &out.AlertsLate, &out.Cases, &out.CasesMine, &out.CasesLate, &out.Reported, &out.Payments, &out.Large, &out.LargeLate)
 	return out, err
 }

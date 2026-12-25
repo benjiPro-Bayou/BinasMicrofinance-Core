@@ -4104,6 +4104,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/monitoring/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments that wait because a rule calls them risky */
+        get: operations["listHeldPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/payments/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let a payment go, or refuse it */
+        post: operations["decideHeldPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/large-cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Days on which a client paid or got much cash */
+        get: operations["listLargeCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/large-cash/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One such day with its payments and files */
+        get: operations["getLargeCash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/large-cash/{id}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write what the authority wants to know, and make the file */
+        post: operations["saveLargeFacts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/large-cash/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down that the authority has the newest file */
+        post: operations["keepLargeReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monitoring/large-cash/{id}/files/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A file for the authority, as it was made */
+        get: operations["getLargeFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/officers": {
         parameters: {
             query?: never;
@@ -11266,9 +11385,12 @@ export interface components {
         /**
          * @description unusual: far more in one day than this client usually moves. many_small: many cash deposits just below an
          *     amount. in_and_out: money comes in and leaves at once. slept: money leaves an account that nobody used for long.
+         *     large_cash: cash of one client on one day that the authority wants to know. Those with hold_ make a payment wait before it is
+         *     done. hold_new: much money leaves a client who is new. hold_fast: most of what just came in leaves. hold_slept:
+         *     money leaves an account that was just woken. hold_sent: money sent by name is fetched very soon.
          * @enum {string}
          */
-        MonitoringRuleKind: "unusual" | "many_small" | "in_and_out" | "slept";
+        MonitoringRuleKind: "unusual" | "many_small" | "in_and_out" | "slept" | "large_cash" | "hold_new" | "hold_fast" | "hold_slept" | "hold_sent";
         MonitoringRule: {
             rule: components["schemas"]["MonitoringRuleKind"];
             active: boolean;
@@ -11332,6 +11454,18 @@ export interface components {
              * @description Reports that the authority got this month
              */
             reported: number;
+            /**
+             * Format: int64
+             * @description Payments that wait
+             */
+            payments: number;
+            /**
+             * Format: int64
+             * @description Days with large cash that the authority does not know yet
+             */
+            large: number;
+            /** Format: int64 */
+            large_late: number;
         };
         MonitoringPass: {
             version: components["schemas"]["Version"];
@@ -11494,6 +11628,112 @@ export interface components {
             version: components["schemas"]["Version"];
             sent_on: components["schemas"]["Day"];
             receipt: string;
+        };
+        HeldPayment: {
+            /** Format: uuid */
+            id: string;
+            rule: components["schemas"]["MonitoringRuleKind"];
+            /** @enum {string} */
+            kind: "withdrawal" | "transfer" | "remittance";
+            client: components["schemas"]["Named"];
+            to?: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            /** @description The number of the account */
+            account?: string;
+            currency: string;
+            amount: components["schemas"]["Amount"];
+            /** @description Not there for a payment order at night */
+            asked_by?: string;
+            /** Format: date-time */
+            held_at: string;
+            /**
+             * Format: date-time
+             * @description Without an answer until then it is refused
+             */
+            until: string;
+            /**
+             * @description let_go: it can be done now. used: it was done. over: nobody answered in time
+             * @enum {string}
+             */
+            state: "waiting" | "let_go" | "used" | "refused" | "over";
+            reason?: string;
+            decided_by?: string;
+            version: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        HeldPaymentList: {
+            items: components["schemas"]["HeldPayment"][];
+            next?: string;
+        };
+        HeldDecision: {
+            version: components["schemas"]["Version"];
+            let_go: boolean;
+            reason: string;
+        };
+        LargeCash: {
+            /** Format: uuid */
+            id: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            currency: string;
+            day: components["schemas"]["Day"];
+            cash_in: components["schemas"]["Amount"];
+            cash_out: components["schemas"]["Amount"];
+            due_on: components["schemas"]["Day"];
+            late: boolean;
+            /**
+             * @description open: facts are missing, or payments came after the last file. ready: the file can be sent. dropped: a payment was taken back and the day is below the amount
+             * @enum {string}
+             */
+            state: "open" | "ready" | "sent" | "dropped";
+            version: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        LargeCashList: {
+            items: components["schemas"]["LargeCash"][];
+            next?: string;
+        };
+        LargePayment: {
+            /** Format: date-time */
+            at: string;
+            office: string;
+            what: string;
+            /** @description The client brought the money */
+            in: boolean;
+            amount: components["schemas"]["Amount"];
+            receipt: string;
+            account?: string;
+            /** @description Who came instead of the client */
+            person?: string;
+        };
+        LargeFile: {
+            number: number;
+            /** @description Where the money comes from */
+            origin: string;
+            purpose: string;
+            person?: string;
+            cash_in: components["schemas"]["Amount"];
+            cash_out: components["schemas"]["Amount"];
+            made_by: string;
+            approved_by?: string;
+            sent_on?: components["schemas"]["Day"];
+            receipt?: string;
+        };
+        LargeCashFull: {
+            large: components["schemas"]["LargeCash"];
+            client_number: string;
+            /** @description What the authority wants to know of the client and nobody wrote down */
+            missing: ("identity" | "address" | "phone")[];
+            payments: components["schemas"]["LargePayment"][];
+            /** @description The newest first */
+            files: components["schemas"]["LargeFile"][];
+        };
+        LargeFacts: {
+            version: components["schemas"]["Version"];
+            origin: string;
+            purpose: string;
+            /** @description Who came, if it was not the client */
+            person?: string;
         };
         Officer: {
             staff?: components["schemas"]["Named"];
@@ -22361,6 +22601,205 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listHeldPayments: {
+        parameters: {
+            query?: {
+                /** @description Which ones */
+                list?: "waiting" | "decided";
+                /** @description Of one client */
+                client?: string;
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The name of the client */
+                search?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payments that wait because a rule calls them risky */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeldPaymentList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideHeldPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeldDecision"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLargeCash: {
+        parameters: {
+            query?: {
+                /** @description Which ones */
+                list?: "open" | "ready" | "sent";
+                /** @description Of one client */
+                client?: string;
+                /** @description Of an office and those below it */
+                office?: string;
+                /** @description The name of the client */
+                search?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Days on which a client paid or got much cash */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LargeCashList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLargeCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One such day with its payments and files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LargeCashFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLargeFacts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LargeFacts"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    keepLargeReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReceipt"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLargeFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A file for the authority, as it was made */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

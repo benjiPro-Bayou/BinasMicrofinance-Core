@@ -121,7 +121,6 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.complaints = complaints.Module{Accounts: &a.accounts, Tell: a.tellClient, Staff: a.access.TellUsers, Those: a.access.TellAt}
 	a.complaints.Join(&a.clients)
 	a.monitoring = monitoring.Module{Staff: a.access.TellUsers, Made: approvals.Made}
-	a.monitoring.Join(&a.clients)
 	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
 		if record != loans.Record {
 			return uuid.Nil, nil
@@ -140,6 +139,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.shares.Accounts = &a.accounts
 	a.shares.Join(&a.clients)
 	a.joinLimits()
+	a.monitoring.Join(&a.clients, &a.accounts) // after the limits, which refuse for good
 	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
 	a.counter.Join(&a.accounts, &a.loans)
 	collateral.Join(&a.clients)
