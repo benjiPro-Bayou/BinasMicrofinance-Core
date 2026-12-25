@@ -11448,7 +11448,7 @@ export interface components {
             to_do: number;
             /**
              * Format: int64
-             * @description Of them
+             * @description Of them, those whose last day is over
              */
             over: number;
             /**
@@ -11458,12 +11458,12 @@ export interface components {
             promises: number;
             /**
              * Format: int64
-             * @description Of the promises that ended this month
+             * @description Of the promises that ended this month, those that were kept
              */
             kept: number;
             /**
              * Format: int64
-             * @description Of the promises that ended this month
+             * @description Of the promises that ended this month, those that were not
              */
             broken?: number;
             /**

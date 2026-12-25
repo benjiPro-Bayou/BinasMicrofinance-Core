@@ -10570,17 +10570,17 @@ type LateLoanList struct {
 
 // LateLoanNumbers defines model for LateLoanNumbers.
 type LateLoanNumbers struct {
-	// Broken Of the promises that ended this month
+	// Broken Of the promises that ended this month, those that were not
 	Broken *int64 `json:"broken,omitempty"`
 
 	// Decisions Loans that wait for a decision
 	Decisions int64 `json:"decisions"`
 
-	// Kept Of the promises that ended this month
+	// Kept Of the promises that ended this month, those that were kept
 	Kept int64 `json:"kept"`
 	Late int64 `json:"late"`
 
-	// Over Of them
+	// Over Of them, those whose last day is over
 	Over int64 `json:"over"`
 
 	// Promises Promises to pay today
