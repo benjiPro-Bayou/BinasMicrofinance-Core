@@ -127,6 +127,8 @@ func formKinds() []kind {
 				section("Meaning of the score", rows("readings", "Meanings", 20, []field{number("from", "From score", -100000, 100000, must), text("reading", "Meaning", 60, must)},
 					hint("For example from 0: Poor, from 40: Near poor. Empty: only the score counts")))}},
 			check: checkSurvey},
+
+		factsKind(),
 	}
 }
 

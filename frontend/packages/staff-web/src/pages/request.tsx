@@ -38,6 +38,8 @@ function Known({ full, again }: { full: Full; again: () => void }) {
   const [answered, setAnswered] = useState<Schemas['ApprovalAnswered']>();
   const link = (id: string, text: string) => <Link href={`/${workspace}/to-check/${id}`}>{text}</Link>;
   const logo = typeof full.content?.logo === 'string' ? full.content.logo : undefined;
+  // Who decides about a loan wants to see its checks and payments too.
+  const loan = workspace === 'back-office' && r.record === 'loans.application' && full.lines[0]?.values.some((v) => v.old !== undefined);
   return (
     <>
       <PageHead title={`Request ${r.number}`} crumb={<Link href={`/${workspace}/to-check`}>{ownRequests(workspace) ? 'My requests' : 'To check'}</Link>}><Chip tone={tone}>{state}</Chip></PageHead>
@@ -53,6 +55,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
           ...(r.amount ? [['Amount', <span key="amount" className="num">{r.amount}</span>] as [string, React.ReactNode]] : []),
           ['Maker', r.maker], ['Made', fullTime(r.asked_at)], ['From', full.origin ?? 'Not known'], ['Note', full.note || 'None'],
           ['Who must agree', full.who.join(' and ')], ...(full.ends_at && r.state === 'waiting' ? [['Ends without an answer', fullTime(full.ends_at)] as [string, string]] : []),
+          ...(loan ? [['Look at', <Link key="loan" href={`/back-office/loan-applications/${r.record_id}`}>The checks and payments</Link>] as [string, React.ReactNode]] : []),
           ...(full.corrects ? [['Replaces', link(full.corrects, 'The request that was sent back')] as [string, React.ReactNode]] : []),
           ...(full.corrected_by ? [['Replaced by', link(full.corrected_by, 'The corrected request')] as [string, React.ReactNode]] : []),
         ]} />

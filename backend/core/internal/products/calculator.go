@@ -251,19 +251,28 @@ func ownLoan(ctx context.Context, q database.Querier, path string, own coreapi.L
 }
 
 func (a asked) answer() (out coreapi.LoanAnswer, err error) {
-	o, err := a.contract.Terms.Offer()
-	if err != nil {
+	if out, err = Explain(a.contract, a.from); err != nil {
 		return out, wrong(a.path+"amount", "sample_impossible", "no loan can be made with these values")
 	}
-	m, x := a.loan.r.money, a.contract.Terms.Loan
-	out = coreapi.LoanAnswer{Currency: a.from.Currency, Rate: x.Rate.String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Principal: m(o.Principal), Payout: m(o.Payout), Apart: m(o.Apart), Interest: m(o.Interest),
-		Fees: m(o.Fees), Tax: m(o.Tax), Optional: m(o.Optional), Cost: m(o.Cost), Repaid: m(o.Repaid), TrueRate: o.Rate.StringFixed(2), EffectiveRate: o.Effective.StringFixed(2),
-		Installments: make([]coreapi.LoanInstallment, len(o.Plan)), StartFees: make([]coreapi.LoanStartFee, len(o.Start)), Later: append([]string{}, a.from.Later...)}
-	if a.from.Version > 0 {
-		out.Product, out.Version = &a.from.Name, &a.from.Version
+	return out, nil
+}
+
+// Explain shows a contract with all its payments and what it costs.
+func Explain(contract calculation.Contract, from LoanFrom) (out coreapi.LoanAnswer, err error) {
+	o, err := contract.Terms.Offer()
+	if err != nil {
+		return out, err
 	}
-	if a.from.RuleVersion > 0 {
-		out.RuleVersion = &a.from.RuleVersion
+	x := contract.Terms.Loan
+	m := func(d decimal.Decimal) string { return d.StringFixed(x.Decimals) }
+	out = coreapi.LoanAnswer{Currency: from.Currency, Rate: x.Rate.String(), Every: x.Every, Unit: coreapi.LoanUnit(x.Unit), Principal: m(o.Principal), Payout: m(o.Payout), Apart: m(o.Apart), Interest: m(o.Interest),
+		Fees: m(o.Fees), Tax: m(o.Tax), Optional: m(o.Optional), Cost: m(o.Cost), Repaid: m(o.Repaid), TrueRate: o.Rate.StringFixed(2), EffectiveRate: o.Effective.StringFixed(2),
+		Installments: make([]coreapi.LoanInstallment, len(o.Plan)), StartFees: make([]coreapi.LoanStartFee, len(o.Start)), Later: append([]string{}, from.Later...)}
+	if from.Version > 0 {
+		out.Product, out.Version = &from.Name, &from.Version
+	}
+	if from.RuleVersion > 0 {
+		out.RuleVersion = &from.RuleVersion
 	}
 	for n, i := range o.Plan {
 		out.Installments[n] = coreapi.LoanInstallment{Number: i.Number, Due: i.Due, Principal: m(i.Principal), Interest: m(i.Interest), Fees: m(i.Fees), Tax: m(i.Tax), Payment: m(i.Total()), Left: m(i.Left)}
