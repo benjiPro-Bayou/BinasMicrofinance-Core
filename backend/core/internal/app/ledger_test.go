@@ -95,7 +95,7 @@ func TestChartOfAccounts(t *testing.T) {
 	s.does("/ledger/accounts/"+s.account("18000")+"/delete", object{"version": 1}, "account_used")
 
 	// Activities: the right kind of account only.
-	if list := s.items("/ledger/activities"); len(list) != 14 {
+	if list := s.items("/ledger/activities"); len(list) != 15 {
 		t.Errorf("%d activities", len(list))
 	}
 	s.put("/ledger/activities/cash_at_vault", object{"version": 1, "account_id": s.account("21100")}, "account_kind")

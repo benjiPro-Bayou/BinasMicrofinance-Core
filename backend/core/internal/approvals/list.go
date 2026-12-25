@@ -419,10 +419,11 @@ func (m *Module) sent(ctx context.Context, keys *personal.Keys, r request, out *
 	return json.Unmarshal([]byte(body), &content)
 }
 
-// Waiting gives the open request about each of these records.
+// Waiting gives the open request about each of these records. What somebody only
+// looks at afterwards has happened already, so it does not count.
 func Waiting(ctx context.Context, q database.Querier, recordType string, ids []uuid.UUID) (map[uuid.UUID]coreapi.Waits, error) {
 	rows, err := q.Query(ctx, `SELECT DISTINCT ON (record_id) record_id, id, number FROM approvals.request
-		WHERE record_type = $1 AND record_id = ANY($2) AND state = 'waiting' ORDER BY record_id, id`, recordType, ids)
+		WHERE record_type = $1 AND record_id = ANY($2) AND state = 'waiting' AND NOT afterwards ORDER BY record_id, id`, recordType, ids)
 	if err != nil {
 		return nil, err
 	}

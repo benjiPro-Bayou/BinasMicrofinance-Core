@@ -384,6 +384,106 @@ func TestAccountsOfSeveralPeople(t *testing.T) {
 	s.balanced()
 }
 
+// The client hears of every step, and in the end the
+// money goes to the authority in one payment.
+func TestUnclaimedMoney(t *testing.T) {
+	t.Parallel()
+	s, bole := withClients(t, "2025-12-24")
+	piassa := s.office("Piassa", "PI", "Branch", s.top())
+	product := s.savingsProduct("Voluntary savings", object{"rate": "0", "dormancy": true, "days_inactive": 4, "days_dormant": 8, "days_unclaimed": 14, "unclaimed": s.account("21600")})
+	opened := func(client any, amount string) string {
+		id := s.opens(client, product, nil, "")
+		s.deposits(id, amount, nil, "")
+		return id
+	}
+	who := s.people(bole, "Marta", "Yonas", "Hana")
+	marta, yonas, hana := opened(who[0], "100"), opened(who[1], "250.50"), opened(who[2], "70")
+	sara := opened(s.people(piassa, "Sara")[0], "1000")
+	told := func(kind string, want int) {
+		t.Helper()
+		if n := s.copy.db.Count(t, `SELECT count(*) FROM accounts.tell WHERE kind = $1`, kind); n != want {
+			t.Errorf("%s: %d messages %s, not %d", s.businessDate(), n, kind, want)
+		}
+	}
+	status := func(id string) string { return s.read("/accounts/" + id)["account"].(object)["status"].(string) }
+	s.nights("2025-12-28")
+	told("accounts.unused", 0)
+	s.nights("2025-12-30")
+	told("accounts.unused", 4)
+	s.withdraws(hana, "70", nil, "") // nothing is left, so nobody needs to hear
+	s.nights("2026-01-03")
+	told("accounts.unused", 4)
+	told("accounts.dormant", 3)
+	if a, b := status(marta), status(hana); a != "dormant" || b != "active" {
+		t.Errorf("after eight days: %s, %s", a, b)
+	}
+	s.nights("2026-01-06")
+	told("accounts.unclaimed_soon", 3)
+	if status(marta) != "dormant" {
+		t.Error("the money went before its day")
+	}
+	stop := newID()
+	s.put("/accounts/"+yonas+"/orders/"+stop, object{"what": "all", "reason": "Court of Bole"}, "")
+	s.nights("2026-01-10")
+	told("accounts.unclaimed_soon", 3)
+	if a, b := status(marta), status(yonas); a != "unclaimed" || b != "dormant" {
+		t.Errorf("after the last day: %s, %s", a, b)
+	}
+
+	// An account of old times is warned first, and its money moves later.
+	old := opened(who[2], "30")
+	s.copy.db.Exec(t, `UPDATE accounts.account SET used_on = '2001-02-03' WHERE id = $1`, old)
+	s.nights("2026-01-12")
+	told("accounts.unclaimed_soon", 4)
+	if status(old) != "dormant" {
+		t.Error("the old account was not warned first")
+	}
+	s.nights("2026-01-16")
+	if status(old) != "unclaimed" {
+		t.Error("the money of the old account did not move")
+	}
+
+	// The authority: only what is old enough on the day of the notice.
+	look := func(more string) object { return s.read("/unclaimed-money?currency=ETB" + more) }
+	if x := look(""); words(x["unclaimed"], x["unclaimed_amount"], x["ready"], x["ready_amount"], x["may_from"]) != "3 1130.00 1 30.00 2026-04-16" {
+		t.Errorf("unclaimed money: %v", x)
+	}
+	rule := s.read("/unclaimed-money/rule")
+	if words(rule["authority"], rule["years"], rule["days"]) != "National Bank 15 90" {
+		t.Errorf("the rule: %v", rule)
+	}
+	s.copy.db.Exec(t, `UPDATE accounts.account SET used_on = '2010-01-01' WHERE id = $1`, sara)
+	s.put("/unclaimed-money/rule", with(rule, object{"authority": "Bank of the country", "years": 15, "days": 3}), "")
+	send := func(more object, expected string) string {
+		t.Helper()
+		id := newID()
+		s.put("/handovers/"+id, with(object{"currency": "ETB", "published_on": "2026-01-13", "payment_type_id": s.bank(), "reference": "NB-17", "accounts": 2, "amount": "1030"}, more), expected)
+		return id
+	}
+	send(object{"published_on": "2026-01-14"}, "notice_too_short")
+	send(object{"payment_type_id": s.item("/payment-types", "Cash")}, "not_with_cash")
+	send(object{"accounts": 1}, "unclaimed_changed")
+	send(object{"amount": "1029.99"}, "unclaimed_changed")
+	before := s.balance("21600")
+	id := send(nil, "")
+	send(nil, "unclaimed_changed")
+	if s.balance("21600") == before || status(old) != "closed" || status(sara) != "closed" || status(marta) != "unclaimed" {
+		t.Errorf("after the payment: %s, %s %s %s", s.balance("21600"), status(old), status(sara), status(marta))
+	}
+	if x := s.read("/accounts/" + sara); words(x["reason"], x["unclaimed"]) != "Sent to Bank of the country, NB-17 0.00" {
+		t.Errorf("the account: %v %v", x["reason"], x["unclaimed"])
+	}
+	if x := s.items("/handovers")[0].(object); words(x["amount"], x["accounts"], x["authority"], x["reference"]) != "1030 2 Bank of the country NB-17" {
+		t.Errorf("the payment: %v", x)
+	}
+	if x := look("&handover=" + id + "&limit=1"); len(x["items"].([]any)) != 1 || x["next"] == nil {
+		t.Errorf("its accounts: %v", x)
+	} else if y := look("&handover=" + id + "&limit=1&cursor=" + x["next"].(string)); len(y["items"].([]any)) != 1 || y["next"] != nil {
+		t.Errorf("the second one: %v", y)
+	}
+	s.balanced()
+}
+
 func TestWhatStopsAnAccount(t *testing.T) {
 	t.Parallel()
 	s, bole := withClients(t, "2025-12-24")
@@ -474,7 +574,23 @@ func TestWhatStopsAnAccount(t *testing.T) {
 	s.nights("2026-01-07")
 	s.withdraws(id, "1", nil, "account_dormant")
 	s.about(id, "status", object{"what": "claim", "reason": "The client came"}, "status_wrong")
-	s.about(id, "status", object{"what": "wake", "reason": "The client came with the ID"}, "")
+	card, old := newID(), newID()
+	s.put("/clients/"+marta+"/papers/"+card, s.idCard("AA-7001"), "")
+	s.put("/clients/"+marta+"/papers/"+old, s.paper("identity", object{"type": "Passport", "number": "EP7001001", "country": "ET", "issued_on": "2020-01-01"}), "")
+	s.put("/clients/"+marta+"/papers/"+old, s.paper("identity", object{"version": 1, "type": "Passport", "status": "old"}), "")
+	photo := newID()
+	s.put("/clients/"+marta+"/papers/"+photo, s.paper("photo", nil), "")
+	comes := func(what, paper, expected string) {
+		t.Helper()
+		s.about(id, "status", object{"what": what, "reason": "The client came", "paper_id": paper, "seen": true}, expected)
+	}
+	s.about(id, "status", object{"what": "wake", "reason": "The client came"}, "field_missing")
+	s.about(id, "status", object{"what": "wake", "reason": "The client came", "paper_id": card}, "identity_missing")
+	for _, wrong := range []string{newID(), old, photo} {
+		comes("wake", wrong, "paper_unknown")
+	}
+	comes("wake", card, "")
+	s.expect("why it is awake", words(s.read("/accounts/" + id)["reason"]), "The client came (Kebele ID)")
 	s.withdraws(id, "1", nil, "")
 	s.about(id, "overdraft", object{"amount": "0"}, "")
 	s.nights("2026-01-16")
@@ -484,7 +600,8 @@ func TestWhatStopsAnAccount(t *testing.T) {
 	}
 	s.balanced()
 	s.deposits(id, "1", nil, "account_unclaimed")
-	s.about(id, "status", object{"what": "claim", "reason": "The client came with the ID"}, "")
+	comes("claim", newID(), "paper_unknown")
+	comes("claim", card, "")
 	if got := s.read("/accounts/" + id); got["account"].(object)["balance"] != x["unclaimed"] || s.balance("21600") != "ETB 0.00" {
 		t.Errorf("claimed: %v", got)
 	}

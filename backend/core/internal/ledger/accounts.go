@@ -162,6 +162,7 @@ const (
 	CashSurplus       Activity = "cash_surplus"
 	RemittancesToPay  Activity = "remittances_to_pay"
 	RemittanceFees    Activity = "remittance_fees"
+	MoneyBack         Activity = "money_back"
 	Suspense          Activity = "suspense"
 	RetainedEarnings  Activity = "retained_earnings"
 )
@@ -189,6 +190,7 @@ var activities = []activity{
 	{CashSurplus, "Cash that was too much at a count", []coreapi.LedgerKind{coreapi.Income, coreapi.Liability}},
 	{RemittancesToPay, "Money sent by name that nobody fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
 	{RemittanceFees, "Fees for money sent by name", []coreapi.LedgerKind{coreapi.Income}},
+	{MoneyBack, "Money given back after a complaint", []coreapi.LedgerKind{coreapi.Expense, coreapi.Income}},
 	{Suspense, "Money that is not matched yet", []coreapi.LedgerKind{coreapi.Liability, coreapi.Asset}},
 	{RetainedEarnings, "Result of the years that ended", []coreapi.LedgerKind{coreapi.Equity}},
 }

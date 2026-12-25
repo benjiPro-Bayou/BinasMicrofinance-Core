@@ -19,7 +19,7 @@ export const isOver = (status: Schemas['AccountStatus']) => status === 'closed' 
 
 export const moves: Record<Schemas['MovementKind'], string> = {
   deposit: 'Deposit', withdrawal: 'Withdrawal', transfer: 'Transfer', interest: 'Interest', tax: 'Tax on interest', overdraft: 'Overdraft interest', charge: 'Charge', charge_tax: 'Tax on a charge',
-  opening: 'From the old system', unclaimed: 'Unclaimed money', shares: 'Shares', dividend: 'Dividend', loan: 'Loan', loan_payment: 'Loan payment',
+  opening: 'From the old system', unclaimed: 'Unclaimed money', shares: 'Shares', dividend: 'Dividend', loan: 'Loan', loan_payment: 'Loan payment', money_back: 'Money back after a complaint',
 };
 export const signings: Record<Schemas['SigningRule'], string> = { any: 'Any one of them', two: 'Any two of them', all: 'All of them' };
 export const roles: Record<Schemas['AccountRole'], string> = { owner: 'Owner', signer: 'May sign' };

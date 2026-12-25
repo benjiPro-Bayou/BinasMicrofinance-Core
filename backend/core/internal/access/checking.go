@@ -146,6 +146,15 @@ func (m *Module) Checker(ctx context.Context, q database.Querier, keys *personal
 // WhoChecks gives the users who may check an action for all of these offices
 // and this amount, but not the one who made it.
 func (m *Module) WhoChecks(ctx context.Context, q database.Querier, name action.Name, offices []uuid.UUID, whole bool, amount decimal.Decimal, but uuid.UUID) ([]uuid.UUID, error) {
+	return who(ctx, q, coreapi.RightLevelCheck, name, offices, whole, amount, but)
+}
+
+// WhoMakes gives the users who may ask for an action at an office.
+func WhoMakes(ctx context.Context, q database.Querier, name action.Name, office uuid.UUID) ([]uuid.UUID, error) {
+	return who(ctx, q, coreapi.RightLevelMake, name, []uuid.UUID{office}, false, decimal.Zero, uuid.Nil)
+}
+
+func who(ctx context.Context, q database.Querier, level coreapi.RightLevel, name action.Name, offices []uuid.UUID, whole bool, amount decimal.Decimal, but uuid.UUID) ([]uuid.UUID, error) {
 	r, err := readRules(ctx, q)
 	if err != nil {
 		return nil, err
@@ -153,10 +162,10 @@ func (m *Module) WhoChecks(ctx context.Context, q database.Querier, name action.
 	rows, err := q.Query(ctx, `
 		SELECT DISTINCT h.user_id, h.offices, h.office_id FROM access.held h
 		JOIN access.user_account u ON u.id = h.user_id JOIN access.proof p ON p.user_id = u.id
-		WHERE h.action = $1 AND h.level IN ('check', 'both') AND $2::date BETWEEN h.starts_on AND coalesce(h.ends_on, 'infinity')
-			AND u.status = 'active' AND $2::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity') AND p.password IS NOT NULL AND u.id <> $3
+		WHERE h.action = $1 AND h.level IN ($5, 'both') AND $2::date BETWEEN h.starts_on AND coalesce(h.ends_on, 'infinity')
+			AND u.kind = 'person' AND u.status = 'active' AND $2::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity') AND p.password IS NOT NULL AND u.id <> $3
 			AND (h.largest IS NULL OR h.largest >= $4::numeric)
-		ORDER BY h.user_id`, name, r.today(), but, amount.String())
+		ORDER BY h.user_id`, name, r.today(), but, amount.String(), level)
 	if err != nil {
 		return nil, err
 	}
@@ -302,6 +311,30 @@ func Those(ctx context.Context, q database.Querier, today day.Date, users, roles
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// Near gives users with their names, those of the first offices first.
+func Near(ctx context.Context, q database.Querier, users, offices []uuid.UUID, limit int) ([]coreapi.Named, error) {
+	rows, err := q.Query(ctx, `
+		SELECT id, first_name || ' ' || last_name FROM access.user_account WHERE id = ANY($1)
+		ORDER BY array_position($2::uuid[], office_id), first_name, last_name, id LIMIT $3`, users, offices, limit)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (n coreapi.Named, err error) { return n, r.Scan(&n.Id, &n.Name) })
+	if list == nil {
+		list = []coreapi.Named{}
+	}
+	return list, err
+}
+
+// Employee gives the member of staff who a user is, or nothing.
+func Employee(ctx context.Context, q database.Querier, user uuid.UUID) (uuid.UUID, error) {
+	var id *uuid.UUID
+	if err := q.QueryRow(ctx, `SELECT employee_id FROM access.user_account WHERE id = $1`, user).Scan(&id); err != nil && !errors.Is(err, pgx.ErrNoRows) || id == nil {
+		return uuid.Nil, err
+	}
+	return *id, nil
 }
 
 // Names gives the names of users.
