@@ -321,6 +321,7 @@ pre.query { max-width: 60ch; overflow-x: auto; white-space: pre-wrap; overflow-w
 summary { min-height: 32px; cursor: pointer; }
 
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.part { display: grid; gap: 10px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; }
 
 /* ---------- notes and coins ---------- */

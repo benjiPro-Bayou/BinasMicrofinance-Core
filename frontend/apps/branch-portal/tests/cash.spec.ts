@@ -419,4 +419,56 @@ test('a cashier is found by name, and the days are sent for approval', async ({ 
   await send(page);
 });
 
+test('compliance stops a payment, answers the alert and tells about large cash', async ({ page }) => {
+  test.setTimeout(150_000);
+  const office = await ownBranch(page, 11);
+  const [client, product] = [await addPerson(page, 'Watched', undefined, { office: office.id }), await addSavings(page, `Watched ${Date.now()}`)];
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, product);
+  await openDrawer(page, office, 20);
+  const pay = (path: string, data: object) => page.request.post(`/v1/counter/${path}`, { data: { account_id: account.id, ...data }, headers: { 'Request-Number': newRequestNumber(), Origin: site } });
+  const booked = async (answer: Awaited<ReturnType<typeof pay>>) => {
+    const body = await answer.json() as { request_id?: string };
+    expect(answer.ok(), JSON.stringify(body)).toBe(true);
+    if (body.request_id) await approve(body.request_id);
+  };
+  await booked(await pay('deposits', { amount: '45000', person: 'Her brother' }));
+  const out = { amount: '40000', seen: true };
+  const stopped = await pay('withdrawals', out);
+  expect(await stopped.json()).toMatchObject({ code: 'payment_waits' });
+
+  // Compliance lets it go. Only then does the money leave.
+  await page.goto('/office/compliance/cases');
+  await page.getByRole('tab', { name: 'Payments that wait' }).click();
+  await readable(page);
+  await page.getByRole('row').filter({ hasText: client.name }).getByRole('button', { name: /^Answer/ }).click();
+  await page.getByRole('combobox', { name: /^Answer/ }).selectOption('Let it go');
+  await page.getByLabel(/^Why/).fill('She called us and explained it');
+  await readable(page);
+  await change(page);
+  await booked(await pay('withdrawals', out));
+
+  // Seconds later the rule about money that comes and goes has found it.
+  const alert = page.getByRole('row').filter({ hasText: client.name }).getByRole('link').first();
+  await expect(async () => {
+    await page.goto('/office/compliance/cases');
+    await expect(alert).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await alert.click();
+  await expect(page.getByRole('table', { name: /ayments/ })).toContainText('45,000.00');
+  await readable(page);
+  await page.getByRole('combobox', { name: /^Decision/ }).selectOption({ index: 1 });
+  await page.getByLabel(/^Why/).fill('She sold a cow');
+  await change(page);
+
+  await page.goto('/office/compliance/cases');
+  await page.getByRole('tab', { name: 'Large cash' }).click();
+  await readable(page);
+  await page.getByRole('link', { name: client.name }).click();
+  await expect(page.getByRole('table', { name: 'Cash of this day' })).toContainText('Her brother');
+  await expect(page.getByText(/^Nobody wrote down/)).toBeVisible();
+  await readable(page);
+  await closeDrawer(page);
+});
+
 const noProblems = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
