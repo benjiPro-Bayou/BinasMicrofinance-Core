@@ -11233,7 +11233,7 @@ export interface components {
             kept: number;
             /**
              * Format: int64
-             * @description Of the promises that ended this month
+             * @description Of the promises that ended this month, those that were not
              */
             broken?: number;
             /**
