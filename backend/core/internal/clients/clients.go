@@ -402,7 +402,8 @@ type Short struct {
 }
 
 func Shorts(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Short, error) {
-	rows, err := q.Query(ctx, `SELECT id, name, number, kind, status, office_id FROM clients.client WHERE id = ANY($1)`, ids)
+	these, keys := database.Among("id", ids)
+	rows, err := q.Query(ctx, `SELECT id, name, number, kind, status, office_id FROM clients.client WHERE `+these, keys...)
 	if err != nil {
 		return nil, err
 	}
@@ -423,7 +424,8 @@ type Holder struct {
 }
 
 func Holders(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Holder, error) {
-	list, err := read(ctx, q, `WHERE c.id = ANY($1)`, ids)
+	these, keys := database.Among("c.id", ids)
+	list, err := read(ctx, q, `WHERE `+these, keys...)
 	if err != nil {
 		return nil, err
 	}
