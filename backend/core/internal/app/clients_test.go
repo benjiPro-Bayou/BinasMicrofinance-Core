@@ -57,9 +57,9 @@ func withClients(t testing.TB, date string) (s tester, bole string) {
 }
 
 // withStaff also has messages, so that other people can sign in.
-func withStaff(t testing.TB, date string) (s tester, bole string) {
+func withStaff(t testing.TB, date string, also ...func(*config.Config)) (s tester, bole string) {
 	t.Helper()
-	s = withMessages(t, date, true, func(c *config.Config) { keepFiles(t, &c.Institutions[0]) })
+	s = withMessages(t, date, true, append(also, func(c *config.Config) { keepFiles(t, &c.Institutions[0]) })...)
 	testSenders(s)
 	return s, s.branchForClients()
 }

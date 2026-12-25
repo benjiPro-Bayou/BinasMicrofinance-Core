@@ -43,6 +43,9 @@ const (
 	Afterwards Check = "afterwards"
 	// Apart is for what has its own second person, or changes nothing.
 	Apart Check = "apart"
+	// Small is for cash at the counter: up to an amount that the back office
+	// set nobody looks at it, above it somebody does it before.
+	Small Check = "small"
 )
 
 type Definition struct {

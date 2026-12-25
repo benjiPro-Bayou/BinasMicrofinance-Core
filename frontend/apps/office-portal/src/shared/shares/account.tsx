@@ -14,7 +14,7 @@ import { useRights } from '@binas/staff-web/me';
 import { Form, fullDay, Loaded, NewestFirst, SentForApproval } from '@binas/staff-web/parts';
 import { useOwnSavings } from '../accounts/actions';
 import { useEnding } from '../accounts/ending';
-import { useSigned } from '../accounts/people';
+import { useSigned } from '@binas/staff-web/accounts/people';
 import { Actions, type Action } from '../clients/actions';
 import { ShareState } from './list';
 import { home, moves, payouts } from './words';

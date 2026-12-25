@@ -157,7 +157,7 @@ func TrialBalance(ctx context.Context, q database.Querier, p coreapi.GetTrialBal
 	if err != nil {
 		return out, err
 	}
-	between, err := chosen(ctx, q, BetweenOffices)
+	between, err := Chosen(ctx, q, BetweenOffices)
 	if err != nil {
 		return out, err
 	}
@@ -457,7 +457,7 @@ func Between(ctx context.Context, q database.Querier, p coreapi.ListBetweenOffic
 	if err != nil {
 		return out, err
 	}
-	account, err := chosen(ctx, q, BetweenOffices)
+	account, err := Chosen(ctx, q, BetweenOffices)
 	if err != nil {
 		return out, err
 	}

@@ -2,26 +2,29 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Card, Details, Fields, FindField, Note, PageHead, SelectField, Table, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { amount, isNothing, typed } from '@binas/staff-web/amounts';
-import { ends, every, homeOf, kinds, rateFor, signings, sum, time, units, type Kind } from '@binas/staff-web/accounts/words';
-import { clientsOf, findClients, staffOf } from '@binas/staff-web/clients/find';
-import { core } from '@binas/staff-web/core';
-import { corrected } from '@binas/staff-web/correcting';
-import { findStaff, useLoad, useSaving } from '@binas/staff-web/data';
-import { newId } from '@binas/staff-web/new-id';
-import { Form, Loaded } from '@binas/staff-web/parts';
+import { amount, isNothing, typed } from '../amounts';
+import { ends, every, homeOf, kinds, rateFor, signings, sum, time, units, type Kind } from './words';
+import { clientsOf, findClients, staffOf } from '../clients/find';
+import { core } from '../core';
+import { corrected } from '../correcting';
+import { doneNow, findStaff, useLoad, useSaving } from '../data';
+import { newId } from '../new-id';
+import { Form, Loaded } from '../parts';
 import { PeopleFields, type Group, type Person } from './people';
 
 const right = 'accounts.account.open';
 type Input = Schemas['AccountOpening'];
 type Product = Schemas['AccountChoice'];
-type Start = { kind: Kind; client?: Choice; staff?: Choice; people: Person[]; sent?: Input };
+type Start = { kind: Kind; client?: Choice; staff?: Choice; people: Person[]; sent?: Input; first?: string };
+/** At the counter the first money comes with the account, so the form ends with a receipt. */
+export type Counter = { right: string; home: [name: string, path: string]; waiting: (sent: Schemas['Waits'], back: () => void) => ReactNode; done: (done: Schemas['CounterDone']) => void };
 
-async function begin(kind: Kind, client?: string): Promise<Start> {
-  const sent = corrected(right)?.content as Input | undefined;
+async function begin(kind: Kind, client?: string, counter?: Counter): Promise<Start> {
+  const content = corrected(counter?.right ?? right)?.content;
+  const { account: sent, amount: first } = (counter ? content ?? {} : { account: content }) as { account?: Input; amount?: string };
   if (!sent) return { kind, client: client ? (await clientsOf([client]))[0] : undefined, people: [] };
   const [owner, staff, people, forms] = await Promise.all([
     clientsOf([sent.client_id]), staffOf(sent.staff_id), clientsOf(sent.people.map((p) => p.client_id)),
@@ -29,24 +32,24 @@ async function begin(kind: Kind, client?: string): Promise<Start> {
     Promise.all(Object.keys(kinds).map(async (k) => ({ kind: k as Kind, form: (await core.GET('/account-form', { params: { query: { client: sent.client_id, kind: k as Kind } } })).data }))),
   ]);
   return {
-    kind: forms.find((f) => f.form?.items.some((p) => p.id === sent.product_id))?.kind ?? kind, client: owner[0], staff, sent,
+    kind: forms.find((f) => f.form?.items.some((p) => p.id === sent.product_id))?.kind ?? kind, client: owner[0], staff, sent, first,
     people: people.map((p) => ({ ...p, role: sent.people.find((x) => x.client_id === p.id)!.role })),
   };
 }
 
-export function NewAccount({ kind, client }: { kind: Kind; client?: string }) {
-  const start = useLoad('start', async () => ({ data: await begin(kind, client) }));
+export function NewAccount({ kind, client, counter }: { kind: Kind; client?: string; counter?: Counter }) {
+  const start = useLoad('start', async () => ({ data: await begin(kind, client, counter) }));
   const now = start.data?.kind ?? kind;
   return (
     <>
-      <PageHead title={`New ${kinds[now][0].toLowerCase()}`} crumb={<Link href={homeOf(now)}>{kinds[now][1]}</Link>} />
-      <Loaded from={start}>{(s) => <Choose start={s} />}</Loaded>
+      <PageHead title={`New ${kinds[now][0].toLowerCase()}`} crumb={counter ? <Link href={counter.home[1]}>{counter.home[0]}</Link> : <Link href={homeOf(now)}>{kinds[now][1]}</Link>} />
+      <Loaded from={start}>{(s) => <Choose start={s} counter={counter} />}</Loaded>
     </>
   );
 }
 
 /** First the client, because the client decides which products there are. */
-function Choose({ start }: { start: Start }) {
+function Choose({ start, counter }: { start: Start; counter?: Counter }) {
   const { kind, sent } = start;
   const [client, setClient] = useState(start.client);
   const [product, setProduct] = useState(sent?.product_id ?? '');
@@ -65,7 +68,7 @@ function Choose({ start }: { start: Start }) {
         {chosen && <About p={chosen} />}
         {chosen && chosen.why_not.length > 0 && <Note tone="bad">This client cannot have it now: {chosen.why_not.join('; ')}.</Note>}
       </Card>
-      {client && chosen && chosen.why_not.length === 0 && <Fill key={`${client.id} ${chosen.id}`} kind={kind} client={client} p={chosen} start={product === sent?.product_id && client.id === sent.client_id ? start : { ...start, sent: undefined, people: [] }} />}
+      {client && chosen && chosen.why_not.length === 0 && <Fill key={`${client.id} ${chosen.id}`} kind={kind} client={client} p={chosen} counter={counter} start={product === sent?.product_id && client.id === sent.client_id ? start : { ...start, sent: undefined, first: undefined, people: [] }} />}
     </>
   );
 }
@@ -95,11 +98,12 @@ function Chart({ p }: { p: Product }) {
   );
 }
 
-function Fill({ kind, client, p, start: { sent, staff: first, people } }: { kind: Kind; client: Choice; p: Product; start: Start }) {
+function Fill({ kind, client, p, counter, start: { sent, staff: looksAfter, people, first } }: { kind: Kind; client: Choice; p: Product; counter?: Counter; start: Start }) {
   const router = useRouter();
   const d = p.deposit;
   const [id] = useState(newId);
-  const [staff, setStaff] = useState(first);
+  const [staff, setStaff] = useState(looksAfter);
+  const [cash, setCash] = useState(first ?? '');
   const [group, setGroup] = useState<Group>({ people, signing: sent?.signing ?? p.signing, all_above: sent?.all_above ?? p.all_above ?? '' });
   const [f, setF] = useState(() => ({
     amount: sent?.deposit?.amount ?? d?.usual ?? '', term: String(sent?.deposit?.term ?? d?.term_least ?? ''), on_end: sent?.deposit?.on_end ?? d?.on_end ?? 'pay_out', to: sent?.deposit?.to_id ?? '', interest_to: sent?.deposit?.interest_to ?? '',
@@ -121,11 +125,24 @@ function Fill({ kind, client, p, start: { sent, staff: first, people } }: { kind
       overdraft: typed(f.overdraft) || undefined,
       deposit: d ? { amount: typed(f.amount), term: Number(f.term) || 0, on_end: f.on_end, to_id: f.to || undefined, interest_to: f.interest_to || undefined } : undefined,
     };
+    if (counter) {
+      const all = { account: body, amount: typed(cash) };
+      if (!all.amount) return saving.miss('amount');
+      let done: Schemas['CounterDone'] | undefined;
+      if (await saving.save({ id, ...all }, async (header) => { const got = await core.PUT('/counter/openings/{id}', { params: { path: { id }, header }, body: all }); done = doneNow(got); return got; }) && done) counter.done(done);
+      return;
+    }
     if (await saving.save({ id, ...body }, (header) => core.PUT('/accounts/{id}/opening', { params: { path: { id }, header }, body }))) router.push(`${homeOf(kind)}/${id}`);
   };
+  if (counter && saving.sent) return counter.waiting(saving.sent, saving.back);
   return (
-    <Form title="Terms" right={right} saving={saving} onCancel={() => router.push(homeOf(kind))} onSave={() => void send()}
-      fields={['deposit.amount', 'deposit.term', 'deposit.on_end', 'deposit.to_id', 'deposit.interest_to', 'people', 'people.', 'signing', 'all_above', 'child.name', 'child.born_on', 'child.gender', 'goal.name', 'goal.amount', 'goal.until', 'overdraft', 'staff_id']}>
+    <Form title={counter ? 'Terms and first deposit' : 'Terms'} right={counter?.right ?? right} saving={saving} onCancel={() => router.push(counter?.home[1] ?? homeOf(kind))} onSave={() => void send()}
+      fields={['amount', 'deposit.amount', 'deposit.term', 'deposit.on_end', 'deposit.to_id', 'deposit.interest_to', 'people', 'people.', 'signing', 'all_above', 'child.name', 'child.born_on', 'child.gender', 'goal.name', 'goal.amount', 'goal.until', 'overdraft', 'staff_id']}>
+      {counter && (
+        <Fields>
+          <TextField label="First deposit, in cash" required inputMode="decimal" autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} problem={at('amount')} hint={`${p.currency}, at the least ${amount(p.opening_least)}`} />
+        </Fields>
+      )}
       {d && (
         <>
           <Fields>
@@ -165,9 +182,9 @@ function Fill({ kind, client, p, start: { sent, staff: first, people } }: { kind
       <h3>More</h3>
       <Fields>
         {!isNothing(p.overdraft_most) && <TextField label="May go below zero, up to" inputMode="decimal" autoComplete="off" value={f.overdraft} onChange={(e) => set({ overdraft: e.target.value })} problem={at('overdraft')} hint={`At the most ${sum(p.currency, p.overdraft_most)}. Empty: never`} />}
-        <FindField label="Looked after by" value={staff} onChange={setStaff} find={findStaff} problem={at('staff_id')} hint="Empty: who looks after the client" />
+        {!counter && <FindField label="Looked after by" value={staff} onChange={setStaff} find={findStaff} problem={at('staff_id')} hint="Empty: who looks after the client" />}
       </Fields>
-      <Note>The account gets its number when a second person approves. It becomes active with the first deposit.</Note>
+      <Note>{counter ? 'Keep the cash in front of you. The account gets its number and the money when a second person approves.' : 'The account gets its number when a second person approves. It becomes active with the first deposit.'}</Note>
     </Form>
   );
 }

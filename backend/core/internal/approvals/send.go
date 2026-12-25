@@ -11,7 +11,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/organisation"
@@ -94,7 +93,7 @@ func (m *Module) Send(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 	}
 	r := request{content: sealed}
 	r.Id = id
-	return m.keep(ctx, tx, c, q, r, did, trial.Amount(), trial.Asked(), nil)
+	return m.keep(ctx, tx, c, q, r, did, trial, nil)
 }
 
 // Afterwards puts something that was stopped at once on the list of a checker.
@@ -112,12 +111,13 @@ func (m *Module) Afterwards(ctx context.Context, tx pgx.Tx, c change.Record, q c
 	if r.Id, err = uuid.NewV7(); err != nil {
 		return err
 	}
-	_, err = m.keep(ctx, tx, asking, q, r, did, c.Amount(), c.Asked(), &c.ID)
+	_, err = m.keep(ctx, tx, asking, q, r, did, c, &c.ID)
 	return err
 }
 
-func (m *Module) keep(ctx context.Context, tx pgx.Tx, c change.Record, q change.Request, r request, did []audit.Entry, amount decimal.Decimal, asked uuid.UUID, done *uuid.UUID) (coreapi.Waits, error) {
+func (m *Module) keep(ctx context.Context, tx pgx.Tx, c change.Record, q change.Request, r request, did []audit.Entry, about change.Record, done *uuid.UUID) (coreapi.Waits, error) {
 	var out coreapi.Waits
+	amount, asked := about.Amount(), about.Asked()
 	if len(did) == 0 {
 		return out, fmt.Errorf("approvals: %s tells nothing about what it changes", q.Action)
 	}
@@ -140,6 +140,9 @@ func (m *Module) keep(ctx context.Context, tx pgx.Tx, c change.Record, q change.
 	places := r.offices // of the records, where the maker needs the right
 	if asked != uuid.Nil {
 		r.offices, r.main, r.whole = []uuid.UUID{asked}, &asked, false
+	}
+	if at := about.Served(); at != uuid.Nil {
+		places = []uuid.UUID{at}
 	}
 	rule, err := m.effective(ctx, tx, q.Action, r.main, amount)
 	if err != nil {

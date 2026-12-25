@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { NewAccount } from '../../../../shared/accounts/new';
+import { NewAccount } from '@binas/staff-web/accounts/new';
 
 export const metadata: Metadata = { title: 'New fixed deposit' };
 export default async function Page({ searchParams }: { searchParams: Promise<{ client?: string }> }) {
