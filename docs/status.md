@@ -732,8 +732,9 @@ Limits:
   but does not check that it happened.
 - Asking the receiver of a wrong payment to give it back comes with the payments in the client app.
 - The page shows the days of the month and the late ones. The report by kind comes with the other reports.
-- Before money can go back, somebody must choose the cost account under Accounting,
-  Activity mappings, "Money given back after a complaint".
+- Money that goes back is booked as goodwill (53300) with the chart that comes along. An
+  institution that exists already must choose the cost account under Accounting, Activity
+  mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
 - **Late loans, collection sheets, the death of a client and social results are not built** (A1.12,
   A16.4, A16.6, A16.7). They need the loan accounts.
