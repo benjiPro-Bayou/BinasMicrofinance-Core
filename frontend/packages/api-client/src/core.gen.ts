@@ -4223,6 +4223,227 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/authority/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits about ratios and reports for the authority */
+        get: operations["countAuthority"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/ratios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ratios that the authority limits, with their last day */
+        get: operations["listRatios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/ratios/now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ratios as the books have them now */
+        get: operations["getRatiosNow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/ratios/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a ratio */
+        put: operations["saveRatio"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/ratios/{id}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The last 400 days of a ratio, the newest first */
+        get: operations["listRatioDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reports that the authority wants, and how they are made */
+        get: operations["listAuthorityForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/forms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a report for the authority */
+        put: operations["saveAuthorityForm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports for the authority with their last days */
+        get: operations["listAuthorityReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One report with every version */
+        get: operations["getAuthorityReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the file of a report from the books, to look at it */
+        post: operations["makeAuthorityReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports/{id}/versions/{number}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a second person to approve the version one made */
+        post: operations["approveAuthorityReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports/{id}/versions/{number}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down that the authority has this version */
+        post: operations["keepAuthorityReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/authority/reports/{id}/versions/{number}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The file of a version, as it was made */
+        get: operations["getAuthorityFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/officers": {
         parameters: {
             query?: never;
@@ -11734,6 +11955,215 @@ export interface components {
             purpose: string;
             /** @description Who came, if it was not the client */
             person?: string;
+        };
+        /** @description One sum. All parts together are added, or taken away with minus */
+        AuthorityPart: {
+            /**
+             * @description account: a ledger account with all below it; income and expenses only of the period. equity: own capital with the result that
+             *     is not closed yet. loans: what clients owe of the loans that were paid out. late_loans: of it, the loans that are late for more
+             *     than so many days. largest_client: what the client with the largest debt owes. ratio: a ratio as it was kept on
+             *     the last day, only for lines of a report. The sources with loans are only for ratios, because the past of a loan is not kept.
+             * @enum {string}
+             */
+            source: "account" | "equity" | "loans" | "late_loans" | "largest_client" | "ratio";
+            /** Format: uuid */
+            account_id?: string;
+            /** Format: uuid */
+            ratio_id?: string;
+            days?: number;
+            /** @description How much of it counts, as with risk weights. Without it all */
+            percent?: number;
+            minus?: boolean;
+        };
+        RatioInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            active: boolean;
+            /** @description true: it may not fall below the limit. false: it may not rise above it */
+            at_least: boolean;
+            /** @description Percent */
+            limit: string;
+            /** @description Percent, on the safe side of the limit */
+            warning: string;
+            top: components["schemas"]["AuthorityPart"][];
+            bottom: components["schemas"]["AuthorityPart"][];
+            /** @description Where the limit stands, such as the number of a directive */
+            basis: string;
+        };
+        /**
+         * @description unknown: the lower part is not above zero, so there is no percentage
+         * @enum {string}
+         */
+        RatioState: "fine" | "warning" | "broken" | "unknown";
+        RatioFigure: {
+            /** Format: uuid */
+            ratio_id: string;
+            day: components["schemas"]["Day"];
+            top: string;
+            bottom: string;
+            percent?: string;
+            /** @description The limit of that day */
+            limit: string;
+            warning: string;
+            state: components["schemas"]["RatioState"];
+        };
+        RatioFigureList: {
+            currency: string;
+            items: components["schemas"]["RatioFigure"][];
+        };
+        Ratio: {
+            /** Format: uuid */
+            id: string;
+            content: components["schemas"]["RatioInput"];
+            last?: components["schemas"]["RatioFigure"];
+            waits?: components["schemas"]["Waits"];
+        };
+        RatioList: {
+            currency: string;
+            items: components["schemas"]["Ratio"][];
+        };
+        AuthorityLine: {
+            text: string;
+            parts: components["schemas"]["AuthorityPart"][];
+        };
+        AuthorityFormInput: {
+            version: components["schemas"]["Version"];
+            name: string;
+            /** @description Which authority wants it */
+            goes_to: string;
+            active: boolean;
+            /**
+             * @description Quarters and years begin with the first day of the business year
+             * @enum {string}
+             */
+            every: "week" | "month" | "quarter" | "year";
+            /** @description So many days after the period the authority must have it */
+            days: number;
+            /** @description So many days before the last one people hear about it every day */
+            remind_days: number;
+            first_on: components["schemas"]["Day"];
+            /**
+             * Format: uuid
+             * @description A ready report that gives the figures. Without it the lines do
+             */
+            report_id?: string;
+            /** @enum {string} */
+            file: "excel" | "csv";
+            lines: components["schemas"]["AuthorityLine"][];
+            /** @description The books of the period must be closed in all offices */
+            closed: boolean;
+            /** @description Two lines that must be equal, counted from 1 */
+            equal: {
+                first: number;
+                second: number;
+            }[];
+            /** @description What the maker must answer with yes */
+            questions: string[];
+            /** @description Where the duty stands, such as the number of a directive */
+            basis: string;
+        };
+        AuthorityForm: {
+            /** Format: uuid */
+            id: string;
+            content: components["schemas"]["AuthorityFormInput"];
+            /** @description The name of the ready report */
+            report?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        AuthorityFormList: {
+            items: components["schemas"]["AuthorityForm"][];
+        };
+        AuthorityReport: {
+            /** Format: uuid */
+            id: string;
+            form: components["schemas"]["Named"];
+            goes_to: string;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            due_on: components["schemas"]["Day"];
+            late: boolean;
+            /**
+             * @description ready: approved, and somebody must send it
+             * @enum {string}
+             */
+            state: "open" | "ready" | "sent";
+            versions: number;
+            /** @description The authority has one version, and a newer one is not sent yet */
+            correcting: boolean;
+            version: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        AuthorityReportList: {
+            items: components["schemas"]["AuthorityReport"][];
+            next?: string;
+        };
+        AuthorityCheck: {
+            /** @enum {string} */
+            kind: "period_over" | "books_closed" | "lines_equal" | "question";
+            /** @description The question, or the two lines with their amounts */
+            text?: string;
+            ok: boolean;
+        };
+        AuthorityVersion: {
+            number: number;
+            /**
+             * @description replaced: a newer one was made before this one was sent
+             * @enum {string}
+             */
+            state: "draft" | "approved" | "sent" | "replaced";
+            /** @description Why a report that was sent is corrected */
+            reason?: string;
+            made_by: string;
+            /** Format: date-time */
+            made_at: string;
+            approved_by?: string;
+            /** @description Its name */
+            file: string;
+            checks: components["schemas"]["AuthorityCheck"][];
+            /** @description The one who asks made it, and only that person asks for the approval */
+            mine: boolean;
+            sent_on?: components["schemas"]["Day"];
+            receipt?: string;
+        };
+        AuthorityReportFull: {
+            report: components["schemas"]["AuthorityReport"];
+            questions: string[];
+            /** @description The newest first */
+            versions: components["schemas"]["AuthorityVersion"][];
+        };
+        AuthorityReportInput: {
+            version: components["schemas"]["Version"];
+            /** @description One answer for each question */
+            answers: boolean[];
+            /** @description Needed when the authority has a version already */
+            reason?: string;
+        };
+        AuthorityReportApproval: {
+            version: components["schemas"]["Version"];
+        };
+        AuthorityNumbers: {
+            /**
+             * Format: int64
+             * @description The period is over and the authority has no report
+             */
+            open: number;
+            /** Format: int64 */
+            late: number;
+            /**
+             * Format: int64
+             * @description Sent in the last 90 days
+             */
+            sent: number;
+            /**
+             * Format: int64
+             * @description Ratios close to their limit on the last day
+             */
+            warnings: number;
+            /**
+             * Format: int64
+             * @description Ratios past their limit on the last day
+             */
+            broken: number;
         };
         Officer: {
             staff?: components["schemas"]["Named"];
@@ -22798,6 +23228,333 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countAuthority: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What waits about ratios and reports for the authority */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRatios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ratios that the authority limits, with their last day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatioList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getRatiosNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ratios as the books have them now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatioFigureList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveRatio: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatioInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRatioDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last 400 days of a ratio, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatioFigureList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAuthorityForms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports that the authority wants, and how they are made */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityFormList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAuthorityForm: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorityFormInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAuthorityReports: {
+        parameters: {
+            query?: {
+                /** @description open: the authority does not have them yet, the first last day first. sent: the newest first */
+                list?: "open" | "sent";
+                /** @description Of one form */
+                form?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reports for the authority with their last days */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityReportList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAuthorityReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One report with every version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityReportFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeAuthorityReport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorityReportInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveAuthorityReport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorityReportApproval"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    keepAuthorityReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseReceipt"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAuthorityFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file of a version, as it was made */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             default: components["responses"]["Problem"];

@@ -56,3 +56,6 @@ approvals: [organisation, messages, access, files]
 loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits]
 # What rules find in payments, and the cases of the compliance office.
 monitoring: [organisation, messages, access, ledger, clients, accounts, files, cash, counter, remittances]
+# Ratios and reports that the authority wants. The figures come from the ledger
+# and from ready reports.
+authority: [organisation, messages, access, ledger, loans, reports]

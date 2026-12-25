@@ -493,6 +493,147 @@ func (e Attendance) Valid() bool {
 	}
 }
 
+// Defines values for AuthorityCheckKind.
+const (
+	CheckBooksClosed AuthorityCheckKind = "books_closed"
+	CheckLinesEqual  AuthorityCheckKind = "lines_equal"
+	CheckPeriodOver  AuthorityCheckKind = "period_over"
+	CheckQuestion    AuthorityCheckKind = "question"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityCheckKind enum.
+func (e AuthorityCheckKind) Valid() bool {
+	switch e {
+	case CheckBooksClosed:
+		return true
+	case CheckLinesEqual:
+		return true
+	case CheckPeriodOver:
+		return true
+	case CheckQuestion:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorityFormInputEvery.
+const (
+	OfMonth   AuthorityFormInputEvery = "month"
+	OfQuarter AuthorityFormInputEvery = "quarter"
+	OfWeek    AuthorityFormInputEvery = "week"
+	OfYear    AuthorityFormInputEvery = "year"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityFormInputEvery enum.
+func (e AuthorityFormInputEvery) Valid() bool {
+	switch e {
+	case OfMonth:
+		return true
+	case OfQuarter:
+		return true
+	case OfWeek:
+		return true
+	case OfYear:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorityFormInputFile.
+const (
+	AuthorityCsv   AuthorityFormInputFile = "csv"
+	AuthorityExcel AuthorityFormInputFile = "excel"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityFormInputFile enum.
+func (e AuthorityFormInputFile) Valid() bool {
+	switch e {
+	case AuthorityCsv:
+		return true
+	case AuthorityExcel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorityPartSource.
+const (
+	FromAccount       AuthorityPartSource = "account"
+	FromEquity        AuthorityPartSource = "equity"
+	FromLargestClient AuthorityPartSource = "largest_client"
+	FromLateLoans     AuthorityPartSource = "late_loans"
+	FromLoans         AuthorityPartSource = "loans"
+	FromRatio         AuthorityPartSource = "ratio"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityPartSource enum.
+func (e AuthorityPartSource) Valid() bool {
+	switch e {
+	case FromAccount:
+		return true
+	case FromEquity:
+		return true
+	case FromLargestClient:
+		return true
+	case FromLateLoans:
+		return true
+	case FromLoans:
+		return true
+	case FromRatio:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorityReportState.
+const (
+	DueOpen  AuthorityReportState = "open"
+	DueReady AuthorityReportState = "ready"
+	DueSent  AuthorityReportState = "sent"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityReportState enum.
+func (e AuthorityReportState) Valid() bool {
+	switch e {
+	case DueOpen:
+		return true
+	case DueReady:
+		return true
+	case DueSent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorityVersionState.
+const (
+	VersionApproved AuthorityVersionState = "approved"
+	VersionDraft    AuthorityVersionState = "draft"
+	VersionReplaced AuthorityVersionState = "replaced"
+	VersionSent     AuthorityVersionState = "sent"
+)
+
+// Valid indicates whether the value is a known member of the AuthorityVersionState enum.
+func (e AuthorityVersionState) Valid() bool {
+	switch e {
+	case VersionApproved:
+		return true
+	case VersionDraft:
+		return true
+	case VersionReplaced:
+		return true
+	case VersionSent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BlockLevel.
 const (
 	BlockAccess   BlockLevel = "access"
@@ -4030,6 +4171,30 @@ func (e PayoutStatus) Valid() bool {
 	}
 }
 
+// Defines values for RatioState.
+const (
+	RatioBroken  RatioState = "broken"
+	RatioFine    RatioState = "fine"
+	RatioUnknown RatioState = "unknown"
+	RatioWarning RatioState = "warning"
+)
+
+// Valid indicates whether the value is a known member of the RatioState enum.
+func (e RatioState) Valid() bool {
+	switch e {
+	case RatioBroken:
+		return true
+	case RatioFine:
+		return true
+	case RatioUnknown:
+		return true
+	case RatioWarning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RemittanceState.
 const (
 	RemittancePaid     RemittanceState = "paid"
@@ -5530,6 +5695,24 @@ func (e ListReviewUsersParamsState) Valid() bool {
 	}
 }
 
+// Defines values for ListAuthorityReportsParamsList.
+const (
+	DueListOpen ListAuthorityReportsParamsList = "open"
+	DueListSent ListAuthorityReportsParamsList = "sent"
+)
+
+// Valid indicates whether the value is a known member of the ListAuthorityReportsParamsList enum.
+func (e ListAuthorityReportsParamsList) Valid() bool {
+	switch e {
+	case DueListOpen:
+		return true
+	case DueListSent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListClientsParamsKind.
 const (
 	ListClientsParamsKindCompany ListClientsParamsKind = "company"
@@ -6768,6 +6951,220 @@ type AuditValue struct {
 	New   *string `json:"new,omitempty"`
 	Old   *string `json:"old,omitempty"`
 }
+
+// AuthorityCheck defines model for AuthorityCheck.
+type AuthorityCheck struct {
+	Kind AuthorityCheckKind `json:"kind"`
+	Ok   bool               `json:"ok"`
+
+	// Text The question, or the two lines with their amounts
+	Text *string `json:"text,omitempty"`
+}
+
+// AuthorityCheckKind defines model for AuthorityCheck.Kind.
+type AuthorityCheckKind string
+
+// AuthorityForm defines model for AuthorityForm.
+type AuthorityForm struct {
+	Content AuthorityFormInput `json:"content"`
+	Id      openapi_types.UUID `json:"id"`
+
+	// Report The name of the ready report
+	Report *string `json:"report,omitempty"`
+	Waits  *Waits  `json:"waits,omitempty"`
+}
+
+// AuthorityFormInput defines model for AuthorityFormInput.
+type AuthorityFormInput struct {
+	Active bool `json:"active"`
+
+	// Basis Where the duty stands, such as the number of a directive
+	Basis string `json:"basis"`
+
+	// Closed The books of the period must be closed in all offices
+	Closed bool `json:"closed"`
+
+	// Days So many days after the period the authority must have it
+	Days int `json:"days"`
+
+	// Equal Two lines that must be equal, counted from 1
+	Equal []struct {
+		First  int `json:"first"`
+		Second int `json:"second"`
+	} `json:"equal"`
+
+	// Every Quarters and years begin with the first day of the business year
+	Every AuthorityFormInputEvery `json:"every"`
+	File  AuthorityFormInputFile  `json:"file"`
+
+	// FirstOn A day without a time, always in the Gregorian calendar
+	FirstOn Day `json:"first_on"`
+
+	// GoesTo Which authority wants it
+	GoesTo string          `json:"goes_to"`
+	Lines  []AuthorityLine `json:"lines"`
+	Name   string          `json:"name"`
+
+	// Questions What the maker must answer with yes
+	Questions []string `json:"questions"`
+
+	// RemindDays So many days before the last one people hear about it every day
+	RemindDays int `json:"remind_days"`
+
+	// ReportId A ready report that gives the figures. Without it the lines do
+	ReportId *openapi_types.UUID `json:"report_id,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// AuthorityFormInputEvery Quarters and years begin with the first day of the business year
+type AuthorityFormInputEvery string
+
+// AuthorityFormInputFile defines model for AuthorityFormInput.File.
+type AuthorityFormInputFile string
+
+// AuthorityFormList defines model for AuthorityFormList.
+type AuthorityFormList struct {
+	Items []AuthorityForm `json:"items"`
+}
+
+// AuthorityLine defines model for AuthorityLine.
+type AuthorityLine struct {
+	Parts []AuthorityPart `json:"parts"`
+	Text  string          `json:"text"`
+}
+
+// AuthorityNumbers defines model for AuthorityNumbers.
+type AuthorityNumbers struct {
+	// Broken Ratios past their limit on the last day
+	Broken int64 `json:"broken"`
+	Late   int64 `json:"late"`
+
+	// Open The period is over and the authority has no report
+	Open int64 `json:"open"`
+
+	// Sent Sent in the last 90 days
+	Sent int64 `json:"sent"`
+
+	// Warnings Ratios close to their limit on the last day
+	Warnings int64 `json:"warnings"`
+}
+
+// AuthorityPart One sum. All parts together are added, or taken away with minus
+type AuthorityPart struct {
+	AccountId *openapi_types.UUID `json:"account_id,omitempty"`
+	Days      *int                `json:"days,omitempty"`
+	Minus     *bool               `json:"minus,omitempty"`
+
+	// Percent How much of it counts, as with risk weights. Without it all
+	Percent *int                `json:"percent,omitempty"`
+	RatioId *openapi_types.UUID `json:"ratio_id,omitempty"`
+
+	// Source account: a ledger account with all below it; income and expenses only of the period. equity: own capital with the result that
+	// is not closed yet. loans: what clients owe of the loans that were paid out. late_loans: of it, the loans that are late for more
+	// than so many days. largest_client: what the client with the largest debt owes. ratio: a ratio as it was kept on
+	// the last day, only for lines of a report. The sources with loans are only for ratios, because the past of a loan is not kept.
+	Source AuthorityPartSource `json:"source"`
+}
+
+// AuthorityPartSource account: a ledger account with all below it; income and expenses only of the period. equity: own capital with the result that
+// is not closed yet. loans: what clients owe of the loans that were paid out. late_loans: of it, the loans that are late for more
+// than so many days. largest_client: what the client with the largest debt owes. ratio: a ratio as it was kept on
+// the last day, only for lines of a report. The sources with loans are only for ratios, because the past of a loan is not kept.
+type AuthorityPartSource string
+
+// AuthorityReport defines model for AuthorityReport.
+type AuthorityReport struct {
+	// Correcting The authority has one version, and a newer one is not sent yet
+	Correcting bool `json:"correcting"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn Day   `json:"due_on"`
+	Form  Named `json:"form"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From   Day                `json:"from"`
+	GoesTo string             `json:"goes_to"`
+	Id     openapi_types.UUID `json:"id"`
+	Late   bool               `json:"late"`
+
+	// State ready: approved, and somebody must send it
+	State AuthorityReportState `json:"state"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until    Day    `json:"until"`
+	Version  int    `json:"version"`
+	Versions int    `json:"versions"`
+	Waits    *Waits `json:"waits,omitempty"`
+}
+
+// AuthorityReportState ready: approved, and somebody must send it
+type AuthorityReportState string
+
+// AuthorityReportApproval defines model for AuthorityReportApproval.
+type AuthorityReportApproval struct {
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// AuthorityReportFull defines model for AuthorityReportFull.
+type AuthorityReportFull struct {
+	Questions []string        `json:"questions"`
+	Report    AuthorityReport `json:"report"`
+
+	// Versions The newest first
+	Versions []AuthorityVersion `json:"versions"`
+}
+
+// AuthorityReportInput defines model for AuthorityReportInput.
+type AuthorityReportInput struct {
+	// Answers One answer for each question
+	Answers []bool `json:"answers"`
+
+	// Reason Needed when the authority has a version already
+	Reason *string `json:"reason,omitempty"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// AuthorityReportList defines model for AuthorityReportList.
+type AuthorityReportList struct {
+	Items []AuthorityReport `json:"items"`
+	Next  *string           `json:"next,omitempty"`
+}
+
+// AuthorityVersion defines model for AuthorityVersion.
+type AuthorityVersion struct {
+	ApprovedBy *string          `json:"approved_by,omitempty"`
+	Checks     []AuthorityCheck `json:"checks"`
+
+	// File Its name
+	File   string    `json:"file"`
+	MadeAt time.Time `json:"made_at"`
+	MadeBy string    `json:"made_by"`
+
+	// Mine The one who asks made it, and only that person asks for the approval
+	Mine   bool `json:"mine"`
+	Number int  `json:"number"`
+
+	// Reason Why a report that was sent is corrected
+	Reason  *string `json:"reason,omitempty"`
+	Receipt *string `json:"receipt,omitempty"`
+
+	// SentOn A day without a time, always in the Gregorian calendar
+	SentOn *Day `json:"sent_on,omitempty"`
+
+	// State replaced: a newer one was made before this one was sent
+	State AuthorityVersionState `json:"state"`
+}
+
+// AuthorityVersionState replaced: a newer one was made before this one was sent
+type AuthorityVersionState string
 
 // BlockLeftOut defines model for BlockLeftOut.
 type BlockLeftOut struct {
@@ -13698,6 +14095,71 @@ type QuietHoursInput struct {
 	Version Version `json:"version"`
 }
 
+// Ratio defines model for Ratio.
+type Ratio struct {
+	Content RatioInput         `json:"content"`
+	Id      openapi_types.UUID `json:"id"`
+	Last    *RatioFigure       `json:"last,omitempty"`
+	Waits   *Waits             `json:"waits,omitempty"`
+}
+
+// RatioFigure defines model for RatioFigure.
+type RatioFigure struct {
+	Bottom string `json:"bottom"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day Day `json:"day"`
+
+	// Limit The limit of that day
+	Limit   string             `json:"limit"`
+	Percent *string            `json:"percent,omitempty"`
+	RatioId openapi_types.UUID `json:"ratio_id"`
+
+	// State unknown: the lower part is not above zero, so there is no percentage
+	State   RatioState `json:"state"`
+	Top     string     `json:"top"`
+	Warning string     `json:"warning"`
+}
+
+// RatioFigureList defines model for RatioFigureList.
+type RatioFigureList struct {
+	Currency string        `json:"currency"`
+	Items    []RatioFigure `json:"items"`
+}
+
+// RatioInput defines model for RatioInput.
+type RatioInput struct {
+	Active bool `json:"active"`
+
+	// AtLeast true: it may not fall below the limit. false: it may not rise above it
+	AtLeast bool `json:"at_least"`
+
+	// Basis Where the limit stands, such as the number of a directive
+	Basis  string          `json:"basis"`
+	Bottom []AuthorityPart `json:"bottom"`
+
+	// Limit Percent
+	Limit string          `json:"limit"`
+	Name  string          `json:"name"`
+	Top   []AuthorityPart `json:"top"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+
+	// Warning Percent, on the safe side of the limit
+	Warning string `json:"warning"`
+}
+
+// RatioList defines model for RatioList.
+type RatioList struct {
+	Currency string  `json:"currency"`
+	Items    []Ratio `json:"items"`
+}
+
+// RatioState unknown: the lower part is not above zero, so there is no percentage
+type RatioState string
+
 // Ready defines model for Ready.
 type Ready struct {
 	// Institutions Institutions that can not be served at this moment
@@ -16915,6 +17377,82 @@ type ExportAuditLinesParams struct {
 	// Below Only this office and all offices below it
 	Below *Below     `form:"below,omitempty" json:"below,omitempty"`
 	Kind  *TrailKind `form:"kind,omitempty" json:"kind,omitempty"`
+}
+
+// SaveAuthorityFormParams defines parameters for SaveAuthorityForm.
+type SaveAuthorityFormParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SaveRatioParams defines parameters for SaveRatio.
+type SaveRatioParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ListAuthorityReportsParams defines parameters for ListAuthorityReports.
+type ListAuthorityReportsParams struct {
+	// List open: the authority does not have them yet, the first last day first. sent: the newest first
+	List *ListAuthorityReportsParamsList `form:"list,omitempty" json:"list,omitempty"`
+
+	// Form Of one form
+	Form *openapi_types.UUID `form:"form,omitempty" json:"form,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListAuthorityReportsParamsList defines parameters for ListAuthorityReports.
+type ListAuthorityReportsParamsList string
+
+// MakeAuthorityReportParams defines parameters for MakeAuthorityReport.
+type MakeAuthorityReportParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ApproveAuthorityReportParams defines parameters for ApproveAuthorityReport.
+type ApproveAuthorityReportParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// KeepAuthorityReceiptParams defines parameters for KeepAuthorityReceipt.
+type KeepAuthorityReceiptParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
 // SaveBlockRulesParams defines parameters for SaveBlockRules.
@@ -20345,6 +20883,21 @@ type SaveApprovalRuleJSONRequestBody = ApprovalRuleInput
 // SaveApprovalTimesJSONRequestBody defines body for SaveApprovalTimes for application/json ContentType.
 type SaveApprovalTimesJSONRequestBody = ApprovalTimesInput
 
+// SaveAuthorityFormJSONRequestBody defines body for SaveAuthorityForm for application/json ContentType.
+type SaveAuthorityFormJSONRequestBody = AuthorityFormInput
+
+// SaveRatioJSONRequestBody defines body for SaveRatio for application/json ContentType.
+type SaveRatioJSONRequestBody = RatioInput
+
+// MakeAuthorityReportJSONRequestBody defines body for MakeAuthorityReport for application/json ContentType.
+type MakeAuthorityReportJSONRequestBody = AuthorityReportInput
+
+// ApproveAuthorityReportJSONRequestBody defines body for ApproveAuthorityReport for application/json ContentType.
+type ApproveAuthorityReportJSONRequestBody = AuthorityReportApproval
+
+// KeepAuthorityReceiptJSONRequestBody defines body for KeepAuthorityReceipt for application/json ContentType.
+type KeepAuthorityReceiptJSONRequestBody = CaseReceipt
+
 // SaveBlockRulesJSONRequestBody defines body for SaveBlockRules for application/json ContentType.
 type SaveBlockRulesJSONRequestBody = BlockRules
 
@@ -21091,6 +21644,45 @@ type ServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(w http.ResponseWriter, r *http.Request, id Id)
+	// ListAuthorityForms The reports that the authority wants, and how they are made
+	// (GET /authority/forms)
+	ListAuthorityForms(w http.ResponseWriter, r *http.Request)
+	// SaveAuthorityForm Add or change a report for the authority
+	// (PUT /authority/forms/{id})
+	SaveAuthorityForm(w http.ResponseWriter, r *http.Request, id Id, params SaveAuthorityFormParams)
+	// CountAuthority What waits about ratios and reports for the authority
+	// (GET /authority/numbers)
+	CountAuthority(w http.ResponseWriter, r *http.Request)
+	// ListRatios The ratios that the authority limits, with their last day
+	// (GET /authority/ratios)
+	ListRatios(w http.ResponseWriter, r *http.Request)
+	// GetRatiosNow The ratios as the books have them now
+	// (GET /authority/ratios/now)
+	GetRatiosNow(w http.ResponseWriter, r *http.Request)
+	// SaveRatio Add or change a ratio
+	// (PUT /authority/ratios/{id})
+	SaveRatio(w http.ResponseWriter, r *http.Request, id Id, params SaveRatioParams)
+	// ListRatioDays The last 400 days of a ratio, the newest first
+	// (GET /authority/ratios/{id}/days)
+	ListRatioDays(w http.ResponseWriter, r *http.Request, id Id)
+	// ListAuthorityReports Reports for the authority with their last days
+	// (GET /authority/reports)
+	ListAuthorityReports(w http.ResponseWriter, r *http.Request, params ListAuthorityReportsParams)
+	// GetAuthorityReport One report with every version
+	// (GET /authority/reports/{id})
+	GetAuthorityReport(w http.ResponseWriter, r *http.Request, id Id)
+	// MakeAuthorityReport Make the file of a report from the books, to look at it
+	// (POST /authority/reports/{id}/versions)
+	MakeAuthorityReport(w http.ResponseWriter, r *http.Request, id Id, params MakeAuthorityReportParams)
+	// ApproveAuthorityReport Ask a second person to approve the version one made
+	// (POST /authority/reports/{id}/versions/{number}/approval)
+	ApproveAuthorityReport(w http.ResponseWriter, r *http.Request, id Id, number int, params ApproveAuthorityReportParams)
+	// GetAuthorityFile The file of a version, as it was made
+	// (GET /authority/reports/{id}/versions/{number}/file)
+	GetAuthorityFile(w http.ResponseWriter, r *http.Request, id Id, number int)
+	// KeepAuthorityReceipt Write down that the authority has this version
+	// (POST /authority/reports/{id}/versions/{number}/receipt)
+	KeepAuthorityReceipt(w http.ResponseWriter, r *http.Request, id Id, number int, params KeepAuthorityReceiptParams)
 	// GetBlockRules Which block is proposed, and how long blocks can last
 	// (GET /block-rules)
 	GetBlockRules(w http.ResponseWriter, r *http.Request)
@@ -25886,6 +26478,699 @@ func (siw *ServerInterfaceWrapper) GetAuditLine(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetAuditLine(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAuthorityForms operation middleware
+func (siw *ServerInterfaceWrapper) ListAuthorityForms(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAuthorityForms(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAuthorityForm operation middleware
+func (siw *ServerInterfaceWrapper) SaveAuthorityForm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveAuthorityFormParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAuthorityForm(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountAuthority operation middleware
+func (siw *ServerInterfaceWrapper) CountAuthority(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountAuthority(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListRatios operation middleware
+func (siw *ServerInterfaceWrapper) ListRatios(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRatios(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRatiosNow operation middleware
+func (siw *ServerInterfaceWrapper) GetRatiosNow(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRatiosNow(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveRatio operation middleware
+func (siw *ServerInterfaceWrapper) SaveRatio(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveRatioParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveRatio(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListRatioDays operation middleware
+func (siw *ServerInterfaceWrapper) ListRatioDays(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListRatioDays(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAuthorityReports operation middleware
+func (siw *ServerInterfaceWrapper) ListAuthorityReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAuthorityReportsParams
+
+	// ------------- Optional query parameter "list" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "list", r.URL.Query(), &params.List, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "list"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "list", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "form" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "form", r.URL.Query(), &params.Form, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "form"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "form", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAuthorityReports(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAuthorityReport operation middleware
+func (siw *ServerInterfaceWrapper) GetAuthorityReport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAuthorityReport(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeAuthorityReport operation middleware
+func (siw *ServerInterfaceWrapper) MakeAuthorityReport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MakeAuthorityReportParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeAuthorityReport(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ApproveAuthorityReport operation middleware
+func (siw *ServerInterfaceWrapper) ApproveAuthorityReport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "number" -------------
+	var number int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ApproveAuthorityReportParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApproveAuthorityReport(w, r, id, number, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAuthorityFile operation middleware
+func (siw *ServerInterfaceWrapper) GetAuthorityFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "number" -------------
+	var number int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAuthorityFile(w, r, id, number)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// KeepAuthorityReceipt operation middleware
+func (siw *ServerInterfaceWrapper) KeepAuthorityReceipt(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "number" -------------
+	var number int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", r.PathValue("number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params KeepAuthorityReceiptParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.KeepAuthorityReceipt(w, r, id, number, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -53837,6 +55122,19 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/large-cash/{id}/facts", wrapper.SaveLargeFacts)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/monitoring/large-cash/{id}/receipt", wrapper.KeepLargeReceipt)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/monitoring/large-cash/{id}/files/{number}", wrapper.GetLargeFile)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/numbers", wrapper.CountAuthority)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/ratios", wrapper.ListRatios)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/ratios/now", wrapper.GetRatiosNow)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/authority/ratios/{id}", wrapper.SaveRatio)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/ratios/{id}/days", wrapper.ListRatioDays)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/forms", wrapper.ListAuthorityForms)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/authority/forms/{id}", wrapper.SaveAuthorityForm)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/reports", wrapper.ListAuthorityReports)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/reports/{id}", wrapper.GetAuthorityReport)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/authority/reports/{id}/versions", wrapper.MakeAuthorityReport)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/authority/reports/{id}/versions/{number}/approval", wrapper.ApproveAuthorityReport)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/authority/reports/{id}/versions/{number}/receipt", wrapper.KeepAuthorityReceipt)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/authority/reports/{id}/versions/{number}/file", wrapper.GetAuthorityFile)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/officers", wrapper.ListOfficers)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/officers/clients", wrapper.ChangeOfficer)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/branches/overview", wrapper.GetBranchOverview)
@@ -56043,6 +57341,584 @@ type GetAuditLinedefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetAuditLinedefaultApplicationProblemPlusJSONResponse) VisitGetAuditLineResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuthorityFormsRequestObject struct {
+}
+
+type ListAuthorityFormsResponseObject interface {
+	VisitListAuthorityFormsResponse(w http.ResponseWriter) error
+}
+
+type ListAuthorityForms200JSONResponse AuthorityFormList
+
+func (response ListAuthorityForms200JSONResponse) VisitListAuthorityFormsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuthorityFormsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAuthorityFormsdefaultApplicationProblemPlusJSONResponse) VisitListAuthorityFormsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAuthorityFormRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveAuthorityFormParams
+	Body   *SaveAuthorityFormJSONRequestBody
+}
+
+type SaveAuthorityFormResponseObject interface {
+	VisitSaveAuthorityFormResponse(w http.ResponseWriter) error
+}
+
+type SaveAuthorityForm200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveAuthorityForm200JSONResponse) VisitSaveAuthorityFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAuthorityForm202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveAuthorityForm202JSONResponse) VisitSaveAuthorityFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAuthorityFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAuthorityFormdefaultApplicationProblemPlusJSONResponse) VisitSaveAuthorityFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountAuthorityRequestObject struct {
+}
+
+type CountAuthorityResponseObject interface {
+	VisitCountAuthorityResponse(w http.ResponseWriter) error
+}
+
+type CountAuthority200JSONResponse AuthorityNumbers
+
+func (response CountAuthority200JSONResponse) VisitCountAuthorityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountAuthoritydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CountAuthoritydefaultApplicationProblemPlusJSONResponse) VisitCountAuthorityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRatiosRequestObject struct {
+}
+
+type ListRatiosResponseObject interface {
+	VisitListRatiosResponse(w http.ResponseWriter) error
+}
+
+type ListRatios200JSONResponse RatioList
+
+func (response ListRatios200JSONResponse) VisitListRatiosResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRatiosdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListRatiosdefaultApplicationProblemPlusJSONResponse) VisitListRatiosResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRatiosNowRequestObject struct {
+}
+
+type GetRatiosNowResponseObject interface {
+	VisitGetRatiosNowResponse(w http.ResponseWriter) error
+}
+
+type GetRatiosNow200JSONResponse RatioFigureList
+
+func (response GetRatiosNow200JSONResponse) VisitGetRatiosNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRatiosNowdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetRatiosNowdefaultApplicationProblemPlusJSONResponse) VisitGetRatiosNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRatioRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveRatioParams
+	Body   *SaveRatioJSONRequestBody
+}
+
+type SaveRatioResponseObject interface {
+	VisitSaveRatioResponse(w http.ResponseWriter) error
+}
+
+type SaveRatio200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveRatio200JSONResponse) VisitSaveRatioResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRatio202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveRatio202JSONResponse) VisitSaveRatioResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveRatiodefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveRatiodefaultApplicationProblemPlusJSONResponse) VisitSaveRatioResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRatioDaysRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListRatioDaysResponseObject interface {
+	VisitListRatioDaysResponse(w http.ResponseWriter) error
+}
+
+type ListRatioDays200JSONResponse RatioFigureList
+
+func (response ListRatioDays200JSONResponse) VisitListRatioDaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRatioDaysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListRatioDaysdefaultApplicationProblemPlusJSONResponse) VisitListRatioDaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuthorityReportsRequestObject struct {
+	Params ListAuthorityReportsParams
+}
+
+type ListAuthorityReportsResponseObject interface {
+	VisitListAuthorityReportsResponse(w http.ResponseWriter) error
+}
+
+type ListAuthorityReports200JSONResponse AuthorityReportList
+
+func (response ListAuthorityReports200JSONResponse) VisitListAuthorityReportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAuthorityReportsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAuthorityReportsdefaultApplicationProblemPlusJSONResponse) VisitListAuthorityReportsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAuthorityReportRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetAuthorityReportResponseObject interface {
+	VisitGetAuthorityReportResponse(w http.ResponseWriter) error
+}
+
+type GetAuthorityReport200JSONResponse AuthorityReportFull
+
+func (response GetAuthorityReport200JSONResponse) VisitGetAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAuthorityReportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAuthorityReportdefaultApplicationProblemPlusJSONResponse) VisitGetAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeAuthorityReportRequestObject struct {
+	Id     Id `json:"id"`
+	Params MakeAuthorityReportParams
+	Body   *MakeAuthorityReportJSONRequestBody
+}
+
+type MakeAuthorityReportResponseObject interface {
+	VisitMakeAuthorityReportResponse(w http.ResponseWriter) error
+}
+
+type MakeAuthorityReport200JSONResponse struct{ SavedJSONResponse }
+
+func (response MakeAuthorityReport200JSONResponse) VisitMakeAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeAuthorityReportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeAuthorityReportdefaultApplicationProblemPlusJSONResponse) VisitMakeAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveAuthorityReportRequestObject struct {
+	Id     Id  `json:"id"`
+	Number int `json:"number"`
+	Params ApproveAuthorityReportParams
+	Body   *ApproveAuthorityReportJSONRequestBody
+}
+
+type ApproveAuthorityReportResponseObject interface {
+	VisitApproveAuthorityReportResponse(w http.ResponseWriter) error
+}
+
+type ApproveAuthorityReport200JSONResponse struct{ SavedJSONResponse }
+
+func (response ApproveAuthorityReport200JSONResponse) VisitApproveAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveAuthorityReport202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ApproveAuthorityReport202JSONResponse) VisitApproveAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApproveAuthorityReportdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ApproveAuthorityReportdefaultApplicationProblemPlusJSONResponse) VisitApproveAuthorityReportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAuthorityFileRequestObject struct {
+	Id     Id  `json:"id"`
+	Number int `json:"number"`
+}
+
+type GetAuthorityFileResponseObject interface {
+	VisitGetAuthorityFileResponse(w http.ResponseWriter) error
+}
+
+type GetAuthorityFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetAuthorityFile200ApplicationoctetStreamResponse) VisitGetAuthorityFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetAuthorityFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetAuthorityFiledefaultApplicationProblemPlusJSONResponse) VisitGetAuthorityFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepAuthorityReceiptRequestObject struct {
+	Id     Id  `json:"id"`
+	Number int `json:"number"`
+	Params KeepAuthorityReceiptParams
+	Body   *KeepAuthorityReceiptJSONRequestBody
+}
+
+type KeepAuthorityReceiptResponseObject interface {
+	VisitKeepAuthorityReceiptResponse(w http.ResponseWriter) error
+}
+
+type KeepAuthorityReceipt200JSONResponse struct{ SavedJSONResponse }
+
+func (response KeepAuthorityReceipt200JSONResponse) VisitKeepAuthorityReceiptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepAuthorityReceipt202JSONResponse struct{ WaitsJSONResponse }
+
+func (response KeepAuthorityReceipt202JSONResponse) VisitKeepAuthorityReceiptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type KeepAuthorityReceiptdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response KeepAuthorityReceiptdefaultApplicationProblemPlusJSONResponse) VisitKeepAuthorityReceiptResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -76689,6 +78565,45 @@ type StrictServerInterface interface {
 	// GetAuditLine One line with the values before and after
 	// (GET /audit-trail/{id})
 	GetAuditLine(ctx context.Context, request GetAuditLineRequestObject) (GetAuditLineResponseObject, error)
+	// ListAuthorityForms The reports that the authority wants, and how they are made
+	// (GET /authority/forms)
+	ListAuthorityForms(ctx context.Context, request ListAuthorityFormsRequestObject) (ListAuthorityFormsResponseObject, error)
+	// SaveAuthorityForm Add or change a report for the authority
+	// (PUT /authority/forms/{id})
+	SaveAuthorityForm(ctx context.Context, request SaveAuthorityFormRequestObject) (SaveAuthorityFormResponseObject, error)
+	// CountAuthority What waits about ratios and reports for the authority
+	// (GET /authority/numbers)
+	CountAuthority(ctx context.Context, request CountAuthorityRequestObject) (CountAuthorityResponseObject, error)
+	// ListRatios The ratios that the authority limits, with their last day
+	// (GET /authority/ratios)
+	ListRatios(ctx context.Context, request ListRatiosRequestObject) (ListRatiosResponseObject, error)
+	// GetRatiosNow The ratios as the books have them now
+	// (GET /authority/ratios/now)
+	GetRatiosNow(ctx context.Context, request GetRatiosNowRequestObject) (GetRatiosNowResponseObject, error)
+	// SaveRatio Add or change a ratio
+	// (PUT /authority/ratios/{id})
+	SaveRatio(ctx context.Context, request SaveRatioRequestObject) (SaveRatioResponseObject, error)
+	// ListRatioDays The last 400 days of a ratio, the newest first
+	// (GET /authority/ratios/{id}/days)
+	ListRatioDays(ctx context.Context, request ListRatioDaysRequestObject) (ListRatioDaysResponseObject, error)
+	// ListAuthorityReports Reports for the authority with their last days
+	// (GET /authority/reports)
+	ListAuthorityReports(ctx context.Context, request ListAuthorityReportsRequestObject) (ListAuthorityReportsResponseObject, error)
+	// GetAuthorityReport One report with every version
+	// (GET /authority/reports/{id})
+	GetAuthorityReport(ctx context.Context, request GetAuthorityReportRequestObject) (GetAuthorityReportResponseObject, error)
+	// MakeAuthorityReport Make the file of a report from the books, to look at it
+	// (POST /authority/reports/{id}/versions)
+	MakeAuthorityReport(ctx context.Context, request MakeAuthorityReportRequestObject) (MakeAuthorityReportResponseObject, error)
+	// ApproveAuthorityReport Ask a second person to approve the version one made
+	// (POST /authority/reports/{id}/versions/{number}/approval)
+	ApproveAuthorityReport(ctx context.Context, request ApproveAuthorityReportRequestObject) (ApproveAuthorityReportResponseObject, error)
+	// GetAuthorityFile The file of a version, as it was made
+	// (GET /authority/reports/{id}/versions/{number}/file)
+	GetAuthorityFile(ctx context.Context, request GetAuthorityFileRequestObject) (GetAuthorityFileResponseObject, error)
+	// KeepAuthorityReceipt Write down that the authority has this version
+	// (POST /authority/reports/{id}/versions/{number}/receipt)
+	KeepAuthorityReceipt(ctx context.Context, request KeepAuthorityReceiptRequestObject) (KeepAuthorityReceiptResponseObject, error)
 	// GetBlockRules Which block is proposed, and how long blocks can last
 	// (GET /block-rules)
 	GetBlockRules(ctx context.Context, request GetBlockRulesRequestObject) (GetBlockRulesResponseObject, error)
@@ -79337,6 +81252,379 @@ func (sh *strictHandler) GetAuditLine(w http.ResponseWriter, r *http.Request, id
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetAuditLineResponseObject); ok {
 		if err := validResponse.VisitGetAuditLineResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAuthorityForms operation middleware
+func (sh *strictHandler) ListAuthorityForms(w http.ResponseWriter, r *http.Request) {
+	var request ListAuthorityFormsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAuthorityForms(ctx, request.(ListAuthorityFormsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAuthorityForms")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAuthorityFormsResponseObject); ok {
+		if err := validResponse.VisitListAuthorityFormsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAuthorityForm operation middleware
+func (sh *strictHandler) SaveAuthorityForm(w http.ResponseWriter, r *http.Request, id Id, params SaveAuthorityFormParams) {
+	var request SaveAuthorityFormRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveAuthorityFormJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAuthorityForm(ctx, request.(SaveAuthorityFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAuthorityForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAuthorityFormResponseObject); ok {
+		if err := validResponse.VisitSaveAuthorityFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountAuthority operation middleware
+func (sh *strictHandler) CountAuthority(w http.ResponseWriter, r *http.Request) {
+	var request CountAuthorityRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountAuthority(ctx, request.(CountAuthorityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountAuthority")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountAuthorityResponseObject); ok {
+		if err := validResponse.VisitCountAuthorityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRatios operation middleware
+func (sh *strictHandler) ListRatios(w http.ResponseWriter, r *http.Request) {
+	var request ListRatiosRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListRatios(ctx, request.(ListRatiosRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRatios")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRatiosResponseObject); ok {
+		if err := validResponse.VisitListRatiosResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRatiosNow operation middleware
+func (sh *strictHandler) GetRatiosNow(w http.ResponseWriter, r *http.Request) {
+	var request GetRatiosNowRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRatiosNow(ctx, request.(GetRatiosNowRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRatiosNow")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRatiosNowResponseObject); ok {
+		if err := validResponse.VisitGetRatiosNowResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveRatio operation middleware
+func (sh *strictHandler) SaveRatio(w http.ResponseWriter, r *http.Request, id Id, params SaveRatioParams) {
+	var request SaveRatioRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveRatioJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveRatio(ctx, request.(SaveRatioRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveRatio")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveRatioResponseObject); ok {
+		if err := validResponse.VisitSaveRatioResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRatioDays operation middleware
+func (sh *strictHandler) ListRatioDays(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListRatioDaysRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListRatioDays(ctx, request.(ListRatioDaysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRatioDays")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListRatioDaysResponseObject); ok {
+		if err := validResponse.VisitListRatioDaysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAuthorityReports operation middleware
+func (sh *strictHandler) ListAuthorityReports(w http.ResponseWriter, r *http.Request, params ListAuthorityReportsParams) {
+	var request ListAuthorityReportsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAuthorityReports(ctx, request.(ListAuthorityReportsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAuthorityReports")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAuthorityReportsResponseObject); ok {
+		if err := validResponse.VisitListAuthorityReportsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAuthorityReport operation middleware
+func (sh *strictHandler) GetAuthorityReport(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetAuthorityReportRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAuthorityReport(ctx, request.(GetAuthorityReportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAuthorityReport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAuthorityReportResponseObject); ok {
+		if err := validResponse.VisitGetAuthorityReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeAuthorityReport operation middleware
+func (sh *strictHandler) MakeAuthorityReport(w http.ResponseWriter, r *http.Request, id Id, params MakeAuthorityReportParams) {
+	var request MakeAuthorityReportRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body MakeAuthorityReportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeAuthorityReport(ctx, request.(MakeAuthorityReportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeAuthorityReport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeAuthorityReportResponseObject); ok {
+		if err := validResponse.VisitMakeAuthorityReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ApproveAuthorityReport operation middleware
+func (sh *strictHandler) ApproveAuthorityReport(w http.ResponseWriter, r *http.Request, id Id, number int, params ApproveAuthorityReportParams) {
+	var request ApproveAuthorityReportRequestObject
+
+	request.Id = id
+	request.Number = number
+	request.Params = params
+
+	var body ApproveAuthorityReportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ApproveAuthorityReport(ctx, request.(ApproveAuthorityReportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApproveAuthorityReport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApproveAuthorityReportResponseObject); ok {
+		if err := validResponse.VisitApproveAuthorityReportResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAuthorityFile operation middleware
+func (sh *strictHandler) GetAuthorityFile(w http.ResponseWriter, r *http.Request, id Id, number int) {
+	var request GetAuthorityFileRequestObject
+
+	request.Id = id
+	request.Number = number
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAuthorityFile(ctx, request.(GetAuthorityFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAuthorityFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAuthorityFileResponseObject); ok {
+		if err := validResponse.VisitGetAuthorityFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// KeepAuthorityReceipt operation middleware
+func (sh *strictHandler) KeepAuthorityReceipt(w http.ResponseWriter, r *http.Request, id Id, number int, params KeepAuthorityReceiptParams) {
+	var request KeepAuthorityReceiptRequestObject
+
+	request.Id = id
+	request.Number = number
+	request.Params = params
+
+	var body KeepAuthorityReceiptJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.KeepAuthorityReceipt(ctx, request.(KeepAuthorityReceiptRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "KeepAuthorityReceipt")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(KeepAuthorityReceiptResponseObject); ok {
+		if err := validResponse.VisitKeepAuthorityReceiptResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
