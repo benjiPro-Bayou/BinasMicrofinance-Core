@@ -22,12 +22,13 @@
 | 1Q Setup wizard | Ready |
 | 2A Interest, fees and schedules | Ready; accounts and loans use it from 2C on |
 | 2B Clients and identity | Ready |
-| 2C Savings, deposits and shares | Ready; cash comes with the rest of 2F |
+| 2C Savings, deposits and shares | Ready |
 | 2D Limits and client blocks | Ready; the counter, loans and the client app use them when they come |
 | 2E Loan applications | Ready until the client accepts; paying out and payments come with the rest of 2E |
 | 2J Reports by time and kept reports | Ready; the ready reports of accounts and loans come later |
-| 2F Branch portal, the frame | Ready, the pages of the counter come with the rest of 2F |
-| 2F Cash and drawers | Ready; deposits, withdrawals and payments come with the rest of 2F |
+| 2F Branch portal, the frame | Ready |
+| 2F Cash and drawers | Ready |
+| 2F The counter | Ready for savings; loan payments come with the rest of 2E, money sent by name (remittances) follows |
 
 ## 1A Project base
 
@@ -658,8 +659,8 @@ back and corrected, is tried in a real browser at computer and phone size
 |---|---|---|
 | A3.8 cash is counted by note, coin and currency; every movement needs both people; the limit of a drawer warns | `TestCashDay`, `TestCashRules` | |
 | A3.10 a drawer with a difference closes only with a reason and an approval; one open drawer for one cashier | `TestCashDay`, `TestCashRules` | |
-| A3.1 a payment needs an open drawer with enough cash, and never uses the same money twice | `TestCashRules`: eight payments at the same moment | The payments themselves come with the rest of 2F |
-| A3.15 start, in and out give the counted cash, or the difference shows | `TestCashDay` | The list of withdrawals without a checker comes with the withdrawals |
+| A3.1 a payment needs an open drawer with enough cash, and never uses the same money twice | `TestCashRules`: eight payments at the same moment | |
+| A3.15 start, in and out give the counted cash, or the difference shows | `TestCashDay` | |
 | No day ends with an open drawer | `TestDayEndWaitsForDrawers` | |
 
 Limits:
@@ -674,6 +675,36 @@ Limits:
   activities cash shortage and cash surplus.
 - Cash of the ledger that was booked by hand after a vault has started shows as a
   difference on its page. It is not corrected by itself.
+
+## 2F The counter
+
+Deposits, withdrawals, transfers, new savings accounts, cheques and payments that are
+taken back, with a receipt for each. The pages are in the branch portal under Counter
+and Transactions, for supervisors under "Small withdrawals" and "Payments". The amounts are
+in the office portal under Administration, Maker and checker, "At the counter".
+Decisions: `docs/decisions/0027-counter.md`. `cash.spec.ts` and `approvals.spec.ts` go through the
+pages in a real browser at both sizes.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A3.1 drawer, account and ledger change together; a receipt number is never used twice | `TestCashAtTheCounter` | |
+| A3.2 a withdrawal above the free money or a limit is refused; above the set amount it waits | `TestCashAtTheCounter`, `TestSmallWithdrawals` | |
+| A3.3 a new account follows the rules of the back office; a transfer shows the name of the receiver first | `TestCashAtTheCounter`, `cash.spec.ts` | |
+| A3.7 a returned cheque takes the amount back and adds the charge | `TestCheques` | |
+| A3.9, A3.15 a payment is taken back with a reason and an approval, and names the first receipt; both show in the cash book | `TestCashAtTheCounter` | Only today, at the same office |
+| A3.16, A25.5, A25.11 the amount without a second person, for one client, one day and each office; the daily list and who read it | `TestSmallWithdrawals` | |
+| A1.18 (part) a client is served at another branch only within the set amount | `TestClientsOfOtherBranches` | |
+
+Limits:
+
+- **The two amounts are samples:** 10,000 a day without a second person, 25,000 a day for
+  clients of other branches.
+- Not there yet: loan payments (rest of 2E), sending and paying out money by name and reference
+  (A1.14), closing an account with its last cash, and the receipt by SMS (2H).
+- Bills, exchange and salaries in cash say on their pages that they come later.
+- A payment that was made yesterday is corrected in the back office, not at the counter.
+- An institution that exists already must give its roles the rights "Clients at the counter"
+  and set the two amounts. Until then every withdrawal waits for a second person.
 
 ## 2E Loan applications, the first half
 
