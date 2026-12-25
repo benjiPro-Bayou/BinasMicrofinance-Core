@@ -271,9 +271,10 @@ func TestALoanInParts(t *testing.T) {
 	}
 	l.nights("2026-01-13")
 	l.loansFit()
+	walls := picture()
 	part := func(number int, what, expected string) {
 		t.Helper()
-		l.does("/loans/"+loan+"/parts", object{"version": l.read("/loans/" + loan)["version"], "number": number, "what": what, "note": "The walls stand", "files": []any{l.upload("walls.png", picture(), "")}}, expected)
+		l.does("/loans/"+loan+"/parts", object{"version": l.read("/loans/" + loan)["version"], "number": number, "what": what, "note": "The walls stand", "files": []any{l.upload("walls.png", walls, "")}}, expected)
 	}
 	part(3, "pay", "part_wrong")
 	part(2, "pay", "")
@@ -287,6 +288,13 @@ func TestALoanInParts(t *testing.T) {
 	a := l.read("/loans/" + loan)
 	if a["to_come"] != "0.00" || texts(a["parts"], "status") != "paid, paid, dropped" || a["charged"].(object)["principal"] != "40000.00" {
 		t.Errorf("without the last part: %v %v", a["parts"], a["charged"])
+	}
+	photo := a["parts"].([]any)[1].(object)["files"].([]any)[0].(object)["id"].(string)
+	if code, got := l.file("GET", "/loans/"+loan+"/files/"+photo, ""); code != 200 || got != walls {
+		t.Errorf("the photo of a part: %d", code)
+	}
+	if code, _ := l.file("GET", "/loans/"+loan+"/files/"+newID(), ""); code != 404 {
+		t.Errorf("a photo of something else: %d", code)
 	}
 	l.nights("2026-02-02")
 	l.loansFit()
