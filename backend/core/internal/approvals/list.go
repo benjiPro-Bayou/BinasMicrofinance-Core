@@ -371,10 +371,12 @@ func (m *Module) sent(ctx context.Context, keys *personal.Keys, r request, out *
 	if err != nil {
 		return err
 	}
-	_, body, _ := strings.Cut(text.Reveal(), "\n")
+	head, body, _ := strings.Cut(text.Reveal(), "\n")
 	if body == "" {
 		return nil
 	}
+	_, address, _ := strings.Cut(head, " ")
+	out.Address = &address
 	content := map[string]any{}
 	out.Content = &content
 	return json.Unmarshal([]byte(body), &content)

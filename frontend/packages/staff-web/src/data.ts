@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { newRequestNumber, type Schemas } from '@binas/api-client';
 import type { Choice } from '@binas/ui-web';
 import { core, newNotice } from './core';
-import { correct, correcting, withSent } from './correcting';
+import { correct, corrected, withSent } from './correcting';
 import { problemOf, type Problem } from './problems';
 
 type Answer<T> = { data?: T; error?: unknown; response?: Response };
@@ -48,8 +48,9 @@ export type Header = { 'Request-Number': string; 'Request-Note'?: string; 'Reque
 /**
  * Saves a form. The same content keeps its request number, so a second try after a lost answer changes nothing twice.
  * Most changes wait for a second person: then `save` gives false, because nothing is changed yet, and `sent` holds the request.
+ * With an address, only a request to it is corrected here.
  */
-export function useSaving(right?: string) {
+export function useSaving(right?: string, address?: string) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [saved, setSaved] = useState(false);
@@ -58,7 +59,7 @@ export function useSaving(right?: string) {
   const last = useRef({ content: '', number: '' });
   const action = useRef(right);
   async function save(content: unknown, send: (header: Header) => Promise<Answer<unknown>>): Promise<boolean> {
-    const corrects = action.current && correcting()?.action === action.current ? correcting()?.id : undefined;
+    const corrects = corrected(action.current, address)?.id;
     const text = JSON.stringify([content, note, corrects]);
     if (last.current.content !== text) last.current = { content: text, number: newRequestNumber() };
     setBusy(true);
@@ -91,6 +92,8 @@ export function useSaving(right?: string) {
     /** Says that a field is empty, before anything is sent. */
     miss: (field: string) => setProblem({ ...problemOf({ code: 'field_missing' }), field }),
     at: (field: string) => (problem?.field === field ? problem.text : undefined),
+    /** What is wrong with a list or with one of its lines. */
+    within: (list: string) => (problem?.field === list || problem?.field?.startsWith(`${list}.`) ? problem!.text : undefined),
   };
 }
 export type Saving = ReturnType<typeof useSaving>;
@@ -98,9 +101,9 @@ export type Saving = ReturnType<typeof useSaving>;
 /** What an action gave, when it was done at once. While it waits there is no answer yet. */
 export const doneNow = <T extends object>(got: { data?: T | Schemas['Waits']; response: Response }) => (got.response.status === 200 ? got.data as Exclude<T, Schemas['Waits']> : undefined);
 
-/** A form as one object. With its right, it opens with what was sent when somebody corrects such a request. */
-export function useForm<T extends object>(first: T, right?: string) {
-  const [f, setForm] = useState(() => withSent(first, right));
+/** A form as one object. With its right, it opens with what was sent when somebody corrects such a request, with an address only one to it. */
+export function useForm<T extends object>(first: T, right?: string, address?: string) {
+  const [f, setForm] = useState(() => withSent(first, right, address));
   const set = <K extends keyof T>(key: K, value: T[K]) => setForm((now) => ({ ...now, [key]: value }));
   return { f, set, setForm };
 }

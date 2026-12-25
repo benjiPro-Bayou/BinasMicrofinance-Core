@@ -87,10 +87,20 @@ type Kind struct {
 	// is made once for each file, so what it learns in one go it can use in
 	// the next.
 	Many func() Many
+	// Records is what the old system calls its records, such as persons, for
+	// whoever compares the numbers.
+	Records string
 	// Sums adds up what the file says. Found gives the same from the records
 	// that were added, read again from the database.
 	Sums  func(r Row) map[string]decimal.Decimal
-	Found func(ctx context.Context, q database.Querier, records []uuid.UUID) (count int, sums map[string]decimal.Decimal, err error)
+	Found func(ctx context.Context, q database.Querier, a Added) (count int, sums map[string]decimal.Decimal, err error)
+}
+
+// Added is what came of a file. All of its records and their parts have a
+// change after the one that began.
+type Added struct {
+	Records []uuid.UUID
+	Began   uuid.UUID
 }
 
 // Many adds the records of one go. It gives what became of each, in the same

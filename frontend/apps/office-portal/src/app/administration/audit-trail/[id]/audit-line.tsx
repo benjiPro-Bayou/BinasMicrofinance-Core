@@ -23,11 +23,11 @@ export function AuditLine({ id }: { id: string }) {
         <PageHead title={l.action_text} crumb={<Link href="/administration/audit-trail">Audit trail</Link>}><Chip tone={kinds[l.kind][1]}>{kinds[l.kind][0]}</Chip></PageHead>
         <Card title="Entry">
           <Details items={[
-            ['User', l.by_id ? <Link key="user" href={`/administration/users/${l.by_id}`}>{l.by}</Link> : l.by], ['Time', fullTime(l.at)], ['Record', recordName(l.record)], ['Name', l.name ?? 'None'],
+            ['User', l.by_id ? <Link key="user" href={`/administration/users/${l.by_id}`}>{l.by}</Link> : l.by], ['Time', fullTime(l.at)], ['Record', recordName(l.record, l.action)], ['Name', l.name ?? 'None'],
             ['Office', l.office?.name ?? 'Whole institution'], ['From', origin ?? 'The server'], ...(l.kind === 'change' ? [['Second person', <span key="second">{approved_by?.length ? approved_by.join(', ') : reasons[reason ?? ''] ?? 'Yes'}{request_id && <>, <Link href={`/administration/to-check/${request_id}`}>see the request</Link></>}</span>] as [string, ReactNode]] : []),
           ]} />
         </Card>
-        <Changes values={values} empty="This entry has no values." />
+        <Card title="What changed"><Changes values={values} empty="This entry has no values." /></Card>
       </>
     )}</Loaded>
   );

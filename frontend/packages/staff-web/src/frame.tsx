@@ -3,11 +3,13 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Button, Card, Note, Shell } from '@binas/ui-web';
+import { Button, Card, Note, Shell, type FindRecords } from '@binas/ui-web';
 import { type Schemas } from '@binas/api-client';
 import { core, newNotice } from './core';
 import type { Environment } from './environment';
-import { otherPortals, portals, shownMenus, type PortalId } from './menus';
+import { placeOfClient } from './clients/find';
+import { kindNames, statuses } from './clients/words';
+import { otherPortals, portalOf, portals, shownMenus, type PortalId } from './menus';
 import { correct, useCorrecting } from './correcting';
 import { useLook } from './look';
 import { MeProvider, useSignedIn } from './me';
@@ -22,6 +24,18 @@ const copies: Record<Environment, string | undefined> = {
 };
 
 const none = { toCheck: 0, mine: 0 };
+
+/** The search on top also finds clients, groups and centers. Their pages can be in another portal. */
+const findRecords = (portal: PortalId): FindRecords => async (text, signal) => {
+  const { data } = await core.GET('/search', { params: { query: { search: text } }, signal });
+  if (!data) throw new Error('no answer');
+  return { more: data.more, items: data.items.map((c) => {
+    const path = placeOfClient(c);
+    const home = portalOf(path);
+    const state = c.status === 'active' ? [] : [statuses[c.status as keyof typeof statuses]?.[0].toLowerCase() ?? c.status];
+    return { name: c.name, where: [`${kindNames[c.kind as keyof typeof kindNames] ?? c.kind} ${c.number}`, c.office, ...state].join(', '), path, base: home && home.id !== portal ? home.base : undefined };
+  }) };
+};
 
 export function Frame({ portal, environment, children }: { portal: PortalId; environment: Environment; children: ReactNode }) {
   const [system, setSystem] = useState<Schemas['System']>();
@@ -44,6 +58,8 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
     sections: w.sections.map((s) => ({ ...s, pages: s.pages.map((p) => p.path.endsWith('/to-check') ? { ...p, badge: ownRequests(w.id) ? waiting.mine : waiting.toCheck } : p) })),
   })), [portal, live, me?.rights, look.color, waiting]);
   const others = useMemo(() => me && otherPortals(portal, live, me.rights), [portal, live, me]);
+  const mayFind = me?.rights['clients.client.view'] !== undefined;
+  const find = useMemo(() => (mayFind ? findRecords(portal) : undefined), [mayFind, portal]);
   const work = me && menus.find((w) => path.split('/')[1] === w.id)?.id;
   useEffect(() => { if (work) keepWork(portal, work); }, [portal, work]);
   if (outside) {
@@ -57,7 +73,7 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
   return (
     <MeProvider value={{ me, again }}>
       <PortalProvider value={{ id: portal, menus }}>
-        <Shell portal={portals[portal].name} brand={look} workspaces={menus} others={others}
+        <Shell portal={portals[portal].name} brand={look} workspaces={menus} others={others} find={find}
           person={me && { name: me.name, role: me.roles[0] ? (me.roles.length > 1 ? `${me.roles[0]} and ${me.roles.length - 1} more` : me.roles[0]) : me.office.name }} unread={me?.unread}
           businessDate={system?.business_date} copy={copies[environment]}>
           {/* Nothing is read before it is clear who asks. */}

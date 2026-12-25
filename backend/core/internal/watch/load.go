@@ -174,7 +174,7 @@ func Use(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID) error {
 	if f.State != coreapi.WatchLoadReady {
 		return errOld
 	}
-	if err := audit.Changed(ctx, tx, c, audit.Line{Record: "watch.names", ID: f.List.Id, New: map[string]any{
+	if err := audit.Changed(ctx, tx, c, audit.Line{Record: "watch.load", ID: id, New: map[string]any{
 		"name": f.List.Name, "file": f.FileName, "names": f.Names, "added": f.Added, "changed": f.Changed, "removed": f.Removed}}); err != nil {
 		return err
 	}

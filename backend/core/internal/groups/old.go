@@ -10,6 +10,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/personal"
@@ -26,6 +27,11 @@ func (m *Module) Bring(ctx context.Context, tx pgx.Tx, k *personal.Keys, r chang
 		return err
 	}
 	return clients.KeepOldNumber(ctx, tx, r, b, number)
+}
+
+// CountSince says how many members came into some groups after a change.
+func CountSince(ctx context.Context, q database.Querier, list []uuid.UUID, after uuid.UUID) (n int, err error) {
+	return n, q.QueryRow(ctx, `SELECT count(*) FROM groups.member WHERE group_id = ANY($1) AND change_id > $2`, list, after).Scan(&n)
 }
 
 // Member is somebody who was in a group in another system.
