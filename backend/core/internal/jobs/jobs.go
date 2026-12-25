@@ -94,6 +94,9 @@ type Engine struct {
 	Log   *slog.Logger
 	// AnyDay lets a person end a day before it is over. Never in a live copy.
 	AnyDay bool
+	// ByHand leaves the day end to a person, so that a copy can play old
+	// weeks. Never in a live copy.
+	ByHand bool
 	// Now is the clock. Tests set their own.
 	Now func() time.Time
 }
@@ -155,6 +158,9 @@ func lock(ctx context.Context, tx pgx.Tx) error {
 	return err
 }
 
+// alone says that a job starts without a person.
+func (e Engine) alone(s setting) bool { return s.active && !(e.ByHand && s.name == DayEnd) }
+
 func (e Engine) startDue(ctx context.Context, pool *pgxpool.Pool) error {
 	list, err := states(ctx, pool)
 	if err != nil {
@@ -166,7 +172,7 @@ func (e Engine) startDue(ctx context.Context, pool *pgxpool.Pool) error {
 		if err != nil {
 			return err
 		}
-		if next := s.next(date, zone); !s.active || s.open || e.job(s.name) == nil || e.Now().Before(next) {
+		if next := s.next(date, zone); !e.alone(s) || s.open || e.job(s.name) == nil || e.Now().Before(next) {
 			continue
 		}
 		if err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {

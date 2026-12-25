@@ -405,7 +405,7 @@ func TestCommitteeSaysNo(t *testing.T) {
 	l.put(path, with(meeting, object{"members": []any{members[0], l.manager.user}}), "not_in_list")
 	l.put(path, with(meeting, object{"state": "held", "note": "Two loans"}), "date_wrong")
 	l.put(path, meeting, "")
-	if got := abel.items("/me/notices"); len(got) == 0 || !strings.Contains(words(got[0]), "2026-12-28, 10:00, Bole branch") {
+	if got := abel.items("/me/notices"); len(got) == 0 || !strings.Contains(words(got[0]), "28 Dec 2026, 10:00, Bole branch") {
 		t.Errorf("the members hear of it: %v", got)
 	}
 	l.put(path, with(meeting, object{"version": 1, "held_on": "2026-12-24"}), "")
