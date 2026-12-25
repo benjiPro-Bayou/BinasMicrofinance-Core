@@ -65,7 +65,7 @@ func (a *App) importKinds() []imports.Kind {
 			Columns: fixed(append([]imports.Column{
 				{Name: "Entry", Type: coreapi.ImportText, Must: true, Hint: "The same number for all lines of one entry"},
 				{Name: "Office", Type: coreapi.ImportText, Must: true, Hint: "Code of the office"},
-				{Name: "Date", Type: coreapi.ImportDate, Must: true, Hint: "The business date or one of the 31 days before it"},
+				{Name: "Date", Type: coreapi.ImportDate, Must: true, Hint: "The business date, or a day before it that is not closed for the office"},
 				{Name: "Reference", Type: coreapi.ImportText}, {Name: "Comment", Type: coreapi.ImportText}}, moneyColumns...)...),
 			Add: addEntry, Sums: sumsOfRow, Found: bookedSums},
 	}

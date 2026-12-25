@@ -251,7 +251,7 @@ func TestImportOfBalances(t *testing.T) {
 	s.untilState(idOf(f), "done")
 	s.expect("bank", s.balance("10200"), "ETB 1070.50")
 
-	entry := "Entry,Office,Date,Currency,Account,Debit,Credit,Comment\n1,ADM,2026-12-20,ETB,54100,5,,Rent\n1,ADM,2026-12-20,ETB,10200,,5,\n2,ADM,2026-10-01,ETB,54100,5,,Rent\n2,ADM,2026-10-01,ETB,10200,,5,\n" +
+	entry := "Entry,Office,Date,Currency,Account,Debit,Credit,Comment\n1,ADM,2026-12-20,ETB,54100,5,,Rent\n1,ADM,2026-12-20,ETB,10200,,5,\n2,ADM,2027-01-10,ETB,54100,5,,Rent\n2,ADM,2027-01-10,ETB,10200,,5,\n" +
 		"3,ADM,2026-12-20,ETB,99999,5,,Rent\n3,ADM,2026-12-20,ETB,10200,,5,\n4,ADM,2026-12-20,ETB,54100,5,5,Rent\n4,ADM,2026-12-19,ETB,10200,,5,\n"
 	f = s.uploads("journal_entries", "entries.csv", entry, "")
 	s.expect("entries", counts(f), "8 rows, 4 records, 2 good, 6 wrong, 0 added")

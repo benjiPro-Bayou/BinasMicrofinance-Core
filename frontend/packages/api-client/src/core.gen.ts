@@ -2589,6 +2589,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ledger/closings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Until which day the books of each office are closed */
+        get: operations["listLedgerClosings"];
+        put?: never;
+        /** Close the books of offices until a day */
+        post: operations["closeLedgerPeriod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/closings/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open closed days again */
+        post: operations["openLedgerPeriod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The years that ended, and what the next one still needs */
+        get: operations["listLedgerYears"];
+        put?: never;
+        /** End a year and move its result to retained earnings */
+        post: operations["endLedgerYear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every account at the start, its movement and at the end */
+        get: operations["getTrialBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Balance sheet, income statement or cash flow */
+        get: operations["getLedgerStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Income, expense and result of each part of an office */
+        get: operations["listLedgerResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/between-offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What offices owe each other */
+        get: operations["listBetweenOffices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/suspense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money that is not matched yet */
+        get: operations["listSuspense"];
+        put?: never;
+        /** Put money aside that nobody can match yet */
+        post: operations["addSuspense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/suspense/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One amount that is not matched yet */
+        get: operations["getSuspense"];
+        /** Give it another owner, last day or note */
+        put: operations["saveSuspense"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/suspense/{id}/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the money to where it belongs */
+        post: operations["solveSuspense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/number-formats": {
         parameters: {
             query?: never;
@@ -7562,7 +7736,7 @@ export interface components {
         /** @enum {string} */
         LedgerManual: "both" | "debit" | "credit" | "none";
         /** @enum {string} */
-        LedgerEntryKind: "system" | "manual" | "opening" | "reversal";
+        LedgerEntryKind: "system" | "manual" | "opening" | "reversal" | "year_end";
         LedgerAccount: {
             /** Format: uuid */
             id: string;
@@ -7576,6 +7750,7 @@ export interface components {
             parent_id?: string;
             tag?: string;
             manual: components["schemas"]["LedgerManual"];
+            cash_flow: components["schemas"]["LedgerCashFlow"];
             description: string;
             /** @enum {string} */
             status: "active" | "disabled";
@@ -7591,6 +7766,7 @@ export interface components {
             parent_id?: string;
             tag?: string;
             manual: components["schemas"]["LedgerManual"];
+            cash_flow?: components["schemas"]["LedgerCashFlow"];
             description: string;
             /** @enum {string} */
             status: "active" | "disabled";
@@ -7755,6 +7931,233 @@ export interface components {
         LedgerEntryList: {
             items: components["schemas"]["LedgerEntry"][];
             next?: string;
+        };
+        /**
+         * @description Where the account stands in the cash flow statement
+         * @enum {string}
+         */
+        LedgerCashFlow: "cash" | "operating" | "investing" | "financing";
+        LedgerClosing: {
+            office: components["schemas"]["Named"];
+            until?: components["schemas"]["Day"];
+            comment?: string;
+            by?: string;
+            /** Format: date-time */
+            at?: string;
+        };
+        LedgerClosingList: {
+            items: components["schemas"]["LedgerClosing"][];
+            next?: string;
+            last_day: components["schemas"]["Day"];
+            year_until?: components["schemas"]["Day"];
+        };
+        LedgerClosingInput: {
+            /** Format: uuid */
+            office_id: string;
+            /** @description Also every office below it */
+            below: boolean;
+            until: components["schemas"]["Day"];
+            comment: string;
+        };
+        LedgerOpenAgainInput: {
+            /** Format: uuid */
+            office_id: string;
+            /** @description Also every office below it */
+            below: boolean;
+            from: components["schemas"]["Day"];
+            comment: string;
+        };
+        LedgerClosingDone: {
+            /** @description How many offices changed */
+            offices: number;
+        };
+        LedgerSum: {
+            currency: string;
+            amount: string;
+        };
+        LedgerYear: {
+            starts_on: components["schemas"]["Day"];
+            ends_on: components["schemas"]["Day"];
+            results: components["schemas"]["LedgerSum"][];
+            account?: components["schemas"]["LedgerAccountShort"];
+            comment?: string;
+            by?: string;
+            /** Format: date-time */
+            at?: string;
+        };
+        LedgerYearStep: {
+            /** @enum {string} */
+            step: "over" | "account" | "offices" | "balanced" | "between" | "suspense";
+            done: boolean;
+            /** @description How many are still in the way */
+            count: number;
+            /** @description The first of them */
+            names: string[];
+        };
+        LedgerYearList: {
+            items: components["schemas"]["LedgerYear"][];
+            next?: components["schemas"]["LedgerYear"];
+            /** @description What the next year needs before it can end */
+            steps: components["schemas"]["LedgerYearStep"][];
+        };
+        LedgerYearInput: {
+            ends_on: components["schemas"]["Day"];
+            comment: string;
+        };
+        LedgerOpenOffices: {
+            count: number;
+            /** @description The first of them */
+            names: string[];
+        };
+        LedgerTrialLine: {
+            account: components["schemas"]["LedgerAccountShort"];
+            /** @description Debit less credit before the first day */
+            start: string;
+            debit: string;
+            credit: string;
+            end_debit: string;
+            end_credit: string;
+            before_debit?: string;
+            before_credit?: string;
+        };
+        LedgerTrialTotal: {
+            start: string;
+            debit: string;
+            credit: string;
+            end_debit: string;
+            end_credit: string;
+            before_debit?: string;
+            before_credit?: string;
+        };
+        LedgerTrialBalance: {
+            lines: components["schemas"]["LedgerTrialLine"][];
+            total: components["schemas"]["LedgerTrialTotal"];
+            open: components["schemas"]["LedgerOpenOffices"];
+        };
+        LedgerStatementLine: {
+            account?: components["schemas"]["LedgerAccountShort"];
+            name: string;
+            amount: string;
+            before?: string;
+        };
+        LedgerStatementPart: {
+            /** @enum {string} */
+            part: "assets" | "liabilities" | "equity" | "income" | "expense" | "start" | "operating" | "investing" | "financing" | "end";
+            lines: components["schemas"]["LedgerStatementLine"][];
+            total: string;
+            before?: string;
+        };
+        LedgerStatement: {
+            parts: components["schemas"]["LedgerStatementPart"][];
+            /** @description Income less expense that is not moved to the own capital yet */
+            result: string;
+            result_before?: string;
+            open: components["schemas"]["LedgerOpenOffices"];
+        };
+        LedgerResult: {
+            office?: components["schemas"]["Named"];
+            /** @description Offices below that are counted with it */
+            below?: number;
+            income: string;
+            expense: string;
+            result: string;
+            before?: string;
+        };
+        LedgerResultList: {
+            items: components["schemas"]["LedgerResult"][];
+            total: components["schemas"]["LedgerResult"];
+            open: components["schemas"]["LedgerOpenOffices"];
+        };
+        LedgerBetween: {
+            office?: components["schemas"]["Named"];
+            /** @description Offices below that are counted with it */
+            below?: number;
+            gets: string;
+            owes: string;
+            net: string;
+        };
+        LedgerBetweenList: {
+            items: components["schemas"]["LedgerBetween"][];
+            total: components["schemas"]["LedgerBetween"];
+            /** @description The part of a difference that comes from opening balances */
+            opening?: string;
+        };
+        SuspenseItem: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            office: components["schemas"]["Named"];
+            currency: string;
+            direction: components["schemas"]["SuspenseDirection"];
+            amount: string;
+            account: components["schemas"]["Named"];
+            from_account: components["schemas"]["Named"];
+            received_on: components["schemas"]["Day"];
+            /** @description How long it waited, or still waits */
+            days: number;
+            late: boolean;
+            reference?: string;
+            known: string;
+            owner: components["schemas"]["Named"];
+            due_on: components["schemas"]["Day"];
+            entry: components["schemas"]["LedgerBooked"];
+            solution?: string;
+            solved_on?: components["schemas"]["Day"];
+            solved_entry?: components["schemas"]["LedgerBooked"];
+        };
+        /**
+         * @description in: money came and nobody knows for whom; out: money is gone and nobody knows for what
+         * @enum {string}
+         */
+        SuspenseDirection: "in" | "out";
+        SuspenseSum: {
+            currency: string;
+            in: string;
+            out: string;
+        };
+        SuspenseList: {
+            items: components["schemas"]["SuspenseItem"][];
+            next?: string;
+            open: number;
+            late: number;
+            /** @description Days that the oldest one waits */
+            oldest: number;
+            sums: components["schemas"]["SuspenseSum"][];
+        };
+        SuspenseInput: {
+            /** Format: uuid */
+            office_id: string;
+            currency: string;
+            direction: components["schemas"]["SuspenseDirection"];
+            amount: components["schemas"]["MoneyText"];
+            /**
+             * Format: uuid
+             * @description Where the money lies or went from
+             */
+            account_id: string;
+            received_on: components["schemas"]["Day"];
+            reference?: string;
+            known: string;
+            /** Format: uuid */
+            owner_id: string;
+            due_on: components["schemas"]["Day"];
+        };
+        SuspenseBooked: {
+            /** Format: uuid */
+            id: string;
+            entry: components["schemas"]["LedgerBooked"];
+        };
+        SuspenseChange: {
+            version: components["schemas"]["Version"];
+            known: string;
+            /** Format: uuid */
+            owner_id: string;
+            due_on: components["schemas"]["Day"];
+        };
+        SuspenseSolution: {
+            version: components["schemas"]["Version"];
+            parts: components["schemas"]["LedgerPart"][];
+            comment: string;
         };
         File: {
             /** Format: uuid */
@@ -9873,6 +10276,18 @@ export interface components {
         ClientConnectionId: string;
         /** @description Empty: the language of the client */
         InLanguage: string;
+        /** @description Only offices whose books are not closed until this day */
+        ClosedBefore: components["schemas"]["Day"];
+        CurrencyIs: string;
+        /** @description The first day. A balance sheet and the trial balance can go without */
+        PeriodFrom: components["schemas"]["Day"];
+        PeriodUntil: components["schemas"]["Day"];
+        CompareFrom: components["schemas"]["Day"];
+        /** @description The same figures of another time beside them */
+        CompareUntil: components["schemas"]["Day"];
+        StatementKind: "balance" | "income" | "cash_flow";
+        SuspenseState: "open" | "late" | "solved";
+        OwnerIs: string;
     };
     requestBodies: never;
     headers: never;
@@ -14205,6 +14620,428 @@ export interface operations {
         };
         responses: {
             /** @description Book the balances of the old system */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerClosings: {
+        parameters: {
+            query?: {
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                /** @description Only offices whose books are not closed until this day */
+                before?: components["parameters"]["ClosedBefore"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Until which day the books of each office are closed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerClosingList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    closeLedgerPeriod: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerClosingInput"];
+            };
+        };
+        responses: {
+            /** @description Close the books of offices until a day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerClosingDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    openLedgerPeriod: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerOpenAgainInput"];
+            };
+        };
+        responses: {
+            /** @description Open closed days again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerClosingDone"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerYears: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The years that ended, and what the next one still needs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerYearList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    endLedgerYear: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerYearInput"];
+            };
+        };
+        responses: {
+            /** @description End a year and move its result to retained earnings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getTrialBalance: {
+        parameters: {
+            query: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description The first day. A balance sheet and the trial balance can go without */
+                from?: components["parameters"]["PeriodFrom"];
+                until: components["parameters"]["PeriodUntil"];
+                compare_from?: components["parameters"]["CompareFrom"];
+                /** @description The same figures of another time beside them */
+                compare_until?: components["parameters"]["CompareUntil"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every account at the start, its movement and at the end */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTrialBalance"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLedgerStatement: {
+        parameters: {
+            query: {
+                kind: components["parameters"]["StatementKind"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description The first day. A balance sheet and the trial balance can go without */
+                from?: components["parameters"]["PeriodFrom"];
+                until: components["parameters"]["PeriodUntil"];
+                compare_from?: components["parameters"]["CompareFrom"];
+                /** @description The same figures of another time beside them */
+                compare_until?: components["parameters"]["CompareUntil"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Balance sheet, income statement or cash flow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerStatement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLedgerResults: {
+        parameters: {
+            query: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                currency: components["parameters"]["CurrencyIs"];
+                /** @description The first day. A balance sheet and the trial balance can go without */
+                from?: components["parameters"]["PeriodFrom"];
+                until: components["parameters"]["PeriodUntil"];
+                compare_from?: components["parameters"]["CompareFrom"];
+                /** @description The same figures of another time beside them */
+                compare_until?: components["parameters"]["CompareUntil"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Income, expense and result of each part of an office */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerResultList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listBetweenOffices: {
+        parameters: {
+            query: {
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                currency: components["parameters"]["CurrencyIs"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What offices owe each other */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerBetweenList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSuspense: {
+        parameters: {
+            query?: {
+                state?: components["parameters"]["SuspenseState"];
+                /** @description Only this office and all offices below it */
+                below?: components["parameters"]["Below"];
+                owner?: components["parameters"]["OwnerIs"];
+                /** @description Each word must be in the name or the code */
+                search?: components["parameters"]["Search"];
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Money that is not matched yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspenseList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addSuspense: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspenseInput"];
+            };
+        };
+        responses: {
+            /** @description Put money aside that nobody can match yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspenseBooked"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSuspense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One amount that is not matched yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspenseItem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveSuspense: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspenseChange"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    solveSuspense: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspenseSolution"];
+            };
+        };
+        responses: {
+            /** @description Move the money to where it belongs */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -2773,6 +2773,268 @@ paths:
               schema: { $ref: "#/components/schemas/LedgerBooked" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /ledger/closings:
+    get:
+      operationId: listLedgerClosings
+      summary: Until which day the books of each office are closed
+      x-action: ledger.closing.view
+      parameters:
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/ClosedBefore" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Until which day the books of each office are closed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerClosingList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: closeLedgerPeriod
+      summary: Close the books of offices until a day
+      x-action: ledger.closing.close
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerClosingInput" }
+      responses:
+        "200":
+          description: Close the books of offices until a day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerClosingDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/closings/open:
+    post:
+      operationId: openLedgerPeriod
+      summary: Open closed days again
+      x-action: ledger.closing.open
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerOpenAgainInput" }
+      responses:
+        "200":
+          description: Open closed days again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerClosingDone" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/years:
+    get:
+      operationId: listLedgerYears
+      summary: "The years that ended, and what the next one still needs"
+      x-action: ledger.year.view
+      responses:
+        "200":
+          description: "The years that ended, and what the next one still needs"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerYearList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: endLedgerYear
+      summary: End a year and move its result to retained earnings
+      x-action: ledger.year.close
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerYearInput" }
+      responses:
+        "200":
+          description: End a year and move its result to retained earnings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/trial-balance:
+    get:
+      operationId: getTrialBalance
+      summary: "Every account at the start, its movement and at the end"
+      x-action: ledger.statement.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/PeriodFrom" }
+        - { $ref: "#/components/parameters/PeriodUntil" }
+        - { $ref: "#/components/parameters/CompareFrom" }
+        - { $ref: "#/components/parameters/CompareUntil" }
+      responses:
+        "200":
+          description: "Every account at the start, its movement and at the end"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerTrialBalance" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/statement:
+    get:
+      operationId: getLedgerStatement
+      summary: "Balance sheet, income statement or cash flow"
+      x-action: ledger.statement.view
+      parameters:
+        - { $ref: "#/components/parameters/StatementKind" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/PeriodFrom" }
+        - { $ref: "#/components/parameters/PeriodUntil" }
+        - { $ref: "#/components/parameters/CompareFrom" }
+        - { $ref: "#/components/parameters/CompareUntil" }
+      responses:
+        "200":
+          description: "Balance sheet, income statement or cash flow"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerStatement" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/results:
+    get:
+      operationId: listLedgerResults
+      summary: "Income, expense and result of each part of an office"
+      x-action: ledger.statement.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+        - { $ref: "#/components/parameters/PeriodFrom" }
+        - { $ref: "#/components/parameters/PeriodUntil" }
+        - { $ref: "#/components/parameters/CompareFrom" }
+        - { $ref: "#/components/parameters/CompareUntil" }
+      responses:
+        "200":
+          description: "Income, expense and result of each part of an office"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerResultList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/between-offices:
+    get:
+      operationId: listBetweenOffices
+      summary: What offices owe each other
+      x-action: ledger.statement.view
+      parameters:
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/CurrencyIs" }
+      responses:
+        "200":
+          description: What offices owe each other
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBetweenList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/suspense:
+    get:
+      operationId: listSuspense
+      summary: Money that is not matched yet
+      x-action: ledger.suspense.view
+      parameters:
+        - { $ref: "#/components/parameters/SuspenseState" }
+        - { $ref: "#/components/parameters/Below" }
+        - { $ref: "#/components/parameters/OwnerIs" }
+        - { $ref: "#/components/parameters/Search" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Money that is not matched yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuspenseList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: addSuspense
+      summary: Put money aside that nobody can match yet
+      x-action: ledger.suspense.add
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SuspenseInput" }
+      responses:
+        "200":
+          description: Put money aside that nobody can match yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuspenseBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/suspense/{id}:
+    get:
+      operationId: getSuspense
+      summary: One amount that is not matched yet
+      x-action: ledger.suspense.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One amount that is not matched yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuspenseItem" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveSuspense
+      summary: "Give it another owner, last day or note"
+      x-action: ledger.suspense.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SuspenseChange" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /ledger/suspense/{id}/solve:
+    post:
+      operationId: solveSuspense
+      summary: Move the money to where it belongs
+      x-action: ledger.suspense.solve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SuspenseSolution" }
+      responses:
+        "200":
+          description: Move the money to where it belongs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerBooked" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /number-formats:
     get:
       operationId: listNumberFormats
@@ -5929,6 +6191,48 @@ components:
       in: query
       description: "Empty: the language of the client"
       schema: { type: string, pattern: "^[a-z]{2,3}$" }
+    ClosedBefore:
+      name: before
+      in: query
+      description: Only offices whose books are not closed until this day
+      schema: { $ref: "#/components/schemas/Day" }
+    CurrencyIs:
+      name: currency
+      in: query
+      required: true
+      schema: { type: string, pattern: "^[A-Z]{3}$" }
+    PeriodFrom:
+      name: from
+      in: query
+      description: The first day. A balance sheet and the trial balance can go without
+      schema: { $ref: "#/components/schemas/Day" }
+    PeriodUntil:
+      name: until
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    CompareFrom:
+      name: compare_from
+      in: query
+      schema: { $ref: "#/components/schemas/Day" }
+    CompareUntil:
+      name: compare_until
+      in: query
+      description: The same figures of another time beside them
+      schema: { $ref: "#/components/schemas/Day" }
+    StatementKind:
+      name: kind
+      in: query
+      required: true
+      schema: { type: string, enum: [balance, income, cash_flow], x-enum-varnames: [StatementBalance, StatementIncome, StatementCashFlow] }
+    SuspenseState:
+      name: state
+      in: query
+      schema: { type: string, enum: [open, late, solved], x-enum-varnames: [SuspenseOpen, SuspenseLate, SuspenseSolved] }
+    OwnerIs:
+      name: owner
+      in: query
+      schema: { type: string, format: uuid }
   securitySchemes:
     session:
       type: apiKey
@@ -8626,10 +8930,10 @@ components:
     MoneyText: { type: string, maxLength: 26, pattern: "^[0-9]{1,18}([.][0-9]{1,6})?$" }
     LedgerKind: { type: string, enum: [asset, liability, equity, income, expense] }
     LedgerManual: { type: string, enum: [both, debit, credit, none] }
-    LedgerEntryKind: { type: string, enum: [system, manual, opening, reversal] }
+    LedgerEntryKind: { type: string, enum: [system, manual, opening, reversal, year_end] }
     LedgerAccount:
       type: object
-      required: [id, version, code, name, kind, header, manual, description, status]
+      required: [id, version, code, name, kind, header, manual, cash_flow, description, status]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -8640,6 +8944,7 @@ components:
         parent_id: { type: string, format: uuid }
         tag: { type: string, maxLength: 40 }
         manual: { $ref: "#/components/schemas/LedgerManual" }
+        cash_flow: { $ref: "#/components/schemas/LedgerCashFlow" }
         description: { type: string, maxLength: 300 }
         status: { type: string, enum: [active, disabled] }
     LedgerAccountInput:
@@ -8654,6 +8959,7 @@ components:
         parent_id: { type: string, format: uuid }
         tag: { type: string, maxLength: 40 }
         manual: { $ref: "#/components/schemas/LedgerManual" }
+        cash_flow: { $ref: "#/components/schemas/LedgerCashFlow" }
         description: { type: string, maxLength: 300 }
         status: { type: string, enum: [active, disabled] }
     LedgerAccountList:
@@ -8836,6 +9142,252 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/LedgerEntry" } }
         next: { type: string }
+    LedgerCashFlow: { type: string, enum: [cash, operating, investing, financing], x-enum-varnames: [CashFlowCash, CashFlowOperating, CashFlowInvesting, CashFlowFinancing], description: Where the account stands in the cash flow statement }
+    LedgerClosing:
+      type: object
+      required: [office]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        until: { $ref: "#/components/schemas/Day" }
+        comment: { type: string }
+        by: { type: string }
+        at: { type: string, format: date-time }
+    LedgerClosingList:
+      type: object
+      required: [items, last_day]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerClosing" } }
+        next: { type: string }
+        last_day: { $ref: "#/components/schemas/Day" }
+        year_until: { $ref: "#/components/schemas/Day" }
+    LedgerClosingInput:
+      type: object
+      required: [office_id, below, until, comment]
+      properties:
+        office_id: { type: string, format: uuid }
+        below: { type: boolean, description: Also every office below it }
+        until: { $ref: "#/components/schemas/Day" }
+        comment: { type: string, minLength: 1, maxLength: 300 }
+    LedgerOpenAgainInput:
+      type: object
+      required: [office_id, below, from, comment]
+      properties:
+        office_id: { type: string, format: uuid }
+        below: { type: boolean, description: Also every office below it }
+        from: { $ref: "#/components/schemas/Day" }
+        comment: { type: string, minLength: 1, maxLength: 300 }
+    LedgerClosingDone:
+      type: object
+      required: [offices]
+      properties:
+        offices: { type: integer, description: How many offices changed }
+    LedgerSum:
+      type: object
+      required: [currency, amount]
+      properties:
+        currency: { type: string }
+        amount: { type: string }
+    LedgerYear:
+      type: object
+      required: [starts_on, ends_on, results]
+      properties:
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        results: { type: array, items: { $ref: "#/components/schemas/LedgerSum" } }
+        account: { $ref: "#/components/schemas/LedgerAccountShort" }
+        comment: { type: string }
+        by: { type: string }
+        at: { type: string, format: date-time }
+    LedgerYearStep:
+      type: object
+      required: [step, done, count, names]
+      properties:
+        step: { type: string, enum: [over, account, offices, balanced, between, suspense], x-enum-varnames: [YearOver, YearAccount, YearOffices, YearBalanced, YearBetween, YearSuspense] }
+        done: { type: boolean }
+        count: { type: integer, description: How many are still in the way }
+        names: { type: array, items: { type: string }, description: The first of them }
+    LedgerYearList:
+      type: object
+      required: [items, steps]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerYear" } }
+        next: { $ref: "#/components/schemas/LedgerYear" }
+        steps: { type: array, items: { $ref: "#/components/schemas/LedgerYearStep" }, description: What the next year needs before it can end }
+    LedgerYearInput:
+      type: object
+      required: [ends_on, comment]
+      properties:
+        ends_on: { $ref: "#/components/schemas/Day" }
+        comment: { type: string, minLength: 1, maxLength: 300 }
+    LedgerOpenOffices:
+      type: object
+      required: [count, names]
+      properties:
+        count: { type: integer }
+        names: { type: array, items: { type: string }, description: The first of them }
+    LedgerTrialLine:
+      type: object
+      required: [account, start, debit, credit, end_debit, end_credit]
+      properties:
+        account: { $ref: "#/components/schemas/LedgerAccountShort" }
+        start: { type: string, description: Debit less credit before the first day }
+        debit: { type: string }
+        credit: { type: string }
+        end_debit: { type: string }
+        end_credit: { type: string }
+        before_debit: { type: string }
+        before_credit: { type: string }
+    LedgerTrialTotal:
+      type: object
+      required: [start, debit, credit, end_debit, end_credit]
+      properties:
+        start: { type: string }
+        debit: { type: string }
+        credit: { type: string }
+        end_debit: { type: string }
+        end_credit: { type: string }
+        before_debit: { type: string }
+        before_credit: { type: string }
+    LedgerTrialBalance:
+      type: object
+      required: [lines, total, open]
+      properties:
+        lines: { type: array, items: { $ref: "#/components/schemas/LedgerTrialLine" } }
+        total: { $ref: "#/components/schemas/LedgerTrialTotal" }
+        open: { $ref: "#/components/schemas/LedgerOpenOffices" }
+    LedgerStatementLine:
+      type: object
+      required: [name, amount]
+      properties:
+        account: { $ref: "#/components/schemas/LedgerAccountShort" }
+        name: { type: string }
+        amount: { type: string }
+        before: { type: string }
+    LedgerStatementPart:
+      type: object
+      required: [part, lines, total]
+      properties:
+        part: { type: string, enum: [assets, liabilities, equity, income, expense, start, operating, investing, financing, end], x-enum-varnames: [PartAssets, PartLiabilities, PartEquity, PartIncome, PartExpense, PartStart, PartOperating, PartInvesting, PartFinancing, PartEnd] }
+        lines: { type: array, items: { $ref: "#/components/schemas/LedgerStatementLine" } }
+        total: { type: string }
+        before: { type: string }
+    LedgerStatement:
+      type: object
+      required: [parts, result, open]
+      properties:
+        parts: { type: array, items: { $ref: "#/components/schemas/LedgerStatementPart" } }
+        result: { type: string, description: Income less expense that is not moved to the own capital yet }
+        result_before: { type: string }
+        open: { $ref: "#/components/schemas/LedgerOpenOffices" }
+    LedgerResult:
+      type: object
+      required: [income, expense, result]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        below: { type: integer, description: Offices below that are counted with it }
+        income: { type: string }
+        expense: { type: string }
+        result: { type: string }
+        before: { type: string }
+    LedgerResultList:
+      type: object
+      required: [items, total, open]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerResult" } }
+        total: { $ref: "#/components/schemas/LedgerResult" }
+        open: { $ref: "#/components/schemas/LedgerOpenOffices" }
+    LedgerBetween:
+      type: object
+      required: [gets, owes, net]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        below: { type: integer, description: Offices below that are counted with it }
+        gets: { type: string }
+        owes: { type: string }
+        net: { type: string }
+    LedgerBetweenList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LedgerBetween" } }
+        total: { $ref: "#/components/schemas/LedgerBetween" }
+        opening: { type: string, description: The part of a difference that comes from opening balances }
+    SuspenseItem:
+      type: object
+      required: [id, version, office, currency, direction, amount, account, from_account, received_on, days, late, known, owner, due_on, entry]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        office: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        direction: { $ref: "#/components/schemas/SuspenseDirection" }
+        amount: { type: string }
+        account: { $ref: "#/components/schemas/Named" }
+        from_account: { $ref: "#/components/schemas/Named" }
+        received_on: { $ref: "#/components/schemas/Day" }
+        days: { type: integer, description: "How long it waited, or still waits" }
+        late: { type: boolean }
+        reference: { type: string }
+        known: { type: string }
+        owner: { $ref: "#/components/schemas/Named" }
+        due_on: { $ref: "#/components/schemas/Day" }
+        entry: { $ref: "#/components/schemas/LedgerBooked" }
+        solution: { type: string }
+        solved_on: { $ref: "#/components/schemas/Day" }
+        solved_entry: { $ref: "#/components/schemas/LedgerBooked" }
+    SuspenseDirection: { type: string, enum: [in, out], x-enum-varnames: [MoneyIn, MoneyOut], description: "in: money came and nobody knows for whom; out: money is gone and nobody knows for what" }
+    SuspenseSum:
+      type: object
+      required: [currency, in, out]
+      properties:
+        currency: { type: string }
+        in: { type: string }
+        out: { type: string }
+    SuspenseList:
+      type: object
+      required: [items, open, late, oldest, sums]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SuspenseItem" } }
+        next: { type: string }
+        open: { type: integer }
+        late: { type: integer }
+        oldest: { type: integer, description: Days that the oldest one waits }
+        sums: { type: array, items: { $ref: "#/components/schemas/SuspenseSum" } }
+    SuspenseInput:
+      type: object
+      required: [office_id, currency, direction, amount, account_id, received_on, known, owner_id, due_on]
+      properties:
+        office_id: { type: string, format: uuid }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        direction: { $ref: "#/components/schemas/SuspenseDirection" }
+        amount: { $ref: "#/components/schemas/MoneyText" }
+        account_id: { type: string, format: uuid, description: Where the money lies or went from }
+        received_on: { $ref: "#/components/schemas/Day" }
+        reference: { type: string, maxLength: 60 }
+        known: { type: string, minLength: 1, maxLength: 300 }
+        owner_id: { type: string, format: uuid }
+        due_on: { $ref: "#/components/schemas/Day" }
+    SuspenseBooked:
+      type: object
+      required: [id, entry]
+      properties:
+        id: { type: string, format: uuid }
+        entry: { $ref: "#/components/schemas/LedgerBooked" }
+    SuspenseChange:
+      type: object
+      required: [version, known, owner_id, due_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        known: { type: string, minLength: 1, maxLength: 300 }
+        owner_id: { type: string, format: uuid }
+        due_on: { $ref: "#/components/schemas/Day" }
+    SuspenseSolution:
+      type: object
+      required: [version, parts, comment]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        parts: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/LedgerPart" } }
+        comment: { type: string, minLength: 1, maxLength: 300 }
     File:
       type: object
       required: [id, name, type, size, uploaded_at]
