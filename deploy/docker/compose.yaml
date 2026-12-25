@@ -15,6 +15,7 @@ x-core: &core
     BINAS_VAULT_ROLE_FILE: /run/settings/vault_role
     BINAS_VAULT_SECRET_FILE: /run/settings/vault_secret
     BINAS_TEST_SENDER: ${BINAS_TEST_SENDER:-off}
+    BINAS_NIGHTS_BY_HAND: ${BINAS_NIGHTS_BY_HAND:-off}
     # A name that stands for both servers. One that does not answer is left out.
     BINAS_CORE_ADDRESS: http://core:8081
     BINAS_MESSAGE_ADDRESS: http://message:8081

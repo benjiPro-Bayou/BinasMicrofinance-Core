@@ -116,6 +116,18 @@ func TestTheTestSender(t *testing.T) {
 	if _, err := load("live", "on", ""); err == nil {
 		t.Error("live started with the test sender")
 	}
+	byHand := func(environment string) (Config, error) {
+		return Load(func(name string) string {
+			return map[string]string{"BINAS_ENVIRONMENT": environment, "BINAS_INSTITUTIONS": file, "BINAS_VAULT_ADDRESS": "https://vault:8200",
+				"BINAS_VAULT_ROLE_FILE": "r", "BINAS_VAULT_SECRET_FILE": "s", "BINAS_NIGHTS_BY_HAND": "on"}[name]
+		}, "message")
+	}
+	if c, err := byHand("test"); err != nil || !c.NightsByHand {
+		t.Errorf("test with nights by hand: %v", err)
+	}
+	if _, err := byHand("live"); err == nil {
+		t.Error("live started without its nights")
+	}
 	if _, err := load("live", "", "http://message:8081"); err == nil {
 		t.Error("live without encryption between the programs was accepted")
 	}

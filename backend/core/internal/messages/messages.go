@@ -52,6 +52,8 @@ type Kind struct {
 	Second      string
 	SecondAfter int // seconds
 	Title, Body string
+	// Optional says that the institution may switch it off.
+	Optional bool
 }
 
 // Field stands in a text as [name].
@@ -128,7 +130,13 @@ func (m *Module) Send(ctx context.Context, tx pgx.Tx, keys *personal.Keys, kind 
 	if len(values) != len(names) {
 		return uuid.Nil, fmt.Errorf("messages: %s needs a value for each of its fields", kind)
 	}
-	b, err := json.Marshal(content{to.Phone.Reveal(), to.Email.Reveal(), values})
+	if k.Optional {
+		var off bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM messages.rule WHERE kind = $1 AND cardinality(first) = 0)`, kind).Scan(&off); err != nil || off {
+			return uuid.Nil, err
+		}
+	}
+	b, err := json.Marshal(content{to.Phone.Reveal(), to.Email.Reveal(), readable(values)})
 	if err != nil {
 		return uuid.Nil, err
 	}

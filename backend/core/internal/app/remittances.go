@@ -8,6 +8,8 @@ import (
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
@@ -106,8 +108,40 @@ func moved(ctx context.Context, a *App, work func(ctx context.Context, tx pgx.Tx
 		return coreapi.RemittanceDone{}, err
 	}
 	return changed(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (coreapi.RemittanceDone, error) {
-		return work(ctx, tx, keys, c)
+		out, err := work(ctx, tx, keys, c)
+		if err != nil {
+			return out, err
+		}
+		return out, a.tellRemittance(ctx, tx, keys, c, out.Id)
 	})
+}
+
+// tellRemittance sends the sender and the receiver what they must know. The
+// receiver is no client, so the message is in the language of the sender.
+func (a *App) tellRemittance(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, id uuid.UUID) error {
+	if c.Trial() {
+		return nil
+	}
+	list, err := remittances.Tells(ctx, tx, keys, id)
+	if err != nil {
+		return err
+	}
+	for _, n := range list {
+		phone, email, language, err := clients.Contact(ctx, tx, keys, n.Client)
+		if err != nil {
+			return err
+		}
+		if !n.Phone.IsEmpty() {
+			phone, email = n.Phone, personal.Text{}
+		}
+		if phone.IsEmpty() {
+			continue
+		}
+		if _, err := a.messages.Send(ctx, tx, keys, n.Kind, messages.To{Phone: phone, Email: email, Language: language}, n.Values); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (a *App) SendRemittance(ctx context.Context, r coreapi.SendRemittanceRequestObject) (coreapi.SendRemittanceResponseObject, error) {
@@ -146,7 +180,11 @@ func (a *App) ReturnRemittance(ctx context.Context, r coreapi.ReturnRemittanceRe
 
 func (a *App) CorrectRemittance(ctx context.Context, r coreapi.CorrectRemittanceRequestObject) (coreapi.CorrectRemittanceResponseObject, error) {
 	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
-		return remittances.Correct(ctx, tx, k, c, r.Id, *r.Body)
+		version, err := remittances.Correct(ctx, tx, k, c, r.Id, *r.Body)
+		if err != nil {
+			return 0, err
+		}
+		return version, a.tellRemittance(ctx, tx, k, c, r.Id)
 	})
 	if err != nil {
 		return nil, err
@@ -155,8 +193,12 @@ func (a *App) CorrectRemittance(ctx context.Context, r coreapi.CorrectRemittance
 }
 
 func (a *App) ReleaseRemittance(ctx context.Context, r coreapi.ReleaseRemittanceRequestObject) (coreapi.ReleaseRemittanceResponseObject, error) {
-	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
-		return remittances.Release(ctx, tx, c, r.Id, *r.Body)
+	s, err := sealedSave(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (int, error) {
+		version, err := remittances.Release(ctx, tx, c, r.Id, *r.Body)
+		if err != nil {
+			return 0, err
+		}
+		return version, a.tellRemittance(ctx, tx, k, c, r.Id)
 	})
 	if err != nil {
 		return nil, err

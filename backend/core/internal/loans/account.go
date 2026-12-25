@@ -129,6 +129,7 @@ type loan struct {
 	monthly, claim                       decimal.Decimal
 	replacedBy                           *uuid.UUID
 	chargedOff                           *day.Date
+	stopped                              *day.Date // nothing is added since then, because the client died
 	version                              int
 
 	events []event
@@ -142,7 +143,7 @@ func (l *loan) words(d decimal.Decimal) string {
 
 const loanColumns = `a.id, a.client_id, a.office_id, a.officer_id, a.product_id, a.application_id, a.group_id, a.money_id, a.control_id, a.number, a.currency, a.amount, a.contract, a.terms_from, a.books, a.booked, a.start_fees,
 	a.status, a.paid_on, a.closed_on, a.reason, a.purpose, a.sector, a.employer, a.insider, a.counts, a.well_paid, a.through, a.principal, a.to_come, a.owed, a.past, a.costs_owed, a.accrued, a.held, a.next_on, a.last_on,
-	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version, a.automatic, a.replaced_by, a.charged_off_on, a.claim`
+	a.next_amount, a.late_days, a.group_days, a.late_most, a.monthly, a.version, a.automatic, a.replaced_by, a.charged_off_on, a.claim, a.stopped_on`
 
 // readLoans gives loans without what happened to them.
 func readLoans(ctx context.Context, q database.Querier, rest string, args ...any) ([]*loan, error) {
@@ -158,7 +159,7 @@ func readLoans(ctx context.Context, q database.Querier, rest string, args ...any
 		var contract, from, books, booked, start []byte
 		if err := r.Scan(&l.id, &l.client, &l.office, &l.officer, &l.product, &l.application, &l.group, &l.money, &l.control, &l.number, &currency, &l.amount, &contract, &from, &books, &booked, &start,
 			&l.status, &l.paidOn, &l.closedOn, &l.reason, &l.purpose, &l.sector, &l.employer, &l.insider, &l.counts, &l.well, &l.through, &l.principal, &l.toCome, &l.owed, &l.past, &l.costs, &l.accrued, &l.held, &l.nextOn, &l.lastOn,
-			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version, &l.automatic, &l.replacedBy, &l.chargedOff, &l.claim); err != nil {
+			&l.nextAmount, &l.lateDays, &l.groupDays, &l.lateMost, &l.monthly, &l.version, &l.automatic, &l.replacedBy, &l.chargedOff, &l.claim, &l.stopped); err != nil {
 			return nil, err
 		}
 		code = append(code, currency)
@@ -307,8 +308,8 @@ func (l *loan) state(on day.Date) (calculation.State, error) {
 	return c.State(l.happened(), on)
 }
 
-// stopped says that the loan is so late that only what is paid is income.
-func (l *loan) stopped(s calculation.State) bool {
+// lateIncome says that the loan is so late that only what is paid is income.
+func (l *loan) lateIncome(s calculation.State) bool {
 	return l.chargedOff != nil || l.from.IncomeStops > 0 && s.GroupDays() >= l.from.IncomeStops
 }
 
@@ -336,7 +337,7 @@ func (l *loan) target(s calculation.State) (books, error) {
 			earned.Fee = earned.Fee.Add(d.Fee).Sub(d.Waived.Fee)
 		}
 	}
-	only := l.books.Method == "cash" || l.stopped(s)
+	only := l.books.Method == "cash" || l.lateIncome(s)
 	income := func(earned, gone decimal.Decimal, receivable uuid.UUID) decimal.Decimal {
 		if only || earned.LessThan(gone) {
 			earned = gone
@@ -508,7 +509,23 @@ func (l *loan) stands(s calculation.State) {
 	if !o.Next.IsZero() {
 		l.nextOn, l.nextAmount, l.lastOn = &o.Next, &o.NextPay, &o.Last
 	}
+	l.stopped = l.halted()
 	l.lateDays, l.groupDays, l.lateMost = s.Late, s.GroupDays(), max(l.lateMost, s.Late)
+}
+
+// halted is the day since which nothing is added, unless somebody agreed to new
+// terms later.
+func (l *loan) halted() (on *day.Date) {
+	for _, e := range l.events {
+		switch {
+		case e.undone:
+		case e.Kind == calculation.Stop:
+			on = &e.Date
+		case e.Kind == calculation.Change:
+			on = nil
+		}
+	}
+	return on
 }
 
 // past is what was due on an earlier day and is still open.
@@ -554,9 +571,9 @@ func write(ctx context.Context, tx pgx.Tx, c change.Record, list ...*loan) error
 	for _, l := range list {
 		b.Queue(`UPDATE loans.account SET client_id = $2, group_id = $3, office_id = $4, officer_id = $5, money_id = $6, booked = $7, start_fees = $8, status = $9, closed_on = $10, reason = $11, well_paid = $12, through = $13, principal = $14,
 			to_come = $15, owed = $16, past = $17, costs_owed = $18, accrued = $19, held = $20, next_on = $21, last_on = $22, next_amount = $23, late_days = $24, group_days = $25, late_most = $26, monthly = $27, version = $28, automatic = $29,
-			replaced_by = $30, charged_off_on = $31, claim = $32, change_id = $33 WHERE id = $1`,
+			replaced_by = $30, charged_off_on = $31, claim = $32, change_id = $33, stopped_on = $34 WHERE id = $1`,
 			l.id, l.client, l.group, l.office, l.officer, l.money, l.booked, l.fees(), l.status, l.closedOn, l.reason, l.well, l.through, l.principal,
-			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, l.replacedBy, l.chargedOff, l.claim, c.ID)
+			l.toCome, l.owed, l.past, l.costs, l.accrued, l.held, l.nextOn, l.lastOn, l.nextAmount, l.lateDays, l.groupDays, l.lateMost, l.monthly, l.version, l.automatic, l.replacedBy, l.chargedOff, l.claim, c.ID, l.stopped)
 	}
 	return tx.SendBatch(ctx, b).Close()
 }
@@ -626,5 +643,10 @@ func (l *loan) ends(ctx context.Context, tx pgx.Tx, c change.Record, s calculati
 		return nil
 	}
 	l.status, l.closedOn, l.well = coreapi.LoanPaidBack, &c.BusinessDate, ptr(l.lateMost <= wellDays && l.replacedBy == nil)
+	if l.replacedBy == nil && !c.Trial() {
+		if err := l.tell(ctx, tx, "loans.paid_back", map[string]string{}); err != nil {
+			return err
+		}
+	}
 	return ledger.CloseCustomer(ctx, tx, l.id)
 }

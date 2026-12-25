@@ -250,6 +250,7 @@ const texts: Record<string, string> = {
   messages_away: 'The message program does not answer. Everything else works on, and messages go out later.',
   way_wrong: 'Choose SMS, email or both.',
   second_same: 'The second way must be another one.',
+  second_off: 'A message that is switched off has no second way.',
   second_company: 'The second SMS company stands in for the first one.',
   code_by_sms: 'A code goes by SMS only.',
   field_unknown: 'This message does not have the field in brackets.',
@@ -278,12 +279,28 @@ const texts: Record<string, string> = {
   user_twice: 'The same person cannot check twice.',
   times_order: 'The higher office comes after the reminder.',
   client_unknown: 'There is no such client.',
+  client_kind_wrong: 'This works only for a person.',
+  death_stopped: 'The client died, so nothing is added to this loan.',
+  death_there: 'This death is written down already. Look under Deaths.',
+  death_over: 'This case is finished or was taken back.',
+  death_went_on: 'The insurer paid or the family got something already, so this is not taken back any more.',
+  claim_not_asked: 'The insurer was not asked for this loan. Say first that it pays.',
+  account_not_of_death: 'This account does not wait because of this death.',
+  other_owner: 'Somebody else owns this account too. It goes on with that person.',
+  owner_wrong: 'Choose somebody who owns this account already and is an active client.',
+  insurer_paid: 'The insurer paid this. Correct it on the page of the death.',
   complaint_over: 'This complaint was answered already.',
   complaint_about_you: 'This complaint is about you. Somebody else writes it down.',
   complaint_not_yours: 'Only the one who has this complaint answers it. Pass it on first.',
   owner_about: 'The complaint is about this person. Choose somebody else.',
   owner_cannot: 'This person has no right to answer complaints of this office.',
   money_without_right: 'Money goes back only when the client is right, at least partly.',
+  own_sheet: 'You wrote this sheet, so somebody else counts its cash.',
+  sheet_over: 'This sheet is not open any more. Open the page again.',
+  sheet_there: 'There is an open sheet for this day already. Change that one.',
+  cash_differs: 'The cash is not what the sheet says. Count again, or give the sheet back.',
+  too_many_clients: 'These are more than 300 clients. Make a sheet for each group.',
+  meeting_there: 'Somebody wrote down already who came. Open the page again.',
   not_late: 'This loan is not late.',
   complaint_open: 'The client has an open complaint about a loan. Answer it before a letter goes out.',
   promise_of_other: 'Only the client or a guarantor can promise to pay.',
@@ -539,13 +556,13 @@ const texts: Record<string, string> = {
   not_approved: 'Only an approved version that was not sent yet gets a receipt.',
 };
 
-const named = new Set(['person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
+const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'person_no_office', 'rights_conflict', 'breaks_other', 'test_failed', 'query_wrong', 'choice_missing', 'choice_unused', 'letter_field', 'column_missing', 'column_twice', 'too_many_rows_file', 'file_unreadable',
   'client_incomplete', 'client_holds', 'likely_duplicate', 'real_owner_missing', 'too_young', 'number_form', 'paper_over', 'need_wrong', 'group_small', 'group_over', 'group_full', 'member_already', 'client_not_active', 'other_office', 'in_group', 'other_kind', 'member_missing', 'too_many', 'file_wrong',
   'balance_too_high', 'deposit_amount', 'deposit_outside', 'term_runs', 'shares_locked', 'other_order', 'compliance_first', 'client_does_not_fit', 'above_cycle', 'goal_not_reached', 'women_only', 'level_too_low', 'products_apart', 'locked_in', 'too_many_loans', 'notice_needed', 'age_outside',
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
   'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
   'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
-  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside']);
+  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside', 'death_loan_first']);
 
 export type Problem = { code: string; text: string; field?: string };
 

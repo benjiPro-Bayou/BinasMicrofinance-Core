@@ -367,7 +367,7 @@ func (a *App) runClients(ctx context.Context, i *program.Institution) {
 			return
 		case <-every.C:
 		}
-		err := errors.Join(a.workOnClients(ctx, i, time.Now().Add(10*time.Second)), a.tellClients(ctx, i, time.Now().Add(5*time.Second)), a.files.Copy(ctx, i, time.Now().Add(5*time.Second)))
+		err := errors.Join(a.workOnClients(ctx, i, time.Now().Add(10*time.Second)), a.files.Copy(ctx, i, time.Now().Add(5*time.Second)))
 		if err == nil && time.Since(forgot) > time.Hour {
 			err, forgot = a.files.Forget(ctx, i), time.Now()
 		}

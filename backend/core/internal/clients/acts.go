@@ -58,7 +58,7 @@ func (m *Module) ChangeStatus(ctx context.Context, tx pgx.Tx, k *personal.Keys, 
 	case coreapi.ToWithdrawn:
 		list, fits = "withdraw_reason", x.status == coreapi.ClientPending
 	case coreapi.ToActive:
-		fits = !x.open()
+		fits = !x.open() && x.status != coreapi.ClientDeceased
 	}
 	if !fits {
 		return 0, problem("status_wrong", "this cannot be done with a client who is "+string(x.status))

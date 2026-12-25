@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Card, CheckField, Chip, Details, Note, Pills, Table, TextArea } from '@binas/ui-web';
+import { Button, ButtonLink, Card, CheckField, Chip, Details, Note, Pills, Table, TextArea } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { dayName, rhythm } from '@binas/staff-web/clients/words';
 import { core } from '@binas/staff-web/core';
@@ -28,7 +28,7 @@ export function Meetings({ g, again, day: asked }: Known & { day?: string }) {
   const write = makes(listRight) && !center;
   return (
     <>
-      <Card title="When it meets" right={makes(planRight) && g.may_change && !plan && <Button onClick={() => setPlan(true)}>Change</Button>}>
+      <Card title="When it meets" right={<span className="row">{makes('collections.sheet.save') && <ButtonLink href={`/back-office/collection-sheets/new?group=${id}`}>Collection sheet</ButtonLink>}{makes(planRight) && g.may_change && !plan && <Button onClick={() => setPlan(true)}>Change</Button>}</span>}>
         <Details items={[
           ['Repeats', s ? rhythm(s) : g.with_center ? 'When its center meets' : 'No meetings'], ...(s?.place ? [['Place', s.place] as [string, string]] : []),
           ...(later ? [[`From ${fullDay(later.starts_on)}`, rhythm(later)] as [string, string]] : []), ['Next meetings', g.next_meetings.map(dayName).join(', ') || 'None'],

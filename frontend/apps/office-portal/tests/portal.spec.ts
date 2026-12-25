@@ -112,3 +112,15 @@ for (const path of ['back-office', 'administration', 'administration/setup-wizar
     await readableTabs(page, path !== 'parts');
   });
 }
+
+test('every page about clients can be used with very large letters', async ({ page }) => {
+  test.slow();
+  await page.goto('/office/back-office/profile');
+  await page.getByRole('button', { name: 'Very large' }).click();
+  for (const path of ['profile', 'clients', 'clients/new', 'groups', 'centers', 'complaints/new', 'deaths/new', 'late-loans', 'loans', 'loan-applications', 'savings', 'savings/new', 'shares', 'collection-sheets', 'unclaimed-money']) {
+    await page.goto(`/office/back-office/${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('24px');
+    await readableTabs(page);
+  }
+});

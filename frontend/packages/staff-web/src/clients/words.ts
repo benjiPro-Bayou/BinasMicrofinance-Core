@@ -7,7 +7,7 @@ export type Need = Schemas['ClientNeed'];
 type Status = Schemas['ClientStatus'];
 
 export const statuses: Record<Status, [string, Tone]> = {
-  pending: ['Pending', 'wait'], active: ['Active', 'good'], closed: ['Closed', 'off'], rejected: ['Rejected', 'bad'], withdrawn: ['Withdrawn', 'off'], merged: ['Joined', 'off'],
+  pending: ['Pending', 'wait'], active: ['Active', 'good'], closed: ['Closed', 'off'], rejected: ['Rejected', 'bad'], withdrawn: ['Withdrawn', 'off'], merged: ['Joined', 'off'], deceased: ['Deceased', 'off'],
 };
 export const kindNames: Record<Schemas['ClientKind'], string> = { person: 'Person', company: 'Company', group: 'Group', center: 'Center' };
 export const risks: Record<Schemas['RiskLevel'], [string, Tone]> = { low: ['Low', 'good'], medium: ['Medium', 'wait'], high: ['High', 'bad'] };
@@ -16,6 +16,7 @@ export const paperKinds: Record<Schemas['ClientPaperKind'], string> = {
   identity: 'Identity', photo: 'Photo', signature: 'Signature', address: 'Proof of the address', income: 'Proof of the income', other: 'Other paper',
 };
 export const addressTypes: Record<Schemas['ClientAddress']['type'], string> = { home: 'Home', business: 'Business', other: 'Other' };
+export const settlements: Record<NonNullable<Schemas['ClientAddress']['settlement']>, string> = { town: 'Town', countryside: 'Countryside' };
 export const same: Record<Schemas['ClientAlike']['same'][number], string> = {
   paper: 'the same paper', phone: 'the same phone', birth_and_name: 'the same birthday and a name that sounds alike', name: 'a name that sounds alike',
 };

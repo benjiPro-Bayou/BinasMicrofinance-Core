@@ -22,6 +22,7 @@ export function Facts({ of: p, page }: { of: Payment; page: (id: string) => stri
     ...(p.to ? [['To', `${p.to.name}, ${p.to.number}`] as [string, string]] : []),
     ...(p.cheque ? [['Cheque', p.cheque] as [string, string]] : []),
     ...(isNothing(p.charges) ? [] : [['Charges and tax', sum(p.currency, p.charges)] as [string, string]]),
+    ...(p.rounded ? [['Of it rounded up, no coin is smaller', sum(p.currency, p.rounded)] as [string, string]] : []),
     [p.kind === 'loan' ? 'Principal left after it' : 'Balance after it', sum(p.currency, p.balance)],
     ...(p.person ? [['Paid in by', p.person] as [string, string]] : []), ...(p.note ? [['Note', p.note] as [string, string]] : []),
     ['Served by', `${p.teller.name}${p.drawer ? `, ${p.drawer}` : ''}`], ['Office', p.office.name],

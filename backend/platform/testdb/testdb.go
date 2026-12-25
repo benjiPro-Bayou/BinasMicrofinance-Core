@@ -77,6 +77,11 @@ func New(t testing.TB, sets ...database.Set) Database {
 	_, err = owner.Exec(ctx, string(serverLog))
 	check(t, err)
 
+	// Only the rights that deploy/database/institution.sh gives.
+	for _, sql := range []string{`REVOKE ALL ON DATABASE ` + name + ` FROM PUBLIC`, `GRANT CONNECT, TEMPORARY ON DATABASE ` + name + ` TO binas_app`, `GRANT CONNECT ON DATABASE ` + name + ` TO binas_report`} {
+		_, err = owner.Exec(ctx, sql)
+		check(t, err)
+	}
 	u.User = url.UserPassword("test_app", "test_app")
 	app, err := database.Open(ctx, u.String(), nil, database.Options{
 		MaxConnections: 20, StatementTimeout: 20 * time.Second, LockTimeout: 10 * time.Second,

@@ -655,3 +655,8 @@ func withCodes(ctx context.Context, q database.Querier, codes []string, form fun
 func CountRecords(ctx context.Context, q database.Querier, ids []uuid.UUID) (n int, err error) {
 	return n, q.QueryRow(ctx, `SELECT (SELECT count(*) FROM organisation.office WHERE id = ANY($1)) + (SELECT count(*) FROM organisation.employee WHERE id = ANY($1))`, ids).Scan(&n)
 }
+
+// OfficeCurrency gives the currency of the country where an office is.
+func OfficeCurrency(ctx context.Context, q database.Querier, office uuid.UUID) (code string, err error) {
+	return code, q.QueryRow(ctx, `SELECT c.base_currency FROM organisation.office o JOIN organisation.country c ON c.code = o.country_code WHERE o.id = $1`, office).Scan(&code)
+}

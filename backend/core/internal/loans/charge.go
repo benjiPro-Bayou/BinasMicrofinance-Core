@@ -23,6 +23,9 @@ func (m *Module) Charge(ctx context.Context, tx pgx.Tx, c change.Record, id uuid
 	if err != nil {
 		return 0, err
 	}
+	if l.stopped != nil {
+		return 0, problem("death_stopped", "the client died, so nothing is added to this loan")
+	}
 	amount, err := l.asked(in.Amount, "amount")
 	if err != nil {
 		return 0, err
