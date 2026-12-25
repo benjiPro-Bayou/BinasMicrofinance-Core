@@ -6037,6 +6037,7 @@ paths:
         - { $ref: "#/components/parameters/CounterText" }
         - { $ref: "#/components/parameters/CounterKind" }
         - { $ref: "#/components/parameters/CounterMine" }
+        - { $ref: "#/components/parameters/CounterRequest" }
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
       responses:
@@ -6197,6 +6198,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ChequeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /cheques/{id}:
+    get:
+      operationId: getCheque
+      summary: One cheque that a client paid in
+      x-action: counter.cheque.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The cheque
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cheque" }
         default: { $ref: "#/components/responses/Problem" }
   /cheques/{id}/end:
     put:
@@ -6922,6 +6937,11 @@ components:
       name: kind
       in: query
       schema: { $ref: "#/components/schemas/CounterKind" }
+    CounterRequest:
+      name: request
+      in: query
+      description: The payment that came from this request
+      schema: { type: string, format: uuid }
     CounterMine:
       name: mine
       in: query

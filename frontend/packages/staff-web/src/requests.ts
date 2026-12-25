@@ -44,6 +44,8 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
 const cash: Record<string, string> = {
   'cash.counter.open': '/teller', 'cash.counter.ask': '/teller/vault-requests', 'cash.counter.return': '/teller/vault-requests', 'cash.counter.give': '/teller/teller-to-teller', 'cash.counter.close': '/teller/end-of-day',
   'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
+  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'counter.opening.make': '/teller/new-savings',
+  'counter.payment.undo': '/teller/reversals', 'counter.cheque.end': '/teller/returned-cheques',
   'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
 };
 /** Pages of clients and of the compliance office. The page of a client leads on to a group or a center when it is one. */
@@ -100,6 +102,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
+  if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');
   const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];

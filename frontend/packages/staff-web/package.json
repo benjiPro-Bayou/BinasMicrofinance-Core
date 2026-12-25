@@ -4,6 +4,8 @@
   "private": true,
   "exports": {
     "./accounts/find": "./src/accounts/find.ts",
+    "./accounts/new": "./src/accounts/new.tsx",
+    "./accounts/people": "./src/accounts/people.tsx",
     "./accounts/words": "./src/accounts/words.ts",
     "./amounts": "./src/amounts.ts",
     "./changes": "./src/changes.tsx",

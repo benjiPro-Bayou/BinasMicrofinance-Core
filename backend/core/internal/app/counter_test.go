@@ -150,7 +150,13 @@ func TestCashAtTheCounter(t *testing.T) {
 	}
 	x.does("/account-entries/"+in["id"].(string)+"/undoing", object{"reason": "Not at the counter"}, "cash_at_counter")
 	request := x.abel.alone().waits("POST", "/counter/payments/"+in["id"].(string)+"/undoing", object{"reason": "The wrong account"})
+	if none := x.abel.items("/counter/payments?request=" + request); len(none) != 0 {
+		t.Errorf("before the yes: %v", none)
+	}
 	x.boss.says(request, "approve", "", 200, "approved")
+	if made := x.abel.items("/counter/payments?request=" + request); len(made) != 1 || made[0].(object)["amount"] != "-1500.00" {
+		t.Errorf("what became of the request: %v", made)
+	}
 	same(t, "the drawer", cashAt(x.abel), "20500.00")
 	undo(x.abel, in["id"], "already_undone")
 	first := x.abel.read("/counter/payments/" + in["id"].(string))
@@ -363,6 +369,9 @@ func TestCheques(t *testing.T) {
 	}
 	x.boss.says(request, "approve", "", 200, "approved")
 	x.expect("the other one came back", x.money(x.savings), "100965.00 100965.00")
+	if one := x.abel.read("/cheques/" + bad["id"].(string)); one["receipt"] != bad["receipt"] {
+		t.Errorf("one cheque: %v", one)
+	}
 	list := x.abel.items("/cheques?office=" + x.bole + "&text=marta")
 	if len(list) != 2 {
 		t.Fatalf("the cheques: %v", list)

@@ -314,6 +314,22 @@ func (a *App) ListCheques(ctx context.Context, r coreapi.ListChequesRequestObjec
 	return coreapi.ListCheques200JSONResponse(out), nil
 }
 
+func (a *App) GetCheque(ctx context.Context, r coreapi.GetChequeRequestObject) (coreapi.GetChequeResponseObject, error) {
+	i := current(ctx)
+	out, err := counter.Cheque(ctx, i.Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	waits, err := approvals.Waiting(ctx, i.Pool, counter.ChequeRecord, []uuid.UUID{out.Id})
+	if err != nil {
+		return nil, err
+	}
+	if w, there := waits[out.Id]; there {
+		out.Waits = &w
+	}
+	return coreapi.GetCheque200JSONResponse(out), nil
+}
+
 func (a *App) EndCheque(ctx context.Context, r coreapi.EndChequeRequestObject) (coreapi.EndChequeResponseObject, error) {
 	s, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
 		return a.counter.EndCheque(ctx, tx, c, r.Id, *r.Body)

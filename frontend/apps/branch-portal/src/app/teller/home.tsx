@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Banknote, Coins, HandCoins, Moon, Receipt, type LucideIcon } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Banknote, Coins, HandCoins, Moon, Receipt, Undo2, Wallet, type LucideIcon } from 'lucide-react';
 import { Button, ButtonLink, Card, Chip, Details, Fields, Note, PageHead, SelectField, TextField, Tiles } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
 import { amount, money, typed } from '@binas/staff-web/amounts';
@@ -12,14 +12,15 @@ import { Form, fullTime, Loaded } from '@binas/staff-web/parts';
 import { usePortal } from '@binas/staff-web/portal';
 import { stateOf } from '@binas/staff-web/requests';
 import { useMyDrawer } from '../../shared/cash/data';
-import { Lines } from '../../shared/cash/lists';
 import { CurrencyField } from '../../shared/cash/notes';
+import { receiptPage } from '../../shared/counter/data';
+import { Payments } from '../../shared/counter/payments';
 
 const icons: Record<string, LucideIcon> = {
-  '/teller/deposit': ArrowDownToLine, '/teller/withdrawal': ArrowUpFromLine, '/teller/loan-payment': HandCoins, '/teller/transfer': ArrowLeftRight, '/teller/bills': Receipt, '/teller/exchange': Banknote,
+  '/teller/deposit': ArrowDownToLine, '/teller/withdrawal': ArrowUpFromLine, '/teller/loan-payment': HandCoins, '/teller/transfer': ArrowLeftRight, '/teller/new-savings': Wallet, '/teller/returned-cheques': Undo2, '/teller/bills': Receipt, '/teller/exchange': Banknote,
 };
 
-/** The first page of a teller. The search of a client comes with the counter work. */
+/** The first page of a teller. */
 export function Home() {
   const pages = usePortal().menus.flatMap((w) => w.sections.flatMap((s) => s.pages));
   const tiles = pages.flatMap((p) => { const icon = icons[p.path]; return icon ? [{ icon, name: p.name, href: p.path, note: p.waits && 'Still to come' }] : []; });
@@ -37,8 +38,9 @@ export function Home() {
 function AtTheDrawer({ tiles }: { tiles: Parameters<typeof Tiles>[0]['items'] }) {
   const mine = useMyDrawer();
   const turn = mine.data?.turn;
-  const lines = useLoad<Schemas['CashLineList']>(`lines ${turn?.id}`, async (signal) => turn ? core.GET('/my-drawer/lines', { params: { query: { limit: 8 } }, signal }) : {});
-  useFresh(lines.again);
+  const { sees } = useRights();
+  const last = useLoad<Schemas['CounterPaymentList']>(`last ${turn?.id}`, async (signal) => (turn && sees('counter.payment.view') ? core.GET('/counter/payments', { params: { query: { mine: true, from: turn.date, limit: 6 } }, signal }) : {}));
+  useFresh(last.again);
   return (
     <>
       <PageHead title="My drawer" crumb={turn && `${turn.drawer.name}, ${turn.office.name}`}>
@@ -48,7 +50,7 @@ function AtTheDrawer({ tiles }: { tiles: Parameters<typeof Tiles>[0]['items'] })
       <div className="home">
         <div className="stack">
           {tiles.length > 0 && <Card title="Serve a client"><Tiles items={tiles} /></Card>}
-          {turn && <Lines label="Latest movements" from={lines} short />}
+          {turn && last.data && <><h2>Latest payments</h2><Payments short label="Latest payments" from={last} page={receiptPage} empty="You served nobody yet today." /></>}
         </div>
         <div className="stack">
           <Loaded from={mine}>{(m) => m.turn ? <Now turn={m.turn} /> : <Open mine={m} />}</Loaded>

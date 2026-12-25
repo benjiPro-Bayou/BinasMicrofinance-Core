@@ -41,8 +41,8 @@ func Actions() []action.Definition {
 	office := []action.Name{"organisation.office.view"}
 	return []action.Definition{
 		{Name: "counter.payment.view", Kind: action.View, Text: "Find accounts at the counter and see the payments of an office", Needs: office},
-		{Name: "counter.deposit.make", Kind: action.Money, Text: "Take cash or a cheque from a client", Needs: pays},
-		{Name: "counter.withdrawal.make", Kind: action.Money, Check: action.Small, Text: "Pay cash to a client; up to a small amount nobody checks it", Needs: pays},
+		{Name: "counter.deposit.make", Kind: action.Money, Text: "Take in money from a client", Needs: pays},
+		{Name: "counter.withdrawal.make", Kind: action.Money, Check: action.Small, Text: "Pay cash to a client", Needs: pays},
 		{Name: "counter.transfer.make", Kind: action.Money, Text: "Move money to another account for a client at the counter", Needs: pays},
 		{Name: "counter.opening.make", Kind: action.Money, Text: "Open an account with a first deposit in cash", Needs: append(slices.Clone(pays), "clients.client.view", "accounts.account.view")},
 		{Name: "counter.payment.undo", Kind: action.Money, Text: "Take back a payment of today", Needs: pays},

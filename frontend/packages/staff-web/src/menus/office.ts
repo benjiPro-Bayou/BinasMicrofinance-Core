@@ -129,7 +129,7 @@ export const office: Workspace[] = [
     { name: 'Users', icon: UserCog, pages: [
       { name: 'Users', path: '/administration/users', sees: ['access.user.view'] },
       { name: 'Roles', path: '/administration/roles', sees: ['access.matrix.view'] },
-      { name: 'Maker and checker', path: '/administration/maker-and-checker', sees: ['approvals.rule.view', 'approvals.times.view', 'approvals.stand_in.view', 'approvals.report.view'] },
+      { name: 'Maker and checker', path: '/administration/maker-and-checker', sees: ['approvals.rule.view', 'approvals.times.view', 'approvals.stand_in.view', 'approvals.report.view', 'counter.rule.view'] },
       { name: 'Access review', path: '/administration/access-review', sees: ['access.review.view'] },
     ] },
     { name: 'Security', icon: Shield, pages: [

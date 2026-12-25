@@ -79,8 +79,8 @@ func (d at) keep(ctx context.Context, tx pgx.Tx, c change.Record, p payment) (ou
 		undoes = &p.undoes.ID
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO counter.payment (id, kind, office_id, turn_id, user_id, account_id, client_id, to_id, currency, amount, charges, balance, cash, receipt, person, note, unchecked, elsewhere, undoes, business_date, change_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
+		INSERT INTO counter.payment (id, kind, office_id, turn_id, user_id, account_id, client_id, to_id, currency, amount, charges, balance, cash, receipt, person, note, unchecked, elsewhere, undoes, business_date, change_id, request_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, (SELECT approval_id FROM platform.change WHERE id = $21))`,
 		out.Id, p.kind, d.Office, orNull(d.Turn), c.Actor.ID, p.brief.ID, p.brief.Client, p.to, p.brief.Currency, p.amount, charges, p.booked.Balance, p.cash, out.Receipt, p.person, p.note,
 		unchecked, d.away(p.brief), undoes, c.BusinessDate, c.ID); err != nil {
 		return out, err
@@ -321,8 +321,8 @@ func Payments(ctx context.Context, q database.Querier, me uuid.UUID, p coreapi.L
 	}
 	limit := listing.Limit(p.Limit)
 	list, err := rows(ctx, q, `($1::uuid[] IS NULL OR p.office_id = ANY($1)) AND p.id >= $2 AND ($3::uuid IS NULL OR p.id < $3) AND ($4::date IS NULL OR p.business_date >= $4) AND ($5::date IS NULL OR p.business_date <= $5)
-		AND ($6::text IS NULL OR p.kind = $6) AND ($7::uuid IS NULL OR p.user_id = $7) AND (NOT $8 OR p.receipt = $9 OR p.account_id = ANY($10) OR p.to_id = ANY($10) OR p.client_id = ANY($11)) ORDER BY p.id DESC LIMIT $12`,
-		offices, oldest, before, p.From, p.Until, p.Kind, user, p.Text != nil, receipt, about, who, limit+1)
+		AND ($6::text IS NULL OR p.kind = $6) AND ($7::uuid IS NULL OR p.user_id = $7) AND (NOT $8 OR p.receipt = $9 OR p.account_id = ANY($10) OR p.to_id = ANY($10) OR p.client_id = ANY($11)) AND ($12::uuid IS NULL OR p.request_id = $12) ORDER BY p.id DESC LIMIT $13`,
+		offices, oldest, before, p.From, p.Until, p.Kind, user, p.Text != nil, receipt, about, who, p.Request, limit+1)
 	if err != nil {
 		return out, err
 	}

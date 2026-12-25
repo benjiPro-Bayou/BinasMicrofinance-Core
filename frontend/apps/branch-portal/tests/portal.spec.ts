@@ -40,11 +40,11 @@ test('without a sign in, the branch portal asks for it and goes on to the page',
 
 test('the menu of a teller shows what is still to come', async ({ page }) => {
   await page.goto('/branch/teller');
-  await page.getByRole('link', { name: 'Withdrawal' }).last().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Withdrawal');
-  await expect(page.getByText('It comes with: Teller and cash.')).toBeVisible();
+  await page.getByRole('link', { name: 'Loan payment' }).last().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loan payment');
+  await expect(page.getByText('It comes with: Loans.')).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Counter' });
-  await expect(tabs.getByRole('link', { name: 'Withdrawal' })).toHaveAttribute('aria-current', 'page');
+  await expect(tabs.getByRole('link', { name: 'Loan payment' })).toHaveAttribute('aria-current', 'page');
   await tabs.getByRole('link', { name: 'Bills' }).click();
   await expect(page).toHaveURL(/\/branch\/teller\/bills$/);
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();

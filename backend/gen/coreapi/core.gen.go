@@ -12841,6 +12841,9 @@ type CounterOffice = openapi_types.UUID
 // CounterOfficeIs defines model for CounterOfficeIs.
 type CounterOfficeIs = openapi_types.UUID
 
+// CounterRequest defines model for CounterRequest.
+type CounterRequest = openapi_types.UUID
+
 // CounterText defines model for CounterText.
 type CounterText = string
 
@@ -13986,6 +13989,9 @@ type ListCounterPaymentsParams struct {
 
 	// Mine Only my own payments
 	Mine *CounterMine `form:"mine,omitempty" json:"mine,omitempty"`
+
+	// Request The payment that came from this request
+	Request *CounterRequest `form:"request,omitempty" json:"request,omitempty"`
 
 	// Cursor The value "next" of the list before
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -16594,6 +16600,9 @@ type ServerInterface interface {
 	// ListCheques Cheques that clients paid in
 	// (GET /cheques)
 	ListCheques(w http.ResponseWriter, r *http.Request, params ListChequesParams)
+	// GetCheque One cheque that a client paid in
+	// (GET /cheques/{id})
+	GetCheque(w http.ResponseWriter, r *http.Request, id Id)
 	// EndCheque Say that a cheque was paid, or came back
 	// (PUT /cheques/{id}/end)
 	EndCheque(w http.ResponseWriter, r *http.Request, id Id, params EndChequeParams)
@@ -21364,6 +21373,32 @@ func (siw *ServerInterfaceWrapper) ListCheques(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetCheque operation middleware
+func (siw *ServerInterfaceWrapper) GetCheque(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCheque(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // EndCheque operation middleware
 func (siw *ServerInterfaceWrapper) EndCheque(w http.ResponseWriter, r *http.Request) {
 
@@ -24882,6 +24917,19 @@ func (siw *ServerInterfaceWrapper) ListCounterPayments(w http.ResponseWriter, r 
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "mine"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "mine", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "request" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "request", r.URL.Query(), &params.Request, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "request"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "request", Err: err})
 		}
 		return
 	}
@@ -41835,6 +41883,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/counter/unchecked", wrapper.ReadUnchecked)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/counter/unchecked/days", wrapper.ListUncheckedDays)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/cheques", wrapper.ListCheques)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/cheques/{id}", wrapper.GetCheque)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/cheques/{id}/end", wrapper.EndCheque)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits", wrapper.ListOfficeLimits)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/office-limits/numbers", wrapper.CountLimits)
@@ -44071,6 +44120,45 @@ type ListChequesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListChequesdefaultApplicationProblemPlusJSONResponse) VisitListChequesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetChequeRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetChequeResponseObject interface {
+	VisitGetChequeResponse(w http.ResponseWriter) error
+}
+
+type GetCheque200JSONResponse Cheque
+
+func (response GetCheque200JSONResponse) VisitGetChequeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetChequedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetChequedefaultApplicationProblemPlusJSONResponse) VisitGetChequeResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -59732,6 +59820,9 @@ type StrictServerInterface interface {
 	// ListCheques Cheques that clients paid in
 	// (GET /cheques)
 	ListCheques(ctx context.Context, request ListChequesRequestObject) (ListChequesResponseObject, error)
+	// GetCheque One cheque that a client paid in
+	// (GET /cheques/{id})
+	GetCheque(ctx context.Context, request GetChequeRequestObject) (GetChequeResponseObject, error)
 	// EndCheque Say that a cheque was paid, or came back
 	// (PUT /cheques/{id}/end)
 	EndCheque(ctx context.Context, request EndChequeRequestObject) (EndChequeResponseObject, error)
@@ -62207,6 +62298,32 @@ func (sh *strictHandler) ListCheques(w http.ResponseWriter, r *http.Request, par
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListChequesResponseObject); ok {
 		if err := validResponse.VisitListChequesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCheque operation middleware
+func (sh *strictHandler) GetCheque(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetChequeRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetCheque(ctx, request.(GetChequeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCheque")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetChequeResponseObject); ok {
+		if err := validResponse.VisitGetChequeResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -118,25 +118,50 @@ func Cheques(ctx context.Context, q database.Querier, p coreapi.ListChequesParam
 		list = list[:limit]
 		out.Next = listing.Cursor{ID: list[limit-1].Payment}.Text()
 	}
+	out.Items, err = tell(ctx, q, list)
+	return out, err
+}
+
+// Cheque gives one cheque.
+func Cheque(ctx context.Context, q database.Querier, id uuid.UUID) (coreapi.Cheque, error) {
+	list, err := cheques(ctx, q, `WHERE payment_id = $1`, id)
+	if err != nil {
+		return coreapi.Cheque{}, err
+	}
+	if len(list) == 0 {
+		return coreapi.Cheque{}, record.NotFound
+	}
+	if err := reach.Check(ctx, list[0].Office); err != nil {
+		return coreapi.Cheque{}, err
+	}
+	told, err := tell(ctx, q, list)
+	if err != nil {
+		return coreapi.Cheque{}, err
+	}
+	return told[0], nil
+}
+
+func tell(ctx context.Context, q database.Querier, list []cheque) ([]coreapi.Cheque, error) {
+	out := make([]coreapi.Cheque, 0, len(list))
 	var ids, at, charges []uuid.UUID
 	for _, x := range list {
 		ids, at, charges = append(ids, x.Account), append(at, x.Office), append(charges, value(x.Charge))
 	}
 	parties, err := accounts.Parties(ctx, q, ids)
 	if err != nil {
-		return out, err
+		return nil, err
 	}
 	names, err := organisation.OfficeNames(ctx, q, at)
 	if err != nil {
-		return out, err
+		return nil, err
 	}
 	known, err := products.Names(ctx, q, charges)
 	if err != nil {
-		return out, err
+		return nil, err
 	}
 	text, err := places(ctx, q)
 	if err != nil {
-		return out, err
+		return nil, err
 	}
 	for _, x := range list {
 		y := coreapi.Cheque{Id: x.Payment, Day: x.Date, Office: coreapi.Named{Id: x.Office, Name: names[x.Office]}, Account: parties[x.Account], Currency: x.Currency, Amount: text(x.Currency, x.Amount), Number: x.Number, Bank: x.Bank,
@@ -145,7 +170,7 @@ func Cheques(ctx context.Context, q database.Querier, p coreapi.ListChequesParam
 			name := known[*x.Charge]
 			y.Charge = &name
 		}
-		out.Items = append(out.Items, y)
+		out = append(out, y)
 	}
 	return out, nil
 }

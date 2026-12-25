@@ -1,6 +1,8 @@
 import type { Browser, Page } from '@playwright/test';
+import { pick } from '../../../tests/clients';
+import { ownBranch } from '../../../tests/limits';
 import { change, second, send } from '../../../tests/people';
-import { expect, phone, test } from '../../../tests/quiet';
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 const own = (name: string) => `${name} ${test.info().project.name} ${Date.now() % 1_000_000}`;
 const checker = async (browser: Browser) => (await browser.newContext({ storageState: second() })).newPage();
@@ -133,4 +135,26 @@ test('a new color and logo are seen by everybody after the approval', async ({ p
   await expect(outside.locator('.gate-brand img')).toBeVisible();
   await outside.context().close();
   await other.context().close();
+});
+
+test('one office gets its own amounts for the counter, and loses them again', async ({ page }) => {
+  const office = await ownBranch(page, 10);
+  const open = async () => { await page.goto('/office/administration/maker-and-checker'); await page.getByRole('tab', { name: 'At the counter' }).click(); };
+  await open();
+  await page.getByRole('button', { name: 'Rule for one office' }).click();
+  await pick(page, 'Branch or district', office.name);
+  await page.getByLabel(/^Without a second person/).fill('3,000');
+  await page.getByLabel(/^Clients of other branches/).fill('7,500');
+  await page.getByLabel('Reason').fill('A small branch');
+  await readable(page);
+  await change(page);
+  await open();
+  const row = page.getByRole('table', { name: 'Amounts of the counter' }).getByRole('row').filter({ hasText: office.name });
+  await expect(row).toContainText('ETB 3,000.00');
+  await page.getByRole('button', { name: `End the rule for ${office.name}` }).click();
+  await page.getByLabel('Reason').fill('Like all others');
+  await change(page);
+  await open();
+  await expect(page.getByRole('table', { name: 'Amounts of the counter' })).toBeVisible();
+  await expect(row).toHaveCount(0);
 });

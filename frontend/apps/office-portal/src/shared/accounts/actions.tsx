@@ -17,7 +17,7 @@ import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 import type { Action } from '../clients/actions';
 import type { Known } from './account';
 import { usePaymentTypes } from './ending';
-import { PeopleFields, useSigned, type Group } from './people';
+import { PeopleFields, useSigned, type Group } from '@binas/staff-web/accounts/people';
 
 /** What can be done with this account in the state in which it is. */
 export function useAccountActions(known: Known): Action[] {
