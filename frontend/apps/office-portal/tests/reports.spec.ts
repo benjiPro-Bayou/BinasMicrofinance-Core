@@ -10,6 +10,7 @@ const day = (page: Page, name: string) => page.getByLabel(new RegExp(`^${name} \
 
 test('the trial balance is made, and says who made it and from when', async ({ page }) => {
   await page.goto('/office/accounting/trial-balance');
+  await page.getByRole('tab', { name: 'Files and printing' }).click();
   await expect(day(page, 'To')).toHaveValue(/^\d{4}-\d\d-\d\d$/);
   await run(page);
   await expect(page.getByText(/Made .* by .*, number RP-\d+\. The last day is still open/)).toBeVisible();
