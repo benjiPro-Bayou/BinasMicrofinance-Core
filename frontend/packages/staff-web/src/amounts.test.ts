@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { amount, isNothing, minus, sides, typed, worth } from './amounts';
+import { amount, change, isNothing, minus, plus, sides, typed, worth } from './amounts';
 
 test('amounts are written for reading, also very large ones', () => {
   assert.equal(amount('1234567890123456.78'), '1,234,567,890,123,456.78');
@@ -23,4 +23,11 @@ test('notes and coins are added without losing a cent', () => {
   assert.equal(minus('2,000.00', '2000.50'), '-0.50');
   assert.equal(minus('2000.50', '2000.5'), '0.00');
   assert.ok(isNothing('0.00') && !isNothing('-0.05'));
+});
+
+test('amounts below zero are compared too', () => {
+  assert.equal(change('-10.00', '5.50'), '-15.50');
+  assert.equal(change('1200.00', '-300.25'), '1,500.25');
+  assert.equal(change('7', '7'), '0');
+  assert.equal(plus('100.00', '-30.10', '5.00'), '74.90');
 });

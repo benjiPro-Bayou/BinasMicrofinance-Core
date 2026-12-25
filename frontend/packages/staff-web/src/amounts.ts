@@ -35,3 +35,10 @@ export const minus = (a: string, b: string, decimals = 2) => text(units(a) - uni
 export const isNothing = (amount: string) => !/[1-9]/.test(amount);
 
 export const money = (l: { amount: string; currency: string }) => `${l.currency} ${amount(l.amount)}`;
+
+/** Of amounts that the core wrote, which can be below zero. What somebody types never is. */
+const signed = (text: string) => (text.startsWith('-') ? -units(text.slice(1)) : units(text));
+const placesOf = (amount: string) => amount.split('.')[1]?.length ?? 0;
+export const plus = (first: string, ...more: string[]) => text(more.reduce((sum, a) => sum + signed(a), signed(first)), placesOf(first));
+/** What changed between two times. */
+export const change = (now: string, before: string) => text(signed(now) - signed(before), placesOf(now));

@@ -26,12 +26,12 @@ func Accounts(ctx context.Context, q database.Querier) ([]coreapi.LedgerAccount,
 }
 
 func accounts(ctx context.Context, q database.Querier, where string, args ...any) ([]coreapi.LedgerAccount, error) {
-	rows, err := q.Query(ctx, `SELECT id, version, code, name, kind, header, parent_id, tag, manual, description, status FROM ledger.account WHERE `+where+` ORDER BY code COLLATE "C"`, args...)
+	rows, err := q.Query(ctx, `SELECT id, version, code, name, kind, header, parent_id, tag, manual, cash_flow, description, status FROM ledger.account WHERE `+where+` ORDER BY code COLLATE "C"`, args...)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (a coreapi.LedgerAccount, err error) {
-		return a, r.Scan(&a.Id, &a.Version, &a.Code, &a.Name, &a.Kind, &a.Header, &a.ParentId, &a.Tag, &a.Manual, &a.Description, &a.Status)
+		return a, r.Scan(&a.Id, &a.Version, &a.Code, &a.Name, &a.Kind, &a.Header, &a.ParentId, &a.Tag, &a.Manual, &a.CashFlow, &a.Description, &a.Status)
 	})
 	if list == nil {
 		list = []coreapi.LedgerAccount{}
@@ -80,14 +80,35 @@ func SaveAccount(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, 
 			at = all[n].ParentId
 		}
 	}
+	if in.CashFlow == nil {
+		flow := coreapi.CashFlowOperating
+		if in.Kind == coreapi.Equity {
+			flow = coreapi.CashFlowFinancing
+		}
+		if old, err := account(ctx, tx, id); err != nil {
+			return 0, err
+		} else if old != nil {
+			flow = old.CashFlow
+		}
+		in.CashFlow = &flow
+	}
+	if in.Manual != coreapi.LedgerManualNone {
+		for _, name := range notByHand {
+			if used, err := chosen(ctx, tx, name); err != nil {
+				return 0, err
+			} else if used == id {
+				return 0, httpapi.Wrong("manual", "system_account", "only the system books on this account")
+			}
+		}
+	}
 	return record.Save(ctx, tx, c, audit.Line{Record: "ledger.account", ID: id}, in.Version, byConstraint,
 		func() (*coreapi.LedgerAccount, error) { return account(ctx, tx, id) }, func() error {
 			return record.Write(ctx, tx, in.Version, `
-				INSERT INTO ledger.account (id, code, name, kind, header, parent_id, tag, manual, description, status, change_id, version)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12 + 1)`, `
-				UPDATE ledger.account SET code = $2, name = $3, kind = $4, header = $5, parent_id = $6, tag = $7, manual = $8, description = $9, status = $10,
-					change_id = $11, version = version + 1 WHERE id = $1 AND version = $12`,
-				id, in.Code, in.Name, in.Kind, in.Header, in.ParentId, in.Tag, in.Manual, in.Description, in.Status, c.ID)
+				INSERT INTO ledger.account (id, code, name, kind, header, parent_id, tag, manual, cash_flow, description, status, change_id, version)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13 + 1)`, `
+				UPDATE ledger.account SET code = $2, name = $3, kind = $4, header = $5, parent_id = $6, tag = $7, manual = $8, cash_flow = $9, description = $10, status = $11,
+					change_id = $12, version = version + 1 WHERE id = $1 AND version = $13`,
+				id, in.Code, in.Name, in.Kind, in.Header, in.ParentId, in.Tag, in.Manual, in.CashFlow, in.Description, in.Status, c.ID)
 		})
 }
 
@@ -141,7 +162,13 @@ const (
 	CashSurplus       Activity = "cash_surplus"
 	RemittancesToPay  Activity = "remittances_to_pay"
 	RemittanceFees    Activity = "remittance_fees"
+	Suspense          Activity = "suspense"
+	RetainedEarnings  Activity = "retained_earnings"
 )
+
+// notByHand are the activities whose account belongs to the system alone. A
+// check of every night compares them with what the system knows.
+var notByHand = []Activity{BetweenOffices, Suspense, RemittancesToPay}
 
 type activity struct {
 	name  Activity
@@ -162,6 +189,8 @@ var activities = []activity{
 	{CashSurplus, "Cash that was too much at a count", []coreapi.LedgerKind{coreapi.Income, coreapi.Liability}},
 	{RemittancesToPay, "Money sent by name that nobody fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
 	{RemittanceFees, "Fees for money sent by name", []coreapi.LedgerKind{coreapi.Income}},
+	{Suspense, "Money that is not matched yet", []coreapi.LedgerKind{coreapi.Liability, coreapi.Asset}},
+	{RetainedEarnings, "Result of the years that ended", []coreapi.LedgerKind{coreapi.Equity}},
 }
 
 func Activities(ctx context.Context, q database.Querier) ([]coreapi.LedgerActivity, error) {
@@ -201,6 +230,22 @@ func SaveActivity(ctx context.Context, tx pgx.Tx, c change.Record, name string, 
 	if a == nil || a.Header || a.Status != coreapi.LedgerAccountStatusActive || !slices.Contains(activities[n].kinds, a.Kind) {
 		return 0, httpapi.Wrong("account_id", "account_kind", "choose an active account of the right kind that is no header")
 	}
+	if slices.Contains(notByHand, activities[n].name) {
+		if a.Manual != coreapi.LedgerManualNone {
+			return 0, httpapi.Wrong("account_id", "system_account", "only the system books on this account, so choose one that takes no entries by hand")
+		}
+		before, err := chosen(ctx, tx, activities[n].name)
+		if err != nil {
+			return 0, err
+		}
+		var used bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM ledger.line WHERE account_id = $1)`, a.Id).Scan(&used); err != nil {
+			return 0, err
+		}
+		if used && a.Id != before {
+			return 0, httpapi.Wrong("account_id", "account_used_before", "this account has entries already; choose a new one")
+		}
+	}
 	type kept struct {
 		Name    string    `json:"name"`
 		Account uuid.UUID `json:"account_id"`
@@ -217,6 +262,15 @@ func SaveActivity(ctx context.Context, tx pgx.Tx, c change.Record, name string, 
 		return record.Write(ctx, tx, in.Version, `INSERT INTO ledger.mapping (activity, account_id, change_id, version) VALUES ($1, $2, $3, $4 + 1)`,
 			`UPDATE ledger.mapping SET account_id = $2, change_id = $3, version = version + 1 WHERE activity = $1 AND version = $4`, name, in.AccountId, c.ID)
 	})
+}
+
+// chosen gives the account of an activity, or nothing.
+func chosen(ctx context.Context, q database.Querier, name Activity) (id uuid.UUID, err error) {
+	err = q.QueryRow(ctx, `SELECT account_id FROM ledger.mapping WHERE activity = $1`, name).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return id, nil
+	}
+	return id, err
 }
 
 // AccountFor gives the account of an activity. Without one, nothing is booked.
