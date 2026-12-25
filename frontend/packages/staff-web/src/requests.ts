@@ -71,6 +71,15 @@ function placeOfLoans(action: string, record: string, fresh?: boolean, address =
   return client ? `${home}/${record}/facts/${client}` : `${home}/${record}`;
 }
 
+/** Pages of accounts and shares. The address names the account, because a transfer also changes the other one. The page of an account leads on to its own kind. */
+function placeOfMoney(action: string, record: string, address = '') {
+  const [module] = action.split('.');
+  const home = module === 'shares' ? '/back-office/shares' : '/back-office/savings';
+  if (address.endsWith('/opening')) return `${home}/new`;
+  if (action === 'shares.dividend.declare') return home;
+  return `${home}/${address.match(/\/(?:share-)?accounts\/([^/?]+)/)?.[1] ?? record}`;
+}
+
 /** Where the maker made a request, to correct it there. */
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string) {
   if (/^(clients|groups|collateral|surveys|watch)\./.test(action)) {
@@ -78,6 +87,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
     return address?.includes('/extra-fields/') ? place.replace(/\/edit$/, '') : place;
   }
   if (action.startsWith('loans.')) return placeOfLoans(action, record ?? '', fresh, address);
+  if (/^(accounts|shares)\./.test(action)) return placeOfMoney(action, record ?? '', address);
   if (action.startsWith('products.') && typeof kind === 'string') return `${placeOfKind(kind)}/${fresh || !record ? 'new' : record}`;
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
