@@ -32,6 +32,9 @@ func (a *App) runMonitoring(ctx context.Context, i *program.Institution) {
 		if err := a.lookAtPayments(ctx, i, time.Now().Add(2*time.Minute)); err != nil && ctx.Err() == nil {
 			a.log.Error("the rules did not look at new payments", "alert", "work_failed", "institution", i.Code, "error", err.Error())
 		}
+		if err := a.lookAtAuthority(ctx, i); err != nil && ctx.Err() == nil {
+			a.log.Error("nobody was reminded of reports for the authority", "alert", "work_failed", "institution", i.Code, "error", err.Error())
+		}
 	}
 }
 
