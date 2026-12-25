@@ -11,6 +11,7 @@ import (
 
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
@@ -32,6 +33,7 @@ type Start struct {
 	Watch       watch.Start       `json:"watch_lists"`
 	Counter     counter.Start     `json:"counter"`
 	Remittances remittances.Start `json:"remittances"`
+	Monitoring  monitoring.Start  `json:"monitoring"`
 }
 
 // ReadStart reads a start file and refuses a field it does not know.
@@ -82,6 +84,12 @@ func Install(ctx context.Context, tx pgx.Tx, date day.Date, s Start) error {
 		return err
 	}
 	if err := remittances.Install(ctx, tx, c, s.Remittances); err != nil {
+		return err
+	}
+	if c, err = change.OnServer(ctx, tx, "monitoring.rule.save", date, change.Installation); err != nil {
+		return err
+	}
+	if err := monitoring.Install(ctx, tx, c, s.Monitoring); err != nil {
 		return err
 	}
 	return reports.Install(ctx, tx, date, s.Reports)
