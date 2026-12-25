@@ -7228,6 +7228,7 @@ components:
         may_correct: { type: boolean }
         may_take_back: { type: boolean }
         content: { type: object, additionalProperties: true, description: What the maker sent. Only for the maker }
+        address: { type: string, description: "Where the maker sent it, for example /v1/clients/…/papers/…. Only for the maker" }
         corrected_by: { type: string, format: uuid }
         corrects: { type: string, format: uuid }
     ApprovalAnswerInput:
@@ -8109,7 +8110,7 @@ components:
         reason: { type: string, description: "Why it was closed, rejected or withdrawn" }
         merged_into: { $ref: "#/components/schemas/Named" }
         merged_from: { type: array, items: { $ref: "#/components/schemas/Named" } }
-        old_numbers: { type: array, items: { type: string } }
+        old_numbers: { type: array, items: { type: string }, description: "Numbers in other systems besides the one in the data, such as those of a record that was joined with this one" }
         waits: { $ref: "#/components/schemas/Waits" }
         may_decide: { type: boolean, description: This client can still be changed }
         staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
@@ -8347,10 +8348,11 @@ components:
         members: { type: array, items: { $ref: "#/components/schemas/GroupMember" } }
         few_members: { type: boolean, description: It has fewer members than a group needs }
         schedule: { $ref: "#/components/schemas/GroupSchedule" }
+        goes_on: { $ref: "#/components/schemas/Day", description: "A changed schedule that begins on this day keeps the rhythm of the present one" }
         later_schedule: { $ref: "#/components/schemas/GroupSchedule" }
         with_center: { type: boolean, description: It meets when its center meets }
         next_meetings: { type: array, items: { $ref: "#/components/schemas/Day" } }
-        missing_lists: { type: array, items: { $ref: "#/components/schemas/Day" }, description: Planned meetings of the last weeks without a list of who came }
+        missing_lists: { type: array, items: { $ref: "#/components/schemas/Day" }, description: Planned meetings of the last weeks and of today without a list of who came }
         staff_history: { type: array, items: { $ref: "#/components/schemas/ClientPeriod" } }
         waits: { $ref: "#/components/schemas/Waits" }
     Attendance:

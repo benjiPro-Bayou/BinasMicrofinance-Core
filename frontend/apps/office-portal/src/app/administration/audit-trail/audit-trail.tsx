@@ -62,7 +62,7 @@ export function AuditTrail() {
         { name: 'Time', cell: (l) => <Link href={`/administration/audit-trail/${l.id}`}>{fullTime(l.at)}</Link> },
         { name: 'User', cell: (l) => l.by },
         { name: 'Action', cell: (l) => l.action_text },
-        { name: 'Record', cell: (l) => <>{recordName(l.record)}{l.name && <><br /><span className="soft">{l.name}</span></>}</> },
+        { name: 'Record', cell: (l) => <>{recordName(l.record, l.action)}{l.name && <><br /><span className="soft">{l.name}</span></>}</> },
         { name: 'Office', cell: (l) => l.office?.name ?? 'Whole institution' },
         { name: 'Kind', cell: (l) => <Chip tone={kinds[l.kind][1]}>{kinds[l.kind][0]}</Chip> },
       ]} />

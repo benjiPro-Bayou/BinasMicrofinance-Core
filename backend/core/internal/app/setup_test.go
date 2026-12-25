@@ -28,13 +28,13 @@ func (s tester) stepIs(name, state, says string) object {
 }
 
 // An institution that has nothing but the file for its country goes through
-// all 18 steps (A5.1). Each one says what it misses until it is there.
+// all 19 steps (A5.1). Each one says what it misses until it is there.
 func TestSetupWizard(t *testing.T) {
 	t.Parallel()
 	s := withMessages(t, "2026-12-23", true)
 	testSenders(s)
 	all := s.read("/setup")
-	if n := len(all["steps"].([]any)); n != 18 || all["next"] != "offices" {
+	if n := len(all["steps"].([]any)); n != 19 || all["next"] != "offices" {
 		t.Fatalf("%d steps, next %v", n, all["next"])
 	}
 	yes := func(name string) {
@@ -112,6 +112,10 @@ func TestSetupWizard(t *testing.T) {
 		object{"balance": "10000", "date": "2027-01-01", "months": 1})
 	s.stepIs("savings", "done", "1 savings product ")
 
+	s.stepIs("clients", "missing", "has no names yet, so no client can become active")
+	s.useNames(sanctionsList, watched())
+	s.stepIs("clients", "to_confirm", "2 watch lists with 3 names")
+	yes("clients")
 	yes("maker_checker")
 	s.stepIs("jobs", "to_confirm", "Day end at 00:30")
 	yes("jobs")
@@ -119,7 +123,7 @@ func TestSetupWizard(t *testing.T) {
 		t.Errorf("next %v before the last step", next)
 	}
 	yes("import")
-	if all := s.read("/setup"); fmt.Sprint(all["done"]) != "18" || all["next"] != nil {
+	if all := s.read("/setup"); fmt.Sprint(all["done"]) != "19" || all["next"] != nil {
 		t.Errorf("at the end: %v", all)
 	}
 
@@ -146,7 +150,7 @@ func TestSetupNeedsAnSmsCompany(t *testing.T) {
 		names = append(names, x.Name)
 	}
 	slices.Sort(names)
-	if len(slices.Compact(names)) != 18 {
+	if len(slices.Compact(names)) != 19 {
 		t.Errorf("a name is used twice: %v", names)
 	}
 }

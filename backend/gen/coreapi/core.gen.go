@@ -3721,6 +3721,9 @@ type ApprovalEventWhat string
 
 // ApprovalFull defines model for ApprovalFull.
 type ApprovalFull struct {
+	// Address Where the maker sent it, for example /v1/clients/…/papers/…. Only for the maker
+	Address *string `json:"address,omitempty"`
+
 	// Content What the maker sent. Only for the maker
 	Content     *map[string]any     `json:"content,omitempty"`
 	CorrectedBy *openapi_types.UUID `json:"corrected_by,omitempty"`
@@ -4197,11 +4200,13 @@ type ClientFull struct {
 	MergedInto *Named   `json:"merged_into,omitempty"`
 
 	// Missing What every client must have or the level of now needs. A client from an old system can lack something
-	Missing      []ClientMissing `json:"missing"`
-	NextLevel    []ClientMissing `json:"next_level"`
-	OldNumbers   *[]string       `json:"old_numbers,omitempty"`
-	Papers       []ClientPaper   `json:"papers"`
-	PublicOffice *bool           `json:"public_office,omitempty"`
+	Missing   []ClientMissing `json:"missing"`
+	NextLevel []ClientMissing `json:"next_level"`
+
+	// OldNumbers Numbers in other systems besides the one in the data, such as those of a record that was joined with this one
+	OldNumbers   *[]string     `json:"old_numbers,omitempty"`
+	Papers       []ClientPaper `json:"papers"`
+	PublicOffice *bool         `json:"public_office,omitempty"`
 
 	// Reason Why it was closed, rejected or withdrawn
 	Reason       *string        `json:"reason,omitempty"`
@@ -5417,13 +5422,16 @@ type GroupFull struct {
 	ExternalId *string `json:"external_id,omitempty"`
 
 	// FewMembers It has fewer members than a group needs
-	FewMembers    bool           `json:"few_members"`
+	FewMembers bool `json:"few_members"`
+
+	// GoesOn A day without a time, always in the Gregorian calendar
+	GoesOn        *Day           `json:"goes_on,omitempty"`
 	Group         Group          `json:"group"`
 	LaterSchedule *GroupSchedule `json:"later_schedule,omitempty"`
 	MayChange     bool           `json:"may_change"`
 	Members       []GroupMember  `json:"members"`
 
-	// MissingLists Planned meetings of the last weeks without a list of who came
+	// MissingLists Planned meetings of the last weeks and of today without a list of who came
 	MissingLists []Day `json:"missing_lists"`
 	NextMeetings []Day `json:"next_meetings"`
 

@@ -692,9 +692,13 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := withMessages(t, "2026-12-23", true, func(c *config.Config) { withReports(t, c) })
+	s := withMessages(t, "2026-12-23", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
 	testSenders(s)
 	fill(t, s, 800, 200)
+	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
+		t.Fatal(err)
+	}
+	s.useNames(sanctionsList, watched())
 	// One night, so that the screens of the jobs show something.
 	if err := (books{tester: s}).engine("2026-12-23T21:31:00Z", jobs.Step{}).Work(ctx, s.in().Pool); err != nil {
 		t.Fatal(err)
@@ -708,6 +712,7 @@ func TestScreens(t *testing.T) {
 	go s.app.Watch(t.Context())
 	go s.app.runImports(t.Context(), s.in())
 	go s.app.runSecrets(t.Context(), s.in())
+	go s.app.runClients(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Host = host

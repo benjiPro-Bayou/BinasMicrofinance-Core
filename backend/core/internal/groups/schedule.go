@@ -145,6 +145,27 @@ func (s *schedule) turn(d day.Date) int {
 	return s.StartsOn.DaysTo(d) / step
 }
 
+// goesOn gives the first day from which the same rhythm can begin again. In
+// months that is the same place of the month, so no shorter month counts. When
+// there is none within a year, somebody chooses a day.
+func (s *schedule) goesOn(from day.Date) *day.Date {
+	place := func(d day.Date) int {
+		_, _, date := d.Parts()
+		if value(s.SameWeekday) {
+			return (date - 1) / 7
+		}
+		return date
+	}
+	for i := s.turn(from); ; i++ {
+		switch d := s.nth(i); {
+		case from.Add(366).Before(d):
+			return nil
+		case !d.Before(from) && (s.Repeats != coreapi.RepeatsMonth || place(d) == place(s.StartsOn)):
+			return &d
+		}
+	}
+}
+
 // nth gives a day of the rhythm, without a look at days off.
 func (s *schedule) nth(n int) day.Date {
 	switch s.Repeats {

@@ -39,14 +39,11 @@ export function TextArea({ label, hint, problem, wide = true, ...rest }: Named &
 }
 
 export type Option = { value: string; name: string };
-export function SelectField({ label, hint, problem, wide, options, ...rest }: Named & { options: Option[] } & Omit<ComponentProps<'select'>, 'id' | 'className'>) {
+export function SelectField({ label, hint, problem, wide, options, hideLabel, ...rest }: Named & { options: Option[]; hideLabel?: boolean } & Omit<ComponentProps<'select'>, 'id' | 'className'>) {
   const id = useId();
   const named = { label, hint, problem, wide };
-  return (
-    <Frame id={id} must={rest.required} {...named}>
-      <select {...rest} {...says(id, named)}>{options.map((o) => <option key={o.value} value={o.value}>{o.name}</option>)}</select>
-    </Frame>
-  );
+  const select = <select {...rest} aria-label={hideLabel ? label : undefined} {...says(id, named)}>{options.map((o) => <option key={o.value} value={o.value}>{o.name}</option>)}</select>;
+  return hideLabel ? select : <Frame id={id} must={rest.required} {...named}>{select}</Frame>;
 }
 
 export const CheckField = ({ label, ...rest }: { label: string } & Omit<ComponentProps<'input'>, 'type'>) => (

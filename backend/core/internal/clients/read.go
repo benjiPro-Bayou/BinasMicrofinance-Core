@@ -463,6 +463,8 @@ func Get(ctx context.Context, q database.Querier, k *personal.Keys, today day.Da
 	if err != nil {
 		return out, err
 	}
+	// The one of now stands there as it was written.
+	old = slices.DeleteFunc(old, func(number string) bool { return numbers.Same(number, value(d.ExternalID)) })
 	if len(old) > 0 {
 		out.OldNumbers = &old
 	}
