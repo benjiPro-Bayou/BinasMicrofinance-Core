@@ -528,13 +528,15 @@ Limits:
   the money back comes with 2D and 2K.
 - All clients of one officer go to another one by one. All at once: 2G.
 
-## 2C Savings, deposits and shares, in the backend
+## 2C Savings, deposits and shares
 
-Savings accounts in the backend: opening, payments that are not cash, transfers,
+Savings accounts: opening, payments that are not cash, transfers,
 blocks, charges, overdraft, signing rules, interest with tax each night. Deposits with
 a term, notices, payments that wait for signatures, standing instructions. Shares and dividends.
 Accounts of an old system come from files. Six ready reports and nine views for own ones.
-The pages are not there yet. Decisions: `docs/decisions/0024-accounts.md`.
+The office portal has the pages: savings, fixed and recurring deposits, shares with dividends,
+transfers, standing instructions, the accounts of a client or a group, and accounts in the
+search on top. Decisions: `docs/decisions/0024-accounts.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
@@ -554,7 +556,11 @@ stop the night.
 
 Limits:
 
-- Cash is refused until the drawers of 2F are there.
+- The pages were tried in a real browser at computer and phone size (`accounts.spec.ts`): opening,
+  payments, signatures, blocks, deposits with a term, shares, a dividend until it is declared, corrections of a request
+  that was sent back, and the automatic accessibility check. Paying a dividend, waking up a dormant
+  account and giving back unclaimed money are proven in the backend only.
+- Cash is refused until the counter works with the drawers (rest of 2F).
 - Old accounts: about 700 a second on the test machine (6,000 savings accounts), so 10 million
   need several nights or a faster way before a really large move. An old deposit whose term is over
   is refused; the old system must pay it out first. When an old deposit ends early, interest

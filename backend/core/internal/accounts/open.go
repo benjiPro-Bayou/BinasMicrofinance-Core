@@ -250,6 +250,8 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 		if err := organisation.OfficerFor(ctx, tx, "staff_id", *h.staff, h.office); err != nil {
 			return 0, err
 		}
+	} else {
+		h.staff = client.Staff
 	}
 	if err := belong(ctx, tx, t, c.BusinessDate, in.ClientId, in.People, nil); err != nil {
 		return 0, err

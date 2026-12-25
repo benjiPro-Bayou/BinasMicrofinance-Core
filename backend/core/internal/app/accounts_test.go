@@ -546,6 +546,25 @@ func TestWhoWorksOnAccounts(t *testing.T) {
 		t.Errorf("who looks after the account: %v", a)
 	}
 	s.about(id, "staff", object{}, "")
+	// A new account goes to who looks after the client, and along with a change.
+	looks := func(id string) any {
+		t.Helper()
+		staff, _ := s.read("/accounts/" + id)["account"].(object)["staff"].(object)
+		return staff["id"]
+	}
+	assign := func(staff object) {
+		t.Helper()
+		s.does("/clients/"+yonas+"/staff", with(object{"version": s.version(yonas)}, staff), "")
+	}
+	assign(object{"staff_id": employee})
+	follows := s.opens(yonas, product, nil, "")
+	if got := looks(follows); got != employee {
+		t.Errorf("a new account of the client: %v", got)
+	}
+	assign(nil)
+	if got := looks(follows); got != nil {
+		t.Errorf("when nobody looks after the client: %v", got)
+	}
 
 	// A transfer that is taken back leaves no trace in the balances.
 	other := s.opens(yonas, product, nil, "")

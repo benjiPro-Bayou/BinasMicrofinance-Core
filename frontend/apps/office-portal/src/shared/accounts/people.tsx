@@ -46,7 +46,7 @@ export function useSigned(account: Pick<Full, 'account' | 'people' | 'signing' |
   const can = signersOf(account);
   const need = signaturesFor(account, sum);
   const field = need < 2 ? null : (
-    <fieldset className="stack">
+    <fieldset className="choose">
       <legend>Who signed the paper</legend>
       <Note>{need === can.length ? 'All of them must sign.' : `${need} of ${can.length} must sign.`} Compare the signatures with the ones in the papers of the clients.</Note>
       {can.map((c) => <CheckField key={c.id} label={c.name} checked={signed.includes(c.id)} onChange={(e) => setSigned(e.target.checked ? [...signed, c.id] : signed.filter((id) => id !== c.id))} />)}
