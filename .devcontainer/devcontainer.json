@@ -1,8 +1,12 @@
 // A machine at GitHub on which the test copy runs, see docs/guides/try-out.md.
 {
   "name": "Binas Core, test copy",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
-  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false } },
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false },
+    "ghcr.io/devcontainers/features/node:1": { "version": "24", "installYarnUsingApt": false }
+  },
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends python3",
   "forwardPorts": [8080],
   "portsAttributes": { "8080": { "label": "Binas Core", "onAutoForward": "notify" } },
   "otherPortsAttributes": { "onAutoForward": "silent" },
