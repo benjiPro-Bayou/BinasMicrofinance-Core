@@ -57,6 +57,9 @@ type Step struct {
 	// Do works on some records at once. When it fails, it is tried for each of
 	// them alone, so that one bad account stops nobody else.
 	Do func(ctx context.Context, tx pgx.Tx, c change.Record, ids []uuid.UUID) error
+	// Failed is told of a record that was left out, so that nobody goes on with
+	// it before somebody looked.
+	Failed func(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, why string) error
 	// Whole does everything in one transaction.
 	Whole func(ctx context.Context, tx pgx.Tx, c change.Record) error
 	// Moves: the step itself moves the business date and must not hold it.
@@ -454,6 +457,12 @@ func together(ctx context.Context, tx pgx.Tx, c change.Record, s Step, part uuid
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO jobs.trouble (part_id, record_id, error) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, part, id, err.Error()); err != nil {
 			return err
+		}
+		if s.Failed != nil {
+			why := err.Error()
+			if err := pgx.BeginFunc(ctx, tx, func(tx pgx.Tx) error { return s.Failed(ctx, tx, c, id, why) }); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

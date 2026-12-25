@@ -50,7 +50,8 @@ func (s tester) add(path, name string, content, sample object) string {
 	s.t.Helper()
 	id, form := newID(), object{"name": name, "status": "active", "content": content, "version": 0}
 	if strings.HasPrefix(path, "/products/") {
-		form["short_name"] = strings.ToUpper(strings.ReplaceAll(name, " ", ""))[:4]
+		short := strings.ToUpper(strings.ReplaceAll(name, " ", ""))
+		form["short_name"] = short[:min(4, len(short))]
 	}
 	if sample != nil {
 		result, _ := s.try(path, content, sample, "")

@@ -527,6 +527,36 @@ Limits:
   the money back comes with 2D and 2K.
 - All clients of one officer go to another one by one. All at once: 2G.
 
+## 2C Savings, deposits and shares, the first part
+
+Savings accounts in the backend: opening, payments that are not cash, transfers,
+blocks, charges, overdraft, signing rules, interest with tax each night. The pages
+come with the fourth part. Decisions: `docs/decisions/0024-accounts.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.11 (part) an account opens only when the rules are met; interest, holds and tax are the known results | `TestSavingsFromTheFirstDayToTheLast`, `TestLatePaymentsBringTheSameInterest` | Savings only. No accountant has checked the results yet |
+| A13.3 (part) a payment needs the signatures of the rule | `TestAccountsOfSeveralPeople` | A payment with too few is refused; waiting for the others comes with the second part |
+| A13.5 the guardian acts until the set age, then the account asks for papers | `TestAccountsOfSeveralPeople` | |
+| A13.9 (part) each account has a number and a ledger account | `TestSavingsFromTheFirstDayToTheLast` | Loans come with 2E |
+| A13.10 an account moves only as in the status rules; a blocked one accepts no debit | `TestWhatStopsAnAccount` | |
+
+`TestWhoWorksOnAccounts` tries the rights: an officer opens, a teller pays, a
+supervisor checks, the compliance office writes down orders of courts, and nobody
+sees the accounts of another branch. It also shows that one broken account does not
+stop the night.
+
+Limits:
+
+- Cash is refused until the drawers of 2F are there.
+- An account that needs a notice pays out nothing until the second part.
+- Money that a loan needs is held through a block that 2E sets.
+- The most that a client may pay in a day comes with 2D. The highest balance of a
+  client level counts for each account by itself.
+- The seventeen account types of the start file are samples. The compliance office
+  must confirm them, the basic account most of all.
+- The night was not measured with 10 million accounts yet (2L).
+
 ## 2F Branch portal, the frame
 
 The first part of 2F. It meets no acceptance criterion alone. What was tried, in a
