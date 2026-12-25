@@ -7,6 +7,7 @@ import { Button, Card, Chip, Confirm, Details, Note, PageHead, TextArea } from '
 import type { Schemas } from '@binas/api-client';
 import { core, newNotice } from '../core';
 import { Changes } from '../changes';
+import { FileList } from '../clients/files';
 import { TestCode } from '../codes';
 import { correct } from '../correcting';
 import { useLoad, useSaving } from '../data';
@@ -48,7 +49,7 @@ function Known({ full, again }: { full: Full; again: () => void }) {
       {r.afterwards && r.state === 'waiting' && <Note tone="wait">This was done at once, because it could not wait. Look at it and say whether it was right.</Note>}
       <Card title="Request">
         <Details items={[
-          ['Action', r.action_text], ['Record', `${recordName(r.record)}${r.name ? ` ${r.name}` : ''}`], ['Office', r.office?.name ?? 'Whole institution'],
+          ['Action', r.action_text], ['Record', `${recordName(r.record, r.action)}${r.name ? ` ${r.name}` : ''}`], ['Office', r.office?.name ?? 'Whole institution'],
           ...(r.amount ? [['Amount', <span key="amount" className="num">{r.amount}</span>] as [string, React.ReactNode]] : []),
           ['Maker', r.maker], ['Made', fullTime(r.asked_at)], ['From', full.origin ?? 'Not known'], ['Note', full.note || 'None'],
           ['Who must agree', full.who.join(' and ')], ...(full.ends_at && r.state === 'waiting' ? [['Ends without an answer', fullTime(full.ends_at)] as [string, string]] : []),
@@ -56,8 +57,9 @@ function Known({ full, again }: { full: Full; again: () => void }) {
           ...(full.corrected_by ? [['Replaced by', link(full.corrected_by, 'The corrected request')] as [string, React.ReactNode]] : []),
         ]} />
       </Card>
+      {!!full.files?.length && <Card title="Photos and papers"><FileList from={{ request: r.id }} files={full.files} /></Card>}
       {full.lines.map((l, n) => (
-        <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
+        <Card key={n} title={full.lines.length > 1 ? `${recordName(l.record, r.action)}${l.name ? ` ${l.name}` : ''}` : r.afterwards ? 'What changed' : 'What changes'}>
           <Changes label={n ? `What changes, ${n + 1}` : 'What changes'} values={l.values} empty="No values." />
         </Card>
       ))}
@@ -114,8 +116,9 @@ function Own({ full, again }: { full: Full; again: () => void }) {
       <Went saving={saving} />
       <div className="row">
         {full.may_correct && <Button look="main" onClick={() => {
-          correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {} });
-          go(placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind));
+          const place = placeOf(r.action, r.record_id, full.lines[0]?.values.every((v) => v.old === undefined), full.content?.kind, full.address);
+          correct({ id: r.id, number: r.number, action: r.action, reason: back?.reason ?? '', content: full.content ?? {}, address: full.address ?? '', place, files: full.files ?? [] });
+          go(place);
         }}>Correct it</Button>}
         {full.may_take_back && <Button look="danger" onClick={() => setAsk(true)}>Take back</Button>}
       </div>

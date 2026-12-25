@@ -10,8 +10,9 @@ import { FieldsOf, inWords, type Choices, type ExtraTable } from './fields';
 import { begin, toSend, type Values } from './kinds';
 
 const nothing: Choices = { accounts: [], currencies: [], funds: [], paymentTypes: [], items: {} };
-type Of = 'offices' | 'employees';
-const rights = { offices: 'organisation.office.save', employees: 'organisation.employee.save' };
+/** Groups and centers use the operations of clients. */
+type Of = 'offices' | 'employees' | 'clients';
+const rights = { offices: 'organisation.office.save', employees: 'organisation.employee.save', clients: 'clients.client.save' };
 
 /** The extra fields of a record, as somebody described them in "Data tables". */
 export function ExtraFields({ of, id }: { of: Of; id: string }) {

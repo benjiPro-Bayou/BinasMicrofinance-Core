@@ -388,6 +388,9 @@ func (f facts) lacks(r coreapi.ClientRules, level int) []coreapi.ClientMissing {
 // there was a question (rule R35).
 const reasonAlike = "A name like one on a watch list"
 
+// byCompliance is what everybody may see of a decision about a name.
+const byCompliance = "Compliance office"
+
 // risky adds the points and names the reasons.
 func (f facts) risky(r coreapi.RiskRules) (coreapi.RiskLevel, []string) {
 	points, reasons := 0, []string{}
@@ -414,6 +417,8 @@ func (f facts) risky(r coreapi.RiskRules) (coreapi.RiskLevel, []string) {
 	add(f.today.Before(f.registeredOn.AddMonths(12)), r.Points.NewClient, "New client")
 	add(f.alike, r.Points.AlikeName, reasonAlike)
 	switch {
+	case f.listed:
+		return coreapi.RiskHigh, append(reasons, byCompliance)
 	case points >= r.HighFrom:
 		return coreapi.RiskHigh, reasons
 	case points >= r.MediumFrom:
@@ -442,7 +447,7 @@ func (f facts) derive(r coreapi.ClientRules, risk coreapi.RiskRules) {
 	f.client.level = min(f.client.level, len(r.Levels))
 	f.incomplete = len(f.lacks(r, f.client.level)) > 0
 	level, reasons := f.risky(risk)
-	if f.riskByHand == nil || f.client.risk == nil {
+	if f.riskByHand == nil || f.client.risk == nil || f.listed {
 		f.client.risk, f.riskByHand = &level, nil
 	}
 	f.riskReasons = reasons

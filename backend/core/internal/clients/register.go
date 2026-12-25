@@ -37,14 +37,14 @@ func (c *client) save(ctx context.Context, tx pgx.Tx, r change.Record, k *person
 	}
 	if err := record.Write(ctx, tx, c.version, `
 		INSERT INTO clients.client (id, kind, number, registered_on, office_id, staff_id, status, reason, name, normal, local_normal, born_on, mobile, mobile_search, email, details,
-			level, risk, risk_reasons, risk_by_hand, public_office, alike, looked_on, check_on, paper_until, active_on, closed_on, merged_into, change_id, level_until, incomplete, version)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32::integer + 1)`, `
+			level, risk, risk_reasons, risk_by_hand, public_office, alike, looked_on, check_on, paper_until, active_on, closed_on, merged_into, change_id, level_until, incomplete, listed, version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33::integer + 1)`, `
 		UPDATE clients.client SET office_id = $5, staff_id = $6, status = $7, reason = $8, name = $9, normal = $10, local_normal = $11, born_on = $12, mobile = $13, mobile_search = $14, email = $15, details = $16,
 			level = $17, risk = $18, risk_reasons = $19, risk_by_hand = $20, public_office = $21, alike = $22, looked_on = $23, check_on = $24, paper_until = $25, active_on = $26, closed_on = $27,
-			merged_into = $28, change_id = $29, level_until = $30, incomplete = $31, version = version + 1 WHERE id = $1 AND kind = $2 AND number = $3 AND registered_on = $4 AND version = $32`,
+			merged_into = $28, change_id = $29, level_until = $30, incomplete = $31, listed = $32, version = version + 1 WHERE id = $1 AND kind = $2 AND number = $3 AND registered_on = $4 AND version = $33`,
 		c.id, c.kind, c.number, c.registeredOn, c.office, c.staff, c.status, c.reason, c.name, c.normal, c.local, c.bornOn, c.mobile, c.mobileSearch, c.email, text,
 		c.level, c.risk, c.riskReasons, c.riskByHand, c.publicOffice, c.alike, c.lookedOn, c.checkOn, c.paperUntil, c.activeOn, c.closedOn, c.mergedInto, r.ID,
-		c.levelUntil, c.incomplete); errors.Is(err, record.ErrVersion) {
+		c.levelUntil, c.incomplete, c.listed); errors.Is(err, record.ErrVersion) {
 		return record.Changed
 	} else if database.Constraint(err) == "client_group_name" {
 		return httpapi.Wrong("name", "name_used", "this office already has a "+string(c.kind)+" with this name")

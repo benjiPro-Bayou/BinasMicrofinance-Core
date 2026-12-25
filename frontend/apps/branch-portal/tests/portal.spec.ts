@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { givePassword, password, second, send, shownCode } from '../../../tests/people';
-import { expect, phone, test } from '../../../tests/quiet';
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 /** Opens the list of the kinds of work, on top of the menu. */
 async function openSwitch(page: Page) {
@@ -49,7 +48,7 @@ test('the menu of a teller shows what is still to come', async ({ page }) => {
   await tabs.getByRole('link', { name: 'Bills' }).click();
   await expect(page).toHaveURL(/\/branch\/teller\/bills$/);
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients and the menu' });
   await box.fill('late');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('portfolio risk');
@@ -116,12 +115,8 @@ for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profi
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.loading-line')).toHaveCount(0);
     await openSwitch(page);
-    // The open switch lies over a part of the menu, so the menu is looked at when the switch is closed.
-    const rules = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
-    const { violations } = await rules().exclude('.side nav').analyze();
+    await readable(page, '.side nav'); // the open switch lies over a part of the menu
     await page.keyboard.press('Escape');
-    violations.push(...(await rules().include('.side nav').analyze()).violations);
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await readable(page);
   });
 }

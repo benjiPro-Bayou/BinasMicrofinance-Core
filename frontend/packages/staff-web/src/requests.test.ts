@@ -20,4 +20,14 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');
   assert.equal(placeOf('imports.money.book', 'x'), '/administration/all-organization/bulk-import/files/x');
   assert.equal(placeOf('approvals.rule.save', 'x'), '/administration/maker-and-checker');
+  assert.equal(placeOf('clients.client.register', 'x', true), '/back-office/clients/new');
+  assert.equal(placeOf('clients.client.save', 'x', false, undefined, '/v1/clients/x'), '/back-office/clients/x/edit');
+  assert.equal(placeOf('clients.client.save', 'x', false, undefined, '/v1/clients/x/extra-fields/t/r'), '/back-office/clients/x');
+  assert.equal(placeOf('clients.paper.save', 'x'), '/back-office/clients/x');
+  assert.equal(placeOf('groups.group.save', 'x', true, 'center'), '/back-office/centers/new');
+  assert.equal(placeOf('watch.hit.decide', 'x'), '/compliance/watch-list/x');
+  assert.equal(placeOf('watch.names.use', 'x', true), '/compliance/watch-list/files/x');
+  assert.equal(placeOf('watch.list.save', 'x', true), '/compliance/watch-list?tab=lists');
+  assert.equal(placeOf('watch.list.save', 'x'), '/compliance/watch-list/lists/x');
+  assert.equal(placeOf('clients.rule.save', 'x'), '/compliance/rules');
 });

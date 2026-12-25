@@ -196,7 +196,7 @@ func TestMakerAndChecker(t *testing.T) {
 	id = s.waits("PUT", path, form)
 	hana.says(id, "send_back", "Wrong name", 200, "sent_back")
 	r = s.read("/requests/" + id)
-	if r["may_correct"] != true || r["content"].(object)["name"] != "Donor B" {
+	if r["may_correct"] != true || r["content"].(object)["name"] != "Donor B" || r["address"] != "/v1"+path {
 		t.Errorf("to correct: %v", r)
 	}
 	if r := hana.read("/requests/" + id); r["content"] != nil {
