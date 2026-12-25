@@ -85,7 +85,10 @@ func TestReadRefuses(t *testing.T) {
 	for name, content := range map[string]string{
 		"nothing": "", "an old Excel file": "\xd0\xcf\x11\xe0\xa1\xb1", "other letters": "Name\n\xe9t\xe9\n", "a quote without end": "Name\n\"a\n", "a zip that is no book": "PK\x03\x04 no",
 		"a text that is not there": book(t, `<row r="1"><c r="A1" t="s"><v>9</v></c></row>`), "a column too far": book(t, `<row r="1"><c r="ZZZ1"><v>9</v></c></row>`),
-		"a sheet cut off": book(t, `<row r="1"><c r="A1"><v>9`),
+		"a cell with too much":                    book(t, `<row r="1"><c r="A1"><v>`+strings.Repeat("9", 50_000)+`</v></c></row>`),
+		"a text with too much":                    book(t, `<row r="1"><c r="A1" t="inlineStr"><is>`+strings.Repeat("<t>"+strings.Repeat("a", 1000)+"</t>", 50)+`</is></c></row>`),
+		"a file that unpacks to a very large one": book(t, `<row r="1"><c r="A1"><v>`+strings.Repeat("9", 6<<20)+`</v></c></row>`),
+		"a sheet cut off":                         book(t, `<row r="1"><c r="A1"><v>9`),
 	} {
 		var form ErrForm
 		if _, err := all(t, content); !errors.As(err, &form) {
