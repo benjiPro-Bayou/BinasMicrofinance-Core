@@ -4207,6 +4207,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/LoanApplicationSummary" }
         default: { $ref: "#/components/responses/Problem" }
+  /loan-applications/form:
+    get:
+      operationId: getLoanApplicationForm
+      summary: The lists that the form of an application uses
+      x-action: loans.application.view
+      responses:
+        "200":
+          description: The lists that the form of an application uses
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoanApplicationForm" }
+        default: { $ref: "#/components/responses/Problem" }
   /loan-applications/check:
     post:
       operationId: checkLoanApplication
@@ -8728,6 +8740,11 @@ components:
         stage: { $ref: "#/components/schemas/LoanStage" }
         count: { $ref: "#/components/schemas/Count" }
         longest: { type: integer, description: Days of the one that is there longest }
+    LoanApplicationForm:
+      type: object
+      required: [lists]
+      properties:
+        lists: { type: object, additionalProperties: { type: array, items: { type: string } }, description: "The lists purpose, guarantor and business_line. One that is missing takes any text" }
     LoanApplicationSummary:
       type: object
       required: [stages]

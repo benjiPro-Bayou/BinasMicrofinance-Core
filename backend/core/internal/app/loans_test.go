@@ -177,6 +177,9 @@ func TestLoanForOnePerson(t *testing.T) {
 	l.goes(id, "checks", object{"owner_id": newID()}, "not_found")
 	l.goes(id, "checks", nil, "")
 	l.moveBusinessDate("2026-12-26")
+	if lists := l.officer.read("/loan-applications/form")["lists"].(object); len(lists) != 3 || lists["purpose"] == nil {
+		t.Errorf("the lists: %v", lists)
+	}
 	stages := l.officer.read("/loan-applications/summary")["stages"].([]any)
 	if texts(stages, "stage") != "contact, documents, checks, offer, ready" || texts(stages, "longest") != "0, 0, 2, 0, 0" || texts(stages, "count") != "0, 0, 1, 0, 0" {
 		t.Errorf("the stages: %v", stages)

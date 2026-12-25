@@ -41,6 +41,14 @@ func (a *App) ListLoanApplications(ctx context.Context, r coreapi.ListLoanApplic
 	return coreapi.ListLoanApplications200JSONResponse(out), nil
 }
 
+func (a *App) GetLoanApplicationForm(ctx context.Context, _ coreapi.GetLoanApplicationFormRequestObject) (coreapi.GetLoanApplicationFormResponseObject, error) {
+	out, err := loans.Form(ctx, current(ctx).Pool)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetLoanApplicationForm200JSONResponse(out), nil
+}
+
 func (a *App) GetLoanApplicationSummary(ctx context.Context, r coreapi.GetLoanApplicationSummaryRequestObject) (coreapi.GetLoanApplicationSummaryResponseObject, error) {
 	out, err := loans.Summary(ctx, current(ctx).Pool, r.Params.Below)
 	if err != nil {

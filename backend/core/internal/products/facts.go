@@ -24,7 +24,7 @@ var factsWords = [][2]string{
 	{"early", "If you close the loan early"}, {"early_free", "No extra cost"}, {"early_fee", "{percent}% of what is not due yet"}, {"early_interest", "You still pay the whole interest"},
 	{"back_out", "If you change your mind"}, {"back_out_days", "{days} days to give the money back"}, {"back_out_no", "Before the money is paid out"},
 	{"guarantors", "Guarantors"}, {"security", "Security"}, {"none", "None"}, {"other_fees", "Fees that can come later"}, {"accept_until", "You can accept until"},
-	{"schedule", "All payments"}, {"date", "Date"}, {"principal", "Principal"}, {"left", "Left"},
+	{"schedule", "All payments"}, {"date", "Date"}, {"principal", "Principal"}, {"left", "Left"}, {"interest_part", "Interest"}, {"payment_part", "Payment"},
 	{"i_read", "I read the facts, or somebody read them to me in my language."}, {"signature", "Signature of the client"}, {"witness", "Signature of who read them out"},
 }
 

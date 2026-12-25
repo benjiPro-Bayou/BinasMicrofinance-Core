@@ -22,7 +22,7 @@ export const office: Workspace[] = [
       { name: 'Loans', path: '/back-office/loans', waits: later },
       { name: 'Collection sheets', path: '/back-office/collection-sheets', waits: later },
       { name: 'Late loans', path: '/back-office/late-loans', waits: later },
-      { name: 'Loan origination', path: '/back-office/loan-origination', waits: later },
+      { name: 'Loan applications', path: '/back-office/loan-applications', sees: ['loans.application.view'] },
       { name: 'Loan calculator', path: '/back-office/loan-calculator', sees: ['products.calculator.use'] },
     ] },
     { name: 'Savings', icon: PiggyBank, pages: [

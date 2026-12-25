@@ -1,0 +1,34 @@
+import type { Tone } from '@binas/ui-web';
+import type { Schemas } from '@binas/api-client';
+import { amount } from '@binas/staff-web/amounts';
+import { fullDay } from '@binas/staff-web/parts';
+
+export type Stage = Schemas['LoanStage'];
+export const stages: Record<Stage, [name: string, tone: Tone]> = {
+  contact: ['First talk', 'info'], documents: ['Papers', 'info'], checks: ['Checks and decision', 'wait'], offer: ['Client reads the facts', 'wait'], ready: ['Ready to pay out', 'good'],
+  rejected: ['Rejected', 'bad'], withdrawn: ['Withdrawn', 'off'],
+};
+/** The stages that somebody can choose. The others come by a decision or an answer. */
+export const early = ['contact', 'documents', 'checks'] as const;
+export const isOpen = (stage: Stage) => stage !== 'rejected' && stage !== 'withdrawn';
+
+export const checkNames: Record<Schemas['LoanCheck']['what'], string> = {
+  client: 'Client', cycle: 'First loan', active_loans: 'Loans at the same time', product_mix: 'Products together', age: 'Age', employer: 'Employer', guarantors: 'Guarantors', security: 'Security', income: 'Income',
+  debt: 'Share of debt', capital: 'Own capital', one_client: 'Limit for one client', connected: 'Limit for connected clients', staff: 'Limit for staff and directors', sector: 'Limit for the business sector',
+  committee: 'Credit committee', bureau: 'Credit bureau', score: 'Score',
+};
+export const results: Record<Schemas['LoanCheck']['result'], [name: string, tone: Tone]> = { stops: ['Stops', 'bad'], higher: ['Committee decides', 'wait'], look: ['Please look', 'info'], fine: ['Fine', 'good'] };
+export const answers: Record<Schemas['LoanGuarantorAnswer'], [name: string, tone: Tone]> = { waiting: ['No answer yet', 'wait'], yes: ['Said yes', 'good'], no: ['Said no', 'bad'] };
+export const whys: Record<Schemas['ClientConnectionWhy'], string> = { same_owner: 'The same owner', family: 'Family', same_money: 'Live on the same money', guarantee: 'Pay for each other', director: 'Director of the institution' };
+export const limitNames: Record<Schemas['LoanLimitUse']['what'], string> = { one_client: 'One client', connected: 'Connected clients together', staff: 'Staff and directors together', sector: 'One business sector' };
+
+export const days = (n: number) => (n === 0 ? 'Since today' : n === 1 ? '1 day' : `${n} days`);
+
+/** Days and amounts stand in a text as the core writes them. */
+export const read = (text: string) => text.replace(/\b\d{4}-\d\d-\d\d\b/g, (d) => fullDay(d)).replace(/\b([A-Z]{3}) (\d+(?:\.\d+)?)/g, (_, currency: string, sum: string) => `${currency} ${amount(sum)}`);
+
+/** What stops an application first, what is fine last. */
+export function bySeverity(checks: Schemas['LoanCheck'][]) {
+  const order = Object.keys(results);
+  return [...checks].sort((a, b) => order.indexOf(a.result) - order.indexOf(b.result));
+}
