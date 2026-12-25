@@ -12,6 +12,7 @@ import (
 	"binascore.local/backend/core/internal/files"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/reports"
@@ -51,7 +52,7 @@ func nameKeys(ctx context.Context, q database.Querier, lists ...[]coreapi.AuditV
 		return err
 	}
 	for _, more := range []func(context.Context, database.Querier, []uuid.UUID) (map[uuid.UUID]string, error){
-		ledger.Names, products.Names, reports.Names, imports.FileNames, clients.Names, files.Names, watch.Names} {
+		ledger.Names, products.Names, reports.Names, imports.FileNames, clients.Names, files.Names, watch.Names, loans.Names} {
 		found, err := more(ctx, q, ids)
 		if err != nil {
 			return err

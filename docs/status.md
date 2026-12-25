@@ -554,3 +554,44 @@ Limits:
 - `/` still leads to the office portal.
 - Copies made before must be made again with `new-copy.sh`. A live plan needs
   the line `branch_portal` under `[release]`.
+
+## 2E Loan applications, the first half
+
+From the first talk to the yes of the client, for a person, a company or a group.
+The pages are in the office portal under Back office, Loan applications: the list
+with the stages, a form in five steps that checks before it sends, one page for
+each application, the facts sheet to print and sign, the lending limits and the
+connected clients. `loan-applications.spec.ts` goes through them at both sizes, also
+with a request that is sent back.
+The decisions are in `docs/decisions/0022-loan-applications.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A1.5 the preview is the schedule of the loan | `TestLoanForOnePerson` | Compared with the loan account when there is one |
+| A1.9 one application of a group is one loan for each member, with the same totals | `TestLoanForAGroup` | The loan accounts come with 2C |
+| A1.10 one stage at a time, with days and owner | `TestLoanForOnePerson` | |
+| A12.7 the checks run again when somebody says yes | `TestWhatALoanNeeds`, `TestLendingLimits` | And once more before paying out, which is not built |
+| A15.6 above a lending limit there is no loan; the limits are those of the ledger | `TestLendingLimits` | |
+| A16.1 the client accepts a facts sheet with the real cost | `TestLoanForOnePerson` | |
+| A16.2 the share of debt, refused or decided higher up | `TestLoanForOnePerson`, `TestLendingLimits` | |
+| A16.5 a security never counts for more than its value | `TestWhatALoanNeeds` | |
+
+Limits:
+
+- The credit committee has its action, but its own page comes with the branch portal
+  (2G). Until then its members answer under "To check".
+- **Not built:** paying out, payments, changes of a loan, and the report of the
+  loans to come. They need accounts (2C). Until then every loan of a client counts
+  as the first one, and only approved applications count as loans here.
+- **The lending limits, the share of debt, the days to accept and to give the money
+  back are samples.** The compliance office must confirm them before real money.
+- The credit bureau and the score are only a reminder for a person. There is no
+  connection to them yet.
+- Loans in another currency than that of the joint reports cannot be approved while
+  a lending limit is set, because there are no exchange rates before 5A.
+- "Only for women" compares the gender of the client with the word "Female" of the
+  list; a list in another language needs the same word.
+- An institution that exists already has no role "Credit committee", and its
+  officers no rights for loans. Somebody gives them in the role matrix.
+- The facts sheet has words only in English. For another language somebody writes
+  them under "Words of the loan facts sheet".
