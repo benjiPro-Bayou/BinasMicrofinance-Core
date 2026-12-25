@@ -176,18 +176,19 @@ func Numbers(ctx context.Context, q database.Querier) (out coreapi.LateLoanNumbe
 type promise struct {
 	coreapi.Promise
 	late, client     uuid.UUID
+	event            uuid.UUID // the contact in which it was made
 	sum              decimal.Decimal
 	got              *decimal.Decimal
 	remind, reminded bool
 }
 
 func promises(ctx context.Context, q database.Querier, rest string, args ...any) ([]promise, error) {
-	rows, err := q.Query(ctx, `SELECT id, late_id, loan_id, client_id, currency, amount, paid, made_on, pay_on, remind, reminded, state FROM recovery.promise `+rest, args...)
+	rows, err := q.Query(ctx, `SELECT id, late_id, event_id, loan_id, client_id, currency, amount, paid, made_on, pay_on, remind, reminded, state FROM recovery.promise `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (p promise, err error) {
-		return p, r.Scan(&p.Id, &p.late, &p.Loan, &p.client, &p.Currency, &p.sum, &p.got, &p.MadeOn, &p.PayOn, &p.remind, &p.reminded, &p.State)
+		return p, r.Scan(&p.Id, &p.late, &p.event, &p.Loan, &p.client, &p.Currency, &p.sum, &p.got, &p.MadeOn, &p.PayOn, &p.remind, &p.reminded, &p.State)
 	})
 }
 
@@ -338,6 +339,10 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lat
 		return out, err
 	}
 	o, still := owed[id]
+	today, err := organisation.BusinessDate(ctx, q)
+	if err != nil {
+		return out, err
+	}
 	rule, err := Rule(ctx, q)
 	if err != nil {
 		return out, err
@@ -347,10 +352,6 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lat
 			return out, record.NotFound
 		}
 		// It is late since this morning, and the night has not seen it.
-		today, err := organisation.BusinessDate(ctx, q)
-		if err != nil {
-			return out, err
-		}
 		l, err := begin(o, today)
 		if err != nil {
 			return out, err
@@ -366,7 +367,7 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lat
 	if err != nil {
 		return out, err
 	}
-	out = coreapi.LateLoanFull{Late: all[0], From: rule.From, Until: rule.Until, History: []coreapi.LateEvent{}}
+	out = coreapi.LateLoanFull{Late: all[0], Day: today, From: rule.From, Until: rule.Until, History: []coreapi.LateEvent{}}
 	if out.Guarantors, err = loans.Guarantors(ctx, q, o); err != nil {
 		return out, err
 	}
@@ -405,6 +406,9 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Lat
 		}
 		if x.to != nil {
 			x.To = &coreapi.Named{Id: *x.to, Name: to[*x.to]}
+		}
+		if at := slices.IndexFunc(kept, func(p promise) bool { return p.event == x.id }); at >= 0 {
+			x.Amount, x.PayOn = &out.Promises[at].Amount, &out.Promises[at].PayOn
 		}
 		if len(x.files) > 0 {
 			var list []coreapi.File

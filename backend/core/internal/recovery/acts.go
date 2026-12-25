@@ -262,6 +262,7 @@ func (m *Module) Letter(ctx context.Context, tx pgx.Tx, k *personal.Keys, c chan
 	if err != nil {
 		return 0, err
 	}
+	l.acted = true
 	if l.does(c.BusinessDate, coreapi.StepLetter); in.Letter == coreapi.LetterLast {
 		l.does(c.BusinessDate, coreapi.StepNotice)
 	}
@@ -332,6 +333,7 @@ func Decide(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in co
 	if err != nil {
 		return 0, err
 	}
+	l.acted = true
 	l.broken, l.brokenOn, l.wait = 0, nil, in.Until
 	more := false
 	for _, s := range rule.Steps {

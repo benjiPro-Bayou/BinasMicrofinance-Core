@@ -68,8 +68,13 @@ func TestLateLoans(t *testing.T) {
 	l.expect("nobody was there", next(), "call officer 2026-02-01 2026-02-03")
 	says(object{"at": "20:30", "amount": "2000", "pay_on": "2026-02-06", "remind": true, "reason": "bad_sales"}, "")
 	l.expect("after the call", next(), "visit officer 2026-02-13 2026-02-18")
-	if e := l.read(at)["history"].([]any)[0].(object); e["outside"] != true || words(e["how"], e["who"], e["reason"], e["time"]) != "call client bad_sales 20:30" {
+	if e := l.read(at)["history"].([]any)[0].(object); e["outside"] != true || words(e["how"], e["who"], e["reason"], e["time"], e["amount"], e["pay_on"]) != "call client bad_sales 20:30 2000.00 2026-02-06" {
 		t.Errorf("the call: %v", e)
+	}
+
+	// A call does not spoil a decision that waits for a second person.
+	if v := l.read(at)["late"].(object)["version"]; v != 1.0 {
+		t.Errorf("version %v after calls", v)
 	}
 
 	// A promise that is not kept, and another one: the manager decides.
@@ -232,6 +237,12 @@ func TestSellingASecurity(t *testing.T) {
 		t.Helper()
 		l.does(about(loan, sale), with(object{"version": 3, "buyer": "Abebe Gold Shop", "price": "60000", "costs": "2000", "account_id": account, "files": []any{}}, more), expected)
 	}
+	// What the client may hold does not keep back money that is owed to them.
+	rules := l.read("/client-rules")
+	for _, level := range rules["levels"].([]any) {
+		level.(object)["most"] = "50000"
+	}
+	l.put("/client-rules", rules, "")
 	before := l.balance("10200")
 	p := l.read(about(loan, sale+"?price=60000&costs=2000"))
 	sells(object{"costs": "60000"}, "costs_too_high")
@@ -272,4 +283,26 @@ func TestSellingASecurity(t *testing.T) {
 	}
 	l.balanced()
 	l.troubles(0)
+}
+
+// lateLoans makes loans with a payment each day that nobody paid, for the
+// browser tests. Each has a security and a guarantor.
+func (s tester) lateLoans(names map[string]string) {
+	s.t.Helper()
+	today, office := s.businessDate(), s.item("/offices", "Bole")
+	l := lent{lending: lending{tester: s, bole: office, payout: today}}
+	l.officer, l.manager, l.employee = s.staffOf(office, "late")
+	s.does("/ledger/entries", object{"office_id": office, "currency": "ETB", "comment": "Own capital", "debit": []object{part(s.account("10200"), "500000")}, "credit": []object{part(s.account("31100"), "500000")}}, "")
+	l.simple = s.add("/products/loan", "Daily market loan", with(s.loanTerms(), object{"unit": "days", "changeable": true}), object{"date": today, "amount": "20000"})
+	l.savings = s.savingsProduct("Market savings", object{"rate": "0"})
+	gold := s.add("/risk-rules/collateral_type", "Market gold", object{"quality": "21 carat", "unit": "gram", "currency": "ETB", "price": "1000", "share": "80"}, object{"quantity": "10"})
+	for name, friend := range names {
+		client, account := l.saver(name)
+		stands, item := s.people(office, friend)[0], newID()
+		l.officer.put("/clients/"+client+"/collateral/"+item, object{"version": 0, "type_id": gold, "name": "Gold chain", "quantity": "30", "files": []any{}, "status": "here"}, "")
+		id := l.ready(client, "20000", object{"security": []object{{"client_id": client, "item_id": item, "amount": "20000"}}, "members": []object{{"client_id": client, "amount": "20000", "income": "400000"}},
+			"guarantors": []object{{"client_id": stands, "amount": "20000", "relationship": "Friend", "answer": "yes"}}})
+		l.paysOut(id, client, account, nil, "")
+	}
+	s.nights("2026-12-23")
 }

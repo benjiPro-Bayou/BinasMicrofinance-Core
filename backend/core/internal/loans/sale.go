@@ -88,7 +88,7 @@ func (m *Module) Sold(ctx context.Context, tx pgx.Tx, c change.Record, id, accou
 	if err != nil {
 		return err
 	}
-	if _, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: account, Kind: coreapi.MoveSecuritySale, Amount: money, Source: "loan.security", SourceID: l.id, Lines: []ledger.Line{from}, What: "money from a security", Note: note}); err != nil {
+	if _, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: account, Kind: coreapi.MoveSecuritySale, Amount: money, Source: "loan.security", SourceID: l.id, Lines: []ledger.Line{from}, Owed: true, What: "money from a security", Note: note}); err != nil {
 		return onAccount(err, "account_id")
 	}
 	takes, what, err := l.needs(money, c.BusinessDate)
