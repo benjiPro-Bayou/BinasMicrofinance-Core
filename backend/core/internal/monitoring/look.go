@@ -1,8 +1,11 @@
 package monitoring
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
+	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/day"
@@ -80,10 +84,16 @@ func (m *Module) Look(ctx context.Context, tx pgx.Tx) (more bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	if err := count(ctx, tx, list); err != nil {
+	all := added(list)
+	if !began {
+		if err := otherCash(ctx, tx, all, after, *until); err != nil {
+			return false, err
+		}
+	}
+	if err := count(ctx, tx, all); err != nil {
 		return false, err
 	}
-	if err := m.ask(ctx, tx, today, list); err != nil {
+	if err := m.ask(ctx, tx, today, list, all); err != nil {
 		return false, err
 	}
 	if len(list) == inOneGo {
@@ -105,7 +115,7 @@ type sums struct {
 	payments                       int
 }
 
-func count(ctx context.Context, tx pgx.Tx, list []accounts.Seen) error {
+func added(list []accounts.Seen) map[clientDay]*sums {
 	all := map[clientDay]*sums{}
 	for _, s := range list {
 		k := clientDay{s.Client, s.Currency, s.Day}
@@ -137,7 +147,14 @@ func count(ctx context.Context, tx pgx.Tx, list []accounts.Seen) error {
 			}
 		}
 	}
+	return all
+}
+
+func count(ctx context.Context, tx pgx.Tx, all map[clientDay]*sums) error {
 	n := len(all)
+	if n == 0 {
+		return nil
+	}
 	who, money, days := make([]uuid.UUID, 0, n), make([]string, 0, n), make([]day.Date, 0, n)
 	in, out, cashIn, cashOut, lent := make([]decimal.Decimal, 0, n), make([]decimal.Decimal, 0, n), make([]decimal.Decimal, 0, n), make([]decimal.Decimal, 0, n), make([]decimal.Decimal, 0, n)
 	payments := make([]int, 0, n)
@@ -163,13 +180,16 @@ type found struct {
 
 // ask puts the new movements before each active rule. The rules know amounts
 // in the base currency only.
-func (m *Module) ask(ctx context.Context, tx pgx.Tx, today day.Date, list []accounts.Seen) error {
+func (m *Module) ask(ctx context.Context, tx pgx.Tx, today day.Date, list []accounts.Seen, touched map[clientDay]*sums) error {
 	all, err := rules(ctx, tx)
 	if err != nil {
 		return err
 	}
 	currency, err := base(ctx, tx)
 	if err != nil {
+		return err
+	}
+	if err := m.large(ctx, tx, today, all[coreapi.RuleLargeCash], currency.Code(), slices.Collect(maps.Keys(touched))); err != nil {
 		return err
 	}
 	first := today.Add(-fresh)
@@ -343,6 +363,9 @@ func (m *Module) alert(ctx context.Context, tx pgx.Tx, today day.Date, currency 
 // Give finds an owner for alerts that have none: of those who may decide, the
 // one with the fewest open alerts. It tells each of them once.
 func (m *Module) Give(ctx context.Context, tx pgx.Tx, k *personal.Keys) error {
+	if err := m.tellHeld(ctx, tx, k); err != nil {
+		return err
+	}
 	rows, err := tx.Query(ctx, `SELECT id, office_id FROM monitoring.alert WHERE state = 'open' AND owner_id IS NULL ORDER BY id LIMIT 200 FOR UPDATE SKIP LOCKED`)
 	if err != nil {
 		return err
@@ -401,10 +424,41 @@ func (m *Module) Remind(ctx context.Context, tx pgx.Tx, k *personal.Keys) error 
 		return err
 	}
 	users, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
-	if err != nil || len(users) == 0 {
+	if err != nil {
 		return err
 	}
-	return m.Staff(ctx, tx, k, users, late, nil)
+	if len(users) > 0 {
+		if err := m.Staff(ctx, tx, k, users, late, nil); err != nil {
+			return err
+		}
+	}
+	// Large cash has no owner, so all who can work on it hear of it.
+	rows, err = tx.Query(ctx, `WITH late AS (UPDATE monitoring.large SET late_told = $1 WHERE state IN ('open', 'ready') AND due_on < $1 AND late_told IS DISTINCT FROM $1 RETURNING office_id) SELECT DISTINCT office_id FROM late`, today)
+	if err != nil {
+		return err
+	}
+	offices, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	if err != nil {
+		return err
+	}
+	return m.tellThose(ctx, tx, k, savesLarge, offices, lateCash)
+}
+
+// tellThose tells everybody who may do something in one of the offices, once.
+func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, k *personal.Keys, may action.Name, offices []uuid.UUID, kind string) error {
+	var users []uuid.UUID
+	for _, o := range offices {
+		more, err := access.WhoMakes(ctx, tx, may, o)
+		if err != nil {
+			return err
+		}
+		users = append(users, more...)
+	}
+	slices.SortFunc(users, func(a, b uuid.UUID) int { return bytes.Compare(a[:], b[:]) })
+	if users = slices.Compact(users); len(users) == 0 {
+		return nil
+	}
+	return m.Staff(ctx, tx, k, users, kind, nil)
 }
 
 // Forget removes sums that no rule looks at any more. It says whether there
