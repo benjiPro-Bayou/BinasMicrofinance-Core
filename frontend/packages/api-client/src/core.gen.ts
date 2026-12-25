@@ -3692,6 +3692,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/late-loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Late loans with their next step. What must be done first comes first */
+        get: operations["listLateLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many late loans there are and what must be done */
+        get: operations["countLateLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/promises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What clients with late loans promised to pay. The next day comes first */
+        get: operations["listPromises"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Letters about late loans. The last comes first */
+        get: operations["listLateLetters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is done with a late loan after how many days */
+        get: operations["getLateLoanRule"];
+        /** Set what is done with a late loan after how many days */
+        put: operations["saveLateLoanRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A late loan with everything that was done */
+        get: operations["getLateLoan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/files/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper of a late loan */
+        get: operations["getLateLoanFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down a call or a visit because of a late loan. It counts at once, and a second person looks at it afterwards */
+        post: operations["addContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a letter about a late loan to the client or a guarantor */
+        post: operations["makeLateLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/letter-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a letter about a late loan would say */
+        get: operations["getLateLetterText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-loans/{id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide what happens with a late loan */
+        post: operations["decideLateLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/complaints": {
         parameters: {
             query?: never;
@@ -10916,6 +11104,233 @@ export interface components {
             answered_on?: components["schemas"]["Day"];
             waits?: components["schemas"]["Waits"];
             version: number;
+        };
+        /**
+         * @description notice: new terms, or the last letter before security is taken
+         * @enum {string}
+         */
+        RecoveryStepWhat: "message" | "call" | "visit" | "letter" | "notice" | "decision";
+        /** @enum {string} */
+        RecoveryStepWho: "system" | "officer" | "manager" | "committee";
+        RecoveryStep: {
+            what: components["schemas"]["RecoveryStepWhat"];
+            who: components["schemas"]["RecoveryStepWho"];
+            from: components["schemas"]["Day"];
+            before: components["schemas"]["Day"];
+        };
+        LateLoan: {
+            loan: components["schemas"]["Loan"];
+            version: number;
+            /** @description What comes next */
+            step?: components["schemas"]["RecoveryStep"];
+            /** @description Promises that were not kept since the last decision */
+            broken: number;
+            /** @description The one that waits */
+            promise?: components["schemas"]["Promise"];
+            /** @description A complaint of the client about a loan is open, so no letter goes out */
+            complaint: boolean;
+            /** @description It was written off, and the client still owes it */
+            lost: boolean;
+            /** @description What the client still owes after it was written off */
+            owes?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        LateLoanList: {
+            items: components["schemas"]["LateLoan"][];
+            next?: string;
+        };
+        LateLoanNumbers: {
+            /** Format: int64 */
+            late: number;
+            /**
+             * Format: int64
+             * @description Loans whose next step has come
+             */
+            to_do: number;
+            /**
+             * Format: int64
+             * @description Of them
+             */
+            over: number;
+            /**
+             * Format: int64
+             * @description Promises to pay today
+             */
+            promises: number;
+            /**
+             * Format: int64
+             * @description Of the promises that ended this month
+             */
+            kept: number;
+            /**
+             * Format: int64
+             * @description Of the promises that ended this month
+             */
+            broken?: number;
+            /**
+             * Format: int64
+             * @description Loans that wait for a decision
+             */
+            decisions: number;
+        };
+        /** @enum {string} */
+        PromiseState: "waiting" | "kept" | "broken" | "replaced";
+        Promise: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            loan: string;
+            /** @description Of the loan */
+            number: string;
+            client: components["schemas"]["Named"];
+            currency: string;
+            amount: string;
+            /** @description What was paid until the day */
+            paid?: string;
+            made_on: components["schemas"]["Day"];
+            pay_on: components["schemas"]["Day"];
+            state: components["schemas"]["PromiseState"];
+        };
+        PromiseList: {
+            items: components["schemas"]["Promise"][];
+            next?: string;
+        };
+        /** @enum {string} */
+        LateLetterKind: "first" | "second" | "guarantor" | "last";
+        /** @enum {string} */
+        LateLetterWay: "paper" | "sms";
+        LateLetter: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            loan: string;
+            /** @description Of the loan */
+            number: string;
+            client: components["schemas"]["Named"];
+            to: components["schemas"]["Named"];
+            letter: components["schemas"]["LateLetterKind"];
+            way: components["schemas"]["LateLetterWay"];
+            on: components["schemas"]["Day"];
+            by: string;
+        };
+        LateLetterList: {
+            items: components["schemas"]["LateLetter"][];
+            next?: string;
+        };
+        LateLetterText: {
+            language: string;
+            title: string;
+            body: string;
+            /** @description Languages that have a text */
+            languages: string[];
+        };
+        LateStepRule: {
+            /** @description Days late */
+            days: number;
+            what: components["schemas"]["RecoveryStepWhat"];
+            who: components["schemas"]["RecoveryStepWho"];
+            /** @description Days that there are for it */
+            within: number;
+        };
+        LateLoanRule: {
+            version: components["schemas"]["Version"];
+            steps: components["schemas"]["LateStepRule"][];
+            /** @description After so many broken promises the branch manager decides */
+            broken: number;
+            /** @description No call and no visit before */
+            from: string;
+            /** @description No call and no visit after */
+            until: string;
+        };
+        /** @enum {string} */
+        ContactHow: "call" | "visit" | "branch";
+        /**
+         * @description family: hears nothing about the loan
+         * @enum {string}
+         */
+        ContactWho: "client" | "guarantor" | "family" | "nobody";
+        /** @enum {string} */
+        DelayReason: "illness" | "bad_sales" | "lost_job" | "harvest" | "disagrees" | "moved" | "other";
+        ContactInput: {
+            version: components["schemas"]["Version"];
+            how: components["schemas"]["ContactHow"];
+            who: components["schemas"]["ContactWho"];
+            on: components["schemas"]["Day"];
+            /** @description The time of day */
+            at: string;
+            /** @description What was said */
+            said?: string;
+            /** @description Why the client pays late */
+            reason?: components["schemas"]["DelayReason"];
+            /** @description What the client promises to pay */
+            amount?: components["schemas"]["Amount"];
+            pay_on?: components["schemas"]["Day"];
+            /** @description The client gets a message one day before */
+            remind?: boolean;
+        };
+        LateLetterInput: {
+            version: components["schemas"]["Version"];
+            letter: components["schemas"]["LateLetterKind"];
+            /**
+             * Format: uuid
+             * @description The client or a guarantor
+             */
+            to: string;
+            way: components["schemas"]["LateLetterWay"];
+            /** @description For paper, another language than that of the receiver */
+            language?: string;
+        };
+        /** @enum {string} */
+        LateDecision: "new_terms" | "guarantor" | "security" | "court" | "write_off" | "wait";
+        LateDecisionInput: {
+            version: components["schemas"]["Version"];
+            decision: components["schemas"]["LateDecision"];
+            why: string;
+            /** @description How long to wait, for that decision */
+            until?: components["schemas"]["Day"];
+            files: string[];
+        };
+        LateEvent: {
+            /** @enum {string} */
+            what: "late" | "message" | "contact" | "letter" | "decision" | "promise_kept" | "promise_broken" | "over";
+            on: components["schemas"]["Day"];
+            /** Format: date-time */
+            at: string;
+            /** @description Who did it. Empty: the system */
+            by?: string;
+            how?: components["schemas"]["ContactHow"];
+            /** @description The time of the call or visit */
+            time?: string;
+            /** @description It was before or after the hours that are allowed */
+            outside?: boolean;
+            who?: components["schemas"]["ContactWho"];
+            reason?: components["schemas"]["DelayReason"];
+            letter?: components["schemas"]["LateLetterKind"];
+            way?: components["schemas"]["LateLetterWay"];
+            to?: components["schemas"]["Named"];
+            /** @description Of a letter on paper */
+            title?: string;
+            decision?: components["schemas"]["LateDecision"];
+            until?: components["schemas"]["Day"];
+            /** @description What was said, written or decided */
+            text?: string;
+            /** @description What was promised */
+            amount?: string;
+            pay_on?: components["schemas"]["Day"];
+            files?: components["schemas"]["File"][];
+        };
+        LateLoanFull: {
+            late: components["schemas"]["LateLoan"];
+            /** @description The last comes first */
+            history: components["schemas"]["LateEvent"][];
+            promises: components["schemas"]["Promise"][];
+            guarantors: components["schemas"]["Named"][];
+            /** @description Letters since the loan became late */
+            letters: number;
+            /** @description No call and no visit before */
+            from: string;
+            /** @description No call and no visit after */
+            until: string;
         };
         ComplaintList: {
             items: components["schemas"]["Complaint"][];
@@ -21194,6 +21609,327 @@ export interface operations {
                     "application/json": components["schemas"]["NamedList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLateLoans: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Which ones: to do now, all that are late, or those that were written off */
+                list?: "todo" | "late" | "lost";
+                /** @description With this step next */
+                step?: components["schemas"]["RecoveryStepWhat"];
+                /** @description Of an office and those below it */
+                below?: string;
+                /** @description Of a loan officer */
+                officer?: string;
+                /** @description The number of the loan or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Late loans with their next step. What must be done first comes first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLoanList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    countLateLoans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many late loans there are and what must be done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLoanNumbers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPromises: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description How it went */
+                state?: components["schemas"]["PromiseState"];
+                /** @description Of an office and those below it */
+                below?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What clients with late loans promised to pay. The next day comes first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromiseList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listLateLetters: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Of an office and those below it */
+                below?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Letters about late loans. The last comes first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLetterList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLateLoanRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is done with a late loan after how many days */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLoanRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveLateLoanRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LateLoanRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLateLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A late loan with everything that was done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLoanFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLateLoanFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+                file: components["parameters"]["WhichFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A paper of a late loan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    addContact: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeLateLetter: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LateLetterInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLateLetterText: {
+        parameters: {
+            query: {
+                /** @description Which letter */
+                letter: components["schemas"]["LateLetterKind"];
+                /** @description The client or a guarantor */
+                to: string;
+                /** @description Another language than that of the receiver */
+                language?: string;
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What a letter about a late loan would say */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateLetterText"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideLateLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LateDecisionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
             default: components["responses"]["Problem"];
         };
     };
