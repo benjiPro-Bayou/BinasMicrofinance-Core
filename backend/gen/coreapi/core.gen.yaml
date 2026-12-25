@@ -12987,9 +12987,9 @@ components:
       properties:
         late: { type: integer, format: int64 }
         to_do: { type: integer, format: int64, description: Loans whose next step has come }
-        over: { type: integer, format: int64, description: Of them, those whose last day is over }
+        over: { type: integer, format: int64, description: "Of them, those whose last day is over" }
         promises: { type: integer, format: int64, description: Promises to pay today }
-        kept: { type: integer, format: int64, description: Of the promises that ended this month, those that were kept }
+        kept: { type: integer, format: int64, description: "Of the promises that ended this month, those that were kept" }
         broken: { type: integer, format: int64, description: "Of the promises that ended this month, those that were not" }
         decisions: { type: integer, format: int64, description: Loans that wait for a decision }
     PromiseState:
