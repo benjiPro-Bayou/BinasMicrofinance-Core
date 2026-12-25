@@ -153,6 +153,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport()), Files: a.files}
 	a.groups.Join(&a.clients)
 	a.accounts.Join(&a.clients)
+	a.accounts.Needs = loans.Needing
 	a.shares.Accounts = &a.accounts
 	a.shares.Join(&a.clients)
 	a.joinLimits()

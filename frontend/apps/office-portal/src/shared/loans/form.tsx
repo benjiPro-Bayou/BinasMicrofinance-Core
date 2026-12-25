@@ -156,6 +156,9 @@ function Terms({ e, change, lists, at, product: p }: Work & { product?: Products
                 <Money label="Income a month" value={m.income} onChange={(v) => set(m.client.id, { income: v })} problem={here('income')} hint="Of the household or the business" />
                 <Money label="Expenses a month" value={m.expenses} onChange={(v) => set(m.client.id, { expenses: v })} problem={here('expenses')} />
                 <Money label="Paid for loans at others" value={m.other_loans} onChange={(v) => set(m.client.id, { other_loans: v })} problem={here('other_loans')} hint="Each month" />
+                <TextField label="Client allows the credit bureau on" type="date" value={m.bureau_agreed_on} onChange={(x) => set(m.client.id, { bureau_agreed_on: x.target.value })} problem={here('bureau_agreed_on')} hint="Nobody asks the bureau before this yes" />
+                {(m.bureau_agreed_on || m.bureau_says || here('bureau_asked_on')) && <TextField label="Credit bureau answered on" type="date" value={m.bureau_asked_on} onChange={(x) => set(m.client.id, { bureau_asked_on: x.target.value })} problem={here('bureau_asked_on')} />}
+                {(m.bureau_agreed_on || m.bureau_says) && <TextField label="Answer of the credit bureau" maxLength={500} value={m.bureau_says} onChange={(x) => set(m.client.id, { bureau_says: x.target.value })} problem={here('bureau_says')} hint="Add the report under Papers" />}
               </Fields>
             )}
           </div>
