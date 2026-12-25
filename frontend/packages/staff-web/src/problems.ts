@@ -447,6 +447,10 @@ const texts: Record<string, string> = {
   office_changed: 'This was booked in the office where the loan was before. Book a new payment.',
   day_outside: 'A payment cannot count from this day.',
   parts_wait: 'A part of this loan still comes. Say first that it is not needed.',
+  not_own_loan: 'This is not a loan of a borrower of this application.',
+  charged_off_same: 'The loan is in this state already.',
+  not_written_off: 'This loan is not written off.',
+  loan_replaced: 'A new loan paid this one back.',
   ending_changed: 'The loan ends with another amount on this day. Look at it again.',
 };
 
