@@ -4159,6 +4159,495 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /my-drawer:
+    get:
+      operationId: getMyDrawer
+      summary: My open drawer, or the drawers that I may open today
+      x-action: cash.counter.view
+      responses:
+        "200":
+          description: My open drawer, or the drawers that I may open today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyDrawer" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/lines:
+    get:
+      operationId: listMyDrawerLines
+      summary: What went in and out of my open drawer, the newest first
+      x-action: cash.counter.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What went in and out of my open drawer, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashLineList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/moves:
+    get:
+      operationId: listMyCashMoves
+      summary: Cash that I asked for, gave or got, the newest first
+      x-action: cash.counter.view
+      parameters:
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Cash that I asked for, gave or got, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashMoveList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/open:
+    post:
+      operationId: openMyDrawer
+      summary: Open a drawer for today, and ask the vault for cash
+      x-action: cash.counter.open
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashOpen" }
+      responses:
+        "200":
+          description: Open a drawer for today, and ask the vault for cash
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/ask:
+    post:
+      operationId: askVault
+      summary: Ask the vault for cash
+      x-action: cash.counter.ask
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashAsk" }
+      responses:
+        "200":
+          description: Ask the vault for cash
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/return:
+    post:
+      operationId: returnToVault
+      summary: "Bring cash back to the vault; whoever approves takes it"
+      x-action: cash.counter.return
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashReturn" }
+      responses:
+        "200":
+          description: "Bring cash back to the vault; whoever approves takes it"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/give:
+    post:
+      operationId: giveToTeller
+      summary: Give cash to another open drawer
+      x-action: cash.counter.give
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashGive" }
+      responses:
+        "200":
+          description: Give cash to another open drawer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/count:
+    post:
+      operationId: countMyDrawer
+      summary: "Keep what I counted; nothing is booked"
+      x-action: cash.counter.count
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashLook" }
+      responses:
+        "200":
+          description: "Keep what I counted; nothing is booked"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashCounted" }
+        default: { $ref: "#/components/responses/Problem" }
+  /my-drawer/close:
+    post:
+      operationId: closeMyDrawer
+      summary: Count my drawer, bring the cash to the vault and close
+      x-action: cash.counter.close
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashClose" }
+      responses:
+        "200":
+          description: Count my drawer, bring the cash to the vault and close
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /cash-moves/{id}/accept:
+    post:
+      operationId: acceptCash
+      summary: Count the cash that came to my drawer, and take it
+      x-action: cash.counter.accept
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashAccept" }
+      responses:
+        "200":
+          description: Count the cash that came to my drawer, and take it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /cash-moves/{id}/refuse:
+    post:
+      operationId: refuseCash
+      summary: "Say no to cash on its way; it stays where it was"
+      x-action: cash.counter.refuse
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashRefuse" }
+      responses:
+        "200":
+          description: "Say no to cash on its way; it stays where it was"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/drawers:
+    get:
+      operationId: listDrawers
+      summary: The drawers of an office with their cashiers of today
+      x-action: cash.drawer.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The drawers of an office with their cashiers of today
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashDrawerList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/cashier-choices:
+    get:
+      operationId: chooseCashier
+      summary: Users who can get a drawer, at most 20
+      x-action: cash.drawer.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Search" }
+      responses:
+        "200":
+          description: Users who can get a drawer, at most 20
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashierChoices" }
+        default: { $ref: "#/components/responses/Problem" }
+  /drawers/{id}:
+    get:
+      operationId: getDrawer
+      summary: One drawer with its cashiers
+      x-action: cash.drawer.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One drawer with its cashiers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashDrawer" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveDrawer
+      summary: Add or change a drawer
+      x-action: cash.drawer.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashDrawerInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /drawers/{id}/lines:
+    get:
+      operationId: listDrawerLines
+      summary: What went in and out of a drawer, the newest first
+      x-action: cash.drawer.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What went in and out of a drawer, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashLineList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /drawers/{id}/cashiers/{cashier}:
+    put:
+      operationId: saveCashier
+      summary: Give a cashier a drawer, or change the days
+      x-action: cash.drawer.assign
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CashCashier" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashierInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /drawers/{id}/close:
+    post:
+      operationId: closeDrawer
+      summary: Close the drawer of a cashier who cannot do it
+      x-action: cash.drawer.close
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashClose" }
+      responses:
+        "200":
+          description: Close the drawer of a cashier who cannot do it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/vault:
+    get:
+      operationId: getCashVault
+      summary: The cash in the vault of an office and with its tellers
+      x-action: cash.vault.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The cash in the vault of an office and with its tellers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashVault" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/vault/give:
+    post:
+      operationId: giveFromVault
+      summary: Give cash from the vault to an open drawer
+      x-action: cash.vault.give
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashGive" }
+      responses:
+        "200":
+          description: Give cash from the vault to an open drawer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/vault/bank:
+    post:
+      operationId: moveWithBank
+      summary: Bring cash from the bank to the vault, or to the bank
+      x-action: cash.vault.bank
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashBank" }
+      responses:
+        "200":
+          description: Bring cash from the bank to the vault, or to the bank
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/vault/count:
+    post:
+      operationId: countVault
+      summary: Count the vault in one currency, and book what is missing or too much
+      x-action: cash.vault.count
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashCountInput" }
+      responses:
+        "200":
+          description: Count the vault in one currency, and book what is missing or too much
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/vault/close-day:
+    post:
+      operationId: closeOfficeDay
+      summary: Count the vault and close the day of an office
+      x-action: cash.vault.close_day
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashDayClose" }
+      responses:
+        "200":
+          description: Count the vault and close the day of an office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Done" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/cash-moves:
+    get:
+      operationId: listCashMoves
+      summary: Cash that was moved in an office, the newest first
+      x-action: cash.vault.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Cash that was moved in an office, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashMoveList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/cash-book:
+    get:
+      operationId: getCashBook
+      summary: Start, in, out and end of the vault and each drawer, day by day
+      x-action: cash.vault.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CashCurrency" }
+        - { $ref: "#/components/parameters/CashFrom" }
+        - { $ref: "#/components/parameters/CashUntil" }
+      responses:
+        "200":
+          description: Start, in, out and end of the vault and each drawer, day by day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashBook" }
+        default: { $ref: "#/components/responses/Problem" }
+  /offices/{id}/cash-counts:
+    get:
+      operationId: listCashCounts
+      summary: What was counted in an office, the newest first
+      x-action: cash.vault.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/CashFrom" }
+        - { $ref: "#/components/parameters/CashUntil" }
+        - { $ref: "#/components/parameters/OnlyWrong" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: What was counted in an office, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashCountList" }
+        default: { $ref: "#/components/responses/Problem" }
   /search:
     get:
       operationId: search
@@ -4217,6 +4706,26 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    CashCashier:
+      name: cashier
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CashCurrency:
+      name: currency
+      in: query
+      required: true
+      schema: { type: string, pattern: '^[A-Z]{3}$' }
+    CashFrom:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
+    CashUntil:
+      name: until
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Day" }
     MeetingDay:
       name: day
       in: path
@@ -8280,6 +8789,317 @@ components:
         months_low: { type: integer, minimum: 1, maximum: 120, description: Months until the next check }
         months_medium: { type: integer, minimum: 1, maximum: 120 }
         months_high: { type: integer, minimum: 1, maximum: 120 }
+    CashNotes: { type: object, maxProperties: 60, additionalProperties: { type: integer, minimum: 0, maximum: 1000000 }, description: "For each note or coin how many, such as 200: 15" }
+    CashOpen:
+      type: object
+      required: [drawer_id, cash]
+      properties:
+        drawer_id: { type: string, format: uuid }
+        cash: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/CashAsk" } }
+    CashAsk:
+      type: object
+      required: [currency, amount]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        amount: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, maxLength: 300 }
+    CashReturn:
+      type: object
+      required: [currency, notes]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        note: { type: string, maxLength: 300 }
+    CashGive:
+      type: object
+      required: [turn_id, currency, amount]
+      properties:
+        turn_id: { type: string, format: uuid, description: "The open drawer that gets the cash" }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        amount: { $ref: "#/components/schemas/Amount" }
+        note: { type: string, maxLength: 300 }
+    CashLook:
+      type: object
+      required: [currency, notes]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        note: { type: string, maxLength: 300 }
+    CashCounted:
+      type: object
+      required: [counted, expected, difference]
+      properties:
+        counted: { type: string }
+        expected: { type: string }
+        difference: { type: string, description: "Below zero: something is missing" }
+    CashCountInput:
+      type: object
+      required: [currency, expected, notes]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        expected: { type: string, pattern: '^[0-9]{1,15}([.][0-9]{1,6})?$', description: "What the screen said that should be there. When it changed meanwhile, the count is refused" }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        reason: { type: string, maxLength: 300, description: "Needed when something is missing or too much" }
+    CashClose:
+      type: object
+      required: [turn_id, counts]
+      properties:
+        turn_id: { type: string, format: uuid }
+        counts: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/CashCountInput" } }
+    CashDayClose:
+      type: object
+      required: [counts]
+      properties:
+        counts: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/CashCountInput" } }
+    CashAccept:
+      type: object
+      required: [notes]
+      properties:
+        notes: { $ref: "#/components/schemas/CashNotes" }
+    CashRefuse:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    CashBankWay: { type: string, enum: [from_bank, to_bank], x-enum-varnames: [CashFromBank, CashToBank] }
+    CashBank:
+      type: object
+      required: [direction, account_id, currency, notes]
+      properties:
+        direction: { $ref: "#/components/schemas/CashBankWay" }
+        account_id: { type: string, format: uuid, description: "The account of the bank in the ledger" }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        slip: { type: string, maxLength: 60 }
+        note: { type: string, maxLength: 300 }
+    CashMost:
+      type: object
+      required: [currency, most]
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        most: { $ref: "#/components/schemas/Amount" }
+    CashDrawerStatus: { type: string, enum: [active, disabled], x-enum-varnames: [CashDrawerActive, CashDrawerDisabled] }
+    CashDrawerInput:
+      type: object
+      required: [version, office_id, name, most, status]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        office_id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        note: { type: string, maxLength: 300 }
+        most: { type: array, maxItems: 40, items: { $ref: "#/components/schemas/CashMost" } }
+        status: { $ref: "#/components/schemas/CashDrawerStatus" }
+    CashierInput:
+      type: object
+      required: [version, user_id, starts_on, ends_on]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        user_id: { type: string, format: uuid }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string, maxLength: 300 }
+    CashierChoices:
+      type: object
+      required: [items, more]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        more: { type: boolean }
+    CashMoney:
+      type: object
+      required: [code, notes, decimals]
+      properties:
+        code: { type: string }
+        decimals: { type: integer }
+        notes: { type: array, items: { type: string }, description: "Notes and coins, the largest first" }
+    CashAmount:
+      type: object
+      required: [currency, amount, held, start, in, out, difference, over]
+      properties:
+        currency: { type: string }
+        amount: { type: string, description: "In the drawer now" }
+        held: { type: string, description: "Of it on its way to somebody" }
+        start: { type: string }
+        in: { type: string }
+        out: { type: string }
+        difference: { type: string }
+        most: { type: string, description: "The most that may lie in the drawer" }
+        over: { type: boolean, description: "There is more in it than allowed" }
+    CashTurn:
+      type: object
+      required: [id, drawer, office, cashier, date, open, opened_at, cash]
+      properties:
+        id: { type: string, format: uuid }
+        drawer: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        cashier: { $ref: "#/components/schemas/Named" }
+        date: { $ref: "#/components/schemas/Day" }
+        open: { type: boolean }
+        opened_at: { type: string, format: date-time }
+        closed_at: { type: string, format: date-time }
+        cash: { type: array, items: { $ref: "#/components/schemas/CashAmount" } }
+    CashOther:
+      type: object
+      required: [turn_id, name, cashier]
+      properties:
+        turn_id: { type: string, format: uuid }
+        name: { type: string }
+        cashier: { type: string }
+    MyDrawer:
+      type: object
+      required: [drawers, others, moves, currencies, day_closed]
+      properties:
+        turn: { $ref: "#/components/schemas/CashTurn" }
+        drawers: { type: array, items: { $ref: "#/components/schemas/Named" }, description: "Those that I may open today" }
+        others: { type: array, items: { $ref: "#/components/schemas/CashOther" }, description: "Other open drawers of this office" }
+        moves: { type: array, items: { $ref: "#/components/schemas/CashMove" }, description: "Cash on its way to me or from me" }
+        currencies: { type: array, items: { $ref: "#/components/schemas/CashMoney" } }
+        day_closed: { type: boolean, description: "The office closed this day" }
+    CashMoveKind: { type: string, enum: [to_drawer, to_vault, to_teller, from_bank, to_bank], x-enum-varnames: [CashMoveToDrawer, CashMoveToVault, CashMoveToTeller, CashMoveFromBank, CashMoveToBank] }
+    CashMoveState: { type: string, enum: [on_the_way, done, refused], x-enum-varnames: [CashMoveOnTheWay, CashMoveDone, CashMoveRefused] }
+    CashMove:
+      type: object
+      required: [id, at, date, kind, from, to, currency, amount, state, by, to_me]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        date: { $ref: "#/components/schemas/Day" }
+        kind: { $ref: "#/components/schemas/CashMoveKind" }
+        from: { type: string }
+        to: { type: string }
+        currency: { type: string }
+        amount: { type: string }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        note: { type: string }
+        slip: { type: string }
+        state: { $ref: "#/components/schemas/CashMoveState" }
+        reason: { type: string }
+        by: { type: string }
+        ended_by: { type: string }
+        ended_at: { type: string, format: date-time }
+        to_me: { type: boolean, description: "I count it and accept it" }
+    CashMoveList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CashMove" } }
+        next: { type: string }
+    CashLineKind: { type: string, enum: [start, vault, teller, bank, payment, difference], x-enum-varnames: [CashLineStart, CashLineVault, CashLineTeller, CashLineBank, CashLinePayment, CashLineDifference] }
+    CashLine:
+      type: object
+      required: [id, at, kind, currency, amount, after, source, by]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        kind: { $ref: "#/components/schemas/CashLineKind" }
+        currency: { type: string }
+        amount: { type: string, description: "Below zero: out" }
+        after: { type: string }
+        source: { type: string }
+        reference: { type: string }
+        by: { type: string }
+    CashLineList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CashLine" } }
+        next: { type: string }
+    CashCashierRow:
+      type: object
+      required: [id, version, user, starts_on, ends_on]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        user: { $ref: "#/components/schemas/Named" }
+        starts_on: { $ref: "#/components/schemas/Day" }
+        ends_on: { $ref: "#/components/schemas/Day" }
+        note: { type: string }
+    CashDrawer:
+      type: object
+      required: [id, version, office, name, most, status, cashiers]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        office: { $ref: "#/components/schemas/Named" }
+        name: { type: string }
+        note: { type: string }
+        most: { type: array, items: { $ref: "#/components/schemas/CashMost" } }
+        status: { $ref: "#/components/schemas/CashDrawerStatus" }
+        cashiers: { type: array, items: { $ref: "#/components/schemas/CashCashierRow" }, description: "In a list only those of today" }
+        turn: { $ref: "#/components/schemas/CashTurn" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    CashDrawerList:
+      type: object
+      required: [items, currencies]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CashDrawer" } }
+        currencies: { type: array, items: { $ref: "#/components/schemas/CashMoney" } }
+    VaultAmount:
+      type: object
+      required: [currency, amount, held, books, with_drawers]
+      properties:
+        currency: { type: string }
+        amount: { type: string }
+        held: { type: string, description: "Of it on its way to a drawer" }
+        books: { type: string, description: "What the ledger says is in the vault" }
+        with_drawers: { type: string, description: "In the open drawers together" }
+        counted_at: { type: string, format: date-time }
+        counted_by: { type: string }
+    CashVault:
+      type: object
+      required: [office, date, day_closed, open_drawers, cash, moves, banks, currencies]
+      properties:
+        office: { $ref: "#/components/schemas/Named" }
+        date: { $ref: "#/components/schemas/Day" }
+        day_closed: { type: boolean }
+        closed_by: { type: string }
+        open_drawers: { type: integer }
+        cash: { type: array, items: { $ref: "#/components/schemas/VaultAmount" } }
+        moves: { type: array, items: { $ref: "#/components/schemas/CashMove" }, description: "Still on the way" }
+        banks: { type: array, items: { $ref: "#/components/schemas/Named" }, description: "Accounts of the ledger with the tag Bank" }
+        currencies: { type: array, items: { $ref: "#/components/schemas/CashMoney" } }
+        waits: { $ref: "#/components/schemas/Waits" }
+    CashBookRow:
+      type: object
+      required: [date, place, start, in, out, difference, returned, end]
+      properties:
+        date: { $ref: "#/components/schemas/Day" }
+        place: { type: string }
+        cashier: { type: string, description: "Empty for the vault" }
+        start: { type: string }
+        in: { type: string }
+        out: { type: string }
+        difference: { type: string }
+        returned: { type: string, description: "Brought to the vault when the drawer was closed" }
+        end: { type: string }
+        counted: { type: string, description: "At the last count that was booked" }
+    CashBook:
+      type: object
+      required: [currency, items]
+      properties:
+        currency: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/CashBookRow" } }
+    CashCount:
+      type: object
+      required: [id, at, date, place, currency, counted, expected, difference, booked, notes, by]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        date: { $ref: "#/components/schemas/Day" }
+        place: { type: string }
+        currency: { type: string }
+        counted: { type: string }
+        expected: { type: string }
+        difference: { type: string }
+        booked: { type: boolean, description: "False: somebody only looked" }
+        notes: { $ref: "#/components/schemas/CashNotes" }
+        reason: { type: string }
+        by: { type: string }
+    CashCountList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CashCount" } }
+        next: { type: string }
     SearchFound:
       type: object
       required: [id, kind, number, name, office, status]
