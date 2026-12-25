@@ -736,7 +736,7 @@ Limits:
   institution that exists already must choose the cost account under Accounting, Activity
   mappings, "Money given back after a complaint".
 - An institution that exists already must give its roles the rights for "Complaints of clients".
-- The death of a client and social results are not built (A16.6, A16.7).
+- Social results are not built (A16.7).
 
 ## 2H Late loans
 
@@ -780,6 +780,28 @@ Limits:
   an account under Accounting, Activity mappings, "Cents that no coin pays, at the end of a loan".
   Without it a last payment with such cents is refused with that message.
 
+## 2H Death of a client
+
+Write down that a client died, stop the loans and the accounts from that day, keep the answer of the
+insurer, pay loans with the savings, give the rest to the family and close the client. The pages are in the
+office portal under Back office, Clients, Deaths. Decisions: `docs/decisions/0039-death-of-a-client.md`.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A16.6 charges stop from the date of death | `TestDeathOfAClient`, `deaths.spec.ts` | |
+| A16.6 a mistake leaves nothing behind | `TestTheClientLives`, `deaths.spec.ts` | Standing orders are written again by hand |
+
+Limits:
+
+- Nobody writes to the insurer. The system only keeps the question and the answer.
+- What the insurer pays is booked on the account "Money that came to the bank" of the loan product. Matching it with
+  the statement of the bank is done under Accounting.
+- A loan with a part that is not paid out yet must drop that part first.
+- Loans that were written off are not in the case. The rest of such a debt stays where it was.
+- Shares are sold back on the page of the share account before the client is closed.
+- What cash the family gives for a loan is taken at the counter as any payment.
+- An institution that exists already must give its roles the rights for "Death of a client".
+
 ## 2H Accounts that nobody uses, and unclaimed money
 
 Warnings before an account sleeps and before its money is moved, waking up with an ID, the rule and the payment to
@@ -788,7 +810,7 @@ Decisions: `docs/decisions/0034-unclaimed-money.md`.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A16.6 (part) a dormant account opens again only with an ID | `TestWhatStopsAnAccount`, `TestUnclaimedMoney` | "Charges stop from the date of death" comes with the death of a client |
+| A16.6 (part) a dormant account opens again only with an ID | `TestWhatStopsAnAccount`, `TestUnclaimedMoney` | "Charges stop from the date of death": see Death of a client |
 
 Limits:
 

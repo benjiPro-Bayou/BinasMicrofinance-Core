@@ -278,6 +278,15 @@ const texts: Record<string, string> = {
   user_twice: 'The same person cannot check twice.',
   times_order: 'The higher office comes after the reminder.',
   client_unknown: 'There is no such client.',
+  client_kind_wrong: 'This works only for a person.',
+  death_there: 'This death is written down already. Look under Deaths.',
+  death_over: 'This case is finished or was taken back.',
+  death_went_on: 'The insurer paid or the family got something already, so this is not taken back any more.',
+  claim_not_asked: 'The insurer was not asked for this loan. Say first that it pays.',
+  account_not_of_death: 'This account does not wait because of this death.',
+  other_owner: 'Somebody else owns this account too. It goes on with that person.',
+  owner_wrong: 'Choose somebody who owns this account already and is an active client.',
+  insurer_paid: 'The insurer paid this. Correct it on the page of the death.',
   complaint_over: 'This complaint was answered already.',
   complaint_about_you: 'This complaint is about you. Somebody else writes it down.',
   complaint_not_yours: 'Only the one who has this complaint answers it. Pass it on first.',
@@ -518,7 +527,7 @@ const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'pe
   'owners_number', 'employer_missing', 'signatures_missing', 'guarantee_missing', 'signing_too_loose', 'security_gone', 'too_little', 'security_used', 'too_much', 'security_missing', 'value_old', 'too_often',
   'income_missing', 'too_old', 'debt_too_high', 'no_exchange_rate', 'no_capital', 'above_one_client', 'above_connected', 'above_staff', 'above_sector', 'sector_missing', 'committee_needed',
   'above_limit', 'client_blocked', 'no_new_services', 'has_limit', 'above_higher_office', 'above_national', 'not_lower', 'help_missing', 'too_long',
-  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside']);
+  'payout_early', 'payout_late', 'loan_late', 'too_many_parts', 'group_loan_open', 'ending_changed', 'day_outside', 'death_loan_first']);
 
 export type Problem = { code: string; text: string; field?: string };
 

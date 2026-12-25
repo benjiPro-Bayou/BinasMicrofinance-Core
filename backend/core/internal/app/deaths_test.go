@@ -90,12 +90,16 @@ func TestDeathOfAClient(t *testing.T) {
 		t.Errorf("the account of two: %v", a)
 	}
 	d.acts(family(account), object{"to_id": costly, "files": []any{paper}}, "field_wrong")
-	for _, id := range []string{account, costly, fixed} {
+	for _, id := range []string{account, fixed} {
 		d.acts(family(id), object{"to_id": heir, "files": []any{paper}}, "")
 	}
-	// 100, 39,780.97, 500 and 10,000 with 76.71 and 77.30 of interest for
+	// A new account begins with this money.
+	began := l.opens(yonas, l.savingsProduct("First savings", object{"rate": "0"}), nil, "")
+	d.acts(family(costly), object{"to_id": began, "files": []any{paper}}, "")
+	l.expect("a new account", words(l.money(began), l.read("/accounts/" + began)["account"].(object)["status"]), "500.00 500.00 active")
+	// 100, 39,780.97 and 10,000 with 76.71 and 77.30 of interest for
 	// two rounds of 28 days: the second began before anybody told us.
-	l.expect("the family", l.money(heir), "50534.98 50534.98")
+	l.expect("the family", l.money(heir), "50034.98 50034.98")
 	d.acts("/end", nil, "")
 	c := l.read("/clients/" + almaz)
 	l.expect("the end", words(c["client"].(object)["status"], c["reason"], l.read(d.at)["death"].(object)["state"], len(l.items("/deaths?state=finished&client="+almaz))), "closed Death finished 1")
