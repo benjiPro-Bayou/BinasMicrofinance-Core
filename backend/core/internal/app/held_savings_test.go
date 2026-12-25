@@ -36,8 +36,8 @@ func TestSavingsThatALoanHolds(t *testing.T) {
 	l.does("/accounts/"+account+"/transfers", object{"to_id": to, "amount": "9000"}, "held_for_loan")
 	order := newID()
 	l.put("/accounts/"+account+"/instructions/"+order, object{"name": "Rent", "to_id": to, "amount": "9000", "every": 0, "unit": "weeks", "first_on": "2025-12-30", "tries": 0}, "")
-	l.put("/accounts/"+account+"/stops/"+stop["id"].(string)+"/end", object{"reason": "Please"}, "ends_by_itself")
-	l.does("/accounts/"+account+"/status", object{"version": l.read("/accounts/" + account)["version"], "what": "close", "reason": "Moves", "to_id": to}, "held_for_loan")
+	l.put("/accounts/"+account+"/blocks/"+stop["id"].(string)+"/end", object{"reason": "Please"}, "ends_by_itself")
+	l.about(account, "status", object{"what": "close", "reason": "Moves", "to_id": to}, "held_for_loan")
 	l.nights("2025-12-31")
 	l.expect("after the standing instruction", l.money(account), "10100.00 8100.00")
 	run := l.read("/accounts/" + account)["standing"].([]any)[0].(object)["runs"].([]any)[0].(object)
@@ -125,6 +125,28 @@ func TestHeldSavingsPayALostLoan(t *testing.T) {
 	l.troubles(0)
 }
 
+// The teller cannot give it out either, and reads how much is held.
+func TestTheCounterKeepsHeldSavings(t *testing.T) {
+	t.Parallel()
+	x := withServed(t)
+	l, _, _, _ := x.borrows()
+	l.payout = "2026-12-24"
+	saving := l.product("Loan with savings", object{"savings_percent": "50"})
+	id := l.ready(x.marta, "20000", object{"product_id": saving})
+	loan := l.paysOut(id, x.marta, x.savings, nil, "")
+	number := l.read("/loans/" + loan)["loan"].(object)["number"].(string)
+	l.expect("held", l.money(x.savings), "160000.00 150000.00")
+	x.withdraws(x.savings, "145000", nil, "")
+	why := x.out(x.abel, x.savings, "6000", nil, "held_for_loan")["message"].(string)
+	if !strings.Contains(why, "10000.00") || !strings.Contains(why, number) {
+		t.Errorf("the refusal: %s", why)
+	}
+	x.out(x.abel, x.savings, "5000", nil, "")
+	if a := x.abel.read("/counter/accounts/" + x.savings)["account"].(object); words(a["balance"], a["available"]) != "10000.00 0.00" {
+		t.Errorf("at the counter: %v", a)
+	}
+}
+
 // An office that still has clients or money cannot be closed, and the answer
 // says what is there (A5.8).
 func TestAnOfficeThatIsNotEmpty(t *testing.T) {
@@ -132,9 +154,9 @@ func TestAnOfficeThatIsNotEmpty(t *testing.T) {
 	x := withServed(t)
 	l, _, _, _ := x.borrows()
 	l.ready(x.marta, "10000", nil)
-	x.group(x.bole, "Abeba", []any{x.marta}, nil)
+	x.group(x.bole, "Abeba", append(x.people(x.bole, "Sara", "Ruth"), x.marta), nil)
 	why := x.put("/offices/"+x.bole+"/closing", object{"version": 1}, "office_in_use")["message"].(string)
-	for _, there := range []string{"client", "group or center", "savings and deposit accounts", "1 loan application", "1 loan,", "open drawer", "cash in the vault (ETB "} {
+	for _, there := range []string{"3 clients", "1 group or center", "1 savings or deposit account", "1 loan application, 1 loan,", "open drawer", "cash in the vault (ETB "} {
 		if !strings.Contains(why, there) {
 			t.Errorf("%q is not in: %s", there, why)
 		}
