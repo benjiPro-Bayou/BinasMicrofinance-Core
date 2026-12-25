@@ -151,6 +151,9 @@ const (
 	Waive  EventKind = "waive"
 	Excuse EventKind = "excuse" // days that are our own delay
 	Return EventKind = "return" // money that was too much goes back to the client
+	// Stop is the death of the client. All that is left is due, and nothing is
+	// added any more until somebody agrees to new terms.
+	Stop EventKind = "stop"
 )
 
 // Event has the day on which it really happened, also when it is entered
@@ -297,6 +300,7 @@ type run struct {
 	excused [][2]day.Date
 	number  int // installments before the terms changed
 	changes int
+	stopped bool            // since the death of the client
 	total   decimal.Decimal // of penalties
 	carried decimal.Decimal // interest from before the terms changed
 }
@@ -366,6 +370,22 @@ func (c Contract) run(events []Event, on day.Date) (*run, error) {
 		}
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return DaysBetween(events[b].Date, events[a].Date) })
+	for n, at := range order {
+		if events[at].Kind != Stop {
+			continue
+		}
+		// Nobody is late from here on.
+		until := on.Add(1)
+		for _, later := range order[n:] {
+			if e := events[later]; e.Kind == Change {
+				until = e.Date
+				break
+			}
+		}
+		if events[at].Date.Before(until) {
+			s.excused = append(s.excused, [2]day.Date{events[at].Date, until})
+		}
+	}
 	slices.SortFunc(s.excused, func(a, b [2]day.Date) int { return DaysBetween(b[0], a[0]) })
 	if err := s.start(); err != nil {
 		return nil, err
@@ -418,7 +438,7 @@ func (s *run) next() (day.Date, bool) {
 		}
 		return s.state.Future[0].On, true
 	}
-	if !s.state.Ended.IsZero() || s.p.over() {
+	if !s.state.Ended.IsZero() || s.stopped || s.p.over() {
 		return day.Date{}, false
 	}
 	return s.p.dates[s.p.next].Due, true
@@ -526,7 +546,7 @@ func (s *run) owes() bool {
 func (s *run) countWith(until day.Date) {
 	p := s.c.Penalty
 	from := s.at
-	if s.at = until; !from.Before(until) {
+	if s.at = until; !from.Before(until) || s.stopped {
 		return
 	}
 	loan, first := s.left(from), true
@@ -604,7 +624,7 @@ func (s *run) left(on day.Date) decimal.Decimal {
 
 // notDue gives the principal that is paid out and not due yet.
 func (s *run) notDue(on day.Date) decimal.Decimal {
-	if !s.state.Ended.IsZero() {
+	if !s.state.Ended.IsZero() || s.stopped {
 		return decimal.Zero
 	}
 	if s.c.Recount == Never {
@@ -633,7 +653,7 @@ func (s *run) accrued() decimal.Decimal {
 	if s.c.Recount == Never {
 		return s.accruedAsAgreed()
 	}
-	if !s.state.Ended.IsZero() || s.p.next > s.p.last {
+	if !s.state.Ended.IsZero() || s.stopped || s.p.next > s.p.last {
 		return decimal.Zero
 	}
 	from, _ := s.p.span(s.p.next)
@@ -760,6 +780,12 @@ func (s *run) do(n int, e Event) error {
 		return nil
 	case Change:
 		return s.renew(e)
+	case Stop:
+		if err := s.allDue(false); err != nil {
+			return err
+		}
+		s.stopped = true
+		return nil
 	case Return:
 		money := e.Amount
 		for _, from := range []*decimal.Decimal{&s.state.Back, &s.state.Held} {
@@ -863,6 +889,15 @@ func (s *run) credit() (sum Amounts) {
 // end makes everything due now: the principal, the interest until today and
 // the fee for the early end.
 func (s *run) end() error {
+	if err := s.allDue(!s.stopped); err != nil {
+		return err
+	}
+	s.state.Ended = s.at
+	return nil
+}
+
+// allDue makes what is left due now. Whoever ends a loan early pays for it.
+func (s *run) allDue(early bool) error {
 	for _, m := range s.p.l.Later {
 		if s.at.Before(m.Date) {
 			return errTerms // a part is still to be paid out
@@ -870,7 +905,7 @@ func (s *run) end() error {
 	}
 	d := Due{On: s.at, changes: s.changes}
 	d.Principal, d.Interest = s.notDue(s.at), s.accrued()
-	if s.c.Early.AllInterest {
+	if early && s.c.Early.AllInterest {
 		d.Interest = decimal.Zero
 		if s.c.Recount == Never {
 			for _, f := range s.state.Future {
@@ -887,7 +922,7 @@ func (s *run) end() error {
 		}
 	}
 	_, d.Tax = s.r.Taxes(d.Interest, s.c.Terms.InterestTaxes)
-	if d.Principal.IsPositive() {
+	if early && d.Principal.IsPositive() {
 		var tax decimal.Decimal
 		d.Fee = s.c.Early.Amount.Add(s.r.Percent(d.Principal, s.c.Early.Percent))
 		_, tax = s.r.Taxes(d.Fee, s.c.Early.Taxes)
@@ -896,7 +931,7 @@ func (s *run) end() error {
 	credit := s.credit()
 	money := credit.Total().Add(s.state.Held)
 	s.state.Dues = append(s.state.Dues, d)
-	s.state.Future, s.state.Ended, s.state.Held = nil, s.at, decimal.Zero
+	s.state.Future, s.state.Held = nil, decimal.Zero
 	if money.IsPositive() {
 		s.state.Payments = append(s.state.Payments, Applied{Event: -1, On: s.at, Paid: s.pay(&money, s.state.Dues).Sub(credit)})
 		s.state.Held = money
@@ -943,7 +978,7 @@ func (s *run) renew(e Event) error {
 		s.number = max(s.number, d.Number)
 	}
 	s.carried = waiting
-	s.p, s.state.Future = p, nil
+	s.p, s.state.Future, s.stopped = p, nil, false
 	s.changes++
 	return s.agree()
 }
@@ -984,7 +1019,7 @@ func (s *run) onTime() (count int) {
 func (s *run) finish() (State, error) {
 	out := &s.state
 	out.On = s.at
-	if s.c.Recount != Never && out.Ended.IsZero() {
+	if s.c.Recount != Never && out.Ended.IsZero() && !s.stopped {
 		list, err := s.p.rest()
 		if err != nil {
 			return *out, err
