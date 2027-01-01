@@ -62,7 +62,7 @@ test('a client pays in online banking: own accounts without a code, others with 
     for (const box of await web.locator('form .field input').all()) await box.fill((await box.getAttribute('inputmode')) === 'decimal' ? '150' : number);
     for (const box of await web.locator('form .field select').all()) await box.selectOption({ index: 1 });
   };
-  const number = `${Date.now() % 10_000_000}1`;
+  const number = `${String(Date.now() % 10_000_000).padStart(7, '0')}1`;
   await bill();
   await readable(web);
   await web.getByRole('button', { name: /^(Look for the bill|Continue)$/ }).click();
