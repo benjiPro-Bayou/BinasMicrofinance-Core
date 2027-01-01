@@ -1,6 +1,6 @@
 import { newRequestNumber } from '@binas/api-client';
 import { expect, request, type Page } from '@playwright/test';
-import { addAccount, addSavings, get } from './accounts';
+import { addAccount, get, plainSavings } from './accounts';
 import { addPerson, branch, newFamily, picture } from './clients';
 import { put, second } from './people';
 
@@ -57,8 +57,7 @@ type Application = { version: number };
 export async function accepted(page: Page, product: object = {}) {
   const l = await lends(page, product);
   const almaz = await addPerson(page, 'Almaz');
-  const savings = `Savings ${newFamily()}`;
-  const account = await addAccount(page, almaz.id, await addSavings(page, savings), '100');
+  const account = await addAccount(page, almaz.id, await plainSavings(page), '100');
   const { business_date: today } = await get<{ business_date: string }>(page, '/jobs');
   const id = newRequestNumber();
   const path = `/loan-applications/${id}`;

@@ -25,6 +25,11 @@ export const addSavings = async (page: Page, name: string, more: object = {}) =>
   currency: 'ETB', rate: '7', compounding: 'monthly', posted: 'monthly', calculated_on: 'daily', days_year: '365', method_accounting: 'accrual', ...await books(page), ...more,
 }, { balance: '10000', date: '2027-01-01', months: 1 });
 
+let plain: Promise<string> | undefined;
+/** Savings as most clients have them. Account numbers have room for 99 products,
+ * so tests that need nothing special share one. */
+export const plainSavings = (page: Page) => (plain ??= addSavings(page, `Plain savings ${Date.now()} ${Math.random().toString(36).slice(2, 6)}`));
+
 /** 14 to 28 days for 8 percent, or 10 from three weeks on. */
 export const addDeposit = async (page: Page, kind: 'fixed_deposit' | 'recurring_deposit', name: string, more: object = {}) => addProduct(page, `/products/${kind}`, name, {
   currency: 'ETB', compounding: 'monthly', posted: 'end', days_year: '365', method_accounting: 'accrual', ...await books(page), deposit_usual: '10000', deposit_least: '100', term_least: 14, term_multiple: 7, term_most: 28, term_unit: 'days',

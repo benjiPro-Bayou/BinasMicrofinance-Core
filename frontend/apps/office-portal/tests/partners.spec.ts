@@ -1,5 +1,5 @@
 import { newRequestNumber } from '@binas/api-client';
-import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addAccount, plainSavings, get } from '../../../tests/accounts';
 import { addPerson, branch, pick } from '../../../tests/clients';
 import { approve, change, put, send, sendBack } from '../../../tests/people';
 import { expect, phone, readable, test } from '../../../tests/quiet';
@@ -87,6 +87,39 @@ test('a partner is written down, gets its settings, and an older version can be 
   await readable(page);
   await page.getByRole('button', { name: 'Open version 1' }).click();
   await expect(page.getByText(/^These are the settings of version 1/)).toBeVisible();
+
+  // The settings go to another partner, as they go from the test system to the
+  // live one. That partner takes files.
+  await page.getByRole('tab', { name: 'Versions' }).click();
+  const coming = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save version 2 as a file' }).click();
+  const file = await (await coming).path();
+  const id = newRequestNumber();
+  await put(page, `/partners/${id}`, { version: 0, code: word().toUpperCase(), name: `Files ${word()}`, type: 'bank', country: 'ET', contact_technical: 'Help desk', contact_money: 'Money desk' });
+  await page.goto(`${home}/${id}`);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByText('Take the settings from a file').click();
+  const field = page.getByLabel('File with settings');
+  await field.setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await expect(page.getByText('This is no file with settings of a partner.')).toBeVisible();
+  await field.setInputFiles(file);
+  await expect(page.getByText(/^These are the settings of \w+, version 2, from the file/)).toBeVisible();
+  await expect(page.getByLabel(/^Live address/)).toHaveValue('https://live.switch.example');
+  await page.getByLabel(/^Connection type/).selectOption('files');
+  await page.getByLabel(/^Test address/).fill('sftp://test.bank.example/binas');
+  await page.getByLabel(/^Live address/).fill('sftp://live.bank.example/binas');
+  await page.getByLabel(/^Sign in method/).selectOption('password');
+  await page.getByLabel(/^Public key of the server/).fill('ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl');
+  await page.getByLabel(/^File of their report/).fill('/out/{date}.csv');
+  await readable(page);
+  await part.selectOption('services');
+  await page.getByLabel(/^Path(?! of)/).fill('/in/{reference}.csv');
+  await page.getByLabel(/^Path of the answer/).fill('/out/{reference}.csv');
+  await readable(page);
+  await page.getByLabel(/^What changes/).fill('Files, as in the contract');
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Version 1', { exact: true })).toBeVisible();
 });
 
 test('a bank is added and a partner is chosen for it', async ({ page }) => {
@@ -197,7 +230,7 @@ test('a report of a partner shows what does not fit, and what is open is settled
   test.slow();
   const code = phone() ? 'NETB' : 'NETA';
   const client = await addPerson(page, 'Settling');
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '100');
+  const account = await addAccount(page, client.id, await plainSavings(page), '100');
   const [fits, other, missing] = ['A', 'B', 'C'].map((x) => `${x}-${word()}`);
   for (const [reference, amount] of [[fits, '100'], [other, '200'], [missing, '300']]) expect(await (await page.request.get(`/v1/test/partner-brings?partner=${code}&reference=${reference}&number=${account.number}&amount=${amount}`)).text()).toBe('');
 
@@ -248,7 +281,7 @@ test('a report of a partner shows what does not fit, and what is open is settled
 
 test('money that came from another bank is in the list', async ({ page }) => {
   const client = await addPerson(page, 'Receiving');
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '100');
+  const account = await addAccount(page, client.id, await plainSavings(page), '100');
   const reference = `IN-${word()}`;
   // The partner sends it twice, and it counts once.
   for (let n = 0; n < 2; n++) expect(await (await page.request.get(`/v1/test/partner-brings?reference=${reference}&number=${account.number}&amount=250.50`)).text()).toBe('');

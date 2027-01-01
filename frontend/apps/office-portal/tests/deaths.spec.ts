@@ -1,4 +1,4 @@
-import { addAccount, addSavings } from '../../../tests/accounts';
+import { addAccount, plainSavings } from '../../../tests/accounts';
 import { addPerson, open, picture, pick } from '../../../tests/clients';
 import { runs } from '../../../tests/loans';
 import { approve, change, send, sendBack } from '../../../tests/people';
@@ -10,7 +10,7 @@ test('a client dies: the savings pay the loan, the family gets the rest', async 
   test.slow();
   const { almaz, account, loan } = await runs(page);
   const son = await addPerson(page, 'Dawit');
-  const heir = await addAccount(page, son.id, await addSavings(page, `Family savings ${Date.now()}`));
+  const heir = await addAccount(page, son.id, await plainSavings(page));
   const { business_date: today } = await (await page.request.get('/v1/jobs')).json() as { business_date: string };
 
   await open(page, `/office/back-office/clients/${almaz.id}`, 'Actions');

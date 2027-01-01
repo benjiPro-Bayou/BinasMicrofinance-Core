@@ -1,6 +1,6 @@
 import { newRequestNumber } from '@binas/api-client';
 import type { Page } from '@playwright/test';
-import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addAccount, addSavings, plainSavings, get } from '../../../tests/accounts';
 import { addPerson, branch, open, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
@@ -125,7 +125,7 @@ const compared = (page: Page) => page.getByLabel('I compared the ID paper, the p
 test('money comes in and goes out at the counter, and the page tells when to pay', async ({ page, browser }) => {
   test.setTimeout(120_000);
   const office = await ownBranch(page, 8);
-  const [client, product] = [await addPerson(page, 'Counter', undefined, { office: office.id }), await addSavings(page, `Counter savings ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Counter', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product, '30000');
   await openDrawer(page, office, 100);
@@ -319,7 +319,7 @@ test('a loan is paid in cash, corrected once and taken back', async ({ page }) =
 test('money is sent by name, paid to the person with the reference, and given back', async ({ page }) => {
   test.setTimeout(120_000);
   const office = await ownBranch(page, 10);
-  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await addSavings(page, `Remitting ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product, '500');
   await openDrawer(page, office, 50);
@@ -421,7 +421,7 @@ test('a cashier is found by name, and the days are sent for approval', async ({ 
 test('compliance stops a payment, answers the alert and tells about large cash', async ({ page }) => {
   test.setTimeout(150_000);
   const office = await ownBranch(page, 11);
-  const [client, product] = [await addPerson(page, 'Watched', undefined, { office: office.id }), await addSavings(page, `Watched ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Watched', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product);
   await openDrawer(page, office, 20);
@@ -577,7 +577,7 @@ test('a bill is shown before the money is taken, and is paid once', async ({ pag
   const office = await ownBranch(page, 15);
   const client = await addPerson(page, 'Bill', undefined, { office: office.id });
   await addPapers(page, client.id);
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '9000');
+  const account = await addAccount(page, client.id, await plainSavings(page), '9000');
   await openDrawer(page, office, 20);
   await page.goto('/branch/teller/bills');
   await page.getByRole('link', { name: 'Pay a bill' }).click();
@@ -632,7 +632,7 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
   const office = await ownBranch(page, 14);
   const client = await addPerson(page, 'Paying', undefined, { office: office.id });
   await addPapers(page, client.id);
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '9000');
+  const account = await addAccount(page, client.id, await plainSavings(page), '9000');
   await openDrawer(page, office, 20);
   const fill = async (number: string, amount: string) => {
     await page.goto('/branch/teller/other-bank/send');

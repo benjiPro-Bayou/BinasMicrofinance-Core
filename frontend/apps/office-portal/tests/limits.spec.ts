@@ -1,4 +1,4 @@
-import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addAccount, plainSavings, get } from '../../../tests/accounts';
 import { addPerson, open, pick, picture } from '../../../tests/clients';
 import { helpNumber, ownBranch } from '../../../tests/limits';
 import { approve, change, send, sendBack, sent } from '../../../tests/people';
@@ -14,7 +14,7 @@ test('a limit of a branch stops a withdrawal, and is ended', async ({ page }) =>
   test.setTimeout(90_000);
   const office = await ownBranch(page, 1);
   const client = await addPerson(page, 'Limited', undefined, { office: office.id });
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings under a limit ${Date.now()}`), '5000');
+  const account = await addAccount(page, client.id, await plainSavings(page), '5000');
   await page.goto(home);
   await page.getByRole('link', { name: 'New limit' }).click();
   await pick(page, 'Offices', office.name);
