@@ -23,8 +23,10 @@ import (
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/paying"
 	"binascore.local/backend/core/internal/payments"
+	"binascore.local/backend/core/internal/phoneloans"
 	"binascore.local/backend/core/internal/remittances"
 	"binascore.local/backend/core/internal/shares"
+	"binascore.local/backend/core/internal/wallets"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
@@ -34,7 +36,7 @@ import (
 // regularJobs is the order of the day end and what else runs every day. The
 // order is part of the program: a wrong one would take wrong interest and
 // penalties. The empty places are filled by the modules of the later stages.
-func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.Job {
+func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module, p *phoneloans.Module) []jobs.Job {
 	own := accountSteps(m)
 	for _, x := range shareSteps(s) {
 		own[x.Name] = x
@@ -51,6 +53,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			own["dividends_out"],
 			own["standing"],
 			own["automatic"],
+			advanceStep(p),
 			own["charges"],
 			own["late"],
 			own["recovery"],
@@ -64,6 +67,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module) []jobs.J
 			own["provisions_sums"],
 			{Name: "savings_sums", Text: "Add up what came and went in savings and deposits", Whole: accounts.AddUpDay},
 			{Name: "month", Text: "Revaluation of foreign currencies at the end of a month", Later: "Exchange of currencies"},
+			{Name: "wallets", Text: "Compare the mobile wallets with the money that is held for them", Whole: wallets.EndDay},
 			{Name: "statements", Text: "Match the statements of banks and partners with the books", Whole: matching.Night},
 			{Name: "check", Text: "Check that the ledger is balanced and fits all accounts", Whole: checkLedger},
 			{Name: "ratios", Text: "Keep the ratios that the authority limits", Whole: authority.KeepRatios},

@@ -25,6 +25,10 @@ export type MyData = S['MyData'];
 export type MiniApp = S['MiniApp'];
 export type MiniApps = S['MiniApps'];
 export type MiniAppOpened = S['MiniAppOpened'];
+export type WalletChoice = S['WalletChoice'];
+export type PhoneLoan = S['PhoneLoan'];
+export type PhoneLoans = S['PhoneLoans'];
+export type PhoneLoanFacts = S['PhoneLoanFacts'];
 export type Card = S['Card'];
 export type Cards = S['Cards'];
 export type PayPlaces = S['PayPlaces'];
@@ -47,7 +51,7 @@ export type PhoneOfClient = S['PhoneOfClient'];
 export type Paper = S['Paper'];
 export type ProofKind = S['ProofKind'];
 export type SecretKind = S['SecretKind'];
-export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput']; request: S['RequestInput']; complaint: S['ComplaintInput']; file: S['StatementFileInput']; cost: S['LoanCostInput']; guarantee: S['GuaranteeReply']; cards: S['CardsInput']; find: S['ReceiverQuestion']; yes: S['PayYes']; budget: S['BudgetInput']; alias: S['AliasInput']; aliasState: S['AliasState']; receiver: S['SavedReceiverInput'] };
+export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput']; request: S['RequestInput']; complaint: S['ComplaintInput']; file: S['StatementFileInput']; cost: S['LoanCostInput']; guarantee: S['GuaranteeReply']; cards: S['CardsInput']; find: S['ReceiverQuestion']; yes: S['PayYes']; loan: S['PhoneLoanYes']; budget: S['BudgetInput']; alias: S['AliasInput']; aliasState: S['AliasState']; receiver: S['SavedReceiverInput'] };
 
 /** A no of the server with its code. `no_connection` is ours: nothing came back. */
 export class No extends Error {

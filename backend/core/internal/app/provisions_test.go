@@ -15,7 +15,7 @@ import (
 // again lets the background program do what somebody asked for by hand.
 func (s tester) again() {
 	s.t.Helper()
-	e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares, &s.app.loans), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC) }}
+	e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares, &s.app.loans, &s.app.phoneLoans), Log: slog.New(slog.DiscardHandler), Now: func() time.Time { return time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC) }}
 	if err := e.Work(ctx, s.in().Pool); err != nil {
 		s.t.Fatal(err)
 	}

@@ -16,7 +16,7 @@ export async function capital(page: Page) {
 }
 
 /** An institution with own capital, a loan officer and a product that only this test has. */
-export async function lends(page: Page, more: object = {}) {
+export async function lends(page: Page, more: object = {}, amount = '40000') {
   const office_id = await branch(page);
   const word = newFamily();
   const account = accountOf(page);
@@ -31,7 +31,7 @@ export async function lends(page: Page, more: object = {}) {
   };
   for (const [field, number] of Object.entries({ fund_source: '10200', portfolio: '12100', interest_receivable: '13100', fees_receivable: '13200', penalties_receivable: '13300', suspense: '10900', interest_income: '41100', fee_income: '41200', penalty_income: '41400', recovery_income: '41500', losses: '53200', goodwill: '53300', overpayment: '21800' })) content[field] = await account(number);
   Object.assign(content, more);
-  const sample = { date: '2026-12-23', amount: '40000' };
+  const sample = { date: '2026-12-23', amount };
   const tried = await page.request.post('/v1/products/loan/try', { data: { content, sample }, headers: { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101' } });
   const result = await tried.json() as unknown;
   const product = `Loan ${word}`;

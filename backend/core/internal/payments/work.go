@@ -483,6 +483,11 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err := p.save(ctx, tx, c, decided(reason, coreapi.StepFailed), reason, true, nil); err != nil {
 		return err
 	}
+	if p.Visitor == nil && p.Arrival == nil {
+		if err := m.CameBack(ctx, tx, c, p.ID); err != nil {
+			return err
+		}
+	}
 	return m.news(ctx, tx, keys, p, tellBack)
 }
 

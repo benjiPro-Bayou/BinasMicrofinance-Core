@@ -10402,6 +10402,122 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Saved" }
         default: { $ref: "#/components/responses/Problem" }
+  /wallets:
+    get:
+      operationId: getWallets
+      summary: All mobile wallets together, and the money that is held for them
+      x-action: wallets.cover.view
+      responses:
+        "200":
+          description: What is in the wallets and what is held
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WalletState" }
+        default: { $ref: "#/components/responses/Problem" }
+  /wallets/days:
+    get:
+      operationId: listWalletDays
+      summary: What was in the wallets and what was held for them at the end of each day
+      x-action: wallets.cover.view
+      parameters:
+        - { name: currency, in: query, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+      responses:
+        "200":
+          description: The last days, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WalletDayList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /wallets/{currency}/cover:
+    put:
+      operationId: saveWalletCover
+      summary: Say on which account the money for the wallets lies
+      x-action: wallets.cover.save
+      parameters:
+        - { name: currency, in: path, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WalletCoverInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /wallets/{currency}/move:
+    post:
+      operationId: moveWalletMoney
+      summary: Book what the bank moved to the account of the wallets, or back from it
+      x-action: wallets.cover.move
+      parameters:
+        - { name: currency, in: path, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WalletMove" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans:
+    get:
+      operationId: listPhoneLoans
+      summary: Loans that clients take on the phone without staff
+      x-action: phoneloans.offer.view
+      responses:
+        "200":
+          description: All offers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhoneLoanOfferList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans/{id}:
+    put:
+      operationId: savePhoneLoan
+      summary: Add or change a loan that clients take on the phone
+      x-action: phoneloans.offer.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneLoanOfferInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans/{id}/stop:
+    post:
+      operationId: stopPhoneLoan
+      summary: Give no more loans of this kind from now on
+      description: |
+        It works at once and a second person looks at it afterwards. Loans that
+        are paid out go on.
+      x-action: phoneloans.offer.stop
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerStop" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        default: { $ref: "#/components/responses/Problem" }
   /my-menus:
     get:
       operationId: listMyMenus
@@ -21338,6 +21454,127 @@ components:
         stopped_why: { type: string, description: When it was turned off at once }
         clients: { type: integer, description: How many clients opened it }
         waits: { $ref: "#/components/schemas/Waits" }
+    WalletState:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WalletSums" } }
+    WalletSums:
+      type: object
+      required: [currency, products, wallets, total, mixed]
+      properties:
+        currency: { type: string }
+        products: { type: array, items: { $ref: "#/components/schemas/Named" } }
+        wallets: { type: integer, format: int64, description: So many are open }
+        total: { type: string, description: In all of them together }
+        mixed: { type: array, items: { type: string }, description: Products that are no wallets and use the same ledger account }
+        cover: { $ref: "#/components/schemas/WalletCover" }
+        held: { type: string, description: On the account for the wallets }
+        missing: { type: string, description: Below zero more is held than needed }
+        waits: { $ref: "#/components/schemas/Waits" }
+    WalletCover:
+      type: object
+      required: [version, held, own, automatic]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        held: { $ref: "#/components/schemas/Named", description: The account that only has money for the wallets }
+        own: { $ref: "#/components/schemas/Named", description: From where it comes and where it goes back }
+        automatic: { type: boolean, description: The night books the difference between the two }
+    WalletCoverInput:
+      type: object
+      required: [version, held_id, own_id, automatic]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        held_id: { type: string, format: uuid }
+        own_id: { type: string, format: uuid }
+        automatic: { type: boolean }
+    WalletMove:
+      type: object
+      required: [way, amount, reference]
+      properties:
+        way: { type: string, enum: [to_wallets, back], x-enum-varnames: [WalletsGet, WalletsGive] }
+        amount: { $ref: "#/components/schemas/Amount" }
+        reference: { type: string, minLength: 1, maxLength: 100, description: Of the transfer at the bank }
+        note: { type: string, maxLength: 500 }
+    WalletDay:
+      type: object
+      required: [day, wallets, total]
+      properties:
+        day: { $ref: "#/components/schemas/Day" }
+        wallets: { type: integer, format: int64 }
+        total: { type: string }
+        held: { type: string }
+        missing: { type: string }
+        moved: { type: string, description: What the night booked by itself }
+    WalletDayList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WalletDay" } }
+    PhoneLoanKind:
+      type: string
+      enum: [cash, pay_later, advance]
+      x-enum-varnames: [PhoneLoanCash, PhoneLoanLater, PhoneLoanAdvance]
+      description: "cash: money into an account; pay_later: it pays a bill or an order; advance: a share of what comes in pays it back"
+    PhoneLoanOfferInput:
+      type: object
+      required: [version, names, texts, kind, product_id, officer_id, least, first, step, most, counts, income_percent, months, days_least, level_least, position, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        names: { $ref: "#/components/schemas/MenuTexts" }
+        texts: { $ref: "#/components/schemas/MenuTexts" }
+        kind: { $ref: "#/components/schemas/PhoneLoanKind" }
+        product_id: { type: string, format: uuid }
+        officer_id: { type: string, format: uuid, description: Who looks after these loans }
+        least: { $ref: "#/components/schemas/Amount" }
+        first: { $ref: "#/components/schemas/Amount", description: The most for the first loan }
+        step: { type: integer, minimum: 0, maximum: 500, description: "Percent more for each loan that was paid back well" }
+        most: { $ref: "#/components/schemas/Amount" }
+        counts: { type: array, maxItems: 6, items: { type: integer, minimum: 1, maximum: 60 }, description: "How many payments the client can choose. Empty: as the product says" }
+        income_percent: { type: integer, minimum: 1, maximum: 1000, description: Of what comes in during a usual month a loan is not more than this }
+        months: { type: integer, minimum: 1, maximum: 12, description: So many months back the program looks at what came in }
+        days_least: { type: integer, minimum: 0, maximum: 3650, description: So many days somebody is a client before }
+        level_least: { type: integer, minimum: 1, maximum: 3 }
+        share: { type: integer, minimum: 1, maximum: 100, description: Of an advance. Percent of what comes in each day that pays it back }
+        position: { type: integer, minimum: 0, maximum: 1000 }
+        active: { type: boolean }
+    PhoneLoanOffer:
+      type: object
+      required: [id, version, names, texts, kind, product_id, officer_id, least, first, step, most, counts, income_percent, months, days_least, level_least, position, active, product, officer, currency, given, running, owed, late]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        names: { $ref: "#/components/schemas/MenuTexts" }
+        texts: { $ref: "#/components/schemas/MenuTexts" }
+        kind: { $ref: "#/components/schemas/PhoneLoanKind" }
+        product_id: { type: string, format: uuid }
+        officer_id: { type: string, format: uuid, description: Who looks after these loans }
+        least: { $ref: "#/components/schemas/Amount" }
+        first: { $ref: "#/components/schemas/Amount", description: The most for the first loan }
+        step: { type: integer, minimum: 0, maximum: 500, description: "Percent more for each loan that was paid back well" }
+        most: { $ref: "#/components/schemas/Amount" }
+        counts: { type: array, maxItems: 6, items: { type: integer, minimum: 1, maximum: 60 }, description: "How many payments the client can choose. Empty: as the product says" }
+        income_percent: { type: integer, minimum: 1, maximum: 1000, description: Of what comes in during a usual month a loan is not more than this }
+        months: { type: integer, minimum: 1, maximum: 12, description: So many months back the program looks at what came in }
+        days_least: { type: integer, minimum: 0, maximum: 3650, description: So many days somebody is a client before }
+        level_least: { type: integer, minimum: 1, maximum: 3 }
+        share: { type: integer, minimum: 1, maximum: 100, description: Of an advance. Percent of what comes in each day that pays it back }
+        position: { type: integer, minimum: 0, maximum: 1000 }
+        active: { type: boolean }
+        id: { type: string, format: uuid }
+        product: { type: string }
+        officer: { type: string }
+        currency: { type: string }
+        given: { type: integer, description: Loans until now }
+        running: { type: integer }
+        owed: { type: string }
+        late: { type: integer, description: Loans with a payment that is past its day }
+        stopped_why: { type: string }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PhoneLoanOfferList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneLoanOffer" } }
     MiniAppList:
       type: object
       required: [items]

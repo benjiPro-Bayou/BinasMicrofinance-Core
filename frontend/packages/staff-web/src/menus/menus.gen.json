@@ -149,6 +149,7 @@
     {"screen":"/accounting/partner-settlement","name":"Partner settlement","sees":["payments.settlement.view"]},
     {"screen":"/accounting/partner-matching","name":"Partner matching","sees":["matching.line.view"]},
     {"screen":"/accounting/billers","name":"Billers","sees":["payments.settlement.view"]},
+    {"screen":"/accounting/mobile-wallets","name":"Mobile wallets","sees":["wallets.cover.view"]},
     {"screen":"/accounting/companies","name":"Companies","waits":"a later stage"},
     {"screen":"/accounting/suspense","name":"Suspense","sees":["ledger.suspense.view","ledger.statement.view"]}
   ]},
@@ -179,6 +180,7 @@
   ]},
   {"name":"Products","icon":"Package","pages":[
     {"screen":"/administration/loans","name":"Loans","sees":["products.product.view"]},
+    {"screen":"/administration/phone-loans","name":"Loans on the phone","sees":["phoneloans.offer.view"]},
     {"screen":"/administration/savings","name":"Savings","sees":["products.product.view"]},
     {"screen":"/administration/deposits","name":"Deposits","sees":["products.product.view"]},
     {"screen":"/administration/shares","name":"Shares","sees":["products.product.view"]},

@@ -280,7 +280,7 @@ func TestLoad(t *testing.T) {
 	began := time.Now()
 	go func() {
 		defer over.Store(true)
-		e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares, &s.app.loans), Log: quiet,
+		e := jobs.Engine{Jobs: regularJobs(&s.app.accounts, &s.app.shares, &s.app.loans, &s.app.phoneLoans), Log: quiet,
 			Now: func() time.Time { return time.Date(2026, 12, 22, 21, 31, 0, 0, time.UTC) }}
 		if err := e.Work(ctx, s.in().Pool); err != nil {
 			t.Error(err)

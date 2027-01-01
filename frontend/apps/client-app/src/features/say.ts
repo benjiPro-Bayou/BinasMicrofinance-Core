@@ -89,6 +89,15 @@ export function why(e: unknown): string {
     case 'receivers_most': return t('Your list is full. Take somebody out first.');
     case 'card_cannot_pay': return t('This card cannot pay by itself. Choose a savings account that is open.');
     case 'limit_form': return t('This limit is not right. Write an amount above zero.');
+    case 'phone_loan_closed': case 'wallet_closed': return t('This is not offered at the moment.');
+    case 'wallet_there': return t('You have a wallet in this currency already.');
+    case 'loan_terms_changed': return t('The facts of this loan changed. Go back and read them again.');
+    case 'phone_loan_refused': case 'phone_loan_no_level': case 'phone_loan_no_new_client': case 'phone_loan_no_income': return t('This loan is not possible for you now. Your branch can tell you more.');
+    case 'phone_loan_no_new_phone': return t('This phone is new. You can take a loan with it in a few days.');
+    case 'phone_loan_no_late': return t('One of your loans is late. Pay it first.');
+    case 'phone_loan_no_running': return t('You have this loan already. Pay it back first.');
+    case 'phone_loan_much': case 'phone_loan_little': return t('This amount is not possible here. Look at the limits.');
+    case 'days_over': case 'paid_already': return t('This loan cannot be given back any more.');
     case 'nobody_answers': return t('Nobody can take this at the moment. Please call your branch.');
     default: return no.reference ? t('This did not work. If it happens again, tell us this number: {number}', { number: no.reference.slice(0, 8) }) : t('This did not work. Please try again.');
   }

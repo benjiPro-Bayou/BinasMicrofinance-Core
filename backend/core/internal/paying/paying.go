@@ -22,6 +22,7 @@ import (
 	"binascore.local/backend/core/internal/miniapps"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/payments"
+	"binascore.local/backend/core/internal/phoneloans"
 	"binascore.local/backend/gen/clientapi"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -82,6 +83,7 @@ type Module struct {
 	Accounts *accounts.Module
 	Loans    *loans.Module
 	Payments *payments.Module
+	Later    *phoneloans.Module
 }
 
 // Join takes the payments of clients along who are joined.
@@ -479,7 +481,7 @@ func loan(ctx context.Context, q database.Querier, client, account uuid.UUID, a 
 // Pay does what the client said yes to. Who it is was proved before. A second
 // yes to the same question changes nothing.
 // It gives what was paid.
-func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, channel coreapi.PayChannel, in clientapi.PayYes, phone string) (total decimal.Decimal, currency string, err error) {
+func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, channel coreapi.PayChannel, in clientapi.PayYes, phone string, newPhone bool) (total decimal.Decimal, currency string, err error) {
 	client := c.Actor.ID
 	var account uuid.UUID
 	var sealed []byte
@@ -517,6 +519,18 @@ func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.
 	if err != nil {
 		return total, currency, err
 	}
+	if in.Later != nil { // a loan brings the money first
+		if a.In.Kind != clientapi.PayToBiller {
+			return total, currency, httpapi.Wrong("later", "later_what", "only a bill or an order can be paid later")
+		}
+		if _, _, err := m.Later.Take(ctx, tx, k, c, phoneloans.Ask{Offer: in.Later.OfferId, Loan: in.Later.LoanId, Account: payer.ID, Amount: in.Total, Language: in.Later.Language, Count: in.Later.Count, NewPhone: newPhone},
+			phoneloans.Yes{Terms: in.Later.Terms, Phone: phone, Nonce: in.Proof.Nonce, Signature: in.Proof.Signature, Payment: &in.Id}); err != nil {
+			return total, currency, err
+		}
+		if payer, _, err = from(ctx, tx, client, account); err != nil {
+			return total, currency, err
+		}
+	}
 	done, err := m.does(ctx, tx, k, c, channel, payer, a, in.Total)
 	if err != nil {
 		return total, currency, err
@@ -537,6 +551,19 @@ func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
 		in.Id, client, payer.ID, a.In.Kind, channel, done.number, done.partner, done.entry, payer.Currency, amount, total, sealed, phone, in.Proof.Nonce, in.Proof.Signature, c.BusinessDate, c.ID)
 	return total, payer.Currency, err
+}
+
+// CameBack hears that a payment to a partner came back whole.
+func (m *Module) CameBack(ctx context.Context, tx pgx.Tx, c change.Record, partnerPayment uuid.UUID) error {
+	var id uuid.UUID
+	err := tx.QueryRow(ctx, `SELECT id FROM paying.payment WHERE partner_payment_id = $1`, partnerPayment).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return m.Later.CameBack(ctx, tx, c, id)
 }
 
 // made is what came of a payment: an entry here or a payment to a partner.

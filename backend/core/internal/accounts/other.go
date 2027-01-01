@@ -49,7 +49,7 @@ func (m *Module) Book(ctx context.Context, tx pgx.Tx, c change.Record, o Other) 
 		return done, err
 	}
 	h := all[o.Account]
-	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines, reference: o.Reference, ownFee: o.OwnFee, extra: o.Fee.Add(o.Tax)}
+	b := booking{source: o.Source, about: o.SourceID, office: h.office, note: o.Note, lines: o.Lines, reference: o.Reference, ownFee: o.OwnFee, owed: o.Owed, extra: o.Fee.Add(o.Tax)}
 	v := move{h: h, kind: o.Kind, amount: o.Amount}
 	if o.Amount.IsNegative() {
 		err = m.leaves(ctx, tx, c, h, &b, v, o.Signed)

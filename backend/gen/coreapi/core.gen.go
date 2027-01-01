@@ -6490,6 +6490,27 @@ func (e PhoneEnd) Valid() bool {
 	}
 }
 
+// Defines values for PhoneLoanKind.
+const (
+	PhoneLoanAdvance PhoneLoanKind = "advance"
+	PhoneLoanCash    PhoneLoanKind = "cash"
+	PhoneLoanLater   PhoneLoanKind = "pay_later"
+)
+
+// Valid indicates whether the value is a known member of the PhoneLoanKind enum.
+func (e PhoneLoanKind) Valid() bool {
+	switch e {
+	case PhoneLoanAdvance:
+		return true
+	case PhoneLoanCash:
+		return true
+	case PhoneLoanLater:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PhoneProofKind.
 const (
 	ProofBranch   PhoneProofKind = "branch"
@@ -8029,6 +8050,24 @@ func (e VaultState) Valid() bool {
 	case VaultStateClosed:
 		return true
 	case VaultStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WalletMoveWay.
+const (
+	WalletsGet  WalletMoveWay = "to_wallets"
+	WalletsGive WalletMoveWay = "back"
+)
+
+// Valid indicates whether the value is a known member of the WalletMoveWay enum.
+func (e WalletMoveWay) Valid() bool {
+	switch e {
+	case WalletsGet:
+		return true
+	case WalletsGive:
 		return true
 	default:
 		return false
@@ -19902,6 +19941,118 @@ type PhoneFull struct {
 	Waits         *Waits `json:"waits,omitempty"`
 }
 
+// PhoneLoanKind cash: money into an account; pay_later: it pays a bill or an order; advance: a share of what comes in pays it back
+type PhoneLoanKind string
+
+// PhoneLoanOffer defines model for PhoneLoanOffer.
+type PhoneLoanOffer struct {
+	Active bool `json:"active"`
+
+	// Counts How many payments the client can choose. Empty: as the product says
+	Counts   []int  `json:"counts"`
+	Currency string `json:"currency"`
+
+	// DaysLeast So many days somebody is a client before
+	DaysLeast int    `json:"days_least"`
+	First     Amount `json:"first"`
+
+	// Given Loans until now
+	Given int                `json:"given"`
+	Id    openapi_types.UUID `json:"id"`
+
+	// IncomePercent Of what comes in during a usual month a loan is not more than this
+	IncomePercent int `json:"income_percent"`
+
+	// Kind cash: money into an account; pay_later: it pays a bill or an order; advance: a share of what comes in pays it back
+	Kind PhoneLoanKind `json:"kind"`
+
+	// Late Loans with a payment that is past its day
+	Late       int    `json:"late"`
+	Least      Amount `json:"least"`
+	LevelLeast int    `json:"level_least"`
+
+	// Months So many months back the program looks at what came in
+	Months int    `json:"months"`
+	Most   Amount `json:"most"`
+
+	// Names A text in each language, by its code such as en or am
+	Names   MenuTexts `json:"names"`
+	Officer string    `json:"officer"`
+
+	// OfficerId Who looks after these loans
+	OfficerId openapi_types.UUID `json:"officer_id"`
+	Owed      string             `json:"owed"`
+	Position  int                `json:"position"`
+	Product   string             `json:"product"`
+	ProductId openapi_types.UUID `json:"product_id"`
+	Running   int                `json:"running"`
+
+	// Share Of an advance. Percent of what comes in each day that pays it back
+	Share *int `json:"share,omitempty"`
+
+	// Step Percent more for each loan that was paid back well
+	Step       int     `json:"step"`
+	StoppedWhy *string `json:"stopped_why,omitempty"`
+
+	// Texts A text in each language, by its code such as en or am
+	Texts MenuTexts `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+}
+
+// PhoneLoanOfferInput defines model for PhoneLoanOfferInput.
+type PhoneLoanOfferInput struct {
+	Active bool `json:"active"`
+
+	// Counts How many payments the client can choose. Empty: as the product says
+	Counts []int `json:"counts"`
+
+	// DaysLeast So many days somebody is a client before
+	DaysLeast int    `json:"days_least"`
+	First     Amount `json:"first"`
+
+	// IncomePercent Of what comes in during a usual month a loan is not more than this
+	IncomePercent int `json:"income_percent"`
+
+	// Kind cash: money into an account; pay_later: it pays a bill or an order; advance: a share of what comes in pays it back
+	Kind       PhoneLoanKind `json:"kind"`
+	Least      Amount        `json:"least"`
+	LevelLeast int           `json:"level_least"`
+
+	// Months So many months back the program looks at what came in
+	Months int    `json:"months"`
+	Most   Amount `json:"most"`
+
+	// Names A text in each language, by its code such as en or am
+	Names MenuTexts `json:"names"`
+
+	// OfficerId Who looks after these loans
+	OfficerId openapi_types.UUID `json:"officer_id"`
+	Position  int                `json:"position"`
+	ProductId openapi_types.UUID `json:"product_id"`
+
+	// Share Of an advance. Percent of what comes in each day that pays it back
+	Share *int `json:"share,omitempty"`
+
+	// Step Percent more for each loan that was paid back well
+	Step int `json:"step"`
+
+	// Texts A text in each language, by its code such as en or am
+	Texts MenuTexts `json:"texts"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// PhoneLoanOfferList defines model for PhoneLoanOfferList.
+type PhoneLoanOfferList struct {
+	Items []PhoneLoanOffer `json:"items"`
+}
+
 // PhoneNumbers defines model for PhoneNumbers.
 type PhoneNumbers struct {
 	Active      int `json:"active"`
@@ -22687,6 +22838,88 @@ type Waits struct {
 	// Number For people
 	Number    int64              `json:"number"`
 	RequestId openapi_types.UUID `json:"request_id"`
+}
+
+// WalletCover defines model for WalletCover.
+type WalletCover struct {
+	// Automatic The night books the difference between the two
+	Automatic bool  `json:"automatic"`
+	Held      Named `json:"held"`
+	Own       Named `json:"own"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// WalletCoverInput defines model for WalletCoverInput.
+type WalletCoverInput struct {
+	Automatic bool               `json:"automatic"`
+	HeldId    openapi_types.UUID `json:"held_id"`
+	OwnId     openapi_types.UUID `json:"own_id"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// WalletDay defines model for WalletDay.
+type WalletDay struct {
+	// Day A day without a time, always in the Gregorian calendar
+	Day     Day     `json:"day"`
+	Held    *string `json:"held,omitempty"`
+	Missing *string `json:"missing,omitempty"`
+
+	// Moved What the night booked by itself
+	Moved   *string `json:"moved,omitempty"`
+	Total   string  `json:"total"`
+	Wallets int64   `json:"wallets"`
+}
+
+// WalletDayList defines model for WalletDayList.
+type WalletDayList struct {
+	Items []WalletDay `json:"items"`
+}
+
+// WalletMove defines model for WalletMove.
+type WalletMove struct {
+	Amount Amount  `json:"amount"`
+	Note   *string `json:"note,omitempty"`
+
+	// Reference Of the transfer at the bank
+	Reference string        `json:"reference"`
+	Way       WalletMoveWay `json:"way"`
+}
+
+// WalletMoveWay defines model for WalletMove.Way.
+type WalletMoveWay string
+
+// WalletState defines model for WalletState.
+type WalletState struct {
+	Items []WalletSums `json:"items"`
+}
+
+// WalletSums defines model for WalletSums.
+type WalletSums struct {
+	Cover    *WalletCover `json:"cover,omitempty"`
+	Currency string       `json:"currency"`
+
+	// Held On the account for the wallets
+	Held *string `json:"held,omitempty"`
+
+	// Missing Below zero more is held than needed
+	Missing *string `json:"missing,omitempty"`
+
+	// Mixed Products that are no wallets and use the same ledger account
+	Mixed    []string `json:"mixed"`
+	Products []Named  `json:"products"`
+
+	// Total In all of them together
+	Total string `json:"total"`
+	Waits *Waits `json:"waits,omitempty"`
+
+	// Wallets So many are open
+	Wallets int64 `json:"wallets"`
 }
 
 // WatchAlike defines model for WatchAlike.
@@ -27377,6 +27610,30 @@ type SavePaymentTypeParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SavePhoneLoanParams defines parameters for SavePhoneLoan.
+type SavePhoneLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// StopPhoneLoanParams defines parameters for StopPhoneLoan.
+type StopPhoneLoanParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // BlockPhoneRegistrationParams defines parameters for BlockPhoneRegistration.
 type BlockPhoneRegistrationParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -28300,6 +28557,35 @@ type RotateVaultKeyParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListWalletDaysParams defines parameters for ListWalletDays.
+type ListWalletDaysParams struct {
+	Currency string `form:"currency" json:"currency"`
+}
+
+// SaveWalletCoverParams defines parameters for SaveWalletCover.
+type SaveWalletCoverParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// MoveWalletMoneyParams defines parameters for MoveWalletMoney.
+type MoveWalletMoneyParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListWatchHitsParams defines parameters for ListWatchHits.
 type ListWatchHitsParams struct {
 	State *HitState `form:"state,omitempty" json:"state,omitempty"`
@@ -29115,6 +29401,12 @@ type ChoosePasswordJSONRequestBody = NewPassword
 // SavePaymentTypeJSONRequestBody defines body for SavePaymentType for application/json ContentType.
 type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 
+// SavePhoneLoanJSONRequestBody defines body for SavePhoneLoan for application/json ContentType.
+type SavePhoneLoanJSONRequestBody = PhoneLoanOfferInput
+
+// StopPhoneLoanJSONRequestBody defines body for StopPhoneLoan for application/json ContentType.
+type StopPhoneLoanJSONRequestBody = PartnerStop
+
 // BlockPhoneRegistrationJSONRequestBody defines body for BlockPhoneRegistration for application/json ContentType.
 type BlockPhoneRegistrationJSONRequestBody = PhoneBlock
 
@@ -29291,6 +29583,12 @@ type GiveRolesJSONRequestBody = UserRolesInput
 
 // UnlinkUserAppJSONRequestBody defines body for UnlinkUserApp for application/json ContentType.
 type UnlinkUserAppJSONRequestBody = UserUnlink
+
+// SaveWalletCoverJSONRequestBody defines body for SaveWalletCover for application/json ContentType.
+type SaveWalletCoverJSONRequestBody = WalletCoverInput
+
+// MoveWalletMoneyJSONRequestBody defines body for MoveWalletMoney for application/json ContentType.
+type MoveWalletMoneyJSONRequestBody = WalletMove
 
 // DecideWatchHitJSONRequestBody defines body for DecideWatchHit for application/json ContentType.
 type DecideWatchHitJSONRequestBody = WatchDecision
@@ -30836,6 +31134,15 @@ type ServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(w http.ResponseWriter, r *http.Request, id Id, params SavePaymentTypeParams)
+	// ListPhoneLoans Loans that clients take on the phone without staff
+	// (GET /phone-loans)
+	ListPhoneLoans(w http.ResponseWriter, r *http.Request)
+	// SavePhoneLoan Add or change a loan that clients take on the phone
+	// (PUT /phone-loans/{id})
+	SavePhoneLoan(w http.ResponseWriter, r *http.Request, id Id, params SavePhoneLoanParams)
+	// StopPhoneLoan Give no more loans of this kind from now on
+	// (POST /phone-loans/{id}/stop)
+	StopPhoneLoan(w http.ResponseWriter, r *http.Request, id Id, params StopPhoneLoanParams)
 	// GetPhoneRegistration The phone of one client and what was done with it
 	// (GET /phone-registrations/{id})
 	GetPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id)
@@ -31214,6 +31521,18 @@ type ServerInterface interface {
 	// RotateVaultKey Make a new version of an encryption key
 	// (POST /vault-keys/{vault_key}/rotate)
 	RotateVaultKey(w http.ResponseWriter, r *http.Request, vaultKey WhichVaultKey, params RotateVaultKeyParams)
+	// GetWallets All mobile wallets together, and the money that is held for them
+	// (GET /wallets)
+	GetWallets(w http.ResponseWriter, r *http.Request)
+	// ListWalletDays What was in the wallets and what was held for them at the end of each day
+	// (GET /wallets/days)
+	ListWalletDays(w http.ResponseWriter, r *http.Request, params ListWalletDaysParams)
+	// SaveWalletCover Say on which account the money for the wallets lies
+	// (PUT /wallets/{currency}/cover)
+	SaveWalletCover(w http.ResponseWriter, r *http.Request, currency string, params SaveWalletCoverParams)
+	// MoveWalletMoney Book what the bank moved to the account of the wallets, or back from it
+	// (POST /wallets/{currency}/move)
+	MoveWalletMoney(w http.ResponseWriter, r *http.Request, currency string, params MoveWalletMoneyParams)
 	// ListWatchHits People and companies with a name like one on a list
 	// (GET /watch-hits)
 	ListWatchHits(w http.ResponseWriter, r *http.Request, params ListWatchHitsParams)
@@ -63835,6 +64154,204 @@ func (siw *ServerInterfaceWrapper) SavePaymentType(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListPhoneLoans operation middleware
+func (siw *ServerInterfaceWrapper) ListPhoneLoans(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPhoneLoans(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SavePhoneLoan operation middleware
+func (siw *ServerInterfaceWrapper) SavePhoneLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SavePhoneLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SavePhoneLoan(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopPhoneLoan operation middleware
+func (siw *ServerInterfaceWrapper) StopPhoneLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StopPhoneLoanParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopPhoneLoan(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPhoneRegistration operation middleware
 func (siw *ServerInterfaceWrapper) GetPhoneRegistration(w http.ResponseWriter, r *http.Request) {
 
@@ -71492,6 +72009,237 @@ func (siw *ServerInterfaceWrapper) RotateVaultKey(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetWallets operation middleware
+func (siw *ServerInterfaceWrapper) GetWallets(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWallets(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListWalletDays operation middleware
+func (siw *ServerInterfaceWrapper) ListWalletDays(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListWalletDaysParams
+
+	// ------------- Required query parameter "currency" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "currency", r.URL.Query(), &params.Currency, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "currency"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListWalletDays(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveWalletCover operation middleware
+func (siw *ServerInterfaceWrapper) SaveWalletCover(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "currency" -------------
+	var currency string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "currency", r.PathValue("currency"), &currency, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveWalletCoverParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveWalletCover(w, r, currency, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MoveWalletMoney operation middleware
+func (siw *ServerInterfaceWrapper) MoveWalletMoney(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "currency" -------------
+	var currency string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "currency", r.PathValue("currency"), &currency, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "currency", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MoveWalletMoneyParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MoveWalletMoney(w, r, currency, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListWatchHits operation middleware
 func (siw *ServerInterfaceWrapper) ListWatchHits(w http.ResponseWriter, r *http.Request) {
 
@@ -72803,6 +73551,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/mini-apps", wrapper.ListMiniApps)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/mini-apps/{id}", wrapper.SaveMiniApp)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/stop", wrapper.StopMiniApp)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/wallets", wrapper.GetWallets)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/wallets/days", wrapper.ListWalletDays)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/wallets/{currency}/cover", wrapper.SaveWalletCover)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/wallets/{currency}/move", wrapper.MoveWalletMoney)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/phone-loans", wrapper.ListPhoneLoans)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/phone-loans/{id}", wrapper.SavePhoneLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-loans/{id}/stop", wrapper.StopPhoneLoan)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-menus", wrapper.ListMyMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus", wrapper.ListMenus)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus/{menu}", wrapper.GetMenu)
@@ -96237,6 +96992,140 @@ func (response SavePaymentTypedefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type ListPhoneLoansRequestObject struct {
+}
+
+type ListPhoneLoansResponseObject interface {
+	VisitListPhoneLoansResponse(w http.ResponseWriter) error
+}
+
+type ListPhoneLoans200JSONResponse PhoneLoanOfferList
+
+func (response ListPhoneLoans200JSONResponse) VisitListPhoneLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPhoneLoansdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPhoneLoansdefaultApplicationProblemPlusJSONResponse) VisitListPhoneLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params SavePhoneLoanParams
+	Body   *SavePhoneLoanJSONRequestBody
+}
+
+type SavePhoneLoanResponseObject interface {
+	VisitSavePhoneLoanResponse(w http.ResponseWriter) error
+}
+
+type SavePhoneLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response SavePhoneLoan200JSONResponse) VisitSavePhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneLoan202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SavePhoneLoan202JSONResponse) VisitSavePhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SavePhoneLoandefaultApplicationProblemPlusJSONResponse) VisitSavePhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopPhoneLoanRequestObject struct {
+	Id     Id `json:"id"`
+	Params StopPhoneLoanParams
+	Body   *StopPhoneLoanJSONRequestBody
+}
+
+type StopPhoneLoanResponseObject interface {
+	VisitStopPhoneLoanResponse(w http.ResponseWriter) error
+}
+
+type StopPhoneLoan200JSONResponse struct{ SavedJSONResponse }
+
+func (response StopPhoneLoan200JSONResponse) VisitStopPhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopPhoneLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response StopPhoneLoandefaultApplicationProblemPlusJSONResponse) VisitStopPhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetPhoneRegistrationRequestObject struct {
 	Id Id `json:"id"`
 }
@@ -101925,6 +102814,193 @@ func (response RotateVaultKeydefaultApplicationProblemPlusJSONResponse) VisitRot
 	return err
 }
 
+type GetWalletsRequestObject struct {
+}
+
+type GetWalletsResponseObject interface {
+	VisitGetWalletsResponse(w http.ResponseWriter) error
+}
+
+type GetWallets200JSONResponse WalletState
+
+func (response GetWallets200JSONResponse) VisitGetWalletsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWalletsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetWalletsdefaultApplicationProblemPlusJSONResponse) VisitGetWalletsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWalletDaysRequestObject struct {
+	Params ListWalletDaysParams
+}
+
+type ListWalletDaysResponseObject interface {
+	VisitListWalletDaysResponse(w http.ResponseWriter) error
+}
+
+type ListWalletDays200JSONResponse WalletDayList
+
+func (response ListWalletDays200JSONResponse) VisitListWalletDaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWalletDaysdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListWalletDaysdefaultApplicationProblemPlusJSONResponse) VisitListWalletDaysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWalletCoverRequestObject struct {
+	Currency string `json:"currency"`
+	Params   SaveWalletCoverParams
+	Body     *SaveWalletCoverJSONRequestBody
+}
+
+type SaveWalletCoverResponseObject interface {
+	VisitSaveWalletCoverResponse(w http.ResponseWriter) error
+}
+
+type SaveWalletCover200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveWalletCover200JSONResponse) VisitSaveWalletCoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWalletCover202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveWalletCover202JSONResponse) VisitSaveWalletCoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveWalletCoverdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveWalletCoverdefaultApplicationProblemPlusJSONResponse) VisitSaveWalletCoverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveWalletMoneyRequestObject struct {
+	Currency string `json:"currency"`
+	Params   MoveWalletMoneyParams
+	Body     *MoveWalletMoneyJSONRequestBody
+}
+
+type MoveWalletMoneyResponseObject interface {
+	VisitMoveWalletMoneyResponse(w http.ResponseWriter) error
+}
+
+type MoveWalletMoney200JSONResponse struct{ SavedJSONResponse }
+
+func (response MoveWalletMoney200JSONResponse) VisitMoveWalletMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveWalletMoney202JSONResponse struct{ WaitsJSONResponse }
+
+func (response MoveWalletMoney202JSONResponse) VisitMoveWalletMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveWalletMoneydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MoveWalletMoneydefaultApplicationProblemPlusJSONResponse) VisitMoveWalletMoneyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListWatchHitsRequestObject struct {
 	Params ListWatchHitsParams
 }
@@ -103949,6 +105025,15 @@ type StrictServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(ctx context.Context, request SavePaymentTypeRequestObject) (SavePaymentTypeResponseObject, error)
+	// ListPhoneLoans Loans that clients take on the phone without staff
+	// (GET /phone-loans)
+	ListPhoneLoans(ctx context.Context, request ListPhoneLoansRequestObject) (ListPhoneLoansResponseObject, error)
+	// SavePhoneLoan Add or change a loan that clients take on the phone
+	// (PUT /phone-loans/{id})
+	SavePhoneLoan(ctx context.Context, request SavePhoneLoanRequestObject) (SavePhoneLoanResponseObject, error)
+	// StopPhoneLoan Give no more loans of this kind from now on
+	// (POST /phone-loans/{id}/stop)
+	StopPhoneLoan(ctx context.Context, request StopPhoneLoanRequestObject) (StopPhoneLoanResponseObject, error)
 	// GetPhoneRegistration The phone of one client and what was done with it
 	// (GET /phone-registrations/{id})
 	GetPhoneRegistration(ctx context.Context, request GetPhoneRegistrationRequestObject) (GetPhoneRegistrationResponseObject, error)
@@ -104327,6 +105412,18 @@ type StrictServerInterface interface {
 	// RotateVaultKey Make a new version of an encryption key
 	// (POST /vault-keys/{vault_key}/rotate)
 	RotateVaultKey(ctx context.Context, request RotateVaultKeyRequestObject) (RotateVaultKeyResponseObject, error)
+	// GetWallets All mobile wallets together, and the money that is held for them
+	// (GET /wallets)
+	GetWallets(ctx context.Context, request GetWalletsRequestObject) (GetWalletsResponseObject, error)
+	// ListWalletDays What was in the wallets and what was held for them at the end of each day
+	// (GET /wallets/days)
+	ListWalletDays(ctx context.Context, request ListWalletDaysRequestObject) (ListWalletDaysResponseObject, error)
+	// SaveWalletCover Say on which account the money for the wallets lies
+	// (PUT /wallets/{currency}/cover)
+	SaveWalletCover(ctx context.Context, request SaveWalletCoverRequestObject) (SaveWalletCoverResponseObject, error)
+	// MoveWalletMoney Book what the bank moved to the account of the wallets, or back from it
+	// (POST /wallets/{currency}/move)
+	MoveWalletMoney(ctx context.Context, request MoveWalletMoneyRequestObject) (MoveWalletMoneyResponseObject, error)
 	// ListWatchHits People and companies with a name like one on a list
 	// (GET /watch-hits)
 	ListWatchHits(ctx context.Context, request ListWatchHitsRequestObject) (ListWatchHitsResponseObject, error)
@@ -119533,6 +120630,98 @@ func (sh *strictHandler) SavePaymentType(w http.ResponseWriter, r *http.Request,
 	}
 }
 
+// ListPhoneLoans operation middleware
+func (sh *strictHandler) ListPhoneLoans(w http.ResponseWriter, r *http.Request) {
+	var request ListPhoneLoansRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPhoneLoans(ctx, request.(ListPhoneLoansRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPhoneLoans")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPhoneLoansResponseObject); ok {
+		if err := validResponse.VisitListPhoneLoansResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SavePhoneLoan operation middleware
+func (sh *strictHandler) SavePhoneLoan(w http.ResponseWriter, r *http.Request, id Id, params SavePhoneLoanParams) {
+	var request SavePhoneLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SavePhoneLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SavePhoneLoan(ctx, request.(SavePhoneLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SavePhoneLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SavePhoneLoanResponseObject); ok {
+		if err := validResponse.VisitSavePhoneLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopPhoneLoan operation middleware
+func (sh *strictHandler) StopPhoneLoan(w http.ResponseWriter, r *http.Request, id Id, params StopPhoneLoanParams) {
+	var request StopPhoneLoanRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body StopPhoneLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StopPhoneLoan(ctx, request.(StopPhoneLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopPhoneLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopPhoneLoanResponseObject); ok {
+		if err := validResponse.VisitStopPhoneLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetPhoneRegistration operation middleware
 func (sh *strictHandler) GetPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id) {
 	var request GetPhoneRegistrationRequestObject
@@ -123231,6 +124420,124 @@ func (sh *strictHandler) RotateVaultKey(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RotateVaultKeyResponseObject); ok {
 		if err := validResponse.VisitRotateVaultKeyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWallets operation middleware
+func (sh *strictHandler) GetWallets(w http.ResponseWriter, r *http.Request) {
+	var request GetWalletsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetWallets(ctx, request.(GetWalletsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWallets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWalletsResponseObject); ok {
+		if err := validResponse.VisitGetWalletsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWalletDays operation middleware
+func (sh *strictHandler) ListWalletDays(w http.ResponseWriter, r *http.Request, params ListWalletDaysParams) {
+	var request ListWalletDaysRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListWalletDays(ctx, request.(ListWalletDaysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWalletDays")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListWalletDaysResponseObject); ok {
+		if err := validResponse.VisitListWalletDaysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveWalletCover operation middleware
+func (sh *strictHandler) SaveWalletCover(w http.ResponseWriter, r *http.Request, currency string, params SaveWalletCoverParams) {
+	var request SaveWalletCoverRequestObject
+
+	request.Currency = currency
+	request.Params = params
+
+	var body SaveWalletCoverJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveWalletCover(ctx, request.(SaveWalletCoverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveWalletCover")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveWalletCoverResponseObject); ok {
+		if err := validResponse.VisitSaveWalletCoverResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MoveWalletMoney operation middleware
+func (sh *strictHandler) MoveWalletMoney(w http.ResponseWriter, r *http.Request, currency string, params MoveWalletMoneyParams) {
+	var request MoveWalletMoneyRequestObject
+
+	request.Currency = currency
+	request.Params = params
+
+	var body MoveWalletMoneyJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MoveWalletMoney(ctx, request.(MoveWalletMoneyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MoveWalletMoney")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MoveWalletMoneyResponseObject); ok {
+		if err := validResponse.VisitMoveWalletMoneyResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

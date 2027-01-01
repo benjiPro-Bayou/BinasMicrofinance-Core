@@ -129,7 +129,9 @@ export const idle = () => { const s = getState(); return !!s.token && !!s.me && 
 export const saveSettings = (s: Input['settings']) => mine('PUT', '/me/settings', s);
 export const changeSecret = (what: 'pin' | 'password', old: string, fresh: string) => mine('PUT', '/me/secret', { what, old, new: fresh } satisfies Input['secret']);
 /** The yes to a payment. This phone signs what it is and how much. The same yes twice pays once. */
-export const pay = async (id: string, total: string, pin: string, category?: PayCategory) => mine<Receipt>('POST', '/pay', { id, total, pin, category, proof: await proof({ what: 'pay', about: [id, total] }) } satisfies Input['yes']);
+export const pay = async (id: string, total: string, pin: string, category?: PayCategory, later?: Input['yes']['later']) => mine<Receipt>('POST', '/pay', { id, total, pin, category, later, proof: await proof({ what: 'pay', about: [id, total, ...(later ? [later.loan_id, later.terms] : [])] }) } satisfies Input['yes']);
+/** The yes to a loan. This phone signs which facts the client read. */
+export const takeLoan = async (offer: string, yes: Omit<Input['loan'], 'pin' | 'proof'>, pin: string) => mine('POST', `/phone-loans/${offer}/take`, { ...yes, pin, proof: await proof({ what: 'pay', about: [yes.loan_id, yes.terms] }) } satisfies Input['loan']);
 export const phones = async () => (await mine<{ items: PhoneOfClient[] }>('GET', '/me/phones')).items;
 export async function stopPhone(p: PhoneOfClient, reason: Input['stop']['reason'], pin: string) {
   await mine('POST', `/me/phones/${p.registration}/stop`, { reason, pin } satisfies Input['stop']);

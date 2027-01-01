@@ -63,7 +63,7 @@ export function AccountPage() {
       {loaded(page, (d) => (
         <>
           <Pairs rows={[
-            [t('Number'), a.number], [t('Type'), kindName(a.kind)], [t('Opened'), dayText(a.opened_on)],
+            [t('Number'), a.number], [t('Type'), a.wallet ? t('Mobile wallet') : kindName(a.kind)], [t('Opened'), dayText(a.opened_on)],
             ...(isZero(d.held) ? [] : [[t('On hold'), show(d.held)] as [string, string]]), ...(d.least && !isZero(d.least) ? [[t('Must stay on it'), amountText(d.least)] as [string, string]] : []),
             ...(d.interest && !isZero(d.interest) ? [[t('Interest not paid yet'), show(d.interest)] as [string, string]] : []),
           ]} />

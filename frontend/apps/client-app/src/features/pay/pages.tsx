@@ -16,6 +16,7 @@ import { amountText, codeOf, dayText, isZero, momentText, monthText, plainAmount
 import { paid } from '../miniapps/say';
 import { PinPage } from '../signin/pages';
 import { lookOf } from '../words';
+import { laterFor, usePhoneLoans } from '../wallet/pages';
 import { Amount, CategoryRow, PayFrom, setCategory, useBudgets, usePayer } from './parts';
 import { payIcon, payState } from './words';
 
@@ -240,6 +241,8 @@ export function Confirm() {
   const finger = useStore(userNow)?.finger;
   const w = useWork();
   const money = (x = '0') => `${q.currency} ${amountText(x)}`;
+  const loans = usePhoneLoans();
+  const later = q.kind === 'bill' && q.total ? laterFor(loans, q.currency, q.total) : undefined;
   const again = (more: Partial<PayAsked>) => w.run(async () => {
     const next = await mine<PayQuestion>('POST', '/pay/ask', { kind: q.kind, account_id: q.account_id, again: q.id, ...more } satisfies PayAsked);
     if (next.problem) { w.setError(problemText(next)); return; }
@@ -278,7 +281,7 @@ export function Confirm() {
       <PayFrom payer={payer} need={total} onPick={(id) => again({ account_id: id })} />
       {what ? <CategoryRow id={what} budgets={budgets.data} more={budgets.data?.currency === q.currency ? total : undefined} onPick={setWhat} /> : null}
       {failed(w.error)}
-      <Buttons><Button label={w.busy ? t('One moment') : t('Pay {amount}', { amount: money(total) })} disabled={w.busy || !q.enough || other !== undefined || !payer.from || payer.from.id !== q.account_id} onPress={() => setPin(true)} /><Button kind="plain" label={t('Do not pay')} onPress={go.back} /></Buttons>
+      <Buttons><Button label={w.busy ? t('One moment') : t('Pay {amount}', { amount: money(total) })} disabled={w.busy || !q.enough || other !== undefined || !payer.from || payer.from.id !== q.account_id} onPress={() => setPin(true)} />{later ? <Button kind="plain" label={t('Pay later')} disabled={w.busy || other !== undefined} onPress={() => go.swap('PayLater', { q, of: later, keep: p.keep, category: what, order: p.order })} /> : null}<Button kind="plain" label={t('Do not pay')} onPress={go.back} /></Buttons>
     </Screen>
   );
 }

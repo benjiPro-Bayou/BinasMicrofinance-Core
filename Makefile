@@ -44,10 +44,14 @@ images: ## binas-core, binas-message, binas-report, binas-partner, binas-client,
 		docker build -f deploy/docker/portal.Dockerfile $(BUILD_ARGS) --build-arg PORTAL=$$portal --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$portal-portal:$(RELEASE) frontend || exit 1; done
 
+# PART shares the browser tests between two machines; without it all of them run.
+BROWSER_computer = --project=computer --project=app
+BROWSER_phone = --project=phone
+
 test-portal: ## the finished builds of the staff portals in a real browser, with the real core
 	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/client-app
 	tests/servers.sh start $(TEST_PORT)
-	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e; \
+	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -- $(BROWSER_$(PART)); \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-release: ## a good and two bad releases on real containers
