@@ -203,6 +203,16 @@ func (x *sending) tested(path string, settings object) {
 		}
 	}
 	x.program.answer(says(inside.ResultPaid))
+	form := object{"kind": "received", "number": "1"}
+	if settings != nil {
+		form["settings"] = settings
+	} else if x.read(path)["settings"].(object)["connection"].(object)["type"] != "simulator" {
+		x.does(path+"/tests", form, "partner_sends_it")
+		return
+	}
+	if done := x.does(path+"/tests", form, ""); done["ok"] != true {
+		x.t.Fatalf("the test received: %v", done)
+	}
 }
 
 func (x *sending) loads(partner, amount, reference, expected string) object {
@@ -333,7 +343,7 @@ func TestPartnerNeedsItsSecret(t *testing.T) {
 			found += words(v["name"], v["fields"]) + "; "
 		}
 	}
-	x.expect("the secrets", found, "partner-KEYS-test [client_id client_secret sign_key]; partner-KEYS-live [client_id client_secret sign_key]; ")
+	x.expect("the secrets", found, "partner-KEYS-test [client_id client_secret sign_key their_key their_sign_key]; partner-KEYS-live [client_id client_secret sign_key their_key their_sign_key]; ")
 }
 
 // Money goes to another bank: the client sees name and fee first, the books
@@ -545,4 +555,17 @@ func (s tester) partnerSamples() {
 		}
 		return plays(c, inside.ResultPaid)
 	})
+}
+
+// bringsSample plays the sample partner for the browser tests: it brings money
+// for an account.
+func (s tester) bringsSample(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	keys, err := s.in().Keys(r.Context())
+	if err == nil {
+		_, err = s.app.payments.Arrive(r.Context(), s.in(), keys, "SAMPLE", inside.PartnerArrival{Reference: q.Get("reference"), Number: q.Get("number"), Amount: q.Get("amount"), Currency: "ETB", FromName: "Dawit Bekele", FromNumber: "10001234567890", FromBank: "Sample Bank"})
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusTeapot)
+	}
 }

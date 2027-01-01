@@ -72,7 +72,7 @@ func (a *App) letIn(ctx context.Context, i *program.Institution, tx pgx.Tx, id u
 	if err != nil {
 		return err
 	}
-	if len(partners.SecretFields(w.Settings.Connection)) == 0 {
+	if len(partners.SecretFields(w.Settings)) == 0 {
 		return nil
 	}
 	place, err := secrets.Places(ctx, tx)
@@ -174,7 +174,7 @@ func (a *App) ListPartnerMessages(ctx context.Context, r coreapi.ListPartnerMess
 		return nil, err
 	}
 	for _, m := range list.Items {
-		x := coreapi.PartnerMessage{Id: m.ID, At: m.At, Service: coreapi.PartnerServiceName(m.Service), Test: m.Test, Reference: m.Reference, TookMs: m.TookMs, Sent: m.Sent, Answered: m.Answered, Amount: orNoText(m.Amount), Code: orNoText(m.Code), Problem: orNoText(m.Problem)}
+		x := coreapi.PartnerMessage{Id: m.ID, At: m.At, Service: coreapi.PartnerServiceName(m.Service), Test: m.Test, Came: m.Came, Reference: m.Reference, TookMs: m.TookMs, Sent: m.Sent, Answered: m.Answered, Amount: orNoText(m.Amount), Code: orNoText(m.Code), Problem: orNoText(m.Problem)}
 		if m.Result != nil {
 			result := coreapi.PartnerResult(*m.Result)
 			x.Result = &result
@@ -294,4 +294,38 @@ func (a *App) DecidePartnerPayment(ctx context.Context, r coreapi.DecidePartnerP
 		return nil, err
 	}
 	return coreapi.DecidePartnerPayment200JSONResponse{SavedJSONResponse: coreapi.SavedJSONResponse(done)}, nil
+}
+
+// partnerDoor is what the partner program may ask for partners that stand
+// outside. It has checked their key, their signature and where they are.
+func (a *App) partnerDoor(keys *inside.Keys) *inside.Door {
+	d := inside.NewDoor(a.institutions, keys, a.log)
+	inside.Handle(d, "GET /asking/{partner}", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (inside.PartnerAccess, error) {
+		return a.payments.Access(ctx, i, r.PathValue("partner"))
+	})
+	inside.Handle(d, "POST /asking/{partner}/names", func(ctx context.Context, i *program.Institution, r *http.Request, in inside.PartnerAsksName) (inside.PartnerHearsName, error) {
+		return a.payments.NameFor(ctx, i, r.PathValue("partner"), in)
+	})
+	inside.Handle(d, "POST /asking/{partner}/payments", func(ctx context.Context, i *program.Institution, r *http.Request, in inside.PartnerArrival) (inside.PartnerArrived, error) {
+		k, err := i.Keys(ctx)
+		if err != nil {
+			return inside.PartnerArrived{}, err
+		}
+		return a.payments.Arrive(ctx, i, k, r.PathValue("partner"), in)
+	})
+	inside.Handle(d, "GET /asking/{partner}/payment", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (inside.PartnerArrived, error) {
+		return a.payments.StatusFor(ctx, i, r.PathValue("partner"), r.URL.Query().Get("reference"))
+	})
+	inside.Handle(d, "GET /asking/{partner}/balance", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (inside.PartnerBalance, error) {
+		return a.payments.BalanceFor(ctx, i, r.PathValue("partner"))
+	})
+	return d
+}
+
+func (a *App) ListPartnerArrivals(ctx context.Context, r coreapi.ListPartnerArrivalsRequestObject) (coreapi.ListPartnerArrivalsResponseObject, error) {
+	out, err := payments.Arrivals(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListPartnerArrivals200JSONResponse(out), nil
 }

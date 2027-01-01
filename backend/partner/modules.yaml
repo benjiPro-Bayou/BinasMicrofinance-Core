@@ -6,3 +6,5 @@ forms: []
 line: [forms]
 # What was sent and what came back.
 traffic: [forms, line]
+# The door through which partners ask us.
+outside: [traffic]

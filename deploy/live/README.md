@@ -110,7 +110,8 @@ directions, and writes refusals to the log of the machine. Staff reach only port
 443 of the entries. The database is reached only by the programs and the Vault
 of its own site and by the other databases. Only the message program (user
 65533) and the partner program (user 65531) reach companies outside. Partners
-answer on the ports of `partner_ports` in the plan. After a change of the plan: run `plan.py`
+answer on the ports of `partner_ports` in the plan. Partners that ask us come
+from `partner_networks` to port 8440 of the entry, where they reach `/partner/` and nothing else. After a change of the plan: run `plan.py`
 again, copy the file, `nft -c -f` to try it, `nft -f` to use it.
 
 All containers use the network of their machine, so this firewall sees the real

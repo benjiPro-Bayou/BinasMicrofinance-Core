@@ -41,6 +41,7 @@ type scene struct {
 	got    atomic.Int32
 	answer atomic.Pointer[http.HandlerFunc]
 	line   inside.PartnerLine
+	asks   atomic.Pointer[http.Handler] // what the core says
 }
 
 func newScene(t *testing.T) *scene {
@@ -65,9 +66,12 @@ func newScene(t *testing.T) *scene {
 	authority := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw}))
 	testvault.Call(t, "POST", s.secret+"ETSW-test", map[string]any{"data": map[string]string{"authority": authority, "key": "test key"}})
 
+	played := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { (*s.asks.Load()).ServeHTTP(w, r) }))
+	t.Cleanup(played.Close)
+
 	u, _ := url.Parse(os.Getenv("TEST_DATABASE_URL"))
 	port, _ := strconv.Atoi(u.Port())
-	a, err := New(t.Context(), config.Config{Environment: "test", Release: "r1", MaxConnections: 10, Vault: v.Config, Reachable: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+	a, err := New(t.Context(), config.Config{Environment: "test", Release: "r1", Core: played.URL, MaxConnections: 10, Vault: v.Config, Reachable: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
 		Institutions: []config.Institution{{Code: v.Institution, Database: config.Database{Host: u.Hostname(), Port: port, Name: db.Name, VaultRole: "partner-" + v.Institution + "-app", TLS: "disable"}}}},
 		slog.New(slog.DiscardHandler))
 	if err != nil {

@@ -9,6 +9,7 @@ staff_networks = ["10.20.0.0/16"] # offices and the VPN of the staff
 admin_networks = ["10.1.9.0/28", "10.2.9.0/28"] # the VPN of the administrators
 name_servers = ["10.1.0.2", "10.2.0.2"]
 clock_servers = ["10.1.0.2", "10.2.0.2"]
+partner_networks = []              # where partners stand that send us payments; they reach port 8440 and nothing else
 partner_ports = [443]            # where banks, switches and billers answer; some switches use another port
 
 [release]

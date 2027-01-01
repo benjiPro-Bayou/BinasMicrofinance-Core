@@ -5280,6 +5280,7 @@ const (
 	TestAccepted  PartnerTestKind = "accepted"
 	TestNameCheck PartnerTestKind = "name_check"
 	TestNoAnswer  PartnerTestKind = "no_answer"
+	TestReceived  PartnerTestKind = "received"
 	TestRefused   PartnerTestKind = "refused"
 )
 
@@ -5291,6 +5292,8 @@ func (e PartnerTestKind) Valid() bool {
 	case TestNameCheck:
 		return true
 	case TestNoAnswer:
+		return true
+	case TestReceived:
 		return true
 	case TestRefused:
 		return true
@@ -16432,6 +16435,37 @@ type PartnerAnswer struct {
 // PartnerAnswerResult defines model for PartnerAnswer.Result.
 type PartnerAnswerResult string
 
+// PartnerArrival defines model for PartnerArrival.
+type PartnerArrival struct {
+	Account  CounterParty `json:"account"`
+	Amount   string       `json:"amount"`
+	At       time.Time    `json:"at"`
+	Currency string       `json:"currency"`
+
+	// Day A day without a time, always in the Gregorian calendar
+	Day      Day     `json:"day"`
+	FromBank *string `json:"from_bank,omitempty"`
+	FromName string  `json:"from_name"`
+
+	// FromNumber Only its last digits
+	FromNumber       *string            `json:"from_number,omitempty"`
+	Id               openapi_types.UUID `json:"id"`
+	Note             *string            `json:"note,omitempty"`
+	Office           Named              `json:"office"`
+	Partner          Named              `json:"partner"`
+	PartnerReference string             `json:"partner_reference"`
+	Reference        string             `json:"reference"`
+
+	// Settled The partner has paid it to us
+	Settled bool `json:"settled"`
+}
+
+// PartnerArrivalList defines model for PartnerArrivalList.
+type PartnerArrivalList struct {
+	Items []PartnerArrival `json:"items"`
+	Next  *string          `json:"next,omitempty"`
+}
+
 // PartnerBills defines model for PartnerBills.
 type PartnerBills struct {
 	// AgainHours Warn when the same amount is paid again within this time
@@ -16698,9 +16732,12 @@ type PartnerLoadInput struct {
 
 // PartnerMessage defines model for PartnerMessage.
 type PartnerMessage struct {
-	Amount    *string            `json:"amount,omitempty"`
-	Answered  string             `json:"answered"`
-	At        time.Time          `json:"at"`
+	Amount   *string   `json:"amount,omitempty"`
+	Answered string    `json:"answered"`
+	At       time.Time `json:"at"`
+
+	// Came The partner asked us
+	Came      bool               `json:"came"`
 	Code      *string            `json:"code,omitempty"`
 	Id        openapi_types.UUID `json:"id"`
 	Problem   *string            `json:"problem,omitempty"`
@@ -17009,6 +17046,7 @@ type PartnerStop struct {
 
 // PartnerTest defines model for PartnerTest.
 type PartnerTest struct {
+	// Kind received: a payment that the partner sends to our test address
 	Kind PartnerTestKind `json:"kind"`
 	Ok   bool            `json:"ok"`
 
@@ -17024,7 +17062,9 @@ type PartnerTestInput struct {
 	Amount *Amount `json:"amount,omitempty"`
 
 	// Bank The code of the bank where this account is
-	Bank *string         `json:"bank,omitempty"`
+	Bank *string `json:"bank,omitempty"`
+
+	// Kind received: a payment that the partner sends to our test address
 	Kind PartnerTestKind `json:"kind"`
 
 	// Number An account or bill at the partner for which this answer comes
@@ -17032,7 +17072,7 @@ type PartnerTestInput struct {
 	Settings *PartnerSettings `json:"settings,omitempty"`
 }
 
-// PartnerTestKind defines model for PartnerTestKind.
+// PartnerTestKind received: a payment that the partner sends to our test address
 type PartnerTestKind string
 
 // PartnerType defines model for PartnerType.
@@ -23919,6 +23959,19 @@ type GiveFromVaultParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// ListPartnerArrivalsParams defines parameters for ListPartnerArrivals.
+type ListPartnerArrivalsParams struct {
+	Partner *openapi_types.UUID `form:"partner,omitempty" json:"partner,omitempty"`
+	Account *openapi_types.UUID `form:"account,omitempty" json:"account,omitempty"`
+
+	// Reference Ours or that of the partner
+	Reference *string `form:"reference,omitempty" json:"reference,omitempty"`
+
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // SavePartnerChoicesParams defines parameters for SavePartnerChoices.
 type SavePartnerChoicesParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -27128,6 +27181,9 @@ type ServerInterface interface {
 	// GiveFromVault Give cash from the vault to an open drawer
 	// (POST /offices/{id}/vault/give)
 	GiveFromVault(w http.ResponseWriter, r *http.Request, id Id, params GiveFromVaultParams)
+	// ListPartnerArrivals Money that came from other banks and wallets, the newest first
+	// (GET /partner-arrivals)
+	ListPartnerArrivals(w http.ResponseWriter, r *http.Request, params ListPartnerArrivalsParams)
 	// GetPartnerChoices Which partner is used for what
 	// (GET /partner-choices)
 	GetPartnerChoices(w http.ResponseWriter, r *http.Request)
@@ -55214,6 +55270,91 @@ func (siw *ServerInterfaceWrapper) GiveFromVault(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListPartnerArrivals operation middleware
+func (siw *ServerInterfaceWrapper) ListPartnerArrivals(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPartnerArrivalsParams
+
+	// ------------- Optional query parameter "partner" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "partner", r.URL.Query(), &params.Partner, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "partner"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "partner", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "account" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "account", r.URL.Query(), &params.Account, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "account"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "reference" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "reference", r.URL.Query(), &params.Reference, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "reference"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reference", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPartnerArrivals(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPartnerChoices operation middleware
 func (siw *ServerInterfaceWrapper) GetPartnerChoices(w http.ResponseWriter, r *http.Request) {
 
@@ -65158,6 +65299,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/quotes", wrapper.QuotePartnerPayment)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-payments", wrapper.ListPartnerPayments)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments", wrapper.MakePartnerPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-arrivals", wrapper.ListPartnerArrivals)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-payments/{id}", wrapper.GetPartnerPayment)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partner-payments/{id}/answer", wrapper.DecidePartnerPayment)
 
@@ -84565,6 +84707,45 @@ func (response GiveFromVaultdefaultApplicationProblemPlusJSONResponse) VisitGive
 	return err
 }
 
+type ListPartnerArrivalsRequestObject struct {
+	Params ListPartnerArrivalsParams
+}
+
+type ListPartnerArrivalsResponseObject interface {
+	VisitListPartnerArrivalsResponse(w http.ResponseWriter) error
+}
+
+type ListPartnerArrivals200JSONResponse PartnerArrivalList
+
+func (response ListPartnerArrivals200JSONResponse) VisitListPartnerArrivalsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPartnerArrivalsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPartnerArrivalsdefaultApplicationProblemPlusJSONResponse) VisitListPartnerArrivalsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetPartnerChoicesRequestObject struct {
 }
 
@@ -92855,6 +93036,9 @@ type StrictServerInterface interface {
 	// GiveFromVault Give cash from the vault to an open drawer
 	// (POST /offices/{id}/vault/give)
 	GiveFromVault(ctx context.Context, request GiveFromVaultRequestObject) (GiveFromVaultResponseObject, error)
+	// ListPartnerArrivals Money that came from other banks and wallets, the newest first
+	// (GET /partner-arrivals)
+	ListPartnerArrivals(ctx context.Context, request ListPartnerArrivalsRequestObject) (ListPartnerArrivalsResponseObject, error)
 	// GetPartnerChoices Which partner is used for what
 	// (GET /partner-choices)
 	GetPartnerChoices(ctx context.Context, request GetPartnerChoicesRequestObject) (GetPartnerChoicesResponseObject, error)
@@ -105863,6 +106047,32 @@ func (sh *strictHandler) GiveFromVault(w http.ResponseWriter, r *http.Request, i
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GiveFromVaultResponseObject); ok {
 		if err := validResponse.VisitGiveFromVaultResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPartnerArrivals operation middleware
+func (sh *strictHandler) ListPartnerArrivals(w http.ResponseWriter, r *http.Request, params ListPartnerArrivalsParams) {
+	var request ListPartnerArrivalsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPartnerArrivals(ctx, request.(ListPartnerArrivalsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPartnerArrivals")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPartnerArrivalsResponseObject); ok {
+		if err := validResponse.VisitListPartnerArrivalsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

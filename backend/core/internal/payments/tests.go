@@ -3,6 +3,7 @@ package payments
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 
@@ -63,6 +64,14 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 			return out, err
 		}
 		w.Settings = *in.Settings
+	}
+	if in.Kind == coreapi.TestReceived {
+		if w.Settings.Connection.Type != coreapi.ConnectSimulator {
+			return out, problem("partner_sends_it", "this test passes when the partner sends a signed payment to our test address")
+		}
+		// We play the partner, so only our side can be looked at.
+		ok := partners.Service(w.Settings, coreapi.ServiceReceive) != nil && slices.Contains(w.Settings.Access.May, coreapi.MaySend)
+		return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, map[bool]string{true: "paid", false: "the partner may not send money in these settings"}[ok], &user)
 	}
 	if w.Settings.Connection.TestAddress == "" && w.Settings.Connection.Type != coreapi.ConnectSimulator {
 		return out, problem("partner_not_ready", "this partner has no test address")
@@ -131,5 +140,5 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 		}
 		ok = r.Result == inside.ResultUnknown && second.Result == inside.ResultUnknown
 	}
-	return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, what, user)
+	return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, what, &user)
 }

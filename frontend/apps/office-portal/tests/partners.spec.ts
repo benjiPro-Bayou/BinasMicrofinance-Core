@@ -1,5 +1,5 @@
-import { get } from '../../../tests/accounts';
-import { pick } from '../../../tests/clients';
+import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addPerson, pick } from '../../../tests/clients';
 import { approve, change, put, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
@@ -136,7 +136,7 @@ test('a partner is tested, started, stopped and started again, and the money the
   await put(page, `/partners/${mine.id}/settings`, { number: 0, note: 'As the sample', settings }, 'POST');
 
   await page.goto(`${home}/${mine.id}`);
-  await expect(page.getByText('4 tests have not passed yet.')).toBeVisible();
+  await expect(page.getByText('5 tests have not passed yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start real payments' })).toBeDisabled();
   await page.getByRole('tab', { name: 'Settings' }).click();
   await page.getByLabel(/^Part\b/).first().selectOption('services');
@@ -148,8 +148,8 @@ test('a partner is tested, started, stopped and started again, and the money the
   await page.getByRole('button', { name: 'Run: Name of a receiver' }).click();
   await expect(page.getByText('Passed', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Tests' }).click();
-  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
-  await expect(page.getByText('Passed', { exact: true })).toHaveCount(4);
+  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer', 'A payment that the partner sends to us']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
+  await expect(page.getByText('Passed', { exact: true })).toHaveCount(5);
   await readable(page);
   await page.getByRole('tab', { name: 'Overview' }).click();
   await expect(page.getByText('All tests have passed.')).toBeVisible();
@@ -188,5 +188,22 @@ test('a partner is tested, started, stopped and started again, and the money the
   await page.reload();
   await expect(page.getByText('Enough', { exact: true })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Loads' })).toContainText('25,000.00');
+  await readable(page);
+});
+
+test('money that came from another bank is in the list', async ({ page }) => {
+  const client = await addPerson(page, 'Receiving');
+  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '100');
+  const reference = `IN-${word()}`;
+  // The partner sends it twice, and it counts once.
+  for (let n = 0; n < 2; n++) expect(await (await page.request.get(`/v1/test/partner-brings?reference=${reference}&number=${account.number}&amount=250.50`)).text()).toBe('');
+  expect((await get<{ account: { balance: string } }>(page, `/accounts/${account.id}`)).account.balance).toBe('350.50');
+  await page.goto('/office/accounting/partner-payments');
+  await page.getByRole('button', { name: 'Money that came in' }).click();
+  await page.getByLabel('Our reference or that of the partner').fill(reference);
+  const row = page.getByRole('table', { name: 'Money from other banks' }).getByRole('row').filter({ hasText: reference });
+  await expect(row).toContainText('Dawit Bekele, Sample Bank, ••7890');
+  await expect(row).toContainText('ETB 250.50');
+  await expect(row).toContainText('The partner owes it');
   await readable(page);
 });

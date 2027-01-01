@@ -70,6 +70,7 @@ func Messages() []messages.Kind {
 		client(tellPaid, "A payment to another bank arrived", "Payment sent", "[amount] arrived at [bank]. Reference [reference].", amount, bank, reference),
 		client(tellBack, "A payment to another bank came back", "Payment came back", "[amount] to [bank] could not be sent. The money is back in your account. Reference [reference].", amount, bank, reference),
 		client(tellWaits, "A payment to another bank waits for an answer", "Payment on its way", "[amount] to [bank] is on its way and not confirmed yet. Please do not send it again. Reference [reference].", amount, bank, reference),
+		client(tellCame, "Money came from another bank", "Money received", "[amount] came from [sender]. It is in your account now. Reference [reference].", amount, field("sender", "Sender", "Sample Person"), reference),
 		staff(alertCode, "A partner sent an unknown code", "[partner] sent a code that we do not know", "[partner] answered with the code [code]. Please add it to the settings of the partner. Until then such payments stay on hold.", partner, field("code", "Code", "94")),
 		staff(alertStopped, "A service of a partner stopped by itself", "[service] of [partner] stopped", "[partner] failed [count] times in a row, so [service] stopped by itself. Somebody has to open it again on the page of the partner.", partner, field("service", "Service", "send"), field("count", "Failures", "5")),
 		staff(alertDecide, "Nobody can ask a partner about a payment", "A payment to [partner] needs a decision", "[partner] gave no answer about the payment [reference], and we cannot ask by ourselves. Please call the partner and say what became of it.", partner, reference),
@@ -78,6 +79,7 @@ func Messages() []messages.Kind {
 }
 
 const (
+	tellCame     = "payments.client_received"
 	tellPaid     = "payments.client_arrived"
 	tellBack     = "payments.client_back"
 	tellWaits    = "payments.client_waits"

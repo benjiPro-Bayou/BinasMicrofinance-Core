@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Binas Core for partners
+  version: 1.0.0
+  description: |
+    How a bank, a switch, a wallet or a biller asks us. We give you an address, a code for your organisation, a key and a
+    key for signing, one pair for tests and another for real payments. You give us the addresses from which you ask.
+
+    **Every request is signed.** Send these headers:
+
+    | Header | Content |
+    |---|---|
+    | `Authorization` | `Bearer ` and your key |
+    | `Binas-Time` | The time now, as seconds since 1 January 1970 (UTC). We take a request up to 5 minutes before or after it |
+    | `Binas-Signature` | HMAC-SHA256 in hexadecimal, with your key for signing, over four lines: the time as in `Binas-Time`, the method, the path as it was sent (without the host), and the content exactly as it was sent. The lines are separated by one line feed. A request without content ends with the line feed after the path |
+
+    **A reference counts once.** The same request with the same reference gets the same answer and moves no money again. The
+    same reference with other content is refused. So when you get no answer, or an answer with status 503, send the same
+    request again, or ask for the payment with its reference. Never use a new reference for the same payment.
+
+    **The test area** is the same address with `test` in place of `live`, and has its own keys. It checks the keys, the
+    signature and the content, but books nothing: names are always "Test Person", and every payment that is complete is paid.
+servers:
+  - url: https://{host}/partner/v1/{institution}/{partner}/{area}
+    variables:
+      host: { default: partners.example }
+      institution: { default: institution, description: We tell you }
+      partner: { default: PARTNER, description: Your code. We tell you }
+      area: { default: test, enum: [test, live] }
+security:
+  - key: []
+paths:
+  /names:
+    post:
+      summary: Who owns this account
+      description: Ask it before a payment, so that your client can say yes to the name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerAsksName" }
+      responses:
+        "200":
+          description: The account can take money
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerHearsName" } } }
+        default: { $ref: "#/components/responses/Refused" }
+  /payments:
+    post:
+      summary: Money for an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerArrival" }
+      responses:
+        "200":
+          description: The money is in the account
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerArrived" } } }
+        default: { $ref: "#/components/responses/Refused" }
+  /payments/{reference}:
+    get:
+      summary: What became of a payment
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string }, description: Your reference }
+      responses:
+        "200":
+          description: The money is in the account. 404 payment_unknown means that no money came with this reference
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerArrived" } } }
+        default: { $ref: "#/components/responses/Refused" }
+  /balance:
+    get:
+      summary: What you have with us
+      description: Only for partners that keep money with us in advance.
+      responses:
+        "200":
+          description: Your money with us
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerBalance" } } }
+        default: { $ref: "#/components/responses/Refused" }
+components:
+  securitySchemes:
+    key: { type: http, scheme: bearer, description: "With a time and a signature, see above" }
+  responses:
+    Refused:
+      description: |
+        Nothing was booked, except perhaps after 503 (see above). The code says why: `closed` (401: address, key, time or
+        signature), `service_off` (403), `too_many` (429), `not_readable` (400), `not_complete`, `amount_wrong`,
+        `currency_wrong`, `over_limit`, `outside_hours`, `account_unknown`, `account_refused`, `deposit_low`, `open_full`
+        (422), `reference_used` (409), `payment_unknown` (404), `later` (503).
+      content: { application/json: { schema: { $ref: "#/components/schemas/Refusal" } } }
+  schemas:
+    PartnerAsksName:
+      type: object
+      additionalProperties: false
+      required: [number]
+      properties:
+        number: { type: string, description: The number of the account }
+        currency: { type: string, example: ETB }
+    PartnerHearsName:
+      type: object
+      required: [name, currency]
+      properties:
+        name: { type: string }
+        currency: { type: string }
+    PartnerArrival:
+      type: object
+      additionalProperties: false
+      required: [reference, number, amount, currency, from_name]
+      properties:
+        reference: { type: string, maxLength: 60, description: Yours. It counts once }
+        number: { type: string, description: The account that takes the money }
+        amount: { type: string, example: "250.00", description: With a point and no other sign }
+        currency: { type: string, example: ETB }
+        from_name: { type: string, maxLength: 200 }
+        from_number: { type: string, maxLength: 60 }
+        from_bank: { type: string, maxLength: 100 }
+        note: { type: string, maxLength: 140 }
+    PartnerArrived:
+      type: object
+      required: [reference, status]
+      properties:
+        reference: { type: string, description: Ours }
+        status: { type: string, enum: [paid] }
+    PartnerBalance:
+      type: object
+      required: [currency, balance, free]
+      properties:
+        currency: { type: string }
+        balance: { type: string }
+        free: { type: string, description: What can be used now }
+    Refusal:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

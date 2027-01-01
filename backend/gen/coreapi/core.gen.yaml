@@ -10013,6 +10013,25 @@ paths:
               schema: { $ref: "#/components/schemas/PartnerPaymentMade" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /partner-arrivals:
+    get:
+      operationId: listPartnerArrivals
+      summary: Money that came from other banks and wallets, the newest first
+      x-action: payments.payment.view
+      parameters:
+        - { name: partner, in: query, schema: { type: string, format: uuid } }
+        - { name: account, in: query, schema: { type: string, format: uuid } }
+        - { name: reference, in: query, schema: { type: string, maxLength: 60 }, description: Ours or that of the partner }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Money that came from other banks and wallets, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerArrivalList" }
+        default: { $ref: "#/components/responses/Problem" }
+
   /partner-payments/{id}:
     get:
       operationId: getPartnerPayment
@@ -19627,8 +19646,9 @@ components:
       description: "not_sent: the partner surely did not get it"
     PartnerTestKind:
       type: string
-      enum: [name_check, accepted, refused, no_answer]
-      x-enum-varnames: [TestNameCheck, TestAccepted, TestRefused, TestNoAnswer]
+      enum: [name_check, accepted, refused, no_answer, received]
+      x-enum-varnames: [TestNameCheck, TestAccepted, TestRefused, TestNoAnswer, TestReceived]
+      description: "received: a payment that the partner sends to our test address"
     PartnerTest:
       type: object
       required: [kind, ok]
@@ -19689,12 +19709,13 @@ components:
         hours: { type: array, items: { type: object, required: [hour, count], properties: { hour: { type: integer }, count: { type: integer } } } }
     PartnerMessage:
       type: object
-      required: [id, at, service, test, reference, sent, answered]
+      required: [id, at, service, test, came, reference, sent, answered]
       properties:
         id: { type: string, format: uuid }
         at: { type: string, format: date-time }
         service: { $ref: "#/components/schemas/PartnerServiceName" }
         test: { type: boolean }
+        came: { type: boolean, description: The partner asked us }
         reference: { type: string }
         amount: { type: string }
         took_ms: { type: integer }
@@ -19848,6 +19869,31 @@ components:
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/PartnerPayment" } }
+        next: { type: string }
+    PartnerArrival:
+      type: object
+      required: [id, reference, at, day, partner, partner_reference, office, account, currency, amount, from_name, settled]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        partner: { $ref: "#/components/schemas/Named" }
+        partner_reference: { type: string }
+        office: { $ref: "#/components/schemas/Named" }
+        account: { $ref: "#/components/schemas/CounterParty" }
+        currency: { type: string }
+        amount: { type: string }
+        from_name: { type: string }
+        from_bank: { type: string }
+        from_number: { type: string, description: Only its last digits }
+        note: { type: string }
+        settled: { type: boolean, description: The partner has paid it to us }
+    PartnerArrivalList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerArrival" } }
         next: { type: string }
     PartnerPaymentDecision:
       type: object

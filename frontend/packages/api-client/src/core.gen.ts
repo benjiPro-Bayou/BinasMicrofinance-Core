@@ -8837,6 +8837,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner-arrivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money that came from other banks and wallets, the newest first */
+        get: operations["listPartnerArrivals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-payments/{id}": {
         parameters: {
             query?: never;
@@ -17893,8 +17910,11 @@ export interface components {
          * @enum {string}
          */
         PartnerResult: "paid" | "failed" | "unknown" | "not_sent";
-        /** @enum {string} */
-        PartnerTestKind: "name_check" | "accepted" | "refused" | "no_answer";
+        /**
+         * @description received: a payment that the partner sends to our test address
+         * @enum {string}
+         */
+        PartnerTestKind: "name_check" | "accepted" | "refused" | "no_answer" | "received";
         PartnerTest: {
             kind: components["schemas"]["PartnerTestKind"];
             ok: boolean;
@@ -17962,6 +17982,8 @@ export interface components {
             at: string;
             service: components["schemas"]["PartnerServiceName"];
             test: boolean;
+            /** @description The partner asked us */
+            came: boolean;
             reference: string;
             amount?: string;
             took_ms?: number;
@@ -18125,6 +18147,31 @@ export interface components {
         };
         PartnerPaymentList: {
             items: components["schemas"]["PartnerPayment"][];
+            next?: string;
+        };
+        PartnerArrival: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            partner: components["schemas"]["Named"];
+            partner_reference: string;
+            office: components["schemas"]["Named"];
+            account: components["schemas"]["CounterParty"];
+            currency: string;
+            amount: string;
+            from_name: string;
+            from_bank?: string;
+            /** @description Only its last digits */
+            from_number?: string;
+            note?: string;
+            /** @description The partner has paid it to us */
+            settled: boolean;
+        };
+        PartnerArrivalList: {
+            items: components["schemas"]["PartnerArrival"][];
             next?: string;
         };
         PartnerPaymentDecision: {
@@ -34068,6 +34115,35 @@ export interface operations {
                 };
             };
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPartnerArrivals: {
+        parameters: {
+            query?: {
+                partner?: string;
+                account?: string;
+                /** @description Ours or that of the partner */
+                reference?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Money that came from other banks and wallets, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerArrivalList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

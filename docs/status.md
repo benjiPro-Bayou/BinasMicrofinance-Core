@@ -1289,6 +1289,27 @@ Limits:
 - **No real partner was ever connected.** There is no contract. Everything was tried against partners that we play ourselves.
 - The program speaks JSON, XML, ISO 20022 and ISO 8583 messages. Real switches differ in details, so each one needs its own
   settings and tests. Files by SFTP come with the third part.
-- Money from other banks to our clients, settlement with the partner, matching, returns and bills are the third part.
+- Settlement with the partner, matching, returns and bills are not there yet.
 - When money cannot be given back because the account was closed meanwhile, the payment stays on hold and is tried again.
 - An institution that exists already must give its roles the rights "Payments to other banks".
+
+## 3A Partners, the third part: money comes in
+
+The door through which partners ask us, money from other banks for our clients, and its list. The agreement that a partner
+reads is `contracts/partners/partner.yaml`. Page: Accounting, Partner payments, Money that came in. Decision 45 says why it
+is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.3 a partner that only takes money brings none, and hears that the service is off | `TestHowAPartnerPaysIn` | That a partner which only brings money gets none, and returns both ways, come with the returns |
+| A19.11 before real money comes, one signed test payment of the partner must have arrived | `TestPartnerNeedsItsSecret`, `TestHowAPartnerPaysIn`, `partners.spec.ts` | The test of a return comes with the returns |
+| A19.15 a wrong signature, an unknown address or a repeated reference makes no new payment | `TestTheDoorForPartners`, `TestManyTries`, `TestMoneyComesIn` | |
+
+Limits:
+
+- **No real partner ever asked.** Everything was tried with messages that we signed ourselves.
+- The agreement is ours, in JSON. A switch that pushes ISO 20022 or ISO 8583 messages to its members needs its own
+  translation before it can bring money.
+- The number of requests in a minute is counted in each of the two partner servers, so a partner can reach up to twice
+  its limit.
+- The entry for partners is checked in its settings only. It was not tried on live machines.
