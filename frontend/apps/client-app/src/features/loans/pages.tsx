@@ -39,6 +39,8 @@ export function Loan() {
             <Facts bare rows={[[t('To pay until the end, with interest'), show(d.open)], [t('Paid until now'), show(d.paid.total)]]} />
           </Card>
           <Pairs rows={[[t('Number'), a.number], [t('Paid out on'), dayText(a.opened_on)], [t('Loan'), amountText(a.amount ?? '0')], [t('Interest'), t('{rate}% a year', { rate: d.rate })], [t('Interest in all'), amountText(d.charged.interest)], [t('Fees and penalties'), amountText(d.charged.fees)]]} />
+          {d.share ? <Note>{t('Each evening {n}% of what came into this account that day pays the loan back.', { n: d.share })}</Note> : null}
+          {d.give_back_until ? <Button kind="plain" label={t('Give the loan back')} onPress={() => go.to('GiveBack', { id })} /> : null}
           <Charges list={d.fees} currency={a.currency} />
           {d.guarantors.length ? <><H>{t('Guarantors')}</H><Facts rows={d.guarantors.map((g) => [g.name, `${a.currency} ${amountText(g.amount)}`])} /></> : null}
           <H eye={d.lines.length ? <Eye on={seen(linesKey)} of={t('the amounts of the payments')} onPress={() => flip(linesKey)} /> : undefined}>{t('Latest')}</H>

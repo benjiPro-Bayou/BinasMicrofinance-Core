@@ -36,12 +36,12 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'secrets.secret': ['secrets-vault'], 'secrets.key': ['secrets-vault'],
   'setup.step': ['setup-wizard'],
-  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.service': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'], 'miniapps.app': ['mini-apps'],
+  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.service': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'], 'miniapps.app': ['mini-apps'], 'phoneloans.offer': ['phone-loans'],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 
 const accounting: Record<string, [path: string, own?: boolean]> = {
-  'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
+  'wallets.cover': ['mobile-wallets'], 'ledger.account': ['chart-of-accounts', true], 'ledger.mapping': ['activity-mappings'], 'ledger.rule': ['accounting-rules'], 'ledger.entry': ['new-entry'], 'ledger.opening': ['opening-balances'],
   'ledger.closing': ['closures'], 'ledger.year': ['closures?tab=year'], 'ledger.suspense': ['suspense', true],
   'provisions.month': ['provisions', true], 'provisions.entry': ['provisions', true], 'provisions.rule': ['provisions'], 'possible.debt': ['possible-debts', true],
   'payments.load': ['prefunded-accounts', true], 'payments.payment': ['partner-payments', true],

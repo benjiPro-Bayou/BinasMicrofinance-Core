@@ -22,6 +22,7 @@ import (
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
+	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
@@ -135,6 +136,8 @@ type Module struct {
 	TellClient func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, client uuid.UUID, kind string, values func(language string) map[string]string) (bool, error)
 	// TellPhone sends one to somebody who is no client.
 	TellPhone func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, phone personal.Text, kind string, values map[string]string) error
+	// CameBack hears of a payment whose whole money is back in the account.
+	CameBack  func(ctx context.Context, tx pgx.Tx, c change.Record, payment uuid.UUID) error
 	TellStaff func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, may action.Name, offices []uuid.UUID, kind string, values map[string]string) error
 }
 

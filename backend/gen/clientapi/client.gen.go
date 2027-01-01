@@ -387,6 +387,78 @@ func (e PhoneSystem) Valid() bool {
 	}
 }
 
+// Defines values for PhoneLoanKind.
+const (
+	PhoneLoanAdvance PhoneLoanKind = "advance"
+	PhoneLoanCash    PhoneLoanKind = "cash"
+	PhoneLoanLater   PhoneLoanKind = "pay_later"
+)
+
+// Valid indicates whether the value is a known member of the PhoneLoanKind enum.
+func (e PhoneLoanKind) Valid() bool {
+	switch e {
+	case PhoneLoanAdvance:
+		return true
+	case PhoneLoanCash:
+		return true
+	case PhoneLoanLater:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneLoanUnit.
+const (
+	PhoneLoanDays   PhoneLoanUnit = "days"
+	PhoneLoanMonths PhoneLoanUnit = "months"
+	PhoneLoanWeeks  PhoneLoanUnit = "weeks"
+)
+
+// Valid indicates whether the value is a known member of the PhoneLoanUnit enum.
+func (e PhoneLoanUnit) Valid() bool {
+	switch e {
+	case PhoneLoanDays:
+		return true
+	case PhoneLoanMonths:
+		return true
+	case PhoneLoanWeeks:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneLoanWhyNot.
+const (
+	NoIncome    PhoneLoanWhyNot = "income"
+	NoLate      PhoneLoanWhyNot = "late"
+	NoLevel     PhoneLoanWhyNot = "level"
+	NoNewClient PhoneLoanWhyNot = "new_client"
+	NoNewPhone  PhoneLoanWhyNot = "new_phone"
+	NoRunning   PhoneLoanWhyNot = "running"
+)
+
+// Valid indicates whether the value is a known member of the PhoneLoanWhyNot enum.
+func (e PhoneLoanWhyNot) Valid() bool {
+	switch e {
+	case NoIncome:
+		return true
+	case NoLate:
+		return true
+	case NoLevel:
+		return true
+	case NoNewClient:
+		return true
+	case NoNewPhone:
+		return true
+	case NoRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProductUnit.
 const (
 	Days   ProductUnit = "days"
@@ -702,6 +774,9 @@ type Account struct {
 	Product  string       `json:"product"`
 	Shares   *int64       `json:"shares,omitempty"`
 	State    AccountState `json:"state"`
+
+	// Wallet It is a mobile wallet
+	Wallet *bool `json:"wallet,omitempty"`
 }
 
 // AccountState defines model for Account.State.
@@ -1010,6 +1085,12 @@ type Done struct {
 	Done bool `json:"done"`
 }
 
+// FactLine defines model for FactLine.
+type FactLine struct {
+	Name string `json:"name"`
+	Says string `json:"says"`
+}
+
 // Fee defines model for Fee.
 type Fee struct {
 	Amount string `json:"amount"`
@@ -1167,10 +1248,13 @@ type LoanPage struct {
 	Charged LoanSum `json:"charged"`
 
 	// Fees At the start
-	Fees       []Fee  `json:"fees"`
-	Guarantors []Fee  `json:"guarantors"`
-	LateDays   int    `json:"late_days"`
-	Lines      []Line `json:"lines"`
+	Fees []Fee `json:"fees"`
+
+	// GiveBackUntil A day without a time, always in the Gregorian calendar
+	GiveBackUntil *Day   `json:"give_back_until,omitempty"`
+	Guarantors    []Fee  `json:"guarantors"`
+	LateDays      int    `json:"late_days"`
+	Lines         []Line `json:"lines"`
 
 	// Open All that is still to pay when everything is paid on its day
 	Open         string        `json:"open"`
@@ -1179,6 +1263,9 @@ type LoanPage struct {
 	Payments     int           `json:"payments"`
 	Plan         []LoanPayment `json:"plan"`
 	Rate         string        `json:"rate"`
+
+	// Share Percent of what comes in each day that pays this loan
+	Share *int `json:"share,omitempty"`
 }
 
 // LoanPayment defines model for LoanPayment.
@@ -1440,6 +1527,19 @@ type PayForm struct {
 // PayKind defines model for PayKind.
 type PayKind string
 
+// PayLater A loan pays this. Only for bills and orders
+type PayLater struct {
+	Count    *int   `json:"count,omitempty"`
+	Language string `json:"language"`
+
+	// LoanId The app makes it up
+	LoanId  openapi_types.UUID `json:"loan_id"`
+	OfferId openapi_types.UUID `json:"offer_id"`
+
+	// Terms Of the facts that the client read
+	Terms string `json:"terms"`
+}
+
 // PayPlaces defines model for PayPlaces.
 type PayPlaces struct {
 	Banks   []PayBank   `json:"banks"`
@@ -1507,9 +1607,12 @@ type PayYes struct {
 	Category *PayCategory `json:"category,omitempty"`
 
 	// Id Of the question
-	Id    openapi_types.UUID `json:"id"`
-	Pin   PIN                `json:"pin"`
-	Proof Proof              `json:"proof"`
+	Id openapi_types.UUID `json:"id"`
+
+	// Later A loan pays this. Only for bills and orders
+	Later *PayLater `json:"later,omitempty"`
+	Pin   PIN       `json:"pin"`
+	Proof Proof     `json:"proof"`
 
 	// Total To which the client said yes
 	Total string `json:"total"`
@@ -1557,6 +1660,84 @@ type Phone struct {
 // PhoneSystem defines model for Phone.System.
 type PhoneSystem string
 
+// PhoneLoan defines model for PhoneLoan.
+type PhoneLoan struct {
+	// Count As usual
+	Count    int                `json:"count"`
+	Counts   []int              `json:"counts"`
+	Currency string             `json:"currency"`
+	Every    *int               `json:"every,omitempty"`
+	Id       openapi_types.UUID `json:"id"`
+	Kind     PhoneLoanKind      `json:"kind"`
+	Least    string             `json:"least"`
+
+	// Most For this client today
+	Most   string           `json:"most"`
+	Name   string           `json:"name"`
+	Share  *int             `json:"share,omitempty"`
+	Text   *string          `json:"text,omitempty"`
+	Unit   *PhoneLoanUnit   `json:"unit,omitempty"`
+	WhyNot *PhoneLoanWhyNot `json:"why_not,omitempty"`
+}
+
+// PhoneLoanKind defines model for PhoneLoan.Kind.
+type PhoneLoanKind string
+
+// PhoneLoanUnit defines model for PhoneLoan.Unit.
+type PhoneLoanUnit string
+
+// PhoneLoanWhyNot defines model for PhoneLoan.WhyNot.
+type PhoneLoanWhyNot string
+
+// PhoneLoanFacts The same sheet that staff reads with a client in a branch
+type PhoneLoanFacts struct {
+	Amount string `json:"amount"`
+
+	// Apart Taken from the account at the start
+	Apart      string     `json:"apart"`
+	Costs      []FactLine `json:"costs"`
+	Currency   string     `json:"currency"`
+	GoodToKnow []FactLine `json:"good_to_know"`
+
+	// InLanguage False: nobody wrote the words in this language yet
+	InLanguage bool          `json:"in_language"`
+	Payout     string        `json:"payout"`
+	Plan       []LoanPayment `json:"plan"`
+	Repaid     string        `json:"repaid"`
+	Share      *int          `json:"share,omitempty"`
+
+	// Terms The yes names them so that nothing changes in between
+	Terms string `json:"terms"`
+	Title string `json:"title"`
+}
+
+// PhoneLoanQuestion defines model for PhoneLoanQuestion.
+type PhoneLoanQuestion struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    string             `json:"amount"`
+	Count     *int               `json:"count,omitempty"`
+	Language  string             `json:"language"`
+}
+
+// PhoneLoanYes defines model for PhoneLoanYes.
+type PhoneLoanYes struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    string             `json:"amount"`
+	Count     *int               `json:"count,omitempty"`
+	Language  string             `json:"language"`
+
+	// LoanId The app makes it up
+	LoanId openapi_types.UUID `json:"loan_id"`
+	Pin    PIN                `json:"pin"`
+	Proof  Proof              `json:"proof"`
+	Terms  string             `json:"terms"`
+}
+
+// PhoneLoans defines model for PhoneLoans.
+type PhoneLoans struct {
+	Items []PhoneLoan `json:"items"`
+}
+
 // PhoneNumber The name of the phone, such as BC-…
 type PhoneNumber = string
 
@@ -1576,6 +1757,11 @@ type PhoneOfClient struct {
 // Phones defines model for Phones.
 type Phones struct {
 	Items []PhoneOfClient `json:"items"`
+}
+
+// PinInput defines model for PinInput.
+type PinInput struct {
+	Pin PIN `json:"pin"`
 }
 
 // Problem defines model for Problem.
@@ -1968,6 +2154,32 @@ type TryStep string
 // Username defines model for Username.
 type Username = string
 
+// WalletChoice defines model for WalletChoice.
+type WalletChoice struct {
+	BalanceMost *string            `json:"balance_most,omitempty"`
+	Currency    string             `json:"currency"`
+	DayMost     *string            `json:"day_most,omitempty"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+
+	// Phone The number that the wallet belongs to. Only its end
+	Phone string  `json:"phone"`
+	Text  *string `json:"text,omitempty"`
+}
+
+// WalletChoices defines model for WalletChoices.
+type WalletChoices struct {
+	Items []WalletChoice `json:"items"`
+}
+
+// WalletOpen defines model for WalletOpen.
+type WalletOpen struct {
+	// Id The app makes it up
+	Id        openapi_types.UUID `json:"id"`
+	Pin       PIN                `json:"pin"`
+	ProductId openapi_types.UUID `json:"product_id"`
+}
+
 // Ways The inbox of the app and messages about safety cannot be switched off
 type Ways struct {
 	Email bool `json:"email"`
@@ -2005,6 +2217,11 @@ type ListPaymentsParams struct {
 // MakeReceiptFileParams defines parameters for MakeReceiptFile.
 type MakeReceiptFileParams struct {
 	Language *string `form:"language,omitempty" json:"language,omitempty"`
+}
+
+// ListPhoneLoansParams defines parameters for ListPhoneLoans.
+type ListPhoneLoansParams struct {
+	Language string `form:"language" json:"language"`
 }
 
 // GetStatementParams defines parameters for GetStatement.
@@ -2047,6 +2264,9 @@ type JoinJSONRequestBody = JoinInput
 // AskLoanCostJSONRequestBody defines body for AskLoanCost for application/json ContentType.
 type AskLoanCostJSONRequestBody = LoanCostInput
 
+// GiveLoanBackJSONRequestBody defines body for GiveLoanBack for application/json ContentType.
+type GiveLoanBackJSONRequestBody = PinInput
+
 // StopPhoneJSONRequestBody defines body for StopPhone for application/json ContentType.
 type StopPhoneJSONRequestBody = StopInput
 
@@ -2080,6 +2300,12 @@ type FindReceiverJSONRequestBody = ReceiverQuestion
 // SetPaymentCategoryJSONRequestBody defines body for SetPaymentCategory for application/json ContentType.
 type SetPaymentCategoryJSONRequestBody = CategoryInput
 
+// CostPhoneLoanJSONRequestBody defines body for CostPhoneLoan for application/json ContentType.
+type CostPhoneLoanJSONRequestBody = PhoneLoanQuestion
+
+// TakePhoneLoanJSONRequestBody defines body for TakePhoneLoan for application/json ContentType.
+type TakePhoneLoanJSONRequestBody = PhoneLoanYes
+
 // GetQuestionsJSONRequestBody defines body for GetQuestions for application/json ContentType.
 type GetQuestionsJSONRequestBody = LookInput
 
@@ -2109,6 +2335,9 @@ type GivePINJSONRequestBody = PINInput
 
 // GiveProofJSONRequestBody defines body for GiveProof for application/json ContentType.
 type GiveProofJSONRequestBody = ProofInput
+
+// OpenWalletJSONRequestBody defines body for OpenWallet for application/json ContentType.
+type OpenWalletJSONRequestBody = WalletOpen
 
 // SaveWaysJSONRequestBody defines body for SaveWays for application/json ContentType.
 type SaveWaysJSONRequestBody = Ways
@@ -2184,6 +2413,9 @@ type ServerInterface interface {
 	// GetLoan One own loan with its plan
 	// (GET /loans/{id})
 	GetLoan(w http.ResponseWriter, r *http.Request, id Id)
+	// GiveLoanBack Give a new loan back in its first days without any cost
+	// (POST /loans/{id}/give-back)
+	GiveLoanBack(w http.ResponseWriter, r *http.Request, id Id)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -2241,6 +2473,15 @@ type ServerInterface interface {
 	// MakeReceiptFile The receipt as a file
 	// (GET /payments/{id}/file)
 	MakeReceiptFile(w http.ResponseWriter, r *http.Request, id Id, params MakeReceiptFileParams)
+	// ListPhoneLoans Loans that this client can take on the phone
+	// (GET /phone-loans)
+	ListPhoneLoans(w http.ResponseWriter, r *http.Request, params ListPhoneLoansParams)
+	// CostPhoneLoan The facts of such a loan before the client takes it
+	// (POST /phone-loans/{id}/cost)
+	CostPhoneLoan(w http.ResponseWriter, r *http.Request, id Id)
+	// TakePhoneLoan Take the loan. The money comes at once
+	// (POST /phone-loans/{id}/take)
+	TakePhoneLoan(w http.ResponseWriter, r *http.Request, id Id)
 	// ListProducts What a client can ask for
 	// (GET /products)
 	ListProducts(w http.ResponseWriter, r *http.Request)
@@ -2301,6 +2542,12 @@ type ServerInterface interface {
 	// GiveProof How the client shows who it is
 	// (POST /try/proof)
 	GiveProof(w http.ResponseWriter, r *http.Request)
+	// ListWallets Wallets that this client can open
+	// (GET /wallets)
+	ListWallets(w http.ResponseWriter, r *http.Request)
+	// OpenWallet Open a wallet at once without staff
+	// (POST /wallets)
+	OpenWallet(w http.ResponseWriter, r *http.Request)
 	// GetWays On which other ways messages come
 	// (GET /ways)
 	GetWays(w http.ResponseWriter, r *http.Request)
@@ -2750,6 +2997,32 @@ func (siw *ServerInterfaceWrapper) GetLoan(w http.ResponseWriter, r *http.Reques
 	handler.ServeHTTP(w, r)
 }
 
+// GiveLoanBack operation middleware
+func (siw *ServerInterfaceWrapper) GiveLoanBack(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GiveLoanBack(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMe operation middleware
 func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
 
@@ -3161,6 +3434,91 @@ func (siw *ServerInterfaceWrapper) MakeReceiptFile(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListPhoneLoans operation middleware
+func (siw *ServerInterfaceWrapper) ListPhoneLoans(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPhoneLoansParams
+
+	// ------------- Required query parameter "language" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "language", r.URL.Query(), &params.Language, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "language"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "language", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPhoneLoans(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CostPhoneLoan operation middleware
+func (siw *ServerInterfaceWrapper) CostPhoneLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CostPhoneLoan(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TakePhoneLoan operation middleware
+func (siw *ServerInterfaceWrapper) TakePhoneLoan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TakePhoneLoan(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListProducts operation middleware
 func (siw *ServerInterfaceWrapper) ListProducts(w http.ResponseWriter, r *http.Request) {
 
@@ -3522,6 +3880,34 @@ func (siw *ServerInterfaceWrapper) GiveProof(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// ListWallets operation middleware
+func (siw *ServerInterfaceWrapper) ListWallets(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListWallets(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenWallet operation middleware
+func (siw *ServerInterfaceWrapper) OpenWallet(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenWallet(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetWays operation middleware
 func (siw *ServerInterfaceWrapper) GetWays(w http.ResponseWriter, r *http.Request) {
 
@@ -3708,6 +4094,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/find", wrapper.FindReceiver)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/ask", wrapper.AskPayment)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay", wrapper.MakePayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/wallets", wrapper.ListWallets)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/wallets", wrapper.OpenWallet)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/phone-loans", wrapper.ListPhoneLoans)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-loans/{id}/cost", wrapper.CostPhoneLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-loans/{id}/take", wrapper.TakePhoneLoan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/loans/{id}/give-back", wrapper.GiveLoanBack)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/mini-apps", wrapper.ListMiniApps)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/open", wrapper.OpenMiniApp)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/mini-apps/{id}/shares", wrapper.ShareWithMiniApp)
@@ -4633,6 +5025,46 @@ func (response GetLoandefaultApplicationProblemPlusJSONResponse) VisitGetLoanRes
 	return err
 }
 
+type GiveLoanBackRequestObject struct {
+	Id   Id `json:"id"`
+	Body *GiveLoanBackJSONRequestBody
+}
+
+type GiveLoanBackResponseObject interface {
+	VisitGiveLoanBackResponse(w http.ResponseWriter) error
+}
+
+type GiveLoanBack200JSONResponse Done
+
+func (response GiveLoanBack200JSONResponse) VisitGiveLoanBackResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GiveLoanBackdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GiveLoanBackdefaultApplicationProblemPlusJSONResponse) VisitGiveLoanBackResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetMeRequestObject struct {
 }
 
@@ -5365,6 +5797,125 @@ type MakeReceiptFiledefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response MakeReceiptFiledefaultApplicationProblemPlusJSONResponse) VisitMakeReceiptFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPhoneLoansRequestObject struct {
+	Params ListPhoneLoansParams
+}
+
+type ListPhoneLoansResponseObject interface {
+	VisitListPhoneLoansResponse(w http.ResponseWriter) error
+}
+
+type ListPhoneLoans200JSONResponse PhoneLoans
+
+func (response ListPhoneLoans200JSONResponse) VisitListPhoneLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPhoneLoansdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPhoneLoansdefaultApplicationProblemPlusJSONResponse) VisitListPhoneLoansResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CostPhoneLoanRequestObject struct {
+	Id   Id `json:"id"`
+	Body *CostPhoneLoanJSONRequestBody
+}
+
+type CostPhoneLoanResponseObject interface {
+	VisitCostPhoneLoanResponse(w http.ResponseWriter) error
+}
+
+type CostPhoneLoan200JSONResponse PhoneLoanFacts
+
+func (response CostPhoneLoan200JSONResponse) VisitCostPhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CostPhoneLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CostPhoneLoandefaultApplicationProblemPlusJSONResponse) VisitCostPhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakePhoneLoanRequestObject struct {
+	Id   Id `json:"id"`
+	Body *TakePhoneLoanJSONRequestBody
+}
+
+type TakePhoneLoanResponseObject interface {
+	VisitTakePhoneLoanResponse(w http.ResponseWriter) error
+}
+
+type TakePhoneLoan200JSONResponse Done
+
+func (response TakePhoneLoan200JSONResponse) VisitTakePhoneLoanResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TakePhoneLoandefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TakePhoneLoandefaultApplicationProblemPlusJSONResponse) VisitTakePhoneLoanResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -6150,6 +6701,83 @@ func (response GiveProofdefaultApplicationProblemPlusJSONResponse) VisitGiveProo
 	return err
 }
 
+type ListWalletsRequestObject struct {
+}
+
+type ListWalletsResponseObject interface {
+	VisitListWalletsResponse(w http.ResponseWriter) error
+}
+
+type ListWallets200JSONResponse WalletChoices
+
+func (response ListWallets200JSONResponse) VisitListWalletsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWalletsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListWalletsdefaultApplicationProblemPlusJSONResponse) VisitListWalletsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenWalletRequestObject struct {
+	Body *OpenWalletJSONRequestBody
+}
+
+type OpenWalletResponseObject interface {
+	VisitOpenWalletResponse(w http.ResponseWriter) error
+}
+
+type OpenWallet200JSONResponse Done
+
+func (response OpenWallet200JSONResponse) VisitOpenWalletResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenWalletdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenWalletdefaultApplicationProblemPlusJSONResponse) VisitOpenWalletResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetWaysRequestObject struct {
 }
 
@@ -6298,6 +6926,9 @@ type StrictServerInterface interface {
 	// GetLoan One own loan with its plan
 	// (GET /loans/{id})
 	GetLoan(ctx context.Context, request GetLoanRequestObject) (GetLoanResponseObject, error)
+	// GiveLoanBack Give a new loan back in its first days without any cost
+	// (POST /loans/{id}/give-back)
+	GiveLoanBack(ctx context.Context, request GiveLoanBackRequestObject) (GiveLoanBackResponseObject, error)
 	// GetMe Who is signed in
 	// (GET /me)
 	GetMe(ctx context.Context, request GetMeRequestObject) (GetMeResponseObject, error)
@@ -6355,6 +6986,15 @@ type StrictServerInterface interface {
 	// MakeReceiptFile The receipt as a file
 	// (GET /payments/{id}/file)
 	MakeReceiptFile(ctx context.Context, request MakeReceiptFileRequestObject) (MakeReceiptFileResponseObject, error)
+	// ListPhoneLoans Loans that this client can take on the phone
+	// (GET /phone-loans)
+	ListPhoneLoans(ctx context.Context, request ListPhoneLoansRequestObject) (ListPhoneLoansResponseObject, error)
+	// CostPhoneLoan The facts of such a loan before the client takes it
+	// (POST /phone-loans/{id}/cost)
+	CostPhoneLoan(ctx context.Context, request CostPhoneLoanRequestObject) (CostPhoneLoanResponseObject, error)
+	// TakePhoneLoan Take the loan. The money comes at once
+	// (POST /phone-loans/{id}/take)
+	TakePhoneLoan(ctx context.Context, request TakePhoneLoanRequestObject) (TakePhoneLoanResponseObject, error)
 	// ListProducts What a client can ask for
 	// (GET /products)
 	ListProducts(ctx context.Context, request ListProductsRequestObject) (ListProductsResponseObject, error)
@@ -6415,6 +7055,12 @@ type StrictServerInterface interface {
 	// GiveProof How the client shows who it is
 	// (POST /try/proof)
 	GiveProof(ctx context.Context, request GiveProofRequestObject) (GiveProofResponseObject, error)
+	// ListWallets Wallets that this client can open
+	// (GET /wallets)
+	ListWallets(ctx context.Context, request ListWalletsRequestObject) (ListWalletsResponseObject, error)
+	// OpenWallet Open a wallet at once without staff
+	// (POST /wallets)
+	OpenWallet(ctx context.Context, request OpenWalletRequestObject) (OpenWalletResponseObject, error)
 	// GetWays On which other ways messages come
 	// (GET /ways)
 	GetWays(ctx context.Context, request GetWaysRequestObject) (GetWaysResponseObject, error)
@@ -7110,6 +7756,39 @@ func (sh *strictHandler) GetLoan(w http.ResponseWriter, r *http.Request, id Id) 
 	}
 }
 
+// GiveLoanBack operation middleware
+func (sh *strictHandler) GiveLoanBack(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GiveLoanBackRequestObject
+
+	request.Id = id
+
+	var body GiveLoanBackJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GiveLoanBack(ctx, request.(GiveLoanBackRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GiveLoanBack")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GiveLoanBackResponseObject); ok {
+		if err := validResponse.VisitGiveLoanBackResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetMe operation middleware
 func (sh *strictHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	var request GetMeRequestObject
@@ -7655,6 +8334,98 @@ func (sh *strictHandler) MakeReceiptFile(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(MakeReceiptFileResponseObject); ok {
 		if err := validResponse.VisitMakeReceiptFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPhoneLoans operation middleware
+func (sh *strictHandler) ListPhoneLoans(w http.ResponseWriter, r *http.Request, params ListPhoneLoansParams) {
+	var request ListPhoneLoansRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPhoneLoans(ctx, request.(ListPhoneLoansRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPhoneLoans")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPhoneLoansResponseObject); ok {
+		if err := validResponse.VisitListPhoneLoansResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CostPhoneLoan operation middleware
+func (sh *strictHandler) CostPhoneLoan(w http.ResponseWriter, r *http.Request, id Id) {
+	var request CostPhoneLoanRequestObject
+
+	request.Id = id
+
+	var body CostPhoneLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CostPhoneLoan(ctx, request.(CostPhoneLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CostPhoneLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CostPhoneLoanResponseObject); ok {
+		if err := validResponse.VisitCostPhoneLoanResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TakePhoneLoan operation middleware
+func (sh *strictHandler) TakePhoneLoan(w http.ResponseWriter, r *http.Request, id Id) {
+	var request TakePhoneLoanRequestObject
+
+	request.Id = id
+
+	var body TakePhoneLoanJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TakePhoneLoan(ctx, request.(TakePhoneLoanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TakePhoneLoan")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TakePhoneLoanResponseObject); ok {
+		if err := validResponse.VisitTakePhoneLoanResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -8213,6 +8984,61 @@ func (sh *strictHandler) GiveProof(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GiveProofResponseObject); ok {
 		if err := validResponse.VisitGiveProofResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWallets operation middleware
+func (sh *strictHandler) ListWallets(w http.ResponseWriter, r *http.Request) {
+	var request ListWalletsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListWallets(ctx, request.(ListWalletsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWallets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListWalletsResponseObject); ok {
+		if err := validResponse.VisitListWalletsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenWallet operation middleware
+func (sh *strictHandler) OpenWallet(w http.ResponseWriter, r *http.Request) {
+	var request OpenWalletRequestObject
+
+	var body OpenWalletJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenWallet(ctx, request.(OpenWalletRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenWallet")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenWalletResponseObject); ok {
+		if err := validResponse.VisitOpenWalletResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

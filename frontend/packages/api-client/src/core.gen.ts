@@ -9206,6 +9206,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All mobile wallets together, and the money that is held for them */
+        get: operations["getWallets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallets/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was in the wallets and what was held for them at the end of each day */
+        get: operations["listWalletDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallets/{currency}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say on which account the money for the wallets lies */
+        put: operations["saveWalletCover"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wallets/{currency}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book what the bank moved to the account of the wallets, or back from it */
+        post: operations["moveWalletMoney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans that clients take on the phone without staff */
+        get: operations["listPhoneLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a loan that clients take on the phone */
+        put: operations["savePhoneLoan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give no more loans of this kind from now on
+         * @description It works at once and a second person looks at it afterwards. Loans that
+         *     are paid out go on.
+         */
+        post: operations["stopPhoneLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/my-menus": {
         parameters: {
             query?: never;
@@ -19518,6 +19641,151 @@ export interface components {
             /** @description How many clients opened it */
             clients: number;
             waits?: components["schemas"]["Waits"];
+        };
+        WalletState: {
+            items: components["schemas"]["WalletSums"][];
+        };
+        WalletSums: {
+            currency: string;
+            products: components["schemas"]["Named"][];
+            /**
+             * Format: int64
+             * @description So many are open
+             */
+            wallets: number;
+            /** @description In all of them together */
+            total: string;
+            /** @description Products that are no wallets and use the same ledger account */
+            mixed: string[];
+            cover?: components["schemas"]["WalletCover"];
+            /** @description On the account for the wallets */
+            held?: string;
+            /** @description Below zero more is held than needed */
+            missing?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        WalletCover: {
+            version: components["schemas"]["Version"];
+            /** @description The account that only has money for the wallets */
+            held: components["schemas"]["Named"];
+            /** @description From where it comes and where it goes back */
+            own: components["schemas"]["Named"];
+            /** @description The night books the difference between the two */
+            automatic: boolean;
+        };
+        WalletCoverInput: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            held_id: string;
+            /** Format: uuid */
+            own_id: string;
+            automatic: boolean;
+        };
+        WalletMove: {
+            /** @enum {string} */
+            way: "to_wallets" | "back";
+            amount: components["schemas"]["Amount"];
+            /** @description Of the transfer at the bank */
+            reference: string;
+            note?: string;
+        };
+        WalletDay: {
+            day: components["schemas"]["Day"];
+            /** Format: int64 */
+            wallets: number;
+            total: string;
+            held?: string;
+            missing?: string;
+            /** @description What the night booked by itself */
+            moved?: string;
+        };
+        WalletDayList: {
+            items: components["schemas"]["WalletDay"][];
+        };
+        /**
+         * @description cash: money into an account; pay_later: it pays a bill or an order; advance: a share of what comes in pays it back
+         * @enum {string}
+         */
+        PhoneLoanKind: "cash" | "pay_later" | "advance";
+        PhoneLoanOfferInput: {
+            version: components["schemas"]["Version"];
+            names: components["schemas"]["MenuTexts"];
+            texts: components["schemas"]["MenuTexts"];
+            kind: components["schemas"]["PhoneLoanKind"];
+            /** Format: uuid */
+            product_id: string;
+            /**
+             * Format: uuid
+             * @description Who looks after these loans
+             */
+            officer_id: string;
+            least: components["schemas"]["Amount"];
+            /** @description The most for the first loan */
+            first: components["schemas"]["Amount"];
+            /** @description Percent more for each loan that was paid back well */
+            step: number;
+            most: components["schemas"]["Amount"];
+            /** @description How many payments the client can choose. Empty: as the product says */
+            counts: number[];
+            /** @description Of what comes in during a usual month a loan is not more than this */
+            income_percent: number;
+            /** @description So many months back the program looks at what came in */
+            months: number;
+            /** @description So many days somebody is a client before */
+            days_least: number;
+            level_least: number;
+            /** @description Of an advance. Percent of what comes in each day that pays it back */
+            share?: number;
+            position: number;
+            active: boolean;
+        };
+        PhoneLoanOffer: {
+            version: components["schemas"]["Version"];
+            names: components["schemas"]["MenuTexts"];
+            texts: components["schemas"]["MenuTexts"];
+            kind: components["schemas"]["PhoneLoanKind"];
+            /** Format: uuid */
+            product_id: string;
+            /**
+             * Format: uuid
+             * @description Who looks after these loans
+             */
+            officer_id: string;
+            least: components["schemas"]["Amount"];
+            /** @description The most for the first loan */
+            first: components["schemas"]["Amount"];
+            /** @description Percent more for each loan that was paid back well */
+            step: number;
+            most: components["schemas"]["Amount"];
+            /** @description How many payments the client can choose. Empty: as the product says */
+            counts: number[];
+            /** @description Of what comes in during a usual month a loan is not more than this */
+            income_percent: number;
+            /** @description So many months back the program looks at what came in */
+            months: number;
+            /** @description So many days somebody is a client before */
+            days_least: number;
+            level_least: number;
+            /** @description Of an advance. Percent of what comes in each day that pays it back */
+            share?: number;
+            position: number;
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            product: string;
+            officer: string;
+            currency: string;
+            /** @description Loans until now */
+            given: number;
+            running: number;
+            owed: string;
+            /** @description Loans with a payment that is past its day */
+            late: number;
+            stopped_why?: string;
+            waits?: components["schemas"]["Waits"];
+        };
+        PhoneLoanOfferList: {
+            items: components["schemas"]["PhoneLoanOffer"][];
         };
         MiniAppList: {
             items: components["schemas"]["MiniApp"][];
@@ -37054,6 +37322,180 @@ export interface operations {
         };
     };
     stopMiniApp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerStop"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getWallets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is in the wallets and what is held */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletState"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWalletDays: {
+        parameters: {
+            query: {
+                currency: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last days, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletDayList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveWalletCover: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                currency: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalletCoverInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    moveWalletMoney: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                currency: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalletMove"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPhoneLoans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All offers */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneLoanOfferList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePhoneLoan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneLoanOfferInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopPhoneLoan: {
         parameters: {
             query?: never;
             header: {

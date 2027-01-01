@@ -1587,3 +1587,30 @@ Limits:
 - A page cannot use the camera or the place of the phone.
 - Existing installations must give their roles the new rights for mini apps.
 - The menu builder cannot point to one mini app. The app shows them by the place that the office portal gives them.
+
+## 3I Wallet and phone loans
+
+A mobile wallet that a client opens alone, and loans that are taken on the phone: money into an account, a bill or an order that is
+paid later, and an advance that a share of the sales pays back. Pages: Accounting, Partners, Mobile wallets, and Administration,
+Products, Loans on the phone in the office portal. In the client app: Mobile wallet, Loans on the phone, Pay later and Give the loan
+back. Decision 58 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A13.4 the account cannot pass the balance and payment limits of its client level | `TestWalletOnThePhone` | |
+| A13.4 all wallets equal the money held for them | `TestWalletOnThePhone`, `wallets.spec.ts` | The core compares its own books. Whether the bank has the same is the matching of 2F |
+| 12.13 a small loan by phone, with the facts before the yes, which grows when it is paid well | `TestLoanOnThePhone`, `wallet.spec.ts` | |
+| 12.13 buy now and pay later | `TestPayingLater`, `wallet.spec.ts` | Only bills and orders of mini apps, not payments to a person |
+| 12.13 advance that the sales pay back | `TestAdvanceOnThePhone` | Counts what others paid into the account. Shops of their own come with a later stage |
+
+Limits:
+
+- No installation has these loans or a wallet by itself. Two persons must make the products, the ledger accounts and the rules first.
+- The rules that decide a loan are simple: money that came in, loans that were paid well, level, time as a client, late loans and a new
+  phone. There is no score of a credit bureau in them, and nobody has tried them with real clients. A product that wants a report of
+  the bureau cannot be given on the phone.
+- The facts are shown in the language of the client only when the institution wrote its words for it. Otherwise the app says so.
+- When several offers for paying later fit a bill, the app takes the first one in the order that the office portal gives them.
+- The night books the difference between wallets and held money only in our books. It never moves money at a bank.
+- When a returned payment is not whole, or something was paid on the loan, the loan goes on, and the client has the money.
+- Existing installations must give their roles the new rights for mobile wallets and loans on the phone.

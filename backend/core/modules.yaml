@@ -91,4 +91,8 @@ requests: [organisation, messages, products, clients, loans]
 # moves where it always does; here is what the client saw and said yes to.
 # Apps of other companies inside the client app.
 miniapps: [organisation, clients, partners, forms]
-paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments, miniapps]
+# Mobile wallets and the money that is held for them.
+wallets: [organisation, ledger, products, accounts]
+# Loans that clients take on the phone. Every loan is one of loans.
+phoneloans: [organisation, products, clients, accounts, loans, forms]
+paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments, miniapps, phoneloans]

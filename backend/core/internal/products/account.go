@@ -45,7 +45,7 @@ func accountTypeKind() kind {
 				choice("withdraw", "Money can be taken out", []string{"any: Any time", "notice: After a notice", "loan: When no loan needs it", "goal: When the goal is reached"}, must),
 				number("notice_days", "Days of notice", 1, 366, must, when("withdraw=notice")),
 				amount("balance_most", "Highest balance"), number("withdrawals_month", "Most withdrawals in a month", 1, 1000)),
-			section("Services", yesNo("cheques", "Cheques"), yesNo("standing", "Standing instructions", start("true")), yesNo("secures", "Can be security for a loan", start("true")))},
+			section("Services", yesNo("wallet", "Mobile wallet", hint("It belongs to the phone number of one person, who opens it in the app. One for each client and currency")), yesNo("cheques", "Cheques"), yesNo("standing", "Standing instructions", start("true")), yesNo("secures", "Can be security for a loan", start("true")))},
 		Sample: []field{number("owners", "Owners", 1, 20, must, start("1"))}},
 		check: checkAccountType, try: tryAccountType}
 }
@@ -61,6 +61,9 @@ func checkAccountType(_ *reader, c content) error {
 	}
 	if c.yes("guardian") && !c.yes("person") {
 		return wrong("content.guardian", "field_wrong", "only a person has a guardian")
+	}
+	if c.yes("wallet") && (!c.yes("person") || c.yes("company") || c.yes("group") || c.number("owners_most") != 1 || c.yes("signers") || c.yes("guardian") || c.text("withdraw") != "any") {
+		return wrong("content.wallet", "wallet_rules", "a mobile wallet belongs to one person alone, who can take the money out at any time")
 	}
 	if c.text("signing") != "any" && c.number("owners_most") < 2 && !c.yes("signers") {
 		return wrong("content.signing", "field_wrong", "with one owner and no other signers, one signature must be enough")
@@ -101,6 +104,7 @@ type AccountType struct {
 	BalanceMost                decimal.Decimal
 	WithdrawalsMonth           int
 	Cheques, Standing, Secures bool
+	Wallet                     bool // it belongs to the phone number of the client
 }
 
 // plainType counts for a product that names no type.
@@ -323,7 +327,7 @@ func typeOf(name string, c content) AccountType {
 	t := AccountType{Name: name, OwnersLeast: c.number("owners_least"), OwnersMost: c.number("owners_most"), Signing: c.text("signing"), AllAbove: c.decimal("all_above"), Signers: c.yes("signers"),
 		Person: c.yes("person"), Company: c.yes("company"), Group: c.yes("group"), AgeLeast: c.number("age_least"), AgeMost: c.number("age_most"), Gender: c.text("gender"),
 		Classification: c.text("classification"), LevelLeast: c.number("level_least"), Withdraw: c.text("withdraw"), NoticeDays: c.number("notice_days"), BalanceMost: c.decimal("balance_most"),
-		WithdrawalsMonth: c.number("withdrawals_month"), Cheques: c.yes("cheques"), Standing: c.yes("standing"), Secures: c.yes("secures")}
+		WithdrawalsMonth: c.number("withdrawals_month"), Cheques: c.yes("cheques"), Standing: c.yes("standing"), Secures: c.yes("secures"), Wallet: c.yes("wallet")}
 	if c.yes("guardian") {
 		t.GuardianUntil = c.number("guardian_until")
 	}

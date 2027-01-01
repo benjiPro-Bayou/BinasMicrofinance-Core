@@ -31,6 +31,7 @@ type move struct {
 type booking struct {
 	source                   string
 	about                    uuid.UUID
+	owed                     bool // money of the client that comes back
 	office                   uuid.UUID
 	way, undoes              *uuid.UUID
 	receipt, reference, note string
@@ -170,12 +171,12 @@ func (b *booking) write(ctx context.Context, tx pgx.Tx, c change.Record, post fu
 		}
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO accounts.movement (account_id, entry_id, kind, amount, balance, business_date, value_on, part, other_id, charge_id, payment_type, receipt, reference, note, undoes, channel, cash, home_id, office_id)
+		INSERT INTO accounts.movement (account_id, entry_id, kind, amount, balance, business_date, value_on, part, other_id, charge_id, payment_type, receipt, reference, note, undoes, channel, cash, home_id, office_id, owed)
 		SELECT m.account, $1, m.kind, m.amount, m.balance, $2, m.value_on, m.part, m.other, m.charge, $3, nullif($4, ''), nullif($5, ''), nullif($6, ''), $7,
-			CASE WHEN m.out THEN $17 END, CASE WHEN m.out THEN $18::boolean END, CASE WHEN m.out THEN $19::uuid END, CASE WHEN m.out THEN $20::uuid END
+			CASE WHEN m.out THEN $17 END, CASE WHEN m.out THEN $18::boolean END, CASE WHEN m.out THEN $19::uuid END, CASE WHEN m.out THEN $20::uuid END, $21::boolean AND m.amount > 0
 		FROM unnest($8::uuid[], $9::text[], $10::numeric[], $11::numeric[], $12::date[], $13::smallint[], $14::uuid[], $15::uuid[], $16::boolean[])
 			WITH ORDINALITY AS m (account, kind, amount, balance, value_on, part, other, charge, out, n) ORDER BY m.n`,
-		done.ID, c.BusinessDate, b.way, b.receipt, b.reference, b.note, b.undoes, ids, kinds, sizes, balances, values, parts, others, charges, out, p.Channel, p.Cash, p.Home, p.Office); err != nil {
+		done.ID, c.BusinessDate, b.way, b.receipt, b.reference, b.note, b.undoes, ids, kinds, sizes, balances, values, parts, others, charges, out, p.Channel, p.Cash, p.Home, p.Office, b.owed); err != nil {
 		return done, err
 	}
 	for _, u := range b.uses {

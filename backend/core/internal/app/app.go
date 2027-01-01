@@ -44,6 +44,7 @@ import (
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/core/internal/paying"
 	"binascore.local/backend/core/internal/payments"
+	"binascore.local/backend/core/internal/phoneloans"
 	"binascore.local/backend/core/internal/possible"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/provisions"
@@ -55,6 +56,7 @@ import (
 	"binascore.local/backend/core/internal/setup"
 	"binascore.local/backend/core/internal/shares"
 	"binascore.local/backend/core/internal/surveys"
+	"binascore.local/backend/core/internal/wallets"
 	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
@@ -91,6 +93,7 @@ type App struct {
 	shares       shares.Module
 	limits       limits.Module
 	loans        loans.Module
+	phoneLoans   phoneloans.Module
 	counter      counter.Module
 	aliases      aliases.Module
 	payments     payments.Module
@@ -113,7 +116,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions(), wallets.Actions(), phoneloans.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -158,7 +161,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		}
 		return loans.OfficerOf(ctx, q, id)
 	}
-	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live", ByHand: cfg.NightsByHand}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans, &a.phoneLoans), Log: log, AnyDay: cfg.Environment != "live", ByHand: cfg.NightsByHand}
 	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
 		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
 			return a.access.ReachWith(ctx, i, name, nil)
@@ -182,7 +185,10 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.devices.Join(&a.clients, &a.accounts)
 	a.requests = requests.Module{Tell: a.tellClient, Those: a.access.TellAt}
 	a.requests.Join(&a.clients)
-	a.paying = paying.Module{Accounts: &a.accounts, Loans: &a.loans, Payments: &a.payments}
+	a.phoneLoans = phoneloans.Module{Loans: &a.loans}
+	phoneloans.Join(&a.clients)
+	a.paying = paying.Module{Accounts: &a.accounts, Loans: &a.loans, Payments: &a.payments, Later: &a.phoneLoans}
+	a.payments.CameBack = a.paying.CameBack
 	a.paying.Join(&a.clients)
 	miniapps.Join(&a.clients)
 	collateral.Join(&a.clients)

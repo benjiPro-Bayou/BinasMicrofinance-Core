@@ -12,6 +12,7 @@ import { LineRows, useLatest } from '../accounts/lines';
 import { loaded } from '../loaded';
 import { amountText, dayText } from '../say';
 import { useMiniApps } from '../miniapps/pages';
+import { usePhoneLoans, useWallets } from '../wallet/pages';
 import { lowerText } from '../signin/pages';
 import { sumOf } from '../words';
 
@@ -29,6 +30,7 @@ export function Home() {
   const all = useOrder(accounts.data?.items);
   const cards = useCards().cards.data;
   const apps = useMiniApps();
+  const quick = usePhoneLoans();
   const { seen, flip } = useSeen();
   const latest = useLatest(all, 5);
   if (!me) return null;
@@ -60,7 +62,7 @@ export function Home() {
         { icon: 'receipt', label: t('Bills and airtime'), onPress: () => go.to('Bills') }, { icon: 'scan-line', label: t('Scan to pay'), onPress: () => go.to('Scan') },
         { icon: 'qr-code', label: t('Receive money'), onPress: () => go.to('MyQr') }, { icon: 'pie-chart', label: t('Budget'), onPress: () => go.to('Budget') },
         ...(apps.data?.items.length ? [{ icon: 'layout-grid' as const, label: t('Mini apps'), onPress: () => go.to('MiniApps') }] : []),
-        { icon: 'hand-coins', label: t('Ask for a loan'), onPress: () => go.main('Apply') }, { icon: 'circle-question-mark', label: t('Help'), onPress: () => go.to('Help') },
+        { icon: 'hand-coins', label: t('Ask for a loan'), onPress: () => (quick.data?.items.length ? go.to('PhoneLoans') : go.main('Apply')) }, { icon: 'circle-question-mark', label: t('Help'), onPress: () => go.to('Help') },
       ]} />
       {loan ? (
         <Card style={{ gap: 12 }}>
@@ -82,6 +84,8 @@ export function More() {
   const inbox = useMine<Inbox>('/inbox');
   const unread = inbox.data?.unread ?? 0;
   const apps = useMiniApps();
+  const quick = usePhoneLoans();
+  const wallets = useWallets();
   return (
     <Screen tabs title={t('More')}>
       <Group>
@@ -96,6 +100,8 @@ export function More() {
         <Row icon="rotate-ccw-clock" title={t('My payments')} sub={t('Receipts and codes of before')} onPress={() => go.to('Payments')} />
         <Row icon="pie-chart" title={t('Budget')} sub={t('What you want to spend in a month')} onPress={() => go.to('Budget')} />
         {apps.data?.items.length ? <Row icon="layout-grid" title={t('Mini apps')} sub={apps.data.items.map((a) => a.name).join(', ')} onPress={() => go.to('MiniApps')} /> : null}
+        {wallets.data?.items.length ? <Row icon="wallet" title={t('Mobile wallet')} sub={t('An account that belongs to your phone number')} onPress={() => go.to('Wallets')} /> : null}
+        {quick.data?.items.length ? <Row icon="hand-coins" title={t('Loans on the phone')} sub={t('Small loans that come at once')} onPress={() => go.to('PhoneLoans')} /> : null}
         <Row icon="at-sign" title={t('My short names')} sub={t('So that others find you without your account number')} onPress={() => go.to('Aliases')} />
         <Row icon="folder" title={t('Pocket')} sub={t('The total of the accounts that you pick')} onPress={() => go.to('Pocket')} />
       </Group>

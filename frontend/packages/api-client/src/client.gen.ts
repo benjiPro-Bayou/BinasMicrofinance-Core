@@ -618,6 +618,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wallets that this client can open */
+        get: operations["listWallets"];
+        put?: never;
+        /** Open a wallet at once without staff */
+        post: operations["openWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans that this client can take on the phone */
+        get: operations["listPhoneLoans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans/{id}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The facts of such a loan before the client takes it */
+        post: operations["costPhoneLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-loans/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the loan. The money comes at once */
+        post: operations["takePhoneLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}/give-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a new loan back in its first days without any cost */
+        post: operations["giveLoanBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mini-apps": {
         parameters: {
             query?: never;
@@ -1252,6 +1338,8 @@ export interface components {
             next_amount?: string;
             /** @description The loan as it was paid out */
             amount?: string;
+            /** @description It is a mobile wallet */
+            wallet?: boolean;
         };
         Line: {
             /** Format: uuid */
@@ -1314,6 +1402,105 @@ export interface components {
             fees: components["schemas"]["Fee"][];
             guarantors: components["schemas"]["Fee"][];
             lines: components["schemas"]["Line"][];
+            give_back_until?: components["schemas"]["Day"];
+            /** @description Percent of what comes in each day that pays this loan */
+            share?: number;
+        };
+        WalletChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            text?: string;
+            currency: string;
+            /** @description The number that the wallet belongs to. Only its end */
+            phone: string;
+            balance_most?: string;
+            day_most?: string;
+        };
+        WalletChoices: {
+            items: components["schemas"]["WalletChoice"][];
+        };
+        WalletOpen: {
+            /**
+             * Format: uuid
+             * @description The app makes it up
+             */
+            id: string;
+            /** Format: uuid */
+            product_id: string;
+            pin: components["schemas"]["PIN"];
+        };
+        PinInput: {
+            pin: components["schemas"]["PIN"];
+        };
+        PhoneLoan: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "cash" | "pay_later" | "advance";
+            name: string;
+            text?: string;
+            currency: string;
+            least: string;
+            /** @description For this client today */
+            most: string;
+            counts: number[];
+            /** @description As usual */
+            count: number;
+            every?: number;
+            /** @enum {string} */
+            unit?: "days" | "weeks" | "months";
+            share?: number;
+            /** @enum {string} */
+            why_not?: "level" | "new_client" | "new_phone" | "late" | "running" | "income";
+        };
+        PhoneLoans: {
+            items: components["schemas"]["PhoneLoan"][];
+        };
+        PhoneLoanQuestion: {
+            amount: string;
+            count?: number;
+            /** Format: uuid */
+            account_id: string;
+            language: string;
+        };
+        FactLine: {
+            name: string;
+            says: string;
+        };
+        /** @description The same sheet that staff reads with a client in a branch */
+        PhoneLoanFacts: {
+            /** @description The yes names them so that nothing changes in between */
+            terms: string;
+            title: string;
+            /** @description False: nobody wrote the words in this language yet */
+            in_language: boolean;
+            currency: string;
+            amount: string;
+            payout: string;
+            /** @description Taken from the account at the start */
+            apart: string;
+            repaid: string;
+            costs: components["schemas"]["FactLine"][];
+            good_to_know: components["schemas"]["FactLine"][];
+            plan: components["schemas"]["LoanPayment"][];
+            share?: number;
+        };
+        PhoneLoanYes: {
+            /**
+             * Format: uuid
+             * @description The app makes it up
+             */
+            loan_id: string;
+            amount: string;
+            count?: number;
+            /** Format: uuid */
+            account_id: string;
+            language: string;
+            terms: string;
+            pin: components["schemas"]["PIN"];
+            /** @description Signed for pay, about the loan and its terms */
+            proof: components["schemas"]["Proof"];
         };
         LoanSum: {
             principal: string;
@@ -1647,6 +1834,21 @@ export interface components {
             /** @description Signed for pay, about the question and the total */
             proof: components["schemas"]["Proof"];
             category?: components["schemas"]["PayCategory"];
+            later?: components["schemas"]["PayLater"];
+        };
+        /** @description A loan pays this. Only for bills and orders */
+        PayLater: {
+            /** Format: uuid */
+            offer_id: string;
+            /**
+             * Format: uuid
+             * @description The app makes it up
+             */
+            loan_id: string;
+            count?: number;
+            language: string;
+            /** @description Of the facts that the client read */
+            terms: string;
         };
         /**
          * @description checking: nobody said yet that it arrived
@@ -2890,6 +3092,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listWallets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletChoices"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalletOpen"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPhoneLoans: {
+        parameters: {
+            query: {
+                language: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneLoans"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    costPhoneLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneLoanQuestion"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneLoanFacts"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    takePhoneLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneLoanYes"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    giveLoanBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
                 };
             };
             default: components["responses"]["Problem"];

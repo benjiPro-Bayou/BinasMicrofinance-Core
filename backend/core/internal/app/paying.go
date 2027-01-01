@@ -55,9 +55,17 @@ func (a *App) payDoor(d *inside.Door) {
 	})
 	opens(d, "POST /phones/pay/make", func(ctx context.Context, i *program.Institution, in own[clientapi.PayYes]) (out clientapi.Receipt, err error) {
 		yes := in.In
-		err = a.devices.Pays(ctx, i, in.Token, yes.Pin, inside.PhoneProof{Nonce: yes.Proof.Nonce, Signature: yes.Proof.Signature}, []string{yes.Id.String(), yes.Total}, paying.Makes,
+		signs := []string{yes.Id.String(), yes.Total}
+		if yes.Later != nil {
+			signs = append(signs, yes.Later.LoanId.String(), yes.Later.Terms)
+		}
+		fresh, err := a.devices.Fresh(ctx, i, in.Token)
+		if err != nil {
+			return out, err
+		}
+		err = a.devices.Pays(ctx, i, in.Token, yes.Pin, inside.PhoneProof{Nonce: yes.Proof.Nonce, Signature: yes.Proof.Signature}, signs, paying.Makes,
 			func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (decimal.Decimal, string, error) {
-				return a.paying.Pay(ctx, tx, k, c, coreapi.ChannelApp, yes, phone)
+				return a.paying.Pay(ctx, tx, k, c, coreapi.ChannelApp, yes, phone, fresh)
 			})
 		if err != nil && !errors.Is(err, record.Same) {
 			return out, err

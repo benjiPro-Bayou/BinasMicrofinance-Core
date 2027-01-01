@@ -130,6 +130,11 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 	if err := m.changePot(ctx, tx, keys, w, pot, moves, decimal.Zero); err != nil {
 		return id, err
 	}
+	if p.Visitor == nil && p.Returned.Add(b.amount).Equal(p.Arrives) {
+		if err := m.CameBack(ctx, tx, c, p.ID); err != nil {
+			return id, err
+		}
+	}
 	// An order that came back is over; the company sends another one.
 	if !strings.HasPrefix(value(p.BillKey), orderKey) {
 		if err := billBack(ctx, tx, p, b.amount); err != nil {

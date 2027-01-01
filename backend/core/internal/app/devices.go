@@ -62,6 +62,7 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 	a.pageDoor(d)
 	a.payDoor(d)
 	a.miniAppDoor(d)
+	a.walletDoor(d)
 	return d
 }
 

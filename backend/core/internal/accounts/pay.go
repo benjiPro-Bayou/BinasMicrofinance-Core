@@ -141,7 +141,7 @@ func (h *held) fits(ctx context.Context, tx pgx.Tx, amount decimal.Decimal) erro
 
 // mostOf is the highest balance that the level of a client allows. The rules
 // give it in the base currency.
-func mostOf(ctx context.Context, tx pgx.Tx, client uuid.UUID, currency string) (*decimal.Decimal, error) {
+func mostOf(ctx context.Context, tx database.Querier, client uuid.UUID, currency string) (*decimal.Decimal, error) {
 	who, err := clients.Holders(ctx, tx, []uuid.UUID{client})
 	if err != nil || who[client].Level == 0 {
 		return nil, err

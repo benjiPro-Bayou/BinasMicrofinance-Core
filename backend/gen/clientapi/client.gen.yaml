@@ -342,6 +342,61 @@ paths:
       responses:
         "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
         default: { $ref: "#/components/responses/Problem" }
+  /wallets:
+    get:
+      operationId: listWallets
+      summary: Wallets that this client can open
+      x-action: door.account.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/WalletChoices" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: openWallet
+      summary: Open a wallet at once without staff
+      x-action: door.wallet.open
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WalletOpen" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans:
+    get:
+      operationId: listPhoneLoans
+      summary: Loans that this client can take on the phone
+      x-action: door.loan.take
+      parameters: [{ name: language, in: query, required: true, schema: { type: string, maxLength: 10 } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/PhoneLoans" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans/{id}/cost:
+    post:
+      operationId: costPhoneLoan
+      summary: The facts of such a loan before the client takes it
+      x-action: door.loan.take
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PhoneLoanQuestion" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/PhoneLoanFacts" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /phone-loans/{id}/take:
+    post:
+      operationId: takePhoneLoan
+      summary: Take the loan. The money comes at once
+      x-action: door.loan.take
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PhoneLoanYes" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /loans/{id}/give-back:
+    post:
+      operationId: giveLoanBack
+      summary: Give a new loan back in its first days without any cost
+      x-action: door.loan.take
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PinInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
   /mini-apps:
     get:
       operationId: listMiniApps
@@ -842,6 +897,7 @@ components:
         next_on: { $ref: "#/components/schemas/Day" }
         next_amount: { type: string }
         amount: { type: string, description: The loan as it was paid out }
+        wallet: { type: boolean, description: It is a mobile wallet }
     Line:
       type: object
       required: [id, date, kind, amount]
@@ -900,6 +956,104 @@ components:
         fees: { type: array, items: { $ref: "#/components/schemas/Fee" }, description: At the start }
         guarantors: { type: array, items: { $ref: "#/components/schemas/Fee" } }
         lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+        give_back_until: { $ref: "#/components/schemas/Day" }
+        share: { type: integer, description: Percent of what comes in each day that pays this loan }
+    WalletChoice:
+      type: object
+      required: [id, name, currency, phone]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        text: { type: string }
+        currency: { type: string }
+        phone: { type: string, description: The number that the wallet belongs to. Only its end }
+        balance_most: { type: string }
+        day_most: { type: string }
+    WalletChoices:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/WalletChoice" } }
+    WalletOpen:
+      type: object
+      required: [id, product_id, pin]
+      properties:
+        id: { type: string, format: uuid, description: The app makes it up }
+        product_id: { type: string, format: uuid }
+        pin: { $ref: "#/components/schemas/PIN" }
+    PinInput:
+      type: object
+      required: [pin]
+      properties:
+        pin: { $ref: "#/components/schemas/PIN" }
+    PhoneLoan:
+      type: object
+      required: [id, kind, name, currency, least, most, counts, count]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [cash, pay_later, advance], x-enum-varnames: [PhoneLoanCash, PhoneLoanLater, PhoneLoanAdvance] }
+        name: { type: string }
+        text: { type: string }
+        currency: { type: string }
+        least: { type: string }
+        most: { type: string, description: For this client today }
+        counts: { type: array, items: { type: integer } }
+        count: { type: integer, description: As usual }
+        every: { type: integer }
+        unit: { type: string, enum: [days, weeks, months], x-enum-varnames: [PhoneLoanDays, PhoneLoanWeeks, PhoneLoanMonths] }
+        share: { type: integer }
+        why_not:
+          type: string
+          enum: [level, new_client, new_phone, late, running, income]
+          x-enum-varnames: [NoLevel, NoNewClient, NoNewPhone, NoLate, NoRunning, NoIncome]
+    PhoneLoans:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneLoan" } }
+    PhoneLoanQuestion:
+      type: object
+      required: [amount, account_id, language]
+      properties:
+        amount: { type: string, maxLength: 30 }
+        count: { type: integer, minimum: 1, maximum: 60 }
+        account_id: { type: string, format: uuid }
+        language: { type: string, maxLength: 10 }
+    FactLine:
+      type: object
+      required: [name, says]
+      properties:
+        name: { type: string }
+        says: { type: string }
+    PhoneLoanFacts:
+      type: object
+      required: [terms, title, in_language, currency, amount, payout, apart, repaid, costs, good_to_know, plan]
+      description: The same sheet that staff reads with a client in a branch
+      properties:
+        terms: { type: string, description: The yes names them so that nothing changes in between }
+        title: { type: string }
+        in_language: { type: boolean, description: "False: nobody wrote the words in this language yet" }
+        currency: { type: string }
+        amount: { type: string }
+        payout: { type: string }
+        apart: { type: string, description: Taken from the account at the start }
+        repaid: { type: string }
+        costs: { type: array, items: { $ref: "#/components/schemas/FactLine" } }
+        good_to_know: { type: array, items: { $ref: "#/components/schemas/FactLine" } }
+        plan: { type: array, items: { $ref: "#/components/schemas/LoanPayment" } }
+        share: { type: integer }
+    PhoneLoanYes:
+      type: object
+      required: [loan_id, amount, account_id, language, terms, pin, proof]
+      properties:
+        loan_id: { type: string, format: uuid, description: The app makes it up }
+        amount: { type: string, maxLength: 30 }
+        count: { type: integer, minimum: 1, maximum: 60 }
+        account_id: { type: string, format: uuid }
+        language: { type: string, maxLength: 10 }
+        terms: { type: string, maxLength: 100 }
+        pin: { $ref: "#/components/schemas/PIN" }
+        proof: { $ref: "#/components/schemas/Proof", description: "Signed for pay, about the loan and its terms" }
     LoanSum:
       type: object
       required: [principal, interest, fees, total]
@@ -1185,6 +1339,17 @@ components:
         pin: { $ref: "#/components/schemas/PIN" }
         proof: { $ref: "#/components/schemas/Proof", description: "Signed for pay, about the question and the total" }
         category: { $ref: "#/components/schemas/PayCategory" }
+        later: { $ref: "#/components/schemas/PayLater" }
+    PayLater:
+      type: object
+      required: [offer_id, loan_id, language, terms]
+      description: A loan pays this. Only for bills and orders
+      properties:
+        offer_id: { type: string, format: uuid }
+        loan_id: { type: string, format: uuid, description: The app makes it up }
+        count: { type: integer, minimum: 1, maximum: 60 }
+        language: { type: string, maxLength: 10 }
+        terms: { type: string, maxLength: 100, description: Of the facts that the client read }
     PayState: { type: string, enum: [checking, paid, returned], x-enum-varnames: [PayChecking, PayDone, PayReturned], description: "checking: nobody said yet that it arrived" }
     Receipt:
       type: object

@@ -244,6 +244,11 @@ func (m *Module) Open(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.U
 	if why := whyNot(t.Type, client, c.BusinessDate); len(why) > 0 {
 		return 0, httpapi.Wrong("client_id", "client_does_not_fit", strings.Join(why, " "))
 	}
+	if t.Type.Wallet {
+		if err := noWallet(ctx, tx, in.ClientId, t); err != nil {
+			return 0, err
+		}
+	}
 	h := &held{terms: t, account: account{id: id, kind: coreapi.AccountKind(t.Kind), number: "-", client: in.ClientId, office: client.Office, staff: in.StaffId, product: t.Product, currency: t.Currency.Code(),
 		control: t.Books.Control, status: coreapi.AccountPending, openedOn: c.BusinessDate, usedOn: c.BusinessDate}}
 	if h.staff != nil {

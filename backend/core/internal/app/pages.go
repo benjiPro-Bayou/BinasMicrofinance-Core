@@ -17,6 +17,7 @@ import (
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/phoneloans"
 	"binascore.local/backend/core/internal/products"
 	"binascore.local/backend/core/internal/requests"
 	"binascore.local/backend/core/internal/shares"
@@ -239,8 +240,20 @@ func ownAccounts(ctx context.Context, i *program.Institution, client uuid.UUID) 
 	if err != nil {
 		return out, err
 	}
+	ids := make([]uuid.UUID, len(list))
+	for n, x := range list {
+		ids[n] = x.Id
+	}
+	wallet, err := accounts.AreWallets(ctx, i.Pool, ids)
+	if err != nil {
+		return out, err
+	}
 	for _, x := range list {
-		out.Items = append(out.Items, ofAccount(x))
+		y := ofAccount(x)
+		if wallet[x.Id] {
+			y.Wallet = ptr(true)
+		}
+		out.Items = append(out.Items, y)
 	}
 	borrowed, err := loans.OwnLoans(ctx, i.Pool, client, nil)
 	if err != nil {
@@ -269,6 +282,13 @@ func accountPage(ctx context.Context, i *program.Institution, client uuid.UUID, 
 		return out, err
 	}
 	out.Account = ofAccount(a)
+	wallet, err := accounts.AreWallets(ctx, i.Pool, []uuid.UUID{in.ID})
+	if err != nil {
+		return out, err
+	}
+	if wallet[in.ID] {
+		out.Account.Wallet = ptr(true)
+	}
 	full, err := accounts.Get(ctx, i.Pool, in.ID)
 	if err != nil {
 		return out, err
@@ -379,6 +399,9 @@ func loanPage(ctx context.Context, i *program.Institution, client uuid.UUID, in 
 	}
 	today, err := organisation.BusinessDate(ctx, i.Pool)
 	if err != nil {
+		return out, err
+	}
+	if out.Share, out.GiveBackUntil, err = phoneloans.Of(ctx, i.Pool, in.ID); err != nil {
 		return out, err
 	}
 	_, _, list, err := loans.Lines(ctx, i.Pool, in.ID, x.PaidOn, today)
@@ -574,13 +597,20 @@ func loanCost(ctx context.Context, i *program.Institution, client uuid.UUID, in 
 	}
 	places := int32(currency.Decimals())
 	out = clientapi.LoanCost{Currency: x.Currency, Rate: x.Rate, Payout: x.Payout, Apart: x.Apart, Interest: x.Interest, Fees: added(places, x.Fees, x.Tax), Cost: x.Cost, Repaid: x.Repaid, TrueRate: x.TrueRate, Plan: []clientapi.LoanPayment{}, StartFees: []clientapi.Fee{}, Later: x.Later}
-	for _, p := range x.Installments {
-		out.Plan = append(out.Plan, clientapi.LoanPayment{Number: p.Number, DueOn: p.Due, Principal: p.Principal, Interest: p.Interest, Fees: added(places, p.Fees, p.Tax), Total: p.Payment, Open: p.Payment})
-	}
+	out.Plan = planOf(x)
 	for _, f := range x.StartFees {
 		out.StartFees = append(out.StartFees, clientapi.Fee{Name: f.Name, Amount: added(places, f.Amount, f.Tax)})
 	}
 	return out, nil
+}
+
+func planOf(x coreapi.LoanAnswer) []clientapi.LoanPayment {
+	out := []clientapi.LoanPayment{}
+	for _, p := range x.Installments {
+		_, after, _ := strings.Cut(p.Payment, ".")
+		out = append(out, clientapi.LoanPayment{Number: p.Number, DueOn: p.Due, Principal: p.Principal, Interest: p.Interest, Fees: added(int32(len(after)), p.Fees, p.Tax), Total: p.Payment, Open: p.Payment})
+	}
+	return out
 }
 
 func ownData(ctx context.Context, i *program.Institution, client uuid.UUID) (out clientapi.MyData, err error) {

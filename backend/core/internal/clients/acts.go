@@ -16,6 +16,7 @@ import (
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/database"
+	"binascore.local/backend/platform/day"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/reach"
@@ -404,6 +405,15 @@ func AddNote(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, text
 		return err
 	}
 	return audit.Changed(ctx, tx, r, audit.Line{Record: "clients.note", ID: id, Office: c.office, New: map[string]any{"name": c.name, "note": text}})
+}
+
+// Since says from which day on somebody is a client.
+func Since(ctx context.Context, q database.Querier, id uuid.UUID) (since *day.Date, err error) {
+	err = q.QueryRow(ctx, `SELECT active_on FROM clients.client WHERE id = $1`, id).Scan(&since)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = record.NotFound
+	}
+	return since, err
 }
 
 // Place gives the office of a client whom the user may see.

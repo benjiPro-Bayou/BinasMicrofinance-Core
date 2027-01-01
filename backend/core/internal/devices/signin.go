@@ -244,6 +244,25 @@ func session(ctx context.Context, q database.Querier, token string) (*registrati
 	return one(ctx, q, which, "")
 }
 
+// Fresh says whether the phone of who is signed in is new, also when it is the
+// first one of the client, or has the lower limit for another reason.
+func (m *Module) Fresh(ctx context.Context, i *program.Institution, token string) (bool, error) {
+	r, err := session(ctx, i.Pool, token)
+	if err != nil {
+		return false, err
+	}
+	rule, err := Rule(ctx, i.Pool)
+	if err != nil {
+		return false, err
+	}
+	today, err := organisation.BusinessDate(ctx, i.Pool)
+	if err != nil {
+		return false, err
+	}
+	yes, _ := lower(*r, rule, today)
+	return yes || r.ActiveAt == nil || time.Since(*r.ActiveAt) < time.Duration(rule.LowerDays)*24*time.Hour, nil
+}
+
 // Client gives the client who is signed in, and the version of the app.
 func (m *Module) Client(ctx context.Context, i *program.Institution, token string) (uuid.UUID, string, error) {
 	r, err := session(ctx, i.Pool, token)
