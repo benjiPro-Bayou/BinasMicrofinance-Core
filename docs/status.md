@@ -1271,8 +1271,8 @@ Partner payments; Teller, To another bank. Decision 44 says why it is built like
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A11.10 no answer: the money is held, the partner is asked again, and it ends paid or given back | `TestPaymentWithoutAnswer`, `other-bank.spec.ts` | |
-| A19.2 the name and the total are shown before the client says yes | `TestPaymentToAnotherBank`, `other-bank.spec.ts` | At the counter only. The client app comes later |
+| A11.10 no answer: the money is held, the partner is asked again, and it ends paid or given back | `TestPaymentWithoutAnswer`, `cash.spec.ts` | |
+| A19.2 the name and the total are shown before the client says yes | `TestPaymentToAnotherBank`, `cash.spec.ts` | At the counter only. The client app comes later |
 | A19.4 the finished message can be seen, and an unknown code never counts as paid | `TestPreview`, `TestPartnerStartsAndStops`, `TestPaymentWithoutAnswer` | |
 | A19.5, A19.11 real payments start only with all accounts, passed tests, the secret in the Vault and a second person | `TestPartnerStartsAndStops`, `TestPartnerNeedsItsSecret`, `partners.spec.ts` | |
 | A19.6 every entry balances | `TestPaymentToAnotherBank` | |
