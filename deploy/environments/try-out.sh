@@ -80,7 +80,7 @@ if [ ! -e "$home" ]; then
 else
   in_copy up -d database vault storage
   "$here/../vault/unseal.sh" test
-  in_copy up -d --wait core-a core-b core-worker message-a message-b report-a report-b office-portal-a office-portal-b branch-portal-a branch-portal-b entry
+  in_copy up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b office-portal-a office-portal-b branch-portal-a branch-portal-b entry
 fi
 
 cat <<TEXT

@@ -1,6 +1,6 @@
 # One site: the database, the Vault, two core servers with the entry in front
 # of them, the worker for the background, two message servers, two report
-# servers and the storage for the audit copy.
+# servers, two partner servers and the storage for the audit copy.
 # Used for development, test and training. Live has its own servers and
 # encrypted connections, see ../live. Start it with: make up
 name: ${BINAS_PROJECT:-binas}
@@ -20,6 +20,7 @@ x-core: &core
     BINAS_CORE_ADDRESS: http://core:8081
     BINAS_MESSAGE_ADDRESS: http://message:8081
     BINAS_REPORT_ADDRESS: http://report:8081
+    BINAS_PARTNER_ADDRESS: http://partner:8081
   volumes:
     - ${BINAS_SETTINGS:?folder made by new-copy.sh}/core-app:/run/settings:ro
   networks: [inside]
@@ -34,7 +35,7 @@ x-core: &core
     database: { condition: service_healthy }
 
 # It holds no money and decides nothing. When it stops, messages wait in the
-# core. It is the only program that connects to the outside.
+# core. Only this one and the partner program connect to the outside.
 x-message: &message
   <<: *core
   image: binas-message:${MESSAGE_RELEASE:-development}
@@ -42,6 +43,18 @@ x-message: &message
     - ${BINAS_SETTINGS}/message-app:/run/settings:ro
   networks:
     inside: { aliases: [message] }
+    outside:
+  mem_limit: 256m
+
+# It carries payments to banks, switches and billers and keeps a record of each
+# message. The books are in the core. When it stops, such payments wait.
+x-partner: &partner
+  <<: *core
+  image: binas-partner:${PARTNER_RELEASE:-development}
+  volumes:
+    - ${BINAS_SETTINGS}/partner-app:/run/settings:ro
+  networks:
+    inside: { aliases: [partner] }
     outside:
   mem_limit: 256m
 
@@ -135,6 +148,14 @@ services:
     volumes:
       - ${BINAS_SETTINGS}/message-owner:/run/settings:ro
 
+  partner-owner:
+    <<: *partner
+    profiles: [owner]
+    restart: "no"
+    networks: [inside]
+    volumes:
+      - ${BINAS_SETTINGS}/partner-owner:/run/settings:ro
+
   core-a:
     <<: *core
     networks:
@@ -156,6 +177,13 @@ services:
   message-b:
     <<: *message
     image: binas-message:${MESSAGE_B_RELEASE:-${MESSAGE_RELEASE:-development}}
+
+  partner-a:
+    <<: *partner
+    image: binas-partner:${PARTNER_A_RELEASE:-${PARTNER_RELEASE:-development}}
+  partner-b:
+    <<: *partner
+    image: binas-partner:${PARTNER_B_RELEASE:-${PARTNER_RELEASE:-development}}
 
   report-a:
     <<: *report

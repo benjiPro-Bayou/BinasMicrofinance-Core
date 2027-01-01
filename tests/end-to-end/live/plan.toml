@@ -12,6 +12,7 @@ database = "test"
 core = "one"
 message = "one"
 report = "one"
+partner = "one"
 office_portal = "one"
 branch_portal = "one"
 

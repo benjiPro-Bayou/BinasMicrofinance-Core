@@ -19,8 +19,9 @@ import urllib.parse
 DATABASE, PATRONI, DECIDER, DECIDER_PEER, VAULT, VAULT_PEER, STORAGE = 5432, 8008, 2379, 2380, 8200, 8201, 9000
 ENTRY, ENTRY_MEASURED, CORE, CORE_INSIDE, PORTAL = 443, 8405, 8443, 8444, 8445
 MESSAGE, MESSAGE_INSIDE, REPORT, REPORT_INSIDE, WORKER, PORTAL_ONLY_HERE = 8453, 8454, 8463, 8464, 8471, 3000
+PARTNER, PARTNER_INSIDE = 8473, 8474
 MACHINE_MEASURED, LOG_MEASURED, LOGS, MONITOR, ALERTS = 9100, 9598, 6000, 9090, 9093
-MESSAGE_USER = 65533  # the only one that may reach the outside
+MESSAGE_USER, PARTNER_USER = 65533, 65531  # only these may reach the outside
 
 
 class Part:
@@ -35,7 +36,7 @@ class Part:
 
     def names(self):
         if self.kind == "programs":
-            return [f"{program}{end}" for end in (f"-{self.number}.{self.domain}", f".{self.site}.{self.domain}") for program in ("core", "message", "report", "portal")]
+            return [f"{program}{end}" for end in (f"-{self.number}.{self.domain}", f".{self.site}.{self.domain}") for program in ("core", "message", "report", "partner", "portal")]
         if self.kind == "vault":
             return [self.name, f"vault.{self.site}.{self.domain}"]
         return [self.name]
@@ -117,11 +118,13 @@ class Plan:
                 tls = "ssl verify required ca-file /run/settings/authority.pem sni str({0}) check-sni {0}"
                 values |= {
                     "CORE_RELEASE": release["core"], "MESSAGE_RELEASE": release["message"], "REPORT_RELEASE": release["report"],
+                    "PARTNER_RELEASE": release["partner"],
                     "OFFICE_PORTAL_RELEASE": release["office_portal"], "BRANCH_PORTAL_RELEASE": release["branch_portal"],
                     "BINAS_VAULT_ADDRESS": " ".join(f"https://{v.name}:{VAULT}" for v in self.of("vault", site)),
                     "BINAS_CORE_ADDRESS": f"https://{core}:{CORE_INSIDE}",
                     "BINAS_MESSAGE_ADDRESS": f"https://message.{site}.{p.domain}:{MESSAGE_INSIDE}",
                     "BINAS_REPORT_ADDRESS": f"https://report.{site}.{p.domain}:{REPORT_INSIDE}",
+                    "BINAS_PARTNER_ADDRESS": f"https://partner.{site}.{p.domain}:{PARTNER_INSIDE}",
                     # With one machine, both places of the entry are the same one.
                     "BINAS_CORE_A": f"{programs[0].address}:{CORE}", "BINAS_CORE_B": f"{programs[-1].address}:{CORE}",
                     "BINAS_PORTAL_A": f"{programs[0].address}:{PORTAL}", "BINAS_PORTAL_B": f"{programs[-1].address}:{PORTAL}",
@@ -189,7 +192,7 @@ telemetry {{
             "vault": [(VAULT, at("programs", near) + at("vault") + admins + monitors), (VAULT_PEER, at("vault", near))],
             "storage": [(STORAGE, at("database") + at("programs") + admins + monitors)],
             "programs": [(ENTRY, self.plan["staff_networks"] + admins + monitors), (ENTRY_MEASURED, monitors),
-                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE))],
+                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER_INSIDE))],
             "monitor": [(MONITOR, admins + monitors), (ALERTS, admins + monitors), (LOGS, [m["address"] for _, m in self.machines])],
         }[p.kind]
 
@@ -204,7 +207,8 @@ telemetry {{
                f'ip daddr {many(plan["name_servers"])} meta l4proto {{ tcp, udp }} th dport 53 accept',
                f'ip daddr {many(plan["clock_servers"])} udp dport 123 accept']
         if any(p.kind == "programs" for p in parts):
-            out.append(f'meta skuid {MESSAGE_USER} tcp dport {{ 443, 465, 587 }} accept comment "only the message program reaches companies outside"')
+            out.append(f'meta skuid {MESSAGE_USER} tcp dport {{ 443, 465, 587 }} accept comment "the message program reaches companies outside"')
+            out.append(f'meta skuid {PARTNER_USER} tcp dport {many(plan.get("partner_ports", [443]))} accept comment "the partner program reaches partners"')
         if any(p.kind == "monitor" for p in parts):
             out.append(f'tcp dport {many(self.alert_ports())} accept comment "alerts"')
         lines = "\n".join(f"        {r}" for r in rules)
@@ -289,7 +293,7 @@ table inet binas {{
                 certificates.append((p.kind, p.names()))
                 if p.kind == "programs":
                     certificates.append(("entry", self.plan["hosts"]))
-                    for program, who in (("core", "app"), ("core", "owner"), ("message", "app"), ("message", "owner"), ("report", "app")):
+                    for program, who in (("core", "app"), ("core", "owner"), ("message", "app"), ("message", "owner"), ("report", "app"), ("partner", "app"), ("partner", "owner")):
                         put(folder / f"{program}-{who}" / "institutions.json", self.institutions(program, who, p.site))
                 elif p.kind == "vault":
                     put(folder / "vault" / "server.hcl", self.vault(p))

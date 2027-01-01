@@ -32,16 +32,16 @@ type Config struct {
 	// Certificate encrypts what this program answers and checks the programs
 	// that it asks. Live does not answer without it.
 	Certificate certificate.Files
-	// Core, Message and Report are where the other programs answer.
-	Core, Message, Report string
+	// Core, Message, Report and Partner are where the other programs answer.
+	Core, Message, Report, Partner string
 	// TestSender lets a copy without an SMS company show the code of a sign in
 	// in its answer, so a tester can sign in by hand. Live never starts with it.
 	TestSender bool
 	// NightsByHand lets a copy play old weeks: a day ends only when a person
 	// ends it. Never in a live copy.
 	NightsByHand bool
-	// Reachable are networks of our own that messages and hooks may be sent
-	// to, for example the mail server. Others inside are refused.
+	// Reachable are networks of our own that messages, hooks and payments may
+	// be sent to, for example the mail server or the line of a partner. Others inside are refused.
 	Reachable []netip.Prefix
 }
 
@@ -132,8 +132,8 @@ func Load(env func(string) string, program string) (Config, error) {
 	}
 
 	c.InsideListen = or(env("BINAS_INSIDE_LISTEN"), ":8081")
-	c.Core, c.Message, c.Report = env("BINAS_CORE_ADDRESS"), env("BINAS_MESSAGE_ADDRESS"), env("BINAS_REPORT_ADDRESS")
-	for _, address := range []string{c.Core, c.Message, c.Report} {
+	c.Core, c.Message, c.Report, c.Partner = env("BINAS_CORE_ADDRESS"), env("BINAS_MESSAGE_ADDRESS"), env("BINAS_REPORT_ADDRESS"), env("BINAS_PARTNER_ADDRESS")
+	for _, address := range []string{c.Core, c.Message, c.Report, c.Partner} {
 		if c.Environment == "live" && address != "" && !strings.HasPrefix(address, "https://") {
 			return c, errors.New("live needs encrypted connections between the programs (https)")
 		}

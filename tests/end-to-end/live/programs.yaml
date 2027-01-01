@@ -5,9 +5,11 @@ services:
   worker: *here
   message: *here
   report: *here
+  partner: *here
   office-portal: *here
   branch-portal: *here
   portal-door: *here
   entry: *here
   owner: *here
   message-owner: *here
+  partner-owner: *here

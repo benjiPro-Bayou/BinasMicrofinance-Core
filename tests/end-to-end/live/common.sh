@@ -123,7 +123,7 @@ institution() { # databases, logins and keys of the institution "sample"
   local n=1 program
   is_role 1 primary || n=2
   "$root/deploy/database/institution.sh" "$machines/live/vault" sample | db "$n" psql -v ON_ERROR_STOP=1 -q -U postgres postgres
-  for program in core message report; do live institution.sh sample "$program"; done
+  for program in core message report partner; do live institution.sh sample "$program"; done
   password=$(live live.sh operator worku | cut -d' ' -f2)
 }
 access() { # machine

@@ -2,7 +2,7 @@
 # Gives one program of one institution its keys, its database logins and its
 # access. Run it again to repair or after a change of a policy: keys that exist
 # stay as they are.
-#   institution.sh <copy> <institution> [core|message|report]
+#   institution.sh <copy> <institution> [core|message|report|partner]
 # The report program has no database and no keys of its own: it reads the one of
 # the core, so run it for the core first.
 # Needs in the database: the groups binas_app, binas_report, <database>_app and
@@ -13,7 +13,7 @@ set -euo pipefail
 institution=${2:?which institution}
 [[ $institution =~ ^[a-z][a-z0-9]*$ ]] || { echo "the code of an institution has small letters and digits only" >&2; exit 1; }
 program=${3:-core}
-case $program in core | message | report) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
+case $program in core | message | report | partner) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
 name=$program-$institution
 database=${program}_$institution
 who_list="app owner"
@@ -35,7 +35,7 @@ fi
 
 # The keys of the doors between the core and the other programs. A new one goes
 # in as "key" with the old one as "previous", then the old one is taken out.
-for door in core-message core-report; do
+for door in core-message core-report core-partner; do
   in_vault sh -ec 'vault kv get -mount=secret "$1" > /dev/null 2>&1 ||
   head -c 32 /dev/urandom | base64 | tr -d "\n" | vault kv put -mount=secret "$1" key=- > /dev/null' sh "inside-$institution/$door"
 done
