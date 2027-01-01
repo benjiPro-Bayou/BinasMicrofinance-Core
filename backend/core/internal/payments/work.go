@@ -327,7 +327,7 @@ func (p row) cost(ctx context.Context, tx pgx.Tx) (c cost, err error) {
 
 // save writes the new state of a payment with its step and its audit line.
 func (p row) save(ctx context.Context, tx pgx.Tx, c change.Record, step coreapi.PartnerPaymentStepWhat, about string, settled bool, next *time.Time) error {
-	if _, err := tx.Exec(ctx, `UPDATE payments.payment SET state = $2, partner_reference = $3, why = $4, settled = $5, next_at = $6, version = version + 1 WHERE id = $1`, p.ID, p.State, p.PartnerReference, p.Why, settled, next); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE payments.payment SET state = $2, partner_reference = $3, why = $4, settled = $5, next_at = $6, ended_at = CASE WHEN $2 IN ('paid', 'failed') THEN now() END, version = version + 1 WHERE id = $1`, p.ID, p.State, p.PartnerReference, p.Why, settled, next); err != nil {
 		return err
 	}
 	if err := note(ctx, tx, p.ID, p.Partner, step, about); err != nil {

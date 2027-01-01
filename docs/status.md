@@ -1332,3 +1332,22 @@ Limits:
 - When the account was closed after a payment, the partner cannot give the money back to it. It gets a refusal, and a
   person has to decide.
 - Roles of an institution that runs already do not get the new rights by themselves. They are given in the role matrix.
+
+## 3A Partners, the fifth part: settlement and reports
+
+What is open with each partner, the transfer that settles it, and the reports of a partner beside our payments. Page:
+Accounting, Partner settlement. The report is loaded as the file "Report of a partner for payments". Decision 47 says why it
+is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.6 after a settlement the clearing accounts are empty | `TestSettlement` | |
+| A19.13 a report with one missing, one extra and one different amount shows exactly these three lines | `TestReportOfAPartner`, `partners.spec.ts` | |
+| A19.21 money that comes back after the settlement is taken off the next one | `TestSettlement` | Proven for payments. Bills come with the billers |
+
+Limits:
+
+- A wrong settlement cannot be taken back with a button. An entry by hand corrects the books.
+- Nobody is reminded when the settlement time of a partner has come.
+- The report must have our column names. Reports in the own form of a partner have to be changed first.
+- Payments that ended before this version have no moment of their end. There are none in a live system.

@@ -8802,6 +8802,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partners/{id}/unsettled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is open with a partner and would be settled now */
+        get: operations["getPartnerUnsettled"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{id}/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write down the transfer at the bank that settles what is open with a partner */
+        post: operations["settlePartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{id}/differences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports of a partner beside our payments */
+        get: operations["getPartnerDifferences"];
+        put?: never;
+        /**
+         * Write down what somebody found out about a difference
+         * @description It moves no money
+         */
+        post: operations["solvePartnerDifference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settlements with partners, the newest first */
+        get: operations["listPartnerSettlements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-settlements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One settlement with a partner */
+        get: operations["getPartnerSettlement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-payments/quotes": {
         parameters: {
             query?: never;
@@ -18137,6 +18226,126 @@ export interface components {
             /** @description The newest 50 */
             loads: components["schemas"]["PartnerLoad"][];
             waits?: components["schemas"]["Waits"];
+        };
+        /**
+         * @description paid: of clients to others, with what the partner takes; given_back: of that; came: for our clients; sent_back: of that
+         * @enum {string}
+         */
+        PartnerSettledWhat: "paid" | "given_back" | "came" | "sent_back";
+        PartnerSettledLine: {
+            what: components["schemas"]["PartnerSettledWhat"];
+            pieces: number;
+            amount: string;
+        };
+        PartnerUnsettled: {
+            currency: string;
+            /** Format: date-time */
+            until: string;
+            lines: components["schemas"]["PartnerSettledLine"][];
+            net: string;
+            /** @description We pay it to the partner. Otherwise the partner pays it to us */
+            we_pay: boolean;
+            /** @description Open differences between the reports of the partner and our payments */
+            differences: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        PartnerSettlementInput: {
+            /**
+             * Format: date-time
+             * @description As it was shown
+             */
+            until: string;
+            /** @description As it was shown. Nothing is booked when it is another sum by now */
+            net: string;
+            we_pay: boolean;
+            /** @description What the bank really moved. The rest goes to the account for differences */
+            moved: string;
+            /** @description The number of the transfer at our bank */
+            reference: string;
+            note?: string;
+        };
+        PartnerSettlementMade: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            day: components["schemas"]["Day"];
+            partner: components["schemas"]["Named"];
+            currency: string;
+            /** Format: date-time */
+            until: string;
+            paid: string;
+            given_back: string;
+            came: string;
+            sent_back: string;
+            pieces: number;
+            net: string;
+            we_pay: boolean;
+            moved: string;
+            /** @description What lies on the account for differences */
+            differs: string;
+            reference: string;
+            note?: string;
+            /** Format: uuid */
+            entry: string;
+            by: string;
+        };
+        PartnerSettlementList: {
+            items: components["schemas"]["PartnerSettlementMade"][];
+            next?: string;
+        };
+        /**
+         * @description missing: we have it and the report does not; extra: the report has it and we do not; different: another amount
+         * @enum {string}
+         */
+        PartnerDifferenceWhat: "missing" | "extra" | "different";
+        PartnerDifference: {
+            /** Format: uuid */
+            id: string;
+            what: components["schemas"]["PartnerDifferenceWhat"];
+            /** @enum {string} */
+            side: "out" | "in";
+            /** @enum {string} */
+            kind?: "payment" | "arrival" | "given_back";
+            /**
+             * Format: uuid
+             * @description The payment or the money that came
+             */
+            payment?: string;
+            reference: string;
+            our_reference?: string;
+            day: components["schemas"]["Day"];
+            ours?: string;
+            theirs?: string;
+            about?: string;
+            state?: components["schemas"]["PartnerPaymentState"];
+        };
+        PartnerDifferenceSolved: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            what: components["schemas"]["PartnerDifferenceWhat"];
+            reference: string;
+            note: string;
+            by: string;
+        };
+        PartnerDifferences: {
+            currency: string;
+            first?: components["schemas"]["Day"];
+            last?: components["schemas"]["Day"];
+            /** @description How many lines all reports have */
+            lines: number;
+            /** @description All open differences. At most 200 are listed */
+            count: number;
+            items: components["schemas"]["PartnerDifference"][];
+            solved: components["schemas"]["PartnerDifferenceSolved"][];
+        };
+        PartnerDifferenceInput: {
+            /** Format: uuid */
+            id: string;
+            what: components["schemas"]["PartnerDifferenceWhat"];
+            note: string;
         };
         PartnerLoadInput: {
             amount: components["schemas"]["Amount"];
@@ -34233,6 +34442,179 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    getPartnerUnsettled: {
+        parameters: {
+            query?: {
+                /** @description Only what ended up to this moment. Without it that is everything */
+                until?: string;
+            };
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What is open with a partner and would be settled now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerUnsettled"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    settlePartner: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerSettlementInput"];
+            };
+        };
+        responses: {
+            /** @description It is settled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPartnerDifferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reports of a partner beside our payments */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerDifferences"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    solvePartnerDifference: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerDifferenceInput"];
+            };
+        };
+        responses: {
+            /** @description It is written down */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPartnerSettlements: {
+        parameters: {
+            query?: {
+                partner?: string;
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settlements with partners, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerSettlementList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPartnerSettlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One settlement with a partner */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerSettlementMade"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     quotePartnerPayment: {
         parameters: {
             query?: never;
@@ -34268,6 +34650,7 @@ export interface operations {
                 reference?: string;
                 /** @description The approval that made it */
                 request?: string;
+                settlement?: string;
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
@@ -34330,6 +34713,7 @@ export interface operations {
                 account?: string;
                 /** @description Ours or that of the partner */
                 reference?: string;
+                settlement?: string;
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];

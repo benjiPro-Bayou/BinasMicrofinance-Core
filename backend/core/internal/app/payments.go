@@ -9,14 +9,17 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/listing"
@@ -423,4 +426,85 @@ func (a *App) ClosePartnerDispute(ctx context.Context, r coreapi.ClosePartnerDis
 		return nil, err
 	}
 	return coreapi.ClosePartnerDispute200JSONResponse{SavedJSONResponse: done}, nil
+}
+
+func (a *App) GetPartnerUnsettled(ctx context.Context, r coreapi.GetPartnerUnsettledRequestObject) (coreapi.GetPartnerUnsettledResponseObject, error) {
+	q := current(ctx).Pool
+	out, err := payments.Unsettled(ctx, q, r.Id, r.Params.Until)
+	if err == nil {
+		out.Waits, err = waitsFor(ctx, q, r.Id, payments.SettlementRecord)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetPartnerUnsettled200JSONResponse(out), nil
+}
+
+func (a *App) SettlePartner(ctx context.Context, r coreapi.SettlePartnerRequestObject) (coreapi.SettlePartnerResponseObject, error) {
+	done, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.Done, error) {
+		return isDone, a.payments.Settle(ctx, tx, k, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SettlePartner200JSONResponse(done), nil
+}
+
+func (a *App) ListPartnerSettlements(ctx context.Context, r coreapi.ListPartnerSettlementsRequestObject) (coreapi.ListPartnerSettlementsResponseObject, error) {
+	out, err := payments.Settlements(ctx, current(ctx).Pool, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListPartnerSettlements200JSONResponse(out), nil
+}
+
+func (a *App) GetPartnerSettlement(ctx context.Context, r coreapi.GetPartnerSettlementRequestObject) (coreapi.GetPartnerSettlementResponseObject, error) {
+	out, err := payments.Settlement(ctx, current(ctx).Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetPartnerSettlement200JSONResponse(out), nil
+}
+
+func (a *App) GetPartnerDifferences(ctx context.Context, r coreapi.GetPartnerDifferencesRequestObject) (coreapi.GetPartnerDifferencesResponseObject, error) {
+	out, err := payments.Differences(ctx, current(ctx).Pool, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetPartnerDifferences200JSONResponse(out), nil
+}
+
+func (a *App) SolvePartnerDifference(ctx context.Context, r coreapi.SolvePartnerDifferenceRequestObject) (coreapi.SolvePartnerDifferenceResponseObject, error) {
+	done, err := act(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) error {
+		return payments.Solve(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SolvePartnerDifference200JSONResponse(done), nil
+}
+
+// partnerReport reads what a partner says went through it.
+func partnerReport() imports.Kind {
+	in := map[string]string{"partner": "Partner", "reference": "Reference", "date": "Date", "in": "Money in", "out": "Money out", "about": "Description"}
+	return imports.Kind{Name: "partner_report", Text: "Report of a partner for payments", Right: payments.ReportRight, Key: []string{"Partner", "Reference", "Money in"},
+		Columns: fixed(
+			imports.Column{Name: "Partner", Type: coreapi.ImportText, Must: true, Hint: "The short code, as it is written under Partner integrations"},
+			imports.Column{Name: "Reference", Type: coreapi.ImportText, Must: true, Hint: "Our reference or that of the partner"},
+			imports.Column{Name: "Date", Type: coreapi.ImportDate, Must: true},
+			imports.Column{Name: "Money in", Type: coreapi.ImportNumber, Hint: "For our clients, or given back to us"},
+			imports.Column{Name: "Money out", Type: coreapi.ImportNumber, Hint: "From our clients to others, without what the partner takes"},
+			imports.Column{Name: "Description", Type: coreapi.ImportText}),
+		Add: func(ctx context.Context, tx pgx.Tx, _ *program.Institution, c change.Record, rows []imports.Row) (uuid.UUID, error) {
+			r := rows[0]
+			id, err := payments.AddReportLine(ctx, tx, c, payments.ReportLine{Partner: r.Values["Partner"], Reference: r.Values["Reference"], Date: dayOf(r, "Date"), In: amountOf(r, "Money in"), Out: amountOf(r, "Money out"), About: r.Text("Description")})
+			return id, inColumn(err, in)
+		},
+		Sums: func(r imports.Row) map[string]decimal.Decimal {
+			return map[string]decimal.Decimal{"Money in": amountOf(r, "Money in"), "Money out": amountOf(r, "Money out")}
+		},
+		Found: func(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+			n, in, out, err := payments.ReportFound(ctx, q, a.Records)
+			return n, map[string]decimal.Decimal{"Money in": in, "Money out": out}, err
+		}}
 }

@@ -70,6 +70,7 @@ export const office: Workspace[] = [
     { name: 'Settlement', icon: GitCompare, pages: [
       { name: 'Prefunded accounts', path: '/accounting/prefunded-accounts', sees: ['payments.money.view'] },
       { name: 'Partner payments', path: '/accounting/partner-payments', sees: ['payments.payment.view'] },
+      { name: 'Partner settlement', path: '/accounting/partner-settlement', sees: ['payments.settlement.view'] },
       { name: 'Partner matching', path: '/accounting/partner-matching', sees: ['matching.line.view'] },
       { name: 'Billers', path: '/accounting/billers', waits: later },
       { name: 'Companies', path: '/accounting/companies', waits: later },

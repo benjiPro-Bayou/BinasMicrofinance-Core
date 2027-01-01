@@ -403,7 +403,7 @@ func Arrivals(ctx context.Context, q database.Querier, p coreapi.ListPartnerArri
 	}
 	limit := listing.Limit(p.Limit)
 	list, err := arrivals(ctx, q, `WHERE ($1::uuid[] IS NULL OR home_id = ANY($1)) AND ($2::uuid IS NULL OR id < $2) AND ($3::uuid IS NULL OR partner_id = $3) AND ($4::uuid IS NULL OR account_id = $4) AND ($5::text IS NULL OR reference = $5 OR partner_reference = $5)
-		ORDER BY id DESC LIMIT $6`, reach.List(ctx), before, p.Partner, p.Account, p.Reference, limit+1)
+		AND ($7::uuid IS NULL OR settlement_id = $7) ORDER BY id DESC LIMIT $6`, reach.List(ctx), before, p.Partner, p.Account, p.Reference, limit+1, p.Settlement)
 	if err != nil {
 		return out, err
 	}

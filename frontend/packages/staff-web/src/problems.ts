@@ -566,7 +566,7 @@ const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'pe
   'value_wrong', 'country_unknown', 'contract_order', 'partner_code_fixed', 'address_form', 'address_twice', 'service_twice', 'direction_wrong', 'field_twice', 'secret_in_settings', 'answer_twice', 'levels_order', 'use_twice', 'use_kind', 'limits_order', 'hours_order', 'fee_steps_order', 'simulator_live',
   'partner_unknown', 'partner_twice', 'bank_unknown', 'choice_twice', 'partner_code_used',
   'partner_hours', 'partner_amount', 'partner_client_day', 'partner_day_full', 'partner_money_low', 'partner_open_full', 'no_partner', 'cost_changed', 'message_wrong', 'partner_not_ready', 'partner_service_off', 'partner_program_away', 'partner_no_secret', 'partner_on', 'partner_off', 'settings_later', 'contract_over', 'partner_not_tested', 'service_not_stopped',
-  'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing']);
+  'nothing_open', 'settlement_changed', 'settlement_twice', 'report_twice', 'difference_gone', 'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing']);
 
 export type Problem = { code: string; text: string; field?: string };
 

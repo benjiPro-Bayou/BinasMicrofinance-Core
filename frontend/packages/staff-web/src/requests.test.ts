@@ -60,6 +60,7 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('partners.service.open', 'x'), '/administration/integrations/x');
   assert.equal(placeOf('payments.load.make', 'x'), '/accounting/prefunded-accounts/x');
   assert.equal(placeOf('payments.payment.make', 'x', true), '/teller/other-bank/send');
+  assert.equal(placeOf('payments.settlement.make', 'x', true, undefined, '/v1/partners/y/settlements'), '/accounting/partner-settlement/y');
   assert.equal(placeOf('payments.return.make', 'x', false, undefined, '/v1/partner-payments/y/returns'), '/accounting/partner-payments/y');
   assert.equal(placeOf('payments.return.make', 'x', true, undefined, '/v1/partner-arrivals/y/returns'), '/accounting/partner-payments/came/y');
   assert.equal(placeOf('payments.dispute.save', 'x', true, 'came/y', '/v1/partner-disputes/x'), '/accounting/partner-payments/came/y');

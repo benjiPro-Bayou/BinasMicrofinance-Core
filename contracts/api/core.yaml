@@ -9954,6 +9954,107 @@ paths:
               schema: { $ref: "#/components/schemas/PartnerMoneyNow" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/unsettled:
+    get:
+      operationId: getPartnerUnsettled
+      summary: What is open with a partner and would be settled now
+      x-action: payments.settlement.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: until, in: query, schema: { type: string, format: date-time }, description: Only what ended up to this moment. Without it that is everything }
+      responses:
+        "200":
+          description: What is open with a partner and would be settled now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerUnsettled" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/settlements:
+    post:
+      operationId: settlePartner
+      summary: Write down the transfer at the bank that settles what is open with a partner
+      x-action: payments.settlement.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerSettlementInput" }
+      responses:
+        "200":
+          description: It is settled
+          content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partners/{id}/differences:
+    get:
+      operationId: getPartnerDifferences
+      summary: Reports of a partner beside our payments
+      x-action: payments.settlement.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Reports of a partner beside our payments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerDifferences" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: solvePartnerDifference
+      summary: Write down what somebody found out about a difference
+      description: It moves no money
+      x-action: payments.difference.solve
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerDifferenceInput" }
+      responses:
+        "200":
+          description: It is written down
+          content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-settlements:
+    get:
+      operationId: listPartnerSettlements
+      summary: Settlements with partners, the newest first
+      x-action: payments.settlement.view
+      parameters:
+        - { name: partner, in: query, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Settlements with partners, the newest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerSettlementList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-settlements/{id}:
+    get:
+      operationId: getPartnerSettlement
+      summary: One settlement with a partner
+      x-action: payments.settlement.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: One settlement with a partner
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerSettlementMade" }
+        default: { $ref: "#/components/responses/Problem" }
   /partner-payments/quotes:
     post:
       operationId: quotePartnerPayment
@@ -9983,6 +10084,7 @@ paths:
         - { name: state, in: query, schema: { $ref: '#/components/schemas/PartnerPaymentState' } }
         - { name: reference, in: query, schema: { type: string, maxLength: 60 }, description: Ours or that of the partner }
         - { name: request, in: query, schema: { type: string, format: uuid }, description: The approval that made it }
+        - { name: settlement, in: query, schema: { type: string, format: uuid } }
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
       responses:
@@ -10022,6 +10124,7 @@ paths:
         - { name: partner, in: query, schema: { type: string, format: uuid } }
         - { name: account, in: query, schema: { type: string, format: uuid } }
         - { name: reference, in: query, schema: { type: string, maxLength: 60 }, description: Ours or that of the partner }
+        - { name: settlement, in: query, schema: { type: string, format: uuid } }
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
       responses:
@@ -19893,6 +19996,117 @@ components:
         pots: { type: array, items: { $ref: "#/components/schemas/PartnerPot" } }
         loads: { type: array, items: { $ref: "#/components/schemas/PartnerLoad" }, description: The newest 50 }
         waits: { $ref: "#/components/schemas/Waits" }
+    PartnerSettledWhat:
+      type: string
+      enum: [paid, given_back, came, sent_back]
+      x-enum-varnames: [SettledPaid, SettledGivenBack, SettledCame, SettledSentBack]
+      description: "paid: of clients to others, with what the partner takes; given_back: of that; came: for our clients; sent_back: of that"
+    PartnerSettledLine:
+      type: object
+      required: [what, pieces, amount]
+      properties:
+        what: { $ref: "#/components/schemas/PartnerSettledWhat" }
+        pieces: { type: integer }
+        amount: { type: string }
+    PartnerUnsettled:
+      type: object
+      required: [currency, until, lines, net, we_pay, differences]
+      properties:
+        currency: { type: string }
+        until: { type: string, format: date-time }
+        lines: { type: array, items: { $ref: "#/components/schemas/PartnerSettledLine" } }
+        net: { type: string }
+        we_pay: { type: boolean, description: We pay it to the partner. Otherwise the partner pays it to us }
+        differences: { type: integer, description: Open differences between the reports of the partner and our payments }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PartnerSettlementInput:
+      type: object
+      required: [until, net, we_pay, moved, reference]
+      properties:
+        until: { type: string, format: date-time, description: As it was shown }
+        net: { type: string, maxLength: 40, description: As it was shown. Nothing is booked when it is another sum by now }
+        we_pay: { type: boolean }
+        moved: { type: string, maxLength: 40, description: What the bank really moved. The rest goes to the account for differences }
+        reference: { type: string, minLength: 1, maxLength: 60, description: The number of the transfer at our bank }
+        note: { type: string, maxLength: 300 }
+    PartnerSettlementMade:
+      type: object
+      required: [id, at, day, partner, currency, until, paid, given_back, came, sent_back, pieces, net, we_pay, moved, differs, reference, entry, by]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        partner: { $ref: "#/components/schemas/Named" }
+        currency: { type: string }
+        until: { type: string, format: date-time }
+        paid: { type: string }
+        given_back: { type: string }
+        came: { type: string }
+        sent_back: { type: string }
+        pieces: { type: integer }
+        net: { type: string }
+        we_pay: { type: boolean }
+        moved: { type: string }
+        differs: { type: string, description: What lies on the account for differences }
+        reference: { type: string }
+        note: { type: string }
+        entry: { type: string, format: uuid }
+        by: { type: string }
+    PartnerSettlementList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerSettlementMade" } }
+        next: { type: string }
+    PartnerDifferenceWhat:
+      type: string
+      enum: [missing, extra, different]
+      x-enum-varnames: [DifferenceMissing, DifferenceExtra, DifferenceAmount]
+      description: "missing: we have it and the report does not; extra: the report has it and we do not; different: another amount"
+    PartnerDifference:
+      type: object
+      required: [id, what, side, reference, day]
+      properties:
+        id: { type: string, format: uuid }
+        what: { $ref: "#/components/schemas/PartnerDifferenceWhat" }
+        side: { type: string, enum: [out, in], x-enum-varnames: [DifferenceOut, DifferenceIn] }
+        kind: { type: string, enum: [payment, arrival, given_back], x-enum-varnames: [OursPayment, OursArrival, OursGivenBack] }
+        payment: { type: string, format: uuid, description: The payment or the money that came }
+        reference: { type: string }
+        our_reference: { type: string }
+        day: { $ref: "#/components/schemas/Day" }
+        ours: { type: string }
+        theirs: { type: string }
+        about: { type: string }
+        state: { $ref: "#/components/schemas/PartnerPaymentState" }
+    PartnerDifferenceSolved:
+      type: object
+      required: [id, at, what, reference, note, by]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        what: { $ref: "#/components/schemas/PartnerDifferenceWhat" }
+        reference: { type: string }
+        note: { type: string }
+        by: { type: string }
+    PartnerDifferences:
+      type: object
+      required: [currency, lines, count, items, solved]
+      properties:
+        currency: { type: string }
+        first: { $ref: "#/components/schemas/Day" }
+        last: { $ref: "#/components/schemas/Day" }
+        lines: { type: integer, description: How many lines all reports have }
+        count: { type: integer, description: All open differences. At most 200 are listed }
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerDifference" } }
+        solved: { type: array, items: { $ref: "#/components/schemas/PartnerDifferenceSolved" } }
+    PartnerDifferenceInput:
+      type: object
+      required: [id, what, note]
+      properties:
+        id: { type: string, format: uuid }
+        what: { $ref: "#/components/schemas/PartnerDifferenceWhat" }
+        note: { type: string, minLength: 1, maxLength: 300 }
     PartnerLoadInput:
       type: object
       required: [amount, reference]

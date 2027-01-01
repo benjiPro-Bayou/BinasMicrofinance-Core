@@ -13,15 +13,15 @@ type Which = Payment['state'] | 'all';
 const names: Record<Which, string> = { all: 'All', unknown: 'On hold', approved: 'Approved', sending: 'On their way', paid: 'Paid', failed: 'Came back' };
 
 /** Payments to other banks and wallets that the offices within reach asked for, or whose clients they belong to. */
-export function PaymentList({ page, partner, reference, first = 'all' }: { page: (id: string) => string; partner?: string; reference?: string; first?: Which }) {
+export function PaymentList({ page, partner, settlement, reference, first = 'all' }: { page: (id: string) => string; partner?: string; settlement?: string; reference?: string; first?: Which }) {
   const [state, setState] = useState<Which>(first);
-  const key = `partner payments ${partner} ${reference} ${state}`;
+  const key = `partner payments ${partner} ${settlement} ${reference} ${state}`;
   const pages = usePages(key);
-  const list = useLoad(`${key} ${pages.cursor}`, (signal) => core.GET('/partner-payments', { params: { query: { partner, reference: reference || undefined, state: state === 'all' ? undefined : state, cursor: pages.cursor, limit: 20 } }, signal }));
+  const list = useLoad(`${key} ${pages.cursor}`, (signal) => core.GET('/partner-payments', { params: { query: { partner, settlement, reference: reference || undefined, state: state === 'all' ? undefined : state, cursor: pages.cursor, limit: 20 } }, signal }));
   useFresh(list.again);
   return (
     <>
-      <Pills label="Which ones" value={state} onChange={setState} options={(['all', 'unknown', 'sending', 'paid', 'failed'] as const).map((value) => ({ value, name: names[value] }))} />
+      {!settlement && <Pills label="Which ones" value={state} onChange={setState} options={(['all', 'unknown', 'sending', 'paid', 'failed'] as const).map((value) => ({ value, name: names[value] }))} />}
       <Table label="Payments to other banks" rows={list.data?.items} rowKey={(p) => p.id} problem={list.problem?.text} empty="None here." columns={[
         { name: 'Reference', cell: (p) => <Link className="num" href={page(p.id)}>{p.reference}</Link> },
         { name: 'Time', cell: (p) => <span className="whole">{fullTime(p.at)}</span> },

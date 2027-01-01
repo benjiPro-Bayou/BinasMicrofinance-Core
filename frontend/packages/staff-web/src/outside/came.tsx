@@ -11,10 +11,10 @@ import { DisputesAbout } from './disputes';
 import { pages as at, states } from './words';
 
 /** Money from other banks and wallets that is in accounts of clients of the offices within reach. */
-export function ArrivalList({ partner, reference }: { partner?: string; reference?: string }) {
-  const key = `partner arrivals ${partner} ${reference}`;
+export function ArrivalList({ partner, settlement, reference }: { partner?: string; settlement?: string; reference?: string }) {
+  const key = `partner arrivals ${partner} ${settlement} ${reference}`;
   const pages = usePages(key);
-  const list = useLoad(`${key} ${pages.cursor}`, (signal) => core.GET('/partner-arrivals', { params: { query: { partner, reference: reference || undefined, cursor: pages.cursor, limit: 20 } }, signal }));
+  const list = useLoad(`${key} ${pages.cursor}`, (signal) => core.GET('/partner-arrivals', { params: { query: { partner, settlement, reference: reference || undefined, cursor: pages.cursor, limit: 20 } }, signal }));
   useFresh(list.again);
   return (
     <>

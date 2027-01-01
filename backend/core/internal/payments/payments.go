@@ -32,6 +32,10 @@ const (
 	LoadRecord = "payments.load"
 	// DisputeRecord is a dispute with a partner.
 	DisputeRecord = "payments.dispute"
+	// SettlementRecord is a settlement with a partner.
+	SettlementRecord = "payments.settlement"
+	ReportRecord     = "payments.report_line"
+	DifferenceRecord = "payments.difference"
 )
 
 // The places of sealed values.
@@ -39,6 +43,9 @@ const (
 	numberPlace = "payments.payment.number"
 	checkPlace  = "payments.name_check.number"
 )
+
+// ReportRight is what somebody needs to bring in the report of a partner.
+const ReportRight action.Name = "payments.difference.solve"
 
 func Actions() []action.Definition {
 	partner := []action.Name{"partners.partner.view"}
@@ -51,6 +58,9 @@ func Actions() []action.Definition {
 		{Name: "payments.dispute.view", Kind: action.View, Text: "See disputes with partners", Needs: []action.Name{"payments.payment.view"}},
 		{Name: "payments.dispute.save", Kind: action.Change, Text: "Open and close disputes with partners", Needs: []action.Name{"payments.dispute.view"}},
 		{Name: "payments.money.view", Kind: action.View, Text: "See the money that lies with partners", Needs: partner},
+		{Name: "payments.settlement.view", Kind: action.View, Text: "See settlements with partners and differences to their reports", Needs: append([]action.Name{"payments.payment.view"}, partner...)},
+		{Name: "payments.settlement.make", Kind: action.Money, Text: "Settle with a partner", Needs: []action.Name{"payments.settlement.view"}},
+		{Name: ReportRight, Kind: action.Change, Text: "Load reports of partners and solve differences", Needs: []action.Name{"payments.settlement.view"}},
 		{Name: "payments.load.make", Kind: action.Money, Text: "Load money to a partner", Needs: append([]action.Name{"payments.money.view"}, partner...)},
 	}
 }

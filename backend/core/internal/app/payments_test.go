@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"maps"
 	"net/http"
@@ -551,6 +552,9 @@ func (s tester) partnerSamples() {
 	x.partner = x.newPartner("SAMPLE", object{}, status, reverse)
 	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status, reverse), "limits", object{"stop_after": 100})}, "")
 	x.put("/banks/"+x.bank, object{"version": 0, "name": "Sample Bank", "short_name": "Sample", "kind": "bank", "code": "SAMPETAA", "country": "ET", "number_least": 10, "number_most": 14, "number_signs": "digits", "check_digit": "none", "alias": false, "active": true}, "")
+	// Each size of screen settles with its own, so that they do not meet.
+	x.newPartner("NETA", object{}, status, reverse)
+	x.newPartner("NETB", object{}, status, reverse)
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")
 	x.program.answer(func(c inside.PartnerCall) inside.PartnerResult {
@@ -571,7 +575,7 @@ func (s tester) bringsSample(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	keys, err := s.in().Keys(r.Context())
 	if err == nil {
-		_, err = s.app.payments.Arrive(r.Context(), s.in(), keys, "SAMPLE", inside.PartnerArrival{Reference: q.Get("reference"), Number: q.Get("number"), Amount: q.Get("amount"), Currency: "ETB", FromName: "Dawit Bekele", FromNumber: "10001234567890", FromBank: "Sample Bank"})
+		_, err = s.app.payments.Arrive(r.Context(), s.in(), keys, cmp.Or(q.Get("partner"), "SAMPLE"), inside.PartnerArrival{Reference: q.Get("reference"), Number: q.Get("number"), Amount: q.Get("amount"), Currency: "ETB", FromName: "Dawit Bekele", FromNumber: "10001234567890", FromBank: "Sample Bank"})
 	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusTeapot)

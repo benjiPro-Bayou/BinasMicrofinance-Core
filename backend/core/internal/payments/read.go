@@ -156,8 +156,8 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListPartnerPayments
 	}
 	limit := listing.Limit(p.Limit)
 	list, err := rows(ctx, q, `WHERE ($1::uuid[] IS NULL OR p.office_id = ANY($1) OR p.home_id = ANY($1)) AND ($2::uuid IS NULL OR p.id < $2) AND ($3::uuid IS NULL OR p.partner_id = $3) AND ($4::uuid IS NULL OR p.account_id = $4)
-		AND ($5::text IS NULL OR p.state = $5) AND ($6::text IS NULL OR p.reference = $6 OR p.partner_reference = $6) AND ($7::uuid IS NULL OR p.request_id = $7) ORDER BY p.id DESC LIMIT $8`,
-		reach.List(ctx), before, p.Partner, p.Account, p.State, p.Reference, p.Request, limit+1)
+		AND ($5::text IS NULL OR p.state = $5) AND ($6::text IS NULL OR p.reference = $6 OR p.partner_reference = $6) AND ($7::uuid IS NULL OR p.request_id = $7) AND ($9::uuid IS NULL OR p.settlement_id = $9) ORDER BY p.id DESC LIMIT $8`,
+		reach.List(ctx), before, p.Partner, p.Account, p.State, p.Reference, p.Request, limit+1, p.Settlement)
 	if err != nil {
 		return out, err
 	}

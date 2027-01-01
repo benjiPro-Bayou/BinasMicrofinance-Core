@@ -2,7 +2,7 @@ import { newRequestNumber } from '@binas/api-client';
 import { addAccount, addSavings, get } from '../../../tests/accounts';
 import { addPerson, branch, pick } from '../../../tests/clients';
 import { approve, change, put, send, sendBack } from '../../../tests/people';
-import { expect, readable, test } from '../../../tests/quiet';
+import { expect, phone, readable, test } from '../../../tests/quiet';
 
 const home = '/office/administration/integrations';
 const word = () => Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 6).padEnd(6, 'x');
@@ -189,6 +189,59 @@ test('a partner is tested, started, stopped and started again, and the money the
   await page.reload();
   await expect(page.getByText('Enough', { exact: true })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Loads' })).toContainText('25,000.00');
+  await readable(page);
+});
+
+test('a report of a partner shows what does not fit, and what is open is settled', async ({ page }) => {
+  test.slow();
+  const code = phone() ? 'NETB' : 'NETA';
+  const client = await addPerson(page, 'Settling');
+  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '100');
+  const [fits, other, missing] = ['A', 'B', 'C'].map((x) => `${x}-${word()}`);
+  for (const [reference, amount] of [[fits, '100'], [other, '200'], [missing, '300']]) expect(await (await page.request.get(`/v1/test/partner-brings?partner=${code}&reference=${reference}&number=${account.number}&amount=${amount}`)).text()).toBe('');
+
+  // The report comes in like every other file.
+  const headers = { 'Request-Number': newRequestNumber(), Origin: 'http://127.0.0.1:3101', 'Content-Type': 'application/octet-stream' };
+  const extra = `D-${word()}`;
+  const data = `Partner,Reference,Date,Money in,Money out\n${code},${fits},2026-12-24,100,\n${code},${other},2026-12-24,190,\n${code},${extra},2026-12-24,,50\n`;
+  const file = await (await page.request.post(`/v1/import-kinds/partner_report/files?name=${newRequestNumber()}.csv`, { data, headers })).json() as { id: string };
+  const until = (state: string) => expect.poll(async () => (await get<{ file: { state: string } }>(page, `/imports/${file.id}`)).file.state, { timeout: 30_000 }).toBe(state);
+  await until('tried');
+  await put(page, `/imports/${file.id}/load`, { old: [{ name: 'Records', value: '3' }, { name: 'Money in', value: '290' }, { name: 'Money out', value: '50' }] }, 'POST');
+  await until('done');
+
+  await page.goto('/office/accounting/partner-settlement');
+  await page.getByRole('link', { name: `Switch ${code}` }).first().click();
+  const table = page.getByRole('table', { name: 'Differences' });
+  const line = (reference: string) => table.getByRole('row').filter({ hasText: reference });
+  await expect(line(missing!)).toContainText('Not in their report');
+  await expect(line(other!)).toContainText('Another amount');
+  await expect(line(extra)).toContainText('Not with us');
+  await expect(line(fits!)).toHaveCount(0);
+  await readable(page);
+  for (const reference of [missing!, other!, extra]) {
+    await line(reference).getByRole('button', { name: `Solve ${reference}` }).click();
+    await page.getByRole('button', { name: 'Send for approval' }).click();
+    await expect(page.getByText('Fill in this field.')).toBeVisible();
+    await page.getByLabel(/^Often it is/).selectOption('They correct it in the next report');
+    await change(page);
+    await page.reload();
+  }
+  await expect(page.getByText('Everything fits.')).toBeVisible();
+
+  await expect(page.getByText('The partner pays ETB 600.00')).toBeVisible();
+  await page.getByRole('button', { name: 'Settle it' }).click();
+  await page.getByLabel(/^What the bank moved/).fill('590');
+  const transfer = `FT-${word()}`;
+  await page.getByLabel(/^Number of the transfer/).fill(transfer);
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Nothing is open.')).toBeVisible();
+  await page.getByRole('link', { name: transfer }).click();
+  await expect(page.getByText('The partner paid ETB 590.00')).toBeVisible();
+  await expect(page.getByText('On the account for differences')).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Money from other banks' })).toContainText(missing!);
   await readable(page);
 });
 
