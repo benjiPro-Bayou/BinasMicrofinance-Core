@@ -137,7 +137,7 @@ test('a partner is tested, started, stopped and started again, and the money the
   await put(page, `/partners/${mine.id}/settings`, { number: 0, note: 'As the sample', settings }, 'POST');
 
   await page.goto(`${home}/${mine.id}`);
-  await expect(page.getByText('5 tests have not passed yet.')).toBeVisible();
+  await expect(page.getByText('6 tests have not passed yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start real payments' })).toBeDisabled();
   await page.getByRole('tab', { name: 'Settings' }).click();
   await page.getByLabel(/^Part\b/).first().selectOption('services');
@@ -149,8 +149,8 @@ test('a partner is tested, started, stopped and started again, and the money the
   await page.getByRole('button', { name: 'Run: Name of a receiver' }).click();
   await expect(page.getByText('Passed', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Tests' }).click();
-  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer', 'A payment that the partner sends to us']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
-  await expect(page.getByText('Passed', { exact: true })).toHaveCount(5);
+  for (const kind of ['Name of a receiver', 'A payment that is paid', 'A payment that is refused', 'A payment without an answer', 'A payment that the partner sends to us', 'Such a payment that we send back']) await page.getByRole('button', { name: `Run: ${kind}` }).click();
+  await expect(page.getByText('Passed', { exact: true })).toHaveCount(6);
   await readable(page);
   await page.getByRole('tab', { name: 'Overview' }).click();
   await expect(page.getByText('All tests have passed.')).toBeVisible();
@@ -180,6 +180,7 @@ test('a partner is tested, started, stopped and started again, and the money the
 
   await page.goto('/office/accounting/prefunded-accounts');
   await page.getByRole('link', { name: partner }).click();
+  await expect(page.getByRole('heading', { level: 1, name: partner })).toBeVisible();
   await expect(page.getByText('No more payments')).toBeVisible();
   await page.getByRole('button', { name: 'Load money' }).click();
   await page.getByLabel(/^Amount in ETB/).fill('25,000');
