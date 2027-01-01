@@ -297,3 +297,6 @@ func Phone(ctx context.Context, q database.Querier, text string) (string, bool, 
 	number, ok := phone(c.Rules, text)
 	return number, ok, nil
 }
+
+// Home is the code of the country where the institution is.
+func Home(ctx context.Context, q database.Querier) (string, error) { return store.HomeCountry(ctx, q) }

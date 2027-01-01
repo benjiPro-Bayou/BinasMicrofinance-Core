@@ -8875,6 +8875,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The menus of the staff portals as the person who asks sees them
+         * @description Only menus that were changed. A portal shows its own beginning for the
+         *     others. Read it again each minute: a new menu begins at its time, and
+         *     a service that stops is shown as not available.
+         */
+        get: operations["listMyMenus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One menu for each portal and channel */
+        get: operations["listMenus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menus/{menu}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One menu with its items and its versions */
+        get: operations["getMenu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menus/{menu}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a new version of a menu from a time on
+         * @description Also to go back to an older version: send its items again. The newest
+         *     version whose time has come counts.
+         */
+        post: operations["saveMenu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menus/{menu}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How a menu looks for somebody, before it is published */
+        post: operations["previewMenu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forms for services of partners */
+        get: operations["listMenuForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-forms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One form */
+        get: operations["getMenuForm"];
+        /** Add a form or change it */
+        put: operations["saveMenuForm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-forms/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill in a form that is not saved yet, and see what the partner would get */
+        post: operations["tryMenuForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-choices": {
         parameters: {
             query?: never;
@@ -18695,6 +18841,257 @@ export interface components {
             partner_id?: string;
             active: boolean;
         };
+        /** @enum {string} */
+        MenuName: "teller" | "supervisor" | "branch-manager" | "back-office" | "accounting" | "administration" | "compliance" | "client-app" | "online-banking" | "field-app" | "ussd";
+        /** @description A text in each language, by its code such as en or am */
+        MenuTexts: {
+            [key: string]: string;
+        };
+        /**
+         * @description group: more items; screen: a screen of ours; form: a form for a service of a partner; link: a safe page outside
+         * @enum {string}
+         */
+        MenuOpens: "group" | "screen" | "form" | "link";
+        /** @description Who sees an item. What is empty counts for everybody */
+        MenuWho: {
+            /** @description Least level of a client */
+            level?: number;
+            /** @description Citizenship of a client */
+            countries?: string[];
+            /** @description With all offices below them */
+            offices?: string[];
+            /** @description A client who has one of them */
+            account_kinds?: components["schemas"]["AccountKind"][];
+            /** @description Of staff */
+            roles?: string[];
+            from?: components["schemas"]["Day"];
+            until?: components["schemas"]["Day"];
+            oldest_app?: string;
+        };
+        MenuItem: {
+            /** @description Stays the same when the item moves or gets another name */
+            key: string;
+            opens: components["schemas"]["MenuOpens"];
+            names: components["schemas"]["MenuTexts"];
+            help?: components["schemas"]["MenuTexts"];
+            icon: string;
+            screen?: string;
+            /** Format: uuid */
+            form_id?: string;
+            link?: string;
+            /**
+             * Format: uuid
+             * @description The item is not available while this partner is not
+             */
+            partner_id?: string;
+            service?: components["schemas"]["PartnerServiceName"];
+            when_off?: {
+                /** @description Else it stays, with the text */
+                hide: boolean;
+                texts?: components["schemas"]["MenuTexts"];
+                /** @description Also when the money that lies with the partner is low, and not only when it is gone */
+                when_low: boolean;
+            };
+            who?: components["schemas"]["MenuWho"];
+            items?: components["schemas"]["MenuItem"][];
+        };
+        MenuScreen: {
+            screen: string;
+            name: string;
+            /** @description Where it stands at the beginning */
+            group: string;
+            icon: string;
+            /** @description Not built yet */
+            waits: boolean;
+        };
+        MenuVersion: {
+            number: number;
+            /** Format: date-time */
+            starts_at: string;
+            note: string;
+            /** Format: date-time */
+            made_at: string;
+            now: boolean;
+        };
+        Menu: {
+            menu: components["schemas"]["MenuName"];
+            name: string;
+            /** @enum {string} */
+            for: "staff" | "clients";
+            /** @description The version that counts now; 0 is the one of the program itself */
+            number: number;
+            /** Format: date-time */
+            since?: string;
+            next?: components["schemas"]["MenuVersion"];
+            groups: number;
+            pages: number;
+            /** @description Screens that are not in the menu */
+            not_used: number;
+            waits?: components["schemas"]["Waits"];
+        };
+        MenuList: {
+            items: components["schemas"]["Menu"][];
+        };
+        MenuFull: {
+            menu: components["schemas"]["Menu"];
+            /** @description Of the items that are shown here */
+            number: number;
+            /** @description The newest version. Send it with a new one */
+            newest: number;
+            items: components["schemas"]["MenuItem"][];
+            versions: components["schemas"]["MenuVersion"][];
+            screens: components["schemas"]["MenuScreen"][];
+            /** @description The main one first */
+            languages: components["schemas"]["MenuLanguage"][];
+            /** @description Roles that an item can be for */
+            roles: components["schemas"]["Named"][];
+            /** @description Items that show the main language in others */
+            not_translated: {
+                key: string;
+                name: string;
+                languages: string[];
+            }[];
+        };
+        MenuLanguage: {
+            language: string;
+            name: string;
+        };
+        MenuInput: {
+            /** @description The newest version that was read */
+            number: number;
+            /**
+             * Format: date-time
+             * @description At once when it is missing
+             */
+            starts_at?: string;
+            /** @description What changes and why */
+            note: string;
+            items: components["schemas"]["MenuItem"][];
+        };
+        MenuPreviewInput: {
+            items: components["schemas"]["MenuItem"][];
+            language?: string;
+            /** Format: uuid */
+            role_id?: string;
+            /** Format: uuid */
+            office_id?: string;
+            level?: number;
+            country?: string;
+            account_kinds?: components["schemas"]["AccountKind"][];
+            on?: components["schemas"]["Day"];
+            app?: string;
+        };
+        MenuShown: {
+            key: string;
+            opens: components["schemas"]["MenuOpens"];
+            name: string;
+            help?: string;
+            icon: string;
+            screen?: string;
+            /** Format: uuid */
+            form_id?: string;
+            link?: string;
+            /** @description Why it is not available now */
+            off?: string;
+            items?: components["schemas"]["MenuShown"][];
+        };
+        MenuPreview: {
+            items: components["schemas"]["MenuShown"][];
+            /** @description Only for USSD. Each page as a phone shows it */
+            pages: {
+                name: string;
+                text: string;
+                length: number;
+                most: number;
+            }[];
+        };
+        MyMenu: {
+            menu: components["schemas"]["MenuName"];
+            number: number;
+            items: components["schemas"]["MenuShown"][];
+            /** @description Screens that a rule of the menu keeps from this person */
+            refused: string[];
+        };
+        MyMenuList: {
+            items: components["schemas"]["MyMenu"][];
+        };
+        /**
+         * @description found: filled in by the partner; fixed: always the same and not shown
+         * @enum {string}
+         */
+        MenuFieldKind: "text" | "digits" | "money" | "date" | "list" | "phone" | "found" | "fixed";
+        /**
+         * @description number: the number under which the partner knows the payer; extra: goes to the field of the partner; found: only shown
+         * @enum {string}
+         */
+        MenuFieldUse: "number" | "amount" | "extra" | "found";
+        MenuField: {
+            key: string;
+            kind: components["schemas"]["MenuFieldKind"];
+            use: components["schemas"]["MenuFieldUse"];
+            labels: components["schemas"]["MenuTexts"];
+            help?: components["schemas"]["MenuTexts"];
+            needed: boolean;
+            /** @description Signs */
+            least?: number;
+            most?: number;
+            choices?: {
+                /** @description What the partner gets */
+                value: string;
+                labels: components["schemas"]["MenuTexts"];
+            }[];
+            /** @description Where it stands at the partner */
+            theirs?: string;
+            fixed?: string;
+            /** @enum {string} */
+            found?: "name" | "amount" | "due_on" | "period";
+        };
+        MenuFormInput: {
+            version: components["schemas"]["Version"];
+            /** @description For staff */
+            name: string;
+            /** Format: uuid */
+            partner_id: string;
+            titles: components["schemas"]["MenuTexts"];
+            /** @description The question before the yes. {amount} and the key of a field stand for what was filled in */
+            confirm: components["schemas"]["MenuTexts"];
+            fields: components["schemas"]["MenuField"][];
+            active: boolean;
+        };
+        MenuForm: {
+            /** Format: uuid */
+            id: string;
+            version: components["schemas"]["Version"];
+            name: string;
+            partner: components["schemas"]["Named"];
+            titles: components["schemas"]["MenuTexts"];
+            confirm: components["schemas"]["MenuTexts"];
+            fields: components["schemas"]["MenuField"][];
+            active: boolean;
+            /** @description Menus that open it now */
+            used: components["schemas"]["MenuName"][];
+            waits?: components["schemas"]["Waits"];
+        };
+        MenuFormList: {
+            items: components["schemas"]["MenuForm"][];
+        };
+        MenuFormTry: {
+            form: components["schemas"]["MenuFormInput"];
+            values: components["schemas"]["FormValues"];
+        };
+        MenuFormTried: {
+            confirm: string;
+            sent: components["schemas"]["FormSent"][];
+        };
+        FormSent: {
+            name: string;
+            theirs: string;
+            value: string;
+        };
+        /** @description What was filled in, by the keys of the fields */
+        FormValues: {
+            [key: string]: string;
+        };
         PartnerChoice: {
             /** @enum {string} */
             service: "send" | "bill" | "qr";
@@ -19043,6 +19440,8 @@ export interface components {
             number_name: string;
             /** @enum {string} */
             arrives: "live" | "file" | "none";
+            /** @description One of them is filled in */
+            forms: components["schemas"]["MenuForm"][];
             /** @enum {string} */
             amount: "exact" | "part" | "more" | "any";
             currency: string;
@@ -19088,6 +19487,12 @@ export interface components {
              * @description The bill that was found before. Then the biller is not asked again
              */
             check_id?: string;
+            /**
+             * Format: uuid
+             * @description The form that was filled in. Needed when the biller has one
+             */
+            form_id?: string;
+            values?: components["schemas"]["FormValues"];
         };
         BillFound: {
             /**
@@ -19137,6 +19542,9 @@ export interface components {
             /** @description The teller compared the ID of the client */
             seen: boolean;
             signed_by?: string[];
+            /** Format: uuid */
+            form_id?: string;
+            values?: components["schemas"]["FormValues"];
         };
         PaidBill: {
             /** @description The number of the bill at the biller */
@@ -19148,6 +19556,8 @@ export interface components {
             code?: string;
             /** @description This biller gives a code for each payment */
             wants_code: boolean;
+            /** @description What the payer filled in besides. Only when one payment is read */
+            filled_in?: components["schemas"]["FormSent"][];
         };
         /**
          * @description approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold
@@ -19531,6 +19941,7 @@ export interface components {
         OfClient: string;
         WhichClient: string;
         ClientConnectionId: string;
+        NameOfMenu: components["schemas"]["MenuName"];
         /** @description Empty: the language of the client */
         InLanguage: string;
         /** @description Only offices whose books are not closed until this day */
@@ -35315,6 +35726,226 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMyMenus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Menus of the person who asks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMenuList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMenus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All menus */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMenu: {
+        parameters: {
+            query?: {
+                /** @description An older version; the one that counts now when it is missing */
+                number?: number;
+            };
+            header?: never;
+            path: {
+                menu: components["parameters"]["NameOfMenu"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The menu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMenu: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                menu: components["parameters"]["NameOfMenu"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                menu: components["parameters"]["NameOfMenu"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuPreviewInput"];
+            };
+        };
+        responses: {
+            /** @description What this person sees */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuPreview"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMenuForms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All forms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuFormList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMenuForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuForm"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveMenuForm: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuFormInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    tryMenuForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuFormTry"];
+            };
+        };
+        responses: {
+            /** @description What the partner would get */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuFormTried"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

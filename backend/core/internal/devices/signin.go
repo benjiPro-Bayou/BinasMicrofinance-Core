@@ -242,6 +242,15 @@ func session(ctx context.Context, q database.Querier, token string) (*registrati
 	return one(ctx, q, which, "")
 }
 
+// Client gives the client who is signed in, and the version of the app.
+func (m *Module) Client(ctx context.Context, i *program.Institution, token string) (uuid.UUID, string, error) {
+	r, err := session(ctx, i.Pool, token)
+	if err != nil {
+		return uuid.Nil, "", err
+	}
+	return r.client, r.appVersion, nil
+}
+
 // Who says who is signed in and what limit counts.
 func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.PhoneToken) (out inside.PhoneUser, err error) {
 	r, err := session(ctx, i.Pool, in.Token)

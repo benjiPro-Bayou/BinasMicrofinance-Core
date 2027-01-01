@@ -151,6 +151,7 @@ var ofEverybody = map[string]bool{
 	"/loan-calculator":         true,
 	"/loan-limits":             true,
 	"/loan-rules":              true,
+	"/menus":                   true,
 	"/message-kinds":           true,
 	"/monitoring/days":         true,
 	"/monitoring/rules":        true,

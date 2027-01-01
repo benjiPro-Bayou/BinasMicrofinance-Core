@@ -140,6 +140,16 @@ func Alone(ctx context.Context, q database.Querier, client uuid.UUID) ([]Brief, 
 	return briefs(ctx, q, list)
 }
 
+// KindsOf gives the kinds of accounts in use that only this client owns.
+func KindsOf(ctx context.Context, q database.Querier, client uuid.UUID) ([]coreapi.AccountKind, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT a.kind FROM accounts.account a WHERE a.client_id = $1 AND a.status = 'active'
+		AND NOT EXISTS (SELECT FROM accounts.person p WHERE p.account_id = a.id AND p.role = 'owner' AND p.until_on IS NULL)`, client)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[coreapi.AccountKind])
+}
+
 // SavingsOf gives the savings accounts of some clients that are in use.
 func SavingsOf(ctx context.Context, q database.Querier, who []uuid.UUID, currency string) ([]Brief, error) {
 	list, err := read(ctx, q, `WHERE a.client_id = ANY($1) AND a.kind = 'savings' AND a.status = 'active' AND a.currency = $2 ORDER BY a.id LIMIT 5000`, who, currency)

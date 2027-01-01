@@ -10022,6 +10022,153 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /my-menus:
+    get:
+      operationId: listMyMenus
+      summary: The menus of the staff portals as the person who asks sees them
+      description: |
+        Only menus that were changed. A portal shows its own beginning for the
+        others. Read it again each minute: a new menu begins at its time, and
+        a service that stops is shown as not available.
+      x-action: access.own.view
+      responses:
+        "200":
+          description: Menus of the person who asks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MyMenuList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menus:
+    get:
+      operationId: listMenus
+      summary: One menu for each portal and channel
+      x-action: menus.menu.view
+      responses:
+        "200":
+          description: All menus
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menus/{menu}:
+    get:
+      operationId: getMenu
+      summary: One menu with its items and its versions
+      x-action: menus.menu.view
+      parameters:
+        - { $ref: "#/components/parameters/NameOfMenu" }
+        - { name: number, in: query, description: "An older version; the one that counts now when it is missing", schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: The menu
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuFull" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menus/{menu}/versions:
+    post:
+      operationId: saveMenu
+      summary: Publish a new version of a menu from a time on
+      description: |
+        Also to go back to an older version: send its items again. The newest
+        version whose time has come counts.
+      x-action: menus.menu.save
+      parameters:
+        - { $ref: "#/components/parameters/NameOfMenu" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menus/{menu}/preview:
+    post:
+      operationId: previewMenu
+      summary: How a menu looks for somebody, before it is published
+      x-action: menus.menu.view
+      x-reads: true
+      parameters:
+        - { $ref: "#/components/parameters/NameOfMenu" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuPreviewInput" }
+      responses:
+        "200":
+          description: What this person sees
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuPreview" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menu-forms:
+    get:
+      operationId: listMenuForms
+      summary: Forms for services of partners
+      x-action: menus.form.view
+      responses:
+        "200":
+          description: All forms
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuFormList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menu-forms/{id}:
+    get:
+      operationId: getMenuForm
+      summary: One form
+      x-action: menus.form.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: The form
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuForm" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveMenuForm
+      summary: Add a form or change it
+      x-action: menus.form.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuFormInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /menu-forms/try:
+    post:
+      operationId: tryMenuForm
+      summary: Fill in a form that is not saved yet, and see what the partner would get
+      x-action: menus.form.view
+      x-reads: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MenuFormTry" }
+      responses:
+        "200":
+          description: What the partner would get
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MenuFormTried" }
+        default: { $ref: "#/components/responses/Problem" }
   /partner-choices:
     get:
       operationId: getPartnerChoices
@@ -11293,6 +11440,11 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    NameOfMenu:
+      name: menu
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/MenuName" }
     InLanguage:
       name: language
       in: query
@@ -20467,6 +20619,270 @@ components:
         alias: { type: boolean, description: It finds accounts by a phone number or a name }
         partner_id: { type: string, format: uuid, description: The only partner that reaches it }
         active: { type: boolean }
+    MenuName:
+      type: string
+      enum: [teller, supervisor, branch-manager, back-office, accounting, administration, compliance, client-app, online-banking, field-app, ussd]
+      x-enum-varnames: [MenuTeller, MenuSupervisor, MenuBranchManager, MenuBackOffice, MenuAccounting, MenuAdministration, MenuCompliance, MenuClientApp, MenuOnlineBanking, MenuFieldApp, MenuUssd]
+    MenuTexts:
+      type: object
+      description: "A text in each language, by its code such as en or am"
+      additionalProperties: { type: string, maxLength: 300 }
+    MenuOpens:
+      type: string
+      enum: [group, screen, form, link]
+      x-enum-varnames: [OpensGroup, OpensScreen, OpensForm, OpensLink]
+      description: "group: more items; screen: a screen of ours; form: a form for a service of a partner; link: a safe page outside"
+    MenuWho:
+      type: object
+      description: Who sees an item. What is empty counts for everybody
+      properties:
+        level: { type: integer, minimum: 1, maximum: 9, description: Least level of a client }
+        countries: { type: array, maxItems: 50, items: { type: string, pattern: "^[A-Z]{2}$" }, description: Citizenship of a client }
+        offices: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: With all offices below them }
+        account_kinds: { type: array, maxItems: 3, items: { $ref: "#/components/schemas/AccountKind" }, description: A client who has one of them }
+        roles: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: Of staff }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        oldest_app: { type: string, pattern: "^[0-9]{1,4}([.][0-9]{1,4}){0,2}$" }
+    MenuItem:
+      type: object
+      required: [key, opens, names, icon]
+      properties:
+        key: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: Stays the same when the item moves or gets another name }
+        opens: { $ref: "#/components/schemas/MenuOpens" }
+        names: { $ref: "#/components/schemas/MenuTexts" }
+        help: { $ref: "#/components/schemas/MenuTexts" }
+        icon: { type: string, pattern: "^[A-Z][A-Za-z0-9]{1,39}$" }
+        screen: { type: string, maxLength: 100 }
+        form_id: { type: string, format: uuid }
+        link: { type: string, maxLength: 300 }
+        partner_id: { type: string, format: uuid, description: The item is not available while this partner is not }
+        service: { $ref: "#/components/schemas/PartnerServiceName" }
+        when_off:
+          type: object
+          required: [hide, when_low]
+          properties:
+            hide: { type: boolean, description: "Else it stays, with the text" }
+            texts: { $ref: "#/components/schemas/MenuTexts" }
+            when_low: { type: boolean, description: "Also when the money that lies with the partner is low, and not only when it is gone" }
+        who: { $ref: "#/components/schemas/MenuWho" }
+        items: { type: array, maxItems: 40, items: { $ref: "#/components/schemas/MenuItem" } }
+    MenuScreen:
+      type: object
+      required: [screen, name, group, icon, waits]
+      properties:
+        screen: { type: string }
+        name: { type: string }
+        group: { type: string, description: Where it stands at the beginning }
+        icon: { type: string }
+        waits: { type: boolean, description: Not built yet }
+    MenuVersion:
+      type: object
+      required: [number, starts_at, note, made_at, now]
+      properties:
+        number: { type: integer }
+        starts_at: { type: string, format: date-time }
+        note: { type: string }
+        made_at: { type: string, format: date-time }
+        now: { type: boolean }
+    Menu:
+      type: object
+      required: [menu, name, for, number, groups, pages, not_used]
+      properties:
+        menu: { $ref: "#/components/schemas/MenuName" }
+        name: { type: string }
+        for: { type: string, enum: [staff, clients], x-enum-varnames: [MenuForStaff, MenuForClients] }
+        number: { type: integer, description: "The version that counts now; 0 is the one of the program itself" }
+        since: { type: string, format: date-time }
+        next: { $ref: "#/components/schemas/MenuVersion" }
+        groups: { type: integer }
+        pages: { type: integer }
+        not_used: { type: integer, description: Screens that are not in the menu }
+        waits: { $ref: "#/components/schemas/Waits" }
+    MenuList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Menu" } }
+    MenuFull:
+      type: object
+      required: [menu, number, newest, items, versions, screens, languages, roles, not_translated]
+      properties:
+        menu: { $ref: "#/components/schemas/Menu" }
+        number: { type: integer, description: Of the items that are shown here }
+        newest: { type: integer, description: The newest version. Send it with a new one }
+        items: { type: array, items: { $ref: "#/components/schemas/MenuItem" } }
+        versions: { type: array, items: { $ref: "#/components/schemas/MenuVersion" } }
+        screens: { type: array, items: { $ref: "#/components/schemas/MenuScreen" } }
+        languages: { type: array, items: { $ref: "#/components/schemas/MenuLanguage" }, description: The main one first }
+        roles: { type: array, items: { $ref: "#/components/schemas/Named" }, description: Roles that an item can be for }
+        not_translated:
+          type: array
+          description: Items that show the main language in others
+          items:
+            type: object
+            required: [key, name, languages]
+            properties:
+              key: { type: string }
+              name: { type: string }
+              languages: { type: array, items: { type: string } }
+    MenuLanguage:
+      type: object
+      required: [language, name]
+      properties:
+        language: { type: string }
+        name: { type: string }
+    MenuInput:
+      type: object
+      required: [number, note, items]
+      properties:
+        number: { type: integer, minimum: 0, description: The newest version that was read }
+        starts_at: { type: string, format: date-time, description: At once when it is missing }
+        note: { type: string, minLength: 1, maxLength: 300, description: What changes and why }
+        items: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/MenuItem" } }
+    MenuPreviewInput:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 40, items: { $ref: "#/components/schemas/MenuItem" } }
+        language: { type: string, pattern: "^[a-z]{2,3}$" }
+        role_id: { type: string, format: uuid }
+        office_id: { type: string, format: uuid }
+        level: { type: integer, minimum: 0, maximum: 9 }
+        country: { type: string, pattern: "^[A-Z]{2}$" }
+        account_kinds: { type: array, maxItems: 3, items: { $ref: "#/components/schemas/AccountKind" } }
+        "on": { allOf: [{ $ref: "#/components/schemas/Day" }], x-go-name: OnDay }
+        app: { type: string, pattern: "^[0-9]{1,4}([.][0-9]{1,4}){0,2}$" }
+    MenuShown:
+      type: object
+      required: [key, opens, name, icon]
+      properties:
+        key: { type: string }
+        opens: { $ref: "#/components/schemas/MenuOpens" }
+        name: { type: string }
+        help: { type: string }
+        icon: { type: string }
+        screen: { type: string }
+        form_id: { type: string, format: uuid }
+        link: { type: string }
+        "off": { type: string, x-go-name: WhyOff, description: Why it is not available now }
+        items: { type: array, items: { $ref: "#/components/schemas/MenuShown" } }
+    MenuPreview:
+      type: object
+      required: [items, pages]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MenuShown" } }
+        pages:
+          type: array
+          description: Only for USSD. Each page as a phone shows it
+          items:
+            type: object
+            required: [name, text, length, most]
+            properties:
+              name: { type: string }
+              text: { type: string }
+              length: { type: integer }
+              most: { type: integer }
+    MyMenu:
+      type: object
+      required: [menu, number, items, refused]
+      properties:
+        menu: { $ref: "#/components/schemas/MenuName" }
+        number: { type: integer }
+        items: { type: array, items: { $ref: "#/components/schemas/MenuShown" } }
+        refused: { type: array, items: { type: string }, description: Screens that a rule of the menu keeps from this person }
+    MyMenuList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MyMenu" } }
+    MenuFieldKind:
+      type: string
+      enum: [text, digits, money, date, list, phone, found, fixed]
+      x-enum-varnames: [EntryText, EntryDigits, EntryMoney, EntryDate, EntryList, EntryPhone, EntryFound, EntryFixed]
+      description: "found: filled in by the partner; fixed: always the same and not shown"
+    MenuFieldUse:
+      type: string
+      enum: [number, amount, extra, found]
+      x-enum-varnames: [EntersNumber, EntersAmount, EntersExtra, EntersNothing]
+      description: "number: the number under which the partner knows the payer; extra: goes to the field of the partner; found: only shown"
+    MenuField:
+      type: object
+      required: [key, kind, use, labels, needed]
+      properties:
+        key: { type: string, pattern: "^[a-z0-9][a-z0-9_]{0,39}$" }
+        kind: { $ref: "#/components/schemas/MenuFieldKind" }
+        use: { $ref: "#/components/schemas/MenuFieldUse" }
+        labels: { $ref: "#/components/schemas/MenuTexts" }
+        help: { $ref: "#/components/schemas/MenuTexts" }
+        needed: { type: boolean }
+        least: { type: integer, minimum: 1, maximum: 200, description: Signs }
+        most: { type: integer, minimum: 1, maximum: 200 }
+        choices:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required: [value, labels]
+            properties:
+              value: { type: string, minLength: 1, maxLength: 100, description: What the partner gets }
+              labels: { $ref: "#/components/schemas/MenuTexts" }
+        theirs: { type: string, maxLength: 200, description: Where it stands at the partner }
+        fixed: { type: string, maxLength: 200 }
+        found: { type: string, enum: [name, amount, due_on, period], x-enum-varnames: [ShowsName, ShowsAmount, ShowsDueOn, ShowsPeriod] }
+    MenuFormInput:
+      type: object
+      required: [version, name, partner_id, titles, confirm, fields, active]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string, minLength: 1, maxLength: 60, description: For staff }
+        partner_id: { type: string, format: uuid }
+        titles: { $ref: "#/components/schemas/MenuTexts" }
+        confirm: { allOf: [{ $ref: "#/components/schemas/MenuTexts" }], description: "The question before the yes. {amount} and the key of a field stand for what was filled in" }
+        fields: { type: array, minItems: 1, maxItems: 30, items: { $ref: "#/components/schemas/MenuField" } }
+        active: { type: boolean }
+    MenuForm:
+      type: object
+      required: [id, version, name, partner, titles, confirm, fields, active, used]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        name: { type: string }
+        partner: { $ref: "#/components/schemas/Named" }
+        titles: { $ref: "#/components/schemas/MenuTexts" }
+        confirm: { $ref: "#/components/schemas/MenuTexts" }
+        fields: { type: array, items: { $ref: "#/components/schemas/MenuField" } }
+        active: { type: boolean }
+        used: { type: array, items: { $ref: "#/components/schemas/MenuName" }, description: Menus that open it now }
+        waits: { $ref: "#/components/schemas/Waits" }
+    MenuFormList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MenuForm" } }
+    MenuFormTry:
+      type: object
+      required: [form, values]
+      properties:
+        form: { $ref: "#/components/schemas/MenuFormInput" }
+        values: { $ref: "#/components/schemas/FormValues" }
+    MenuFormTried:
+      type: object
+      required: [confirm, sent]
+      properties:
+        confirm: { type: string }
+        sent: { type: array, items: { $ref: "#/components/schemas/FormSent" } }
+    FormSent:
+      type: object
+      required: [name, theirs, value]
+      properties:
+        name: { type: string }
+        theirs: { type: string }
+        value: { type: string }
+    FormValues:
+      type: object
+      description: What was filled in, by the keys of the fields
+      additionalProperties: { type: string, maxLength: 200 }
     PartnerChoice:
       type: object
       required: [service, to, first]
@@ -20786,12 +21202,13 @@ components:
         reference: { type: string }
     Biller:
       type: object
-      required: [id, name, number_name, arrives, amount, currency]
+      required: [id, name, number_name, arrives, amount, currency, forms]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         number_name: { type: string, description: How the biller calls the number of a customer }
         arrives: { type: string, enum: [live, file, none], x-enum-varnames: [BillerLive, BillerFile, BillerNone] }
+        forms: { type: array, items: { $ref: "#/components/schemas/MenuForm" }, description: One of them is filled in }
         amount: { type: string, enum: [exact, part, more, any], x-enum-varnames: [BillerExact, BillerPart, BillerMore, BillerAny] }
         currency: { type: string }
         least: { type: string }
@@ -20831,6 +21248,8 @@ components:
         number: { type: string, minLength: 1, maxLength: 60 }
         amount: { allOf: [{ $ref: "#/components/schemas/Amount" }], description: Without it the whole bill }
         check_id: { type: string, format: uuid, description: The bill that was found before. Then the biller is not asked again }
+        form_id: { type: string, format: uuid, description: The form that was filled in. Needed when the biller has one }
+        values: { $ref: "#/components/schemas/FormValues" }
     BillFound:
       type: object
       required: [late, others]
@@ -20863,6 +21282,8 @@ components:
         note: { type: string, maxLength: 140 }
         seen: { type: boolean, description: The teller compared the ID of the client }
         signed_by: { type: array, maxItems: 20, items: { type: string, format: uuid } }
+        form_id: { type: string, format: uuid }
+        values: { $ref: "#/components/schemas/FormValues" }
     PaidBill:
       type: object
       required: [late_charge, wants_code]
@@ -20873,6 +21294,7 @@ components:
         late_charge: { type: string }
         code: { type: string, description: The code for prepaid power. Only when one payment is read }
         wants_code: { type: boolean, description: This biller gives a code for each payment }
+        filled_in: { type: array, items: { $ref: "#/components/schemas/FormSent" }, description: What the payer filled in besides. Only when one payment is read }
     PartnerPaymentState:
       type: string
       enum: [approved, sending, unknown, paid, failed]

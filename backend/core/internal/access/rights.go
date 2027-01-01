@@ -142,6 +142,22 @@ func (m *Module) RolesOf(ctx context.Context, i *program.Institution, name actio
 	return roles, err
 }
 
+// OwnRoles gives the roles that the one who asks has today.
+func (m *Module) OwnRoles(ctx context.Context, i *program.Institution) ([]uuid.UUID, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list, err := rightsOf(ctx, i.Pool, me.rules.today(), me.ID, nil)
+	roles := []uuid.UUID{}
+	for _, h := range list {
+		if h.Role != nil && !slices.Contains(roles, *h.Role) {
+			roles = append(roles, *h.Role)
+		}
+	}
+	return roles, err
+}
+
 // RolesWith gives the active roles that hold a right.
 func (m *Module) RolesWith(ctx context.Context, q database.Querier, name action.Name) ([]coreapi.Named, error) {
 	rows, err := q.Query(ctx, `SELECT DISTINCT r.id, r.name FROM access.role r JOIN access.role_right x ON x.role_id = r.id

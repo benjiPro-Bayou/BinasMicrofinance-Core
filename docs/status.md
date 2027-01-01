@@ -1427,3 +1427,28 @@ Limits:
 - Staff compare the face with the ID by eye. No program does it.
 - Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
 - Alerts are shown on the page and as a number there. Nobody gets an SMS about them.
+
+## 3B Menus and forms
+
+In the office portal: Administration, System, All, then Menus and Forms of billers. In the branch portal a teller pays a bill with
+the form of the biller. Decision 51 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A20.1 an item can be added, moved and removed, and opens the right thing | `TestMenuVersions`, `menus.spec.ts` | |
+| A20.2 a form with a wrong length, type or missing field is not sent, and the partner gets the fields as mapped | `TestFormOfABiller`, `cash.spec.ts` | |
+| A20.3 who does not fit the rule does not see the item and is refused at its address | `TestWhoSeesAnItem`, `menus.spec.ts` | For staff the rights decide at the address of the core, and the menu closes the page |
+| A20.4 a name that is missing in a language shows the main language and is listed | `TestMenuRules`, `menus.spec.ts` | |
+| A20.5 a published menu is in open programs within 5 minutes, and an older one comes back with one action | `TestMenuVersions`, `menus.spec.ts` | Portals ask each minute. The client app comes with 3E |
+| A20.6 "not available now" within a minute after the service stops | `TestWhoSeesAnItem` | |
+| A20.7 a page for simple phones that is too long is not published | `TestMenuOfSimplePhones`, `menus.spec.ts` | |
+
+Limits:
+
+- The menus of the client app, of online banking and for simple phones can be published, but the programs that show them come later.
+  There is no contract for a short number (USSD) yet.
+- A mini app as the target of an item comes with 3H. Menus for agents and for companies come with their portals.
+- An item has a place in the list and an icon. Other layouts cannot be chosen.
+- A form does not choose what stands on the receipt, which shows everything that was filled in. A payment that repeats itself is not
+  part of a form.
+- Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.

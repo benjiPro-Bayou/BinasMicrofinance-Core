@@ -421,6 +421,7 @@ type Holder struct {
 	Level                  int
 	BornOn                 *day.Date
 	Gender, Classification string
+	Citizenship            string
 }
 
 func Holders(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]Holder, error) {
@@ -433,7 +434,7 @@ func Holders(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid
 	for _, c := range list {
 		h := Holder{Short: Short{c.name, c.number, c.kind, c.status, c.office}, Staff: c.staff, Level: c.level, BornOn: c.bornOn, Classification: value(c.details.Classification)}
 		if p := c.details.Person; p != nil {
-			h.Gender = value(p.Gender)
+			h.Gender, h.Citizenship = value(p.Gender), value(p.Citizenship)
 		}
 		out[c.id] = h
 	}

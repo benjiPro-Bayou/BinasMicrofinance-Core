@@ -619,6 +619,27 @@ test('a bill is shown before the money is taken, and is paid once', async ({ pag
   await page.getByRole('button', { name: 'Look for the bill' }).click();
   await expect(page.getByText('This bill is paid already.')).toBeVisible();
 
+  // A biller with a form: nothing is asked before the form is complete.
+  const { items: forms } = await get<{ items: { id: string; name: string }[] }>(page, '/menu-forms');
+  await page.goto(`/branch/teller/bills/form/${forms.find((x) => x.name === 'School fee')!.id}`);
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByLabel(/^Student number/).fill('123');
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Student number has exactly 8 signs.')).toBeVisible();
+  await page.getByLabel(/^Student number/).fill(`${Date.now() % 10_000_000}`.padStart(7, '3') + '1');
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByLabel(/^School year/).selectOption('Second year');
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText(/^Pay ETB 640\.00 for student \d{8}, Second year\?$/)).toBeVisible();
+  await readable(page);
+  await page.getByLabel(/^The client said yes/).check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(link).toBeVisible();
+  await approve((await link.getAttribute('href'))!.split('/').at(-1)!);
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(page.getByRole('table', { name: 'Payment' })).toContainText('School year');
+
   await page.goto('/office/accounting/billers');
   const row = page.getByRole('table', { name: 'Billers' }).getByRole('row').filter({ hasText: 'Biller POWER' });
   await expect(row).toContainText('Asked live');

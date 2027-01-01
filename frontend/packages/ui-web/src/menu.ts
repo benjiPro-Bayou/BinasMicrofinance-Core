@@ -3,10 +3,13 @@ import type { LucideIcon } from 'lucide-react';
 /** A page of a menu. `path` starts with the workspace, for example "/administration/offices". */
 export type MenuPage = {
   name: string;
+  /** Or the whole address of a page outside, with https. */
   path: string;
   badge?: number;
   /** Set while the page is not built: what it waits for. */
   waits?: string;
+  /** Why it cannot be used now, for example because a partner does not work. */
+  off?: string;
   /** Actions of the core; one of them is enough to show the page. */
   sees?: string[];
 };
@@ -14,6 +17,8 @@ export type MenuPage = {
 export type MenuSection = { name: string; icon: LucideIcon; pages: MenuPage[] };
 /** One kind of work, such as Accounting, with its own color. `work` is an action of whoever does this kind of work. */
 export type Workspace = { id: string; name: string; color: string; work?: string; sections: MenuSection[] };
+
+export const isOutside = (path: string) => path.startsWith('https://');
 
 export type Place = { workspace: Workspace; section: MenuSection; page: MenuPage };
 
@@ -30,7 +35,7 @@ export function findPlace(workspaces: Workspace[], path: string): Place | undefi
 
 /** Where a kind of work begins: with its first page that is built. */
 export function startOf({ sections }: Workspace): string | undefined {
-  const pages = sections.flatMap((s) => s.pages);
+  const pages = sections.flatMap((s) => s.pages).filter((p) => !isOutside(p.path));
   return (pages.find((p) => !p.waits) ?? pages[0])?.path;
 }
 

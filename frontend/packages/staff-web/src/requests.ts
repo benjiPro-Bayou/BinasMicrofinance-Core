@@ -151,6 +151,8 @@ function placeOfPhones(action: string, record: string, address = '') {
 export function placeOf(action: string, record?: string, fresh?: boolean, kind?: unknown, address?: string, client?: unknown) {
   if (action === 'clients.officer.change') return '/branch-manager/move-clients';
   if (action.startsWith('complaints.')) return `/back-office/complaints${action === 'complaints.rule.save' ? '' : `/${record}`}`;
+  if (action === 'menus.menu.save') return `/administration/all-system/menus/${address?.match(/\/menus\/([^/?]+)/)?.[1] ?? ''}`;
+  if (action === 'menus.form.save') return `/administration/all-system/forms/${fresh || !record ? 'new' : record}`;
   if (action.startsWith('devices.')) return placeOfPhones(action, record ?? '', address);
   if (action.startsWith('deaths.')) return `/back-office/deaths/${address?.endsWith('/record') ? 'new' : record}`;
   if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);

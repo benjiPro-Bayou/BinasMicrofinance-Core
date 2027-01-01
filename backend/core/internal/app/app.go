@@ -26,6 +26,7 @@ import (
 	"binascore.local/backend/core/internal/deaths"
 	"binascore.local/backend/core/internal/devices"
 	"binascore.local/backend/core/internal/files"
+	"binascore.local/backend/core/internal/forms"
 	"binascore.local/backend/core/internal/groups"
 	"binascore.local/backend/core/internal/imports"
 	"binascore.local/backend/core/internal/jobs"
@@ -33,6 +34,7 @@ import (
 	"binascore.local/backend/core/internal/limits"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/matching"
+	"binascore.local/backend/core/internal/menus"
 	"binascore.local/backend/core/internal/messages"
 	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/core/internal/numbers"
@@ -104,7 +106,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
