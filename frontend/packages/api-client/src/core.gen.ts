@@ -4685,6 +4685,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/client-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What clients asked for in the app. Those that wait come first */
+        get: operations["listClientRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A request with what the client wrote */
+        get: operations["getClientRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-requests/{id}/loan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the loan application that a client asked for */
+        post: operations["startLoanOfRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/client-requests/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say that a request is done, or why not */
+        post: operations["answerClientRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clients/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** For what a client lets us use the own data */
+        get: operations["listClientPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/complaints": {
         parameters: {
             query?: never;
@@ -13931,13 +14016,102 @@ export interface components {
             /** @description After so many months a phone that is not used is deleted */
             keep_months: number;
         };
+        /**
+         * @description data: something about the client is wrong and must be corrected
+         * @enum {string}
+         */
+        ClientRequestWhat: "loan" | "savings" | "fixed_deposit" | "recurring_deposit" | "share" | "data";
+        /**
+         * @description working: a loan application came of it, which says how far it is
+         * @enum {string}
+         */
+        ClientRequestState: "open" | "working" | "done" | "refused" | "withdrawn";
+        ClientRequest: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @description Such as R-12 */
+            number: string;
+            client: components["schemas"]["Named"];
+            office: components["schemas"]["Named"];
+            what: components["schemas"]["ClientRequestWhat"];
+            product?: components["schemas"]["Named"];
+            /** Format: date-time */
+            asked_at: string;
+            state: components["schemas"]["ClientRequestState"];
+            /**
+             * Format: uuid
+             * @description The loan application that came of it
+             */
+            result_id?: string;
+            stage?: components["schemas"]["LoanStage"];
+            answer?: string;
+            answered_on?: components["schemas"]["Day"];
+            waits?: components["schemas"]["Waits"];
+        };
+        ClientRequestList: {
+            items: components["schemas"]["ClientRequest"][];
+            next?: string;
+        };
+        /** @description What the client wrote */
+        ClientRequestDetails: {
+            amount?: components["schemas"]["Amount"];
+            /** @description Installments of a loan or time of a deposit */
+            count?: number;
+            shares?: number;
+            purpose?: string;
+            /** @description In a month */
+            income?: components["schemas"]["Amount"];
+            /** @description In a month */
+            expenses?: components["schemas"]["Amount"];
+            /**
+             * @description What is wrong in the own data
+             * @enum {string}
+             */
+            field?: "name" | "mobile" | "email" | "address" | "paper" | "other";
+            /** @description For a correction, how it is right */
+            note?: string;
+        };
+        ClientRequestFull: {
+            request: components["schemas"]["ClientRequest"];
+            currency: string;
+            details: components["schemas"]["ClientRequestDetails"];
+            /** @description The member of staff who looks after the client */
+            officer?: components["schemas"]["Named"];
+        };
+        ClientRequestLoan: {
+            version: components["schemas"]["Version"];
+            /** Format: uuid */
+            officer_id: string;
+            payout_on: components["schemas"]["Day"];
+        };
+        ClientRequestAnswer: {
+            version: components["schemas"]["Version"];
+            done: boolean;
+            /** @description The client reads it. A no needs it */
+            answer?: string;
+        };
+        /**
+         * @description offers: messages with offers; bureau: ask the credit bureau; partners: give data to partners for their offers
+         * @enum {string}
+         */
+        ClientPermissionWhat: "offers" | "bureau" | "partners";
+        ClientPermission: {
+            what: components["schemas"]["ClientPermissionWhat"];
+            given: boolean;
+            /** @description Missing when the client never said anything, which is a no */
+            on_day?: components["schemas"]["Day"];
+        };
+        ClientPermissionList: {
+            items: components["schemas"]["ClientPermission"][];
+        };
         /** @enum {string} */
         ComplaintAbout: "payment" | "loan" | "fee" | "account" | "person" | "other";
         /**
          * @description How it came. other_person: somebody else said it for the client
          * @enum {string}
          */
-        ComplaintCame: "branch" | "phone" | "letter" | "other_person";
+        ComplaintCame: "branch" | "phone" | "letter" | "other_person" | "app";
         /**
          * @description How the client wants the answer
          * @enum {string}
@@ -28636,6 +28810,143 @@ export interface operations {
         responses: {
             200: components["responses"]["Saved"];
             202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientRequests: {
+        parameters: {
+            query?: {
+                /** @description The value "next" of the list before */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Which ones */
+                list?: "open" | "working" | "over";
+                /** @description What they ask for */
+                what?: components["schemas"]["ClientRequestWhat"];
+                /** @description Of one client */
+                client?: string;
+                /** @description The number of the request or the name of the client */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What clients asked for in the app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRequestList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getClientRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A request with what the client wrote */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRequestFull"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startLoanOfRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRequestLoan"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerClientRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRequestAnswer"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listClientPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description For a new record the sender makes a UUID of version 7 */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description For what a client lets us use the own data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPermissionList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

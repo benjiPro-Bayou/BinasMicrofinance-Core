@@ -69,7 +69,7 @@ function Take({ first, done }: { first?: Choice; done: (id: string) => void }) {
     }}>
       <Fields>
         <FindField label="Client" required value={client} onChange={setClient} find={findClients()} problem={saving.at('client_id')} />
-        <SelectField label="Came by" required value={f.came} onChange={(e) => set('came', e.target.value as typeof f.came)} options={options(came)} />
+        <SelectField label="Came by" required value={f.came} onChange={(e) => set('came', e.target.value as typeof f.came)} options={options(came).filter((o) => o.value !== 'app')} />
         <SelectField label="About" required value={f.about} onChange={(e) => set('about', e.target.value as typeof f.about)} options={[{ value: '', name: 'Choose' }, ...options(about)]} problem={saving.at('about')} />
         {f.about === 'person' && <FindField label="Member of staff" required value={person} onChange={setPerson} find={findStaff} problem={saving.at('person_id')} hint="This person does not see the complaint" />}
       </Fields>

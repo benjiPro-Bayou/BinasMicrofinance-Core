@@ -1,19 +1,39 @@
 import React, { type ComponentType } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { color } from '@binas/ui-mobile';
-import { Home } from '../features/home/pages';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import * as accounts from '../features/accounts/pages';
+import { Statement } from '../features/accounts/statement';
+import * as help from '../features/help/pages';
+import * as home from '../features/home/pages';
+import * as loans from '../features/loans/pages';
+import * as messages from '../features/messages/pages';
+import * as data from '../features/profile/data';
 import * as profile from '../features/profile/pages';
+import * as requests from '../features/requests/pages';
 import * as signin from '../features/signin/pages';
-import type { Routes, Start } from './routes';
+import type { MainPage, Routes, Start } from './routes';
+import { TabBar } from './TabBar';
+
+const Tab = createBottomTabNavigator<Record<MainPage, undefined>>();
+const mains: Record<MainPage, ComponentType> = { Home: home.Home, Accounts: accounts.Accounts, Apply: requests.Apply, More: home.More };
+const Main = () => (
+  <Tab.Navigator tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, animation: 'shift', sceneStyle: { backgroundColor: color.ground } }}>
+    {(Object.keys(mains) as MainPage[]).map((name) => <Tab.Screen key={name} name={name} component={mains[name]} />)}
+  </Tab.Navigator>
+);
 
 /** Every page needs an entry here, the type tells when one is missing. */
 const pages: Record<keyof Routes, ComponentType> = {
   Language: signin.Language, Login: signin.Login, Register: signin.Register, Code: signin.Code, ChoosePin: signin.ChoosePin, ProvePin: signin.ProvePin, ChoosePassword: signin.ChoosePassword, Proof: signin.Proof, Waiting: signin.Waiting,
   Pin: signin.Pin, PinForgot: signin.PinForgot, PasswordForgot: signin.PasswordForgot, PinLocked: signin.PinLocked, Changed: signin.Changed, NoApp: signin.NoApp, Update: signin.Update, AnotherPhone: signin.AnotherPhone,
-  Home, Settings: profile.Settings, PinChange: profile.PinChange, Finger: profile.Finger, PasswordChange: profile.PasswordChange, Phones: profile.Phones, PhoneLost: profile.PhoneLost, About: profile.About,
+  Main, Settings: profile.Settings, PinChange: profile.PinChange, Finger: profile.Finger, PasswordChange: profile.PasswordChange, Phones: profile.Phones, PhoneLost: profile.PhoneLost, About: profile.About,
+  Account: accounts.AccountPage, Line: accounts.LinePage, Activity: accounts.Activity, HomeCards: accounts.HomeCards, Pocket: accounts.Pocket, Statement, Loan: loans.Loan, Plan: loans.Plan,
+  ProductPage: requests.ProductPage, Requests: requests.Requests, RequestPage: requests.RequestPage, Guarantees: requests.Guarantees, Guarantee: requests.GuaranteePage,
+  Inbox: messages.Inbox, Ways: messages.Ways, Help: help.Help, Complaints: help.Complaints, ComplaintPage: help.ComplaintPage, ComplaintNew: help.ComplaintNew, Branches: help.Branches, MyData: data.MyData, DataWrong: data.DataWrong,
 };
 /** Pages that fade in, all others slide in from the side. */
-const FADE: (keyof Routes)[] = ['Pin', 'Login', 'Language', 'PinLocked', 'Home', 'Update', 'AnotherPhone'];
+const FADE: (keyof Routes)[] = ['Pin', 'Login', 'Language', 'PinLocked', 'Main', 'Update', 'AnotherPhone'];
 
 const Stack = createNativeStackNavigator<Routes>();
 export const RootNavigator = ({ start }: { start: Start }) => (

@@ -351,8 +351,300 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The accounts that may be seen in the app */
+        /** The accounts and loans of this client alone */
         get: operations["listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own account with its last payments */
+        get: operations["getAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One own loan with its plan */
+        get: operations["getLoan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What came in and went out of an account or a loan */
+        get: operations["getStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/statement/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The same as a PDF that opens only with a password */
+        post: operations["makeStatementFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a client can ask for */
+        get: operations["listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loan-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a loan costs before anybody asks for it */
+        post: operations["askLoanCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the client asked for and how far it is */
+        get: operations["listRequests"];
+        put?: never;
+        /** Ask for a loan or an account or a correction */
+        post: operations["makeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a request back */
+        post: operations["withdrawRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guarantees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans of others that the client stands for */
+        get: operations["listGuarantees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guarantees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say yes or no to a guarantee */
+        post: operations["answerGuarantee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own complaints with their answers */
+        get: operations["listComplaints"];
+        put?: never;
+        /** Complain. The number comes at once */
+        post: operations["makeComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every message for this client */
+        get: operations["listMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbox/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Everything up to a message was seen */
+        post: operations["readMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** On which other ways messages come */
+        get: operations["getWays"];
+        /** Choose on which other ways messages come */
+        put: operations["saveWays"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What we know about the client */
+        get: operations["getMyData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-data/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give a permission or take it back */
+        put: operations["savePermission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where clients can go */
+        get: operations["listBranches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -597,15 +889,374 @@ export interface components {
             pin: components["schemas"]["PIN"];
         };
         Accounts: {
+            today: components["schemas"]["Day"];
             items: components["schemas"]["Account"][];
         };
+        /**
+         * Format: date
+         * @description A day without a time, always in the Gregorian calendar
+         */
+        Day: string;
+        /** @enum {string} */
+        AccountKind: "savings" | "fixed_deposit" | "recurring_deposit" | "share" | "loan";
+        /** @description Only accounts that belong to this client alone */
         Account: {
             /** Format: uuid */
             id: string;
+            kind: components["schemas"]["AccountKind"];
             number: string;
             product: string;
             currency: string;
+            /** @description For a loan what is still owed, for shares what they are worth */
+            balance: string;
+            /** @description What can be used now */
             free: string;
+            /** @enum {string} */
+            state: "active" | "pending" | "dormant" | "unclaimed";
+            opened_on: components["schemas"]["Day"];
+            ends_on?: components["schemas"]["Day"];
+            /** Format: int64 */
+            shares?: number;
+            /** @description Of a loan what is past its day */
+            late?: string;
+            next_on?: components["schemas"]["Day"];
+            next_amount?: string;
+            /** @description The loan as it was paid out */
+            amount?: string;
+        };
+        Line: {
+            /** Format: uuid */
+            id: string;
+            date: components["schemas"]["Day"];
+            /** @description The app has a text for each kind */
+            kind: string;
+            /** @description Above zero the balance went up. For a loan only what was owed of the loan itself */
+            amount: string;
+            /** @description Of a loan, all that was paid, with interest and fees */
+            whole?: string;
+            /** @description After it */
+            balance?: string;
+            /** @description The other account, the name of a fee or a reference */
+            text?: string;
+            undone?: boolean;
+            undoes?: boolean;
+        };
+        Fee: {
+            name: string;
+            amount: string;
+            due_on?: components["schemas"]["Day"];
+        };
+        AccountPage: {
+            account: components["schemas"]["Account"];
+            /** @description Money that waits for something */
+            held: string;
+            /** @description Must stay on the account */
+            least?: string;
+            /** @description Interest percent for a year */
+            rate?: string;
+            /** @description Earned and not paid yet */
+            interest?: string;
+            /** @description Not paid yet */
+            fees: components["schemas"]["Fee"][];
+            parts: components["schemas"]["DepositPart"][];
+            /** @description Of one share */
+            price?: string;
+            lines: components["schemas"]["Line"][];
+        };
+        DepositPart: {
+            number: number;
+            due_on: components["schemas"]["Day"];
+            amount: string;
+            paid: string;
+            late: boolean;
+        };
+        LoanPage: {
+            account: components["schemas"]["Account"];
+            rate: string;
+            /** @description All that is still to pay when everything is paid on its day */
+            open: string;
+            charged: components["schemas"]["LoanSum"];
+            paid: components["schemas"]["LoanSum"];
+            late_days: number;
+            payments: number;
+            paid_payments: number;
+            plan: components["schemas"]["LoanPayment"][];
+            /** @description At the start */
+            fees: components["schemas"]["Fee"][];
+            guarantors: components["schemas"]["Fee"][];
+            lines: components["schemas"]["Line"][];
+        };
+        LoanSum: {
+            principal: string;
+            interest: string;
+            /** @description With penalties and taxes */
+            fees: string;
+            total: string;
+        };
+        LoanPayment: {
+            number: number;
+            due_on: components["schemas"]["Day"];
+            principal: string;
+            interest: string;
+            fees: string;
+            total: string;
+            open: string;
+            done_on?: components["schemas"]["Day"];
+        };
+        /** @description start and in less out is end. For a loan in is what was borrowed and out what was paid back */
+        Statement: {
+            account: components["schemas"]["Account"];
+            name: string;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            today: components["schemas"]["Day"];
+            start: string;
+            in: string;
+            out: string;
+            end: string;
+            lines: components["schemas"]["Line"][];
+        };
+        StatementFileInput: {
+            /** Format: uuid */
+            account: string;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            /** @description Of the file. Nobody can find it again */
+            password: string;
+            language?: components["schemas"]["LanguageCode"];
+        };
+        StatementFile: {
+            /** @description To be found on the page for checks */
+            number: string;
+            name: string;
+            /** Format: byte */
+            content: string;
+        };
+        Products: {
+            items: components["schemas"]["Product"][];
+        };
+        Product: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AccountKind"];
+            name: string;
+            description?: string;
+            currency: string;
+            /** @description The usual interest percent for a year */
+            rate?: string;
+            least?: string;
+            usual?: string;
+            most?: string;
+            /** @description Installments of a loan or the time of a deposit */
+            count_least?: number;
+            count_usual?: number;
+            count_most?: number;
+            /** @description So often is paid */
+            every?: number;
+            /** @enum {string} */
+            unit?: "days" | "weeks" | "months" | "years";
+            /** @description Of one share */
+            price?: string;
+        };
+        LoanCostInput: {
+            /** Format: uuid */
+            product_id: string;
+            amount: components["schemas"]["Amount"];
+            count?: number;
+        };
+        Amount: string;
+        LoanCost: {
+            currency: string;
+            rate: string;
+            /** @description What the client gets */
+            payout: string;
+            /** @description Paid at the start */
+            apart: string;
+            interest: string;
+            /** @description With taxes */
+            fees: string;
+            /** @description All of it together */
+            cost: string;
+            repaid: string;
+            /** @description The whole cost as percent for a year */
+            true_rate: string;
+            plan: components["schemas"]["LoanPayment"][];
+            start_fees: components["schemas"]["Fee"][];
+            later: string[];
+        };
+        RequestInput: {
+            /**
+             * Format: uuid
+             * @description Made by the app. The same one twice is one request
+             */
+            id: string;
+            what: components["schemas"]["RequestWhat"];
+            /** Format: uuid */
+            product_id?: string;
+            details: components["schemas"]["RequestDetails"];
+        };
+        /** @enum {string} */
+        RequestWhat: "loan" | "savings" | "fixed_deposit" | "recurring_deposit" | "share" | "data";
+        RequestDetails: {
+            amount?: components["schemas"]["Amount"];
+            count?: number;
+            shares?: number;
+            purpose?: string;
+            income?: components["schemas"]["Amount"];
+            expenses?: components["schemas"]["Amount"];
+            /** @enum {string} */
+            field?: "name" | "mobile" | "email" | "address" | "paper" | "other";
+            note?: string;
+        };
+        Requests: {
+            items: components["schemas"]["Request"][];
+        };
+        Request: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            what: components["schemas"]["RequestWhat"];
+            /** Format: uuid */
+            product_id?: string;
+            product?: string;
+            /** Format: date-time */
+            asked_at: string;
+            /** @enum {string} */
+            state: "open" | "working" | "done" | "refused" | "withdrawn";
+            /**
+             * @description Of the loan application
+             * @enum {string}
+             */
+            stage?: "contact" | "documents" | "checks" | "offer" | "ready" | "rejected" | "withdrawn" | "paid";
+            answer?: string;
+            answered_on?: components["schemas"]["Day"];
+            details: components["schemas"]["RequestDetails"];
+        };
+        Guarantees: {
+            items: components["schemas"]["Guarantee"][];
+        };
+        Guarantee: {
+            /** Format: uuid */
+            id: string;
+            borrower: string;
+            product: string;
+            currency: string;
+            loan: string;
+            /** @description What this client would have to pay */
+            amount: string;
+            /** @enum {string} */
+            answer: "waiting" | "yes" | "no";
+            may_answer: boolean;
+        };
+        GuaranteeReply: {
+            yes: boolean;
+            pin: components["schemas"]["PIN"];
+        };
+        Complaints: {
+            items: components["schemas"]["Complaint"][];
+        };
+        /** @enum {string} */
+        ComplaintAbout: "payment" | "loan" | "fee" | "account" | "person" | "other";
+        Complaint: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            about: components["schemas"]["ComplaintAbout"];
+            said: string;
+            /** Format: date-time */
+            taken_at: string;
+            due_on: components["schemas"]["Day"];
+            /** @enum {string} */
+            state: "open" | "answered";
+            answer?: string;
+            answered_on?: components["schemas"]["Day"];
+            /** @description With the currency */
+            money_back?: string;
+        };
+        ComplaintInput: {
+            /** Format: uuid */
+            id: string;
+            about: components["schemas"]["ComplaintAbout"];
+            said: string;
+            /** @description A person is to call the client */
+            call?: boolean;
+        };
+        Inbox: {
+            items: components["schemas"]["Message"][];
+            next?: string;
+            /** @description 100 stands for 100 and more */
+            unread: number;
+        };
+        Message: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            title: string;
+            text: string;
+            /** Format: date-time */
+            at: string;
+            read: boolean;
+        };
+        InboxRead: {
+            /** Format: uuid */
+            until: string;
+        };
+        /** @description The inbox of the app and messages about safety cannot be switched off */
+        Ways: {
+            sms: boolean;
+            email: boolean;
+        };
+        MyData: {
+            name: string;
+            local_name?: string;
+            number: string;
+            born_on?: components["schemas"]["Day"];
+            /** @description Only the last digits */
+            mobile: string;
+            /** @description Only the beginning and the end */
+            email?: string;
+            address?: string;
+            work?: string;
+            branch: string;
+            officer?: string;
+            papers: components["schemas"]["MyPaper"][];
+            permissions: components["schemas"]["Permission"][];
+        };
+        MyPaper: {
+            kind: string;
+            /** @description Only the last signs */
+            number?: string;
+            valid_until?: components["schemas"]["Day"];
+        };
+        /** @enum {string} */
+        PermissionWhat: "offers" | "bureau" | "partners";
+        Permission: {
+            what: components["schemas"]["PermissionWhat"];
+            given: boolean;
+            on_day?: components["schemas"]["Day"];
+        };
+        PermissionInput: {
+            what: components["schemas"]["PermissionWhat"];
+            given: boolean;
+        };
+        Branches: {
+            items: components["schemas"]["Branch"][];
+        };
+        Branch: {
+            name: string;
+            /** @description The branch of this client */
+            own: boolean;
+            place?: string;
+            phone?: string;
+            latitude?: string;
+            longitude?: string;
+            services: components["schemas"]["BranchService"][];
+        };
+        BranchService: {
+            name: string;
+            open: boolean;
+            opens?: string;
+            closes?: string;
         };
     };
     responses: {
@@ -1120,6 +1771,472 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Accounts"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getStatement: {
+        parameters: {
+            query: {
+                account: string;
+                from: components["schemas"]["Day"];
+                until: components["schemas"]["Day"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeStatementFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatementFileInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementFile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Products"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askLoanCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanCostInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanCost"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requests"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    withdrawRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listGuarantees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guarantees"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerGuarantee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuaranteeReply"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listComplaints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaints"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inbox"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    readMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxRead"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getWays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ways"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveWays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ways"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePermission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listBranches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branches"];
                 };
             };
             default: components["responses"]["Problem"];

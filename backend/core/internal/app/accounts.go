@@ -11,7 +11,6 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
-	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
@@ -499,11 +498,7 @@ func (a *App) tellThose(ctx context.Context, i *program.Institution, keys *perso
 	for n := 1; n > 0 && time.Now().Before(until); {
 		if err := pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) (err error) {
 			n, err = left(ctx, tx, 100, func(client uuid.UUID, kind string, fields map[string]string) error {
-				phone, email, language, err := clients.Contact(ctx, tx, keys, client)
-				if err != nil || phone.Reveal() == "" {
-					return err
-				}
-				_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Email: email, Language: language}, fields)
+				_, err := a.tellClient(ctx, tx, keys, client, kind, func(string) map[string]string { return fields })
 				return err
 			})
 			return err

@@ -277,16 +277,3 @@ type PhoneSecret struct {
 	Old   string `json:"old"`
 	New   string `json:"new"`
 }
-
-// PhoneAccounts is what may be seen in the app.
-type PhoneAccounts struct {
-	Items []PhoneAccount `json:"items"`
-}
-
-type PhoneAccount struct {
-	ID       uuid.UUID `json:"id"`
-	Number   string    `json:"number"`
-	Product  string    `json:"product"`
-	Currency string    `json:"currency"`
-	Free     string    `json:"free"`
-}

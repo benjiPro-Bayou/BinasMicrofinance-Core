@@ -26,6 +26,7 @@ import (
 // Actions of this module for the role matrix.
 func Actions() []action.Definition {
 	return []action.Definition{
+		{Name: Chooses, Kind: action.Guest, Text: "A client chooses how messages come"},
 		{Name: "messages.rule.view", Kind: action.View, Text: "See message texts"},
 		{Name: "messages.rule.save", Kind: action.Change, Text: "Change a message text and how it is sent"},
 		{Name: "messages.quiet_hours.view", Kind: action.View, Text: "See the quiet hours"},

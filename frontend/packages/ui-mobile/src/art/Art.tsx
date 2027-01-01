@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useId, useMemo } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { color, isLight } from '../theme';
@@ -36,6 +36,9 @@ function draw(nodes: SvgNode[], paint: (v: string) => string): React.ReactNode {
   });
 }
 
+/** In a browser a color that is shared by name is lost when the first drawing with it is on a hidden page, so each drawing has its own. */
+const useOwnId = () => useId().replace(/[^\w]/g, '');
+
 type IconProps = { name: IconName; size?: number; tone?: IconTone; one?: string; inlay?: string };
 
 const LINE_TONES: Record<IconTone, () => string> = { blue: () => color.deep, onDark: () => color.white, gold: () => color.white, red: () => color.red, green: () => color.good };
@@ -49,6 +52,7 @@ function LineIcon({ name, size = 28, tone = 'blue', one }: IconProps) {
 /** The own icon set: sapphire enamel, gold and pearl. `one` draws it in a single color. */
 export const Icon = memo(function Icon(p: IconProps) { return isLight() ? <LineIcon {...p} /> : <FancyIcon {...p} />; });
 const FancyIcon = memo(function FancyIcon({ name, size = 28, tone = 'blue', one, inlay }: IconProps) {
+  const own = useOwnId();
   const body = useMemo(() => {
     const t = TONES[tone];
     return draw(ICONS[name], (v) => {
@@ -56,14 +60,14 @@ const FancyIcon = memo(function FancyIcon({ name, size = 28, tone = 'blue', one,
       const k = v[1]!;
       if (one && (k === 'B' || k === 'D')) return one;
       if (k === 'I' && inlay) return inlay;
-      return t[k]!.length === 1 ? t[k]![0]! : `url(#${tone}${k})`;
+      return t[k]!.length === 1 ? t[k]![0]! : `url(#${own}${k})`;
     });
-  }, [name, tone, one, inlay]);
+  }, [name, tone, one, inlay, own]);
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48" strokeLinecap="round" strokeLinejoin="round">
       <Defs>
         {Object.entries(TONES[tone]).filter(([, c]) => c.length > 1).map(([k, c]) => (
-          <LinearGradient key={k} id={tone + k} gradientUnits="userSpaceOnUse" x1="12" y1="3" x2="34" y2="46">
+          <LinearGradient key={k} id={own + k} gradientUnits="userSpaceOnUse" x1="12" y1="3" x2="34" y2="46">
             {c.map((x, i) => <Stop key={i} offset={String(i / (c.length - 1))} stopColor={x} />)}
           </LinearGradient>
         ))}
@@ -102,16 +106,17 @@ export const Rosette = memo(function Rosette({ size, line = color.gold, opacity 
 
 /** The blue of the header, with light from the top right. Fills its parent. */
 export const NightSky = memo(function NightSky() {
+  const own = useOwnId();
   if (isLight()) return <View style={[StyleSheet.absoluteFill, { backgroundColor: color.night, pointerEvents: 'none' }]} />;
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">
         <Defs>
-          <RadialGradient id="sky" cx="0.88" cy="-0.1" r="1.25" fx="0.88" fy="-0.1">
+          <RadialGradient id={`${own}sky`} cx="0.88" cy="-0.1" r="1.25" fx="0.88" fy="-0.1">
             <Stop offset="0" stopColor="#2459CC" /><Stop offset="0.34" stopColor="#163F9F" /><Stop offset="0.66" stopColor="#0E2768" /><Stop offset="1" stopColor={color.night} />
           </RadialGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#sky)" />
+        <Rect width="100%" height="100%" fill={`url(#${own}sky)`} />
       </Svg>
     </View>
   );

@@ -102,3 +102,13 @@ func ShareProducts(ctx context.Context, q database.Querier, on day.Date) ([]Shar
 	}
 	return out, nil
 }
+
+// Descriptions gives what the products of loans say about themselves.
+func Descriptions(ctx context.Context, q database.Querier, on day.Date) (map[uuid.UUID]string, error) {
+	list, err := counting(ctx, q, Loan, on)
+	out := map[uuid.UUID]string{}
+	for _, f := range list {
+		out[f.Id] = content(f.Content).text("description")
+	}
+	return out, err
+}

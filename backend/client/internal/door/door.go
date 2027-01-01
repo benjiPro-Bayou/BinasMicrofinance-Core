@@ -51,7 +51,10 @@ func Actions() []action.Definition {
 		own("door.try.view", "See where a try stands"), own("door.try.step", "Go one step on"),
 		own("door.session.view", "See who is signed in"), own("door.session.close", "Sign out"), own("door.settings.save", "Change the language and the look"),
 		own("door.secret.save", "Change the PIN or the password"), own("door.phone.view", "See the own phones"), own("door.phone.stop", "Block an own phone"),
-		own("door.account.view", "See the own accounts"),
+		own("door.account.view", "See the own accounts and loans"), own("door.statement.make", "Save a statement as a file"),
+		own("door.request.view", "See what can be asked for, what was asked, and guarantees"), own("door.request.make", "Ask for something, take it back, and answer a guarantee"),
+		own("door.complaint.view", "See the own complaints"), own("door.complaint.make", "Complain"), own("door.inbox.view", "Read the own messages"),
+		own("door.data.view", "See the own data"), own("door.data.save", "Give a permission or take it back"), own("door.branch.view", "See the branches"),
 	}
 }
 
@@ -88,6 +91,8 @@ func New(all *program.Institutions, core *inside.Other, log *slog.Logger) (*Door
 		clientapi.StdHTTPServerOptions{BaseURL: Base, BaseRouter: router, ErrorHandlerFunc: notReadable,
 			// The last one is the outer one.
 			Middlewares: []clientapi.MiddlewareFunc{g.Wrap, d.enter(g)}})
+	router.Handle("GET /app/check", d.check(g))
+	router.Handle("POST /app/check", d.check(g))
 	router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		g.Refuse(w, r, httpapi.Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"})
 	})
@@ -102,6 +107,7 @@ type visit struct {
 	in     *program.Institution
 	token  string
 	origin string
+	host   string
 }
 
 type key struct{}
@@ -120,7 +126,7 @@ func (d *Door) enter(g *httpapi.Guard) clientapi.MiddlewareFunc {
 				return
 			}
 			a := guard.Address(r)
-			v := &visit{in: in, origin: a.String()}
+			v := &visit{in: in, origin: a.String(), host: r.Host}
 			v.token, _ = strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 			r = r.WithContext(context.WithValue(r.Context(), key{}, v))
 			if v.token != "" || r.Pattern == "GET "+Base+"/start" {
@@ -207,31 +213,40 @@ func with(name string, value any) func(map[string]any) {
 func (v *visit) proof() func(map[string]any) { return with("token", v.token) }
 func (v *visit) came() func(map[string]any)  { return with("origin", v.origin) }
 
-func (d *Door) GetStart(ctx context.Context, _ clientapi.GetStartRequestObject) (clientapi.GetStartResponseObject, error) {
+// start is what the core says about the institution, asked once in a minute.
+func (d *Door) start(ctx context.Context) (out inside.PhoneStart, err error) {
 	in := from(ctx).in
 	d.mu.Lock()
 	s, there := d.starts[in.Code]
 	d.mu.Unlock()
-	if !there || time.Now().After(s.until) {
-		short, cancel := context.WithTimeout(ctx, 5*time.Second)
-		defer cancel()
-		got, err := inside.Ask[inside.PhoneStart](short, d.core, in, "POST", "/phones/start", struct{}{})
-		if err == nil {
-			err = settings.Keep(ctx, in.Pool, got)
-		} else if got, err = settings.Kept(ctx, in.Pool); err != nil {
-			return nil, errAway
-		}
-		if err != nil {
-			return nil, err
-		}
-		s = started{got, time.Now().Add(startFor)}
-		d.mu.Lock()
-		d.starts[in.Code] = s
-		d.mu.Unlock()
+	if there && time.Now().Before(s.until) {
+		return s.PhoneStart, nil
 	}
-	out := clientapi.GetStart200JSONResponse{Institution: in.Code}
-	err := carry(s.PhoneStart, &out)
-	out.Institution = in.Code
+	short, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	got, err := inside.Ask[inside.PhoneStart](short, d.core, in, "POST", "/phones/start", struct{}{})
+	if err == nil {
+		err = settings.Keep(ctx, in.Pool, got)
+	} else if got, err = settings.Kept(ctx, in.Pool); err != nil {
+		return out, errAway
+	}
+	if err != nil {
+		return out, err
+	}
+	d.mu.Lock()
+	d.starts[in.Code] = started{got, time.Now().Add(startFor)}
+	d.mu.Unlock()
+	return got, nil
+}
+
+func (d *Door) GetStart(ctx context.Context, _ clientapi.GetStartRequestObject) (clientapi.GetStartResponseObject, error) {
+	s, err := d.start(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out clientapi.GetStart200JSONResponse
+	err = carry(s, &out)
+	out.Institution = from(ctx).in.Code
 	return out, err
 }
 
@@ -353,9 +368,4 @@ func (d *Door) GetQuestions(ctx context.Context, r clientapi.GetQuestionsRequest
 func (d *Door) AnswerQuestion(ctx context.Context, r clientapi.AnswerQuestionRequestObject) (clientapi.AnswerQuestionResponseObject, error) {
 	out, err := ask[clientapi.Done](ctx, d, "/questions/answer", r.Body, with("question", uuid.UUID(r.Id)))
 	return clientapi.AnswerQuestion200JSONResponse(out), err
-}
-
-func (d *Door) ListAccounts(ctx context.Context, _ clientapi.ListAccountsRequestObject) (clientapi.ListAccountsResponseObject, error) {
-	out, err := ask[clientapi.Accounts](ctx, d, "/accounts", nil, from(ctx).proof())
-	return clientapi.ListAccounts200JSONResponse(out), err
 }

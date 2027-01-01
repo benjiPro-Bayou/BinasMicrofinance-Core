@@ -1494,14 +1494,44 @@ Limits:
 
 - The browser plays the phone in the tests. The Android app was built for a test from the same source, with the part that keeps the key in the phone, and nobody has opened it on a real phone yet.
 - The part for iPhone (`modules/phone-key/ios`) was never compiled, because that needs a Mac.
-- No push messages yet; they come with the inbox of the app in 3F. They need an account at Google and at Apple.
+- No push messages yet. They need an account at Google and at Apple.
 - The app does not prove to Google or Apple yet that nobody changed it. That needs the same accounts. What the app says about itself
   (version, changed system) can be forged by a person who changes the app. The key in the chip and the proofs cannot.
 - Not in a store. That needs the accounts, a page about data protection and the signing key of the institution.
-- The home page shows only the accounts. The pages of the preview (statements, payments, loans, budgets) come back with real data in
-  3F and 3G.
+- The pages of the preview for payments and budgets come back with real data in 3G.
 - The database of the client program is in the same servers as that of the core, so the same backup and the same copy at the second
   site hold it.
 - Vault keys of the client program turn by themselves every 90 days. The page Vault in the office portal does not turn them by hand.
 - An installation that runs already needs the new database, the Vault access and one release of the client program, as
   `deploy/live/README.md` says.
+
+## 3F See and apply
+
+In the client app: Home, Accounts, Apply and More, with loans, the mini statement, requests, guarantees, messages, help, branches and
+the own data. In the office portal: Back office, Requests from the app, and the table "What the client allows" on the page of a
+client. Decision 55 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A8.2 balances show what can be used and equal the ledger | `TestStatementInTheApp`, `frontend/apps/client-app/tests/pages.spec.ts` | |
+| A8.3 the full cost before applying, the status after | `TestAskingInTheApp`, `pages.spec.ts` | The facts of a loan are still signed at the branch |
+| A8.6 a guarantor agrees in the own app or at the branch, each message can be read again | `TestAskingInTheApp`, `TestHelpInTheApp`, `pages.spec.ts` | The yes of a guarantor was not tried through the screens, only in the core |
+| A8.9 a complaint gets a number at once, own data can be seen and corrected, permission taken back | `TestHelpInTheApp`, `pages.spec.ts` | A phone number changes only at a branch |
+| A8.15 every message stands in the app, also when SMS is off | `TestHelpInTheApp` | The field app comes with 3L |
+| A8.16 start plus in less out equals the end, and both equal the core | `TestStatementInTheApp` | |
+| A8.17 days that cannot be chosen, and messages for wrong days | `TestStatementInTheApp`, `pages.spec.ts` | |
+| A8.18 only own accounts, a time without payments says so | `TestStatementInTheApp` | |
+| A8.19 the PDF opens with the password, holds the same lines, its number is found and a changed file is not | `TestStatementAsAFile`, `pages.spec.ts` | The page for checks is only in English |
+| A8.20, A8.21 hidden amounts, each button shows one thing | `pages.spec.ts` | |
+| A8.23, A8.24 fancy and light | `pages.spec.ts`, `signin.spec.ts` | |
+
+A8.22 ("Not enough" when amounts are hidden) belongs to paying and comes with 3G.
+
+Limits:
+
+- Saving and sharing the PDF was tried in a browser and never on a real phone.
+- The app shows data only with a connection. Nothing is kept for later, on purpose.
+- The fingerprints of the PDF files are kept without an end.
+- The new texts in French, Amharic, Tigrigna, Oromic and Somali were written by a computer too, also those of the PDF. A person who
+  speaks the language must read them.
+- Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.

@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { isLanguage } from '@binas/languages';
 import app from '../../app.json';
 import { phoneKey } from '../../modules/phone-key';
-import { No, ask, type Account, type Input, type Me, type PhoneOfClient, type Question, type Start, type Try } from './server';
+import { No, ask, type Input, type Me, type PhoneOfClient, type Question, type Start, type Try } from './server';
 import { getState, hideAgain, set, withUser, type Way } from './store';
 
 export const VERSION = app.expo.version;
@@ -104,7 +104,7 @@ export const onLocked = (f: () => void) => { leave.add(f); return () => { leave.
 export function lock() {
   hideAgain();
   if (!getState().token) return;
-  set({ token: null, me: null, accounts: null });
+  set({ token: null, me: null });
   leave.forEach((f) => f());
 }
 export async function signOut() {
@@ -126,7 +126,6 @@ export async function mine<T>(method: 'GET' | 'POST' | 'PUT', path: string, body
 export const touched = () => { const s = getState(); if (s.token) s.idleAt = Date.now(); };
 export const idle = () => { const s = getState(); return !!s.token && !!s.me && Date.now() - s.idleAt > (s.me.idle_seconds - 15) * 1000; };
 
-export const loadAccounts = async () => set({ accounts: (await mine<{ items: Account[] }>('GET', '/accounts')).items });
 export const saveSettings = (s: Input['settings']) => mine('PUT', '/me/settings', s);
 export const changeSecret = (what: 'pin' | 'password', old: string, fresh: string) => mine('PUT', '/me/secret', { what, old, new: fresh } satisfies Input['secret']);
 export const phones = async () => (await mine<{ items: PhoneOfClient[] }>('GET', '/me/phones')).items;

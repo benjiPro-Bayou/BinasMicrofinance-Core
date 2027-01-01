@@ -5,7 +5,7 @@ export const home = '/back-office/complaints';
 export type Complaint = Schemas['Complaint'];
 
 export const about: Record<Schemas['ComplaintAbout'], string> = { payment: 'A payment', loan: 'A loan', fee: 'A fee', account: 'An account', person: 'A person', other: 'Something else' };
-export const came: Record<Schemas['ComplaintCame'], string> = { branch: 'At the branch', phone: 'Phone', letter: 'Letter', other_person: 'Somebody else for the client' };
+export const came: Record<Schemas['ComplaintCame'], string> = { branch: 'At the branch', phone: 'Phone', letter: 'Letter', other_person: 'Somebody else for the client', app: 'Client app' };
 export const ways: Record<Schemas['ComplaintWay'], string> = { sms: 'SMS', phone: 'Phone', letter: 'Letter' };
 export const results: Record<Schemas['ComplaintResult'], [string, Tone]> = { right: ['Client is right', 'good'], partly: ['Partly right', 'wait'], not_right: ['Client is not right', 'off'] };
 export const events: Record<Schemas['ComplaintEvent']['what'], string> = { taken: 'Written down', passed: 'Passed on', answered: 'Answered' };

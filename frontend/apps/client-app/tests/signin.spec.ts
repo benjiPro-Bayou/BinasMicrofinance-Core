@@ -1,56 +1,7 @@
-import type { Browser, Page } from '@playwright/test';
-import { addAccount, get, plainSavings } from '../../../tests/accounts';
-import { addPerson, newFamily, picture } from '../../../tests/clients';
-import { put } from '../../../tests/people';
+import { addAccount, plainSavings } from '../../../tests/accounts';
+import { addPerson } from '../../../tests/clients';
 import { expect, readable, test } from '../../../tests/quiet';
-
-const password = 'green-Coffee-41';
-const pin = '738204';
-
-/** Another phone: a browser with nothing in it. */
-async function phone(browser: Browser) {
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:3105', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, storageState: undefined, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.goto('/');
-  return page;
-}
-const tap = (app: Page, name: string | RegExp) => app.getByRole('button', { name, exact: true }).filter({ visible: true }).click();
-const types = async (app: Page, what: string) => { for (const d of what) await tap(app, d); };
-const title = (app: Page, text: string) => expect(app.getByText(text, { exact: true }).filter({ visible: true }).first()).toBeVisible();
-async function readsCode(app: Page, button = 'Confirm') {
-  const shown = app.getByText(/This is a test copy\. The code is \d{6}\./);
-  await app.getByLabel('Code from SMS').fill((await shown.innerText()).match(/\d{6}/)![0]);
-  await tap(app, button);
-}
-
-/** A client whom the branch knows, and who opens the app for the first time. */
-async function joins(page: Page, browser: Browser, first: string) {
-  const family = newFamily();
-  const client = await addPerson(page, first, family);
-  const account = await addAccount(page, client.id, await plainSavings(page), '500');
-  const app = await phone(browser);
-  await app.getByRole('radio', { name: 'English' }).click();
-  await tap(app, 'Continue');
-  await tap(app, 'Create an access');
-  const username = `${first}.${family}`.toLowerCase();
-  for (const [field, value] of [['Account number', account.number], ['First name', first], ['Last name', family], ['Mobile number', client.mobile], ['Username', username], ['Password', password], ['Repeat password', password]] as const) await app.getByLabel(field, { exact: true }).filter({ visible: true }).fill(value);
-  return { ...client, app, account, username, family };
-}
-/** What staff do after they looked at the pictures. */
-async function staffSay(page: Page, client: string, decision: string) {
-  const { items } = await get<{ items: { id: string; version: number; state: string }[] }>(page, `/clients/${client}/phones`);
-  const r = items.find((x) => x.state === 'waiting')!;
-  await put(page, `/phone-registrations/${r.id}/decision`, { version: r.version, decision, note: 'We compared the face' }, 'POST');
-}
-async function sendsPictures(page: Page, app: Page) {
-  for (const what of ['Front of your ID', 'Back of your ID', 'Your face']) {
-    const chooser = app.waitForEvent('filechooser');
-    await tap(app, `${what}: take a picture`);
-    await (await chooser).setFiles(await picture(page, 'photo.png'));
-    await expect(app.getByRole('button', { name: `${what}: taken, tap to take it again` })).toBeVisible();
-  }
-  await tap(app, 'Send');
-}
+import { joins, looks, password, phone, pin, readsCode, sendsPictures, staffSay, tap, title, types } from './app';
 
 test('a client joins, comes with a new phone, and chooses a new PIN', async ({ page, browser }) => {
   test.slow();
@@ -98,9 +49,9 @@ test('a client joins, comes with a new phone, and chooses a new PIN', async ({ p
   await title(app, c.name);
   await expect(app.getByText(c.account.number)).toBeVisible();
   await expect(app.getByText('500.00')).toHaveCount(0);
-  await app.getByRole('button', { name: /^Show / }).click();
-  await expect(app.getByText('500.00')).toBeVisible();
-  await readable(app);
+  await app.getByRole('button', { name: /^Show the amount of / }).click();
+  await expect(app.getByText('ETB 500.00')).toBeVisible();
+  await looks(app);
 
   // The same client on a second phone, with a yes on the first one.
   const next = await phone(browser);
@@ -131,7 +82,8 @@ test('a client joins, comes with a new phone, and chooses a new PIN', async ({ p
   await expect(next.getByText(/^Until .* at most ETB 5,000\.00 can leave in a day, because this phone is new\.$/)).toBeVisible();
 
   // The password and the code are the two proofs for a new PIN.
-  await tap(next, 'Sign out');
+  await next.getByRole('tab', { name: 'More' }).click();
+  await next.getByText('Sign out', { exact: true }).filter({ visible: true }).click();
   await tap(next, 'Forgot PIN?');
   await next.getByLabel('Password').fill(password);
   await tap(next, 'Continue');
@@ -147,14 +99,14 @@ test('a client joins, comes with a new phone, and chooses a new PIN', async ({ p
   await title(next, c.name);
 
   // The other language counts at once, also for the server, and the look too.
-  await tap(next, 'Settings');
-  // The title is white on a drawn sky, which the checker takes for the page behind it.
-  await readable(next, 'h1');
+  await next.getByRole('tab', { name: 'More' }).click();
+  await next.getByText('Settings', { exact: true }).filter({ visible: true }).click();
+  await looks(next);
   await next.getByRole('button', { name: 'Language: English' }).click();
   await next.getByText('Français').click();
   await expect(next.getByText('Paramètres')).toBeVisible();
   await next.getByRole('radio').nth(1).click();
-  await readable(next, 'h1');
+  await looks(next);
 });
 
 test('an account of two people is refused, and a wrong PIN is locked', async ({ page, browser }) => {

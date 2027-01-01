@@ -23,6 +23,7 @@ import (
 	"binascore.local/backend/core/internal/devices"
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/gen/clientapi"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/inside"
@@ -360,7 +361,7 @@ func TestClientJoinsWithAPhone(t *testing.T) {
 	// The app shows what only this client owns, and not any more once there is
 	// a second owner.
 	sees := func() string {
-		out, no := asks[inside.PhoneAccounts](x, "/accounts", inside.PhoneToken{Token: h.token})
+		out, no := asks[clientapi.Accounts](x, "/accounts", inside.PhoneToken{Token: h.token})
 		list := []string{no}
 		for _, a := range out.Items {
 			list = append(list, a.Number)

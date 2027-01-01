@@ -41,14 +41,39 @@ func (a *App) joinLimits() {
 	a.limits.Join(&a.clients, &a.accounts)
 }
 
-// tellClient sends a message to a client in the own language. Who has no phone
-// hears it at the branch.
+// tellClient sends a message to a client in the own language and keeps it in the
+// inbox of the app. Who has no phone hears it at the branch.
 func (a *App) tellClient(ctx context.Context, tx pgx.Tx, keys *personal.Keys, client uuid.UUID, kind string, values func(string) map[string]string) (bool, error) {
 	phone, email, language, err := clients.Contact(ctx, tx, keys, client)
-	if err != nil || phone.Reveal() == "" {
+	if err != nil {
 		return false, err
 	}
-	_, err = a.messages.Send(ctx, tx, keys, kind, messages.To{Phone: phone, Email: email, Language: language}, values(language))
+	words := values(language)
+	if !a.messages.Code(kind) {
+		if err := a.messages.Keep(ctx, tx, keys, client, language, kind, words); err != nil {
+			return false, err
+		}
+	}
+	if phone.Reveal() == "" {
+		return false, nil
+	}
+	to := messages.To{Phone: phone, Email: email, Language: language}
+	if !a.messages.MustGo(kind) {
+		ways, err := messages.WaysOf(ctx, tx, client)
+		if err != nil {
+			return false, err
+		}
+		if !ways.SMS {
+			to.Phone = personal.New("")
+		}
+		if !ways.Email {
+			to.Email = personal.New("")
+		}
+		if to.Phone.Reveal() == "" && to.Email.Reveal() == "" {
+			return true, nil // it is in the app
+		}
+	}
+	_, err = a.messages.Send(ctx, tx, keys, kind, to, words)
 	return true, err
 }
 

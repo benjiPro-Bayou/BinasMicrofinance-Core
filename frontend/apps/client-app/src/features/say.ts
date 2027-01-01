@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { currentLanguage, t } from '@binas/languages';
 import { buzz } from '@binas/ui-mobile';
 import { No } from '../data/server';
+export * from './amounts';
 
 /** What a no of the server means, in words for a client. */
 export function why(e: unknown): string {
@@ -39,6 +40,20 @@ export function why(e: unknown): string {
     case 'signed_out': case 'not_signed_in': return t('You were signed out. Enter your PIN again.');
     case 'client_closed': return t('Your account is not active. Please go to your branch.');
     case 'question_over': return t('This question is not open any more.');
+    case 'not_found': return t('This is not there any more.');
+    case 'days_turned': return t('The first day is after the last day. Change one of them.');
+    case 'day_to_come': return t('The last day is after today. Choose an earlier one.');
+    case 'day_before_opening': return t('The account was not open on the first day. Choose a later one.');
+    case 'period_long': return t('One statement can have 12 months at most. Choose a shorter time.');
+    case 'period_full': return t('There are too many payments in this time. Choose a shorter time.');
+    case 'password_letters': return t('Use only letters from a to z, digits and signs.');
+    case 'sample_outside': return t('This amount or this time is not possible here. Look at the limits.');
+    case 'product_closed': return t('This cannot be asked for at the moment.');
+    case 'field_missing': return t('Something is not filled in.');
+    case 'too_many_requests': return t('Ten of your requests are waiting already. Wait for an answer or take one back.');
+    case 'request_over': return t('This request has an answer already.');
+    case 'request_taken': case 'loan_decided': return t('Your branch decided already. Please talk to your branch.');
+    case 'nobody_answers': return t('Nobody can take this at the moment. Please call your branch.');
     default: return no.reference ? t('This did not work. If it happens again, tell us this number: {number}', { number: no.reference.slice(0, 8) }) : t('This did not work. Please try again.');
   }
 }
@@ -61,11 +76,11 @@ export function useWork() {
 
 const MONTHS = () => [t('January'), t('February'), t('March'), t('April'), t('May'), t('June'), t('July'), t('August'), t('September'), t('October'), t('November'), t('December')];
 const two = (n: number) => String(n).padStart(2, '0');
+/** A month such as 2026-12. */
+export const monthText = (month: string) => `${MONTHS()[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
 /** A day such as 2026-12-23, or a moment, in words. */
 export const dayText = (at: string) => {
   const d = at.length === 10 ? new Date(`${at}T12:00:00`) : new Date(at);
   return currentLanguage() === 'en' ? `${d.getDate()} ${MONTHS()[d.getMonth()]} ${d.getFullYear()}` : t('{day} {month} {year}', { day: d.getDate(), month: MONTHS()[d.getMonth()]!, year: d.getFullYear() });
 };
 export const momentText = (at: string) => { const d = new Date(at); return `${dayText(at)}, ${two(d.getHours())}:${two(d.getMinutes())}`; };
-/** An amount comes as text, such as 5000.00, and is never turned into a number. */
-export const amountText = (amount: string) => { const [whole = '', part] = amount.split('.'); const g = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return part ? `${g}.${part}` : g; };

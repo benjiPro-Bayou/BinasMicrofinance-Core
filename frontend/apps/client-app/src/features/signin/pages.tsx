@@ -265,7 +265,7 @@ export function Pin() {
   const go = useGo();
   const user = useStore(userNow);
   const enter = async (pin: string) => {
-    try { await session.signIn(pin); go.start('Home'); } catch (e) {
+    try { await session.signIn(pin); go.start('Main'); } catch (e) {
       if (['phone_unknown', 'phone_replaced', 'phone_no_access'].includes(codeOf(e))) { showBanner(why(e), '', 'smartphone'); go.start('Login'); return; }
       return locked(e, go);
     }
@@ -336,7 +336,7 @@ export function Changed() {
   return (
     <Screen title={pin ? t('New PIN') : t('New password')}>
       <Card><View style={{ alignItems: 'center' }}><Seal /></View><Big value={t('Done')}><Txt size={14.5} c={color.sub} center>{pin ? t('your new PIN works now') : t('your new password works now')}</Txt></Big><P center>{t('We sent you a message. If it was not you, call us at once.')}</P></Card>
-      <Button label={inside ? t('Go to home') : t('Open the app')} onPress={() => go.start(inside ? 'Home' : 'Pin')} />
+      <Button label={inside ? t('Go to home') : t('Open the app')} onPress={() => go.start(inside ? 'Main' : 'Pin')} />
     </Screen>
   );
 }
@@ -419,7 +419,7 @@ export function AnotherPhone() {
   const go = useGo();
   const [q, setQ] = useState<Question | null>();
   const w = useWork();
-  const home = () => go.start(getState().token ? 'Home' : 'Pin');
+  const home = () => go.start(getState().token ? 'Main' : 'Pin');
   const look = () => session.questions().then((list) => setQ(list[0] ?? null)).catch(() => {});
   useEffect(() => { void look(); const clock = setInterval(look, LOOK); return () => clearInterval(clock); }, []);
   const say = (yes: boolean) => w.run(async () => {

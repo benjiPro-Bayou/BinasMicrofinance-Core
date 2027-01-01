@@ -48,7 +48,6 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 	opens(d, "POST /phones/mine", a.devices.Mine)
 	opens(d, "POST /phones/mine/stop", a.devices.Stop)
 	opens(d, "POST /phones/mine/secret", a.devices.Secret)
-	opens(d, "POST /phones/accounts", a.devices.Accounts)
 	opens(d, "POST /phones/menu", func(ctx context.Context, i *program.Institution, in inside.ClientMenu) (coreapi.MyMenu, error) {
 		if in.Menu != string(coreapi.MenuClientApp) && in.Menu != string(coreapi.MenuOnlineBanking) {
 			return coreapi.MyMenu{}, record.NotFound
@@ -60,6 +59,7 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 		return menus.OfClient(ctx, i, client, in, app)
 	})
 	a.aliasDoor(d)
+	a.pageDoor(d)
 	return d
 }
 

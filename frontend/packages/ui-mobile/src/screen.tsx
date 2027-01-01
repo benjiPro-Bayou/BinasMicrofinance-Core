@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type ReactNode, type Ref } from 'react';
-import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, interpolate, Extrapolation } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, Mark, NightSky, Rosette, Waves, type IconName } from './art/Art';
@@ -23,6 +23,8 @@ type Props = {
   scrollRef?: Ref<Animated.ScrollView>;
 };
 const BAR = 56;
+/** In a browser a page can be moved with the keys. */
+const KEYS = Platform.OS === 'web' ? { tabIndex: 0 as const } : null;
 
 /** The parts of the page, also when they come inside <>…</>, so that each one gets the same space. */
 const flat = (children: ReactNode, path = ''): ReactNode[] => React.Children.toArray(children).flatMap((k) => {
@@ -69,7 +71,7 @@ function LightScreen({ title, onBack, actions = [], hero, quick, children, tabs,
         </View>
       )}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Animated.ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: inset.bottom + (tabs ? 100 : 24) }}>
+        <Animated.ScrollView ref={scrollRef} {...KEYS} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: inset.bottom + (tabs ? 100 : 24) }}>
           {home && hero ? <View style={{ backgroundColor: color.night, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingHorizontal: 18, paddingTop: onBack ? 0 : 12, paddingBottom: quick ? 66 : 24 }}>{onBack ? <View style={{ marginLeft: -12 }}><Tap onPress={onBack} label={t('Back')} to={0.88} style={side}><Icon name="arrow-left" size={29} tone="onDark" /></Tap></View> : null}{hero}</View> : null}
           <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }}>
             {home && quick ? <View style={{ marginTop: -66, backgroundColor: color.white, borderRadius: 18, borderWidth: 1, borderColor: color.line, paddingVertical: 12, paddingHorizontal: 6 }}>{quick}</View> : null}
@@ -95,7 +97,7 @@ function FancyScreen({ title, onBack, actions = [], hero, quick, children, tabs,
   return (
     <View style={{ flex: 1, backgroundColor: color.ground }}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+        <Animated.ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} {...KEYS} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
           <View style={{ backgroundColor: color.night, overflow: 'hidden', paddingTop: inset.top + (title === undefined ? 14 : BAR), paddingBottom: hero ? 46 : 28 }}>
             <NightSky />
             {hero ? (deco === 'waves' ? <Waves hero opacity={0.3} /> : <View style={{ position: 'absolute', right: -190, top: -150 }}><Rosette size={400} opacity={0.24} /></View>) : null}

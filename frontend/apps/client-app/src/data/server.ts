@@ -5,12 +5,31 @@ export type Start = S['Start'];
 export type Try = S['Try'];
 export type Me = S['Me'];
 export type Account = S['Account'];
+export type Accounts = S['Accounts'];
+export type AccountPage = S['AccountPage'];
+export type LoanPage = S['LoanPage'];
+export type Line = S['Line'];
+export type Fee = S['Fee'];
+export type Statement = S['Statement'];
+export type StatementFile = S['StatementFile'];
+export type Product = S['Product'];
+export type LoanCost = S['LoanCost'];
+export type LoanPayment = S['LoanPayment'];
+export type Request = S['Request'];
+export type RequestDetails = S['RequestDetails'];
+export type Guarantee = S['Guarantee'];
+export type Complaint = S['Complaint'];
+export type Inbox = S['Inbox'];
+export type Ways = S['Ways'];
+export type MyData = S['MyData'];
+export type Permission = S['Permission'];
+export type Branch = S['Branch'];
 export type Question = S['Question'];
 export type PhoneOfClient = S['PhoneOfClient'];
 export type Paper = S['Paper'];
 export type ProofKind = S['ProofKind'];
 export type SecretKind = S['SecretKind'];
-export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput'] };
+export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput']; request: S['RequestInput']; complaint: S['ComplaintInput']; file: S['StatementFileInput']; cost: S['LoanCostInput']; guarantee: S['GuaranteeReply'] };
 
 /** A no of the server with its code. `no_connection` is ours: nothing came back. */
 export class No extends Error {

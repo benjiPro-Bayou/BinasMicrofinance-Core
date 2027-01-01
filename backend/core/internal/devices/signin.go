@@ -9,7 +9,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/gen/coreapi"
@@ -529,18 +528,4 @@ func (m *Module) Stop(ctx context.Context, i *program.Institution, in inside.Pho
 func (m *Module) blocked(ctx context.Context, tx pgx.Tx, k *personal.Keys, r registration) error {
 	_, err := m.Tell(ctx, tx, k, r.client, blockedNow, func(string) map[string]string { return map[string]string{"model": r.Model, "last4": r.Last4} })
 	return err
-}
-
-// Accounts are what the app shows: what only this client owns.
-func (m *Module) Accounts(ctx context.Context, i *program.Institution, in inside.PhoneToken) (out inside.PhoneAccounts, err error) {
-	out.Items = []inside.PhoneAccount{}
-	me, err := session(ctx, i.Pool, in.Token)
-	if err != nil {
-		return out, err
-	}
-	list, err := accounts.Alone(ctx, i.Pool, me.client)
-	for _, a := range list {
-		out.Items = append(out.Items, inside.PhoneAccount{ID: a.ID, Number: a.Number, Product: a.Product, Currency: a.Currency, Free: a.Available.StringFixed(a.Places)})
-	}
-	return out, err
 }

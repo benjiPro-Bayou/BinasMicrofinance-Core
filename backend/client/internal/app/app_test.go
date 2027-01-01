@@ -110,7 +110,7 @@ func newScene(t *testing.T) *scene {
 	plays[inside.PhoneToken](s, d, "/mine", inside.PhoneList{Items: []inside.PhoneOfClient{{Registration: other, This: true, Model: "Galaxy", Number: "BC-1", State: "active", Since: &at, Until: &at}}})
 	plays[inside.PhoneStop](s, d, "/mine/stop", done)
 	plays[inside.PhoneSecret](s, d, "/mine/secret", done)
-	plays[inside.PhoneToken](s, d, "/accounts", inside.PhoneAccounts{Items: []inside.PhoneAccount{{ID: other, Number: "0001010000017", Product: "Savings", Currency: "ETB", Free: "100.00"}}})
+	playsPages(s, d)
 	return s
 }
 
@@ -182,7 +182,6 @@ func TestEverythingIsCarried(t *testing.T) {
 		{"GET", "/me/phones", "session-1", "", "/mine", "token", `{"items":[{"registration":"0190a000-0000-7000-8000-000000000002","this":true,"model":"Galaxy","number":"BC-1","state":"active","since":"2027-01-04T08:00:00Z","until":"2027-01-04T08:00:00Z"}]}`},
 		{"POST", "/me/phones/0190a000-0000-7000-8000-000000000002/stop", "session-1", `{"reason":"lost","pin":"738204"}`, "/mine/stop", "token registration", doneText},
 		{"PUT", "/me/secret", "session-1", `{"what":"pin","old":"738204","new":"927315"}`, "/mine/secret", "token", doneText},
-		{"GET", "/accounts", "session-1", "", "/accounts", "token", `{"items":[{"id":"0190a000-0000-7000-8000-000000000002","number":"0001010000017","product":"Savings","currency":"ETB","free":"100.00"}]}`},
 		{"POST", "/sign-out", "session-1", "", "/sign-out", "token", doneText},
 	}
 	added := map[string]any{"origin": "196.188.1.2", "question": other.String(), "registration": other.String()}

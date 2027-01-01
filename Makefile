@@ -11,13 +11,14 @@ generate: ## makes the Go and TypeScript code from contracts/
 	cd backend && go tool oapi-codegen -config gen/clientapi/config.yaml ../contracts/api/client.yaml
 	cp contracts/menus/menus.json backend/gen/menus/menus.json
 	cp contracts/menus/menus.json frontend/packages/staff-web/src/menus/menus.gen.json
+	node contracts/generate/statement-texts.mjs
 	cd contracts/generate && npm ci --include=dev --no-audit --no-fund --silent
 	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/core.yaml -o frontend/packages/api-client/src/core.gen.ts
 	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/client.yaml -o frontend/packages/api-client/src/client.gen.ts
 
 check-generated: generate ## fails when somebody forgot "make generate"
-	git status --short -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json
-	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json)" || \
+	git status --short -- backend/gen backend/client/internal/paper/words.json frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json
+	@test -z "$$(git status --porcelain -- backend/gen backend/client/internal/paper/words.json frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json)" || \
 		{ echo "run: make generate"; exit 1; }
 
 check: ## format, common mistakes and the rules of the architecture

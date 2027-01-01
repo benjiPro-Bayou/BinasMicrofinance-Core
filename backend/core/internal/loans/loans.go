@@ -39,6 +39,7 @@ func Actions() []action.Definition {
 	see := []action.Name{"clients.client.view", "groups.group.view"}
 	see2 := append(slices.Clone(see), "loans.application.view")
 	return []action.Definition{
+		{Name: Vouches, Kind: action.Guest, Text: "A guarantor says yes or no in the app"},
 		{Name: "loans.application.view", Kind: action.View, Text: "See applications for loans", Needs: see},
 		{Name: "loans.application.save", Kind: action.Change, Text: "Make and change an application for a loan", Needs: append(slices.Clone(see), "products.calculator.use", "collateral.item.view", "organisation.employee.view")},
 		{Name: "loans.application.end", Kind: action.Change, Text: "Reject or withdraw an application for a loan", Needs: see},
