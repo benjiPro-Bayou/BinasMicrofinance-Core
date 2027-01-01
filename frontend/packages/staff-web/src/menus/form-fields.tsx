@@ -20,7 +20,7 @@ export function FormFields({ fields, values, set, problem, skipAmount }: {
   skipAmount?: boolean;
 }) {
   return fields.filter((x) => x.kind !== 'found' && x.kind !== 'fixed' && !(skipAmount && x.use === 'amount')).map((x) => {
-    const same = { label: textOf(x.labels), required: x.needed, value: values[x.key] ?? '', problem: problem(`values.${x.key}`), hint: [textOf(x.help), lengthOf(x)].filter(Boolean).join('. ') || undefined };
+    const same = { label: textOf(x.labels) || 'Field without a name', required: x.needed, value: values[x.key] ?? '', problem: problem(`values.${x.key}`), hint: [textOf(x.help), lengthOf(x)].filter(Boolean).join('. ') || undefined };
     if (x.kind === 'list') return <SelectField key={x.key} {...same} onChange={(e) => set(x.key, e.target.value)} options={[{ value: '', name: 'Choose' }, ...(x.choices ?? []).map((c) => ({ value: c.value, name: textOf(c.labels) }))]} />;
     return <TextField key={x.key} {...same} onChange={(e) => set(x.key, e.target.value)} type={x.kind === 'date' ? 'date' : x.kind === 'phone' ? 'tel' : 'text'} inputMode={x.kind === 'digits' ? 'numeric' : x.kind === 'money' ? 'decimal' : undefined} autoComplete="off" maxLength={200} />;
   });
