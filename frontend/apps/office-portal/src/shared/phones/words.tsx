@@ -23,5 +23,5 @@ export const options = <T extends string>(of: Record<T, string>) => (Object.entr
 /** Staff see only the last signs of the number of a phone. */
 export const Number = ({ last4 }: { last4: string }) => <span className="num">•••• {last4}</span>;
 export const PhoneState = ({ of }: { of: Registration }) => <><Chip tone={states[of.state][1]}>{states[of.state][0]}</Chip>{of.waits && <small> Request {of.waits.number} waits</small>}</>;
-export const systemOf = (p: { system: string; system_version: string }) => `${p.system === 'ios' ? 'iOS' : 'Android'} ${p.system_version}`.trim();
+export const systemOf = (p: { system: string; system_version: string }) => (p.system === 'web' ? 'Online banking' : `${p.system === 'ios' ? 'iOS' : 'Android'} ${p.system_version}`.trim());
 export const safetyOf = (p: { changed_system: boolean; changed_app: boolean }): [string, Tone] => (p.changed_app ? ['The app is changed', 'bad'] : p.changed_system ? ['The system is changed', 'bad'] : ['Passed', 'good']);

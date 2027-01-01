@@ -424,18 +424,18 @@ export function AnotherPhone() {
   useEffect(() => { void look(); const clock = setInterval(look, LOOK); return () => clearInterval(clock); }, []);
   const say = (yes: boolean) => w.run(async () => {
     await session.answer(q!, yes);
-    showBanner(yes ? t('Your new phone is open. This one is signed out.') : t('Stopped. The other phone was not let in.'), '', 'shield-check');
-    if (yes) { session.lock(); go.start('Login'); } else home();
+    showBanner(!yes ? q!.web ? t('Stopped. Online banking stays closed.') : t('Stopped. The other phone was not let in.') : q!.web ? t('Online banking is open. This phone goes on as before.') : t('Your new phone is open. This one is signed out.'), '', 'shield-check');
+    if (yes && !q!.web) { session.lock(); go.start('Login'); } else home();
   });
   if (q === undefined) return <Screen title={t('Another phone')}><P center>{t('One moment')}</P></Screen>;
   if (!q) return <Screen title={t('Another phone')}><P center>{t('No other phone asks any more.')}</P><Button label={t('Continue')} onPress={home} /></Screen>;
   return (
-    <Screen title={t('Another phone')}>
-      <Card style={{ gap: 12 }}><Txt w="display" size={60} center c={color.deep}>{String(q.shown)}</Txt><Txt w="semi" center>{t('A new phone wants to use your account')}</Txt><P center>{t('Say yes only when your new phone shows the same number.')}</P></Card>
+    <Screen title={q.web ? t('Online banking') : t('Another phone')}>
+      <Card style={{ gap: 12 }}><Txt w="display" size={60} center c={color.deep}>{String(q.shown)}</Txt><Txt w="semi" center>{q.web ? t('Somebody wants to open online banking for your accounts') : t('A new phone wants to use your account')}</Txt><P center>{q.web ? t('Say yes only when your computer shows the same number.') : t('Say yes only when your new phone shows the same number.')}</P></Card>
       <Pairs rows={[[t('Model'), q.model], [t('When'), momentText(q.asked_at)]]} />
       <Wrong>{w.error}</Wrong>
       <Buttons>
-        {q.may_yes ? <Button label={t('Yes, it is me')} disabled={w.busy} onPress={() => say(true)} /> : <P>{t('The new phone does not wait for your yes. If it is not yours, stop it here.')}</P>}
+        {q.may_yes ? <Button label={t('Yes, it is me')} disabled={w.busy} onPress={() => say(true)} /> : <P>{q.web ? t('Online banking does not wait for your yes. If it is not you, stop it here.') : t('The new phone does not wait for your yes. If it is not yours, stop it here.')}</P>}
         <Button kind="danger" label={t('No, stop it')} disabled={w.busy} onPress={() => say(false)} />
       </Buttons>
       <P>{t('We never call you to ask for a yes. Who does it wants your money.')}</P>

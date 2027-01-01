@@ -28,8 +28,12 @@ func (a *App) payDoor(d *inside.Door) {
 	type speaks struct {
 		Language string `json:"language"`
 	}
-	mine(a, d, "POST /phones/pay/places", func(ctx context.Context, i *program.Institution, _ uuid.UUID, in speaks) (clientapi.PayPlaces, error) {
-		return payPlaces(ctx, i, coreapi.ChannelApp, in.Language)
+	opens(d, "POST /phones/pay/places", func(ctx context.Context, i *program.Institution, in own[speaks]) (out clientapi.PayPlaces, err error) {
+		channel, _, err := a.channel(ctx, i, in.Token)
+		if err != nil {
+			return out, err
+		}
+		return payPlaces(ctx, i, channel, in.In.Language)
 	})
 	mine(a, d, "POST /phones/pay/find", func(ctx context.Context, i *program.Institution, client uuid.UUID, in clientapi.ReceiverQuestion) (out clientapi.Receiver, err error) {
 		k, err := i.Keys(ctx)
@@ -46,12 +50,16 @@ func (a *App) payDoor(d *inside.Door) {
 		}
 		return out, err
 	})
-	mine(a, d, "POST /phones/pay/ask", func(ctx context.Context, i *program.Institution, client uuid.UUID, in clientapi.PayAsked) (out clientapi.PayQuestion, err error) {
+	opens(d, "POST /phones/pay/ask", func(ctx context.Context, i *program.Institution, in own[clientapi.PayAsked]) (out clientapi.PayQuestion, err error) {
+		channel, client, err := a.channel(ctx, i, in.Token)
+		if err != nil {
+			return out, err
+		}
 		k, err := i.Keys(ctx)
 		if err != nil {
 			return out, err
 		}
-		return a.paying.Ask(ctx, i, k, client, coreapi.ChannelApp, in)
+		return a.paying.Ask(reach.Without(ctx), i, k, client, channel, in.In)
 	})
 	opens(d, "POST /phones/pay/make", func(ctx context.Context, i *program.Institution, in own[clientapi.PayYes]) (out clientapi.Receipt, err error) {
 		yes := in.In
@@ -63,15 +71,19 @@ func (a *App) payDoor(d *inside.Door) {
 		if err != nil {
 			return out, err
 		}
-		err = a.devices.Pays(ctx, i, in.Token, yes.Pin, inside.PhoneProof{Nonce: yes.Proof.Nonce, Signature: yes.Proof.Signature}, signs, paying.Makes,
-			func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (decimal.Decimal, string, error) {
-				return a.paying.Pay(ctx, tx, k, c, coreapi.ChannelApp, yes, phone, fresh)
-			})
-		if err != nil && !errors.Is(err, record.Same) {
+		channel, client, err := a.channel(ctx, i, in.Token)
+		if err != nil {
 			return out, err
 		}
-		client, _, err := a.devices.Client(ctx, i, in.Token)
+		stays, err := a.paying.Stays(ctx, i.Pool, client, yes.Id)
 		if err != nil {
+			return out, err
+		}
+		err = a.devices.Pays(ctx, i, in.Token, given(yes.Pin), stays, proofOf(yes.Proof), signs, paying.Makes,
+			func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (decimal.Decimal, string, error) {
+				return a.paying.Pay(ctx, tx, k, c, channel, yes, phone, fresh)
+			})
+		if err != nil && !errors.Is(err, record.Same) {
 			return out, err
 		}
 		return a.receipt(reach.Without(ctx), i, client, about{yes.Id})
@@ -105,6 +117,33 @@ func (a *App) payDoor(d *inside.Door) {
 		}
 		return a.paying.Month(ctx, i.Pool, k, client, in.Month)
 	})
+}
+
+// channel says where who is signed in came from, and who it is.
+func (a *App) channel(ctx context.Context, i *program.Institution, token string) (coreapi.PayChannel, uuid.UUID, error) {
+	client, _, err := a.devices.Client(ctx, i, token)
+	if err != nil {
+		return "", client, err
+	}
+	web, err := a.devices.IsWeb(ctx, i, token)
+	if web {
+		return coreapi.ChannelWeb, client, err
+	}
+	return coreapi.ChannelApp, client, err
+}
+
+func given(pin *clientapi.PIN) string {
+	if pin == nil {
+		return ""
+	}
+	return *pin
+}
+
+func proofOf(p *clientapi.Proof) inside.PhoneProof {
+	if p == nil {
+		return inside.PhoneProof{}
+	}
+	return inside.PhoneProof{Nonce: p.Nonce, Signature: p.Signature}
 }
 
 func (a *App) receipt(ctx context.Context, i *program.Institution, client uuid.UUID, in about) (out clientapi.Receipt, err error) {

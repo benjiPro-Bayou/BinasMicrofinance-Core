@@ -121,6 +121,7 @@ class Plan:
                     "CORE_RELEASE": release["core"], "MESSAGE_RELEASE": release["message"], "REPORT_RELEASE": release["report"],
                     "PARTNER_RELEASE": release["partner"], "CLIENT_RELEASE": release["client"],
                     "OFFICE_PORTAL_RELEASE": release["office_portal"], "BRANCH_PORTAL_RELEASE": release["branch_portal"],
+                    "ONLINE_PORTAL_RELEASE": release["online_portal"],
                     "BINAS_VAULT_ADDRESS": " ".join(f"https://{v.name}:{VAULT}" for v in self.of("vault", site)),
                     "BINAS_CORE_ADDRESS": f"https://{core}:{CORE_INSIDE}",
                     "BINAS_MESSAGE_ADDRESS": f"https://message.{site}.{p.domain}:{MESSAGE_INSIDE}",

@@ -390,6 +390,9 @@ func (m *Module) Reset(ctx context.Context, tx pgx.Tx, c change.Record, client u
 	if err := audit.Changed(ctx, tx, c, audit.Line{Record: accessRecord, ID: client, Office: office, Old: map[string]any{"client": client, "username": name}, New: map[string]any{"client": client, "note": in.Note}}); err != nil {
 		return err
 	}
+	if err := forgetApp(ctx, tx, client); err != nil {
+		return err
+	}
 	list, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state IN ('started', 'waiting', 'active') FOR UPDATE OF r`, client)
 	if err != nil {
 		return err

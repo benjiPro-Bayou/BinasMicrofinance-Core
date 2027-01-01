@@ -33,6 +33,7 @@ func Actions() []action.Definition {
 	return []action.Definition{
 		{Name: "surveys.survey.view", Kind: action.View, Text: "See surveys and what clients answered", Needs: needs[:1]},
 		{Name: "surveys.survey.take", Kind: action.Change, Text: "Ask a client the questions of a survey", Needs: needs},
+		{Name: Answers, Kind: action.Guest, Text: "A client answers a survey alone"},
 		{Name: "surveys.survey.cross_out", Kind: action.Change, Text: "Cross out answers that are wrong", Needs: needs},
 	}
 }
@@ -271,4 +272,48 @@ func Join(c *clients.Module) {
 		_, err := tx.Exec(ctx, `UPDATE surveys.taken SET client_id = $2 WHERE client_id = $1`, from, to)
 		return err
 	})
+}
+
+// Asks gives the surveys that a client answers alone and did not answer yet.
+func Asks(ctx context.Context, q database.Querier, client uuid.UUID) ([]coreapi.Survey, error) {
+	today, err := organisation.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	online, err := products.Surveys(ctx, q, today)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.Query(ctx, `SELECT DISTINCT survey_id FROM surveys.taken WHERE client_id = $1 AND user_id = $1 AND crossed_out IS NULL`, client)
+	if err != nil {
+		return nil, err
+	}
+	done, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	if err != nil {
+		return nil, err
+	}
+	all, err := All(ctx, q)
+	out := []coreapi.Survey{}
+	for _, s := range all.Items {
+		if slices.ContainsFunc(online, func(o products.Survey) bool { return o.ID == s.Id && o.Online }) && !slices.Contains(done, s.Id) {
+			out = append(out, s)
+		}
+	}
+	return out, err
+}
+
+// Answers is the action with which a client answers alone.
+const Answers action.Name = "surveys.own.answer"
+
+// Answer takes the answers of the client alone, once for each survey.
+func Answer(ctx context.Context, tx pgx.Tx, r change.Record, id uuid.UUID, in coreapi.ClientSurveyInput) error {
+	open, err := Asks(ctx, tx, r.Actor.ID)
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(open, func(s coreapi.Survey) bool { return s.Id == in.SurveyId }) {
+		return httpapi.Problem{Status: 409, Code: "survey_done", Message: "this survey is answered or over"}
+	}
+	_, err = Take(ctx, tx, r, r.Actor.ID, id, in)
+	return err
 }

@@ -8,6 +8,7 @@ import * as session from '../../data/session';
 import { mine } from '../../data/session';
 import { showBanner } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
+import { countText, whyNot } from '@binas/client-parts';
 import { useCards } from '../accounts/cards';
 import { failed, Go, loaded } from '../loaded';
 import { paid } from '../miniapps/say';
@@ -66,16 +67,6 @@ export function Wallets() {
 export const usePhoneLoans = () => useMine<PhoneLoans>(`/phone-loans?language=${currentLanguage()}`);
 const icons: Record<PhoneLoan['kind'], IconName> = { cash: 'hand-coins', pay_later: 'receipt', advance: 'pie-chart' };
 
-/** Why a client cannot have a loan today, and what helps. */
-export const whyNot = (no: NonNullable<PhoneLoan['why_not']>) => ({
-  level: t('Your branch has to know more about you first. Take your ID there.'),
-  new_client: t('This is for people who have been with us for some time.'),
-  new_phone: t('This phone is new. You can take a loan with it in a few days.'),
-  late: t('One of your loans is late. Pay it first.'),
-  running: t('You have this loan already. Pay it back first.'),
-  income: t('Too little money came into your accounts in the last months.'),
-}[no]);
-
 export function PhoneLoansPage() {
   const go = useGo();
   const page = usePhoneLoans();
@@ -92,12 +83,6 @@ export function PhoneLoansPage() {
   );
 }
 
-const countText = (of: PhoneLoan, n: number) => {
-  const each = of.every ?? 1;
-  if (n === 1) return t('One payment');
-  if (each === 1) return of.unit === 'days' ? t('{n} payments, one each day', { n }) : of.unit === 'weeks' ? t('{n} payments, one each week', { n }) : t('{n} payments, one each month', { n });
-  return of.unit === 'days' ? t('{n} payments, one every {each} days', { n, each }) : of.unit === 'weeks' ? t('{n} payments, one every {each} weeks', { n, each }) : t('{n} payments, one every {each} months', { n, each });
-};
 const HowOften = ({ of, count, onChange }: { of: PhoneLoan; count: number; onChange: (n: number) => void }) => (
   of.counts.length > 1 ? <FormCard><Select label={t('Pay it back in')} value={String(count)} onChange={(x) => onChange(Number(x))} options={of.counts.map((n) => ({ id: String(n), label: countText(of, n) }))} /></FormCard> : null
 );

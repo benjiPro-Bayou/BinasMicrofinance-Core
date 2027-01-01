@@ -18,7 +18,7 @@ import { PinPage } from '../signin/pages';
 import { lookOf } from '../words';
 import { laterFor, usePhoneLoans } from '../wallet/pages';
 import { Amount, CategoryRow, PayFrom, setCategory, useBudgets, usePayer } from './parts';
-import { payIcon, payState } from './words';
+import { payIcon, payState, problemText } from './words';
 
 /** How somebody is found again, to keep them after the payment. */
 export type Keep = { shown: string; alias?: string; bank_id?: string; number?: string };
@@ -38,7 +38,6 @@ function useAsk() {
   });
   return { ask, busy: w.busy, error: w.error, no, clear: () => { setNo(undefined); w.setError(''); } };
 }
-const problemText = (q?: PayQuestion) => (!q?.problem ? '' : q.why ?? { not_found: t('This number is not known there.'), no_answer: t('There is no answer at the moment. Nothing was paid. Try again in a few minutes.'), nothing: t('There is nothing to pay.'), name_missing: t('This bank tells us no name. Write who gets the money.') }[q.problem]);
 
 // ---------- to a person, and between own accounts
 export function Send() {

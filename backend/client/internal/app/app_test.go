@@ -127,6 +127,12 @@ func newScene(t *testing.T) *scene {
 	plays[inside.PhoneToken](s, d, "/mine", inside.PhoneList{Items: []inside.PhoneOfClient{{Registration: other, This: true, Model: "Galaxy", Number: "BC-1", State: "active", Since: &at, Until: &at}}})
 	plays[inside.PhoneStop](s, d, "/mine/stop", done)
 	plays[inside.PhoneSecret](s, d, "/mine/secret", done)
+	onWeb := try
+	onWeb.Kind, onWeb.Step, onWeb.By, onWeb.End = "web_in", inside.StepCode, "sms", "…44"
+	plays[inside.WebJoin](s, d, "/web/join", onWeb)
+	plays[inside.WebSignIn](s, d, "/web/sign-in", onWeb)
+	plays[inside.WebForgot](s, d, "/web/forgot", onWeb)
+	plays[inside.PhoneStep](s, d, "/web/in", user)
 	playsPages(s, d)
 	return s
 }

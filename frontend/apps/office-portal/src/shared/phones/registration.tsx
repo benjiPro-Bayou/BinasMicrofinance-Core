@@ -43,9 +43,9 @@ function One({ of, done }: Known) {
   const client = placeOfClient({ kind: 'person', id: r.client.id });
   return (
     <>
-      <PageHead title={`Phone of ${r.client.name}`} crumb={<><Link href="/back-office/clients">Clients</Link> / <Link href={client}>{r.client.name}</Link> / Phone</>}><PhoneState of={r} /></PageHead>
+      <PageHead title={`${r.kind === 'web' ? 'Online banking' : 'Phone'} of ${r.client.name}`} crumb={<><Link href="/back-office/clients">Clients</Link> / <Link href={client}>{r.client.name}</Link> / Phone</>}><PhoneState of={r} /></PageHead>
       <Figures items={[
-        { name: 'Phone', value: r.model, note: `${systemOf(of)}, app ${of.app_version}` },
+        { name: 'Phone', value: r.model, note: r.kind === 'web' ? systemOf(of) : `${systemOf(of)}, app ${of.app_version}` },
         { name: 'Last use', value: fullTime(r.last_at) },
         { name: 'Clients on it', value: String(of.clients), note: r.crowded ? 'More than the rule allows' : undefined },
       ]} />
@@ -58,7 +58,7 @@ function One({ of, done }: Known) {
         <Details items={[
           ['Number', sees('devices.phone.view') ? <Link key="n" href={`${phones}/${r.phone_id}`}><Number last4={r.last4} /></Link> : <Number key="n" last4={r.last4} />],
           ['Safety check', <Chip key="s" tone={tone}>{safe}</Chip>], ['Office', r.office.name], ['First seen', fullTime(of.first_at)],
-          ['Registered', `${fullTime(r.started_at)}, ${r.kind === 'join' ? 'to join the app' : 'as a new phone'}`],
+          ['Registered', `${fullTime(r.started_at)}, ${r.kind === 'web' ? 'for online banking' : r.kind === 'join' ? 'to join the app' : 'as a new phone'}`],
           ...(r.proof ? [['Proof', proofs[r.proof]] as [string, string]] : []), ...(r.active_at ? [['In use since', fullTime(r.active_at)] as [string, string]] : []),
           ...(of.decided_by ? [['Decided by', of.decided_by.name] as [string, string]] : []), ...(of.note ? [['Note', of.note] as [string, string]] : []),
         ]} />

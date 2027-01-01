@@ -138,4 +138,17 @@ test('an alert is looked at, and the rules are changed', async ({ page }) => {
   await page.reload();
   await page.getByRole('tab', { name: 'Rules' }).click();
   await expect(months).toHaveValue('36');
+
+  // What counts only in online banking stands beside them.
+  await page.getByRole('tab', { name: 'Online banking' }).click();
+  const days = page.getByLabel('A receiver is new for how many days');
+  await days.fill('');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(days).toHaveAttribute('aria-invalid', 'true');
+  await days.fill('4');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Online banking' }).click();
+  await expect(days).toHaveValue('4');
 });

@@ -33,6 +33,7 @@ func Actions() []action.Definition {
 	pays := append(slices.Clone(see), "organisation.payment_type.view")
 	return []action.Definition{
 		{Name: "accounts.account.view", Kind: action.View, Text: "Find and see savings and deposit accounts", Needs: []action.Name{"organisation.office.view", "clients.client.view"}},
+		{Name: States, Kind: action.Guest, Text: "A client turns the statement of each month on or off"},
 		{Name: "accounts.account.open", Kind: action.Change, Text: "Open an account for a client", Needs: see},
 		{Name: "accounts.deposit.make", Kind: action.Money, Text: "Pay money into an account", Needs: pays},
 		{Name: "accounts.withdrawal.make", Kind: action.Money, Text: "Take money out of an account", Needs: pays},

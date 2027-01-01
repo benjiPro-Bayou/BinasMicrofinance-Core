@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { t } from '@binas/languages';
 import { Button, Buttons, Card, Check, Chip, Facts, Field, FormCard, Group, H, Note, P, Row, Screen, Search, Select, Txt, buzz, color } from '@binas/ui-mobile';
+import { aboutName, abouts, complaintState as stateOf, type About } from '@binas/client-parts';
 import { newId } from '../../data/id';
 import { useMine } from '../../data/mine';
 import type { Branch, Complaint, Input } from '../../data/server';
@@ -10,9 +11,6 @@ import { useGo, useParams } from '../../navigation/go';
 import { Go, failed, loaded } from '../loaded';
 import { dayText, momentText, useWork } from '../say';
 
-type About = Complaint['about'];
-const abouts = (): { id: About; label: string }[] => [{ id: 'payment', label: t('A payment') }, { id: 'account', label: t('An account') }, { id: 'loan', label: t('A loan') }, { id: 'fee', label: t('A fee') }, { id: 'person', label: t('A member of staff') }, { id: 'other', label: t('Something else') }];
-const aboutName = (about: About) => abouts().find((a) => a.id === about)?.label ?? '';
 const useBranches = () => useMine<{ items: Branch[] }>('/branches');
 const call = (phone: string) => { void Linking.openURL(`tel:${phone.replace(/[^\d+]/g, '')}`).catch(() => {}); };
 
@@ -40,7 +38,6 @@ export function Help() {
   );
 }
 
-const stateOf = (c: Complaint): ['good' | 'wait', string] => (c.state === 'answered' ? ['good', t('Answered')] : ['wait', t('We look at it')]);
 const useComplaints = () => useMine<{ items: Complaint[] }>('/complaints');
 export function Complaints() {
   const go = useGo();

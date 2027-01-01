@@ -89,6 +89,297 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/web/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A client without the app asks for online banking */
+        post: operations["joinOnWeb"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** User name and password. The code follows */
+        post: operations["signInOnWeb"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The code opens the session. The browser keeps it where no page can read it */
+        post: operations["proveOnWeb"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/web/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new password. Two proofs are needed */
+        post: operations["forgotOnWeb"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new code for a payment to somebody else or for a change, only in online banking */
+        post: operations["askCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether codes come from an authenticator app */
+        get: operations["getCodeApp"];
+        put?: never;
+        /** The key of a new authenticator app */
+        post: operations["startCodeApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/app/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The new app counts from now on. Gives the recovery codes */
+        post: operations["linkCodeApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/app/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Codes come by SMS again */
+        post: operations["unlinkCodeApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New recovery codes in place of the old ones */
+        post: operations["makeRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repeats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments that repeat themselves */
+        get: operations["listRepeats"];
+        put?: never;
+        /** A payment that repeats itself */
+        post: operations["makeRepeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repeats/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends it. What was paid stays paid */
+        post: operations["stopRepeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions that the institution asks the client */
+        get: operations["listSurveys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/surveys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The answers */
+        post: operations["answerSurvey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Statements that came by themselves, and for which accounts they come */
+        get: operations["listStatements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/statements/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A statement of each month by itself, or none */
+        put: operations["setMonthlyStatement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Interest and tax, balances and loan interest of a year, for the tax office */
+        get: operations["getYear"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/year/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The same as a file that opens with a password */
+        post: operations["makeYearFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/try": {
         parameters: {
             query?: never;
@@ -1049,6 +1340,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The pages of online banking, as the institution arranged them for this client */
+        get: operations["getMenu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branches": {
         parameters: {
             query?: never;
@@ -1168,11 +1476,206 @@ export interface components {
         PhoneNumber: string;
         /** @enum {string} */
         SecretKind: "pin" | "password";
+        /** @enum {string} */
+        CodeBy: "app" | "sms";
+        WebJoinInput: {
+            language?: components["schemas"]["LanguageCode"];
+            account: string;
+            first_name: string;
+            last_name: string;
+            mobile: string;
+            email?: string;
+            username: components["schemas"]["Username"];
+            password: components["schemas"]["Secret"];
+        };
+        Menu: {
+            items: components["schemas"]["MenuShown"][];
+            /** @description Screens that a rule of the menu keeps from this client */
+            refused: string[];
+        };
+        MenuShown: {
+            key: string;
+            /** @enum {string} */
+            opens: "group" | "screen" | "form" | "link";
+            name: string;
+            help?: string;
+            icon: string;
+            screen?: string;
+            /** Format: uuid */
+            form_id?: string;
+            link?: string;
+            /** @description Why it is not available now */
+            off?: string;
+            items?: components["schemas"]["MenuShown"][];
+        };
+        WebSignInInput: {
+            language?: components["schemas"]["LanguageCode"];
+            username: components["schemas"]["Username"];
+            password: components["schemas"]["Secret"];
+        };
+        WebForgotInput: {
+            language?: components["schemas"]["LanguageCode"];
+            username: components["schemas"]["Username"];
+            /** @description Of the authenticator app, or a recovery code */
+            code: string;
+        };
+        WebCode: {
+            by: components["schemas"]["CodeBy"];
+            end?: string;
+            /** Format: date-time */
+            until?: string;
+            /** @description Only in a test copy */
+            test_code?: string;
+        };
+        CodeApp: {
+            linked: boolean;
+            /** @description Recovery codes that are left */
+            recovery: number;
+            /** @description Only while a new app is set up */
+            key?: string;
+            /** @description The same for a picture that the app scans */
+            address?: string;
+        };
+        CodeAppInput: {
+            /** @description By SMS */
+            code: string;
+            /** @description Of the new app */
+            fresh: string;
+        };
+        RecoveryCodes: {
+            codes: string[];
+        };
+        Repeat: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            /** @description The end of the number of the account */
+            to: string;
+            currency: string;
+            amount: string;
+            /** @description Zero: once */
+            every: number;
+            unit: components["schemas"]["RepeatUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            next_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            state: "active" | "done" | "ended";
+            last_on?: components["schemas"]["Day"];
+            /** @enum {string} */
+            last?: "paid" | "again" | "failed";
+        };
+        /** @enum {string} */
+        RepeatUnit: "days" | "weeks" | "months";
+        Repeats: {
+            today: components["schemas"]["Day"];
+            items: components["schemas"]["Repeat"][];
+        };
+        RepeatInput: {
+            /**
+             * Format: uuid
+             * @description The browser makes it up
+             */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            account_id: string;
+            /**
+             * Format: uuid
+             * @description One of the own accounts
+             */
+            to_account_id?: string;
+            /**
+             * Format: uuid
+             * @description Of a receiver that was found
+             */
+            found_id?: string;
+            amount: string;
+            every: number;
+            unit: components["schemas"]["RepeatUnit"];
+            first_on: components["schemas"]["Day"];
+            until_on?: components["schemas"]["Day"];
+            pin?: components["schemas"]["PIN"];
+        };
+        Surveys: {
+            items: components["schemas"]["Survey"][];
+        };
+        Survey: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            name: string;
+            text?: string;
+            questions: components["schemas"]["SurveyQuestion"][];
+        };
+        SurveyQuestion: {
+            question: string;
+            answers: string[];
+        };
+        SurveyInput: {
+            /**
+             * Format: uuid
+             * @description The browser makes it up
+             */
+            id: string;
+            version: number;
+            answers: number[];
+        };
+        Statements: {
+            /** @description Accounts whose statement comes each month */
+            monthly: string[];
+            items: components["schemas"]["ReadyStatement"][];
+        };
+        ReadyStatement: {
+            /** Format: uuid */
+            account_id: string;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            made_on: components["schemas"]["Day"];
+        };
+        MonthlyInput: {
+            /** Format: uuid */
+            account_id: string;
+            on: boolean;
+        };
+        Year: {
+            name: string;
+            year: number;
+            from: components["schemas"]["Day"];
+            until: components["schemas"]["Day"];
+            /** @description The year has ended */
+            over: boolean;
+            items: components["schemas"]["YearLine"][];
+        };
+        YearLine: {
+            kind: components["schemas"]["AccountKind"];
+            number: string;
+            product: string;
+            currency: string;
+            /** @description On the last day. For a loan: still owed */
+            balance: string;
+            /** @description That we paid, or that the client paid on a loan */
+            interest?: string;
+            /** @description Taken from the interest */
+            tax?: string;
+        };
+        YearFileInput: {
+            year: number;
+            /** @description Of the file. Nobody can find it again */
+            password: string;
+            language?: string;
+        };
         Try: {
             /** @description Given only once */
             token?: string;
-            /** @enum {string} */
-            kind: "join" | "new_phone" | "pin" | "password";
+            /**
+             * @description web opens online banking for the first time, web_in signs in
+             * @enum {string}
+             */
+            kind: "join" | "new_phone" | "pin" | "password" | "web_join" | "web" | "web_in";
             /** @enum {string} */
             step: "code" | "pin" | "password" | "proof" | "waiting" | "done" | "refused";
             number: components["schemas"]["PhoneNumber"];
@@ -1192,6 +1695,9 @@ export interface components {
             visit?: boolean;
             /** @description Only in a test copy */
             test_code?: string;
+            by?: components["schemas"]["CodeBy"];
+            /** @description Of the phone number that gets the SMS */
+            end?: string;
         };
         /** @enum {string} */
         ProofKind: "old_phone" | "papers" | "branch";
@@ -1239,6 +1745,8 @@ export interface components {
             lower_currency?: string;
             /** @description Of the country of the client */
             currency?: string;
+            /** @description Signed in to online banking */
+            web?: boolean;
             settings: components["schemas"]["Settings"];
         };
         Settings: {
@@ -1268,6 +1776,8 @@ export interface components {
             yes_until: string;
             /** @description The new phone waits for this yes */
             may_yes: boolean;
+            /** @description Online banking. It stands beside the phone and takes nothing from it */
+            web?: boolean;
         };
         AnswerInput: {
             number: components["schemas"]["PhoneNumber"];
@@ -1290,6 +1800,8 @@ export interface components {
             /** @description Whole for this phone, the last signs for others */
             number: string;
             state: string;
+            /** @description Online banking and no phone */
+            web?: boolean;
             /** Format: date-time */
             since?: string;
             /** Format: date-time */
@@ -1498,9 +2010,9 @@ export interface components {
             account_id: string;
             language: string;
             terms: string;
-            pin: components["schemas"]["PIN"];
+            pin?: components["schemas"]["PIN"];
             /** @description Signed for pay, about the loan and its terms */
-            proof: components["schemas"]["Proof"];
+            proof?: components["schemas"]["Proof"];
         };
         LoanSum: {
             principal: string;
@@ -1818,10 +2330,13 @@ export interface components {
              * @description Why this cannot be paid now
              * @enum {string}
              */
-            problem?: "not_found" | "no_answer" | "nothing" | "name_missing";
+            problem?: "not_found" | "no_answer" | "nothing" | "name_missing" | "new_receiver";
+            /** @description The most that this new receiver can still get */
+            new_most?: string;
             why?: string;
             category?: components["schemas"]["PayCategory"];
         };
+        /** @description The app sends the PIN and the proof. Online banking sends a new code as the PIN, or nothing when the money stays with the client */
         PayYes: {
             /**
              * Format: uuid
@@ -1830,9 +2345,9 @@ export interface components {
             id: string;
             /** @description To which the client said yes */
             total: string;
-            pin: components["schemas"]["PIN"];
+            pin?: components["schemas"]["PIN"];
             /** @description Signed for pay, about the question and the total */
-            proof: components["schemas"]["Proof"];
+            proof?: components["schemas"]["Proof"];
             category?: components["schemas"]["PayCategory"];
             later?: components["schemas"]["PayLater"];
         };
@@ -2309,6 +2824,455 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Try"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    joinOnWeb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebJoinInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Try"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    signInOnWeb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebSignInInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Try"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    proveOnWeb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    forgotOnWeb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebForgotInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Try"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebCode"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCodeApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeApp"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    startCodeApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeApp"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    linkCodeApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeAppInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    unlinkCodeApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodes"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listRepeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Repeats"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeRepeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepeatInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    stopRepeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSurveys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Surveys"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerSurvey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listStatements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statements"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setMonthlyStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthlyInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getYear: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Year"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeYearFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YearFileInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementFile"];
                 };
             };
             default: components["responses"]["Problem"];
@@ -3843,6 +4807,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMenu: {
+        parameters: {
+            query: {
+                language: components["schemas"]["LanguageCode"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
                 };
             };
             default: components["responses"]["Problem"];

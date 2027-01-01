@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { originOf, wants } from './say';
+import { originOf, wants } from './mini-apps';
 
 test('only an order is heard from the page of a company', () => {
   assert.equal(wants('{"type":"pay","order":"R-1"}'), 'R-1');

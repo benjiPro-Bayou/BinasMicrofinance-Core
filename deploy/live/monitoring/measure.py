@@ -12,6 +12,7 @@ QUESTIONS = {
                  "message": "https://127.0.0.1:8453/v1/health/ready", "report": "https://127.0.0.1:8463/v1/health/ready", "partner": "https://127.0.0.1:8473/v1/health/ready",
                  "client": "https://127.0.0.1:8483/v1/health/ready",
                  "office-portal": "http://127.0.0.1:3000/office/health", "branch-portal": "http://127.0.0.1:3001/branch/health",
+                 "online-portal": "http://127.0.0.1:3002/online/health",
                  "entry": "http://127.0.0.1:8080/entry-ready"},
     "decider": {"decider": "http://127.0.0.1:2381/health"},
 }

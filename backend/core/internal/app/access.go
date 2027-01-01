@@ -42,7 +42,7 @@ func visitOf(ctx context.Context) visit { return ctx.Value(visitKey{}).(visit) }
 func visitor(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		v := visit{w: w, host: r.Host}
-		v.Origin, v.Device = origin(r), device(r.UserAgent())
+		v.Origin, v.Device = origin(r), httpapi.Browser(r.UserAgent())
 		if way, key, _ := strings.Cut(r.Header.Get("Authorization"), " "); strings.EqualFold(way, "Bearer") {
 			v.Key = strings.TrimSpace(key)
 		}
@@ -64,30 +64,6 @@ func origin(r *http.Request) string {
 	}
 	host, _, _ := net.SplitHostPort(r.RemoteAddr)
 	return host
-}
-
-// device names the browser and the system in words. It is only a help for
-// people; anybody can claim another one.
-func device(agent string) string {
-	find := func(list ...string) string {
-		for n := 0; n < len(list); n += 2 {
-			if strings.Contains(agent, list[n]) {
-				return list[n+1]
-			}
-		}
-		return ""
-	}
-	browser := find("Edg", "Edge", "OPR/", "Opera", "SamsungBrowser", "Samsung Internet", "Firefox", "Firefox", "Chrome", "Chrome", "Safari", "Safari")
-	system := find("Android", "Android", "iPhone", "iPhone", "iPad", "iPad", "Windows", "Windows", "Mac OS", "Mac", "Linux", "Linux")
-	switch {
-	case browser == "" && system == "":
-		return "Unknown browser"
-	case system == "":
-		return browser
-	case browser == "":
-		return system
-	}
-	return browser + " on " + system
 }
 
 func (v visit) cookie(name, value string, age time.Duration) {

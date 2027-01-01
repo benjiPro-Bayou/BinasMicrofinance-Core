@@ -140,6 +140,14 @@ services:
       HOSTNAME: 127.0.0.1
       PORT: 3001
     tmpfs: ["/app/apps/branch-portal/.next/cache:uid=65532,mode=700"]
+  online-portal:
+    <<: *portal
+    image: binas-online-portal:${ONLINE_PORTAL_RELEASE:?which release}
+    environment:
+      BINAS_ENVIRONMENT: live
+      HOSTNAME: 127.0.0.1
+      PORT: 3002
+    tmpfs: ["/app/apps/online-portal/.next/cache:uid=65532,mode=700"]
   # The screens speak no encryption themselves. This gives it to them.
   portal-door:
     <<: *entry
@@ -178,6 +186,9 @@ services:
       BINAS_BRANCH_A: ${BINAS_PORTAL_A:-}
       BINAS_BRANCH_B: ${BINAS_PORTAL_B:-}
       BINAS_BRANCH_TLS: ${BINAS_PORTAL_TLS:-}
+      BINAS_ONLINE_A: ${BINAS_PORTAL_A:-}
+      BINAS_ONLINE_B: ${BINAS_PORTAL_B:-}
+      BINAS_ONLINE_TLS: ${BINAS_PORTAL_TLS:-}
     volumes:
       - ../docker/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - ${BINAS_SETTINGS}/programs:/run/settings:ro

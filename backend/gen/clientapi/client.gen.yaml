@@ -53,6 +53,170 @@ paths:
       responses:
         "200": { description: A code was sent, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
         default: { $ref: "#/components/responses/Problem" }
+  /web/join:
+    post:
+      operationId: joinOnWeb
+      summary: A client without the app asks for online banking
+      x-action: door.web.join
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WebJoinInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /web/sign-in:
+    post:
+      operationId: signInOnWeb
+      summary: User name and password. The code follows
+      x-action: door.web.open
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WebSignInInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /web/code:
+    post:
+      operationId: proveOnWeb
+      summary: The code opens the session. The browser keeps it where no page can read it
+      x-action: door.web.prove
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CodeInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /web/forgot:
+    post:
+      operationId: forgotOnWeb
+      summary: A new password. Two proofs are needed
+      x-action: door.web.open
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WebForgotInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/code:
+    post:
+      operationId: askCode
+      summary: A new code for a payment to somebody else or for a change, only in online banking
+      x-action: door.web.code
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/WebCode" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/app:
+    get:
+      operationId: getCodeApp
+      summary: Whether codes come from an authenticator app
+      x-action: door.web.app
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/CodeApp" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: startCodeApp
+      summary: The key of a new authenticator app
+      x-action: door.web.app
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/CodeApp" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/app/link:
+    post:
+      operationId: linkCodeApp
+      summary: The new app counts from now on. Gives the recovery codes
+      x-action: door.web.app
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CodeAppInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/RecoveryCodes" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/app/unlink:
+    post:
+      operationId: unlinkCodeApp
+      summary: Codes come by SMS again
+      x-action: door.web.app
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PinInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/recovery-codes:
+    post:
+      operationId: makeRecoveryCodes
+      summary: New recovery codes in place of the old ones
+      x-action: door.web.app
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PinInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/RecoveryCodes" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /repeats:
+    get:
+      operationId: listRepeats
+      summary: Payments that repeat themselves
+      x-action: door.pay.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Repeats" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: makeRepeat
+      summary: A payment that repeats itself
+      x-action: door.repeat.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RepeatInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /repeats/{id}/stop:
+    post:
+      operationId: stopRepeat
+      summary: Ends it. What was paid stays paid
+      x-action: door.repeat.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /surveys:
+    get:
+      operationId: listSurveys
+      summary: Questions that the institution asks the client
+      x-action: door.survey.answer
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Surveys" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /surveys/{id}:
+    post:
+      operationId: answerSurvey
+      summary: The answers
+      x-action: door.survey.answer
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SurveyInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /statements:
+    get:
+      operationId: listStatements
+      summary: Statements that came by themselves, and for which accounts they come
+      x-action: door.account.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Statements" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /statements/monthly:
+    put:
+      operationId: setMonthlyStatement
+      summary: A statement of each month by itself, or none
+      x-action: door.statement.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MonthlyInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /year:
+    get:
+      operationId: getYear
+      summary: Interest and tax, balances and loan interest of a year, for the tax office
+      x-action: door.account.view
+      parameters: [{ name: year, in: query, required: true, schema: { type: integer, minimum: 2000, maximum: 2200 } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Year" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /year/file:
+    post:
+      operationId: makeYearFile
+      summary: The same as a file that opens with a password
+      x-action: door.statement.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/YearFileInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/StatementFile" } } } }
+        default: { $ref: "#/components/responses/Problem" }
   /try:
     get:
       operationId: getTry
@@ -618,6 +782,16 @@ paths:
       responses:
         "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
         default: { $ref: "#/components/responses/Problem" }
+  /menu:
+    get:
+      operationId: getMenu
+      summary: The pages of online banking, as the institution arranged them for this client
+      x-action: door.menu.view
+      parameters:
+        - { name: language, in: query, required: true, schema: { $ref: "#/components/schemas/LanguageCode" } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Menu" } } } }
+        default: { $ref: "#/components/responses/Problem" }
   /branches:
     get:
       operationId: listBranches
@@ -733,12 +907,202 @@ components:
     LanguageCode: { type: string, pattern: "^[a-z]{2,3}$", description: Of the app. Messages before the sign in come in it }
     PhoneNumber: { type: string, minLength: 1, maxLength: 30, description: "The name of the phone, such as BC-…" }
     SecretKind: { type: string, enum: [pin, password] }
+    CodeBy: { type: string, enum: [app, sms] }
+    WebJoinInput:
+      type: object
+      required: [account, first_name, last_name, mobile, username, password]
+      properties:
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        account: { type: string, minLength: 1, maxLength: 40 }
+        first_name: { type: string, minLength: 1, maxLength: 100 }
+        last_name: { type: string, minLength: 1, maxLength: 100 }
+        mobile: { type: string, minLength: 1, maxLength: 30 }
+        email: { type: string, maxLength: 200 }
+        username: { $ref: "#/components/schemas/Username" }
+        password: { $ref: "#/components/schemas/Secret" }
+    Menu:
+      type: object
+      required: [items, refused]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MenuShown" } }
+        refused: { type: array, items: { type: string }, description: Screens that a rule of the menu keeps from this client }
+    MenuShown:
+      type: object
+      required: [key, opens, name, icon]
+      properties:
+        key: { type: string }
+        opens: { type: string, enum: [group, screen, form, link], x-enum-varnames: [OpensGroup, OpensScreen, OpensForm, OpensLink] }
+        name: { type: string }
+        help: { type: string }
+        icon: { type: string }
+        screen: { type: string }
+        form_id: { type: string, format: uuid }
+        link: { type: string }
+        "off": { type: string, x-go-name: WhyOff, description: Why it is not available now }
+        items: { type: array, items: { $ref: "#/components/schemas/MenuShown" } }
+    WebSignInInput:
+      type: object
+      required: [username, password]
+      properties:
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        username: { $ref: "#/components/schemas/Username" }
+        password: { $ref: "#/components/schemas/Secret" }
+    WebForgotInput:
+      type: object
+      required: [username, code]
+      properties:
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        username: { $ref: "#/components/schemas/Username" }
+        code: { type: string, minLength: 1, maxLength: 20, description: "Of the authenticator app, or a recovery code" }
+    WebCode:
+      type: object
+      required: [by]
+      properties:
+        by: { $ref: "#/components/schemas/CodeBy" }
+        end: { type: string }
+        until: { type: string, format: date-time }
+        test_code: { type: string, description: Only in a test copy }
+    CodeApp:
+      type: object
+      required: [linked, recovery]
+      properties:
+        linked: { type: boolean }
+        recovery: { type: integer, description: Recovery codes that are left }
+        key: { type: string, description: Only while a new app is set up }
+        address: { type: string, description: The same for a picture that the app scans }
+    CodeAppInput:
+      type: object
+      required: [code, fresh]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 20, description: By SMS }
+        fresh: { type: string, minLength: 1, maxLength: 20, description: Of the new app }
+    RecoveryCodes:
+      type: object
+      required: [codes]
+      properties:
+        codes: { type: array, items: { type: string } }
+    Repeat:
+      type: object
+      required: [id, name, account_id, account_number, to, currency, amount, every, unit, first_on, state]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        account_id: { type: string, format: uuid }
+        account_number: { type: string }
+        to: { type: string, description: The end of the number of the account }
+        currency: { type: string }
+        amount: { type: string }
+        every: { type: integer, description: "Zero: once" }
+        unit: { $ref: "#/components/schemas/RepeatUnit" }
+        first_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        next_on: { $ref: "#/components/schemas/Day" }
+        state: { type: string, enum: [active, done, ended], x-enum-varnames: [RepeatActive, RepeatDone, RepeatEnded] }
+        last_on: { $ref: "#/components/schemas/Day" }
+        last: { type: string, enum: [paid, again, failed], x-enum-varnames: [RepeatPaid, RepeatAgain, RepeatFailed] }
+    RepeatUnit: { type: string, enum: [days, weeks, months], x-enum-varnames: [RepeatDays, RepeatWeeks, RepeatMonths] }
+    Repeats:
+      type: object
+      required: [today, items]
+      properties:
+        today: { $ref: "#/components/schemas/Day" }
+        items: { type: array, items: { $ref: "#/components/schemas/Repeat" } }
+    RepeatInput:
+      type: object
+      required: [id, name, account_id, amount, every, unit, first_on]
+      properties:
+        id: { type: string, format: uuid, description: The browser makes it up }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        account_id: { type: string, format: uuid }
+        to_account_id: { type: string, format: uuid, description: One of the own accounts }
+        found_id: { type: string, format: uuid, description: Of a receiver that was found }
+        amount: { type: string, maxLength: 30 }
+        every: { type: integer, minimum: 1, maximum: 12 }
+        unit: { $ref: "#/components/schemas/RepeatUnit" }
+        first_on: { $ref: "#/components/schemas/Day" }
+        until_on: { $ref: "#/components/schemas/Day" }
+        pin: { $ref: "#/components/schemas/PIN" }
+    Surveys:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Survey" } }
+    Survey:
+      type: object
+      required: [id, version, name, questions]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        name: { type: string }
+        text: { type: string }
+        questions: { type: array, items: { $ref: "#/components/schemas/SurveyQuestion" } }
+    SurveyQuestion:
+      type: object
+      required: [question, answers]
+      properties:
+        question: { type: string }
+        answers: { type: array, items: { type: string } }
+    SurveyInput:
+      type: object
+      required: [id, version, answers]
+      properties:
+        id: { type: string, format: uuid, description: The browser makes it up }
+        version: { type: integer, minimum: 1 }
+        answers: { type: array, minItems: 1, maxItems: 100, items: { type: integer, minimum: 0, maximum: 19 } }
+    Statements:
+      type: object
+      required: [monthly, items]
+      properties:
+        monthly: { type: array, items: { type: string, format: uuid }, description: Accounts whose statement comes each month }
+        items: { type: array, items: { $ref: "#/components/schemas/ReadyStatement" } }
+    ReadyStatement:
+      type: object
+      required: [account_id, from, until, made_on]
+      properties:
+        account_id: { type: string, format: uuid }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        made_on: { $ref: "#/components/schemas/Day" }
+    MonthlyInput:
+      type: object
+      required: [account_id, on]
+      properties:
+        account_id: { type: string, format: uuid }
+        on: { type: boolean }
+    Year:
+      type: object
+      required: [name, year, from, until, over, items]
+      properties:
+        name: { type: string }
+        year: { type: integer }
+        from: { $ref: "#/components/schemas/Day" }
+        until: { $ref: "#/components/schemas/Day" }
+        over: { type: boolean, description: The year has ended }
+        items: { type: array, items: { $ref: "#/components/schemas/YearLine" } }
+    YearLine:
+      type: object
+      required: [kind, number, product, currency, balance]
+      properties:
+        kind: { $ref: "#/components/schemas/AccountKind" }
+        number: { type: string }
+        product: { type: string }
+        currency: { type: string }
+        balance: { type: string, description: "On the last day. For a loan: still owed" }
+        interest: { type: string, description: "That we paid, or that the client paid on a loan" }
+        tax: { type: string, description: Taken from the interest }
+    YearFileInput:
+      type: object
+      required: [year, password]
+      properties:
+        year: { type: integer, minimum: 2000, maximum: 2200 }
+        password: { type: string, minLength: 6, maxLength: 60, description: Of the file. Nobody can find it again }
+        language: { type: string, maxLength: 10 }
     Try:
       type: object
       required: [kind, step, number, client]
       properties:
         token: { type: string, description: Given only once }
-        kind: { type: string, enum: [join, new_phone, pin, password] }
+        kind: { type: string, enum: [join, new_phone, pin, password, web_join, web, web_in], description: "web opens online banking for the first time, web_in signs in" }
         step: { type: string, enum: [code, pin, password, proof, waiting, done, refused] }
         number: { $ref: "#/components/schemas/PhoneNumber" }
         client: { type: string, format: uuid }
@@ -748,6 +1112,8 @@ components:
         until: { type: string, format: date-time, description: "For the code, or for the yes of the old phone" }
         visit: { type: boolean, description: The client is asked to come to a branch }
         test_code: { type: string, description: Only in a test copy }
+        by: { $ref: "#/components/schemas/CodeBy" }
+        end: { type: string, description: Of the phone number that gets the SMS }
     ProofKind: { type: string, enum: [old_phone, papers, branch] }
     CodeInput:
       type: object
@@ -799,6 +1165,7 @@ components:
         lower_until: { type: string, format: date }
         lower_currency: { type: string }
         currency: { type: string, description: Of the country of the client }
+        web: { type: boolean, description: Signed in to online banking }
         settings: { $ref: "#/components/schemas/Settings" }
     Settings:
       type: object
@@ -828,6 +1195,7 @@ components:
         asked_at: { type: string, format: date-time }
         yes_until: { type: string, format: date-time }
         may_yes: { type: boolean, description: The new phone waits for this yes }
+        web: { type: boolean, description: Online banking. It stands beside the phone and takes nothing from it }
     AnswerInput:
       type: object
       required: [number, proof, yes]
@@ -856,6 +1224,7 @@ components:
         model: { type: string }
         number: { type: string, description: "Whole for this phone, the last signs for others" }
         state: { type: string }
+        web: { type: boolean, description: Online banking and no phone }
         since: { type: string, format: date-time }
         until: { type: string, format: date-time }
     StopInput:
@@ -1044,7 +1413,7 @@ components:
         share: { type: integer }
     PhoneLoanYes:
       type: object
-      required: [loan_id, amount, account_id, language, terms, pin, proof]
+      required: [loan_id, amount, account_id, language, terms]
       properties:
         loan_id: { type: string, format: uuid, description: The app makes it up }
         amount: { type: string, maxLength: 30 }
@@ -1327,12 +1696,14 @@ components:
         enough: { type: boolean, description: The account has this much }
         same_day: { type: boolean }
         ends_at: { type: string, format: date-time }
-        problem: { type: string, enum: [not_found, no_answer, nothing, name_missing], description: Why this cannot be paid now }
+        problem: { type: string, enum: [not_found, no_answer, nothing, name_missing, new_receiver], description: Why this cannot be paid now }
+        new_most: { type: string, description: The most that this new receiver can still get }
         why: { type: string }
         category: { $ref: "#/components/schemas/PayCategory" }
     PayYes:
       type: object
-      required: [id, total, pin, proof]
+      description: "The app sends the PIN and the proof. Online banking sends a new code as the PIN, or nothing when the money stays with the client"
+      required: [id, total]
       properties:
         id: { type: string, format: uuid, description: Of the question }
         total: { type: string, maxLength: 30, description: To which the client said yes }

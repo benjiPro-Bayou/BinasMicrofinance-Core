@@ -12,6 +12,7 @@
     "apk": "scripts/build-apk.sh"
   },
   "dependencies": {
+    "@binas/client-parts": "*",
     "@binas/format": "*",
     "@binas/languages": "*",
     "@binas/ui-mobile": "*",

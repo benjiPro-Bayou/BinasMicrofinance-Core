@@ -1,0 +1,45 @@
+/* What online banking has beside the look of all web portals. */
+:root { --main: #0b62d6; --link: #0a55bb; }
+.narrow { width: min(560px, 100%); }
+.beside { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.beside > * { min-width: 0; }
+.line-list { margin: 0; padding: 0; list-style: none; }
+.line-list > li + li { border-top: 1px solid var(--line); }
+.line-list > li > :is(a, button, div) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 0; border: 0; background: transparent; color: var(--ink); text-align: left; text-decoration: none; }
+.line-list > li > button { cursor: pointer; }
+.line-list > li > :is(a, button):hover strong { text-decoration: underline; }
+.line-list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.line-list strong { display: block; font-weight: 600; }
+.line-list small { display: block; margin-top: 2px; color: var(--soft); font-size: .8438rem; }
+.line-list svg { color: var(--main); }
+.amount-big { text-align: center; }
+.amount-big strong { display: block; font-size: 2.125rem; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.amount-big span { color: var(--soft); }
+.pairs { display: grid; margin: 0; }
+.pairs > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.pairs > div:first-child { border-top: 0; }
+.pairs dt { color: var(--soft); }
+.pairs dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.code-input { max-width: 260px; font-size: 1.375rem; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.progress { height: 8px; overflow: hidden; border-radius: 99px; background: var(--tint); }
+.progress > span { display: block; height: 100%; border-radius: 99px; background: var(--main); }
+.progress.over > span { background: var(--bad); }
+.qr-own { width: 200px; height: 200px; margin: 0 auto; }
+.gate-form .button { width: 100%; }
+.gate-form .text-button { align-self: center; }
+.language { max-width: 190px; }
+.mini-app { width: 100%; height: min(760px, 78vh); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.pre { white-space: pre-line; }
+.color-dot { width: 16px; height: 16px; border-radius: 5px; flex: none; }
+.good-text { color: #0b5d44; }
+.top .language .input { color: var(--ink); }
+@media (max-width: 53.75em) { .beside { grid-template-columns: minmax(0, 1fr); } .top .person > span:last-child { display: none; } }
+.company-page { width: 100%; height: min(760px, 75vh); border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.company-page[hidden] { display: none; }
+.branches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.messages { list-style: none; margin: 0; padding: 0; }
+.messages li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.messages li:last-child { border-bottom: 0; }
+.messages p { margin: 4px 0; white-space: pre-line; }
+.codes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.codes li, .key { font-family: ui-monospace, monospace; letter-spacing: .05em; text-align: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }

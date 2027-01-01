@@ -38,13 +38,17 @@ const (
 	ForgotCode   = "access.forgot_code"
 	// AliasCode proves that a phone or an email belongs to a client.
 	AliasCode = "access.alias_code"
+	// Clients in online banking: to sign in, and for each payment to somebody
+	// else or a change.
+	WebCode    = "access.web_code"
+	WebPayCode = "access.web_pay_code"
 )
 
 // form gives the length and the life of a code. One that opens the choice of
 // a password needs no password beside it, so it is longer.
 func form(ctx context.Context, q database.Querier, kind string) (digits int, lives time.Duration, err error) {
 	switch kind {
-	case SignInCode, ConfirmCode, JoinCode, NewPhoneCode, ForgotCode, AliasCode:
+	case SignInCode, ConfirmCode, JoinCode, NewPhoneCode, ForgotCode, AliasCode, WebCode, WebPayCode:
 		return 6, 5 * time.Minute, nil
 	case ResetCode, FirstCode:
 		r, err := readRules(ctx, q)

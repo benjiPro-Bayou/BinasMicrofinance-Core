@@ -18,6 +18,7 @@ partner = "one"
 client = "one"
 office_portal = "one"
 branch_portal = "one"
+online_portal = "one"
 
 [limits]
 database_memory = "64MB"

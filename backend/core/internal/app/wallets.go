@@ -207,10 +207,10 @@ func (a *App) walletDoor(d *inside.Door) {
 			return done, err
 		}
 		x := in.In.Yes
-		return done, orSame(a.devices.Pays(ctx, i, in.Token, x.Pin, inside.PhoneProof{Nonce: x.Proof.Nonce, Signature: x.Proof.Signature}, []string{x.LoanId.String(), x.Terms}, phoneloans.Takes,
+		return done, orSame(a.devices.Pays(ctx, i, in.Token, given(x.Pin), false, proofOf(x.Proof), []string{x.LoanId.String(), x.Terms}, phoneloans.Takes,
 			func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (decimal.Decimal, string, error) {
 				return a.phoneLoans.Take(ctx, tx, k, c, phoneloans.Ask{Offer: in.In.Offer, Loan: x.LoanId, Account: x.AccountId, Amount: x.Amount, Language: x.Language, Count: x.Count, NewPhone: fresh},
-					phoneloans.Yes{Terms: x.Terms, Phone: phone, Nonce: x.Proof.Nonce, Signature: x.Proof.Signature})
+					signedBy(x.Terms, phone, x.Proof))
 			}))
 	})
 	type ending struct {
@@ -220,6 +220,13 @@ func (a *App) walletDoor(d *inside.Door) {
 	does(a, d, "POST /phones/loans/give-back", phoneloans.Gives, func(in ending) *string { return &in.PIN }, func(ctx context.Context, tx pgx.Tx, _ *personal.Keys, c change.Record, in ending) error {
 		return a.phoneLoans.GiveBack(ctx, tx, c, in.ID)
 	})
+}
+
+// signedBy is the yes to a loan. In online banking a code took the place of
+// the signature.
+func signedBy(terms, phone string, p *clientapi.Proof) phoneloans.Yes {
+	proof := proofOf(p)
+	return phoneloans.Yes{Terms: terms, Phone: phone, Nonce: proof.Nonce, Signature: append([]byte{}, proof.Signature...)}
 }
 
 // freshClient gives who is signed in, and whether the phone is so new that it

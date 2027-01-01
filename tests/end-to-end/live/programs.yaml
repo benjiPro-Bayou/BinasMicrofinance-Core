@@ -9,6 +9,7 @@ services:
   client: *here
   office-portal: *here
   branch-portal: *here
+  online-portal: *here
   portal-door: *here
   entry: *here
   owner: *here

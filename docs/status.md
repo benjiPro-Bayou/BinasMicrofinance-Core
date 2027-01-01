@@ -1614,3 +1614,36 @@ Limits:
 - The night books the difference between wallets and held money only in our books. It never moves money at a bank.
 - When a returned payment is not whole, or something was paid on the loan, the loan goes on, and the client has the money.
 - Existing installations must give their roles the new rights for mobile wallets and loans on the phone.
+
+## 3J Online banking
+
+The same services as the app, in a browser, under `/online` at the address for clients. New against the app: payments that repeat
+themselves, a list of the charges, a statement each month that waits there, a sheet for the tax office, surveys, an authenticator app
+with recovery codes, and a smaller limit for new receivers. Office portal: Administration, Client phones, Online banking. Decision 59
+says why it is built like this. Pictures were looked at on a computer and in the width of a phone.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A9.1 signing in needs a code of the authenticator app or by SMS; who does nothing is signed out | `TestOnlineBanking`, `signin.spec.ts` of the online portal | No SMS company yet, so the code stands on the screen of a test copy |
+| A9.2 balances like in the app; the statement can be saved | `TestPayingInOnlineBanking`, `pay.spec.ts` of the online portal | |
+| A9.3 a new receiver has a lower limit; a repeating payment can be stopped | `TestPayingInOnlineBanking`, `pay.spec.ts` | The limit counts only online, not in the app |
+| A9.4 an application that was started here goes on in the app | `pay.spec.ts` | Changing means a new application, then the old one is taken back |
+| A9.5 what the app has is here too, unless the menu builder turns it off | `menu.test.ts` of the online portal, `pages_test.go` | Scanning a code and exchange of money are only in the app |
+| A9.6 a payment to somebody else is refused without a new code; own accounts and the own loan need none | `TestPayingInOnlineBanking`, `pay.spec.ts` | The SMS does not say which payment the code is for |
+| A9.7 the statement is the same here, in the app and at a branch | `TestPayingInOnlineBanking` | The branch is compared by the balance |
+| A8.10 name, amount, day and fee before the payment; a paid bill is never paid again | `TestBillReadLive`, `TestPayingFromThePhone`, `pay.spec.ts` | The app and online banking use the same program for this |
+| A8.11 after a refusal the money is back within a minute; without an answer it stays on hold | `TestPayingFromThePhone` | The same program as online. Only with a played partner |
+
+Limits:
+
+- Joint accounts and accounts of companies cannot be used. The portal for companies comes with a later stage.
+- The PIN can be changed only in the app. Who has no app has no PIN.
+- Who forgot the password needs a recovery code or the app. Without both, the client registers again with the ID.
+- A repeating payment goes only to an account of this institution. The first one to somebody else counts for the limits on the day when
+  it is set up.
+- "Earlier statements" are those that were made by themselves each month. Others are made again when they are wanted.
+- The sheet for the tax office has the numbers of our books. No tax adviser has looked at its form.
+- Mini apps run in a frame of the page. Nobody has tried one of a real company.
+- No browser other than Chromium was tried.
+- People who speak the languages must read the 235 new texts.
+- Existing installations must give their roles the rights for the rules of online banking.
