@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/partner/internal/line"
+	"binascore.local/backend/partner/internal/outside"
 	"binascore.local/backend/partner/internal/traffic"
 	"binascore.local/backend/partner/migrations"
 	"binascore.local/backend/platform/config"
@@ -36,6 +37,7 @@ type App struct {
 	institutions *program.Institutions
 	traffic      map[string]*traffic.Service
 	inside       *inside.Door
+	outside      *outside.Door
 	stopping     atomic.Bool
 }
 
@@ -57,6 +59,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 			err = nil
 		}
 		return r, err
+	})
+	inside.Handle(a.inside, "POST /files", func(ctx context.Context, i *program.Institution, _ *http.Request, f inside.PartnerFetch) (inside.PartnerFile, error) {
+		return a.traffic[i.Code].Fetch(ctx, f), nil
 	})
 	inside.Handle(a.inside, "POST /previews", func(_ context.Context, _ *program.Institution, _ *http.Request, p inside.PartnerPreview) (inside.PartnerPreviewed, error) {
 		return traffic.Preview(p)
@@ -81,6 +86,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 		}
 		return a.traffic[i.Code].Health(ctx, id, since)
 	})
+	a.outside = outside.New(all, inside.NewOther(cfg.Core, inside.CorePartner()), a.traffic, log)
 	return a, nil
 }
 
@@ -92,7 +98,7 @@ func (a *App) Stop() { a.stopping.Store(true) }
 // Inside answers the core.
 func (a *App) Inside() http.Handler { return a.inside }
 
-// Handler only says how the program is doing.
+// Handler is the door for partners, and says how the program is doing.
 func (a *App) Handler() http.Handler {
 	router := http.NewServeMux()
 	router.HandleFunc("GET /v1/health/ready", func(w http.ResponseWriter, r *http.Request) {
@@ -102,6 +108,7 @@ func (a *App) Handler() http.Handler {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"release": a.cfg.Release, "institutions": down})
 	})
+	router.Handle("/partner/", a.outside)
 	return router
 }
 

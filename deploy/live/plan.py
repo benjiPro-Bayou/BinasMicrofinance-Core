@@ -19,7 +19,7 @@ import urllib.parse
 DATABASE, PATRONI, DECIDER, DECIDER_PEER, VAULT, VAULT_PEER, STORAGE = 5432, 8008, 2379, 2380, 8200, 8201, 9000
 ENTRY, ENTRY_MEASURED, CORE, CORE_INSIDE, PORTAL = 443, 8405, 8443, 8444, 8445
 MESSAGE, MESSAGE_INSIDE, REPORT, REPORT_INSIDE, WORKER, PORTAL_ONLY_HERE = 8453, 8454, 8463, 8464, 8471, 3000
-PARTNER, PARTNER_INSIDE = 8473, 8474
+PARTNER, PARTNER_INSIDE, ENTRY_PARTNERS = 8473, 8474, 8440
 MACHINE_MEASURED, LOG_MEASURED, LOGS, MONITOR, ALERTS = 9100, 9598, 6000, 9090, 9093
 MESSAGE_USER, PARTNER_USER = 65533, 65531  # only these may reach the outside
 
@@ -127,6 +127,8 @@ class Plan:
                     "BINAS_PARTNER_ADDRESS": f"https://partner.{site}.{p.domain}:{PARTNER_INSIDE}",
                     # With one machine, both places of the entry are the same one.
                     "BINAS_CORE_A": f"{programs[0].address}:{CORE}", "BINAS_CORE_B": f"{programs[-1].address}:{CORE}",
+                    "BINAS_PARTNER_A": f"{programs[0].address}:{PARTNER}", "BINAS_PARTNER_B": f"{programs[-1].address}:{PARTNER}",
+                    "BINAS_PARTNER_TLS": tls.format(f"partner.{site}.{p.domain}"),
                     "BINAS_PORTAL_A": f"{programs[0].address}:{PORTAL}", "BINAS_PORTAL_B": f"{programs[-1].address}:{PORTAL}",
                     "BINAS_CORE_TLS": tls.format(core), "BINAS_PORTAL_TLS": tls.format(portal)}
         return "".join(f'{name}="{value}"\n' for name, value in values.items())
@@ -192,7 +194,8 @@ telemetry {{
             "vault": [(VAULT, at("programs", near) + at("vault") + admins + monitors), (VAULT_PEER, at("vault", near))],
             "storage": [(STORAGE, at("database") + at("programs") + admins + monitors)],
             "programs": [(ENTRY, self.plan["staff_networks"] + admins + monitors), (ENTRY_MEASURED, monitors),
-                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER_INSIDE))],
+                         *([(ENTRY_PARTNERS, self.plan["partner_networks"])] if self.plan.get("partner_networks") else []),
+                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER, PARTNER_INSIDE))],
             "monitor": [(MONITOR, admins + monitors), (ALERTS, admins + monitors), (LOGS, [m["address"] for _, m in self.machines])],
         }[p.kind]
 

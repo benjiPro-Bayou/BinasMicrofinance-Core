@@ -3,6 +3,7 @@ package payments
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 
@@ -64,10 +65,21 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 		}
 		w.Settings = *in.Settings
 	}
+	if in.Kind == coreapi.TestReceived {
+		if w.Settings.Connection.Type != coreapi.ConnectSimulator {
+			return out, problem("partner_sends_it", "this test passes when the partner sends a signed payment to our test address")
+		}
+		// We play the partner, so only our side can be looked at.
+		ok := partners.Service(w.Settings, coreapi.ServiceReceive) != nil && slices.Contains(w.Settings.Access.May, coreapi.MaySend)
+		return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, map[bool]string{true: "paid", false: "the partner may not send money in these settings"}[ok], &user)
+	}
 	if w.Settings.Connection.TestAddress == "" && w.Settings.Connection.Type != coreapi.ConnectSimulator {
 		return out, problem("partner_not_ready", "this partner has no test address")
 	}
 	s := partners.Tested(w.Settings)
+	if in.Kind == coreapi.TestReturned {
+		s = partners.Service(w.Settings, coreapi.ServiceReverse)
+	}
 	if in.Kind == coreapi.TestNameCheck {
 		s = partners.Service(w.Settings, coreapi.ServiceNameCheck)
 	}
@@ -116,10 +128,15 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 	}
 	switch in.Kind {
 	case coreapi.TestNameCheck:
-		if ok = r.Result == inside.ResultPaid && r.Found["name"] != ""; r.Result == inside.ResultPaid && !ok {
-			what += ", but without a name"
+		// A biller says how much there is to pay, and not always for whom.
+		field := "name"
+		if b := w.Settings.Bills; b != nil && b.Arrives == coreapi.BillsLive && partners.Service(w.Settings, coreapi.ServiceBill) != nil {
+			field = "amount"
 		}
-	case coreapi.TestAccepted:
+		if ok = r.Result == inside.ResultPaid && r.Found[field] != ""; r.Result == inside.ResultPaid && !ok {
+			what += map[string]string{"name": ", but without a name", "amount": ", but without an amount"}[field]
+		}
+	case coreapi.TestAccepted, coreapi.TestReturned:
 		ok = r.Result == inside.ResultPaid
 	case coreapi.TestRefused:
 		ok = r.Result == inside.ResultFailed
@@ -131,5 +148,5 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 		}
 		ok = r.Result == inside.ResultUnknown && second.Result == inside.ResultUnknown
 	}
-	return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, what, user)
+	return partners.KeepTest(ctx, i.Pool, id, w.Settings, in.Kind, ok, what, &user)
 }

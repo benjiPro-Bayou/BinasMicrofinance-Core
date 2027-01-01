@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"maps"
 	"net/http"
@@ -26,6 +27,7 @@ type partnerProgram struct {
 	said  map[uuid.UUID]inside.PartnerResult
 	next  func(c inside.PartnerCall) inside.PartnerResult
 	lost  int // answers that never reach the core
+	files map[string]string
 }
 
 // at are the real payments that a partner heard of.
@@ -96,6 +98,13 @@ func withPartnerProgram(s tester) *partnerProgram {
 		}
 		return inside.PartnerPreviewed{Head: v.Service.Method + " " + v.Service.Path, Body: v.Values["amount"]}, nil
 	})
+	inside.Handle(door, "POST /files", func(_ context.Context, _ *program.Institution, _ *http.Request, f inside.PartnerFetch) (inside.PartnerFile, error) {
+		content, there := p.files[f.Line.Address+f.Path]
+		if !there {
+			return inside.PartnerFile{Problem: "not_there"}, nil
+		}
+		return inside.PartnerFile{Content: []byte(content)}, nil
+	})
 	inside.Handle(door, "GET /partners/{id}/messages", func(context.Context, *program.Institution, *http.Request, struct{}) (inside.PartnerMessages, error) {
 		paid := inside.ResultPaid
 		return inside.PartnerMessages{Items: []inside.PartnerMessage{{ID: uuid.Must(uuid.NewV7()), At: time.Now(), Service: "send", Reference: "700112345678", Result: &paid, Sent: "xxx"}}, More: true}, nil
@@ -145,6 +154,7 @@ type sending struct {
 	partner string
 	bank    string
 	status  object
+	backs   bool // the partner also gives money back
 }
 
 const theirNumber = "10001234567890"
@@ -203,6 +213,21 @@ func (x *sending) tested(path string, settings object) {
 		}
 	}
 	x.program.answer(says(inside.ResultPaid))
+	form := object{"kind": "received", "number": "1"}
+	if settings != nil {
+		form["settings"] = settings
+	} else if x.read(path)["settings"].(object)["connection"].(object)["type"] != "simulator" {
+		x.does(path+"/tests", form, "partner_sends_it")
+		return
+	}
+	for _, kind := range []string{"received", "returned"} {
+		if form["kind"] = kind; kind == "returned" && !x.backs {
+			continue
+		}
+		if done := x.does(path+"/tests", form, ""); done["ok"] != true {
+			x.t.Fatalf("the test %s: %v", kind, done)
+		}
+	}
 }
 
 func (x *sending) loads(partner, amount, reference, expected string) object {
@@ -333,7 +358,7 @@ func TestPartnerNeedsItsSecret(t *testing.T) {
 			found += words(v["name"], v["fields"]) + "; "
 		}
 	}
-	x.expect("the secrets", found, "partner-KEYS-test [client_id client_secret sign_key]; partner-KEYS-live [client_id client_secret sign_key]; ")
+	x.expect("the secrets", found, "partner-KEYS-test [client_id client_secret sign_key their_key their_sign_key]; partner-KEYS-live [client_id client_secret sign_key their_key their_sign_key]; ")
 }
 
 // Money goes to another bank: the client sees name and fee first, the books
@@ -530,19 +555,46 @@ func (s tester) partnerSamples() {
 	x := &sending{served: &served{desks: &desks{books: books{tester: s}}}, bank: newID()}
 	x.program = withPartnerProgram(s)
 	status := with(service("status", "none", nil), object{"fields": []object{{"ours": "first_reference", "theirs": "payment.id"}}})
-	x.partner = x.newPartner("SAMPLE", object{}, status)
-	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status), "limits", object{"stop_after": 100})}, "")
+	reverse := service("reverse", "none", nil)
+	x.backs, x.status = true, status
+	x.partner = x.newPartner("SAMPLE", object{}, status, reverse)
+	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status, reverse), "limits", object{"stop_after": 100})}, "")
 	x.put("/banks/"+x.bank, object{"version": 0, "name": "Sample Bank", "short_name": "Sample", "kind": "bank", "code": "SAMPETAA", "country": "ET", "number_least": 10, "number_most": 14, "number_signs": "digits", "check_digit": "none", "alias": false, "active": true}, "")
+	// Each size of screen settles with its own, so that they do not meet.
+	x.newPartner("NETA", object{}, status, reverse)
+	x.newPartner("NETB", object{}, status, reverse)
+	b := &billing{arriving: &arriving{sending: x}, owes: map[string]string{"amount": "1000"}}
+	b.newBiller("POWER", object{"amount": "part", "late": "charge", "late_charge": "20", "proof": "token"})
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")
 	x.program.answer(func(c inside.PartnerCall) inside.PartnerResult {
-		number := c.Values["to_number"]
+		number := c.Values["to_number"] + c.Values["bill_number"]
 		switch {
 		case strings.HasSuffix(number, "5") && c.Service.Service == "name_check", strings.HasSuffix(number, "7") && c.Service.Service != "name_check":
 			return plays(c, inside.ResultFailed)
 		case strings.HasSuffix(number, "9") && c.Service.Service != "name_check", c.Service.Service == "status":
 			return plays(c, inside.ResultUnknown)
 		}
-		return plays(c, inside.ResultPaid)
+		r := plays(c, inside.ResultPaid)
+		if c.Values["bill_number"] != "" {
+			r.Found = map[string]string{"partner_reference": "BILL-" + number, "name": "Almaz Tesfaye", "amount": "640", "due_on": "2026-12-01", "text": "November 2026"}
+		}
+		if c.Service.Service == "bill" {
+			r.Found["token"] = "1111 2222 3333 4444"
+		}
+		return r
 	})
+}
+
+// bringsSample plays the sample partner for the browser tests: it brings money
+// for an account.
+func (s tester) bringsSample(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	keys, err := s.in().Keys(r.Context())
+	if err == nil {
+		_, err = s.app.payments.Arrive(r.Context(), s.in(), keys, cmp.Or(q.Get("partner"), "SAMPLE"), inside.PartnerArrival{Reference: q.Get("reference"), Number: q.Get("number"), Amount: q.Get("amount"), Currency: "ETB", FromName: "Dawit Bekele", FromNumber: "10001234567890", FromBank: "Sample Bank"})
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusTeapot)
+	}
 }

@@ -35,13 +35,14 @@ type PartnerAnswer struct {
 
 // PartnerService is one thing the partner can do for us.
 type PartnerService struct {
-	Service string          `json:"service"`
-	On      bool            `json:"on"`
-	Method  string          `json:"method"`
-	Path    string          `json:"path"`
-	Fields  []PartnerField  `json:"fields"`
-	Reads   []PartnerRead   `json:"reads"`
-	Answers []PartnerAnswer `json:"answers"`
+	Service    string          `json:"service"`
+	On         bool            `json:"on"`
+	Method     string          `json:"method"`
+	Path       string          `json:"path"`
+	AnswerPath string          `json:"answer_path,omitempty"` // where the partner leaves the answer to a file
+	Fields     []PartnerField  `json:"fields"`
+	Reads      []PartnerRead   `json:"reads"`
+	Answers    []PartnerAnswer `json:"answers"`
 }
 
 // What became of a message to a partner.
@@ -64,6 +65,19 @@ type PartnerLine struct {
 	TokenPath   string `json:"token_path,omitempty"`
 	WaitSeconds int    `json:"wait_seconds"`
 	Signed      bool   `json:"signed"`
+	HostKey     string `json:"host_key,omitempty"` // of a server for files
+}
+
+// PartnerFetch asks for a file of the day that a partner left for us.
+type PartnerFetch struct {
+	Line PartnerLine `json:"line"`
+	Path string      `json:"path"`
+}
+
+// PartnerFile is its content, or a short word why there is none.
+type PartnerFile struct {
+	Content []byte `json:"content,omitempty"`
+	Problem string `json:"problem,omitempty"`
 }
 
 // PartnerResult is what came of one message.
@@ -109,6 +123,7 @@ type PartnerMessage struct {
 	At        time.Time `json:"at"`
 	Service   string    `json:"service"`
 	Test      bool      `json:"test"`
+	Came      bool      `json:"came"` // the partner asked us
 	Reference string    `json:"reference"`
 	Amount    string    `json:"amount"`
 	TookMs    *int      `json:"took_ms"`
@@ -137,4 +152,63 @@ type PartnerHealth struct {
 // CorePartner is the key between the core and the partner program.
 func CorePartner() *Keys {
 	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-partner" }}
+}
+
+// PartnerAccess is how a partner may ask us. The partner program reads it from
+// the core and opens its door to the outside by it.
+type PartnerAccess struct {
+	ID         uuid.UUID `json:"id"`
+	On         bool      `json:"on"` // real payments may come
+	Addresses  []string  `json:"addresses"`
+	May        []string  `json:"may"`
+	PerMinute  int       `json:"per_minute"`
+	TestSecret string    `json:"test_secret"` // their places in the Vault
+	LiveSecret string    `json:"live_secret"`
+}
+
+// PartnerArrival is money that a partner brings for a client.
+type PartnerArrival struct {
+	Test       bool   `json:"test"`
+	Reference  string `json:"reference"`
+	Number     string `json:"number"`
+	Amount     string `json:"amount"`
+	Currency   string `json:"currency"`
+	FromName   string `json:"from_name"`
+	FromNumber string `json:"from_number,omitempty"`
+	FromBank   string `json:"from_bank,omitempty"`
+	Note       string `json:"note,omitempty"`
+}
+
+// PartnerArrived says that the money is in the account.
+type PartnerArrived struct {
+	Reference string `json:"reference"` // ours
+	Status    string `json:"status"`
+}
+
+// PartnerAsksName asks who owns an account of ours.
+type PartnerAsksName struct {
+	Test     bool   `json:"test"`
+	Number   string `json:"number"`
+	Currency string `json:"currency,omitempty"`
+}
+
+type PartnerHearsName struct {
+	Name     string `json:"name"`
+	Currency string `json:"currency"`
+}
+
+// PartnerBalance is what the partner has with us.
+type PartnerBalance struct {
+	Currency string `json:"currency"`
+	Balance  string `json:"balance"`
+	Free     string `json:"free"`
+}
+
+// PartnerReturn is money that a partner gives back for a payment of ours.
+type PartnerReturn struct {
+	Test           bool   `json:"test"`
+	Reference      string `json:"reference"`
+	FirstReference string `json:"first_reference"` // ours, of the payment
+	Amount         string `json:"amount"`
+	Reason         string `json:"reason"`
 }

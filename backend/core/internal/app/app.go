@@ -181,7 +181,11 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	if err != nil {
 		return nil, err
 	}
-	a.inside = a.door(inside.CoreMessage())
+	partner := a.partnerDoor(inside.CorePartner())
+	doors := http.NewServeMux()
+	doors.Handle("/inside/", a.door(inside.CoreMessage()))
+	doors.Handle("/inside/{institution}/asking/", partner)
+	a.inside = doors
 	notReadable := func(w http.ResponseWriter, r *http.Request, err error) {
 		var header *coreapi.RequiredHeaderError
 		if errors.As(err, &header) {

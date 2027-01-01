@@ -1,6 +1,6 @@
 import { newRequestNumber } from '@binas/api-client';
 import type { Page } from '@playwright/test';
-import { addAccount, addSavings, get } from '../../../tests/accounts';
+import { addAccount, addSavings, plainSavings, get } from '../../../tests/accounts';
 import { addPerson, branch, open, pick } from '../../../tests/clients';
 import { addPapers, closeDrawer, openDrawer } from '../../../tests/counter';
 import { ownBranch } from '../../../tests/limits';
@@ -125,7 +125,7 @@ const compared = (page: Page) => page.getByLabel('I compared the ID paper, the p
 test('money comes in and goes out at the counter, and the page tells when to pay', async ({ page, browser }) => {
   test.setTimeout(120_000);
   const office = await ownBranch(page, 8);
-  const [client, product] = [await addPerson(page, 'Counter', undefined, { office: office.id }), await addSavings(page, `Counter savings ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Counter', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product, '30000');
   await openDrawer(page, office, 100);
@@ -319,7 +319,7 @@ test('a loan is paid in cash, corrected once and taken back', async ({ page }) =
 test('money is sent by name, paid to the person with the reference, and given back', async ({ page }) => {
   test.setTimeout(120_000);
   const office = await ownBranch(page, 10);
-  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await addSavings(page, `Remitting ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Remitting', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product, '500');
   await openDrawer(page, office, 50);
@@ -421,7 +421,7 @@ test('a cashier is found by name, and the days are sent for approval', async ({ 
 test('compliance stops a payment, answers the alert and tells about large cash', async ({ page }) => {
   test.setTimeout(150_000);
   const office = await ownBranch(page, 11);
-  const [client, product] = [await addPerson(page, 'Watched', undefined, { office: office.id }), await addSavings(page, `Watched ${Date.now()}`)];
+  const [client, product] = [await addPerson(page, 'Watched', undefined, { office: office.id }), await plainSavings(page)];
   await addPapers(page, client.id);
   const account = await addAccount(page, client.id, product);
   await openDrawer(page, office, 20);
@@ -572,13 +572,67 @@ test('a loan officer collects from a group, and the teller counts the cash', asy
   await closeDrawer(page);
 });
 
+test('a bill is shown before the money is taken, and is paid once', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 15);
+  const client = await addPerson(page, 'Bill', undefined, { office: office.id });
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, await plainSavings(page), '9000');
+  await openDrawer(page, office, 20);
+  await page.goto('/branch/teller/bills');
+  await page.getByRole('link', { name: 'Pay a bill' }).click();
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByLabel(/^Biller/).selectOption({ label: 'Biller POWER' });
+  const meter = `${Date.now() % 1_000_000_00}1`.padStart(9, '4');
+  await page.getByLabel(/^Meter number/).fill('12');
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Biller POWER has no Meter number like this.')).toBeVisible();
+  await page.getByLabel(/^Meter number/).fill(meter);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('This bill is late.')).toBeVisible();
+  await expect(page.getByText('ETB 665.75').first()).toBeVisible();
+  await readable(page);
+
+  // Another amount needs a new total, and more than the bill is refused before any money moves.
+  await page.getByLabel(/^Amount in ETB/).fill('661');
+  await expect(page.getByRole('button', { name: 'Send for approval' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ask for the total' }).click();
+  await expect(page.getByText(/^At most the whole bill can be paid, that is ETB 660\.00/)).toBeVisible();
+  await page.getByLabel(/^Amount in ETB/).fill('660');
+  await page.getByRole('button', { name: 'Ask for the total' }).click();
+  await page.getByLabel(/^The client said yes/).check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  const link = page.getByRole('link', { name: 'Look at it or take it back' });
+  await approve((await link.getAttribute('href'))!.split('/').at(-1)!);
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(page.getByText('1111 2222 3333 4444')).toBeVisible();
+  await expect(page.getByText('November 2026')).toBeVisible();
+  await readable(page);
+  expect((await get<{ account: { balance: string } }>(page, `/accounts/${account.id}`)).account.balance).toBe('8334.25');
+
+  await page.goto('/branch/teller/bills/pay');
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByLabel(/^Biller/).selectOption({ label: 'Biller POWER' });
+  await page.getByLabel(/^Meter number/).fill(meter);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('This bill is paid already.')).toBeVisible();
+
+  await page.goto('/office/accounting/billers');
+  const row = page.getByRole('table', { name: 'Billers' }).getByRole('row').filter({ hasText: 'Biller POWER' });
+  await expect(row).toContainText('Asked live');
+  await row.getByRole('link').click();
+  await expect(page.getByText(/^We keep ETB/)).toBeVisible();
+});
+
 // Here and not in a file of its own, because a teller has one drawer and the tests of a file take turns.
 test('money goes to another bank, comes back, and waits on hold when the bank is silent', async ({ page }) => {
   test.setTimeout(120_000);
   const office = await ownBranch(page, 14);
   const client = await addPerson(page, 'Paying', undefined, { office: office.id });
   await addPapers(page, client.id);
-  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '9000');
+  const account = await addAccount(page, client.id, await plainSavings(page), '9000');
   await openDrawer(page, office, 20);
   const fill = async (number: string, amount: string) => {
     await page.goto('/branch/teller/other-bank/send');
@@ -619,15 +673,28 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
   await readable(page);
   expect(await balance()).toBe('8294.55');
 
+  // The partner gives a part back, and the accountant writes it down.
+  await page.goto(page.url().replace('/branch/teller/other-bank/', '/office/accounting/partner-payments/'));
+  await page.getByRole('button', { name: 'Write down money that came back' }).click();
+  await expect(page.getByLabel(/^Amount in ETB/)).toHaveValue('700.00');
+  await page.getByLabel(/^Amount in ETB/).fill('200');
+  await page.getByLabel(/^Reference of the partner/).fill(`BACK-${Date.now()}`);
+  await page.getByLabel(/^Why it came back/).fill('Letter of the help desk');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByRole('table', { name: 'Given back by the partner' })).toContainText('200.00');
+  expect(await balance()).toBe('8494.55');
+
   await pay('100012345677', '700');
   await expect(page.getByText('Came back', { exact: true })).toBeVisible();
   await expect(page.getByText(/The money is back in the account\.$/).first()).toBeVisible();
-  expect(await balance()).toBe('8294.55');
+  expect(await balance()).toBe('8494.55');
 
   // No answer: the money stays away until somebody knows what happened.
   await pay('100012345679', '700');
   await expect(page.getByText('No answer yet, on hold')).toBeVisible();
-  expect(await balance()).toBe('7589.10');
+  expect(await balance()).toBe('7789.10');
   await page.getByRole('button', { name: 'Write down what the partner said' }).click();
   await page.getByLabel(/^What became of it/).selectOption('failed');
   await page.getByLabel(/^Who said it/).fill('Letter of the help desk');
@@ -635,7 +702,7 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
   await change(page);
   await page.reload();
   await expect(page.getByText('Came back', { exact: true })).toBeVisible();
-  expect(await balance()).toBe('8294.55');
+  expect(await balance()).toBe('8494.55');
 
   await page.goto('/branch/teller/other-bank');
   await expect(page.getByRole('table', { name: 'Payments to other banks' })).toContainText('Sample Bank');

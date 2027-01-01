@@ -1,6 +1,7 @@
 package traffic
 
 import (
+	"strconv"
 	"strings"
 
 	"binascore.local/backend/platform/inside"
@@ -20,6 +21,10 @@ func played(c inside.PartnerCall) inside.PartnerResult {
 	switch last := number[max(len(number)-1, 0):]; {
 	case c.Service.Service == "name_check" && last == "5":
 		return inside.PartnerResult{Result: inside.ResultFailed, Code: "14", Why: "No account has this number", TookMs: 1}
+	case c.Service.Service == "name_check" && c.Values["bill_number"] != "":
+		// The same number always has the same bill, so it can be paid once.
+		paid.Found = map[string]string{"partner_reference": "BILL-" + number, "name": "Played Customer", "amount": strconv.Itoa(100+10*len(number)) + ".00"}
+		return paid
 	case c.Service.Service == "name_check":
 		paid.Found["name"] = "Played Person " + strings.Repeat("I", max(len(number)%4, 1))
 		return paid
@@ -29,6 +34,8 @@ func played(c inside.PartnerCall) inside.PartnerResult {
 		return inside.PartnerResult{Result: inside.ResultFailed, Code: "51", Why: "The account cannot take this payment", TookMs: 1}
 	case last == "8" && !question, last == "9":
 		return inside.PartnerResult{Result: inside.ResultUnknown, Problem: "no_answer", TookMs: 1}
+	case c.Service.Service == "bill":
+		paid.Found["token"] = "1234 5678 9012 3456 7890"
 	}
 	return paid
 }

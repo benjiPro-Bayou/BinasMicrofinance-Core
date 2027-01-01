@@ -35,9 +35,12 @@ type pot struct {
 	level    coreapi.PartnerLevel
 }
 
-func potOf(w partners.Way) pot {
+// potOf is the money that payments out use.
+func potOf(w partners.Way) pot { return potFor(w, w.Settings.Money.Out) }
+
+func potFor(w partners.Way, by coreapi.PartnerSettlement) pot {
 	p := pot{partner: w.Partner.Id, kind: coreapi.PotOpen, currency: w.Settings.Money.Currency}
-	switch w.Settings.Money.Out {
+	switch by {
 	case coreapi.SettleWithPartner:
 		p.kind = coreapi.PotWithPartner
 	case coreapi.SettleWithUs:
@@ -122,7 +125,15 @@ var levelTexts = map[coreapi.PartnerLevel]string{coreapi.LevelWarn: "low", corea
 
 // change moves the sums and tells staff when a level is reached.
 func (m *Module) change(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, balance, reserved decimal.Decimal) error {
-	p := potOf(w)
+	return m.changePot(ctx, tx, keys, w, potOf(w), balance, reserved)
+}
+
+// changeIn is the same for money that comes in, and for what goes back of it.
+func (m *Module) changeIn(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, balance, reserved decimal.Decimal) error {
+	return m.changePot(ctx, tx, keys, w, potFor(w, w.Settings.Money.In), balance, reserved)
+}
+
+func (m *Module) changePot(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, p pot, balance, reserved decimal.Decimal) error {
 	if err := p.hold(ctx, tx); err != nil {
 		return err
 	}

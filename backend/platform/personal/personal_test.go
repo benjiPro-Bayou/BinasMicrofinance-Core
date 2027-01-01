@@ -126,7 +126,7 @@ func TestAPlainValueDoesNotSlipOut(t *testing.T) {
 	var log strings.Builder
 	slog.New(slog.NewTextHandler(&log, nil)).Info("x", "value", secret)
 	for _, text := range []string{log.String(), fmt.Sprint(secret), fmt.Sprintf("%v %+v %#v %s %q", secret, secret, secret, secret, secret)} {
-		if strings.Contains(text, "911") {
+		if strings.Contains(text, "251 911") { // 911 alone may be in the time of the log line
 			t.Errorf("it is readable: %s", text)
 		}
 	}

@@ -64,6 +64,12 @@ func needed(s coreapi.PartnerSettings) []coreapi.PartnerTestKind {
 	if Tested(s) != nil {
 		list = append(list, coreapi.TestAccepted, coreapi.TestRefused, coreapi.TestNoAnswer)
 	}
+	if Service(s, coreapi.ServiceReceive) != nil {
+		list = append(list, coreapi.TestReceived)
+	}
+	if Service(s, coreapi.ServiceReverse) != nil {
+		list = append(list, coreapi.TestReturned)
+	}
 	return list
 }
 
@@ -76,7 +82,9 @@ func tests(ctx context.Context, q database.Querier, id uuid.UUID, s *coreapi.Par
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.Query(ctx, `SELECT kind, ok, ran_at, what FROM partners.test WHERE partner_id = $1 AND print = $2`, id, of)
+	// What the partner sends to us does not hang on how we write to it, so that
+	// test counts for all settings.
+	rows, err := q.Query(ctx, `SELECT DISTINCT ON (kind) kind, ok, ran_at, what FROM partners.test WHERE partner_id = $1 AND (print = $2 OR kind = 'received') ORDER BY kind, ran_at DESC`, id, of)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +128,7 @@ func tested(ctx context.Context, tx pgx.Tx, id uuid.UUID, s coreapi.PartnerSetti
 }
 
 // KeepTest writes down what came of a test.
-func KeepTest(ctx context.Context, q database.Querier, id uuid.UUID, s coreapi.PartnerSettings, kind coreapi.PartnerTestKind, ok bool, what string, user uuid.UUID) (coreapi.PartnerTest, error) {
+func KeepTest(ctx context.Context, q database.Querier, id uuid.UUID, s coreapi.PartnerSettings, kind coreapi.PartnerTestKind, ok bool, what string, user *uuid.UUID) (coreapi.PartnerTest, error) {
 	t := coreapi.PartnerTest{Kind: kind, Ok: ok, What: &what}
 	of, err := print(s)
 	if err != nil {
@@ -331,6 +339,17 @@ func Of(ctx context.Context, q database.Querier, id uuid.UUID, number int) (w Wa
 	return w, nil
 }
 
+// Coded gives a partner by its code, with its newest settings.
+func Coded(ctx context.Context, q database.Querier, code string) (w Way, err error) {
+	var id uuid.UUID
+	if err := q.QueryRow(ctx, `SELECT id FROM partners.partner WHERE code = $1`, code).Scan(&id); errors.Is(err, pgx.ErrNoRows) {
+		return w, record.NotFound
+	} else if err != nil {
+		return w, err
+	}
+	return Newest(ctx, q, id)
+}
+
 // Newest gives a partner with its newest settings, also before they count.
 func Newest(ctx context.Context, q database.Querier, id uuid.UUID) (w Way, err error) {
 	full, err := Full(ctx, q, id, nil)
@@ -380,10 +399,18 @@ var signFields = map[coreapi.PartnerSignIn][]string{
 }
 
 // SecretFields are the parts of the secret that a connection needs.
-func SecretFields(c coreapi.PartnerConnection) []string {
+func SecretFields(s coreapi.PartnerSettings) []string {
+	c := s.Connection
 	list := slices.Clone(signFields[c.SignIn])
+	if c.Type == coreapi.ConnectFiles && c.SignIn == coreapi.SignInKey {
+		list = []string{"user", "key"}
+	}
 	if c.Signed {
 		list = append(list, "sign_key")
+	}
+	// What the partner needs to ask us. We made these, and the partner knows them.
+	if c.Type != coreapi.ConnectSimulator && len(s.Access.May) > 0 {
+		list = append(list, "their_key", "their_sign_key")
 	}
 	return list
 }
@@ -401,7 +428,7 @@ func Secrets(ctx context.Context, q database.Querier) ([]Access, error) {
 		if err = r.Scan(&a.Name, &a.Code, &content, &a.On); err == nil {
 			err = json.Unmarshal(content, &s)
 		}
-		a.Fields = SecretFields(s.Connection)
+		a.Fields = SecretFields(s)
 		return a, err
 	})
 	return slices.DeleteFunc(list, func(a Access) bool { return len(a.Fields) == 0 }), err

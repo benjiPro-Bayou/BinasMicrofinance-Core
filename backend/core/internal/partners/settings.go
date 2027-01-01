@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
+	"path"
 	"regexp"
 	"slices"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"golang.org/x/crypto/ssh"
 
 	"binascore.local/backend/core/internal/ledger"
 	"binascore.local/backend/core/internal/organisation"
@@ -195,6 +197,79 @@ func checkConnection(c coreapi.PartnerConnection, live bool) error {
 			return wrong("settings.connection.allowed_addresses", a+" is no network, such as 196.188.0.0/24")
 		}
 	}
+	if c.Type == coreapi.ConnectFiles {
+		return checkFiles(c)
+	}
+	if c.DailyFiles != nil && len(*c.DailyFiles) > 0 {
+		return wrong("settings.connection.daily_files", "only a connection for files has files")
+	}
+	return nil
+}
+
+// checkFiles: a server for files is known by its key, and lets us in with a
+// password or with our key.
+func checkFiles(c coreapi.PartnerConnection) error {
+	if c.HostKey == nil || strings.TrimSpace(*c.HostKey) == "" {
+		return httpapi.Wrong("settings.connection.host_key", "field_missing", "without the public key of the server we cannot know that it is the right one")
+	}
+	if _, _, _, _, err := ssh.ParseAuthorizedKey([]byte(*c.HostKey)); err != nil {
+		return wrong("settings.connection.host_key", "a public key begins with ssh-ed25519 or ssh-rsa, as the partner sends it")
+	}
+	if c.SignIn != coreapi.SignInPassword && c.SignIn != coreapi.SignInKey {
+		return wrong("settings.connection.sign_in", "a server for files takes a user with a password, or a key")
+	}
+	if c.Signed {
+		return wrong("settings.connection.signed", "files are not signed")
+	}
+	seen := map[coreapi.PartnerFileKind]bool{}
+	if c.DailyFiles == nil {
+		return nil
+	}
+	for n, f := range *c.DailyFiles {
+		at := fmt.Sprintf("settings.connection.daily_files.%d.path", n)
+		if seen[f.Kind] {
+			return httpapi.Wrong(at, "service_twice", "this file is here twice")
+		}
+		seen[f.Kind] = true
+		if name := strings.NewReplacer("{date}", "x", "{date_compact}", "x").Replace(f.Path); !filePath(name) {
+			return wrong(at, "a path begins with / and has no spaces; {date} or {date_compact} can stand in it")
+		}
+	}
+	return nil
+}
+
+func filePath(text string) bool { return pathText.MatchString(text) && path.Clean(text) == text }
+
+// checkFileService: a payment leaves a file, and the answer is a file too.
+func checkFileService(s coreapi.PartnerService, at func(string) string) error {
+	if !slices.Contains([]coreapi.PartnerServiceName{coreapi.ServiceSend, coreapi.ServiceBill, coreapi.ServiceReverse, coreapi.ServiceStatus, coreapi.ServiceReceive}, s.Service) {
+		return wrong(at("service"), "this service needs an answer at once, which files cannot give")
+	}
+	if s.Service == coreapi.ServiceReceive {
+		return nil
+	}
+	paths := map[string]string{"path": s.Path}
+	if s.AnswerPath != nil && *s.AnswerPath != "" {
+		paths["answer_path"] = *s.AnswerPath
+	}
+	for field, text := range paths {
+		if !filePath(inPath.ReplaceAllString(text, "x")) {
+			return wrong(at(field), "a path begins with / and has no spaces")
+		}
+		for _, name := range inPath.FindAllStringSubmatch(text, -1) {
+			if !coreapi.PartnerOurField(name[1]).Valid() {
+				return wrong(at(field), name[1]+" is none of our fields")
+			}
+		}
+	}
+	// Two payments in one file name would be one payment.
+	name := "{reference}"
+	if s.Service == coreapi.ServiceStatus {
+		name = "{first_reference}"
+	}
+	if !strings.Contains(s.Path, name) {
+		return wrong(at("path"), "each payment needs a file of its own, so "+name+" has to stand in the name")
+	}
 	return nil
 }
 
@@ -253,6 +328,11 @@ func checkServices(services []coreapi.PartnerService, kind coreapi.PartnerConnec
 				if !coreapi.PartnerOurField(name[1]).Valid() {
 					return wrong(at("path"), name[1]+" is none of our fields")
 				}
+			}
+		}
+		if kind == coreapi.ConnectFiles && s.IsOn {
+			if err := checkFileService(s, at); err != nil {
+				return err
 			}
 		}
 		theirs := map[string]bool{}
@@ -386,6 +466,11 @@ func checkFees(f coreapi.PartnerFees, currency money.Currency) error {
 	return nil
 }
 
+func readsAmount(s *coreapi.PartnerSettings) bool {
+	v := Service(*s, coreapi.ServiceNameCheck)
+	return v != nil && (s.Connection.Type == coreapi.ConnectSimulator || slices.ContainsFunc(v.Reads, func(r coreapi.PartnerRead) bool { return r.What == coreapi.ReadAmount }))
+}
+
 func checkBills(s *coreapi.PartnerSettings, currency money.Currency) error {
 	on := slices.ContainsFunc(s.Services, func(v coreapi.PartnerService) bool { return v.IsOn && v.Service == coreapi.ServiceBill })
 	b := s.Bills
@@ -407,6 +492,11 @@ func checkBills(s *coreapi.PartnerSettings, currency money.Currency) error {
 		return httpapi.Wrong("settings.bills.most", "limits_order", "the largest payment is below the smallest")
 	case b.Late == coreapi.LateCharge && (charge == nil || !charge.IsPositive()):
 		return httpapi.Wrong("settings.bills.late_charge", "field_missing", "how much is charged for a late bill?")
+	case on && b.Arrives == coreapi.BillsLive && !readsAmount(s):
+		return wrong("settings.bills.arrives", "a bill is read live with the name check, so that service has to be on and read the amount")
+	// What lies ready is paid bill by bill, so there is no settlement to keep it at.
+	case on && s.Fees.CommissionKept && positive(s.Fees.CommissionPercent) && s.Money.Out != coreapi.SettleNet && s.Money.Out != coreapi.SettleEach:
+		return wrong("settings.fees.commission_kept", "the commission is kept at the settlement, and with this kind of money there is none")
 	// Without the bill nobody knows its exact amount.
 	case b.Arrives == coreapi.BillsNone && b.Amount != coreapi.BillAny:
 		return wrong("settings.bills.amount", "without bills the client chooses the amount")

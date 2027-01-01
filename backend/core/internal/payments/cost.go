@@ -106,6 +106,7 @@ func (a *ask) setClock(ctx context.Context, q database.Querier) error {
 type option struct {
 	way  partners.Way
 	cost cost
+	back bool // money that came in goes back, which no limit of a day stops
 }
 
 // fits says whether a partner can take the payment now, before any money of
@@ -138,7 +139,11 @@ func (a ask) fits(ctx context.Context, q database.Querier, id uuid.UUID) (o opti
 	if a.amount.LessThan(least) || a.amount.GreaterThan(most) {
 		return o, httpapi.Wrong("amount", "partner_amount", "a payment there has from "+l.Least+" to "+l.Most+" "+a.currency.Code())
 	}
-	if o.cost, err = costOf(o.way.Settings.Fees, a.currency, a.amount); err != nil {
+	fees := o.way.Settings.Fees
+	if a.service == coreapi.ServiceBill { // a bill arrives whole, or it stays open
+		fees.Payer = coreapi.PayerSender
+	}
+	if o.cost, err = costOf(fees, a.currency, a.amount); err != nil {
 		return o, err
 	}
 	return o, a.room(ctx, q, o)

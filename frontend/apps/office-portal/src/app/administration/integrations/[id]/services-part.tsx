@@ -10,7 +10,7 @@ const fresh = (service: Service['service']): Service => ({ service, on: true, di
 const own = 'fixed value';
 
 /** What the partner can do, and how each message and its answer look. */
-export function ServicesPart({ of: list, change, saving }: { of: Service[]; change: (next: Service[]) => void; saving: Saving }) {
+export function ServicesPart({ of: list, files, change, saving }: { of: Service[]; files: boolean; change: (next: Service[]) => void; saving: Saving }) {
   const [open, setOpen] = useState(0);
   const left = named(services).filter((s) => !list.some((x) => x.service === s.value));
   const s = list[open];
@@ -22,12 +22,12 @@ export function ServicesPart({ of: list, change, saving }: { of: Service[]; chan
         {left.length > 0 && <SelectField label="Add a service" value="" onChange={(e) => { if (!e.target.value) return; change([...list, fresh(e.target.value as Service['service'])]); setOpen(list.length); }} options={[{ value: '', name: 'Choose' }, ...left]} />}
       </Fields>
       {!s && <Note>No service yet.</Note>}
-      {s && <One key={s.service} of={s} set={set} at={(path) => saving.at(`settings.services.${open}.${path}`)} remove={() => { change(list.filter((_, i) => i !== open)); setOpen(0); }} />}
+      {s && <One key={s.service} of={s} files={files} set={set} at={(path) => saving.at(`settings.services.${open}.${path}`)} remove={() => { change(list.filter((_, i) => i !== open)); setOpen(0); }} />}
     </>
   );
 }
 
-function One({ of: s, set, at, remove }: { of: Service; set: (next: Partial<Service>) => void; at: (path: string) => string | undefined; remove: () => void }) {
+function One({ of: s, files, set, at, remove }: { of: Service; files: boolean; set: (next: Partial<Service>) => void; at: (path: string) => string | undefined; remove: () => void }) {
   const row = <K extends 'fields' | 'reads' | 'answers'>(list: K, n: number, next: Partial<Service[K][number]>) => set({ [list]: s[list].map((x, i) => (i === n ? { ...x, ...next } : x)) });
   const drop = (list: 'fields' | 'reads' | 'answers', n: number) => <Button aria-label={`Remove ${{ fields: 'field', reads: 'answer field', answers: 'answer code' }[list]} ${n + 1}`} onClick={() => set({ [list]: (s[list] as unknown[]).filter((_, i) => i !== n) })}>Remove</Button>;
   const way = ways[s.service];
@@ -36,8 +36,9 @@ function One({ of: s, set, at, remove }: { of: Service; set: (next: Partial<Serv
       <CheckField label="On" checked={s.on} onChange={(e) => set({ on: e.target.checked })} />
       <Fields>
         <SelectField label="Direction" value={s.direction} disabled={way.length === 1} onChange={(e) => set({ direction: e.target.value as Service['direction'] })} options={way.map((value) => ({ value, name: directions[value] }))} problem={at('direction')} hint="Seen from the account of our client" />
-        <SelectField label="Method" value={s.method} onChange={(e) => set({ method: e.target.value })} options={['GET', 'POST', 'PUT'].map((value) => ({ value, name: value }))} problem={at('method')} />
-        <TextField label="Path" maxLength={200} value={s.path} onChange={(e) => set({ path: e.target.value.trim() })} problem={at('path')} hint="Added to the address. {reference} stands for our reference" />
+        {!files && <SelectField label="Method" value={s.method} onChange={(e) => set({ method: e.target.value })} options={['GET', 'POST', 'PUT'].map((value) => ({ value, name: value }))} problem={at('method')} />}
+        <TextField label="Path" maxLength={200} value={s.path} onChange={(e) => set({ path: e.target.value.trim() })} problem={at('path')} hint={files ? (s.service === 'status' ? 'Of the file to read, such as /out/{first_reference}.csv' : 'Of the file we leave, such as /in/{reference}.csv') : 'Added to the address. {reference} stands for our reference'} />
+        {files && ['send', 'bill', 'reverse'].includes(s.service) && <TextField label="Path of the answer" maxLength={200} value={s.answer_path ?? ''} onChange={(e) => set({ answer_path: e.target.value.trim() || undefined })} problem={at('answer_path')} hint="Where the partner leaves it, such as /out/{reference}.csv" />}
       </Fields>
       {(s.direction === 'debit' || s.direction === 'both') && (
         <fieldset><legend>Where clients can use it</legend>

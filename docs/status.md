@@ -1288,7 +1288,111 @@ Limits:
 
 - **No real partner was ever connected.** There is no contract. Everything was tried against partners that we play ourselves.
 - The program speaks JSON, XML, ISO 20022 and ISO 8583 messages. Real switches differ in details, so each one needs its own
-  settings and tests. Files by SFTP come with the third part.
-- Money from other banks to our clients, settlement with the partner, matching, returns and bills are the third part.
+  settings and tests. Files by SFTP came with the seventh part.
+- Settlement with the partner, matching, returns and bills are not there yet.
 - When money cannot be given back because the account was closed meanwhile, the payment stays on hold and is tried again.
 - An institution that exists already must give its roles the rights "Payments to other banks".
+
+## 3A Partners, the third part: money comes in
+
+The door through which partners ask us, money from other banks for our clients, and its list. The agreement that a partner
+reads is `contracts/partners/partner.yaml`. Page: Accounting, Partner payments, Money that came in. Decision 45 says why it
+is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.3 a partner that only takes money brings none, and hears that the service is off | `TestHowAPartnerPaysIn` | The other way round and the returns: see the fourth part |
+| A19.11 before real money comes, one signed test payment of the partner must have arrived | `TestPartnerNeedsItsSecret`, `TestHowAPartnerPaysIn`, `partners.spec.ts` | The test of a return: see the fourth part |
+| A19.15 a wrong signature, an unknown address or a repeated reference makes no new payment | `TestTheDoorForPartners`, `TestManyTries`, `TestMoneyComesIn` | |
+
+Limits:
+
+- **No real partner ever asked.** Everything was tried with messages that we signed ourselves.
+- The agreement is ours, in JSON. A switch that pushes ISO 20022 or ISO 8583 messages to its members needs its own
+  translation before it can bring money.
+- The number of requests in a minute is counted in each of the two partner servers, so a partner can reach up to twice
+  its limit.
+- The entry for partners is checked in its settings only. It was not tried on live machines.
+
+## 3A Partners, the fourth part: money that goes back, and disputes
+
+Money that a partner gives back, money that we send back to its sender, and disputes with a last day. Pages: Accounting,
+Partner payments (the payment, the money that came in, and Disputes). Decision 46 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.3 returns work with a partner that only takes money and with one that only brings it, and a partner that only brings money gets no payments | `TestAPartnerGivesMoneyBack`, `TestMoneyGoesBackToItsSender` | |
+| A19.11 sending back needs a test that passed | `TestMoneyGoesBackToItsSender`, `partners.spec.ts` | |
+| A19.14 a return never pays back more than the first payment, and each dispute has a last day | `TestAPartnerGivesMoneyBack`, `TestMoneyGoesBackToItsSender`, `TestDisputes`, `cash.spec.ts`, `partners.spec.ts` | |
+
+Limits:
+
+- A dispute after its last day is marked as late in the list. No message goes to the person who looks after it yet.
+- A dispute has no papers of its own. They can be added to the client.
+- When the account was closed after a payment, the partner cannot give the money back to it. It gets a refusal, and a
+  person has to decide.
+- Roles of an institution that runs already do not get the new rights by themselves. They are given in the role matrix.
+
+## 3A Partners, the fifth part: settlement and reports
+
+What is open with each partner, the transfer that settles it, and the reports of a partner beside our payments. Page:
+Accounting, Partner settlement. The report is loaded as the file "Report of a partner for payments". Decision 47 says why it
+is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.6 after a settlement the clearing accounts are empty | `TestSettlement` | |
+| A19.13 a report with one missing, one extra and one different amount shows exactly these three lines | `TestReportOfAPartner`, `partners.spec.ts` | |
+| A19.21 money that comes back after the settlement is taken off the next one | `TestSettlement` | Proven for payments. Bills come with the billers |
+
+Limits:
+
+- A wrong settlement cannot be taken back with a button. An entry by hand corrects the books.
+- Nobody is reminded when the settlement time of a partner has come.
+- The report must have our column names. Reports in the own form of a partner have to be changed first.
+- Payments that ended before this version have no moment of their end. There are none in a live system.
+
+## 3A Partners, the sixth part: bills
+
+Bills of power, water, schools and others, paid from the account of a client at the counter. Pages: Counter, Bills in the
+branch portal, and Accounting, Billers in the office portal. The file of a biller is loaded as "Open bills of a biller".
+Decision 48 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A3.4 name, amount, due date and fee are shown before money is taken, and the receipt has the reference of the biller | `TestBillReadLive`, `cash.spec.ts` | From an account. Cash of visitors comes with 3G |
+| A8.10 a bill that was paid cannot be paid again | `TestBillReadLive`, `TestBillsOfAFile` | In the channels that exist now |
+| A19.18 each of the three ways works | `TestBillReadLive`, `TestBillsOfAFile` | With a biller that we play ourselves |
+| A19.19 a wrong number, or a part, extra or late payment that the biller does not allow, is refused before the payer is charged | `TestBillReadLive`, `TestBillRules` | |
+| A19.20 50,000.00 less 200.00 gives 49,800.00 for the biller, less our commission | `TestBillSettlement` | |
+| A19.21 a bill that comes back after the settlement is taken off the next one, and the payer has the money once | `TestBillSettlement` | |
+
+Limits:
+
+- No contract with a biller exists, so no real biller was ever asked.
+- The name of the customer number is in English only. The other languages come with the menus (3B).
+- There is no tax on our commission yet. An accountant has to say whether there is one.
+- There is no last day after the due date. A biller takes late bills, with or without a charge, or refuses them.
+- Files are uploaded, or fetched with a button (seventh part). Nothing loads them alone.
+
+## 3A Partners, the seventh part: files and copies of settings
+
+Partners that take and leave files over SFTP, a button that fetches the file of the day, and settings that go from the test system
+to the live one as a file. Pages: Administration, Partner integrations (Settings and Versions), Accounting, Billers and Accounting,
+Partner settlement. Decision 49 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.1 a partner with files is made, tested and used by settings alone | `TestFiles`, `TestPartnerWithFilesAndCopies` | With a server of our own, in the test |
+| A payment leaves one file or none, and never a second one | `TestFiles`, `TestFilesThatNeverLeft` | |
+| We never sign in on a server whose key is not in the settings | `TestFilesThatNeverLeft` | |
+| Settings go to another system (feature 19.17), and passwords and keys do not | `TestPartnerWithFilesAndCopies`, `partners.spec.ts` | |
+| A19.18 the file of a biller is fetched, tried and approved | `TestBillFileIsFetched` | |
+
+Limits:
+
+- No real server of a partner was tried.
+- A file has one payment. A partner that wants many payments in one file needs something new.
+- Files are CSV with one line of headings. Signed or encrypted files (PGP) are not built.
+- Nobody is reminded that a file of the day has not come. The Billers page shows the last day.
+- While tests run, the test server of the partner must answer within the waiting time of the settings.

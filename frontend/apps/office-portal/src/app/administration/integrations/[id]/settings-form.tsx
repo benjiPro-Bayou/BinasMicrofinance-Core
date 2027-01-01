@@ -23,13 +23,15 @@ const plain = (s: Settings): Settings => {
   const some = (text?: string) => (text?.trim() ? typed(text) : undefined);
   return {
     ...s,
-    connection: { ...s.connection, sponsor: s.connection.joined === 'sponsor' ? s.connection.sponsor : undefined, token_path: s.connection.sign_in === 'oauth2' ? s.connection.token_path : undefined, allowed_addresses: s.connection.allowed_addresses.map((a) => a.trim()).filter(Boolean) },
+    connection: { ...s.connection, ...(s.connection.type === 'files' ? { signed: false } : { host_key: undefined, daily_files: undefined }), sponsor: s.connection.joined === 'sponsor' ? s.connection.sponsor : undefined, token_path: s.connection.sign_in === 'oauth2' ? s.connection.token_path : undefined, allowed_addresses: s.connection.allowed_addresses.map((a) => a.trim()).filter(Boolean) },
     money: { ...s.money, largest_open: typed(s.money.largest_open), warn_at: some(s.money.warn_at), load_at: some(s.money.load_at), stop_at: some(s.money.stop_at), settle_at: s.money.settle_at.map((t) => t.trim()).filter(Boolean) },
     limits: { ...s.limits, least: typed(s.limits.least), most: typed(s.limits.most), client_day: typed(s.limits.client_day), partner_day: typed(s.limits.partner_day), last_time: s.limits.last_time || undefined },
     fees: { ...s.fees, steps: s.fees.steps.map((x) => ({ until: typed(x.until), client: typed(x.client), partner: typed(x.partner) })) },
     bills: s.bills && { ...s.bills, least: some(s.bills.least), most: some(s.bills.most), late_charge: s.bills.late === 'charge' ? some(s.bills.late_charge) : undefined },
   };
 };
+
+const files: Record<Schemas['PartnerFileKind'], string> = { bill_file: 'File of bills each day', partner_report: 'File of their report each day' };
 
 const whole = (text: string) => Number.parseInt(text.replace(/\D/g, ''), 10) || 0;
 
@@ -52,7 +54,7 @@ export function SettingsForm({ id, of, newest, accounts, currencies, done }: { i
       <SelectField label="Part" value={part} onChange={(e) => setPart(e.target.value as Part)} options={named(parts)} hint="All parts are sent together" />
       <h3>{parts[part]}</h3>
       {part === 'connection' && <Connection of={s.connection} change={(next) => change('connection', next)} at={at} />}
-      {part === 'services' && <ServicesPart of={s.services} change={(services) => set('settings', { ...s, services })} saving={saving} />}
+      {part === 'services' && <ServicesPart of={s.services} files={s.connection.type === 'files'} change={(services) => set('settings', { ...s, services })} saving={saving} />}
       {part === 'services' && s.services.length > 0 && <Preview id={id} settings={plain(s)} />}
       {part === 'money' && <Money of={s.money} change={(next) => change('money', next)} at={at} accounts={accounts} currencies={currencies} />}
       {part === 'limits' && <Limits of={s.limits} change={(next) => change('limits', next)} at={at} />}
@@ -93,16 +95,21 @@ function Connection({ of: c, change, at }: Props<'connection'>) {
             <TextField label="Test address" wide maxLength={300} value={c.test_address} onChange={(e) => change({ test_address: e.target.value.trim() })} problem={at('connection.test_address')} hint="Without a user name or password" />
             <TextField label="Live address" wide maxLength={300} value={c.live_address} onChange={(e) => change({ live_address: e.target.value.trim() })} problem={at('connection.live_address')} />
             <SelectField label="Sign in method" value={c.sign_in} onChange={(e) => change({ sign_in: e.target.value as typeof c.sign_in })} options={named(signIns)} />
-            {c.sign_in === 'key' && <TextField label="Header for the key" maxLength={60} value={c.key_header ?? ''} onChange={(e) => change({ key_header: e.target.value.trim() })} problem={at('connection.key_header')} hint="Empty: Authorization" />}
+            {c.sign_in === 'key' && c.type !== 'files' && <TextField label="Header for the key" maxLength={60} value={c.key_header ?? ''} onChange={(e) => change({ key_header: e.target.value.trim() })} problem={at('connection.key_header')} hint="Empty: Authorization" />}
             {c.sign_in === 'oauth2' && <TextField label="Path for tokens" required maxLength={300} value={c.token_path ?? ''} onChange={(e) => change({ token_path: e.target.value.trim() })} problem={at('connection.token_path')} />}
-            {c.type === 'files' && <TextField label="Public key of the server" wide maxLength={1000} value={c.host_key ?? ''} onChange={(e) => change({ host_key: e.target.value })} />}
+            {c.type === 'files' && <TextField label="Public key of the server" wide maxLength={1000} value={c.host_key ?? ''} onChange={(e) => change({ host_key: e.target.value })} problem={at('connection.host_key')} hint="Begins with ssh-ed25519 or ssh-rsa. Ask the partner for it by phone or letter" />}
+            {c.type === 'files' && named(files).map(({ value: kind, name }) => {
+              const list = c.daily_files ?? [];
+              const n = list.findIndex((x) => x.kind === kind);
+              return <TextField key={kind} label={name} wide maxLength={200} value={list[n]?.path ?? ''} onChange={(e) => change({ daily_files: [...list.filter((x) => x.kind !== kind), ...(e.target.value.trim() ? [{ kind, path: e.target.value.trim() }] : [])] })} problem={n < 0 ? undefined : at(`connection.daily_files.${n}.path`)} hint="Such as /out/{date}.csv. Empty: no such file" />;
+            })}
           </>
         )}
         <TextField label="Wait for an answer, seconds" required inputMode="numeric" value={String(c.wait_seconds)} onChange={(e) => change({ wait_seconds: whole(e.target.value) })} problem={at('connection.wait_seconds')} hint="2 to 120" />
         <TextField label="Tries for questions" required inputMode="numeric" value={String(c.check_tries)} onChange={(e) => change({ check_tries: whole(e.target.value) })} problem={at('connection.check_tries')} hint="1 to 5. A payment is never sent twice" />
         {!played && <TextArea label="Networks from which the partner may ask us" value={c.allowed_addresses.join('\n')} onChange={(e) => change({ allowed_addresses: e.target.value.split('\n') })} problem={at('connection.allowed_addresses')} hint="One in each line, such as 196.188.0.0/24" />}
       </Fields>
-      {!played && <CheckField label="We sign our messages with a key that both know" checked={c.signed} onChange={(e) => change({ signed: e.target.checked })} />}
+      {!played && c.type !== 'files' && <CheckField label="We sign our messages with a key that both know" checked={c.signed} onChange={(e) => change({ signed: e.target.checked })} />}
       <Note>{played ? 'We play this partner ourselves. The live system does not take it.' : 'Passwords, keys and certificates are never written here. They belong in the secrets vault.'}</Note>
     </>
   );

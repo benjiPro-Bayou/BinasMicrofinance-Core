@@ -7,6 +7,9 @@ package payments
 import (
 	"context"
 	"net/http"
+	"path"
+	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -15,6 +18,7 @@ import (
 	"binascore.local/backend/core/internal/accounts"
 	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
@@ -30,6 +34,13 @@ import (
 const (
 	Record     = accounts.OutsidePayment
 	LoadRecord = "payments.load"
+	// DisputeRecord is a dispute with a partner.
+	DisputeRecord = "payments.dispute"
+	// SettlementRecord is a settlement with a partner.
+	SettlementRecord = "payments.settlement"
+	ReportRecord     = "payments.report_line"
+	BillRecord       = "payments.bill"
+	DifferenceRecord = "payments.difference"
 )
 
 // The places of sealed values.
@@ -38,6 +49,12 @@ const (
 	checkPlace  = "payments.name_check.number"
 )
 
+// ReportRight is what somebody needs to bring in the report of a partner.
+const ReportRight action.Name = "payments.difference.solve"
+
+// BillRight is what somebody needs to bring in the bills of a biller.
+const BillRight action.Name = "payments.bill.save"
+
 func Actions() []action.Definition {
 	partner := []action.Name{"partners.partner.view"}
 	return []action.Definition{
@@ -45,7 +62,14 @@ func Actions() []action.Definition {
 		{Name: "payments.quote.view", Kind: action.View, Text: "Ask for the name and the fee of a payment to another bank", Needs: []action.Name{"payments.payment.view", "partners.bank.view", "counter.payment.view"}},
 		{Name: "payments.payment.make", Kind: action.Money, Text: "Send money of a client to another bank or wallet", Needs: []action.Name{"payments.quote.view", "cash.counter.view"}},
 		{Name: "payments.payment.decide", Kind: action.Money, Text: "Say what became of a payment without an answer", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.return.make", Kind: action.Money, Text: "Give money back between clients and partners", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.dispute.view", Kind: action.View, Text: "See disputes with partners", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.dispute.save", Kind: action.Change, Text: "Open and close disputes with partners", Needs: []action.Name{"payments.dispute.view"}},
 		{Name: "payments.money.view", Kind: action.View, Text: "See the money that lies with partners", Needs: partner},
+		{Name: "payments.settlement.view", Kind: action.View, Text: "See settlements with partners and differences to their reports", Needs: append([]action.Name{"payments.payment.view"}, partner...)},
+		{Name: "payments.settlement.make", Kind: action.Money, Text: "Settle with a partner", Needs: []action.Name{"payments.settlement.view"}},
+		{Name: ReportRight, Kind: action.Change, Text: "Load reports of partners and solve differences", Needs: []action.Name{"payments.settlement.view"}},
+		{Name: BillRight, Kind: action.Change, Text: "Load bills that billers send in files", Needs: []action.Name{"payments.settlement.view"}},
 		{Name: "payments.load.make", Kind: action.Money, Text: "Load money to a partner", Needs: append([]action.Name{"payments.money.view"}, partner...)},
 	}
 }
@@ -70,6 +94,9 @@ func Messages() []messages.Kind {
 		client(tellPaid, "A payment to another bank arrived", "Payment sent", "[amount] arrived at [bank]. Reference [reference].", amount, bank, reference),
 		client(tellBack, "A payment to another bank came back", "Payment came back", "[amount] to [bank] could not be sent. The money is back in your account. Reference [reference].", amount, bank, reference),
 		client(tellWaits, "A payment to another bank waits for an answer", "Payment on its way", "[amount] to [bank] is on its way and not confirmed yet. Please do not send it again. Reference [reference].", amount, bank, reference),
+		client(tellCame, "Money came from another bank", "Money received", "[amount] came from [sender]. It is in your account now. Reference [reference].", amount, field("sender", "Sender", "Sample Person"), reference),
+		client(tellReturned, "A payment to another bank was given back", "Money given back", "[amount] of your payment to [bank] came back. It is in your account now. Reference [reference].", amount, bank, reference),
+		client(tellToken, "The code of a paid bill", "Your code from [biller]", "Your code from [biller] is [code]. Reference [reference].", field("biller", "Biller", "Sample Power"), field("code", "Code", "1234 5678 9012 3456"), reference),
 		staff(alertCode, "A partner sent an unknown code", "[partner] sent a code that we do not know", "[partner] answered with the code [code]. Please add it to the settings of the partner. Until then such payments stay on hold.", partner, field("code", "Code", "94")),
 		staff(alertStopped, "A service of a partner stopped by itself", "[service] of [partner] stopped", "[partner] failed [count] times in a row, so [service] stopped by itself. Somebody has to open it again on the page of the partner.", partner, field("service", "Service", "send"), field("count", "Failures", "5")),
 		staff(alertDecide, "Nobody can ask a partner about a payment", "A payment to [partner] needs a decision", "[partner] gave no answer about the payment [reference], and we cannot ask by ourselves. Please call the partner and say what became of it.", partner, reference),
@@ -78,6 +105,9 @@ func Messages() []messages.Kind {
 }
 
 const (
+	tellReturned = "payments.client_returned"
+	tellToken    = "payments.client_bill_code"
+	tellCame     = "payments.client_received"
 	tellPaid     = "payments.client_arrived"
 	tellBack     = "payments.client_back"
 	tellWaits    = "payments.client_waits"
@@ -128,19 +158,72 @@ func SecretBase(institution, code string, test bool) string {
 	return "partner-" + institution + "/" + code + "-" + kind
 }
 
-// talk asks the partner program to send one message.
-func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Way, test bool, id uuid.UUID, s coreapi.PartnerService, moves bool, reference, amount string, values map[string]string) (r inside.PartnerResult, err error) {
+// line is how the partner program reaches a partner.
+func (m *Module) line(ctx context.Context, i *program.Institution, w partners.Way, test bool) (inside.PartnerLine, error) {
 	place, err := m.Place(ctx, i.Pool)
 	if err != nil {
-		return r, err
+		return inside.PartnerLine{}, err
 	}
 	n, code := w.Settings.Connection, w.Partner.Code
 	address := n.LiveAddress
 	if test {
 		address = n.TestAddress
 	}
-	line := inside.PartnerLine{Code: code, Secret: place(SecretName(code, test), SecretBase(i.Code, code, test)), Test: test, Type: string(n.Type), Address: address,
-		SignIn: string(n.SignIn), KeyHeader: value(n.KeyHeader), TokenPath: value(n.TokenPath), WaitSeconds: n.WaitSeconds, Signed: n.Signed}
+	return inside.PartnerLine{Code: code, Secret: place(SecretName(code, test), SecretBase(i.Code, code, test)), Test: test, Type: string(n.Type), Address: address,
+		SignIn: string(n.SignIn), KeyHeader: value(n.KeyHeader), TokenPath: value(n.TokenPath), WaitSeconds: n.WaitSeconds, Signed: n.Signed, HostKey: value(n.HostKey)}, nil
+}
+
+// leaves says whether a partner leaves files of this kind for us.
+func leaves(s coreapi.PartnerSettings, kind coreapi.PartnerFileKind) bool {
+	return slices.ContainsFunc(value(s.Connection.DailyFiles), func(f coreapi.PartnerDailyFile) bool { return f.Kind == kind })
+}
+
+// Fetch brings a file of the day that a partner left for us.
+func (m *Module) Fetch(ctx context.Context, i *program.Institution, id uuid.UUID, kind coreapi.PartnerFileKind, on *day.Date) (name string, content []byte, err error) {
+	w, err := partners.Of(ctx, i.Pool, id, 0)
+	if err != nil {
+		return "", nil, err
+	}
+	if w.Partner.State != coreapi.PartnerOn {
+		return "", nil, problem("partner_off", w.Partner.Name+" does not work at the moment")
+	}
+	for _, f := range value(w.Settings.Connection.DailyFiles) {
+		if f.Kind != kind {
+			continue
+		}
+		if on == nil {
+			today, err := organisation.BusinessDate(ctx, i.Pool)
+			if err != nil {
+				return "", nil, err
+			}
+			on = &today
+		}
+		at := strings.NewReplacer("{date}", on.String(), "{date_compact}", strings.ReplaceAll(on.String(), "-", "")).Replace(f.Path)
+		line, err := m.line(ctx, i, w, false)
+		if err != nil {
+			return "", nil, err
+		}
+		got, err := inside.Ask[inside.PartnerFile](ctx, m.Partner, i, "POST", "/files", inside.PartnerFetch{Line: line, Path: at})
+		switch {
+		case err != nil:
+			return "", nil, away(err)
+		case got.Problem == "not_there":
+			return "", nil, problem("file_not_there", w.Partner.Name+" did not leave the file "+at+" yet")
+		case got.Problem != "":
+			return "", nil, problem("partner_files_closed", "the server of "+w.Partner.Name+" did not let us in. The messages page and the secrets vault help to find out why")
+		}
+		return path.Base(at), got.Content, nil
+	}
+	return "", nil, problem("no_daily_file", "the settings of "+w.Partner.Name+" name no such file")
+}
+
+// talk asks the partner program to send one message.
+func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Way, test bool, id uuid.UUID, s coreapi.PartnerService, moves bool, reference, amount string, values map[string]string) (r inside.PartnerResult, err error) {
+	line, err := m.line(ctx, i, w, test)
+	if err != nil {
+		return r, err
+	}
+	n := w.Settings.Connection
 	tries := 1
 	if !moves {
 		tries = n.CheckTries
@@ -152,7 +235,7 @@ func (m *Module) talk(ctx context.Context, i *program.Institution, w partners.Wa
 
 // told is a service as the partner program reads it.
 func told(s coreapi.PartnerService) inside.PartnerService {
-	out := inside.PartnerService{Service: string(s.Service), On: s.IsOn, Method: s.Method, Path: s.Path}
+	out := inside.PartnerService{Service: string(s.Service), On: s.IsOn, Method: s.Method, Path: s.Path, AnswerPath: value(s.AnswerPath)}
 	for _, f := range s.Fields {
 		out.Fields = append(out.Fields, inside.PartnerField{Ours: string(value(f.Ours)), Fixed: f.Fixed, Theirs: f.Theirs, Change: string(value(f.Change)), Length: value(f.Length)})
 	}

@@ -195,11 +195,14 @@ func (m *Module) take(ctx context.Context, tx pgx.Tx, keys *personal.Keys, full 
 
 // send asks the partner and writes down what came back.
 func (m *Module) send(ctx context.Context, i *program.Institution, keys *personal.Keys, t task) error {
-	number, err := keys.Open(ctx, numberPlace, t.ID.String(), t.number)
-	if err != nil {
-		return err
+	number := personal.New("")
+	if len(t.number) > 0 { // the sender of money that goes back may have given none
+		var err error
+		if number, err = keys.Open(ctx, numberPlace, t.ID.String(), t.number); err != nil {
+			return err
+		}
 	}
-	bank, err := partners.Bank(ctx, i.Pool, t.Bank)
+	bank, err := t.bank(ctx, i.Pool)
 	if err != nil {
 		return err
 	}
@@ -216,6 +219,17 @@ func (m *Module) send(ctx context.Context, i *program.Institution, keys *persona
 	for name, text := range map[coreapi.PartnerOurField]string{coreapi.OursFromNumber: from[t.Account].Number, coreapi.OursFromName: from[t.Account].Name, coreapi.OursToName: t.Name, coreapi.OursNote: value(t.Note), coreapi.OursFee: text(t.PartnerFee),
 		coreapi.OursPartnerReference: value(t.PartnerReference)} {
 		v[string(name)] = text
+	}
+	if t.Service == coreapi.ServiceBill {
+		delete(v, string(coreapi.OursToNumber))
+		v[string(coreapi.OursBillNumber)], v[string(coreapi.OursBillReference)] = number.Reveal(), value(t.BillReference)
+	}
+	if t.Arrival != nil {
+		first, err := referenceOf(ctx, i.Pool, *t.Arrival)
+		if err != nil {
+			return err
+		}
+		v[string(coreapi.OursFirstReference)], v[string(coreapi.OursPartnerReference)] = first, first
 	}
 	if t.question {
 		v[string(coreapi.OursFirstReference)] = t.Reference
@@ -267,7 +281,10 @@ func (m *Module) answered(ctx context.Context, tx pgx.Tx, keys *personal.Keys, t
 	}
 	switch {
 	case r.Result == inside.ResultPaid:
-		return m.paid(ctx, tx, keys, c, p, t.way, "")
+		if err := m.paid(ctx, tx, keys, c, p, t.way, ""); err != nil {
+			return err
+		}
+		return m.keepToken(ctx, tx, keys, p, t.way, r.Found["token"])
 	case r.Result == inside.ResultFailed:
 		return m.failed(ctx, tx, keys, c, p, t.way, r.Why, false, "")
 	case r.Result == inside.ResultNotSent:
@@ -294,6 +311,21 @@ func (m *Module) went(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w par
 var serviceTexts = map[coreapi.PartnerServiceName]string{coreapi.ServiceNameCheck: "Name check", coreapi.ServiceSend: "Send money", coreapi.ServiceReceive: "Receive money", coreapi.ServiceStatus: "Status of a payment", coreapi.ServiceReverse: "Return a payment",
 	coreapi.ServiceAskPayment: "Ask for a payment", coreapi.ServiceBalance: "Balance", coreapi.ServiceStatement: "Statement", coreapi.ServiceBill: "Bills", coreapi.ServiceQr: "QR payments"}
 
+// pot is the money that the payment uses.
+func (p row) pot(w partners.Way) pot {
+	if p.Arrival != nil {
+		return potFor(w, w.Settings.Money.In)
+	}
+	return potOf(w)
+}
+
+func (p row) clearing() coreapi.PartnerAccountName {
+	if p.Arrival != nil {
+		return coreapi.AccountClearingIn
+	}
+	return coreapi.AccountClearingOut
+}
+
 func (p row) cost(ctx context.Context, tx pgx.Tx) (c cost, err error) {
 	c = cost{amount: p.Amount, arrives: p.Arrives, fee: p.Fee, tax: p.Tax, partner: p.PartnerFee}
 	c.currency, err = organisation.Currency(ctx, tx, p.Currency)
@@ -302,7 +334,7 @@ func (p row) cost(ctx context.Context, tx pgx.Tx) (c cost, err error) {
 
 // save writes the new state of a payment with its step and its audit line.
 func (p row) save(ctx context.Context, tx pgx.Tx, c change.Record, step coreapi.PartnerPaymentStepWhat, about string, settled bool, next *time.Time) error {
-	if _, err := tx.Exec(ctx, `UPDATE payments.payment SET state = $2, partner_reference = $3, why = $4, settled = $5, next_at = $6, version = version + 1 WHERE id = $1`, p.ID, p.State, p.PartnerReference, p.Why, settled, next); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE payments.payment SET state = $2, partner_reference = $3, why = $4, settled = $5, next_at = $6, ended_at = CASE WHEN $2 IN ('paid', 'failed') THEN now() END, version = version + 1 WHERE id = $1`, p.ID, p.State, p.PartnerReference, p.Why, settled, next); err != nil {
 		return err
 	}
 	if err := note(ctx, tx, p.ID, p.Partner, step, about); err != nil {
@@ -326,7 +358,7 @@ func (m *Module) news(ctx context.Context, tx pgx.Tx, keys *personal.Keys, p row
 	if err != nil {
 		return err
 	}
-	bank, err := partners.Bank(ctx, tx, p.Bank)
+	bank, err := p.bank(ctx, tx)
 	if err != nil {
 		return err
 	}
@@ -351,14 +383,14 @@ func (m *Module) paid(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		return err
 	}
 	settled, taken := false, x.clears()
-	side := map[coreapi.PartnerPotKind]coreapi.PartnerAccountName{coreapi.PotWithPartner: coreapi.AccountWithPartner, coreapi.PotWithUs: coreapi.AccountPartnerDeposit}[potOf(w).kind]
+	side := map[coreapi.PartnerPotKind]coreapi.PartnerAccountName{coreapi.PotWithPartner: coreapi.AccountWithPartner, coreapi.PotWithUs: coreapi.AccountPartnerDeposit}[p.pot(w).kind]
 	if side != "" {
 		settled = true
 		top, err := organisation.TopOffice(ctx, tx)
 		if err != nil {
 			return err
 		}
-		from, err := line(top, w.Account(coreapi.AccountClearingOut), x.currency, x.clears().Neg())
+		from, err := line(top, w.Account(p.clearing()), x.currency, x.clears().Neg())
 		if err != nil {
 			return err
 		}
@@ -373,7 +405,7 @@ func (m *Module) paid(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 			taken = taken.Neg()
 		}
 	}
-	if err := m.change(ctx, tx, keys, w, taken, x.clears().Neg()); err != nil {
+	if err := m.changePot(ctx, tx, keys, w, p.pot(w), taken, x.clears().Neg()); err != nil {
 		return err
 	}
 	p.State, p.Why = coreapi.PayPaid, nil
@@ -394,7 +426,7 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err != nil {
 		return err
 	}
-	if w.Settings.Fees.IfFailed == coreapi.FeeKeep && !never {
+	if w.Settings.Fees.IfFailed == coreapi.FeeKeep && !never && p.Arrival == nil {
 		// The fee is for the work, so only what was to arrive comes back.
 		sides, err := line(top, w.Account(coreapi.AccountClearingOut), x.currency, x.clears().Neg())
 		if err != nil {
@@ -405,7 +437,7 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 			return err
 		}
 		if _, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: p.Account, Kind: coreapi.MoveTransfer, Amount: p.Arrives, Source: "payments.back", SourceID: p.ID, Lines: append(sides, ours...), Owed: true,
-			What: "payment to another bank came back", Note: value(p.Note), Reference: p.Reference, Channel: p.Channel, Office: p.Office}); err != nil {
+			What: "payment to " + p.to() + " came back", Note: value(p.Note), Reference: p.Reference, Channel: p.Channel, Office: p.Office}); err != nil {
 			return err
 		}
 	} else {
@@ -414,12 +446,20 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 				return err
 			}
 		}
-		if _, err := m.Accounts.GiveBack(ctx, tx, c, p.Entry, "The payment to another bank did not arrive", p.Date); err != nil {
+		if _, err := m.Accounts.GiveBack(ctx, tx, c, p.Entry, "The payment to "+p.to()+" did not arrive", p.Date); err != nil {
 			return err
 		}
 	}
-	if err := m.letGo(ctx, tx, keys, option{w, x}, p.Amount, p.Date); err != nil {
+	if err := m.letGo(ctx, tx, keys, option{w, x, p.Arrival != nil}, p.Amount, p.Date); err != nil {
 		return err
+	}
+	if err := billBack(ctx, tx, p, p.Amount); err != nil {
+		return err
+	}
+	if p.Arrival != nil { // it can be tried again
+		if _, err := tx.Exec(ctx, `UPDATE payments.arrival SET returned = returned - $2 WHERE id = $1`, *p.Arrival, p.Amount); err != nil {
+			return err
+		}
 	}
 	p.State, p.Why = coreapi.PayFailed, orNone(cut(why, 300))
 	if err := p.save(ctx, tx, c, decided(reason, coreapi.StepFailed), reason, true, nil); err != nil {
@@ -454,7 +494,8 @@ func (m *Module) notSent(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 		return err
 	}
 	back := func() error { return m.failed(ctx, tx, keys, c, p, w, "The payment could not be sent", true, "") }
-	if p.First != nil {
+	// Only the biller itself takes the money for its bill.
+	if p.First != nil || p.Arrival != nil || p.Service == coreapi.ServiceBill {
 		return back()
 	}
 	bank, err := partners.Bank(ctx, tx, p.Bank)
@@ -496,10 +537,10 @@ func (m *Module) notSent(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if err != nil {
 		return err
 	}
-	if err := m.letGo(ctx, tx, keys, option{w, old}, p.Amount, p.Date); err != nil {
+	if err := m.letGo(ctx, tx, keys, option{way: w, cost: old}, p.Amount, p.Date); err != nil {
 		return err
 	}
-	if err := m.reserve(ctx, tx, keys, option{o.way, now}, p.Amount, p.Date); err != nil {
+	if err := m.reserve(ctx, tx, keys, option{way: o.way, cost: now}, p.Amount, p.Date); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE payments.payment SET state = 'approved', first_partner_id = partner_id, partner_id = $2, settings_number = $3, partner_fee = $4, moved_entry = $5, message_id = NULL, next_at = now(), version = version + 1 WHERE id = $1`,

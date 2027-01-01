@@ -143,6 +143,28 @@ func (s *Service) before(ctx context.Context, id uuid.UUID) (r inside.PartnerRes
 	return r, nil
 }
 
+// Came writes down what a partner asked us and what we said. People stay
+// hidden in it, as in all messages.
+func (s *Service) Came(ctx context.Context, partner uuid.UUID, service string, moves, test bool, reference, amount string, asked map[string]string, result, code string, took time.Duration, answered map[string]string) error {
+	id, err := uuid.NewV7()
+	if err != nil {
+		return err
+	}
+	sent, err := json.Marshal(hide(asked, hidden...))
+	if err != nil {
+		return err
+	}
+	told, err := json.Marshal(hide(answered, "name", "balance", "free"))
+	if err != nil {
+		return err
+	}
+	save, cancel := context.WithTimeout(context.WithoutCancel(ctx), saveTime)
+	defer cancel()
+	_, err = s.in.Pool.Exec(save, `INSERT INTO traffic.message (id, partner_id, service, moves_money, test, came, reference, amount, sent, result, code, took_ms, answered)
+		VALUES ($1, $2, $3, $4, $5, true, left($6, 60), left($7, 40), $8, $9, left($10, 60), $11, $12)`, id, partner, service, moves, test, reference, amount, string(sent), result, code, took.Milliseconds(), string(told))
+	return err
+}
+
 const pageOf = 50
 
 // Messages gives the record of a partner, the newest first.
@@ -150,7 +172,7 @@ func (s *Service) Messages(ctx context.Context, partner, before uuid.UUID, refer
 	if before == uuid.Nil {
 		before = uuid.Max
 	}
-	rows, err := s.in.Pool.Query(ctx, `SELECT id, began_at, service, test, reference, amount, took_ms, result, code, problem, sent, answered FROM traffic.message
+	rows, err := s.in.Pool.Query(ctx, `SELECT id, began_at, service, test, came, reference, amount, took_ms, result, code, problem, sent, answered FROM traffic.message
 		WHERE partner_id = $1 AND id < $2 AND ($3 = '' OR reference = $3) AND ($4 = '' OR coalesce(result, 'unknown') = $4) ORDER BY id DESC LIMIT $5`, partner, before, reference, result, pageOf+1)
 	if err != nil {
 		return out, err
@@ -164,7 +186,7 @@ func (s *Service) Messages(ctx context.Context, partner, before uuid.UUID, refer
 
 // Health counts the payments to a partner since a moment.
 func (s *Service) Health(ctx context.Context, partner uuid.UUID, since time.Time) (h inside.PartnerHealth, err error) {
-	const these = ` FROM traffic.message WHERE partner_id = $1 AND id >= platform.first_key_of($2) AND began_at >= $2 AND moves_money AND NOT test`
+	const these = ` FROM traffic.message WHERE partner_id = $1 AND id >= platform.first_key_of($2) AND began_at >= $2 AND moves_money AND NOT test AND NOT came`
 	if err := s.in.Pool.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE result = 'paid'), count(*) FILTER (WHERE result IN ('failed', 'not_sent')), count(*) FILTER (WHERE coalesce(result, 'unknown') = 'unknown'),
 		percentile_disc(0.5) WITHIN GROUP (ORDER BY took_ms)`+these, partner, since).Scan(&h.Payments, &h.Paid, &h.Failed, &h.Unknown, &h.UsualMs); err != nil {
 		return h, err
@@ -186,4 +208,17 @@ func (s *Service) Parts(ctx context.Context) error {
 	}
 	_, err := s.in.Pool.Exec(ctx, `SELECT platform.remove_old_parts()`)
 	return err
+}
+
+// Fetch reads a file of the day. It moves nothing, so it is not in the record;
+// the core keeps the file with who fetched it.
+func (s *Service) Fetch(ctx context.Context, f inside.PartnerFetch) inside.PartnerFile {
+	content, err := s.lines.Fetch(ctx, f.Line, f.Path)
+	switch {
+	case errors.Is(err, line.ErrNoFile):
+		return inside.PartnerFile{Problem: "not_there"}
+	case err != nil:
+		return inside.PartnerFile{Problem: line.Trouble(err)}
+	}
+	return inside.PartnerFile{Content: content}
 }

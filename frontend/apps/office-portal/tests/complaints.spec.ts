@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addAccount, addSavings } from '../../../tests/accounts';
+import { addAccount, plainSavings } from '../../../tests/accounts';
 import { addPerson, open, picture, pick } from '../../../tests/clients';
 import { approve, change, send, sendBack } from '../../../tests/people';
 import { expect, readable, readableTabs, test } from '../../../tests/quiet';
@@ -20,7 +20,7 @@ async function complain(page: Page, client: { id: string; name: string }, about:
 
 test('a client complains, gets money back and an answer', async ({ page }) => {
   const client = await addPerson(page, 'Rahel');
-  const account = await addAccount(page, client.id, await addSavings(page, `Complaint savings ${Date.now()}`), '500');
+  const account = await addAccount(page, client.id, await plainSavings(page), '500');
   await open(page, home);
   await readableTabs(page);
   await page.getByRole('link', { name: 'New complaint' }).click();
@@ -45,7 +45,7 @@ test('a client complains, gets money back and an answer', async ({ page }) => {
   await page.getByLabel('Result').selectOption('Client is right');
   await page.getByLabel('Answer to the client').fill('You are right. We give the 20 back.');
   await page.getByLabel('Money back').fill('20');
-  await expect(page.getByLabel('To the account')).toContainText('Complaint savings');
+  await expect(page.getByLabel('To the account')).toContainText('Plain savings');
   const first = await send(page);
   await sendBack(first, 'Say sorry first');
   await open(page, `/office/administration/to-check/${first}`);

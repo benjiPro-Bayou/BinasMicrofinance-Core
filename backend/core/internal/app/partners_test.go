@@ -2,8 +2,11 @@ package app
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // settingsOf are settings of a switch to which clients can send and which pays in.
@@ -141,6 +144,9 @@ func TestPartners(t *testing.T) {
 	s.put(biller, with(form, object{"code": "WATER", "name": "Water company", "type": "biller"}), "")
 	bills := object{"arrives": "live", "number_name": "Meter number", "number_least": 8, "number_most": 10, "number_signs": "digits", "check_digit": "none", "amount": "exact", "late": "accept", "again_hours": 24, "proof": "reference"}
 	water := with(changed(1, object{"service": "bill"}), object{"bills": bills})
+	s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": water}, "value_wrong") // nobody says how much
+	water["services"].([]object)[0]["reads"] = []object{{"what": "amount", "theirs": "bill.open"}}
+	s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": partOf(water, "fees", object{"commission_percent": "1", "commission_kept": true})}, "value_wrong")
 	for expected, change := range map[string]object{"value_wrong": {"arrives": "none"}, "field_missing": {"late": "charge"}, "limits_order": {"least": "10", "most": "5"}} {
 		s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": with(water, object{"bills": with(bills, change)})}, expected)
 	}
@@ -211,4 +217,65 @@ func TestNoPlayedPartnerLive(t *testing.T) {
 	s.app.cfg.Environment = "test"
 	s.does("/partners/"+id+"/settings", body, "")
 	s.expect("no address needed", words(s.read("/partners/" + id)["missing"]), "[contract]")
+}
+
+// A partner that takes and leaves files (A19.1), and settings that go from one
+// system to another without keys and with the ledger accounts there.
+func TestPartnerWithFilesAndCopies(t *testing.T) {
+	t.Parallel()
+	s := signedIn(t, "2026-12-24")
+	path := "/partners/" + newID()
+	s.put(path, object{"version": 0, "code": "FILES", "name": "Bank with files", "type": "bank", "country": "ET", "contact_technical": "x", "contact_money": "x", "contract_from": "2026-12-01", "contract_until": "2028-11-30"}, "")
+	const hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+	send := with(service("send", "debit", []string{"teller"}), object{"path": "/in/{reference}.csv", "answer_path": "/out/{reference}.csv"})
+	status := with(service("status", "none", nil), object{"path": "/out/{first_reference}.csv"})
+	base := with(partOf(s.settingsOf(), "connection", object{"type": "files", "test_address": "sftp://test.bank.example/binas", "live_address": "sftp://live.bank.example/binas", "sign_in": "key", "token_path": "", "signed": false, "host_key": hostKey,
+		"daily_files": []object{{"kind": "partner_report", "path": "/reports/{date}.csv"}}}), object{"services": []object{send, status}})
+	in := func(number int, settings object, expected string) {
+		t.Helper()
+		s.does(path+"/settings", object{"number": number, "note": "As in the contract", "settings": settings}, expected)
+	}
+	for _, x := range []struct {
+		expected string
+		settings object
+	}{
+		{"field_missing", partOf(base, "connection", object{"host_key": ""})},
+		{"value_wrong", partOf(base, "connection", object{"host_key": "ssh-ed25519 something"})},
+		{"value_wrong", partOf(base, "connection", object{"sign_in": "oauth2", "token_path": "/token"})},
+		{"value_wrong", partOf(base, "connection", object{"signed": true})},
+		{"value_wrong", partOf(base, "connection", object{"daily_files": []object{{"kind": "bill_file", "path": "/../{date}.csv"}}})},
+		{"value_wrong", partOf(base, "connection", object{"daily_files": []object{{"kind": "bill_file", "path": "/{day}.csv"}}})},
+		{"service_twice", partOf(base, "connection", object{"daily_files": []object{{"kind": "bill_file", "path": "/a.csv"}, {"kind": "bill_file", "path": "/b.csv"}}})},
+		{"value_wrong", with(base, object{"services": []object{with(send, object{"path": "/in/today.csv"}), status}})},
+		{"value_wrong", with(base, object{"services": []object{with(send, object{"answer_path": "/out/{password}.csv"}), status}})},
+		{"value_wrong", with(base, object{"services": []object{send, with(status, object{"path": "/out/{reference}.csv"})}})},
+		{"value_wrong", with(base, object{"services": []object{send, status, service("name_check", "none", nil)}})},
+		{"value_wrong", partOf(s.settingsOf(), "connection", object{"daily_files": []object{{"kind": "bill_file", "path": "/a.csv"}}})},
+	} {
+		in(0, x.settings, x.expected)
+	}
+	in(0, base, "")
+	s.expect("nothing is missing", words(s.read(path)["missing"]), "[]")
+
+	f := s.read(path + "/settings/1/copy")
+	s.expect("the name of the file", words(f["name"]), "partner-files-version-1.json")
+	if code, _ := s.send("GET", path+"/settings/2/copy", nil, uuid.Nil); code != 404 {
+		t.Errorf("a version that is not there: %d", code)
+	}
+	content := f["content"].(string)
+	if clearing := s.account("22310"); strings.Contains(content, clearing) || !strings.Contains(content, `"22310"`) {
+		t.Errorf("accounts go by their codes: %s", content)
+	}
+	out := s.does("/partner-settings/copies", object{"content": content}, "")
+	s.expect("what came back", words(out["partner_code"], out["number"], out["not_found"]), "FILES 1 []")
+	// The settings are as good as before, and a second version of them is saved.
+	in(1, out["settings"].(object), "")
+	here, there := s.read(path + "?settings=1")["settings"].(object), s.read(path + "?settings=2")["settings"].(object)
+	s.expect("the same connection", words(here["connection"]), words(there["connection"]))
+	s.expect("the same accounts", words(len(here["money"].(object)["accounts"].([]any))), words(len(there["money"].(object)["accounts"].([]any))))
+
+	out = s.does("/partner-settings/copies", object{"content": strings.Replace(content, `"22310"`, `"99999"`, 1)}, "")
+	s.expect("an account that is not here", words(out["not_found"], len(out["settings"].(object)["money"].(object)["accounts"].([]any))), "[99999] 8")
+	s.does("/partner-settings/copies", object{"content": `{"form":"other"}`}, "copy_unreadable")
+	s.does("/partner-settings/copies", object{"content": "no file"}, "copy_unreadable")
 }

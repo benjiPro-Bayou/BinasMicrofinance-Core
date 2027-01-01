@@ -27,12 +27,12 @@ set_release() {
   mv "$home/env.new" "$home/env"
 }
 start() { "${compose[@]}" up -d --no-deps --wait --wait-timeout 45 "$1"; }
-# The message, the report and the partner program are not behind the entry:
+# The message and the report program are not behind the entry:
 # nobody outside asks them. Their own health checks say whether they work.
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$("${compose[@]}" ps -q "$1")" 2> /dev/null)" = healthy ]; }
 # What the entry sees: "UP" or "DOWN", and the answers with status 5xx so far.
 entry() {
-  if [ "$program" = message ] || [ "$program" = report ] || [ "$program" = partner ]; then
+  if [ "$program" = message ] || [ "$program" = report ]; then
     if [ "$2" = status ]; then healthy "$1" && echo UP || echo DOWN; else healthy "$1" && echo 0 || echo 1000; fi
     return
   fi

@@ -32,7 +32,7 @@ export function Messages({ id }: { id: string }) {
       {list.data?.away && <Note tone="wait">The program that talks to partners does not answer now, so its messages cannot be shown.</Note>}
       <Table label="Messages" rows={list.data?.items} rowKey={(m) => m.id} problem={list.problem?.text} empty="None here." columns={[
         { name: 'Time', cell: (m) => <span className="whole">{fullTime(m.at)}</span> },
-        { name: 'Service', cell: (m) => <>{services[m.service]}{m.test && <small>, test</small>}</> },
+        { name: 'Service', cell: (m) => <>{services[m.service]}{m.came && <small>, they asked us</small>}{m.test && <small>, test</small>}</> },
         { name: 'Reference', cell: (m) => <span className="num">{m.reference}</span> },
         { name: 'Amount', right: true, cell: (m) => m.amount && <span className="num">{amount(m.amount)}</span> },
         { name: 'Took', right: true, cell: (m) => m.took_ms !== undefined && `${m.took_ms} ms` },
@@ -42,9 +42,9 @@ export function Messages({ id }: { id: string }) {
       <NewestFirst pages={pages} next={list.data?.next} />
       {open && (
         <Dialog title={`${services[open.service]}, ${open.reference}`} onClose={() => setOpen(undefined)}>
-          <h3>What we sent</h3>
+          <h3>{open.came ? 'What they asked' : 'What we sent'}</h3>
           <pre className="query" tabIndex={0}>{open.sent || 'Nothing'}</pre>
-          <h3>What came back</h3>
+          <h3>{open.came ? 'What we answered' : 'What came back'}</h3>
           <pre className="query" tabIndex={0}>{open.answered || 'Nothing'}</pre>
         </Dialog>
       )}
