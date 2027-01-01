@@ -63,6 +63,7 @@ func regularJobs(m *accounts.Module, s *shares.Module, l *loans.Module, p *phone
 			own["interest_out"],
 			own["deposits"],
 			own["unused"],
+			own["monthly"],
 			own["provisions"],
 			own["provisions_sums"],
 			{Name: "savings_sums", Text: "Add up what came and went in savings and deposits", Whole: accounts.AddUpDay},

@@ -5,7 +5,7 @@
 domain = "binas.internal"        # only inside; nobody outside sees it
 institutions = ["sample"]
 hosts = ["core.example.et"]      # what the staff type in the browser
-client_hosts = ["app.example.et"] # what the app of the clients asks
+client_hosts = ["app.example.et"] # what the app of the clients asks, and where online banking is
 staff_networks = ["10.20.0.0/16"] # offices and the VPN of the staff
 admin_networks = ["10.1.9.0/28", "10.2.9.0/28"] # the VPN of the administrators
 name_servers = ["10.1.0.2", "10.2.0.2"]
@@ -23,6 +23,7 @@ partner = "1.0.0"
 client = "1.0.0"
 office_portal = "1.0.0"
 branch_portal = "1.0.0"
+online_portal = "1.0.0"
 
 [limits]
 database_memory = "64GB"         # a quarter of the memory of the machine

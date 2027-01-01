@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { t } from '@binas/languages';
 import { Button, Facts, Field, FormCard, Group, H, Note, P, Row, Screen, Select, Switch, buzz } from '@binas/ui-mobile';
+import { paperName, uses } from '@binas/client-parts';
 import { newId } from '../../data/id';
 import { useMine } from '../../data/mine';
 import type { Input, MyData as Data, Permission } from '../../data/server';
@@ -10,14 +11,6 @@ import { useGo } from '../../navigation/go';
 import { Go, failed, loaded } from '../loaded';
 import { dayText, useWork, why } from '../say';
 import { fields, until } from '../words';
-
-/** An ID comes with its own name from the country, other papers only with their kind. */
-const paperName = (kind: string) => ({ identity: () => t('ID'), photo: () => t('Photo'), signature: () => t('Signature'), address: () => t('Proof of the address'), income: () => t('Proof of income'), other: () => t('Another paper') } as Record<string, () => string>)[kind]?.() ?? kind;
-const uses = (): Record<Permission['what'], [string, string]> => ({
-  offers: [t('Offers'), t('We may send you messages with offers.')],
-  bureau: [t('Credit bureau'), t('We may ask about your loans elsewhere when you want a loan.')],
-  partners: [t('Partners'), t('Partners may use your data for their own offers.')],
-});
 
 /** What is known about the client, and for what it may be used. */
 export function MyData() {

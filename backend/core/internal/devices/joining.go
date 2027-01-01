@@ -90,7 +90,7 @@ func clean(f *inside.PhoneFacts) error {
 			return no("phone_facts", "the app did not say what phone this is")
 		}
 	}
-	if f.System != "android" && f.System != "ios" {
+	if f.System != "android" && f.System != "ios" && f.System != webSystem {
 		return no("phone_facts", "the system must be android or ios")
 	}
 	return nil
@@ -120,7 +120,7 @@ func known(ctx context.Context, i *program.Institution, k *personal.Keys, key []
 		return id, "", err
 	}
 	err = i.Pool.QueryRow(ctx, `
-		INSERT INTO devices.phone (id, number, public_key, hint, model, system, system_version, app_version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO devices.phone (id, number, public_key, hint, model, system, system_version, app_version) VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), nullif($8, ''))
 		ON CONFLICT (public_key) DO UPDATE SET hint = coalesce(excluded.hint, phone.hint), model = excluded.model, system_version = excluded.system_version, app_version = excluded.app_version, last_at = clock_timestamp()
 		RETURNING id, number`, id, newNumber(), key, hint(k, f), f.Model, f.System, f.SystemVersion, f.AppVersion).Scan(&id, &number)
 	return id, number, err
@@ -167,65 +167,69 @@ var username = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{3,39}$`)
 // Joins begins for a client who has no access yet, or who lost everything. What
 // it chooses counts only after staff saw the ID and the face.
 func (m *Module) Joins(ctx context.Context, i *program.Institution, in inside.PhoneJoin) (out inside.PhoneTry, err error) {
-	return m.begin(ctx, i, in.Key, in.Phone, in.Origin, inside.SignsJoin, in.Proof, []string{in.Account, in.Username}, func(k *personal.Keys, a *attempt) error {
-		a.language = in.Language
-		if err := m.tries(ctx, i.Pool, a.phone, uuid.Nil, coreapi.UseJoin); err != nil {
-			return err
-		}
-		a.username = strings.ToLower(strings.TrimSpace(in.Username))
-		if !username.MatchString(a.username) {
-			return noNameForm
-		}
-		found, err := accounts.WithNumbers(ctx, i.Pool, []string{in.Account})
-		if err != nil {
-			return err
-		}
-		account, there := found[in.Account]
-		if !there {
-			return m.wrongJoin(ctx, i.Pool, a, in.Origin)
-		}
-		all, err := accounts.Briefs(ctx, i.Pool, []uuid.UUID{account})
-		if err != nil {
-			return err
-		}
-		b := all[account]
-		who, err := clients.Shorts(ctx, i.Pool, []uuid.UUID{b.Client})
-		if err != nil {
-			return err
-		}
-		if who[b.Client].Kind != coreapi.ClientPersonKind {
-			return noCompany
-		}
-		if alone, _, err := accounts.OnlyOf(ctx, i.Pool, account, b.Client); err != nil {
-			return err
-		} else if !alone {
-			return noJoint
-		}
-		a.client = b.Client
-		if err := m.tries(ctx, i.Pool, uuid.Nil, a.client, coreapi.UseJoin); err != nil {
-			return err
-		}
-		same, err := clients.Same(ctx, i.Pool, k, a.client, clients.Says{First: in.FirstName, Last: in.LastName, Mobile: in.Mobile, Email: in.Email})
-		if err != nil {
-			return err
-		}
-		if !same || b.Status != coreapi.AccountActive || who[b.Client].Status != coreapi.ClientActive {
-			return m.wrongJoin(ctx, i.Pool, a, in.Origin)
-		}
-		taken := false
-		if err := i.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT FROM devices.access WHERE username = $1 AND client_id <> $2)`, a.username, a.client).Scan(&taken); err != nil {
-			return err
-		}
-		if taken {
-			return noName
-		}
-		if err := access.PasswordOfClient(in.Password, a.username, in.FirstName, in.LastName); err != nil {
-			return forApp(err)
-		}
-		a.kind, a.code = "join", access.JoinCode
-		a.password, err = m.Access.Slow(ctx, k, ofPassword, in.Password)
+	return m.begin(ctx, i, in.Key, in.Phone, in.Origin, inside.SignsJoin, in.Proof, []string{in.Account, in.Username}, func(k *personal.Keys, a *attempt) error { return m.joins(ctx, i, k, a, in) })
+}
+
+// joins looks whether the account, the names and the number fit together, and
+// takes what the client chose.
+func (m *Module) joins(ctx context.Context, i *program.Institution, k *personal.Keys, a *attempt, in inside.PhoneJoin) (err error) {
+	a.language = in.Language
+	if err := m.tries(ctx, i.Pool, a.phone, uuid.Nil, coreapi.UseJoin); err != nil {
 		return err
-	})
+	}
+	a.username = strings.ToLower(strings.TrimSpace(in.Username))
+	if !username.MatchString(a.username) {
+		return noNameForm
+	}
+	found, err := accounts.WithNumbers(ctx, i.Pool, []string{in.Account})
+	if err != nil {
+		return err
+	}
+	account, there := found[in.Account]
+	if !there {
+		return m.wrongJoin(ctx, i.Pool, a, in.Origin)
+	}
+	all, err := accounts.Briefs(ctx, i.Pool, []uuid.UUID{account})
+	if err != nil {
+		return err
+	}
+	b := all[account]
+	who, err := clients.Shorts(ctx, i.Pool, []uuid.UUID{b.Client})
+	if err != nil {
+		return err
+	}
+	if who[b.Client].Kind != coreapi.ClientPersonKind {
+		return noCompany
+	}
+	if alone, _, err := accounts.OnlyOf(ctx, i.Pool, account, b.Client); err != nil {
+		return err
+	} else if !alone {
+		return noJoint
+	}
+	a.client = b.Client
+	if err := m.tries(ctx, i.Pool, uuid.Nil, a.client, coreapi.UseJoin); err != nil {
+		return err
+	}
+	same, err := clients.Same(ctx, i.Pool, k, a.client, clients.Says{First: in.FirstName, Last: in.LastName, Mobile: in.Mobile, Email: in.Email})
+	if err != nil {
+		return err
+	}
+	if !same || b.Status != coreapi.AccountActive || who[b.Client].Status != coreapi.ClientActive {
+		return m.wrongJoin(ctx, i.Pool, a, in.Origin)
+	}
+	taken := false
+	if err := i.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT FROM devices.access WHERE username = $1 AND client_id <> $2)`, a.username, a.client).Scan(&taken); err != nil {
+		return err
+	}
+	if taken {
+		return noName
+	}
+	if err := access.PasswordOfClient(in.Password, a.username, in.FirstName, in.LastName); err != nil {
+		return forApp(err)
+	}
+	a.kind, a.code = "join", access.JoinCode
+	a.password, err = m.Access.Slow(ctx, k, ofPassword, in.Password)
+	return err
 }
 
 // forApp turns what is wrong in a form into an answer for the app.
@@ -360,27 +364,40 @@ func (m *Module) start(ctx context.Context, i *program.Institution, k *personal.
 	return out, nil
 }
 
-var codeOf = map[string]string{"join": access.JoinCode, "new_phone": access.NewPhoneCode, "pin": access.ForgotCode, "password": access.ForgotCode}
+var codeOf = map[string]string{"join": access.JoinCode, "new_phone": access.NewPhoneCode, "web_join": access.JoinCode, webKind: access.NewPhoneCode, "web_in": access.WebCode, "pin": access.ForgotCode, "password": access.ForgotCode}
 
 func (m *Module) sends(ctx context.Context, i *program.Institution, k *personal.Keys, a attempt) (out inside.PhoneTry, err error) {
-	mobile, _, language, err := clients.Contact(ctx, i.Pool, k, a.client)
+	if app, err := asksApp(ctx, i.Pool, a); err != nil {
+		return out, err
+	} else if app {
+		out.By = byApp
+	} else if out, err = m.sendsCode(ctx, i, k, a.client, codeOf[a.kind], a.language); err != nil {
+		return out, err
+	}
+	out.Kind, out.Step, out.Number, out.Client = a.kind, inside.StepCode, a.number, a.client
+	return out, nil
+}
+
+// sendsCode sends an SMS to the phone that the branch knows.
+func (m *Module) sendsCode(ctx context.Context, i *program.Institution, k *personal.Keys, client uuid.UUID, kind, speaks string) (out inside.PhoneTry, err error) {
+	mobile, _, language, err := clients.Contact(ctx, i.Pool, k, client)
 	if err != nil {
 		return out, err
 	}
 	if mobile.Reveal() == "" {
 		return out, noMobile
 	}
-	if a.language != "" {
-		language = a.language
+	if speaks != "" {
+		language = speaks
 	}
-	sent, err := access.SendCode(ctx, m.Messages, i, access.Person{Kind: change.Client, ID: a.client}, codeOf[a.kind], mobile, language)
+	sent, err := access.SendCode(ctx, m.Messages, i, access.Person{Kind: change.Client, ID: client}, kind, mobile, language)
 	switch {
 	case errors.Is(err, access.ErrTooManyCodes):
 		return out, noCodes
 	case err != nil:
 		return out, errors.Join(err, noSMS)
 	}
-	return inside.PhoneTry{Kind: a.kind, Step: inside.StepCode, Number: a.number, Client: a.client, Until: &sent.EndsAt, TestCode: sent.TestCode}, nil
+	return inside.PhoneTry{By: bySMS, End: mobile.String(), Until: &sent.EndsAt, TestCode: sent.TestCode}, nil
 }
 
 func attempts(ctx context.Context, q database.Querier, token, lock string) (a attempt, err error) {
@@ -427,13 +444,23 @@ func (m *Module) Code(ctx context.Context, i *program.Institution, in inside.Pho
 	if err != nil {
 		return out, err
 	}
+	if a.kind == "web_in" { // opens a session and not a next step
+		return out, noStep
+	}
 	next := inside.StepPIN
 	if a.kind == "password" {
 		next = inside.StepPassword
 	}
+	k, err := i.Keys(ctx)
+	if err != nil {
+		return out, err
+	}
 	err = access.CheckCode(ctx, i, access.Person{Kind: change.Client, ID: a.client}, strings.ReplaceAll(strings.TrimSpace(in.Code), " ", ""), func(tx pgx.Tx) error {
 		if a, err = at(ctx, tx, in.Token, `FOR UPDATE OF a`, inside.StepCode); err != nil {
 			return err
+		}
+		if a.kind == "web_join" || a.kind == webKind { // online banking has no PIN
+			return m.register(ctx, tx, k, &a)
 		}
 		return step(ctx, tx, &a, next)
 	}, codeOf[a.kind])
@@ -443,7 +470,7 @@ func (m *Module) Code(ctx context.Context, i *program.Institution, in inside.Pho
 	if err != nil {
 		return out, err
 	}
-	return inside.PhoneTry{Kind: a.kind, Step: a.step, Number: a.number, Client: a.client}, nil
+	return m.Look(ctx, i, inside.PhoneToken{Token: in.Token})
 }
 
 // checkPIN refuses a PIN that others guess: one sign again and again, signs
@@ -486,8 +513,12 @@ func (m *Module) PIN(ctx context.Context, i *program.Institution, in inside.Phon
 	if err != nil {
 		return out, err
 	}
+	has := false // who used only online banking chooses the first PIN now
+	if err := i.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT FROM devices.access WHERE client_id = $1 AND pin IS NOT NULL)`, a.client).Scan(&has); err != nil {
+		return out, err
+	}
 	slow := ""
-	if a.kind == "new_phone" {
+	if a.kind == "new_phone" && has {
 		if err := m.pin(ctx, i, k, a.client, a.phone, a.registration, in.PIN); err != nil {
 			return out, err
 		}
@@ -580,11 +611,14 @@ func (m *Module) register(ctx context.Context, tx pgx.Tx, k *personal.Keys, a *a
 	}
 	r := registration{client: a.client, office: all[a.client].Office, number: a.number}
 	r.Id, r.PhoneId, r.Last4 = id, a.phone, last4(a.number)
-	what := coreapi.UseJoin
-	if a.kind == "new_phone" {
+	what, kind := coreapi.UseJoin, a.kind
+	if a.kind == "new_phone" || a.kind == webKind {
 		what = coreapi.UseNewPhone
 	}
-	active, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active'`, a.client)
+	if a.kind == "web_join" {
+		kind = webKind
+	}
+	active, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active'`+notWeb, a.client)
 	if err != nil {
 		return err
 	}
@@ -596,7 +630,7 @@ func (m *Module) register(ctx context.Context, tx pgx.Tx, k *personal.Keys, a *a
 		return err
 	}
 	if _, err := record.Save(ctx, tx, c, audit.Line{Record: Registration, ID: id, Office: r.office}, 0, nil, func() (*map[string]any, error) { return line(ctx, tx, id) }, func() error {
-		_, err := tx.Exec(ctx, `INSERT INTO devices.registration (id, phone_id, client_id, office_id, kind, state, version, change_id) VALUES ($1, $2, $3, $4, $5, 'started', 1, $6)`, id, a.phone, a.client, r.office, a.kind, c.ID)
+		_, err := tx.Exec(ctx, `INSERT INTO devices.registration (id, phone_id, client_id, office_id, kind, state, version, change_id) VALUES ($1, $2, $3, $4, $5, 'started', 1, $6)`, id, a.phone, a.client, r.office, kind, c.ID)
 		return err
 	}); err != nil {
 		return err
@@ -663,7 +697,7 @@ func (m *Module) Look(ctx context.Context, i *program.Institution, in inside.Pho
 		out.Shown, out.Until = shown, &until
 	}
 	if !rule.BranchOnly {
-		if shown > 0 && a.kind == "new_phone" {
+		if shown > 0 && (a.kind == "new_phone" || a.kind == webKind) {
 			out.Proofs = append(out.Proofs, string(coreapi.ProofOldPhone))
 		}
 		out.Proofs = append(out.Proofs, string(coreapi.ProofPapers))
@@ -751,14 +785,14 @@ func (m *Module) Questions(ctx context.Context, i *program.Institution, in insid
 		return out, err
 	}
 	rows, err := i.Pool.Query(ctx, `
-		SELECT q.id, n.client_id, q.number, p.model, q.asked_at, q.yes_until, n.state = 'waiting' AND n.proof = 'old_phone' AND NOT n.crowded AND q.yes_until > clock_timestamp()
+		SELECT q.id, n.client_id, q.number, p.model, q.asked_at, q.yes_until, n.state = 'waiting' AND n.proof = 'old_phone' AND NOT n.crowded AND q.yes_until > clock_timestamp(), n.kind = 'web'
 		FROM devices.question q JOIN devices.registration o ON o.id = q.asked_id JOIN devices.registration n ON n.id = q.registration_id JOIN devices.phone p ON p.id = n.phone_id
 		WHERE o.phone_id = $1 AND o.state = 'active' AND q.answer IS NULL AND n.state IN ('started', 'waiting') ORDER BY q.id DESC LIMIT 20`, phone)
 	if err != nil {
 		return out, err
 	}
 	var q inside.PhoneQuestion
-	_, err = pgx.ForEachRow(rows, []any{&q.ID, &q.Client, &q.Shown, &q.Model, &q.AskedAt, &q.YesUntil, &q.MayYes}, func() error { out.Items = append(out.Items, q); return nil })
+	_, err = pgx.ForEachRow(rows, []any{&q.ID, &q.Client, &q.Shown, &q.Model, &q.AskedAt, &q.YesUntil, &q.MayYes, &q.Web}, func() error { out.Items = append(out.Items, q); return nil })
 	return out, err
 }
 

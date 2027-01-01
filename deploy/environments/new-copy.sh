@@ -83,6 +83,8 @@ OFFICE_PORTAL_A_RELEASE=$release
 OFFICE_PORTAL_B_RELEASE=$release
 BRANCH_PORTAL_A_RELEASE=$release
 BRANCH_PORTAL_B_RELEASE=$release
+ONLINE_PORTAL_A_RELEASE=$release
+ONLINE_PORTAL_B_RELEASE=$release
 ENV
 
 compose=(docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml")
@@ -116,7 +118,7 @@ export PARTNER_RELEASE=$release
 export CLIENT_RELEASE=$release
 "${compose[@]}" run --rm -T client-owner migrate
 "${compose[@]}" run --rm -T client-owner install --institution sample
-"${compose[@]}" up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b client-a client-b office-portal-a office-portal-b branch-portal-a branch-portal-b entry
+"${compose[@]}" up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b client-a client-b office-portal-a office-portal-b branch-portal-a branch-portal-b online-portal-a online-portal-b entry
 # The first two administrators choose their passwords with these codes, which
 # end after one day. This command gives a new one until then. They are samples:
 # their phone numbers belong to nobody.
@@ -126,4 +128,4 @@ for person in "abel.desta Abel Desta +251900000001" "hana.tesfaye Hana Tesfaye +
   "${compose[@]}" run --rm -T core-worker add-administrator --institution sample --username "$user" \
     --first-name "$first" --last-name "$last" --phone "$phone" $([ "${BINAS_TEST_SENDER:-off}" = on ] || echo --authenticator)
 done
-echo "the $copy copy runs release $release on http://${BINAS_PORT:-127.0.0.1:8080}/office and /branch"
+echo "the $copy copy runs release $release on http://${BINAS_PORT:-127.0.0.1:8080}/office, /branch and /online"

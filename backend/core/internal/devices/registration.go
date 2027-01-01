@@ -164,7 +164,7 @@ func (m *Module) letIn(ctx context.Context, tx pgx.Tx, k *personal.Keys, c chang
 			return false, m.alert(ctx, tx, k, coreapi.AlertManyClients, coreapi.HappenedWaits, r)
 		}
 	}
-	rest, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.id <> $2 AND r.state IN ('started', 'waiting', 'active') ORDER BY r.id FOR UPDATE OF r`, r.client, r.Id)
+	rest, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.id <> $2 AND r.state IN ('started', 'waiting', 'active') AND (r.kind = 'web') = $3 ORDER BY r.id FOR UPDATE OF r`, r.client, r.Id, r.web())
 	if err != nil {
 		return false, err
 	}
@@ -192,13 +192,16 @@ func (m *Module) letIn(ctx context.Context, tx pgx.Tx, k *personal.Keys, c chang
 	}
 	// What a client chose while joining counts from now on.
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO devices.access (client_id, username, password, pin)
-		SELECT client_id, username, password, pin FROM devices.attempt WHERE registration_id = $1 AND kind = 'join' AND step = 'waiting'
-		ON CONFLICT (client_id) DO UPDATE SET username = excluded.username, password = excluded.password, pin = excluded.pin,
+		INSERT INTO devices.access AS s (client_id, username, password, pin)
+		SELECT client_id, username, password, pin FROM devices.attempt WHERE registration_id = $1 AND kind IN ('join', 'web_join') AND step = 'waiting'
+		ON CONFLICT (client_id) DO UPDATE SET username = excluded.username, password = excluded.password, pin = coalesce(excluded.pin, s.pin),
 			password_wrong = 0, password_until = NULL, pin_wrong = 0, pin_until = NULL, pin_locks = 0, set_at = now()`, r.Id); err != nil {
 		if database.Constraint(err) == "access_username" {
 			return false, problem("phone_username", "somebody else took this user name meanwhile; the client has to join again")
 		}
+		return false, err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE devices.access s SET pin = a.pin, set_at = now() FROM devices.attempt a WHERE a.registration_id = $1 AND a.kind = 'new_phone' AND a.pin IS NOT NULL AND s.client_id = a.client_id AND s.pin IS NULL`, r.Id); err != nil {
 		return false, err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE devices.attempt SET step = 'done', password = NULL, pin = NULL WHERE registration_id = $1`, r.Id); err != nil {
@@ -208,7 +211,11 @@ func (m *Module) letIn(ctx context.Context, tx pgx.Tx, k *personal.Keys, c chang
 	if lower != nil {
 		words = "Until " + lower.Words() + " at most " + *rule.Currency + " " + rule.DayMost + " can leave in one day."
 	}
-	_, err = m.Tell(ctx, tx, k, r.client, opened, func(string) map[string]string { return map[string]string{"model": r.Model, "lower": words} })
+	about, fields := opened, map[string]string{"model": r.Model, "lower": words}
+	if r.web() {
+		about, fields = webOpened, map[string]string{"lower": words}
+	}
+	_, err = m.Tell(ctx, tx, k, r.client, about, func(string) map[string]string { return fields })
 	return true, err
 }
 
@@ -242,13 +249,13 @@ func lower(r registration, rule coreapi.PhoneRule, today day.Date) (yes bool, un
 // checkPayment holds the lower limit of a new phone or of one with a changed
 // system, for everything that left from the app on this day together.
 func checkPayment(ctx context.Context, tx pgx.Tx, c change.Record, p accounts.Payment) (accounts.After, error) {
-	if p.Channel != coreapi.ChannelApp || !p.Amount.IsNegative() || p.To == p.Client || p.Kind != coreapi.MoveWithdrawal && p.Kind != coreapi.MoveTransfer {
+	if p.Channel != coreapi.ChannelApp && p.Channel != coreapi.ChannelWeb || !p.Amount.IsNegative() || p.To == p.Client || p.Kind != coreapi.MoveWithdrawal && p.Kind != coreapi.MoveTransfer {
 		return nil, nil
 	}
 	if err := hold(ctx, tx, p.Client); err != nil {
 		return nil, err
 	}
-	list, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active'`, p.Client)
+	list, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active' AND (r.kind = 'web') = $2`, p.Client, p.Channel == coreapi.ChannelWeb)
 	if err != nil || len(list) == 0 {
 		return nil, err
 	}
@@ -274,7 +281,7 @@ func checkPayment(ctx context.Context, tx pgx.Tx, c change.Record, p accounts.Pa
 	}
 	sum := p.Amount.Neg()
 	for _, t := range taken {
-		if t.Channel == coreapi.ChannelApp && t.Day == c.BusinessDate {
+		if t.Channel == p.Channel && t.Day == c.BusinessDate {
 			sum = sum.Add(t.Amount)
 		}
 	}
@@ -304,11 +311,15 @@ func note(ctx context.Context, q database.Querier, u use) error {
 	if err != nil {
 		return err
 	}
+	var phone *uuid.UUID
+	if u.phone != uuid.Nil {
+		phone = &u.phone
+	}
 	if len(u.origin) > 100 {
 		u.origin = u.origin[:100]
 	}
 	_, err = q.Exec(ctx, `INSERT INTO devices.use (id, phone_id, registration_id, client_id, what, result, text, origin, change_id) VALUES ($1, $2, $3, $4, $5, $6, nullif($7, ''), nullif($8, ''), $9)`,
-		id, u.phone, u.registration, u.client, u.what, u.result, u.text, u.origin, u.change)
+		id, phone, u.registration, u.client, u.what, u.result, u.text, u.origin, u.change)
 	return err
 }
 
@@ -329,13 +340,21 @@ func Made(ctx context.Context, tx pgx.Tx, c change.Record, registration uuid.UUI
 	return err
 }
 
+// place is how the audit trail calls where a change came from.
+func (r registration) place() string {
+	if r.web() {
+		return "online banking"
+	}
+	return "phone " + r.Last4
+}
+
 // clientChange starts a change that a client makes. The trail names the phone.
 func clientChange(ctx context.Context, tx pgx.Tx, r registration, name action.Name) (change.Record, error) {
 	date, err := organisation.HoldBusinessDate(ctx, tx)
 	if err != nil {
 		return change.Record{}, err
 	}
-	return change.Direct(ctx, tx, name, change.Actor{Kind: change.Client, ID: r.client, Origin: "phone " + r.Last4}, date, change.OwnAccount)
+	return change.Direct(ctx, tx, name, change.Actor{Kind: change.Client, ID: r.client, Origin: r.place()}, date, change.OwnAccount)
 }
 
 // byClient does the same and writes it into the history of the phone.

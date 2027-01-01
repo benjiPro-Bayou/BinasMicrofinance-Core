@@ -105,7 +105,7 @@ export function Phones() {
   const { list, w } = usePhones();
   const row = (p: PhoneOfClient) => {
     const open = ['active', 'started', 'waiting'].includes(p.state);
-    return <Row key={p.registration} icon="smartphone" title={p.this ? t('This phone') : p.model} sub={[p.this ? p.model : '', p.number, p.until ? t('until {when}', { when: dayText(p.until) }) : p.since ? t('since {when}', { when: dayText(p.since) }) : ''].filter(Boolean).join(', ')} chip={[p.state === 'active' ? 'good' : p.state === 'blocked' || p.state === 'refused' ? 'bad' : 'info', STATE[p.state]?.() ?? p.state]} right={null} onPress={open ? () => go.to('PhoneLost', { registration: p.registration }) : undefined} />;
+    return <Row key={p.registration} icon={p.web ? 'lock-keyhole' : 'smartphone'} title={p.this ? t('This phone') : p.web ? t('Online banking') : p.model} sub={[p.this ? p.model : '', p.number, p.until ? t('until {when}', { when: dayText(p.until) }) : p.since ? t('since {when}', { when: dayText(p.since) }) : ''].filter(Boolean).join(', ')} chip={[p.state === 'active' ? 'good' : p.state === 'blocked' || p.state === 'refused' ? 'bad' : 'info', STATE[p.state]?.() ?? p.state]} right={null} onPress={open ? () => go.to('PhoneLost', { registration: p.registration }) : undefined} />;
   };
   return (
     <Screen title={t('My phones')} onBack={go.back}>
@@ -125,16 +125,16 @@ export function PhoneLost() {
   const [asks, setAsks] = useState(false);
   const p = list?.find((x) => x.registration === registration);
   if (!p) return <Screen title={t('Phone')} onBack={go.back}>{w.error ? <Note kind="bad">{w.error}</Note> : <P center>{t('One moment')}</P>}</Screen>;
-  if (asks) return <PinPage title={t('Enter your PIN')} sub={p.this ? t('To take this phone out.') : t('To block the phone.')} onBack={() => setAsks(false)} onFull={async (pin) => {
+  if (asks) return <PinPage title={t('Enter your PIN')} sub={p.this ? t('To take this phone out.') : p.web ? t('To block online banking.') : t('To block the phone.')} onBack={() => setAsks(false)} onFull={async (pin) => {
     try { await session.stopPhone(p, p.this ? 'by_client' : what, pin); } catch (e) { return why(e); }
-    showBanner(p.this ? t('This phone was taken out.') : t('The phone is blocked.'), '', 'smartphone');
+    showBanner(p.this ? t('This phone was taken out.') : p.web ? t('Online banking is blocked.') : t('The phone is blocked.'), '', 'smartphone');
     if (!p.this) go.back();
   }} />;
   return (
-    <Screen title={p.this ? t('This phone') : p.model} onBack={go.back}>
-      <Pairs rows={[[t('Model'), p.model], [t('Number of the phone'), p.number], [t('Version of the app'), session.VERSION], [t('Since'), p.since ? dayText(p.since) : '']]} />
+    <Screen title={p.this ? t('This phone') : p.web ? t('Online banking') : p.model} onBack={go.back}>
+      <Pairs rows={[[t('Model'), p.model], [p.web ? t('Number of this access') : t('Number of the phone'), p.number], ...(p.web ? [] : [[t('Version of the app'), session.VERSION] as [string, string]]), [t('Since'), p.since ? dayText(p.since) : '']]} />
       {p.this ? <Note>{t('To use the app again on this phone, you prove once more who you are.')}</Note> : <><Note kind="warn">{t('Blocking works at once. Money can still come in, and you can still repay your loan.')}</Note><FormCard><Select need label={t('What happened')} value={what} onChange={setWhat} options={[{ id: 'lost', label: t('Lost') }, { id: 'stolen', label: t('Stolen') }, { id: 'sold', label: t('Sold') }]} /></FormCard></>}
-      <Button kind="danger" label={p.this ? t('Sign out and remove') : t('Block this phone')} onPress={() => setAsks(true)} />
+      <Button kind="danger" label={p.this ? t('Sign out and remove') : p.web ? t('Block online banking') : t('Block this phone')} onPress={() => setAsks(true)} />
     </Screen>
   );
 }

@@ -163,6 +163,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'menus.menu.save') return `/administration/all-system/menus/${address?.match(/\/menus\/([^/?]+)/)?.[1] ?? ''}`;
   if (action === 'menus.form.save') return `/administration/all-system/forms/${fresh || !record ? 'new' : record}`;
   if (action.startsWith('aliases.')) return placeOfAliases(action, record ?? '', fresh, address, client);
+  if (action === 'paying.rule.save') return '/administration/client-phones';
   if (action.startsWith('devices.')) return placeOfPhones(action, record ?? '', address);
   if (action.startsWith('deaths.')) return `/back-office/deaths/${address?.endsWith('/record') ? 'new' : record}`;
   if (/^(monitoring|authority)\./.test(action)) return placeOfCompliance(action, fresh ? 'new' : record ?? '', address);

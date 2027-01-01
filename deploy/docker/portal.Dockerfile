@@ -1,6 +1,6 @@
-# A portal of the staff. Build from the folder frontend:
+# A portal: for staff, or online banking for clients. Build from the folder frontend:
 #   docker build -f ../deploy/docker/portal.Dockerfile --build-arg PORTAL=office --build-arg RELEASE=1.0.0 .
-# PORTAL is office or branch, and also the first part of its address.
+# PORTAL is office, branch or online, and also the first part of its address.
 FROM node:24-slim AS build
 ARG PORTAL
 WORKDIR /src

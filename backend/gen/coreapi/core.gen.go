@@ -6535,6 +6535,7 @@ func (e PhoneProofKind) Valid() bool {
 // Defines values for PhoneRegistrationKind.
 const (
 	PhoneIsNew PhoneRegistrationKind = "new_phone"
+	PhoneIsWeb PhoneRegistrationKind = "web"
 	PhoneJoins PhoneRegistrationKind = "join"
 )
 
@@ -6542,6 +6543,8 @@ const (
 func (e PhoneRegistrationKind) Valid() bool {
 	switch e {
 	case PhoneIsNew:
+		return true
+	case PhoneIsWeb:
 		return true
 	case PhoneJoins:
 		return true
@@ -19734,6 +19737,19 @@ type PasswordRules struct {
 // PayChannel How a client pays or takes money. Standing instructions run at night
 type PayChannel string
 
+// PayRule defines model for PayRule.
+type PayRule struct {
+	// Currency The currency of the institution. It is told and cannot be set here
+	Currency *string `json:"currency,omitempty"`
+
+	// NewDays So many days a receiver counts as new after the first payment
+	NewDays int `json:"new_days"`
+
+	// NewMost Most that a new receiver gets in all these days together
+	NewMost string `json:"new_most"`
+	Version int    `json:"version"`
+}
+
 // PayingVisitor defines model for PayingVisitor.
 type PayingVisitor struct {
 	// Fetched Only when one payment is read
@@ -20081,10 +20097,12 @@ type PhoneRegistration struct {
 	Client        Named      `json:"client"`
 
 	// Crowded More clients use this phone than the rule allows
-	Crowded bool                  `json:"crowded"`
-	EndedAt *time.Time            `json:"ended_at,omitempty"`
-	Id      openapi_types.UUID    `json:"id"`
-	Kind    PhoneRegistrationKind `json:"kind"`
+	Crowded bool               `json:"crowded"`
+	EndedAt *time.Time         `json:"ended_at,omitempty"`
+	Id      openapi_types.UUID `json:"id"`
+
+	// Kind web: online banking, which is no phone
+	Kind PhoneRegistrationKind `json:"kind"`
 
 	// Last4 The last signs of the number of the phone
 	Last4   string             `json:"last4"`
@@ -20109,7 +20127,7 @@ type PhoneRegistration struct {
 	Waits *Waits `json:"waits,omitempty"`
 }
 
-// PhoneRegistrationKind defines model for PhoneRegistration.Kind.
+// PhoneRegistrationKind web: online banking, which is no phone
 type PhoneRegistrationKind string
 
 // PhoneRegistrationFull defines model for PhoneRegistrationFull.
@@ -27324,6 +27342,18 @@ type GiveFromVaultParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// SavePayRuleParams defines parameters for SavePayRule.
+type SavePayRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListPartnerArrivalsParams defines parameters for ListPartnerArrivals.
 type ListPartnerArrivalsParams struct {
 	Partner *openapi_types.UUID `form:"partner,omitempty" json:"partner,omitempty"`
@@ -29332,6 +29362,9 @@ type CountVaultJSONRequestBody = CashCountInput
 // GiveFromVaultJSONRequestBody defines body for GiveFromVault for application/json ContentType.
 type GiveFromVaultJSONRequestBody = CashGive
 
+// SavePayRuleJSONRequestBody defines body for SavePayRule for application/json ContentType.
+type SavePayRuleJSONRequestBody = PayRule
+
 // SendPartnerArrivalBackJSONRequestBody defines body for SendPartnerArrivalBack for application/json ContentType.
 type SendPartnerArrivalBackJSONRequestBody = PartnerSendBackInput
 
@@ -31008,6 +31041,12 @@ type ServerInterface interface {
 	// GiveFromVault Give cash from the vault to an open drawer
 	// (POST /offices/{id}/vault/give)
 	GiveFromVault(w http.ResponseWriter, r *http.Request, id Id, params GiveFromVaultParams)
+	// GetPayRule The rules for payments in online banking
+	// (GET /online-banking/rule)
+	GetPayRule(w http.ResponseWriter, r *http.Request)
+	// SavePayRule Change the rules for payments in online banking
+	// (PUT /online-banking/rule)
+	SavePayRule(w http.ResponseWriter, r *http.Request, params SavePayRuleParams)
 	// ListPartnerArrivals Money that came from other banks and wallets, the newest first
 	// (GET /partner-arrivals)
 	ListPartnerArrivals(w http.ResponseWriter, r *http.Request, params ListPartnerArrivalsParams)
@@ -61659,6 +61698,103 @@ func (siw *ServerInterfaceWrapper) GiveFromVault(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetPayRule operation middleware
+func (siw *ServerInterfaceWrapper) GetPayRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPayRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SavePayRule operation middleware
+func (siw *ServerInterfaceWrapper) SavePayRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SavePayRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SavePayRule(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPartnerArrivals operation middleware
 func (siw *ServerInterfaceWrapper) ListPartnerArrivals(w http.ResponseWriter, r *http.Request) {
 
@@ -73249,6 +73385,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/numbers", wrapper.CountClientPhones)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/rule", wrapper.GetPhoneRule)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-phones/rule", wrapper.SavePhoneRule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/online-banking/rule", wrapper.GetPayRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/online-banking/rule", wrapper.SavePayRule)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/alerts", wrapper.ListPhoneAlerts)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-phones/alerts/{id}/look", wrapper.LookAtPhoneAlert)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/{id}", wrapper.GetClientPhone)
@@ -95093,6 +95231,98 @@ func (response GiveFromVaultdefaultApplicationProblemPlusJSONResponse) VisitGive
 	return err
 }
 
+type GetPayRuleRequestObject struct {
+}
+
+type GetPayRuleResponseObject interface {
+	VisitGetPayRuleResponse(w http.ResponseWriter) error
+}
+
+type GetPayRule200JSONResponse PayRule
+
+func (response GetPayRule200JSONResponse) VisitGetPayRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPayRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPayRuledefaultApplicationProblemPlusJSONResponse) VisitGetPayRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePayRuleRequestObject struct {
+	Params SavePayRuleParams
+	Body   *SavePayRuleJSONRequestBody
+}
+
+type SavePayRuleResponseObject interface {
+	VisitSavePayRuleResponse(w http.ResponseWriter) error
+}
+
+type SavePayRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SavePayRule200JSONResponse) VisitSavePayRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePayRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SavePayRule202JSONResponse) VisitSavePayRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePayRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SavePayRuledefaultApplicationProblemPlusJSONResponse) VisitSavePayRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPartnerArrivalsRequestObject struct {
 	Params ListPartnerArrivalsParams
 }
@@ -104899,6 +105129,12 @@ type StrictServerInterface interface {
 	// GiveFromVault Give cash from the vault to an open drawer
 	// (POST /offices/{id}/vault/give)
 	GiveFromVault(ctx context.Context, request GiveFromVaultRequestObject) (GiveFromVaultResponseObject, error)
+	// GetPayRule The rules for payments in online banking
+	// (GET /online-banking/rule)
+	GetPayRule(ctx context.Context, request GetPayRuleRequestObject) (GetPayRuleResponseObject, error)
+	// SavePayRule Change the rules for payments in online banking
+	// (PUT /online-banking/rule)
+	SavePayRule(ctx context.Context, request SavePayRuleRequestObject) (SavePayRuleResponseObject, error)
 	// ListPartnerArrivals Money that came from other banks and wallets, the newest first
 	// (GET /partner-arrivals)
 	ListPartnerArrivals(ctx context.Context, request ListPartnerArrivalsRequestObject) (ListPartnerArrivalsResponseObject, error)
@@ -119363,6 +119599,63 @@ func (sh *strictHandler) GiveFromVault(w http.ResponseWriter, r *http.Request, i
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GiveFromVaultResponseObject); ok {
 		if err := validResponse.VisitGiveFromVaultResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPayRule operation middleware
+func (sh *strictHandler) GetPayRule(w http.ResponseWriter, r *http.Request) {
+	var request GetPayRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPayRule(ctx, request.(GetPayRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPayRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPayRuleResponseObject); ok {
+		if err := validResponse.VisitGetPayRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SavePayRule operation middleware
+func (sh *strictHandler) SavePayRule(w http.ResponseWriter, r *http.Request, params SavePayRuleParams) {
+	var request SavePayRuleRequestObject
+
+	request.Params = params
+
+	var body SavePayRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SavePayRule(ctx, request.(SavePayRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SavePayRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SavePayRuleResponseObject); ok {
+		if err := validResponse.VisitSavePayRuleResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

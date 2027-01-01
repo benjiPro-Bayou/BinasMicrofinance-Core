@@ -97,6 +97,7 @@ type Survey struct {
 	Version                    int
 	Name, Description, Country string
 	Open                       bool // somebody can be asked now
+	Online                     bool // clients answer it themselves
 	Questions                  []Question
 	readings                   []content
 }
@@ -139,7 +140,7 @@ func surveys(found []stored, err error) ([]Survey, error) {
 	list := []Survey{}
 	for _, f := range found {
 		c := content(f.Content)
-		s := Survey{ID: f.Id, Version: f.Version, Name: f.Name, Description: c.text("description"), Country: c.text("country"), Open: f.Status == coreapi.ItemActive, readings: c.rows("readings")}
+		s := Survey{ID: f.Id, Version: f.Version, Name: f.Name, Description: c.text("description"), Country: c.text("country"), Open: f.Status == coreapi.ItemActive, Online: c.yes("online"), readings: c.rows("readings")}
 		for _, row := range c.rows("questions") {
 			x := Question{Text: row.text("question")}
 			for _, a := range row.rows("answers") {

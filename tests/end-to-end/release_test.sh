@@ -87,4 +87,5 @@ portal() { # name, a page and a word on it
 }
 portal office administration/offices Offices
 portal branch teller/deposit Deposit
+portal online help "Online banking"
 echo "all five passed"

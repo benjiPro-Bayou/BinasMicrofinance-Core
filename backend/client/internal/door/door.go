@@ -54,10 +54,13 @@ func Actions() []action.Definition {
 		own("door.account.view", "See the own accounts and loans"), own("door.statement.make", "Save a statement as a file"),
 		own("door.request.view", "See what can be asked for, what was asked, and guarantees"), own("door.request.make", "Ask for something, take it back, and answer a guarantee"),
 		own("door.complaint.view", "See the own complaints"), own("door.complaint.make", "Complain"), own("door.inbox.view", "Read the own messages"),
-		own("door.data.view", "See the own data"), own("door.data.save", "Give a permission or take it back"), own("door.branch.view", "See the branches"),
+		own("door.data.view", "See the own data"), own("door.data.save", "Give a permission or take it back"), own("door.branch.view", "See the branches"), own("door.menu.view", "See the pages of online banking"),
 		own("door.pay.view", "See who can be paid, what it costs, and the own payments"), own("door.pay.make", "Pay"),
 		own("door.wallet.open", "Open a wallet"), own("door.loan.take", "Take a loan on the phone, and give it back"),
 		own("door.alias.view", "See the own aliases"), own("door.alias.save", "Change an own alias"), own("door.receiver.save", "Keep somebody who is paid again"),
+		guest("door.web.join", "Ask for online banking"), guest("door.web.open", "Give the user name and the password in online banking"), own("door.web.prove", "Give the code in online banking"),
+		own("door.web.code", "Ask for a new code in online banking"), own("door.web.app", "Link an authenticator app, and make recovery codes"),
+		own("door.repeat.save", "Set up or stop a payment that repeats itself"), own("door.survey.answer", "Answer questions of the institution"),
 		own("door.card.view", "See the own cards"), own("door.card.save", "Arrange the own cards"),
 		own("door.budget.view", "See the own budgets"), own("door.budget.save", "Change a budget or for what a payment was"),
 	}
@@ -113,6 +116,9 @@ type visit struct {
 	token  string
 	origin string
 	host   string
+
+	browser string // in words
+	w       http.ResponseWriter
 }
 
 type key struct{}
@@ -131,10 +137,17 @@ func (d *Door) enter(g *httpapi.Guard) clientapi.MiddlewareFunc {
 				return
 			}
 			a := guard.Address(r)
-			v := &visit{in: in, origin: a.String(), host: r.Host}
+			v := &visit{in: in, origin: a.String(), host: r.Host, browser: httpapi.Browser(r.UserAgent()), w: w}
 			v.token, _ = strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+			// A page of online banking never sees the token of its session. The
+			// guard refuses what another site asks with this cookie.
+			if c, err := r.Cookie(cookie); v.token == "" && err == nil {
+				v.token = c.Value
+			}
 			r = r.WithContext(context.WithValue(r.Context(), key{}, v))
-			if v.token != "" || r.Pattern == "GET "+Base+"/start" {
+			// An address for guests looks at no token, so a made up one saves
+			// nobody from being counted.
+			if v.token != "" && !g.ForGuests(r.Pattern) || r.Pattern == "GET "+Base+"/start" {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -329,6 +342,7 @@ func (d *Door) GetMe(ctx context.Context, _ clientapi.GetMeRequestObject) (clien
 
 func (d *Door) SignOut(ctx context.Context, _ clientapi.SignOutRequestObject) (clientapi.SignOutResponseObject, error) {
 	out, err := ask[clientapi.Done](ctx, d, "/sign-out", nil, from(ctx).proof())
+	from(ctx).keep("")
 	return clientapi.SignOut200JSONResponse(out), err
 }
 

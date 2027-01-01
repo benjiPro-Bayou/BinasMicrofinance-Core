@@ -38,10 +38,18 @@ import (
 )
 
 // Makes is how the audit trail calls a payment of a client.
-const Makes action.Name = "paying.own.make"
+const (
+	Makes   action.Name = "paying.own.make"
+	Repeats action.Name = "paying.own.repeat"
+)
 
 func Actions() []action.Definition {
-	return []action.Definition{{Name: Makes, Kind: action.Guest, Text: "A client pays without staff"}}
+	return []action.Definition{
+		{Name: Makes, Kind: action.Guest, Text: "A client pays without staff"},
+		{Name: Repeats, Kind: action.Guest, Text: "A client sets up or stops a payment that repeats itself"},
+		{Name: "paying.rule.view", Kind: action.View, Text: "See the rules for payments in online banking"},
+		{Name: "paying.rule.save", Kind: action.Change, Text: "Change the rules for payments in online banking"},
+	}
 }
 
 const (
@@ -348,6 +356,28 @@ func (m *Module) Ask(ctx context.Context, i *program.Institution, k *personal.Ke
 	if out.Id, err = uuid.NewV7(); err != nil {
 		return out, err
 	}
+	if total != nil && channel == coreapi.ChannelWeb {
+		who, err := receiver(ctx, q, k, client, a.In)
+		if err != nil {
+			return out, err
+		}
+		today, err := organisation.BusinessDate(ctx, q)
+		if err != nil {
+			return out, err
+		}
+		left, _, err := weigh(ctx, q, client, who, payer.Currency, today)
+		if err != nil {
+			return out, err
+		}
+		if left != nil {
+			out.NewMost = text(*left)
+			if amount, err := money.ParseDecimal(*a.In.Amount); err != nil {
+				return out, err
+			} else if amount.GreaterThan(*left) {
+				out.Problem, total = ptr(clientapi.NewReceiver), nil
+			}
+		}
+	}
 	if total != nil {
 		out.Total, out.Enough = text(*total), !payer.Available.LessThan(*total)
 	}
@@ -519,12 +549,33 @@ func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.
 	if err != nil {
 		return total, currency, err
 	}
+	who, err := receiver(ctx, tx, k, client, a.In)
+	if err != nil {
+		return total, currency, err
+	}
+	if channel == coreapi.ChannelWeb {
+		// Two payments to somebody new at the same moment wait for each other.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(7310031, hashtext($1::text))`, client.String()); err != nil {
+			return total, currency, err
+		}
+		left, r, err := weigh(ctx, tx, client, who, payer.Currency, c.BusinessDate)
+		if err != nil {
+			return total, currency, err
+		}
+		if left != nil && amount.GreaterThan(*left) {
+			return total, currency, errFresh(left.StringFixed(payer.Places), payer.Currency, r.NewDays)
+		}
+	}
+	nonce, signature := "", []byte{} // in online banking a code took their place
+	if in.Proof != nil {
+		nonce, signature = in.Proof.Nonce, in.Proof.Signature
+	}
 	if in.Later != nil { // a loan brings the money first
 		if a.In.Kind != clientapi.PayToBiller {
 			return total, currency, httpapi.Wrong("later", "later_what", "only a bill or an order can be paid later")
 		}
 		if _, _, err := m.Later.Take(ctx, tx, k, c, phoneloans.Ask{Offer: in.Later.OfferId, Loan: in.Later.LoanId, Account: payer.ID, Amount: in.Total, Language: in.Later.Language, Count: in.Later.Count, NewPhone: newPhone},
-			phoneloans.Yes{Terms: in.Later.Terms, Phone: phone, Nonce: in.Proof.Nonce, Signature: in.Proof.Signature, Payment: &in.Id}); err != nil {
+			phoneloans.Yes{Terms: in.Later.Terms, Phone: phone, Nonce: nonce, Signature: signature, Payment: &in.Id}); err != nil {
 			return total, currency, err
 		}
 		if payer, _, err = from(ctx, tx, client, account); err != nil {
@@ -547,9 +598,9 @@ func (m *Module) Pay(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.
 	if sealed, err = seal(k, paymentPlace, in.Id, a); err != nil {
 		return total, currency, err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO paying.payment (id, client_id, account_id, kind, channel, number, partner_payment_id, entry_id, currency, amount, total, sealed, phone, nonce, signature, business_date, change_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
-		in.Id, client, payer.ID, a.In.Kind, channel, done.number, done.partner, done.entry, payer.Currency, amount, total, sealed, phone, in.Proof.Nonce, in.Proof.Signature, c.BusinessDate, c.ID)
+	_, err = tx.Exec(ctx, `INSERT INTO paying.payment (id, client_id, account_id, kind, channel, number, partner_payment_id, entry_id, currency, amount, total, sealed, phone, nonce, signature, business_date, change_id, receiver)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+		in.Id, client, payer.ID, a.In.Kind, channel, done.number, done.partner, done.entry, payer.Currency, amount, total, sealed, phone, nonce, signature, c.BusinessDate, c.ID, who)
 	return total, payer.Currency, err
 }
 

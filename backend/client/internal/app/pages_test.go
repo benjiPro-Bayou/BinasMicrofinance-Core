@@ -50,6 +50,7 @@ var pages = []struct{ method, path, body, core, in, answer string }{
 	{"PUT", "/ways", `{"sms":true,"email":false}`, "/ways/save", "", doneText},
 	{"GET", "/my-data", "", "/my-data", `null`, `{"name":"Marta","local_name":"ማርታ","number":"7","born_on":"1995-02-01","mobile":"…78","email":"m…","address":"Bole","work":"Trade","branch":"Bole","officer":"Abel","papers":[{"kind":"Passport","number":"…12","valid_until":"2030-01-01"}],"permissions":[{"what":"bureau","given":true,"on_day":"2027-01-04"}]}`},
 	{"PUT", "/my-data/permissions", `{"what":"offers","given":true}`, "/my-data/permission", "", doneText},
+	{"GET", "/menu?language=am", "", "/menu", `flat {"token":"session-1","language":"am","menu":"online-banking"}`, `{"items":[{"key":"k","opens":"group","name":"ክፍያ","icon":"Receipt","items":[{"key":"b","opens":"screen","name":"Bills","help":"h","icon":"Receipt","screen":"bills","off":"Later"}]}],"refused":["loan-apply"]}`},
 	{"GET", "/branches", "", "/branches", `null`, `{"items":[{"name":"Bole","own":true,"place":"Cameroon St","phone":"011","latitude":"8.9","longitude":"38.7","services":[{"name":"Teller","open":true,"opens":"08:00","closes":"16:00"}]}]}`},
 	{"GET", "/pay/places?language=am", "", "/pay/places", `{"language":"am"}`, `{"banks":[{"id":"` + one + `","name":"Sample","kind":"bank"}],"billers":[{"id":"` + one + `","name":"Water","number_name":"Meter","currency":"ETB","finds":true,"least":"1","most":"9","forms":[{"id":"` + one + `","title":"T","fields":[{"key":"k","kind":"list","label":"L","help":"h","needed":true,"least":1,"most":2,"choices":[{"value":"1","label":"One"}]}]}]}]}`},
 	{"POST", "/pay/find", `{"value":"marta","currency":"ETB"}`, "/pay/find", "", `{"id":"` + one + `","shown":"marta","name":"Marta A.","here":false,"bank":"Sample","payer":"7"}`},
@@ -63,6 +64,20 @@ var pages = []struct{ method, path, body, core, in, answer string }{
 	{"GET", "/mini-apps?language=am", "", "/mini-apps", `{"language":"am"}`, `{"items":[{"id":"` + one + `","name":"Rides","text":"Cars","icon":"Car","company":"Rides PLC","asks":["name","phone"],"decided":true,"shares":["name"]}]}`},
 	{"POST", "/mini-apps/" + one + "/open", `{"language":"am","shares":["name"]}`, "/mini-apps/open", `{"id":"` + one + `","language":"am","shares":["name"]}`, `{"address":"https://rides.example/?ticket=A"}`},
 	{"POST", "/mini-apps/" + one + "/shares", `{"shares":[]}`, "/mini-apps/shares", `{"id":"` + one + `","shares":[]}`, doneText},
+	{"POST", "/me/code", "", "/web/code", `flat {"token":"session-1"}`, `{"by":"sms","end":"…44","until":"2027-01-04T08:00:00Z","test_code":"123456"}`},
+	{"GET", "/me/app", "", "/web/app", `flat {"token":"session-1"}`, `{"linked":true,"recovery":9}`},
+	{"POST", "/me/app", "", "/web/app/start", `flat {"token":"session-1"}`, `{"linked":false,"recovery":0,"key":"ABC","address":"otpauth://totp/x"}`},
+	{"POST", "/me/app/link", `{"code":"123456","fresh":"654321"}`, "/web/app/link", `flat {"token":"session-1","code":"123456","fresh":"654321"}`, `{"codes":["ABCDE-FGHJK"]}`},
+	{"POST", "/me/app/unlink", `{"pin":"123456"}`, "/web/app/unlink", `flat {"token":"session-1","code":"123456"}`, doneText},
+	{"POST", "/me/recovery-codes", `{"pin":"123456"}`, "/web/recovery", `flat {"token":"session-1","code":"123456"}`, `{"codes":["ABCDE-FGHJK"]}`},
+	{"GET", "/repeats", "", "/repeats", `null`, `{"today":"2027-01-04","items":[{"id":"` + one + `","name":"Rent","account_id":"` + one + `","account_number":"17","to":"…24","currency":"ETB","amount":"5.00","every":1,"unit":"months","first_on":"2027-01-09","next_on":"2027-02-09","state":"active","last_on":"2027-01-09","last":"again"}]}`},
+	{"POST", "/repeats", `{"id":"` + one + `","name":"Rent","account_id":"` + one + `","found_id":"` + client1 + `","amount":"5","every":1,"unit":"months","first_on":"2027-01-09","pin":"123456"}`, "/repeats/new", "", doneText},
+	{"POST", "/repeats/" + one + "/stop", "", "/repeats/stop", `{"id":"` + one + `"}`, doneText},
+	{"GET", "/surveys", "", "/surveys", `null`, `{"items":[{"id":"` + one + `","version":2,"name":"Our service","text":"t","questions":[{"question":"How was it?","answers":["Good","Bad"]}]}]}`},
+	{"POST", "/surveys/" + one, `{"id":"` + client1 + `","version":2,"answers":[0]}`, "/surveys/answer", `{"survey":"` + one + `","input":{"id":"` + client1 + `","version":2,"answers":[0]}}`, doneText},
+	{"GET", "/statements", "", "/statements", `null`, `{"monthly":["` + one + `"],"items":[{"account_id":"` + one + `","from":"2026-12-01","until":"2026-12-31","made_on":"2027-01-01"}]}`},
+	{"PUT", "/statements/monthly", `{"account_id":"` + one + `","on":true}`, "/statements/monthly", "", doneText},
+	{"GET", "/year?year=2026", "", "/year", `{"year":2026}`, yearText},
 	{"GET", "/payments?month=2027-01", "", "/pay/month", `{"month":"2027-01"}`, `{"today":"2027-01-04","items":[` + ownText + `]}`},
 	{"GET", "/payments/" + one, "", "/pay/one", `{"id":"` + one + `"}`, ownText},
 	{"GET", "/aliases", "", "/aliases", `flat {"token":"session-1"}`, `{"items":[{"id":"` + one + `","kind":"phone","shown":"…44","state":"active","version":1,"wide":true,"accounts":[{"account":{"id":"` + one + `","number":"17"},"currency":"ETB"}]}]}`},
@@ -71,6 +86,8 @@ var pages = []struct{ method, path, body, core, in, answer string }{
 	{"POST", "/aliases/" + one + "/code", "", "/aliases/code", `flat {"token":"session-1","id":"` + one + `"}`, `{"until":"2027-01-04T08:00:00Z","test_code":"123456"}`},
 	{"POST", "/aliases/" + one + "/proof", `{"code":"123456"}`, "/aliases/proof", `flat {"token":"session-1","id":"` + one + `","code":"123456"}`, doneText},
 }
+
+const yearText = `{"name":"ማርታ አበበ","year":2026,"from":"2026-01-01","until":"2026-12-31","over":false,"items":[{"kind":"savings","number":"17","product":"Plain savings","currency":"ETB","balance":"1234.50","interest":"70.00","tax":"3.50"},{"kind":"loan","number":"0009","product":"Business loan","currency":"ETB","balance":"8000.00","interest":"910.00"}]}`
 
 const ownText = `{"id":"` + one + `","kind":"own","state":"paid","number":"P-1","at":"2027-01-04T08:00:00Z","date":"2027-01-04","account_id":"` + one + `","account_number":"17","name":"Savings","to":"…24","currency":"ETB","amount":"5.00","fee":"0.00","total":"5.00","returned":"0.00","wants_code":false}`
 

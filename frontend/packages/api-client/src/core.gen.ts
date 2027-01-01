@@ -4515,6 +4515,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/online-banking/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules for payments in online banking */
+        get: operations["getPayRule"];
+        /** Change the rules for payments in online banking */
+        put: operations["savePayRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/client-phones/alerts": {
         parameters: {
             query?: never;
@@ -13855,8 +13873,11 @@ export interface components {
             model: string;
             client: components["schemas"]["Named"];
             office: components["schemas"]["Named"];
-            /** @enum {string} */
-            kind: "join" | "new_phone";
+            /**
+             * @description web: online banking, which is no phone
+             * @enum {string}
+             */
+            kind: "join" | "new_phone" | "web";
             state: components["schemas"]["PhoneState"];
             proof?: components["schemas"]["PhoneProofKind"];
             /** @description More clients use this phone than the rule allows */
@@ -14209,6 +14230,15 @@ export interface components {
             version: components["schemas"]["Version"];
             name?: string;
             active: boolean;
+        };
+        PayRule: {
+            version: number;
+            /** @description So many days a receiver counts as new after the first payment */
+            new_days: number;
+            /** @description Most that a new receiver gets in all these days together */
+            new_most: string;
+            /** @description The currency of the institution. It is told and cannot be set here */
+            currency?: string;
         };
         PhoneRule: {
             version: number;
@@ -28972,6 +29002,52 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PhoneRule"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Saved"];
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules for payments in online banking */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayRule"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    savePayRule: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRule"];
             };
         };
         responses: {

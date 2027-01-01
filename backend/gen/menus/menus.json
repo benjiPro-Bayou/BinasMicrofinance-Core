@@ -294,21 +294,50 @@
 ]},
 {"menu":"online-banking","name":"Online banking","for":"clients","sections":[
   {"name":"Accounts","icon":"Wallet","pages":[
-    {"screen":"accounts","name":"Accounts","icon":"Wallet","waits":"a later stage"},
-    {"screen":"statement","name":"Statement","icon":"FileText","waits":"a later stage"}
+    {"screen":"accounts","name":"My accounts","icon":"Wallet"},
+    {"screen":"activity","name":"Activity","icon":"History"},
+    {"screen":"statement","name":"Statements","icon":"FileText"},
+    {"screen":"year","name":"For the tax office","icon":"Receipt"},
+    {"screen":"charges","name":"Charges","icon":"Banknote"},
+    {"screen":"budgets","name":"Budgets","icon":"ChartPie"},
+    {"screen":"cards","name":"How accounts show","icon":"CreditCard"}
   ]},
-  {"name":"Pay","icon":"ArrowLeftRight","pages":[
-    {"screen":"send-here","name":"To a client here","icon":"Users","waits":"a later stage"},
-    {"screen":"send-own","name":"Between own accounts","icon":"ArrowLeftRight","waits":"a later stage"},
-    {"screen":"send-bank","name":"To another bank","icon":"Landmark","waits":"a later stage"},
-    {"screen":"bills","name":"Pay a bill","icon":"Receipt","waits":"a later stage"}
+  {"name":"Transfers","icon":"ArrowLeftRight","pages":[
+    {"screen":"send-here","name":"To a person","icon":"Users"},
+    {"screen":"send-own","name":"Between own accounts","icon":"ArrowLeftRight"},
+    {"screen":"send-bank","name":"To another bank","icon":"Landmark"},
+    {"screen":"repeating","name":"Repeating payments","icon":"History"},
+    {"screen":"receivers","name":"People I pay again","icon":"Users"},
+    {"screen":"payments","name":"My payments","icon":"Receipt"},
+    {"screen":"alias","name":"Short names and QR code","icon":"AtSign"}
+  ]},
+  {"name":"Bills","icon":"Receipt","pages":[
+    {"screen":"bills","name":"Bills and airtime","icon":"Receipt"},
+    {"screen":"mini-apps","name":"Mini apps","icon":"LayoutGrid"}
   ]},
   {"name":"Loans","icon":"HandCoins","pages":[
-    {"screen":"loan","name":"My loan","icon":"HandCoins","waits":"a later stage"},
-    {"screen":"loan-apply","name":"Ask for a loan","icon":"FilePlus","waits":"a later stage"}
+    {"screen":"loan","name":"My loans","icon":"HandCoins"},
+    {"screen":"phone-loans","name":"Loans at once","icon":"Banknote"},
+    {"screen":"guarantees","name":"Guarantees","icon":"Users"}
   ]},
-  {"name":"Help","icon":"MessageCircle","pages":[
-    {"screen":"complaints","name":"Help and complaints","icon":"MessageCircle","waits":"a later stage"}
+  {"name":"Apply","icon":"FilePlus","pages":[
+    {"screen":"loan-apply","name":"Ask for a loan","icon":"FilePlus"},
+    {"screen":"loan-calculator","name":"Loan calculator","icon":"Calculator"},
+    {"screen":"savings-new","name":"New savings","icon":"PiggyBank"},
+    {"screen":"deposit-new","name":"New deposit","icon":"PiggyBank"},
+    {"screen":"shares","name":"Shares","icon":"ChartLine"},
+    {"screen":"wallet","name":"Mobile wallet","icon":"Smartphone"},
+    {"screen":"applications","name":"My requests","icon":"ClipboardList"}
+  ]},
+  {"name":"Messages and help","icon":"MessageCircle","pages":[
+    {"screen":"messages","name":"Messages","icon":"MessageCircle"},
+    {"screen":"surveys","name":"Surveys","icon":"ClipboardList"},
+    {"screen":"complaints","name":"Help and complaints","icon":"MessageCircle"},
+    {"screen":"branches","name":"Branches","icon":"MapPin"}
+  ]},
+  {"name":"My details","icon":"Users","pages":[
+    {"screen":"my-data","name":"My data","icon":"FileText"},
+    {"screen":"phones","name":"My phones","icon":"Smartphone"}
   ]}
 ]},
 {"menu":"field-app","name":"Field officer app","for":"staff","sections":[

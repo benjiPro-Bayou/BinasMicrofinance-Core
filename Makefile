@@ -36,11 +36,11 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message, binas-report, binas-partner, binas-client, binas-office-portal and binas-branch-portal, all :$(RELEASE)
+images: ## binas-core, binas-message, binas-report, binas-partner, binas-client, binas-office-portal, binas-branch-portal and binas-online-portal, all :$(RELEASE)
 	for program in core message report partner client; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
-	for portal in office branch; do \
+	for portal in office branch online; do \
 		docker build -f deploy/docker/portal.Dockerfile $(BUILD_ARGS) --build-arg PORTAL=$$portal --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$portal-portal:$(RELEASE) frontend || exit 1; done
 
@@ -48,8 +48,8 @@ images: ## binas-core, binas-message, binas-report, binas-partner, binas-client,
 BROWSER_computer = --project=computer --project=app
 BROWSER_phone = --project=phone
 
-test-portal: ## the finished builds of the staff portals in a real browser, with the real core
-	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/client-app
+test-portal: ## the finished builds of the portals in a real browser, with the real core
+	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/online-portal -w @binas/client-app
 	tests/servers.sh start $(TEST_PORT)
 	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -- $(BROWSER_$(PART)); \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result

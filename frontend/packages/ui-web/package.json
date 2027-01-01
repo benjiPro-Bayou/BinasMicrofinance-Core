@@ -7,6 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./color": "./src/color.ts",
+    "./guard": "./src/guard.ts",
+    "./icons": "./src/icons.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

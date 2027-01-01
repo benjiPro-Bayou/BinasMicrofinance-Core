@@ -129,7 +129,8 @@ func formKinds() []kind {
 			check: checkTable},
 
 		{ItemDescription: coreapi.ItemDescription{Kind: survey, Group: GroupForm, Name: "Survey", Plural: "Surveys", Columns: []string{"key", "questions"},
-			Sections: []coreapi.ItemSection{section("Survey", text("key", "Key", 20, must), text("country", "Country", 60), text("description", "Description", 300)),
+			Sections: []coreapi.ItemSection{section("Survey", text("key", "Key", 20, must), text("country", "Country", 60), text("description", "Description", 300),
+				yesNo("online", "Clients answer it themselves in online banking", hint("Each client once. They never see the scores"))),
 				section("Questions", rows("questions", "Questions", 100, []field{text("question", "Question", 300, must),
 					rows("answers", "Answers", 20, []field{text("answer", "Answer", 100, must), number("score", "Score", -1000, 1000, must)}, must)}, must)),
 				section("Meaning of the score", rows("readings", "Meanings", 20, []field{number("from", "From score", -100000, 100000, must), text("reading", "Meaning", 60, must)},

@@ -80,6 +80,12 @@ type Guard struct {
 	log        *slog.Logger
 }
 
+// ForGuests says whether an address is for somebody who is not signed in.
+func (g *Guard) ForGuests(pattern string) bool {
+	o := g.operations[pattern]
+	return !o.public && o.action.Kind == action.Guest
+}
+
 // NewGuard reads the agreement. An operation that is neither public nor tied
 // to an action of the catalogue is an error, so it can not be forgotten.
 func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise Authorise, log *slog.Logger) (*Guard, error) {

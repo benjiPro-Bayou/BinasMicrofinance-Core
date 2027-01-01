@@ -5082,6 +5082,35 @@ paths:
         "200": { $ref: "#/components/responses/Saved" }
         "202": { $ref: "#/components/responses/Waits" }
         default: { $ref: "#/components/responses/Problem" }
+  /online-banking/rule:
+    get:
+      operationId: getPayRule
+      summary: The rules for payments in online banking
+      x-action: paying.rule.view
+      responses:
+        "200":
+          description: The rules for payments in online banking
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PayRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePayRule
+      summary: Change the rules for payments in online banking
+      x-action: paying.rule.save
+      parameters:
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayRule" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /client-phones/alerts:
     get:
       operationId: listPhoneAlerts
@@ -15862,7 +15891,7 @@ components:
         model: { type: string }
         client: { $ref: "#/components/schemas/Named" }
         office: { $ref: "#/components/schemas/Named" }
-        kind: { type: string, enum: [join, new_phone], x-enum-varnames: [PhoneJoins, PhoneIsNew] }
+        kind: { type: string, enum: [join, new_phone, web], x-enum-varnames: [PhoneJoins, PhoneIsNew, PhoneIsWeb], description: "web: online banking, which is no phone" }
         state: { $ref: "#/components/schemas/PhoneState" }
         proof: { $ref: "#/components/schemas/PhoneProofKind" }
         crowded: { type: boolean, description: More clients use this phone than the rule allows }
@@ -16220,6 +16249,14 @@ components:
         version: { $ref: "#/components/schemas/Version" }
         name: { type: string, maxLength: 100 }
         active: { type: boolean }
+    PayRule:
+      type: object
+      required: [version, new_days, new_most]
+      properties:
+        version: { type: integer, minimum: 0 }
+        new_days: { type: integer, minimum: 0, maximum: 60, description: So many days a receiver counts as new after the first payment }
+        new_most: { type: string, pattern: "^[0-9]{1,13}(\\.[0-9]{1,4})?$", description: Most that a new receiver gets in all these days together }
+        currency: { type: string, description: The currency of the institution. It is told and cannot be set here }
     PhoneRule:
       type: object
       required: [version, clients, branch_only, day_most, lower_days, changed_system, changed_app, oldest_app, keep_months]

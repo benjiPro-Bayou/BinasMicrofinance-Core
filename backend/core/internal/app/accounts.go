@@ -51,6 +51,7 @@ func accountSteps(m *accounts.Module) map[string]jobs.Step {
 		"missed":       {Name: "missed", Text: "Look for deposits that were missed", Next: next(accounts.Missing), Do: accounts.Missed, Failed: accounts.Lock},
 		"interest_out": {Name: "interest_out", Text: "Send the interest of deposits to other accounts", Next: next(accounts.Given), Do: m.Give},
 		"deposits":     {Name: "deposits", Text: "Pay out or renew deposits whose term is over", Next: next(accounts.Mature), Do: m.End, Failed: accounts.Lock},
+		"monthly":      {Name: "monthly", Text: "Make the statements ready that clients get each month", Next: next(accounts.Stating), Do: accounts.State},
 		"stops":        {Name: "stops", Text: "End blocks and holds whose time is over", Next: next(accounts.Ending), Do: accounts.EndStops},
 		"charges": {Name: "charges", Text: "Take the charges of accounts", Parts: officeParts, Do: accounts.Charges, Failed: accounts.Lock,
 			Next: func(ctx context.Context, tx pgx.Tx, date day.Date, p jobs.Part, after uuid.UUID, limit int) ([]uuid.UUID, error) {
@@ -406,6 +407,7 @@ func accountMessages() []messages.Kind {
 		receipt(accounts.TakenBack, "A payment was taken back", "A payment of [amount] on your account ending in [account] was taken back. Balance: [balance]. No. [number]"),
 		kind("accounts.standing_again", "Standing instruction waits for money", "Too little money", "[name], [amount]: there is too little money in your account ending in [account]. We try again until [until].", order, field("until", "Last day", "2026-12-27")),
 		kind("accounts.standing_failed", "Standing instruction not paid", "Not paid", "[name], [amount] was not paid from your account ending in [account]. Please come to your branch.", order),
+		kind("accounts.statement_ready", "Statement of the month ready", "Your statement is ready", "The statement from [from] until [until] of your account ending in [account] is ready. Open it in online banking, under Statements.", field("from", "First day", "2026-12-01"), field("until", "Last day", "2026-12-31")),
 		kind("accounts.unused", "Account not used", "Account not used", "You have not used your account ending in [account] since [since]. Please use it before [until], or it is stopped until you come with your ID.", since, field("until", "Last day", "2026-12-27")),
 		kind("accounts.dormant", "Account stopped, not used", "Account stopped", "Your account ending in [account] was not used since [since] and is stopped. Your money is safe. Please come to your branch with your ID.", since, field("until", "Day on which the money is moved away", "2026-12-27")),
 		kind("accounts.unclaimed_soon", "Money of an unused account is moved soon", "Please come to your branch", "Nobody used your account ending in [account] since [since]. Please come with your ID before [until]. Then the money is moved away and kept for you.", since, field("until", "Last day", "2026-12-27")),

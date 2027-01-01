@@ -59,7 +59,7 @@ within 30 answers app-b /v1/system || fail "the second entry does not answer"
 docker exec "$prefix-staff" nc -z -w 2 "$(address app-a)" 8443 && fail "staff reach the core without the entry"
 docker exec "$prefix-staff" nc -z -w 2 "$(address database-a)" 5432 && fail "staff reach the database"
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "$prefix-$1-programs-$2-1")" = healthy ]; }
-for p in core worker message report partner client office-portal branch-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
+for p in core worker message report partner client office-portal branch-portal online-portal entry; do within 40 healthy app-a $p || fail "$p on app-a is not healthy"; done
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_ssl s JOIN pg_stat_activity a USING (pid) WHERE client_addr IS NOT NULL AND NOT ssl")" = 0 ] || fail "a connection to the database is not encrypted"
 [ "$(sql 1 -c "SELECT count(*) FROM pg_stat_activity WHERE usename LIKE 'v-approle-core%' AND client_addr IS NOT NULL")" -gt 0 ] || fail "the core does not use logins of the Vault"
 
@@ -68,6 +68,7 @@ docker run -d --name "$prefix-client" --network "$prefix" --ip 10.77.7.5 -v "$ma
 client() { docker exec "$prefix-client" curl -s --max-time 5 --cacert /authority.pem --resolve "app.example.et:8441:$(address app-a)" "https://app.example.et:8441$1"; }
 started() { client /app/v1/start | grep -q '"institution":"sample"'; }
 within 30 started || fail "the app does not reach the client program"
+client /online/health > /dev/null && client /online | grep -q "<html" || fail "online banking does not open"
 client /v1/system | grep -q release && fail "the app reaches the core"
 docker exec "$prefix-client" nc -z -w 2 "$(address app-a)" 443 && fail "clients reach the door of the staff"
 

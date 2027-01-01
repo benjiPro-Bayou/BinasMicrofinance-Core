@@ -42,12 +42,14 @@ const looksAtAlerts action.Name = "devices.alert.look"
 
 const (
 	opened     = "devices.opened"
+	webOpened  = "devices.web_opened"
 	refusedNow = "devices.refused"
 	visitAsked = "devices.visit"
 	newPhone   = "devices.new_phone"
 	blockedNow = "devices.blocked"
 	secretNew  = "devices.secret_changed"
 	alertMade  = "devices.alert_made"
+	webChanged = "devices.web_changed"
 )
 
 func Actions() []action.Definition {
@@ -84,11 +86,13 @@ func Messages() []messages.Kind {
 	}
 	return []messages.Kind{
 		client(opened, "Phone opened", "Your app is open", "You can use the app on your [model] now. [lower] Not you? Call us at once.", model, most),
-		client(refusedNow, "Phone refused", "Your phone was not opened", "We could not open the app on your [model]. Please bring your ID to a branch.", model),
-		client(visitAsked, "Asked to come to a branch", "Please come to a branch", "To open the app on your [model], please bring your ID to a branch.", model),
+		client(webOpened, "Online banking opened", "Online banking is open", "You can use online banking now, with your username, your password and a code. [lower] Not you? Call us at once.", most),
+		client(refusedNow, "Phone refused", "Your access was not opened", "We could not open the access for your [model]. Please bring your ID to a branch.", model),
+		client(visitAsked, "Asked to come to a branch", "Please come to a branch", "To open the access for your [model], please bring your ID to a branch.", model),
 		client(newPhone, "New phone wants to come in", "A new phone wants to use your account", "A [model] wants to use your account. Not you? Press \"No, stop it\" in the app on your phone, or call us at once.", model),
-		client(blockedNow, "Phone blocked", "Your phone was blocked", "The phone [model] (number ends with [last4]) cannot use your account any more. Money still comes in. Not you? Call us.", model, help),
+		client(blockedNow, "Phone blocked", "Your access was blocked", "Your [model] (number ends with [last4]) cannot use your account any more. Money still comes in. Not you? Call us.", model, help),
 		client(secretNew, "PIN or password changed", "Your PIN or password was changed", "Your PIN or password for the app was changed on your [model]. Not you? Call us at once.", model),
+		client(webChanged, "Codes for online banking changed", "Your codes were changed", "How you get your codes for online banking was changed. Not you? Call us at once."),
 		{Kind: alertMade, Name: "Alert about a phone", Group: "Client app", Class: inside.SecurityClass, First: []string{inside.Email}, Title: "Look at a phone of a client",
 			Fields: []messages.Field{help, {Name: "what", Text: "What happened", Sample: "Changed system"}}, Body: "[what], phone with the number that ends with [last4]. It is under Client phones."},
 	}
@@ -186,6 +190,9 @@ func joined(ctx context.Context, tx pgx.Tx, c change.Record, from, to uuid.UUID)
 		}
 	}
 	_, err = tx.Exec(ctx, `DELETE FROM devices.access WHERE client_id = $1`, from)
+	if err == nil {
+		err = forgetApp(ctx, tx, from)
+	}
 	if err == nil {
 		_, err = tx.Exec(ctx, `UPDATE devices.registration SET client_id = $2 WHERE client_id = $1`, from, to)
 	}

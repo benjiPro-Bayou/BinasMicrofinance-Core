@@ -84,6 +84,9 @@ func (a *App) ListClientSurveys(ctx context.Context, r coreapi.ListClientSurveys
 	if err := nameUser(ctx, i.Pool, by...); err != nil {
 		return nil, err
 	}
+	for _, name := range by {
+		byThemselves(name)
+	}
 	if out.Waits, err = waitsFor(ctx, i.Pool, r.Id, surveys.Record); err != nil {
 		return nil, err
 	}
@@ -99,6 +102,7 @@ func (a *App) GetClientSurvey(ctx context.Context, r coreapi.GetClientSurveyRequ
 	if err := nameUser(ctx, i.Pool, &out.Survey.By); err != nil {
 		return nil, err
 	}
+	byThemselves(&out.Survey.By)
 	return coreapi.GetClientSurvey200JSONResponse(out), nil
 }
 
@@ -120,4 +124,11 @@ func (a *App) CrossOutClientSurvey(ctx context.Context, r coreapi.CrossOutClient
 		return nil, err
 	}
 	return coreapi.CrossOutClientSurvey200JSONResponse{SavedJSONResponse: s}, nil
+}
+
+// byThemselves names who answered without staff.
+func byThemselves(name *string) {
+	if *name == "" {
+		*name = "The client, online"
+	}
 }

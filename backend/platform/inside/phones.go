@@ -21,7 +21,7 @@ func CoreClient() *Keys {
 // photos, messages or other apps.
 type PhoneFacts struct {
 	Model         string `json:"model"`
-	System        string `json:"system"` // android or ios
+	System        string `json:"system"` // android, ios or web
 	SystemVersion string `json:"system_version"`
 	AppVersion    string `json:"app_version"`
 	Hint          string `json:"hint,omitempty"` // from the system, the same after the app was installed again
@@ -110,6 +110,66 @@ type PhoneNew struct {
 	Origin   string     `json:"origin,omitempty"`
 }
 
+// WebJoin asks for online banking without having the app.
+type WebJoin struct {
+	Browser   string `json:"browser"`
+	Account   string `json:"account"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Mobile    string `json:"mobile"`
+	Email     string `json:"email,omitempty"`
+	Username  string `json:"username"`
+	Password  string `json:"password"`
+	Language  string `json:"language,omitempty"`
+	Origin    string `json:"origin,omitempty"`
+}
+
+// WebSignIn is the first half of a sign in to online banking. The code follows.
+type WebSignIn struct {
+	Browser  string `json:"browser"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+	Language string `json:"language,omitempty"`
+	Origin   string `json:"origin,omitempty"`
+}
+
+// WebForgot asks for a new password. Code is of the authenticator app or one of
+// the recovery codes; the SMS is the second proof.
+type WebForgot struct {
+	Username string `json:"username"`
+	Code     string `json:"code"`
+	Language string `json:"language,omitempty"`
+	Origin   string `json:"origin,omitempty"`
+}
+
+// WebCode says how the code for a payment or a change comes.
+type WebCode struct {
+	By       string     `json:"by"`            // app or sms
+	End      string     `json:"end,omitempty"` // of the phone that gets the SMS
+	Until    *time.Time `json:"until,omitempty"`
+	TestCode string     `json:"test_code,omitempty"`
+}
+
+// WebApp is the authenticator app of a client.
+type WebApp struct {
+	Linked   bool   `json:"linked"`
+	Recovery int    `json:"recovery"`          // codes that are left
+	Key      string `json:"key,omitempty"`     // of a new app, while it is set up
+	Address  string `json:"address,omitempty"` // the same as a picture for the app
+}
+
+// WebAppStep changes the authenticator app. Code is the one that counts now,
+// Fresh comes from the new app.
+type WebAppStep struct {
+	Token string `json:"token"`
+	Code  string `json:"code"`
+	Fresh string `json:"fresh,omitempty"`
+}
+
+type WebRecovery struct {
+	Codes []string `json:"codes"`
+}
+
 // PhoneForgot asks for a new PIN or password on the phone in use, with the
 // other one of the two. About: the number of the phone and what.
 type PhoneForgot struct {
@@ -146,6 +206,8 @@ type PhoneTry struct {
 	Until    *time.Time `json:"until,omitempty"`     // for the code, or for the yes of the old phone
 	Visit    bool       `json:"visit,omitempty"`     // the client is asked to come to a branch
 	TestCode string     `json:"test_code,omitempty"` // only in a test copy
+	By       string     `json:"by,omitempty"`        // app or sms, on the web
+	End      string     `json:"end,omitempty"`       // of the phone that gets the SMS, on the web
 }
 
 // PhoneStep goes one step on, with what this step asks for.
@@ -213,6 +275,7 @@ type PhoneUser struct {
 	LowerUntil    string    `json:"lower_until,omitempty"`
 	LowerCurrency string    `json:"lower_currency,omitempty"`
 	Currency      string    `json:"currency,omitempty"` // of the country of the client
+	Web           bool      `json:"web,omitempty"`
 }
 
 // PhoneLook is the phone in use, which asks whether another one wants to come
@@ -233,7 +296,8 @@ type PhoneQuestion struct {
 	Model    string    `json:"model"`
 	AskedAt  time.Time `json:"asked_at"`
 	YesUntil time.Time `json:"yes_until"`
-	MayYes   bool      `json:"may_yes"` // the new phone waits for this yes
+	MayYes   bool      `json:"may_yes"`       // the new phone waits for this yes
+	Web      bool      `json:"web,omitempty"` // online banking, which stands beside the phone
 }
 
 // PhoneAnswer lets the new phone in or stops it. About: the number of the
@@ -260,6 +324,7 @@ type PhoneOfClient struct {
 	Model        string     `json:"model"`
 	Number       string     `json:"number"` // whole for this phone, the last signs for others
 	State        string     `json:"state"`
+	Web          bool       `json:"web,omitempty"` // online banking and no phone
 	Since        *time.Time `json:"since,omitempty"`
 	Until        *time.Time `json:"until,omitempty"`
 }

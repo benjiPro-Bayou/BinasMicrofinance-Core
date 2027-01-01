@@ -8,7 +8,6 @@ import (
 	"binascore.local/backend/client/internal/paper"
 	"binascore.local/backend/gen/clientapi"
 	"binascore.local/backend/platform/day"
-	"binascore.local/backend/platform/httpapi"
 )
 
 // The pages of the app after the sign in. Each question goes to the core with
@@ -52,25 +51,15 @@ func (d *Door) GetStatement(ctx context.Context, r clientapi.GetStatementRequest
 // MakeStatementFile asks for the same lines as the screen and puts them into a
 // file. The core never hears the password.
 func (d *Door) MakeStatementFile(ctx context.Context, r clientapi.MakeStatementFileRequestObject) (clientapi.MakeStatementFileResponseObject, error) {
-	for _, letter := range r.Body.Password {
-		if letter < ' ' || letter > '~' {
-			return nil, httpapi.Wrong("password", "password_letters", "use only letters of the Latin alphabet, digits and signs, so that every reader takes the password")
-		}
+	h, err := d.head(ctx, r.Body.Password, r.Body.Language)
+	if err != nil {
+		return nil, err
 	}
 	s, err := page[clientapi.Statement](ctx, d, "/statement", period{r.Body.Account, r.Body.From, r.Body.Until})
 	if err != nil {
 		return nil, err
 	}
-	about, err := d.start(ctx)
-	if err != nil {
-		return nil, err
-	}
-	v := from(ctx)
-	h := paper.Head{Institution: about.Name, Color: about.Color, Check: "https://" + v.host + "/app/check", Language: "en", Password: r.Body.Password}
-	if r.Body.Language != nil {
-		h.Language = *r.Body.Language
-	}
-	out, err := paper.Make(ctx, v.in.Pool, h, s)
+	out, err := paper.Make(ctx, from(ctx).in.Pool, h, s)
 	return clientapi.MakeStatementFile200JSONResponse(out), err
 }
 

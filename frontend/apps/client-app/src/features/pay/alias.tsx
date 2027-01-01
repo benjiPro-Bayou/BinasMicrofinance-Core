@@ -3,6 +3,7 @@ import { t } from '@binas/languages';
 import { Button, Buttons, Chip, Field, FormCard, Group, H, Note, P, Pairs, Row, Screen, Select, Switch, Tabs, Txt, type IconName, type Tone } from '@binas/ui-mobile';
 import { View } from 'react-native';
 import type { Alias, AliasCode, Input } from '../../data/server';
+import { aliasKind as kind, aliasState as state } from '@binas/client-parts';
 import { newId } from '../../data/id';
 import { useMine } from '../../data/mine';
 import { mine } from '../../data/session';
@@ -14,8 +15,6 @@ import { codeOf, dayText, useWork, why } from '../say';
 import { CodeField, PinPage } from '../signin/pages';
 
 const icons: Record<Alias['kind'], IconName> = { phone: 'smartphone', name: 'at-sign', email: 'message-square', national_id: 'file-lock-2', merchant: 'shopping-cart', qr: 'qr-code' };
-const kind = (k: Alias['kind']) => ({ phone: () => t('Phone number'), name: () => t('Chosen name'), email: () => t('Email'), national_id: () => t('National ID'), merchant: () => t('Merchant number'), qr: () => t('QR code') })[k]();
-const state = (a: Alias): [Tone, string] => (a.state === 'active' ? ['good', t('In use')] : a.state === 'paused' ? ['info', t('Paused')] : ['wait', t('Code missing')]);
 const useAliases = () => useMine<{ items: Alias[] }>('/aliases');
 
 /** What others can write instead of the account number. */

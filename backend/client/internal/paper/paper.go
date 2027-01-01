@@ -64,7 +64,8 @@ var kinds = map[string]string{
 func Texts() []string {
 	out := []string{"Mini statement", "Name", "Account", "Loan", "From", "Until", "Balance at the start", "Money in", "Money out", "Balance at the end", "Owed at the start", "Borrowed", "Paid back", "Owed at the end",
 		"Day", "What", "Amount", "Balance", "No payments in this time.", "Correction", "Taken back later", "Number of this statement", "Made on", "Whoever gets this file can check it at",
-		"Receipt", "State", "Reference", "To", "Fee", "Total", "Came back", "Note", "Bill", "Their reference", "Code", "Number of this receipt"}
+		"Receipt", "State", "Reference", "To", "Fee", "Total", "Came back", "Note", "Bill", "Their reference", "Code", "Number of this receipt",
+		"For the tax office", "Year", "This year has not ended. The numbers can still change.", "Interest we paid", "Tax taken from it", "Balance on the last day", "Interest you paid", "Still owed on the last day", "Nothing in this year."}
 	for _, x := range states {
 		out = append(out, x)
 	}
@@ -221,12 +222,17 @@ func Draw(h Head, number string, made time.Time, s clientapi.Statement) ([]byte,
 		}
 		f.Ln(-1)
 	}
+	return locked(f, h.Password)
+}
+
+// locked closes a page with the password of the client.
+func locked(f *fpdf.Fpdf, password string) ([]byte, error) {
 	var page, closed bytes.Buffer
 	if err := f.Output(&page); err != nil {
 		return nil, err
 	}
 	// The second password opens everything and is known to nobody.
-	c := model.NewAESConfiguration(h.Password, rand.Text(), 256)
+	c := model.NewAESConfiguration(password, rand.Text(), 256)
 	c.Permissions = model.PermissionsPrint
 	if err := api.Encrypt(context.Background(), bytes.NewReader(page.Bytes()), &closed, c); err != nil {
 		return nil, fmt.Errorf("paper: close the file: %w", err)
@@ -300,6 +306,60 @@ func Make(ctx context.Context, pool *pgxpool.Pool, h Head, s clientapi.Statement
 	}
 	end := s.Account.Number
 	return clientapi.StatementFile{Number: Shown(number), Name: "statement-" + end[max(len(end)-4, 0):] + "-" + s.From.String() + "-" + s.Until.String() + ".pdf", Content: file}, keep(ctx, pool, number, file, s.From, s.Until, made)
+}
+
+// MakeYear draws what the tax office asks for: interest, tax and balances.
+func MakeYear(ctx context.Context, pool *pgxpool.Pool, h Head, name string, y clientapi.Year) (out clientapi.StatementFile, err error) {
+	number, made := numberOf(), time.Now().UTC().Truncate(time.Second)
+	t := func(text string) string { return say(h.Language, text) }
+	const width = 180
+	f := sheet(h, t("For the tax office"), "Number of this statement", Shown(number), made)
+	fact := func(name, value, weight string) {
+		f.SetFont("noto", "", 9)
+		f.SetTextColor(90, 90, 90)
+		f.CellFormat(80, 6, t(name), "", 0, "L", false, 0, "")
+		f.SetFont("noto", weight, 9)
+		f.SetTextColor(20, 20, 20)
+		f.CellFormat(width-80, 6, value, "", 1, "L", false, 0, "")
+	}
+	fact("Name", y.Name, "B")
+	fact("Year", name, "B")
+	fact("From", y.From.String(), "")
+	fact("Until", y.Until.String(), "")
+	f.SetFont("noto", "", 9)
+	if !y.Over {
+		f.CellFormat(width, 6, t("This year has not ended. The numbers can still change."), "", 1, "L", false, 0, "")
+	}
+	if len(y.Items) == 0 {
+		f.Ln(3)
+		f.CellFormat(width, 6, t("Nothing in this year."), "", 1, "L", false, 0, "")
+	}
+	for _, x := range y.Items {
+		if f.GetY() > 297-60 {
+			f.AddPage()
+		}
+		f.Ln(4)
+		f.SetFont("noto", "B", 10)
+		f.CellFormat(width, 7, x.Number+" · "+x.Product, "B", 1, "L", false, 0, "")
+		sum := func(name string, amount *string) {
+			if amount != nil {
+				fact(name, x.Currency+" "+grouped(*amount), "")
+			}
+		}
+		if x.Kind == clientapi.AccountKindLoan {
+			sum("Interest you paid", x.Interest)
+			sum("Still owed on the last day", &x.Balance)
+			continue
+		}
+		sum("Interest we paid", x.Interest)
+		sum("Tax taken from it", x.Tax)
+		sum("Balance on the last day", &x.Balance)
+	}
+	file, err := locked(f, h.Password)
+	if err != nil {
+		return out, err
+	}
+	return clientapi.StatementFile{Number: Shown(number), Name: "tax-" + name + ".pdf", Content: file}, keep(ctx, pool, number, file, y.From, y.Until, made)
 }
 
 // MakeReceipt draws the receipt of one payment. It opens without a password.

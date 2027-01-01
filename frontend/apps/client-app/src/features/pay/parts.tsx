@@ -3,16 +3,19 @@ import { TextInput, View } from 'react-native';
 import { typedMoney } from '@binas/format';
 import { t } from '@binas/languages';
 import { Bar, Bead, Button, Card, CardThumb, DOTS, Group, Icon, Note, Radio, Row, Sheet, Switch, Tap, Txt, color, displayScale, font, tick } from '@binas/ui-mobile';
-import type { Budget, Budgets, PayCategory } from '../../data/server';
+import type { Budgets, PayCategory } from '../../data/server';
 import { useMine } from '../../data/mine';
 import { mine } from '../../data/session';
 import { useSeen } from '../../data/store';
 import { useGo } from '../../navigation/go';
 import { saveCards, useCards, type Own } from '../accounts/cards';
-import { addAmounts, amountText, isZero, less, percentOf, plainAmount, reaches, useWork } from '../say';
+import { addAmounts, amountText, isZero, less, percentOf, plainAmount, useWork } from '../say';
 import { lookOf } from '../words';
 import { CATEGORIES, category } from './words';
 import { failed } from '../loaded';
+import { budgetNow, leftText, plus } from '@binas/client-parts';
+
+export { budgetNow, leftText, plus };
 
 /** The large amount of a payment. */
 export function Amount({ currency, value, onChange, hint, chips }: { currency: string; value: string; onChange: (t: string) => void; hint?: string; chips?: number[] }) {
@@ -79,19 +82,6 @@ export function PayFrom({ payer, need, onPick }: { payer: Payer; need: string; o
 
 export const useBudgets = (month?: string) => useMine<Budgets>(`/budgets${month ? `?month=${month}` : ''}`);
 
-/** What a budget looks like with one payment more. */
-export function budgetNow(b: Budget | undefined, more = '0') {
-  if (!b?.limit || !b.level) return null;
-  const spent = addAmounts([b.spent, more]);
-  const left = addAmounts([b.limit, `-${spent}`]);
-  return {
-    spent, left, limit: b.limit, percent: percentOf(spent, b.limit), over: left.startsWith('-'), full: reaches(spent, b.limit, 100), near: reaches(spent, b.limit, b.level),
-    /** This payment goes past the level or the limit. */
-    passes: !isZero(more) && ((reaches(spent, b.limit, b.level) && !reaches(b.spent, b.limit, b.level)) || (reaches(spent, b.limit, 100) && !reaches(b.spent, b.limit, 100)) || less(b.limit, spent)),
-  };
-}
-export const plus = (amount: string) => amount.replace('-', '');
-
 /** The category of a payment with its budget. `more` is a payment that is not counted yet. */
 export function CategoryRow({ id, budgets, more, onPick }: { id: PayCategory; budgets?: Budgets; more?: string; onPick: (id: PayCategory) => void }) {
   const go = useGo();
@@ -118,7 +108,6 @@ export function CategoryRow({ id, budgets, more, onPick }: { id: PayCategory; bu
     </Card>
   );
 }
-export const leftText = (b: NonNullable<ReturnType<typeof budgetNow>>) => (b.over ? t('{amount} over', { amount: amountText(plus(b.left)) }) : b.full ? t('Used up') : t('{amount} left', { amount: amountText(b.left) }));
 
 export function CategoryGrid({ value, onPick }: { value?: PayCategory; onPick: (id: PayCategory) => void }) {
   return (

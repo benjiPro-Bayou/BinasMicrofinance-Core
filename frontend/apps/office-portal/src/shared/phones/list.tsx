@@ -13,6 +13,7 @@ import { Form, fullTime, Loaded, NewestFirst } from '@binas/staff-web/parts';
 import { alerts, happened, Number, options, phones, PhoneState, placeOfPhone, states } from './words';
 
 const rule = 'devices.rule.save';
+const online = 'paying.rule.save';
 const look = 'devices.alert.look';
 
 /** The phones of all clients: what needs a look, the list, and the rules. */
@@ -23,8 +24,9 @@ export function ClientPhones() {
   const tabs = [
     { name: 'Alerts', content: <Alerts done={again} /> }, { name: 'All phones', content: <All /> },
     ...(sees('devices.rule.view') ? [{ name: 'Rules', content: <Rules /> }] : []),
+    ...(sees('paying.rule.view') ? [{ name: 'Online banking', content: <OnlineRules /> }] : []),
   ];
-  const [open, setOpen] = useState(() => (corrected(rule) ? tabs.length - 1 : 0));
+  const [open, setOpen] = useState(() => Math.max(0, tabs.findIndex((x) => (x.name === 'Rules' && corrected(rule)) || (x.name === 'Online banking' && corrected(online)))));
   return (
     <>
       <PageHead title="Client phones" crumb="Security" />
@@ -138,6 +140,30 @@ function Rule({ of, done }: { of: Schemas['PhoneRule']; done: () => void }) {
         <TextField label="Oldest version of the app" required maxLength={14} value={f.oldest_app} onChange={(e) => set('oldest_app', e.target.value)} problem={saving.at('oldest_app')} hint="Older ones are asked to update, for example 2.0" />
         {number('keep_months', 'Delete phones that are not used after', 'Months')}
       </Fields>
+    </Form>
+  );
+}
+
+/** What counts only in online banking. Everything else is the same as in the app. */
+function OnlineRules() {
+  const now = useLoad('online rule', (signal) => core.GET('/online-banking/rule', { signal }));
+  return <Loaded from={now}>{(r) => <OnlineRule key={r.version} of={r} done={now.again} />}</Loaded>;
+}
+function OnlineRule({ of, done }: { of: Schemas['PayRule']; done: () => void }) {
+  const { f, set } = useForm({ new_days: String(of.new_days), new_most: of.new_most }, online);
+  const saving = useSaving(online);
+  return (
+    <Form right={online} saving={saving} fields={['new_days', 'new_most']} onSave={async () => {
+      if (!/^\d+$/.test(f.new_days.trim())) return saving.miss('new_days');
+      const body = { version: of.version, new_days: parseInt(f.new_days, 10), new_most: typed(f.new_most) };
+      if (await saving.save(body, (header) => core.PUT('/online-banking/rule', { params: { header }, body }))) done();
+    }}>
+      <Card title="Always so"><p>Who signs in gives the password and a code from an authenticator app or an SMS. Each payment to somebody else needs a new code. Money between the own accounts and the payment of the own loan need none.</p></Card>
+      <Fields>
+        <TextField label="A receiver is new for how many days" inputMode="numeric" required value={f.new_days} onChange={(e) => set('new_days', e.target.value)} problem={saving.at('new_days')} hint="After the first payment in online banking. None with 0" />
+        <TextField label={`Most that a new receiver gets in these days${of.currency ? `, ${of.currency}` : ''}`} inputMode="decimal" required value={f.new_most} onChange={(e) => set('new_most', e.target.value)} problem={saving.at('new_most')} hint="All payments to this receiver together" />
+      </Fields>
+      <p>The limit for a new phone counts for a new browser too, and the limits of the client count as everywhere. What clients find in online banking is set under Menus.</p>
     </Form>
   );
 }

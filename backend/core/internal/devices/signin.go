@@ -64,7 +64,7 @@ func (m *Module) fits(ctx context.Context, q database.Querier, k *personal.Keys,
 		sql = `UPDATE devices.access SET pin_wrong = CASE WHEN pin_until IS NULL THEN pin_wrong + 1 ELSE 1 END,
 				pin_until = CASE WHEN pin_until IS NULL AND pin_wrong + 1 >= $2 THEN clock_timestamp() + $3::interval END,
 				pin_locks = pin_locks + CASE WHEN pin_until IS NULL AND pin_wrong + 1 >= $2 THEN 1 ELSE 0 END
-			WHERE client_id = $1 AND (pin_until IS NULL OR pin_until <= clock_timestamp()) RETURNING pin, pin_wrong, pin_locks`
+			WHERE client_id = $1 AND (pin_until IS NULL OR pin_until <= clock_timestamp()) RETURNING coalesce(pin, ''), pin_wrong, pin_locks`
 	}
 	err := q.QueryRow(ctx, sql, client, wrongTries, lockedFor).Scan(&saved, &n, &locks)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -107,7 +107,7 @@ func (m *Module) pin(ctx context.Context, i *program.Institution, k *personal.Ke
 	err := note(ctx, i.Pool, use{phone: phone, registration: registration, client: &client, what: coreapi.UseSignIn, result: result})
 	if err == nil && refused.Code == "pin_must_change" {
 		err = pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
-			list, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active'`, client)
+			list, err := read(ctx, tx, `WHERE r.client_id = $1 AND r.state = 'active'`+notWeb, client)
 			if err != nil || len(list) == 0 {
 				return err
 			}
@@ -285,7 +285,7 @@ func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.Phon
 	if all[r.client].Status != coreapi.ClientActive {
 		return out, noClosed
 	}
-	out = inside.PhoneUser{Client: r.client, Registration: r.Id, Name: all[r.client].Name, Number: r.number, IdleSeconds: int(idleFor / time.Second)}
+	out = inside.PhoneUser{Client: r.client, Registration: r.Id, Name: all[r.client].Name, Number: r.number, Web: r.web(), IdleSeconds: int(idleFor / time.Second)}
 	if out.Currency, err = organisation.OfficeCurrency(ctx, i.Pool, all[r.client].Office); err != nil {
 		return out, err
 	}
@@ -373,6 +373,11 @@ func (m *Module) renew(ctx context.Context, tx pgx.Tx, k *personal.Keys, a *atte
 	if _, err := tx.Exec(ctx, `UPDATE devices.session SET ended_at = clock_timestamp() WHERE registration_id = $1 AND ended_at IS NULL`, r.Id); err != nil {
 		return err
 	}
+	if s == thePassword {
+		if err := outOfWeb(ctx, tx, r.client, ""); err != nil {
+			return err
+		}
+	}
 	return step(ctx, tx, a, inside.StepDone)
 }
 
@@ -386,6 +391,9 @@ func (m *Module) Secret(ctx context.Context, i *program.Institution, in inside.P
 	r, err := session(ctx, i.Pool, in.Token)
 	if err != nil {
 		return out, err
+	}
+	if s == thePIN && r.web() {
+		return out, noOnWeb
 	}
 	k, err := i.Keys(ctx)
 	if err != nil {
@@ -417,6 +425,9 @@ func (m *Module) Secret(ctx context.Context, i *program.Institution, in inside.P
 	out.Done = true
 	return out, pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
 		_, err := m.sets(ctx, tx, k, *r, s, slow, "changed")
+		if err == nil && s == thePassword {
+			err = outOfWeb(ctx, tx, r.client, in.Token)
+		}
 		return err
 	})
 }
@@ -455,7 +466,7 @@ func (m *Module) AskPIN(ctx context.Context, i *program.Institution, registratio
 	if err != nil {
 		return err
 	}
-	return m.pin(ctx, i, k, r.client, r.PhoneId, &r.Id, pin)
+	return m.proves(ctx, i, k, *r, pin)
 }
 
 // Changes runs a change that whoever is signed in makes in another part of the
@@ -470,7 +481,7 @@ func (m *Module) Changes(ctx context.Context, i *program.Institution, token stri
 		return err
 	}
 	if pin != nil {
-		if err := m.pin(ctx, i, k, me.client, me.PhoneId, &me.Id, *pin); err != nil {
+		if err := m.proves(ctx, i, k, *me, *pin); err != nil {
 			return err
 		}
 	}
@@ -485,16 +496,23 @@ func (m *Module) Changes(ctx context.Context, i *program.Institution, token stri
 }
 
 // Pays runs a payment of whoever is signed in. The key of the phone signed what
-// is paid, and then comes the PIN. The work gets the number of the phone.
-func (m *Module) Pays(ctx context.Context, i *program.Institution, token, pin string, proof inside.PhoneProof, about []string, name action.Name, work func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (amount decimal.Decimal, currency string, err error)) error {
+// is paid, and then comes the PIN. In online banking a new code takes the place
+// of both, and money that stays with the client needs none. The work gets the
+// number of the phone.
+func (m *Module) Pays(ctx context.Context, i *program.Institution, token, pin string, stays bool, proof inside.PhoneProof, about []string, name action.Name, work func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (amount decimal.Decimal, currency string, err error)) error {
 	me, err := session(ctx, i.Pool, token)
 	if err != nil {
 		return err
 	}
-	if _, err := m.signed(ctx, i, me.number, inside.SignsPay, proof, about...); err != nil {
+	asked := &pin
+	if me.web() {
+		if stays {
+			asked = nil
+		}
+	} else if _, err := m.signed(ctx, i, me.number, inside.SignsPay, proof, about...); err != nil {
 		return err
 	}
-	return m.Changes(ctx, i, token, &pin, name, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) error {
+	return m.Changes(ctx, i, token, asked, name, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) error {
 		amount, currency, err := work(ctx, tx, k, c, me.number)
 		if err != nil {
 			return err
@@ -512,7 +530,7 @@ func (m *Module) Mine(ctx context.Context, i *program.Institution, in inside.Pho
 	}
 	list, err := read(ctx, i.Pool, `WHERE r.client_id = $1 AND r.active_at IS NOT NULL ORDER BY (r.state = 'active') DESC, r.active_at DESC LIMIT 50`, me.client)
 	for _, r := range list {
-		p := inside.PhoneOfClient{Registration: r.Id, This: r.Id == me.Id, Model: r.Model, Number: r.Last4, State: string(r.State), Since: r.ActiveAt, Until: r.EndedAt}
+		p := inside.PhoneOfClient{Registration: r.Id, This: r.Id == me.Id, Model: r.Model, Number: r.Last4, State: string(r.State), Web: r.web(), Since: r.ActiveAt, Until: r.EndedAt}
 		if p.This {
 			p.Number = r.number
 		}
@@ -531,14 +549,21 @@ func (m *Module) Stop(ctx context.Context, i *program.Institution, in inside.Pho
 		return out, err
 	}
 	why, blocks := byClientReasons[in.Reason]
-	if !blocks && (in.Reason != string(coreapi.EndByClient) || in.Registration != me.Id) {
-		return out, noChoice
+	if !blocks {
+		// Online banking can be taken away from the app as well.
+		r, err := one(ctx, i.Pool, in.Registration, "")
+		if err != nil {
+			return out, err
+		}
+		if in.Reason != string(coreapi.EndByClient) || r == nil || r.Id != me.Id && !r.web() {
+			return out, noChoice
+		}
 	}
 	k, err := i.Keys(ctx)
 	if err != nil {
 		return out, err
 	}
-	if err := m.pin(ctx, i, k, me.client, me.PhoneId, &me.Id, in.PIN); err != nil {
+	if err := m.proves(ctx, i, k, *me, in.PIN); err != nil {
 		return out, err
 	}
 	out.Done = true

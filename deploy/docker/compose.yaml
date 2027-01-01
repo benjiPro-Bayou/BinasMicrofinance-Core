@@ -94,6 +94,8 @@ x-office: &office
   tmpfs: ["/app/apps/office-portal/.next/cache:uid=65532,mode=700"]
 x-branch: &branch
   tmpfs: ["/app/apps/branch-portal/.next/cache:uid=65532,mode=700"]
+x-online: &online
+  tmpfs: ["/app/apps/online-portal/.next/cache:uid=65532,mode=700"]
 
 services:
   database:
@@ -231,6 +233,13 @@ services:
   branch-portal-b:
     <<: [*portal, *branch]
     image: binas-branch-portal:${BRANCH_PORTAL_B_RELEASE:-development}
+  # Online banking, the pages for clients.
+  online-portal-a:
+    <<: [*portal, *online]
+    image: binas-online-portal:${ONLINE_PORTAL_A_RELEASE:-development}
+  online-portal-b:
+    <<: [*portal, *online]
+    image: binas-online-portal:${ONLINE_PORTAL_B_RELEASE:-development}
 
   entry:
     image: haproxy:3.4-alpine
