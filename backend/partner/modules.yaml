@@ -2,3 +2,5 @@
 # (tools/checkcode) refuses anything else.
 # How a message looks. It sends nothing and knows no database.
 forms: []
+# One message to a partner and its answer. What is sent and when, others decide.
+line: [forms]

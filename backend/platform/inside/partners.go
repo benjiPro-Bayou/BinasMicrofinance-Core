@@ -45,3 +45,27 @@ const (
 	ResultUnknown = "unknown"  // it may have arrived, so nothing is sent again
 	ResultNotSent = "not_sent" // the partner surely did not get it
 )
+
+// PartnerLine is how a partner is reached, for tests or for real payments.
+type PartnerLine struct {
+	Code        string `json:"code"` // of the partner; its secret has this name
+	Test        bool   `json:"test"`
+	Type        string `json:"type"`
+	Address     string `json:"address"`
+	SignIn      string `json:"sign_in"`
+	KeyHeader   string `json:"key_header,omitempty"`
+	TokenPath   string `json:"token_path,omitempty"`
+	WaitSeconds int    `json:"wait_seconds"`
+	Signed      bool   `json:"signed"`
+}
+
+// PartnerResult is what came of one message.
+type PartnerResult struct {
+	Result string            `json:"result"`
+	Code   string            `json:"code,omitempty"`
+	Why    string            `json:"why,omitempty"`
+	Found  map[string]string `json:"found,omitempty"`
+	// Problem is a short word of ours when there was no readable answer.
+	Problem string `json:"problem,omitempty"`
+	TookMs  int    `json:"took_ms"`
+}
