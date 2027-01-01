@@ -23,12 +23,15 @@ export default defineConfig({
     { command: 'npm run start -w @binas/branch-portal', url: 'http://127.0.0.1:3103/branch/health', reuseExistingServer: own, env: { BINAS_ENVIRONMENT: 'test' } },
     {
       command: 'go test ./core/internal/app -run "^TestScreens$" -count=1 -timeout 0', cwd: '../backend', url: 'http://127.0.0.1:3102/v1/system',
-      reuseExistingServer: own, timeout: 300_000, env: { SCREENS_LISTEN: '127.0.0.1:3102' }, gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+      reuseExistingServer: own, timeout: 300_000, env: { SCREENS_LISTEN: '127.0.0.1:3102', SCREENS_CLIENT: '127.0.0.1:3104' }, gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     },
+    { command: 'node tests/phone.mjs', url: 'http://127.0.0.1:3105/', reuseExistingServer: own },
     { command: 'node tests/entry.mjs', url: 'http://127.0.0.1:3101/office/health', reuseExistingServer: own },
   ],
-  projects: sizes.flatMap(({ name, use }) => [
+  projects: [...sizes.flatMap(({ name, use }) => [
     { name: `${name} sign in`, testMatch: 'tests/sign-in.setup.ts', use },
-    { name, testMatch: 'apps/*/tests/*.spec.ts', use: { ...use, storageState: `test-results/${name}.json` }, dependencies: [`${name} sign in`] },
+    { name, testMatch: 'apps/*-portal/tests/*.spec.ts', use: { ...use, storageState: `test-results/${name}.json` }, dependencies: [`${name} sign in`] },
   ]),
+  // The app of the clients, with a browser in place of a phone. The page that the tests get is the one of the staff.
+  { name: 'app', testMatch: 'apps/client-app/tests/*.spec.ts', use: { ...sizes[0]!.use, storageState: 'test-results/computer.json' }, dependencies: ['computer sign in'] }],
 });

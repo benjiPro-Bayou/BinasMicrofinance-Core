@@ -1,35 +1,39 @@
-# Client app, preview
+# Client app
 
-The app for clients (React Native, Expo). This version shows **only the screens, with sample data**: no backend, no real account, no real money. It has no internet permission, so nothing leaves the phone.
+The app of the clients (React Native, Expo). It talks only with the program for clients (`backend/client`), under `/app/v1`. What works so far: choose a language, join, prove who you are, sign in with a PIN, change the phone, new PIN and password, settings. Accounts, payments and loans come with the next pieces, see `docs/status.md`.
 
 ## Where things are
 
 | Folder | What |
 |---|---|
-| `src/features/` | One folder per subject: signin, home, accounts, payments, loans, budgets, miniapps, profile |
-| `src/data/` | The samples, the money rules (with tests) and the small store. The real app replaces this with the client service. |
-| `src/navigation/` | All pages, the bottom bar, the message at the top |
-| `../../packages/ui-mobile` | Colors, fonts, icons and parts of the look |
-| `../../packages/format` | Money (whole santim, never decimals) and days |
-| `../../packages/languages` | The seven languages. Only the English texts exist, and they are still inside the screens. |
+| `src/data/server.ts` | The only place that asks the server |
+| `src/data/session.ts` | Joining, signing in, locking: every step that the phone signs |
+| `src/data/store.ts` | What the phone keeps. Never a PIN, a password or an amount |
+| `src/features/` | One folder per subject: signin, home, profile |
+| `modules/phone-key/` | The key of the phone. It is made inside the safe chip (Android Keystore, Secure Enclave) and cannot be taken out. The browser version is for tests only |
+| `../../packages/ui-mobile` | Colors, fonts, icons and parts of both looks |
+| `../../packages/languages` | The texts of the other languages and what is still missing |
 
-`android/` is made by Expo and is not in the repository.
+`android/` and `ios/` are made by Expo and are not in the repository.
 
 ## Work on it
 
 ```sh
 cd frontend && npm install
-npm run client-app        # then open it on a phone, or press w for the browser
+EXPO_PUBLIC_SERVER=http://10.0.2.2:8083 npm run client-app   # a phone or an emulator
 npm run typecheck && npm test
+make -C .. test-portal                                       # with a browser in place of a phone, against the real programs
 ```
 
-APK: see `scripts/build-apk.sh`. The signing key is never in the repository.
+## Build for Android
 
-## Samples and gaps
+`scripts/build-apk.sh` needs the address of the institution and a signing key:
 
-- Settings, App, Mode: Fancy (blue and gold, the first one) or Light (blue and white). Both looks are one set of values in `packages/ui-mobile/src/theme.ts`.
-- Amounts are hidden until the client taps an eye. Settings can turn the hiding at the start off.
-- The name and birth month of the client are in `src/data/client.ts`.
-- Settings, Preview: choose how the next payment ends, open the special screens, go back to the first samples.
-- The PIN is kept only while the app is open. After that, any 6 digits open the preview.
-- Not real: SMS codes, camera, files, map, push messages, calls, reading aloud.
+```sh
+EXPO_PUBLIC_SERVER=https://app.example.com BINAS_KEYSTORE=/safe/place/app.p12 \
+BINAS_KEYSTORE_PASSWORD_FILE=/safe/place/password.txt npm run apk
+```
+
+The address is fixed when the app is built and must be `https`. The key and its password are never in the repository. Who loses the key cannot update the app any more, so keep two copies in two safe places.
+
+Every new version needs a higher `version` and `versionCode` in `app.json`. Staff say in the portal which version is the lowest that may still sign in.

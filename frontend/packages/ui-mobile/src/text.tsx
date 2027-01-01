@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 import { money } from '@binas/format';
+import { t } from '@binas/languages';
 import { color, displayScale, font } from './theme';
 
 /** 1 is the normal size. "Larger text" in Settings makes it bigger. */
@@ -19,7 +20,7 @@ export function Txt({ size = 15.5, w = 'regular', c = color.ink, center, right, 
     textAlign: center ? 'center' : right ? 'right' : undefined,
     fontVariant: nums || w === 'display' ? ['lining-nums', 'tabular-nums'] : undefined,
   };
-  return <Text accessibilityLabel={rest.children === DOTS ? 'Hidden' : undefined} {...rest} maxFontSizeMultiplier={1.3} style={[s, style]} />;
+  return <Text accessibilityLabel={rest.children === DOTS ? t('Hidden') : undefined} {...rest} maxFontSizeMultiplier={1.3} style={[s, style]} />;
 }
 
 /** An amount that runs to its new value when it changes. */

@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming, w
 import { Icon } from './art/Art';
 import { Tap, buzz, tick } from './parts';
 import { Txt } from './text';
+import { t } from '@binas/languages';
 import { color, isLight } from './theme';
 
 function Dot({ on }: { on: boolean }) {
@@ -13,10 +14,11 @@ function Dot({ on }: { on: boolean }) {
   return <View style={{ width: 15, height: 15, borderRadius: 8, borderWidth: 1.3, borderColor: c, alignItems: 'center', justifyContent: 'center' }}><Animated.View style={[{ width: 15, height: 15, borderRadius: 8, backgroundColor: c }, a]} /></View>;
 }
 
-/** Six dots and the number keys, for a dark ground, or as white keys on the light ground of the Light look. `onFull` gives back an error text, or nothing when the PIN is fine. */
-export function PinPad({ onFull, onFinger, size = 74, busy }: { onFull: (pin: string) => string | void; onFinger?: () => void; size?: number; busy?: boolean }) {
+/** Six dots and the number keys, for a dark ground, or as white keys on the light ground of the Light look. `onFull` gives back an error text, or nothing when the PIN is fine. While it asks, the keys wait. */
+export function PinPad({ onFull, onFinger, size = 74 }: { onFull: (pin: string) => string | void | Promise<string | void>; onFinger?: () => void; size?: number }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const x = useSharedValue(0);
   const shake = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const key = (d: string) => () => {
@@ -26,8 +28,10 @@ export function PinPad({ onFull, onFinger, size = 74, busy }: { onFull: (pin: st
     const next = pin + d;
     setPin(next);
     if (next.length < 6) return;
-    setTimeout(() => {
-      const e = onFull(next);
+    setBusy(true);
+    setTimeout(async () => {
+      const e = await onFull(next);
+      setBusy(false);
       setPin('');
       if (!e) return;
       setError(e);
@@ -41,14 +45,14 @@ export function PinPad({ onFull, onFinger, size = 74, busy }: { onFull: (pin: st
   const side = light ? { flex: 1, height: size * 0.8, alignItems: 'center', justifyContent: 'center' } as const : { width: size, height: size, alignItems: 'center', justifyContent: 'center' } as const;
   return (
     <View style={{ alignItems: 'center', gap: light ? 8 : size * 0.28 }}>
-      <Animated.View style={[{ flexDirection: 'row', gap: 17 }, shake]} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${pin.length} of 6 digits`}>{[0, 1, 2, 3, 4, 5].map((i) => <Dot key={i} on={i < pin.length} />)}</Animated.View>
+      <Animated.View style={[{ flexDirection: 'row', gap: 17 }, shake]} accessible accessibilityLiveRegion="polite" accessibilityLabel={t('{n} of 6 digits', { n: pin.length })}>{[0, 1, 2, 3, 4, 5].map((i) => <Dot key={i} on={i < pin.length} />)}</Animated.View>
       <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 }}><Txt size={14} w="medium" center c={light ? color.red : '#FFC9C1'} accessibilityLiveRegion="polite">{error}</Txt></View>
       <View style={{ gap: light ? 10 : size * 0.17, opacity: busy ? 0.4 : 1, alignSelf: light ? 'stretch' : undefined }}>
         {['123', '456', '789'].map((r) => <View key={r} style={{ flexDirection: 'row', gap: light ? 10 : size * 0.39 }}>{[...r].map((d) => <Key key={d} d={d} />)}</View>)}
         <View style={{ flexDirection: 'row', gap: light ? 10 : size * 0.39 }}>
-          {onFinger ? <Tap onPress={onFinger} label="Use fingerprint" style={side} to={0.88}><Icon name="fingerprint" size={size * 0.56} tone="onDark" one={keyColor} /></Tap> : <View style={side} />}
+          {onFinger ? <Tap onPress={onFinger} label={t('Use fingerprint')} style={side} to={0.88}><Icon name="fingerprint" size={size * 0.56} tone="onDark" one={keyColor} /></Tap> : <View style={side} />}
           <Key d="0" />
-          <Tap onPress={() => { tick(); setPin(pin.length < 6 ? pin.slice(0, -1) : pin); }} label="Delete the last digit" style={side} to={0.88}><Icon name="delete" size={size * 0.5} tone="onDark" one={keyColor} /></Tap>
+          <Tap onPress={() => { tick(); setPin(pin.length < 6 ? pin.slice(0, -1) : pin); }} label={t('Delete the last digit')} style={side} to={0.88}><Icon name="delete" size={size * 0.5} tone="onDark" one={keyColor} /></Tap>
         </View>
       </View>
     </View>
