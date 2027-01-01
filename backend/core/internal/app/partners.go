@@ -145,6 +145,9 @@ func (a *App) FetchPartnerFile(ctx context.Context, r coreapi.FetchPartnerFileRe
 		return nil, err
 	}
 	i, kind := current(ctx), string(r.Kind)
+	if _, err := partners.Of(ctx, i.Pool, r.Id, 0); err != nil {
+		return nil, err // a partner that is not there, before the right for the kind of file
+	}
 	if err := a.imports.May(ctx, i, kind); err != nil {
 		return nil, err
 	}
