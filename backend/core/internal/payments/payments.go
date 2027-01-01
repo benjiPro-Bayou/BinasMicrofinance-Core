@@ -61,6 +61,7 @@ func Actions() []action.Definition {
 		{Name: "payments.payment.view", Kind: action.View, Text: "See payments to other banks and wallets", Needs: []action.Name{"organisation.office.view"}},
 		{Name: "payments.quote.view", Kind: action.View, Text: "Ask for the name and the fee of a payment to another bank", Needs: []action.Name{"payments.payment.view", "partners.bank.view", "counter.payment.view"}},
 		{Name: "payments.payment.make", Kind: action.Money, Text: "Send money of a client to another bank or wallet", Needs: []action.Name{"payments.quote.view", "cash.counter.view"}},
+		{Name: "payments.cash.give", Kind: action.Money, Text: "Give a visitor the cash back for a bill that was not paid", Needs: []action.Name{"payments.payment.view", "cash.counter.view"}},
 		{Name: "payments.payment.decide", Kind: action.Money, Text: "Say what became of a payment without an answer", Needs: []action.Name{"payments.payment.view"}},
 		{Name: "payments.return.make", Kind: action.Money, Text: "Give money back between clients and partners", Needs: []action.Name{"payments.payment.view"}},
 		{Name: "payments.dispute.view", Kind: action.View, Text: "See disputes with partners", Needs: []action.Name{"payments.payment.view"}},
@@ -96,6 +97,7 @@ func Messages() []messages.Kind {
 		client(tellWaits, "A payment to another bank waits for an answer", "Payment on its way", "[amount] to [bank] is on its way and not confirmed yet. Please do not send it again. Reference [reference].", amount, bank, reference),
 		client(tellCame, "Money came from another bank", "Money received", "[amount] came from [sender]. It is in your account now. Reference [reference].", amount, field("sender", "Sender", "Sample Person"), reference),
 		client(tellReturned, "A payment to another bank was given back", "Money given back", "[amount] of your payment to [bank] came back. It is in your account now. Reference [reference].", amount, bank, reference),
+		client(tellFetch, "A bill that a visitor paid in cash was not paid", "Your bill was not paid", "[amount] for [bank] could not be paid. Fetch your money with the fee in any branch. Bring your receipt and your ID. Reference [reference].", amount, bank, reference),
 		client(tellToken, "The code of a paid bill", "Your code from [biller]", "Your code from [biller] is [code]. Reference [reference].", field("biller", "Biller", "Sample Power"), field("code", "Code", "1234 5678 9012 3456"), reference),
 		staff(alertCode, "A partner sent an unknown code", "[partner] sent a code that we do not know", "[partner] answered with the code [code]. Please add it to the settings of the partner. Until then such payments stay on hold.", partner, field("code", "Code", "94")),
 		staff(alertStopped, "A service of a partner stopped by itself", "[service] of [partner] stopped", "[partner] failed [count] times in a row, so [service] stopped by itself. Somebody has to open it again on the page of the partner.", partner, field("service", "Service", "send"), field("count", "Failures", "5")),
@@ -106,6 +108,7 @@ func Messages() []messages.Kind {
 
 const (
 	tellReturned = "payments.client_returned"
+	tellFetch    = "payments.visitor_fetches"
 	tellToken    = "payments.client_bill_code"
 	tellCame     = "payments.client_received"
 	tellPaid     = "payments.client_arrived"
@@ -130,7 +133,9 @@ type Module struct {
 	Place func(ctx context.Context, q database.Querier) (func(name, base string) string, error)
 	// TellClient and TellStaff send messages.
 	TellClient func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, client uuid.UUID, kind string, values func(language string) map[string]string) (bool, error)
-	TellStaff  func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, may action.Name, offices []uuid.UUID, kind string, values map[string]string) error
+	// TellPhone sends one to somebody who is no client.
+	TellPhone func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, phone personal.Text, kind string, values map[string]string) error
+	TellStaff func(ctx context.Context, tx pgx.Tx, keys *personal.Keys, may action.Name, offices []uuid.UUID, kind string, values map[string]string) error
 }
 
 // Join lets the counter count what clients sent away from another branch.

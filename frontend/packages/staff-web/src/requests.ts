@@ -51,7 +51,7 @@ const accounting: Record<string, [path: string, own?: boolean]> = {
 const cash: Record<string, string> = {
   'cash.counter.open': '/teller', 'cash.counter.ask': '/teller/vault-requests', 'cash.counter.return': '/teller/vault-requests', 'cash.counter.give': '/teller/teller-to-teller', 'cash.counter.close': '/teller/end-of-day',
   'cash.drawer.save': '/supervisor/tellers', 'cash.drawer.close': '/supervisor/tellers', 'cash.drawer.assign': '/supervisor/cashiers', 'cash.vault.give': '/supervisor/cashiers',
-  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'payments.payment.make': '/teller/other-bank/send', 'counter.opening.make': '/teller/new-savings', 'counter.loan.make': '/teller/loan-payment',
+  'counter.deposit.make': '/teller/deposit', 'counter.withdrawal.make': '/teller/withdrawal', 'counter.transfer.make': '/teller/transfer', 'payments.payment.make': '/teller/other-bank/send', 'payments.cash.give': '/teller/bills/give-back', 'counter.opening.make': '/teller/new-savings', 'counter.loan.make': '/teller/loan-payment',
   'counter.payment.undo': '/teller/reversals', 'counter.cheque.end': '/teller/returned-cheques',
   'cash.vault.bank': '/supervisor/vault', 'cash.vault.count': '/supervisor/vault', 'cash.vault.close_day': '/supervisor/vault',
 };
@@ -184,7 +184,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);
-  if (action === 'payments.payment.make' && address?.endsWith('/bills/payments')) return '/teller/bills/pay';
+  if (action === 'payments.payment.make' && address?.endsWith('/bills/payments')) return `/teller/bills/${kind === 'visitor' ? 'cash' : 'pay'}`;
   if (/^payments\.(return|dispute|settlement|difference)\./.test(action)) return placeOfPartners(action, record ?? '', fresh, kind, address);
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');

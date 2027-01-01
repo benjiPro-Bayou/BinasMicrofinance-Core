@@ -55,6 +55,10 @@ func Actions() []action.Definition {
 		own("door.request.view", "See what can be asked for, what was asked, and guarantees"), own("door.request.make", "Ask for something, take it back, and answer a guarantee"),
 		own("door.complaint.view", "See the own complaints"), own("door.complaint.make", "Complain"), own("door.inbox.view", "Read the own messages"),
 		own("door.data.view", "See the own data"), own("door.data.save", "Give a permission or take it back"), own("door.branch.view", "See the branches"),
+		own("door.pay.view", "See who can be paid, what it costs, and the own payments"), own("door.pay.make", "Pay"),
+		own("door.alias.view", "See the own aliases"), own("door.alias.save", "Change an own alias"), own("door.receiver.save", "Keep somebody who is paid again"),
+		own("door.card.view", "See the own cards"), own("door.card.save", "Arrange the own cards"),
+		own("door.budget.view", "See the own budgets"), own("door.budget.save", "Change a budget or for what a payment was"),
 	}
 }
 

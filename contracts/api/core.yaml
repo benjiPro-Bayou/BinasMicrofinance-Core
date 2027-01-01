@@ -11009,6 +11009,43 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PartnerPayment" }
         default: { $ref: "#/components/responses/Problem" }
+  /bills/cash:
+    get:
+      operationId: findBillCash
+      summary: A bill that a visitor paid in cash in any branch, found by its receipt
+      x-action: payments.payment.view
+      parameters:
+        - { name: receipt, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 60 }, description: The number of the receipt or the reference }
+      responses:
+        "200":
+          description: A bill that a visitor paid in cash in any branch, found by its receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPayment" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-payments/{id}/cash:
+    post:
+      operationId: giveBillCash
+      summary: Give a visitor the cash back for a bill that was not paid
+      x-action: payments.cash.give
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CashFetching" }
+      responses:
+        "200":
+          description: Give a visitor the cash back for a bill that was not paid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CashGiven" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /partner-payments/{id}/returns:
     post:
       operationId: bringPartnerPaymentBack
@@ -21811,6 +21848,9 @@ components:
       properties:
         id: { type: string, format: uuid }
         reference: { type: string }
+        receipt: { type: string, description: For the cash of a visitor }
+        drawer: { type: string, description: What is in the drawer now }
+        drawer_full: { type: boolean }
     Biller:
       type: object
       required: [id, name, number_name, arrives, amount, currency, forms]
@@ -21852,10 +21892,10 @@ components:
         items: { type: array, items: { $ref: "#/components/schemas/BillerState" } }
     BillQuestion:
       type: object
-      required: [partner_id, account_id, number]
+      required: [partner_id, number]
       properties:
         partner_id: { type: string, format: uuid }
-        account_id: { type: string, format: uuid }
+        account_id: { type: string, format: uuid, description: Without it somebody pays in cash who has no account here }
         number: { type: string, minLength: 1, maxLength: 60 }
         amount: { allOf: [{ $ref: "#/components/schemas/Amount" }], description: Without it the whole bill }
         check_id: { type: string, format: uuid, description: The bill that was found before. Then the biller is not asked again }
@@ -21882,10 +21922,11 @@ components:
         paid_before: { type: string, format: date-time, description: The same amount was paid for this number a short time ago }
     BillInput:
       type: object
-      required: [partner_id, account_id, number, amount, total, seen]
+      required: [partner_id, number, amount, total, seen]
       properties:
         partner_id: { type: string, format: uuid }
         account_id: { type: string, format: uuid }
+        visitor: { $ref: "#/components/schemas/BillVisitor" }
         number: { type: string, minLength: 1, maxLength: 60 }
         check_id: { type: string, format: uuid, description: The bill as the payer saw it }
         amount: { $ref: "#/components/schemas/Amount" }
@@ -21895,6 +21936,43 @@ components:
         signed_by: { type: array, maxItems: 20, items: { type: string, format: uuid } }
         form_id: { type: string, format: uuid }
         values: { $ref: "#/components/schemas/FormValues" }
+    BillVisitor:
+      type: object
+      required: [name, phone]
+      description: Somebody without an account who pays in cash
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        phone: { type: string, maxLength: 30, description: The final answer goes there by SMS }
+    PayingVisitor:
+      type: object
+      required: [name, receipt, to_fetch, fetched]
+      properties:
+        name: { type: string }
+        receipt: { type: string }
+        to_fetch: { type: string, description: Cash that waits for the visitor because the bill was not paid }
+        fetched: { type: array, items: { $ref: "#/components/schemas/CashFetched" }, description: Only when one payment is read }
+    CashFetched:
+      type: object
+      required: [amount, date, office, receipt]
+      properties:
+        amount: { type: string }
+        date: { $ref: "#/components/schemas/Day" }
+        office: { $ref: "#/components/schemas/Named" }
+        receipt: { type: string }
+    CashGiven:
+      type: object
+      required: [id, receipt]
+      properties:
+        id: { type: string, format: uuid }
+        receipt: { type: string }
+        drawer: { type: string, description: What is in the drawer now }
+    CashFetching:
+      type: object
+      required: [version, amount, seen]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        seen: { type: boolean, description: The teller compared the receipt and the ID with the name }
     PaidBill:
       type: object
       required: [late_charge, wants_code]
@@ -21921,7 +21999,7 @@ components:
         about: { type: string }
     PartnerPayment:
       type: object
-      required: [id, version, reference, state, at, day, partner, service, channel, office, account, bank, number, cost, settings, steps, returned, given_back]
+      required: [id, version, reference, state, at, day, partner, service, channel, office, bank, number, cost, settings, steps, returned, given_back]
       properties:
         id: { type: string, format: uuid }
         version: { $ref: "#/components/schemas/Version" }
@@ -21933,7 +22011,8 @@ components:
         service: { $ref: "#/components/schemas/PartnerServiceName" }
         channel: { $ref: "#/components/schemas/PayChannel" }
         office: { $ref: "#/components/schemas/Named" }
-        account: { $ref: "#/components/schemas/CounterParty" }
+        account: { $ref: "#/components/schemas/CounterParty", description: Nothing when a visitor paid in cash }
+        visitor: { $ref: "#/components/schemas/PayingVisitor" }
         bank: { $ref: "#/components/schemas/Named" }
         number: { type: string, description: Only its last digits }
         name: { type: string, description: Who gets it }

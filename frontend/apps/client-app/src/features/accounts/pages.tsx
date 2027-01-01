@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { t } from '@binas/languages';
-import { Big, Button, Buttons, Card, CardThumb, DOTS, Eye, Facts, Figure, Group, H, Icon, IconGrid, NightBox, Note, P, Pairs, Panel, Row, Screen, Select, Switch, Tabs, Tap, Txt, color, tick, type Cell } from '@binas/ui-mobile';
-import type { Account, AccountPage as Page, Fee } from '../../data/server';
+import { Big, Button, Buttons, Card, CardThumb, DOTS, Eye, Facts, Figure, Group, H, Icon, IconGrid, NightBox, Note, P, Pairs, Panel, Row, Screen, Select, Tabs, Txt, color, tick, type Cell } from '@binas/ui-mobile';
+import type { AccountPage as Page, Fee } from '../../data/server';
 import { useMine } from '../../data/mine';
 import { set, useSeen, useStore } from '../../data/store';
 import { useGo, useParams } from '../../navigation/go';
 import { loaded } from '../loaded';
 import { addAmounts, amountText, dayText, isZero } from '../say';
 import { kindName, lineTitle, lookOf, sumOf } from '../words';
-import { AccountRow, moneyOf, useAccounts, useOrder } from './cards';
+import { AccountRow, moneyOf, useAccounts, useOrder, type Own } from './cards';
 import { LineRows, useLatest } from './lines';
 
 export function Accounts() {
   const go = useGo();
   const accounts = useAccounts();
   const all = useOrder(accounts.data?.items);
-  const groups: [string, Account[]][] = [[t('Savings'), all.filter((a) => a.kind === 'savings')], [t('Deposits'), all.filter((a) => a.kind === 'fixed_deposit' || a.kind === 'recurring_deposit')], [t('Loans'), all.filter((a) => a.kind === 'loan')], [t('Shares'), all.filter((a) => a.kind === 'share')]];
+  const groups: [string, Own[]][] = [[t('Savings'), all.filter((a) => a.kind === 'savings')], [t('Deposits'), all.filter((a) => a.kind === 'fixed_deposit' || a.kind === 'recurring_deposit')], [t('Loans'), all.filter((a) => a.kind === 'loan')], [t('Shares'), all.filter((a) => a.kind === 'share')]];
   return (
     <Screen tabs title={t('Accounts')}>
       {loaded(accounts, () => (all.length ? null : <P>{t('You have no account that can be used in the app. Please ask your branch.')}</P>))}
@@ -111,36 +111,6 @@ export function Activity() {
       <Tabs value={tab} onChange={setTab} items={[['all', t('All')], ['in', t('Money in')], ['out', t('Money out')]]} />
       <Panel id={tab}>{some.length ? <LineRows rows={some} seen={open} names /> : <P center>{t('Nothing here yet.')}</P>}</Panel>
       <P>{t('This page shows the newest payments. The mini statement shows all of them.')}</P>
-    </Screen>
-  );
-}
-
-/** The order of the cards on Home, and which ones show there. It is kept on this phone. */
-export function HomeCards() {
-  const go = useGo();
-  const accounts = useAccounts();
-  const all = useOrder(accounts.data?.items);
-  const hidden = useStore((s) => s.hidden);
-  const move = (n: number, by: number) => { tick(); const order = all.map((a) => a.id); [order[n], order[n + by]] = [order[n + by]!, order[n]!]; set({ order }); };
-  const Arrow = ({ n, by, name }: { n: number; by: number; name: string }) => {
-    const off = n + by < 0 || n + by >= all.length;
-    return <Tap onPress={() => move(n, by)} disabled={off} label={by < 0 ? t('Move {name} up', { name }) : t('Move {name} down', { name })} style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icon name={by < 0 ? 'arrow-up' : 'arrow-down'} size={21} /></Tap>;
-  };
-  return (
-    <Screen title={t('Cards on Home')} onBack={go.back}>
-      <P>{t('Choose the order of your cards and which ones show on Home. A card that does not show still works.')}</P>
-      {loaded(accounts, () => (
-        <Group>{all.map((a, n) => {
-          const name = `${a.product} ${a.number}`;
-          return (
-            <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 72 }}>
-              <CardThumb look={lookOf(a, all)} size={46} /><View style={{ flex: 1 }}><Txt w="semi" size={14.5}>{a.product}</Txt><Txt size={12.5} nums c={color.sub}>{a.number}</Txt></View>
-              <Arrow n={n} by={-1} name={name} /><Arrow n={n} by={1} name={name} />
-              <Switch label={t('Show {name} on Home', { name })} value={!hidden.includes(a.id)} onChange={(on) => set({ hidden: on ? hidden.filter((x) => x !== a.id) : [...hidden, a.id] })} />
-            </View>
-          );
-        })}</Group>
-      ))}
     </Screen>
   );
 }

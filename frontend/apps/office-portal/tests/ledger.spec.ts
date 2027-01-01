@@ -122,7 +122,7 @@ test('a rule keeps the accounts, so a posting needs only the amount', async ({ p
 test('an activity gets another account of its kind', async ({ page }) => {
   await open(page, 'activity-mappings');
   await page.getByRole('button', { name: 'Edit Dividend to pay' }).click();
-  await page.getByRole('combobox', { name: /^Account/ }).fill('cash');
+  await page.getByRole('combobox', { name: /^Account/ }).fill('cash at the vault');
   await expect(page.getByText('Nothing found.')).toBeVisible();
   await find(page, page, /^Account/, phone() ? '22900' : '22330');
   await change(page);

@@ -41,6 +41,7 @@ import (
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
+	"binascore.local/backend/core/internal/paying"
 	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/core/internal/possible"
 	"binascore.local/backend/core/internal/products"
@@ -99,6 +100,7 @@ type App struct {
 	deaths       deaths.Module
 	devices      devices.Module
 	requests     requests.Module
+	paying       paying.Module
 	monitoring   monitoring.Module
 	authority    authority.Module
 	catalogue    *action.Catalogue
@@ -110,7 +112,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -121,7 +123,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 		return nil, err
 	}
 	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
-	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages(), requests.Messages())
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages(), requests.Messages(), paying.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -173,12 +175,14 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.counter.Join(&a.accounts, &a.loans)
 	a.aliases.Messages = a.messages
 	a.aliases.Join(&a.clients, &a.accounts)
-	a.payments = payments.Module{Accounts: &a.accounts, Counter: &a.counter, Partner: inside.NewOther(cfg.Partner, inside.CorePartner()), Place: secrets.Places, TellClient: a.tellClient, TellStaff: a.access.TellAt}
+	a.payments = payments.Module{Accounts: &a.accounts, Counter: &a.counter, Partner: inside.NewOther(cfg.Partner, inside.CorePartner()), Place: secrets.Places, TellClient: a.tellClient, TellPhone: a.tellPhone, TellStaff: a.access.TellAt}
 	a.payments.Join()
 	a.devices = devices.Module{Access: a.access, Messages: a.messages, Files: a.files, Tell: a.tellClient, Those: a.access.TellAt}
 	a.devices.Join(&a.clients, &a.accounts)
 	a.requests = requests.Module{Tell: a.tellClient, Those: a.access.TellAt}
 	a.requests.Join(&a.clients)
+	a.paying = paying.Module{Accounts: &a.accounts, Loans: &a.loans, Payments: &a.payments}
+	a.paying.Join(&a.clients)
 	collateral.Join(&a.clients)
 	possible.Join(&a.clients)
 	surveys.Join(&a.clients)

@@ -25,7 +25,7 @@ export function PaymentList({ page, partner, settlement, reference, service, fir
       <Table label={service === 'bill' ? 'Bills' : 'Payments to other banks'} rows={list.data?.items} rowKey={(p) => p.id} problem={list.problem?.text} empty="None here." columns={[
         { name: 'Reference', cell: (p) => <Link className="num" href={page(p.id)}>{p.reference}</Link> },
         { name: 'Time', cell: (p) => <span className="whole">{fullTime(p.at)}</span> },
-        { name: 'From', cell: (p) => <>{p.account.name}<small>, {p.office.name}</small></> },
+        { name: 'From', cell: (p) => <>{p.account?.name ?? p.visitor?.name}<small>, {p.office.name}</small></> },
         { name: 'To', cell: (p) => <>{p.name}{p.name !== p.bank.name && <small>, {p.bank.name}</small>}</> },
         { name: 'Through', cell: (p) => p.partner.name },
         { name: 'Amount', right: true, cell: (p) => money(p.cost) },

@@ -1535,3 +1535,31 @@ Limits:
 - The new texts in French, Amharic, Tigrigna, Oromic and Somali were written by a computer too, also those of the PDF. A person who
   speaks the language must read them.
 - Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
+
+## 3G Pay
+
+In the client app: Send money, Another bank, Bills and airtime, Scan to pay, Receive money, Pay this loan, My payments, My short names,
+My cards and Budget. In the branch portal: Bills, Pay in cash, and Give cash back. Decision 56 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A3.4, A8.4 name, amount, due date and fee before the money is taken, a bill is paid once | `TestPayingFromThePhone`, `TestBillReadLive`, `frontend/apps/client-app/tests/pay.spec.ts` | |
+| A3.11, A3.13 a visitor pays a bill in cash, and fetches it once in any branch when it was not paid | `TestBillOfAVisitor`, `frontend/apps/branch-portal/tests/cash.spec.ts` | No limit of their own beyond the limits of the company |
+| A3.12, A8.7 "being checked" and never "paid" without an answer, then paid or returned | `TestPayingFromThePhone`, `TestBillOfAVisitor`, `TestReceiptAsAFile`, `pay.spec.ts` | |
+| A8.12 the prepaid code is shown and can be opened again | `TestPayingFromThePhone`, `pay.spec.ts` | |
+| A8.22, A26.6 "Not enough" without the balance, the app never changes the card alone | `TestPayingFromThePhone`, `pay.spec.ts` | |
+| A26.1, A26.2, A26.4, A26.8 cards, and the one that pays by itself | `TestCards`, `pay.spec.ts` | The note that the card was lost was not looked at in a browser |
+| A26.3, A26.5, A26.7 the card is filled in, or asked each time, and can be changed in each payment | `pay.spec.ts` | Tried for a person, a bill and another bank. A loan uses the same parts and was not tried through the screens. Mini apps come with 3H |
+| A26.9 to A26.12 budgets count to the last cent, and the note before paying | `TestBudgets`, `pay.spec.ts` | Only payments in the currency of the country |
+| A26.13 one message for each level, without an amount | `TestBudgets`, `TestBudgetIsToldLater` | A level could be told twice if an answer gets lost |
+| A26.14 no staff page shows cards or budgets | `TestCards`, `TestBudgets` | |
+
+Limits:
+
+- All partners are played by ourselves. There is no contract, so no real payment left the system.
+- The camera was never tried on a real phone. In a browser the app reads the text of a code and no picture.
+- The QR code is our own. A national code can be added when its rules are known.
+- The receipt as PDF has no password, because it shows one payment and is made to be shown.
+- An institution that runs already must choose the account "Cash for bills that came back" before visitors can pay bills.
+- The new texts in French, Amharic, Tigrigna, Oromic and Somali were written by a computer. A person who speaks the language must read
+  them. Afar is missing.

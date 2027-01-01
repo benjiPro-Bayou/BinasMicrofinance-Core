@@ -31,7 +31,7 @@ export function Sheet({ open, onClose, title, sub, children, dark }: { open: boo
   return (
     <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(7,15,42,0.62)' }, shade]}><Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('Close')} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(7,15,42,0.62)' }, shade]}><Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} /></Animated.View>
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', pointerEvents: 'box-none' }}>
           <Animated.View style={[{ maxHeight: height - top - 24, borderTopLeftRadius: isLight() ? 18 : 28, borderTopRightRadius: isLight() ? 18 : 28, overflow: 'hidden', backgroundColor: dark ? color.night : color.ground }, move]}>
             <GestureDetector gesture={drag}>

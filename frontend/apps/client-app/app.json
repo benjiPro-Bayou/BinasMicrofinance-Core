@@ -56,8 +56,16 @@
         "expo-image-picker",
         {
           "photosPermission": "Binas Core uses a picture that you choose to check who you are.",
-          "cameraPermission": "Binas Core takes pictures of your ID and your face to check who you are.",
+          "cameraPermission": "Binas Core takes pictures of your ID and your face to check who you are, and reads QR codes for payments.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Binas Core takes pictures of your ID and your face to check who you are, and reads QR codes for payments.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [

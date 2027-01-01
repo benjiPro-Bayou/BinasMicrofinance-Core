@@ -210,6 +210,9 @@ func (m *Module) send(ctx context.Context, i *program.Institution, keys *persona
 	if err != nil {
 		return err
 	}
+	if t.Visitor != nil {
+		from[t.Account] = coreapi.CounterParty{Name: *t.Visitor}
+	}
 	currency, err := organisation.Currency(ctx, i.Pool, t.Currency)
 	if err != nil {
 		return err
@@ -370,7 +373,10 @@ func (m *Module) news(ctx context.Context, tx pgx.Tx, keys *personal.Keys, p row
 	if err != nil {
 		return err
 	}
-	_, err = m.TellClient(ctx, tx, keys, p.Client, kind, func(string) map[string]string {
+	if p.Visitor != nil && kind == tellBack {
+		kind = tellFetch
+	}
+	err = m.tells(ctx, tx, keys, p, kind, func(string) map[string]string {
 		return map[string]string{"amount": p.Currency + " " + x.text(p.Amount), "bank": bank.Name, "reference": p.Reference}
 	})
 	return err
@@ -434,7 +440,11 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err != nil {
 		return err
 	}
-	if w.Settings.Fees.IfFailed == coreapi.FeeKeep && !never && p.Arrival == nil {
+	if p.Visitor != nil { // the cash comes back with the fee, always
+		if err := p.waits(ctx, tx, c, w, x, top); err != nil {
+			return err
+		}
+	} else if w.Settings.Fees.IfFailed == coreapi.FeeKeep && !never && p.Arrival == nil {
 		// The fee is for the work, so only what was to arrive comes back.
 		sides, err := line(top, w.Account(coreapi.AccountClearingOut), x.currency, x.clears().Neg())
 		if err != nil {

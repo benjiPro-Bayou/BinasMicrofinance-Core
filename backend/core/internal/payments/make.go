@@ -242,15 +242,21 @@ func (m *Module) Make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		return out, err
 	}
 	ctx = reach.Without(ctx)
-	return m.make(ctx, tx, keys, c, desk, from, in)
+	return m.make(ctx, tx, keys, c, coreapi.ChannelTeller, desk, from, in)
 }
 
-func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, desk counter.Place, from accounts.Brief, in coreapi.PartnerPaymentInput) (out coreapi.PartnerPaymentMade, err error) {
+// Send does the same for a client who asks without staff. Who asked was proved
+// before.
+func (m *Module) Send(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, channel coreapi.PayChannel, from accounts.Brief, in coreapi.PartnerPaymentInput) (out coreapi.PartnerPaymentMade, err error) {
+	return m.make(reach.Without(ctx), tx, keys, c, channel, counter.Place{Office: from.Office}, from, in)
+}
+
+func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, channel coreapi.PayChannel, desk counter.Place, from accounts.Brief, in coreapi.PartnerPaymentInput) (out coreapi.PartnerPaymentMade, err error) {
 	bank, at, alias, err := goesTo(ctx, tx, keys, c.Actor.ID, in.BankId, in.AliasId, in.Number)
 	if err != nil {
 		return out, err
 	}
-	a, number, err := wants(ctx, tx, from.Client, from.Currency, in.Amount, bank, at, coreapi.ChannelTeller, c.BusinessDate)
+	a, number, err := wants(ctx, tx, from.Client, from.Currency, in.Amount, bank, at, channel, c.BusinessDate)
 	if err != nil {
 		return out, err
 	}
@@ -280,8 +286,9 @@ type goal struct {
 	note         *string
 	signed       *[]uuid.UUID
 	bill         *bill
-	filled       payer   // for a bill
-	alias        *string // with which the receiver was found
+	filled       payer    // for a bill
+	alias        *string  // with which the receiver was found
+	guest        *visitor // who pays in cash
 }
 
 // place books a payment and hands it to the background work.
@@ -304,8 +311,18 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 	if err != nil {
 		return out, err
 	}
-	b, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: from.ID, Kind: coreapi.MoveTransfer, Amount: o.cost.arrives.Neg(), Source: accounts.OutsidePayment, SourceID: out.Id, Lines: sides, Signed: g.signed,
-		What: "payment to " + g.title, Note: value(g.note), Fee: o.cost.fee, Tax: o.cost.tax, OwnFee: true, Reference: out.Reference, Channel: a.channel, Office: desk.Office})
+	var b ledger.Booked
+	var account, client *uuid.UUID
+	var guest paidCash
+	if g.guest != nil {
+		guest, err = g.guest.pays(ctx, tx, keys, c, out.Id, o.cost, sides)
+		b = guest.Booked
+		out.Receipt, out.Drawer, out.DrawerFull = &guest.receipt, ptr(guest.paid.Left.String()), &guest.paid.Over
+	} else {
+		account, client = &from.ID, &from.Client
+		b, err = m.Accounts.Book(ctx, tx, c, accounts.Other{Account: from.ID, Kind: coreapi.MoveTransfer, Amount: o.cost.arrives.Neg(), Source: accounts.OutsidePayment, SourceID: out.Id, Lines: sides, Signed: g.signed,
+			What: "payment to " + g.title, Note: value(g.note), Fee: o.cost.fee, Tax: o.cost.tax, OwnFee: true, Reference: out.Reference, Channel: a.channel, Office: desk.Office})
+	}
 	if err != nil {
 		return out, err
 	}
@@ -327,10 +344,10 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 		return out, err
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found, filled_in, alias)
-		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31, $32, $33)`,
-		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, bank, a.channel, desk.Office, from.Office, c.Actor.ID, from.ID, from.Client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
-		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found, filled, g.alias); err != nil {
+		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found, filled_in, alias, visitor, visitor_phone, receipt)
+		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36)`,
+		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, bank, a.channel, desk.Office, from.Office, c.Actor.ID, account, client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
+		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found, filled, g.alias, guest.name, guest.phone, out.Receipt); err != nil {
 		return out, err
 	}
 	if err := note(ctx, tx, out.Id, o.way.Partner.Id, coreapi.StepBooked, ""); err != nil {
@@ -345,8 +362,15 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 	}
 	told := map[string]any{"name": known[from.ID].Name, "account": from.Number, "amount": from.Currency + " " + o.cost.text(a.amount), "fee": from.Currency + " " + o.cost.text(o.cost.fee.Add(o.cost.tax)), "total": from.Currency + " " + o.cost.text(o.cost.total()),
 		"to": g.title + ", ••" + end, "receiver": g.name, "partner": o.way.Partner.Name, "reference": out.Reference, "identity": "The teller compared the ID and the signature"}
+	if a.channel != coreapi.ChannelTeller {
+		told["identity"] = "The client gave the PIN"
+	}
 	if g.alias != nil { // the sender does not know the number, and nobody else has to
 		told["to"] = g.title + ", " + *g.alias
+	}
+	if g.guest != nil {
+		told["name"], told["identity"], told["receipt"] = g.guest.name+", without an account", "Cash at the counter", guest.receipt
+		delete(told, "account")
 	}
 	if g.note != nil {
 		told["note"] = *g.note

@@ -606,6 +606,9 @@ func (m *Module) Transfer(ctx context.Context, tx pgx.Tx, c change.Record, id uu
 	// Who works in one office can send money to every other one.
 	p := from.sends(to, amount)
 	p.Office = b.office
+	if m.Channel != "" {
+		p.Channel = m.Channel
+	}
 	return m.pay(reach.Without(ctx), tx, c, &b, from, p, "transfer")
 }
 
@@ -614,7 +617,11 @@ func (m *Module) enters(ctx context.Context, tx pgx.Tx, c change.Record, b *book
 	if err := to.takes(ctx, tx, c.BusinessDate, amount); err != nil {
 		return err
 	}
-	if err := m.checks(ctx, tx, c, b, to.payment(coreapi.MoveTransfer, amount, uuid.Nil)); err != nil {
+	p := to.payment(coreapi.MoveTransfer, amount, uuid.Nil)
+	if m.Channel != "" {
+		p.Channel = m.Channel
+	}
+	if err := m.checks(ctx, tx, c, b, p); err != nil {
 		return err
 	}
 	return to.arrives(ctx, tx, c, b, move{h: to, kind: coreapi.MoveTransfer, amount: amount})

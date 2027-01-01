@@ -49,6 +49,8 @@ const (
 	SignsForgot   = "forgot"
 	SignsLook     = "question"
 	SignsAnswer   = "answer"
+	// SignsPay is about a question of a payment and its total.
+	SignsPay = "pay"
 )
 
 // PhoneText is what a phone signs: where, what for, the challenge, and what
@@ -201,15 +203,16 @@ type PhoneToken struct {
 
 // PhoneUser is who is signed in, and for how long without doing anything.
 type PhoneUser struct {
-	Token        string    `json:"token,omitempty"`
-	Client       uuid.UUID `json:"client"`
-	Registration uuid.UUID `json:"registration"`
-	Name         string    `json:"name"`
-	Number       string    `json:"number"`
-	IdleSeconds  int       `json:"idle_seconds"`
-	LowerMost    string    `json:"lower_most,omitempty"` // in a day, in this currency
-	LowerUntil   string    `json:"lower_until,omitempty"`
-	Currency     string    `json:"currency,omitempty"`
+	Token         string    `json:"token,omitempty"`
+	Client        uuid.UUID `json:"client"`
+	Registration  uuid.UUID `json:"registration"`
+	Name          string    `json:"name"`
+	Number        string    `json:"number"`
+	IdleSeconds   int       `json:"idle_seconds"`
+	LowerMost     string    `json:"lower_most,omitempty"` // in a day
+	LowerUntil    string    `json:"lower_until,omitempty"`
+	LowerCurrency string    `json:"lower_currency,omitempty"`
+	Currency      string    `json:"currency,omitempty"` // of the country of the client
 }
 
 // PhoneLook is the phone in use, which asks whether another one wants to come

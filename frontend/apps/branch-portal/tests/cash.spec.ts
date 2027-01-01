@@ -647,6 +647,53 @@ test('a bill is shown before the money is taken, and is paid once', async ({ pag
   await expect(page.getByText(/^We keep ETB/)).toBeVisible();
 });
 
+test('somebody without an account pays a bill in cash, and fetches the cash when it was not paid', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 17);
+  await openDrawer(page, office, 20);
+  await page.goto('/branch/teller/bills');
+  await page.getByRole('link', { name: 'Pay in cash' }).click();
+  await page.getByLabel(/^Biller/).selectOption({ label: 'Biller POWER' });
+  await page.getByLabel(/^Meter number/).fill(`${Date.now() % 1_000_000_00}7`.padStart(9, '5'));
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Cash to take')).toBeVisible();
+  await expect(page.getByText('ETB 665.75').first()).toBeVisible();
+  await page.getByLabel(/^The payer said yes/).check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByLabel(/^Name of the payer/).fill('Lulit Abera');
+  await page.getByLabel(/^Mobile phone of the payer/).fill('0911223344');
+  await readable(page);
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  const link = page.getByRole('link', { name: 'Look at it or take it back' });
+  await approve((await link.getAttribute('href'))!.split('/').at(-1)!);
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(page.getByText(/The payer can fetch the cash with the fee/)).toBeVisible();
+  const table = page.getByRole('table', { name: 'Payment' });
+  await expect(table).toContainText('Lulit Abera');
+  const receipt = (await table.getByRole('row').filter({ hasText: /^Receipt/ }).getByRole('cell').last().textContent())!;
+  await readable(page);
+
+  await page.goto('/branch/teller/bills/give-back');
+  const number = page.getByLabel(/^Number of the receipt/);
+  await number.fill('000');
+  await page.getByRole('button', { name: 'Look for it' }).click();
+  await expect(page.getByText('No payment in cash has this receipt.')).toBeVisible();
+  await number.fill(receipt);
+  await page.getByRole('button', { name: 'Look for it' }).click();
+  await page.getByLabel(/^I have the receipt/).check();
+  await readable(page);
+  await change(page);
+  await page.getByRole('button', { name: 'Look again' }).click();
+  await expect(page.getByText(/^It is booked\. The receipt is/)).toBeVisible();
+  await readable(page);
+  await page.getByRole('button', { name: 'Look for it' }).click();
+  await expect(page.getByText('This cash was given back already.')).toBeVisible();
+  await expect(page.getByText(/ETB 665\.75, .*receipt/)).toBeVisible();
+  await readable(page);
+  await closeDrawer(page);
+});
+
 // Here and not in a file of its own, because a teller has one drawer and the tests of a file take turns.
 test('money goes to another bank, comes back, and waits on hold when the bank is silent', async ({ page }) => {
   test.setTimeout(120_000);

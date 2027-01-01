@@ -69,6 +69,87 @@ func (e AccountKind) Valid() bool {
 	}
 }
 
+// Defines values for AliasKind.
+const (
+	AliasEmail      AliasKind = "email"
+	AliasMerchant   AliasKind = "merchant"
+	AliasName       AliasKind = "name"
+	AliasNationalId AliasKind = "national_id"
+	AliasPhone      AliasKind = "phone"
+	AliasQr         AliasKind = "qr"
+)
+
+// Valid indicates whether the value is a known member of the AliasKind enum.
+func (e AliasKind) Valid() bool {
+	switch e {
+	case AliasEmail:
+		return true
+	case AliasMerchant:
+		return true
+	case AliasName:
+		return true
+	case AliasNationalId:
+		return true
+	case AliasPhone:
+		return true
+	case AliasQr:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BudgetInputLevel.
+const (
+	N50 BudgetInputLevel = 50
+	N80 BudgetInputLevel = 80
+	N90 BudgetInputLevel = 90
+)
+
+// Valid indicates whether the value is a known member of the BudgetInputLevel enum.
+func (e BudgetInputLevel) Valid() bool {
+	switch e {
+	case N50:
+		return true
+	case N80:
+		return true
+	case N90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CardColor.
+const (
+	CardBlue  CardColor = "blue"
+	CardDark  CardColor = "dark"
+	CardGold  CardColor = "gold"
+	CardGreen CardColor = "green"
+	CardLight CardColor = "light"
+	CardRed   CardColor = "red"
+)
+
+// Valid indicates whether the value is a known member of the CardColor enum.
+func (e CardColor) Valid() bool {
+	switch e {
+	case CardBlue:
+		return true
+	case CardDark:
+		return true
+	case CardGold:
+		return true
+	case CardGreen:
+		return true
+	case CardLight:
+		return true
+	case CardRed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ComplaintState.
 const (
 	ComplaintStateAnswered ComplaintState = "answered"
@@ -132,6 +213,117 @@ func (e GuaranteeAnswer) Valid() bool {
 	case GuaranteeAnswerWaiting:
 		return true
 	case GuaranteeAnswerYes:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayCategory.
+const (
+	CategoryBills     PayCategory = "bills"
+	CategoryFamily    PayCategory = "family"
+	CategoryFood      PayCategory = "food"
+	CategoryFun       PayCategory = "fun"
+	CategoryHealth    PayCategory = "health"
+	CategoryOther     PayCategory = "other"
+	CategorySchool    PayCategory = "school"
+	CategoryShopping  PayCategory = "shopping"
+	CategoryTransport PayCategory = "transport"
+)
+
+// Valid indicates whether the value is a known member of the PayCategory enum.
+func (e PayCategory) Valid() bool {
+	switch e {
+	case CategoryBills:
+		return true
+	case CategoryFamily:
+		return true
+	case CategoryFood:
+		return true
+	case CategoryFun:
+		return true
+	case CategoryHealth:
+		return true
+	case CategoryOther:
+		return true
+	case CategorySchool:
+		return true
+	case CategoryShopping:
+		return true
+	case CategoryTransport:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayKind.
+const (
+	PayOwn      PayKind = "own"
+	PayPerson   PayKind = "person"
+	PayToBank   PayKind = "bank"
+	PayToBiller PayKind = "bill"
+	PayToLoan   PayKind = "loan"
+)
+
+// Valid indicates whether the value is a known member of the PayKind enum.
+func (e PayKind) Valid() bool {
+	switch e {
+	case PayOwn:
+		return true
+	case PayPerson:
+		return true
+	case PayToBank:
+		return true
+	case PayToBiller:
+		return true
+	case PayToLoan:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayQuestionProblem.
+const (
+	NameMissing PayQuestionProblem = "name_missing"
+	NoAnswer    PayQuestionProblem = "no_answer"
+	NotFound    PayQuestionProblem = "not_found"
+	Nothing     PayQuestionProblem = "nothing"
+)
+
+// Valid indicates whether the value is a known member of the PayQuestionProblem enum.
+func (e PayQuestionProblem) Valid() bool {
+	switch e {
+	case NameMissing:
+		return true
+	case NoAnswer:
+		return true
+	case NotFound:
+		return true
+	case Nothing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayState.
+const (
+	PayChecking PayState = "checking"
+	PayDone     PayState = "paid"
+	PayReturned PayState = "returned"
+)
+
+// Valid indicates whether the value is a known member of the PayState enum.
+func (e PayState) Valid() bool {
+	switch e {
+	case PayChecking:
+		return true
+	case PayDone:
+		return true
+	case PayReturned:
 		return true
 	default:
 		return false
@@ -534,6 +726,73 @@ type Accounts struct {
 	Today Day `json:"today"`
 }
 
+// Alias defines model for Alias.
+type Alias struct {
+	Accounts []AliasAccount     `json:"accounts"`
+	Id       openapi_types.UUID `json:"id"`
+	Kind     AliasKind          `json:"kind"`
+
+	// PausedUntil A day without a time, always in the Gregorian calendar
+	PausedUntil *Day    `json:"paused_until,omitempty"`
+	Reason      *string `json:"reason,omitempty"`
+	Shown       string  `json:"shown"`
+	State       string  `json:"state"`
+	Version     int     `json:"version"`
+
+	// Wide Other banks find it as well
+	Wide bool `json:"wide"`
+}
+
+// AliasAccount defines model for AliasAccount.
+type AliasAccount struct {
+	Account  AliasGoal `json:"account"`
+	Currency string    `json:"currency"`
+}
+
+// AliasCode defines model for AliasCode.
+type AliasCode struct {
+	// TestCode Only in a test copy
+	TestCode *string   `json:"test_code,omitempty"`
+	Until    time.Time `json:"until"`
+}
+
+// AliasGoal defines model for AliasGoal.
+type AliasGoal struct {
+	Id     openapi_types.UUID `json:"id"`
+	Number string             `json:"number"`
+}
+
+// AliasInput defines model for AliasInput.
+type AliasInput struct {
+	Accounts []openapi_types.UUID `json:"accounts"`
+	Id       openapi_types.UUID   `json:"id"`
+	Kind     AliasKind            `json:"kind"`
+	Pin      PIN                  `json:"pin"`
+	Value    *string              `json:"value,omitempty"`
+	Version  int                  `json:"version"`
+	Wide     bool                 `json:"wide"`
+}
+
+// AliasKind defines model for AliasKind.
+type AliasKind string
+
+// AliasProof defines model for AliasProof.
+type AliasProof struct {
+	Code string `json:"code"`
+}
+
+// AliasState defines model for AliasState.
+type AliasState struct {
+	Pin     *PIN   `json:"pin,omitempty"`
+	State   string `json:"state"`
+	Version int    `json:"version"`
+}
+
+// Aliases defines model for Aliases.
+type Aliases struct {
+	Items []Alias `json:"items"`
+}
+
 // Amount defines model for Amount.
 type Amount = string
 
@@ -569,6 +828,97 @@ type BranchService struct {
 // Branches defines model for Branches.
 type Branches struct {
 	Items []Branch `json:"items"`
+}
+
+// Budget defines model for Budget.
+type Budget struct {
+	Category PayCategory `json:"category"`
+
+	// Level The percent at which the client is told
+	Level *int    `json:"level,omitempty"`
+	Limit *string `json:"limit,omitempty"`
+
+	// Repeats The limit is there next month as well
+	Repeats bool `json:"repeats"`
+
+	// Spent Payments and their fees less what came back
+	Spent string `json:"spent"`
+}
+
+// BudgetInput defines model for BudgetInput.
+type BudgetInput struct {
+	Category PayCategory       `json:"category"`
+	Level    *BudgetInputLevel `json:"level,omitempty"`
+
+	// Limit Left out, there is no limit any more
+	Limit   *string `json:"limit,omitempty"`
+	Repeats *bool   `json:"repeats,omitempty"`
+}
+
+// BudgetInputLevel defines model for BudgetInput.Level.
+type BudgetInputLevel int
+
+// Budgets defines model for Budgets.
+type Budgets struct {
+	// Currency Payments in another currency do not count
+	Currency string `json:"currency"`
+
+	// Items One for each category
+	Items []Budget `json:"items"`
+	Month string   `json:"month"`
+}
+
+// Card defines model for Card.
+type Card struct {
+	// Account Only accounts that belong to this client alone
+	Account Account    `json:"account"`
+	Color   *CardColor `json:"color,omitempty"`
+
+	// Hidden Not on Home. It still gets and pays money
+	Hidden bool `json:"hidden"`
+
+	// MayPay This account can be the one that pays by itself
+	MayPay bool    `json:"may_pay"`
+	Name   *string `json:"name,omitempty"`
+
+	// Pays The client wants to pay with it
+	Pays bool `json:"pays"`
+}
+
+// CardColor defines model for CardColor.
+type CardColor string
+
+// CardInput defines model for CardInput.
+type CardInput struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Color     *CardColor         `json:"color,omitempty"`
+	Hidden    bool               `json:"hidden"`
+	Name      *string            `json:"name,omitempty"`
+	Pays      bool               `json:"pays"`
+}
+
+// Cards defines model for Cards.
+type Cards struct {
+	// DefaultId The account that pays by itself after the PIN. Without one the app asks each time
+	DefaultId *openapi_types.UUID `json:"default_id,omitempty"`
+	Items     []Card              `json:"items"`
+
+	// Lost The card that paid by itself cannot do so any more and nobody chose another one yet
+	Lost bool `json:"lost"`
+}
+
+// CardsInput defines model for CardsInput.
+type CardsInput struct {
+	// DefaultId Left out, the app asks each time
+	DefaultId *openapi_types.UUID `json:"default_id,omitempty"`
+
+	// Items In the order of the client
+	Items []CardInput `json:"items"`
+}
+
+// CategoryInput defines model for CategoryInput.
+type CategoryInput struct {
+	Category PayCategory `json:"category"`
 }
 
 // Challenge defines model for Challenge.
@@ -846,9 +1196,12 @@ type LookInput struct {
 
 // Me defines model for Me.
 type Me struct {
-	Client      openapi_types.UUID `json:"client"`
-	Currency    *string            `json:"currency,omitempty"`
-	IdleSeconds int                `json:"idle_seconds"`
+	Client openapi_types.UUID `json:"client"`
+
+	// Currency Of the country of the client
+	Currency      *string `json:"currency,omitempty"`
+	IdleSeconds   int     `json:"idle_seconds"`
+	LowerCurrency *string `json:"lower_currency,omitempty"`
 
 	// LowerMost The most that may leave from a new phone in a day
 	LowerMost  *string             `json:"lower_most,omitempty"`
@@ -939,6 +1292,172 @@ type Paper struct {
 // PasswordInput defines model for PasswordInput.
 type PasswordInput struct {
 	Password Secret `json:"password"`
+}
+
+// PayAsked defines model for PayAsked.
+type PayAsked struct {
+	// AccountId Which pays
+	AccountId openapi_types.UUID `json:"account_id"`
+
+	// Again An earlier question, asked once more with another account or amount
+	Again    *openapi_types.UUID `json:"again,omitempty"`
+	Amount   *string             `json:"amount,omitempty"`
+	BankId   *openapi_types.UUID `json:"bank_id,omitempty"`
+	BillerId *openapi_types.UUID `json:"biller_id,omitempty"`
+	FormId   *openapi_types.UUID `json:"form_id,omitempty"`
+
+	// FoundId Of an answer to find
+	FoundId *openapi_types.UUID `json:"found_id,omitempty"`
+	Kind    PayKind             `json:"kind"`
+	LoanId  *openapi_types.UUID `json:"loan_id,omitempty"`
+
+	// Name Who gets it when the other bank does not say
+	Name *string `json:"name,omitempty"`
+	Note *string `json:"note,omitempty"`
+
+	// Number Of the account there or of the customer at the biller
+	Number *string `json:"number,omitempty"`
+
+	// ToAccountId Own account that gets it
+	ToAccountId *openapi_types.UUID `json:"to_account_id,omitempty"`
+	Values      *map[string]string  `json:"values,omitempty"`
+}
+
+// PayBank defines model for PayBank.
+type PayBank struct {
+	Id   openapi_types.UUID `json:"id"`
+	Kind string             `json:"kind"`
+	Name string             `json:"name"`
+}
+
+// PayBiller defines model for PayBiller.
+type PayBiller struct {
+	Currency string `json:"currency"`
+
+	// Finds The biller says what is open. Otherwise the payer writes the amount
+	Finds bool               `json:"finds"`
+	Forms []PayForm          `json:"forms"`
+	Id    openapi_types.UUID `json:"id"`
+	Least *string            `json:"least,omitempty"`
+	Most  *string            `json:"most,omitempty"`
+	Name  string             `json:"name"`
+
+	// NumberName How the biller calls the number of a customer
+	NumberName string `json:"number_name"`
+}
+
+// PayCategory defines model for PayCategory.
+type PayCategory string
+
+// PayChoice defines model for PayChoice.
+type PayChoice struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
+// PayField defines model for PayField.
+type PayField struct {
+	Choices []PayChoice `json:"choices"`
+	Help    *string     `json:"help,omitempty"`
+	Key     string      `json:"key"`
+	Kind    string      `json:"kind"`
+	Label   string      `json:"label"`
+	Least   *int        `json:"least,omitempty"`
+	Most    *int        `json:"most,omitempty"`
+	Needed  bool        `json:"needed"`
+}
+
+// PayForm defines model for PayForm.
+type PayForm struct {
+	Fields []PayField         `json:"fields"`
+	Id     openapi_types.UUID `json:"id"`
+	Title  string             `json:"title"`
+}
+
+// PayKind defines model for PayKind.
+type PayKind string
+
+// PayPlaces defines model for PayPlaces.
+type PayPlaces struct {
+	Banks   []PayBank   `json:"banks"`
+	Billers []PayBiller `json:"billers"`
+}
+
+// PayQuestion defines model for PayQuestion.
+type PayQuestion struct {
+	AccountId openapi_types.UUID `json:"account_id"`
+	Amount    *string            `json:"amount,omitempty"`
+
+	// Arrives When the receiver pays a part of the fee
+	Arrives  *string      `json:"arrives,omitempty"`
+	Category *PayCategory `json:"category,omitempty"`
+	Currency string       `json:"currency"`
+
+	// DueOn A day without a time, always in the Gregorian calendar
+	DueOn  *Day      `json:"due_on,omitempty"`
+	EndsAt time.Time `json:"ends_at"`
+
+	// Enough The account has this much
+	Enough bool `json:"enough"`
+
+	// Fee With its tax
+	Fee        *string            `json:"fee,omitempty"`
+	Id         openapi_types.UUID `json:"id"`
+	Kind       PayKind            `json:"kind"`
+	Late       bool               `json:"late"`
+	LateCharge *string            `json:"late_charge,omitempty"`
+
+	// Left Open of the bill
+	Left *string `json:"left,omitempty"`
+
+	// Name Who gets it
+	Name string `json:"name"`
+
+	// Others More open bills of this customer
+	Others *int `json:"others,omitempty"`
+
+	// PaidBefore The same was paid a short time ago
+	PaidBefore *time.Time `json:"paid_before,omitempty"`
+	Period     *string    `json:"period,omitempty"`
+
+	// Problem Why this cannot be paid now
+	Problem *PayQuestionProblem `json:"problem,omitempty"`
+
+	// Reference Of the bill
+	Reference *string `json:"reference,omitempty"`
+	SameDay   bool    `json:"same_day"`
+
+	// To The bank and the end of the number or the alias
+	To    string  `json:"to"`
+	Total *string `json:"total,omitempty"`
+	Why   *string `json:"why,omitempty"`
+}
+
+// PayQuestionProblem Why this cannot be paid now
+type PayQuestionProblem string
+
+// PayState checking: nobody said yet that it arrived
+type PayState string
+
+// PayYes defines model for PayYes.
+type PayYes struct {
+	Category *PayCategory `json:"category,omitempty"`
+
+	// Id Of the question
+	Id    openapi_types.UUID `json:"id"`
+	Pin   PIN                `json:"pin"`
+	Proof Proof              `json:"proof"`
+
+	// Total To which the client said yes
+	Total string `json:"total"`
+}
+
+// Payments defines model for Payments.
+type Payments struct {
+	Items []Receipt `json:"items"`
+
+	// Today A day without a time, always in the Gregorian calendar
+	Today Day `json:"today"`
 }
 
 // Permission defines model for Permission.
@@ -1077,6 +1596,81 @@ type Questions struct {
 	Items []Question `json:"items"`
 }
 
+// Receipt defines model for Receipt.
+type Receipt struct {
+	AccountId     openapi_types.UUID `json:"account_id"`
+	AccountNumber string             `json:"account_number"`
+	Amount        string             `json:"amount"`
+	At            time.Time          `json:"at"`
+
+	// Bill Number of the bill
+	Bill     *string      `json:"bill,omitempty"`
+	Category *PayCategory `json:"category,omitempty"`
+	Code     *string      `json:"code,omitempty"`
+	Currency string       `json:"currency"`
+
+	// Date A day without a time, always in the Gregorian calendar
+	Date Day                `json:"date"`
+	Fee  string             `json:"fee"`
+	Id   openapi_types.UUID `json:"id"`
+	Kind PayKind            `json:"kind"`
+	Name string             `json:"name"`
+	Note *string            `json:"note,omitempty"`
+
+	// Number Reference of the payment here
+	Number string  `json:"number"`
+	Period *string `json:"period,omitempty"`
+
+	// PlaceId The biller or the bank
+	PlaceId *openapi_types.UUID `json:"place_id,omitempty"`
+
+	// Returned What came back of the total
+	Returned string `json:"returned"`
+
+	// State checking: nobody said yet that it arrived
+	State PayState `json:"state"`
+
+	// TheirReference Of the biller or the other bank
+	TheirReference *string `json:"their_reference,omitempty"`
+	To             string  `json:"to"`
+	Total          string  `json:"total"`
+
+	// WantsCode This biller gives a code for prepaid power
+	WantsCode bool `json:"wants_code"`
+
+	// Why Why it came back
+	Why *string `json:"why,omitempty"`
+}
+
+// Receiver defines model for Receiver.
+type Receiver struct {
+	Bank *string `json:"bank,omitempty"`
+	Here bool    `json:"here"`
+
+	// Id Used to pay within a day
+	Id openapi_types.UUID `json:"id"`
+
+	// Name As much of the name as the rules show
+	Name string `json:"name"`
+
+	// Payer Of an extra number
+	Payer *string `json:"payer,omitempty"`
+	Shown string  `json:"shown"`
+}
+
+// ReceiverQuestion defines model for ReceiverQuestion.
+type ReceiverQuestion struct {
+	Currency string `json:"currency"`
+
+	// Value An alias or an extra number or an account number here
+	Value string `json:"value"`
+}
+
+// Receivers defines model for Receivers.
+type Receivers struct {
+	Items []SavedReceiver `json:"items"`
+}
+
 // Request defines model for Request.
 type Request struct {
 	Answer *string `json:"answer,omitempty"`
@@ -1133,6 +1727,27 @@ type RequestWhat string
 // Requests defines model for Requests.
 type Requests struct {
 	Items []Request `json:"items"`
+}
+
+// SavedReceiver defines model for SavedReceiver.
+type SavedReceiver struct {
+	Alias  *string             `json:"alias,omitempty"`
+	BankId *openapi_types.UUID `json:"bank_id,omitempty"`
+	Id     openapi_types.UUID  `json:"id"`
+
+	// Name As the client calls them
+	Name   string  `json:"name"`
+	Number *string `json:"number,omitempty"`
+	Shown  string  `json:"shown"`
+}
+
+// SavedReceiverInput defines model for SavedReceiverInput.
+type SavedReceiverInput struct {
+	Alias  *string             `json:"alias,omitempty"`
+	BankId *openapi_types.UUID `json:"bank_id,omitempty"`
+	Name   string              `json:"name"`
+	Number *string             `json:"number,omitempty"`
+	Shown  string              `json:"shown"`
 }
 
 // Secret defines model for Secret.
@@ -1299,9 +1914,29 @@ type Ways struct {
 // Id defines model for Id.
 type Id = openapi_types.UUID
 
+// GetBudgetsParams defines parameters for GetBudgets.
+type GetBudgetsParams struct {
+	Month *string `form:"month,omitempty" json:"month,omitempty"`
+}
+
 // ListMessagesParams defines parameters for ListMessages.
 type ListMessagesParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListPayPlacesParams defines parameters for ListPayPlaces.
+type ListPayPlacesParams struct {
+	Language *string `form:"language,omitempty" json:"language,omitempty"`
+}
+
+// ListPaymentsParams defines parameters for ListPayments.
+type ListPaymentsParams struct {
+	Month string `form:"month" json:"month"`
+}
+
+// MakeReceiptFileParams defines parameters for MakeReceiptFile.
+type MakeReceiptFileParams struct {
+	Language *string `form:"language,omitempty" json:"language,omitempty"`
 }
 
 // GetStatementParams defines parameters for GetStatement.
@@ -1310,6 +1945,21 @@ type GetStatementParams struct {
 	From    Day                `form:"from" json:"from"`
 	Until   Day                `form:"until" json:"until"`
 }
+
+// SaveAliasJSONRequestBody defines body for SaveAlias for application/json ContentType.
+type SaveAliasJSONRequestBody = AliasInput
+
+// ProveAliasJSONRequestBody defines body for ProveAlias for application/json ContentType.
+type ProveAliasJSONRequestBody = AliasProof
+
+// SetAliasStateJSONRequestBody defines body for SetAliasState for application/json ContentType.
+type SetAliasStateJSONRequestBody = AliasState
+
+// SaveBudgetJSONRequestBody defines body for SaveBudget for application/json ContentType.
+type SaveBudgetJSONRequestBody = BudgetInput
+
+// SaveCardsJSONRequestBody defines body for SaveCards for application/json ContentType.
+type SaveCardsJSONRequestBody = CardsInput
 
 // MakeComplaintJSONRequestBody defines body for MakeComplaint for application/json ContentType.
 type MakeComplaintJSONRequestBody = ComplaintInput
@@ -1344,11 +1994,26 @@ type SavePermissionJSONRequestBody = PermissionInput
 // ComeWithNewPhoneJSONRequestBody defines body for ComeWithNewPhone for application/json ContentType.
 type ComeWithNewPhoneJSONRequestBody = NewPhoneInput
 
+// MakePaymentJSONRequestBody defines body for MakePayment for application/json ContentType.
+type MakePaymentJSONRequestBody = PayYes
+
+// AskPaymentJSONRequestBody defines body for AskPayment for application/json ContentType.
+type AskPaymentJSONRequestBody = PayAsked
+
+// FindReceiverJSONRequestBody defines body for FindReceiver for application/json ContentType.
+type FindReceiverJSONRequestBody = ReceiverQuestion
+
+// SetPaymentCategoryJSONRequestBody defines body for SetPaymentCategory for application/json ContentType.
+type SetPaymentCategoryJSONRequestBody = CategoryInput
+
 // GetQuestionsJSONRequestBody defines body for GetQuestions for application/json ContentType.
 type GetQuestionsJSONRequestBody = LookInput
 
 // AnswerQuestionJSONRequestBody defines body for AnswerQuestion for application/json ContentType.
 type AnswerQuestionJSONRequestBody = AnswerInput
+
+// SaveReceiverJSONRequestBody defines body for SaveReceiver for application/json ContentType.
+type SaveReceiverJSONRequestBody = SavedReceiverInput
 
 // MakeRequestJSONRequestBody defines body for MakeRequest for application/json ContentType.
 type MakeRequestJSONRequestBody = RequestInput
@@ -1382,9 +2047,36 @@ type ServerInterface interface {
 	// GetAccount One own account with its last payments
 	// (GET /accounts/{id})
 	GetAccount(w http.ResponseWriter, r *http.Request, id Id)
+	// ListAliases Aliases of the client
+	// (GET /aliases)
+	ListAliases(w http.ResponseWriter, r *http.Request)
+	// SaveAlias Add an alias or say where its money goes
+	// (POST /aliases)
+	SaveAlias(w http.ResponseWriter, r *http.Request)
+	// SendAliasCode Send the code that proves a phone number
+	// (POST /aliases/{id}/code)
+	SendAliasCode(w http.ResponseWriter, r *http.Request, id Id)
+	// ProveAlias Give the code
+	// (POST /aliases/{id}/proof)
+	ProveAlias(w http.ResponseWriter, r *http.Request, id Id)
+	// SetAliasState Pause an alias or open it again or remove it
+	// (POST /aliases/{id}/state)
+	SetAliasState(w http.ResponseWriter, r *http.Request, id Id)
 	// ListBranches Where clients can go
 	// (GET /branches)
 	ListBranches(w http.ResponseWriter, r *http.Request)
+	// GetBudgets What was spent in a month for each category
+	// (GET /budgets)
+	GetBudgets(w http.ResponseWriter, r *http.Request, params GetBudgetsParams)
+	// SaveBudget Set a limit from this month on or take it away
+	// (PUT /budgets)
+	SaveBudget(w http.ResponseWriter, r *http.Request)
+	// GetCards The own accounts as the client arranged them
+	// (GET /cards)
+	GetCards(w http.ResponseWriter, r *http.Request)
+	// SaveCards Names and colors and order and the card that pays by itself. Only the client sees them
+	// (PUT /cards)
+	SaveCards(w http.ResponseWriter, r *http.Request)
 	// NewChallenge Something for the phone to sign once
 	// (POST /challenge)
 	NewChallenge(w http.ResponseWriter, r *http.Request)
@@ -1442,6 +2134,30 @@ type ServerInterface interface {
 	// ComeWithNewPhone A client who knows user name and password comes with another phone
 	// (POST /new-phone)
 	ComeWithNewPhone(w http.ResponseWriter, r *http.Request)
+	// MakePayment Pay what was asked and shown before
+	// (POST /pay)
+	MakePayment(w http.ResponseWriter, r *http.Request)
+	// AskPayment What a payment costs and who gets it. No money moves
+	// (POST /pay/ask)
+	AskPayment(w http.ResponseWriter, r *http.Request)
+	// FindReceiver Who is behind an alias or an account number
+	// (POST /pay/find)
+	FindReceiver(w http.ResponseWriter, r *http.Request)
+	// ListPayPlaces Banks and billers that can be paid now
+	// (GET /pay/places)
+	ListPayPlaces(w http.ResponseWriter, r *http.Request, params ListPayPlacesParams)
+	// ListPayments Payments of the client out of the app in one month
+	// (GET /payments)
+	ListPayments(w http.ResponseWriter, r *http.Request, params ListPaymentsParams)
+	// GetPayment One payment as its receipt
+	// (GET /payments/{id})
+	GetPayment(w http.ResponseWriter, r *http.Request, id Id)
+	// SetPaymentCategory Say for what a payment was. Both budgets change at once
+	// (PUT /payments/{id}/category)
+	SetPaymentCategory(w http.ResponseWriter, r *http.Request, id Id)
+	// MakeReceiptFile The receipt as a file
+	// (GET /payments/{id}/file)
+	MakeReceiptFile(w http.ResponseWriter, r *http.Request, id Id, params MakeReceiptFileParams)
 	// ListProducts What a client can ask for
 	// (GET /products)
 	ListProducts(w http.ResponseWriter, r *http.Request)
@@ -1451,6 +2167,15 @@ type ServerInterface interface {
 	// AnswerQuestion Lets the new phone in, or stops it
 	// (POST /questions/{id}/answer)
 	AnswerQuestion(w http.ResponseWriter, r *http.Request, id Id)
+	// ListReceivers People the client pays again
+	// (GET /receivers)
+	ListReceivers(w http.ResponseWriter, r *http.Request)
+	// SaveReceiver Keep somebody under an own name
+	// (POST /receivers)
+	SaveReceiver(w http.ResponseWriter, r *http.Request)
+	// RemoveReceiver Forget somebody
+	// (POST /receivers/{id}/remove)
+	RemoveReceiver(w http.ResponseWriter, r *http.Request, id Id)
 	// ListRequests What the client asked for and how far it is
 	// (GET /requests)
 	ListRequests(w http.ResponseWriter, r *http.Request)
@@ -1550,11 +2275,192 @@ func (siw *ServerInterfaceWrapper) GetAccount(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// ListAliases operation middleware
+func (siw *ServerInterfaceWrapper) ListAliases(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAliases(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAlias operation middleware
+func (siw *ServerInterfaceWrapper) SaveAlias(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAlias(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendAliasCode operation middleware
+func (siw *ServerInterfaceWrapper) SendAliasCode(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendAliasCode(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ProveAlias operation middleware
+func (siw *ServerInterfaceWrapper) ProveAlias(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ProveAlias(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetAliasState operation middleware
+func (siw *ServerInterfaceWrapper) SetAliasState(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetAliasState(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListBranches operation middleware
 func (siw *ServerInterfaceWrapper) ListBranches(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListBranches(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetBudgets operation middleware
+func (siw *ServerInterfaceWrapper) GetBudgets(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetBudgetsParams
+
+	// ------------- Optional query parameter "month" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "month", r.URL.Query(), &params.Month, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "month"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "month", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetBudgets(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveBudget operation middleware
+func (siw *ServerInterfaceWrapper) SaveBudget(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveBudget(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetCards operation middleware
+func (siw *ServerInterfaceWrapper) GetCards(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetCards(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveCards operation middleware
+func (siw *ServerInterfaceWrapper) SaveCards(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveCards(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1885,6 +2791,208 @@ func (siw *ServerInterfaceWrapper) ComeWithNewPhone(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// MakePayment operation middleware
+func (siw *ServerInterfaceWrapper) MakePayment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakePayment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AskPayment operation middleware
+func (siw *ServerInterfaceWrapper) AskPayment(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AskPayment(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindReceiver operation middleware
+func (siw *ServerInterfaceWrapper) FindReceiver(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindReceiver(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPayPlaces operation middleware
+func (siw *ServerInterfaceWrapper) ListPayPlaces(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPayPlacesParams
+
+	// ------------- Optional query parameter "language" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "language", r.URL.Query(), &params.Language, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "language"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "language", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPayPlaces(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPayments operation middleware
+func (siw *ServerInterfaceWrapper) ListPayments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPaymentsParams
+
+	// ------------- Required query parameter "month" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "month", r.URL.Query(), &params.Month, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "month"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "month", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPayments(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPayment operation middleware
+func (siw *ServerInterfaceWrapper) GetPayment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPayment(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetPaymentCategory operation middleware
+func (siw *ServerInterfaceWrapper) SetPaymentCategory(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetPaymentCategory(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MakeReceiptFile operation middleware
+func (siw *ServerInterfaceWrapper) MakeReceiptFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MakeReceiptFileParams
+
+	// ------------- Optional query parameter "language" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "language", r.URL.Query(), &params.Language, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "language"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "language", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MakeReceiptFile(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListProducts operation middleware
 func (siw *ServerInterfaceWrapper) ListProducts(w http.ResponseWriter, r *http.Request) {
 
@@ -1930,6 +3038,60 @@ func (siw *ServerInterfaceWrapper) AnswerQuestion(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AnswerQuestion(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListReceivers operation middleware
+func (siw *ServerInterfaceWrapper) ListReceivers(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReceivers(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveReceiver operation middleware
+func (siw *ServerInterfaceWrapper) SaveReceiver(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveReceiver(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveReceiver operation middleware
+func (siw *ServerInterfaceWrapper) RemoveReceiver(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveReceiver(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2374,6 +3536,26 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/guarantees/{id}", wrapper.AnswerGuarantee)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints", wrapper.ListComplaints)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/complaints", wrapper.MakeComplaint)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/pay/places", wrapper.ListPayPlaces)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/find", wrapper.FindReceiver)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay/ask", wrapper.AskPayment)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/pay", wrapper.MakePayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments", wrapper.ListPayments)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments/{id}", wrapper.GetPayment)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/payments/{id}/file", wrapper.MakeReceiptFile)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/payments/{id}/category", wrapper.SetPaymentCategory)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/cards", wrapper.GetCards)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/cards", wrapper.SaveCards)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/budgets", wrapper.GetBudgets)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/budgets", wrapper.SaveBudget)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/aliases", wrapper.ListAliases)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases", wrapper.SaveAlias)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/state", wrapper.SetAliasState)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/code", wrapper.SendAliasCode)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/aliases/{id}/proof", wrapper.ProveAlias)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/receivers", wrapper.ListReceivers)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/receivers", wrapper.SaveReceiver)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/receivers/{id}/remove", wrapper.RemoveReceiver)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/inbox", wrapper.ListMessages)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/inbox/read", wrapper.ReadMessages)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/ways", wrapper.GetWays)
@@ -2464,6 +3646,202 @@ func (response GetAccountdefaultApplicationProblemPlusJSONResponse) VisitGetAcco
 	return err
 }
 
+type ListAliasesRequestObject struct {
+}
+
+type ListAliasesResponseObject interface {
+	VisitListAliasesResponse(w http.ResponseWriter) error
+}
+
+type ListAliases200JSONResponse Aliases
+
+func (response ListAliases200JSONResponse) VisitListAliasesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAliasesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListAliasesdefaultApplicationProblemPlusJSONResponse) VisitListAliasesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasRequestObject struct {
+	Body *SaveAliasJSONRequestBody
+}
+
+type SaveAliasResponseObject interface {
+	VisitSaveAliasResponse(w http.ResponseWriter) error
+}
+
+type SaveAlias200JSONResponse Done
+
+func (response SaveAlias200JSONResponse) VisitSaveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveAliasdefaultApplicationProblemPlusJSONResponse) VisitSaveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendAliasCodeRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type SendAliasCodeResponseObject interface {
+	VisitSendAliasCodeResponse(w http.ResponseWriter) error
+}
+
+type SendAliasCode200JSONResponse AliasCode
+
+func (response SendAliasCode200JSONResponse) VisitSendAliasCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SendAliasCodedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SendAliasCodedefaultApplicationProblemPlusJSONResponse) VisitSendAliasCodeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveAliasRequestObject struct {
+	Id   Id `json:"id"`
+	Body *ProveAliasJSONRequestBody
+}
+
+type ProveAliasResponseObject interface {
+	VisitProveAliasResponse(w http.ResponseWriter) error
+}
+
+type ProveAlias200JSONResponse Done
+
+func (response ProveAlias200JSONResponse) VisitProveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ProveAliasdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ProveAliasdefaultApplicationProblemPlusJSONResponse) VisitProveAliasResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAliasStateRequestObject struct {
+	Id   Id `json:"id"`
+	Body *SetAliasStateJSONRequestBody
+}
+
+type SetAliasStateResponseObject interface {
+	VisitSetAliasStateResponse(w http.ResponseWriter) error
+}
+
+type SetAliasState200JSONResponse Done
+
+func (response SetAliasState200JSONResponse) VisitSetAliasStateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetAliasStatedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SetAliasStatedefaultApplicationProblemPlusJSONResponse) VisitSetAliasStateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListBranchesRequestObject struct {
 }
 
@@ -2491,6 +3869,161 @@ type ListBranchesdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ListBranchesdefaultApplicationProblemPlusJSONResponse) VisitListBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBudgetsRequestObject struct {
+	Params GetBudgetsParams
+}
+
+type GetBudgetsResponseObject interface {
+	VisitGetBudgetsResponse(w http.ResponseWriter) error
+}
+
+type GetBudgets200JSONResponse Budgets
+
+func (response GetBudgets200JSONResponse) VisitGetBudgetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBudgetsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetBudgetsdefaultApplicationProblemPlusJSONResponse) VisitGetBudgetsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBudgetRequestObject struct {
+	Body *SaveBudgetJSONRequestBody
+}
+
+type SaveBudgetResponseObject interface {
+	VisitSaveBudgetResponse(w http.ResponseWriter) error
+}
+
+type SaveBudget200JSONResponse Done
+
+func (response SaveBudget200JSONResponse) VisitSaveBudgetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveBudgetdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveBudgetdefaultApplicationProblemPlusJSONResponse) VisitSaveBudgetResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCardsRequestObject struct {
+}
+
+type GetCardsResponseObject interface {
+	VisitGetCardsResponse(w http.ResponseWriter) error
+}
+
+type GetCards200JSONResponse Cards
+
+func (response GetCards200JSONResponse) VisitGetCardsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetCardsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetCardsdefaultApplicationProblemPlusJSONResponse) VisitGetCardsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCardsRequestObject struct {
+	Body *SaveCardsJSONRequestBody
+}
+
+type SaveCardsResponseObject interface {
+	VisitSaveCardsResponse(w http.ResponseWriter) error
+}
+
+type SaveCards200JSONResponse Done
+
+func (response SaveCards200JSONResponse) VisitSaveCardsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveCardsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveCardsdefaultApplicationProblemPlusJSONResponse) VisitSaveCardsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -3239,6 +4772,320 @@ func (response ComeWithNewPhonedefaultApplicationProblemPlusJSONResponse) VisitC
 	return err
 }
 
+type MakePaymentRequestObject struct {
+	Body *MakePaymentJSONRequestBody
+}
+
+type MakePaymentResponseObject interface {
+	VisitMakePaymentResponse(w http.ResponseWriter) error
+}
+
+type MakePayment200JSONResponse Receipt
+
+func (response MakePayment200JSONResponse) VisitMakePaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakePaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakePaymentdefaultApplicationProblemPlusJSONResponse) VisitMakePaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskPaymentRequestObject struct {
+	Body *AskPaymentJSONRequestBody
+}
+
+type AskPaymentResponseObject interface {
+	VisitAskPaymentResponse(w http.ResponseWriter) error
+}
+
+type AskPayment200JSONResponse PayQuestion
+
+func (response AskPayment200JSONResponse) VisitAskPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response AskPaymentdefaultApplicationProblemPlusJSONResponse) VisitAskPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindReceiverRequestObject struct {
+	Body *FindReceiverJSONRequestBody
+}
+
+type FindReceiverResponseObject interface {
+	VisitFindReceiverResponse(w http.ResponseWriter) error
+}
+
+type FindReceiver200JSONResponse Receiver
+
+func (response FindReceiver200JSONResponse) VisitFindReceiverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FindReceiverdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response FindReceiverdefaultApplicationProblemPlusJSONResponse) VisitFindReceiverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPayPlacesRequestObject struct {
+	Params ListPayPlacesParams
+}
+
+type ListPayPlacesResponseObject interface {
+	VisitListPayPlacesResponse(w http.ResponseWriter) error
+}
+
+type ListPayPlaces200JSONResponse PayPlaces
+
+func (response ListPayPlaces200JSONResponse) VisitListPayPlacesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPayPlacesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPayPlacesdefaultApplicationProblemPlusJSONResponse) VisitListPayPlacesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPaymentsRequestObject struct {
+	Params ListPaymentsParams
+}
+
+type ListPaymentsResponseObject interface {
+	VisitListPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListPayments200JSONResponse Payments
+
+func (response ListPayments200JSONResponse) VisitListPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPaymentsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPaymentsdefaultApplicationProblemPlusJSONResponse) VisitListPaymentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPaymentRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetPaymentResponseObject interface {
+	VisitGetPaymentResponse(w http.ResponseWriter) error
+}
+
+type GetPayment200JSONResponse Receipt
+
+func (response GetPayment200JSONResponse) VisitGetPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPaymentdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPaymentdefaultApplicationProblemPlusJSONResponse) VisitGetPaymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetPaymentCategoryRequestObject struct {
+	Id   Id `json:"id"`
+	Body *SetPaymentCategoryJSONRequestBody
+}
+
+type SetPaymentCategoryResponseObject interface {
+	VisitSetPaymentCategoryResponse(w http.ResponseWriter) error
+}
+
+type SetPaymentCategory200JSONResponse Done
+
+func (response SetPaymentCategory200JSONResponse) VisitSetPaymentCategoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetPaymentCategorydefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SetPaymentCategorydefaultApplicationProblemPlusJSONResponse) VisitSetPaymentCategoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeReceiptFileRequestObject struct {
+	Id     Id `json:"id"`
+	Params MakeReceiptFileParams
+}
+
+type MakeReceiptFileResponseObject interface {
+	VisitMakeReceiptFileResponse(w http.ResponseWriter) error
+}
+
+type MakeReceiptFile200JSONResponse StatementFile
+
+func (response MakeReceiptFile200JSONResponse) VisitMakeReceiptFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MakeReceiptFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response MakeReceiptFiledefaultApplicationProblemPlusJSONResponse) VisitMakeReceiptFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListProductsRequestObject struct {
 }
 
@@ -3345,6 +5192,122 @@ type AnswerQuestiondefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response AnswerQuestiondefaultApplicationProblemPlusJSONResponse) VisitAnswerQuestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReceiversRequestObject struct {
+}
+
+type ListReceiversResponseObject interface {
+	VisitListReceiversResponse(w http.ResponseWriter) error
+}
+
+type ListReceivers200JSONResponse Receivers
+
+func (response ListReceivers200JSONResponse) VisitListReceiversResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReceiversdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListReceiversdefaultApplicationProblemPlusJSONResponse) VisitListReceiversResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveReceiverRequestObject struct {
+	Body *SaveReceiverJSONRequestBody
+}
+
+type SaveReceiverResponseObject interface {
+	VisitSaveReceiverResponse(w http.ResponseWriter) error
+}
+
+type SaveReceiver200JSONResponse Done
+
+func (response SaveReceiver200JSONResponse) VisitSaveReceiverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveReceiverdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveReceiverdefaultApplicationProblemPlusJSONResponse) VisitSaveReceiverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveReceiverRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type RemoveReceiverResponseObject interface {
+	VisitRemoveReceiverResponse(w http.ResponseWriter) error
+}
+
+type RemoveReceiver200JSONResponse Done
+
+func (response RemoveReceiver200JSONResponse) VisitRemoveReceiverResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RemoveReceiverdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response RemoveReceiverdefaultApplicationProblemPlusJSONResponse) VisitRemoveReceiverResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -3982,9 +5945,36 @@ type StrictServerInterface interface {
 	// GetAccount One own account with its last payments
 	// (GET /accounts/{id})
 	GetAccount(ctx context.Context, request GetAccountRequestObject) (GetAccountResponseObject, error)
+	// ListAliases Aliases of the client
+	// (GET /aliases)
+	ListAliases(ctx context.Context, request ListAliasesRequestObject) (ListAliasesResponseObject, error)
+	// SaveAlias Add an alias or say where its money goes
+	// (POST /aliases)
+	SaveAlias(ctx context.Context, request SaveAliasRequestObject) (SaveAliasResponseObject, error)
+	// SendAliasCode Send the code that proves a phone number
+	// (POST /aliases/{id}/code)
+	SendAliasCode(ctx context.Context, request SendAliasCodeRequestObject) (SendAliasCodeResponseObject, error)
+	// ProveAlias Give the code
+	// (POST /aliases/{id}/proof)
+	ProveAlias(ctx context.Context, request ProveAliasRequestObject) (ProveAliasResponseObject, error)
+	// SetAliasState Pause an alias or open it again or remove it
+	// (POST /aliases/{id}/state)
+	SetAliasState(ctx context.Context, request SetAliasStateRequestObject) (SetAliasStateResponseObject, error)
 	// ListBranches Where clients can go
 	// (GET /branches)
 	ListBranches(ctx context.Context, request ListBranchesRequestObject) (ListBranchesResponseObject, error)
+	// GetBudgets What was spent in a month for each category
+	// (GET /budgets)
+	GetBudgets(ctx context.Context, request GetBudgetsRequestObject) (GetBudgetsResponseObject, error)
+	// SaveBudget Set a limit from this month on or take it away
+	// (PUT /budgets)
+	SaveBudget(ctx context.Context, request SaveBudgetRequestObject) (SaveBudgetResponseObject, error)
+	// GetCards The own accounts as the client arranged them
+	// (GET /cards)
+	GetCards(ctx context.Context, request GetCardsRequestObject) (GetCardsResponseObject, error)
+	// SaveCards Names and colors and order and the card that pays by itself. Only the client sees them
+	// (PUT /cards)
+	SaveCards(ctx context.Context, request SaveCardsRequestObject) (SaveCardsResponseObject, error)
 	// NewChallenge Something for the phone to sign once
 	// (POST /challenge)
 	NewChallenge(ctx context.Context, request NewChallengeRequestObject) (NewChallengeResponseObject, error)
@@ -4042,6 +6032,30 @@ type StrictServerInterface interface {
 	// ComeWithNewPhone A client who knows user name and password comes with another phone
 	// (POST /new-phone)
 	ComeWithNewPhone(ctx context.Context, request ComeWithNewPhoneRequestObject) (ComeWithNewPhoneResponseObject, error)
+	// MakePayment Pay what was asked and shown before
+	// (POST /pay)
+	MakePayment(ctx context.Context, request MakePaymentRequestObject) (MakePaymentResponseObject, error)
+	// AskPayment What a payment costs and who gets it. No money moves
+	// (POST /pay/ask)
+	AskPayment(ctx context.Context, request AskPaymentRequestObject) (AskPaymentResponseObject, error)
+	// FindReceiver Who is behind an alias or an account number
+	// (POST /pay/find)
+	FindReceiver(ctx context.Context, request FindReceiverRequestObject) (FindReceiverResponseObject, error)
+	// ListPayPlaces Banks and billers that can be paid now
+	// (GET /pay/places)
+	ListPayPlaces(ctx context.Context, request ListPayPlacesRequestObject) (ListPayPlacesResponseObject, error)
+	// ListPayments Payments of the client out of the app in one month
+	// (GET /payments)
+	ListPayments(ctx context.Context, request ListPaymentsRequestObject) (ListPaymentsResponseObject, error)
+	// GetPayment One payment as its receipt
+	// (GET /payments/{id})
+	GetPayment(ctx context.Context, request GetPaymentRequestObject) (GetPaymentResponseObject, error)
+	// SetPaymentCategory Say for what a payment was. Both budgets change at once
+	// (PUT /payments/{id}/category)
+	SetPaymentCategory(ctx context.Context, request SetPaymentCategoryRequestObject) (SetPaymentCategoryResponseObject, error)
+	// MakeReceiptFile The receipt as a file
+	// (GET /payments/{id}/file)
+	MakeReceiptFile(ctx context.Context, request MakeReceiptFileRequestObject) (MakeReceiptFileResponseObject, error)
 	// ListProducts What a client can ask for
 	// (GET /products)
 	ListProducts(ctx context.Context, request ListProductsRequestObject) (ListProductsResponseObject, error)
@@ -4051,6 +6065,15 @@ type StrictServerInterface interface {
 	// AnswerQuestion Lets the new phone in, or stops it
 	// (POST /questions/{id}/answer)
 	AnswerQuestion(ctx context.Context, request AnswerQuestionRequestObject) (AnswerQuestionResponseObject, error)
+	// ListReceivers People the client pays again
+	// (GET /receivers)
+	ListReceivers(ctx context.Context, request ListReceiversRequestObject) (ListReceiversResponseObject, error)
+	// SaveReceiver Keep somebody under an own name
+	// (POST /receivers)
+	SaveReceiver(ctx context.Context, request SaveReceiverRequestObject) (SaveReceiverResponseObject, error)
+	// RemoveReceiver Forget somebody
+	// (POST /receivers/{id}/remove)
+	RemoveReceiver(ctx context.Context, request RemoveReceiverRequestObject) (RemoveReceiverResponseObject, error)
 	// ListRequests What the client asked for and how far it is
 	// (GET /requests)
 	ListRequests(ctx context.Context, request ListRequestsRequestObject) (ListRequestsResponseObject, error)
@@ -4193,6 +6216,153 @@ func (sh *strictHandler) GetAccount(w http.ResponseWriter, r *http.Request, id I
 	}
 }
 
+// ListAliases operation middleware
+func (sh *strictHandler) ListAliases(w http.ResponseWriter, r *http.Request) {
+	var request ListAliasesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListAliases(ctx, request.(ListAliasesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAliases")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAliasesResponseObject); ok {
+		if err := validResponse.VisitListAliasesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveAlias operation middleware
+func (sh *strictHandler) SaveAlias(w http.ResponseWriter, r *http.Request) {
+	var request SaveAliasRequestObject
+
+	var body SaveAliasJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveAlias(ctx, request.(SaveAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveAliasResponseObject); ok {
+		if err := validResponse.VisitSaveAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SendAliasCode operation middleware
+func (sh *strictHandler) SendAliasCode(w http.ResponseWriter, r *http.Request, id Id) {
+	var request SendAliasCodeRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SendAliasCode(ctx, request.(SendAliasCodeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SendAliasCode")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SendAliasCodeResponseObject); ok {
+		if err := validResponse.VisitSendAliasCodeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ProveAlias operation middleware
+func (sh *strictHandler) ProveAlias(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ProveAliasRequestObject
+
+	request.Id = id
+
+	var body ProveAliasJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ProveAlias(ctx, request.(ProveAliasRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ProveAlias")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ProveAliasResponseObject); ok {
+		if err := validResponse.VisitProveAliasResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetAliasState operation middleware
+func (sh *strictHandler) SetAliasState(w http.ResponseWriter, r *http.Request, id Id) {
+	var request SetAliasStateRequestObject
+
+	request.Id = id
+
+	var body SetAliasStateJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SetAliasState(ctx, request.(SetAliasStateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetAliasState")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetAliasStateResponseObject); ok {
+		if err := validResponse.VisitSetAliasStateResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListBranches operation middleware
 func (sh *strictHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
 	var request ListBranchesRequestObject
@@ -4210,6 +6380,118 @@ func (sh *strictHandler) ListBranches(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListBranchesResponseObject); ok {
 		if err := validResponse.VisitListBranchesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetBudgets operation middleware
+func (sh *strictHandler) GetBudgets(w http.ResponseWriter, r *http.Request, params GetBudgetsParams) {
+	var request GetBudgetsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetBudgets(ctx, request.(GetBudgetsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetBudgets")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetBudgetsResponseObject); ok {
+		if err := validResponse.VisitGetBudgetsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveBudget operation middleware
+func (sh *strictHandler) SaveBudget(w http.ResponseWriter, r *http.Request) {
+	var request SaveBudgetRequestObject
+
+	var body SaveBudgetJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveBudget(ctx, request.(SaveBudgetRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveBudget")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveBudgetResponseObject); ok {
+		if err := validResponse.VisitSaveBudgetResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetCards operation middleware
+func (sh *strictHandler) GetCards(w http.ResponseWriter, r *http.Request) {
+	var request GetCardsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetCards(ctx, request.(GetCardsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCards")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetCardsResponseObject); ok {
+		if err := validResponse.VisitGetCardsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveCards operation middleware
+func (sh *strictHandler) SaveCards(w http.ResponseWriter, r *http.Request) {
+	var request SaveCardsRequestObject
+
+	var body SaveCardsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveCards(ctx, request.(SaveCardsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCards")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveCardsResponseObject); ok {
+		if err := validResponse.VisitSaveCardsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4758,6 +7040,237 @@ func (sh *strictHandler) ComeWithNewPhone(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// MakePayment operation middleware
+func (sh *strictHandler) MakePayment(w http.ResponseWriter, r *http.Request) {
+	var request MakePaymentRequestObject
+
+	var body MakePaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakePayment(ctx, request.(MakePaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakePayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakePaymentResponseObject); ok {
+		if err := validResponse.VisitMakePaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AskPayment operation middleware
+func (sh *strictHandler) AskPayment(w http.ResponseWriter, r *http.Request) {
+	var request AskPaymentRequestObject
+
+	var body AskPaymentJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AskPayment(ctx, request.(AskPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AskPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AskPaymentResponseObject); ok {
+		if err := validResponse.VisitAskPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FindReceiver operation middleware
+func (sh *strictHandler) FindReceiver(w http.ResponseWriter, r *http.Request) {
+	var request FindReceiverRequestObject
+
+	var body FindReceiverJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FindReceiver(ctx, request.(FindReceiverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FindReceiver")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FindReceiverResponseObject); ok {
+		if err := validResponse.VisitFindReceiverResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPayPlaces operation middleware
+func (sh *strictHandler) ListPayPlaces(w http.ResponseWriter, r *http.Request, params ListPayPlacesParams) {
+	var request ListPayPlacesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPayPlaces(ctx, request.(ListPayPlacesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPayPlaces")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPayPlacesResponseObject); ok {
+		if err := validResponse.VisitListPayPlacesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPayments operation middleware
+func (sh *strictHandler) ListPayments(w http.ResponseWriter, r *http.Request, params ListPaymentsParams) {
+	var request ListPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPayments(ctx, request.(ListPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPayments")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPaymentsResponseObject); ok {
+		if err := validResponse.VisitListPaymentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPayment operation middleware
+func (sh *strictHandler) GetPayment(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetPaymentRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPayment(ctx, request.(GetPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPayment")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPaymentResponseObject); ok {
+		if err := validResponse.VisitGetPaymentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetPaymentCategory operation middleware
+func (sh *strictHandler) SetPaymentCategory(w http.ResponseWriter, r *http.Request, id Id) {
+	var request SetPaymentCategoryRequestObject
+
+	request.Id = id
+
+	var body SetPaymentCategoryJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SetPaymentCategory(ctx, request.(SetPaymentCategoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetPaymentCategory")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SetPaymentCategoryResponseObject); ok {
+		if err := validResponse.VisitSetPaymentCategoryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// MakeReceiptFile operation middleware
+func (sh *strictHandler) MakeReceiptFile(w http.ResponseWriter, r *http.Request, id Id, params MakeReceiptFileParams) {
+	var request MakeReceiptFileRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.MakeReceiptFile(ctx, request.(MakeReceiptFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "MakeReceiptFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(MakeReceiptFileResponseObject); ok {
+		if err := validResponse.VisitMakeReceiptFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListProducts operation middleware
 func (sh *strictHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
 	var request ListProductsRequestObject
@@ -4839,6 +7352,87 @@ func (sh *strictHandler) AnswerQuestion(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(AnswerQuestionResponseObject); ok {
 		if err := validResponse.VisitAnswerQuestionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListReceivers operation middleware
+func (sh *strictHandler) ListReceivers(w http.ResponseWriter, r *http.Request) {
+	var request ListReceiversRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReceivers(ctx, request.(ListReceiversRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReceivers")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReceiversResponseObject); ok {
+		if err := validResponse.VisitListReceiversResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveReceiver operation middleware
+func (sh *strictHandler) SaveReceiver(w http.ResponseWriter, r *http.Request) {
+	var request SaveReceiverRequestObject
+
+	var body SaveReceiverJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveReceiver(ctx, request.(SaveReceiverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveReceiver")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveReceiverResponseObject); ok {
+		if err := validResponse.VisitSaveReceiverResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RemoveReceiver operation middleware
+func (sh *strictHandler) RemoveReceiver(w http.ResponseWriter, r *http.Request, id Id) {
+	var request RemoveReceiverRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RemoveReceiver(ctx, request.(RemoveReceiverRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RemoveReceiver")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RemoveReceiverResponseObject); ok {
+		if err := validResponse.VisitRemoveReceiverResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

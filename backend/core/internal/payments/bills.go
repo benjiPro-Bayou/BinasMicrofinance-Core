@@ -14,6 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/counter"
 	"binascore.local/backend/core/internal/forms"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
@@ -179,13 +180,16 @@ func known(ctx context.Context, q database.Querier, keys *personal.Keys, w partn
 // moves. With the key of a bill that was found before, nobody is asked again.
 func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *personal.Keys, channel coreapi.PayChannel, in coreapi.BillQuestion) (out coreapi.BillFound, err error) {
 	q := i.Pool
-	from, err := accounts.Briefs(ctx, q, []uuid.UUID{in.AccountId})
-	if err != nil {
-		return out, err
-	}
-	payer, there := from[in.AccountId]
-	if !there {
-		return out, record.NotFound
+	var payer accounts.Brief // nobody for a visitor
+	if in.AccountId != nil {
+		from, err := accounts.Briefs(ctx, q, []uuid.UUID{*in.AccountId})
+		if err != nil {
+			return out, err
+		}
+		there := false
+		if payer, there = from[*in.AccountId]; !there {
+			return out, record.NotFound
+		}
 	}
 	today, err := organisation.BusinessDate(ctx, q)
 	if err != nil {
@@ -385,6 +389,9 @@ func fromFile(ctx context.Context, q database.Querier, keys *personal.Keys, w pa
 // PayBill takes the money for a bill from a client at the counter. Everything
 // that the biller does not allow is refused before.
 func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, in coreapi.BillInput) (out coreapi.PartnerPaymentMade, err error) {
+	if in.AccountId == nil {
+		return m.visitorBill(ctx, tx, keys, c, in)
+	}
 	if !in.Seen {
 		return out, httpapi.Wrong("seen", "identity_missing", "compare the ID paper and the signature first")
 	}
@@ -392,11 +399,20 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if err := record.Texts(map[string]*string{"note": in.Note}); err != nil {
 		return out, err
 	}
-	desk, from, err := m.Counter.Sends(ctx, tx, c, in.AccountId, in.Amount)
+	desk, from, err := m.Counter.Sends(ctx, tx, c, *in.AccountId, in.Amount)
 	if err != nil {
 		return out, err
 	}
-	ctx = reach.Without(ctx)
+	return m.payBill(reach.Without(ctx), tx, keys, c, coreapi.ChannelTeller, desk, from, nil, in)
+}
+
+// SendBill does the same for a client who asks without staff. Who asked was
+// proved before.
+func (m *Module) SendBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, channel coreapi.PayChannel, from accounts.Brief, in coreapi.BillInput) (out coreapi.PartnerPaymentMade, err error) {
+	return m.payBill(reach.Without(ctx), tx, keys, c, channel, counter.Place{Office: from.Office}, from, nil, in)
+}
+
+func (m *Module) payBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, channel coreapi.PayChannel, desk counter.Place, from accounts.Brief, guest *visitor, in coreapi.BillInput) (out coreapi.PartnerPaymentMade, err error) {
 	w, err := partners.Of(ctx, tx, in.PartnerId, 0)
 	if err != nil {
 		return out, err
@@ -404,6 +420,9 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	s := w.Settings.Bills
 	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil {
 		return out, problem("partner_service_off", w.Partner.Name+" takes no bills here")
+	}
+	if guest != nil {
+		from.Currency = w.Settings.Money.Currency
 	}
 	if from.Currency != w.Settings.Money.Currency {
 		return out, problem("partner_currency", w.Partner.Name+" takes no payments in "+from.Currency)
@@ -419,7 +438,7 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if err := p.hold(ctx, tx); err != nil {
 		return out, err
 	}
-	a := ask{client: from.Client, service: coreapi.ServiceBill, channel: coreapi.ChannelTeller, today: c.BusinessDate}
+	a := ask{client: from.Client, service: coreapi.ServiceBill, channel: channel, today: c.BusinessDate}
 	if a.currency, a.amount, err = currencyOf(ctx, tx, from.Currency, in.Amount); err != nil {
 		return out, err
 	}
@@ -451,7 +470,7 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if b.name != nil {
 		name = *b.name
 	}
-	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: who.number, filled: who, name: name, title: w.Partner.Name, total: in.Total, note: in.Note, signed: in.SignedBy, bill: &b})
+	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: who.number, filled: who, name: name, title: w.Partner.Name, total: in.Total, note: in.Note, signed: in.SignedBy, bill: &b, guest: guest})
 }
 
 // billBack makes a bill payable again by what came back.
@@ -481,7 +500,7 @@ func (m *Module) keepToken(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 	if err != nil {
 		return err
 	}
-	_, err = m.TellClient(ctx, tx, keys, p.Client, tellToken, func(string) map[string]string {
+	err = m.tells(ctx, tx, keys, p, tellToken, func(string) map[string]string {
 		return map[string]string{"biller": biller.Name, "code": token, "reference": p.Reference}
 	})
 	return err

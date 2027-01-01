@@ -13,15 +13,15 @@ export type Way = Try & { token: string; asked: string };
 type Kept = {
   start: Start | null; language: LanguageId; languageChosen: boolean; look: AppLook; larger: boolean; hide: boolean;
   users: User[]; user: string | null; /** The name of this phone, such as BC-… */ number: string | null; way: Way | null;
-  /** Accounts by their id: how they stand on Home, which are not there, and which are in the pocket. */
-  order: string[]; hidden: string[]; pocket: string[];
+  /** The accounts in the pocket, by their id. */
+  pocket: string[];
 };
 /** What is gone when the app closes. */
 type Open = { token: string | null; me: Me | null; idleAt: number };
 export type State = Kept & Open;
 
 const first: State = {
-  start: null, language: 'en', languageChosen: false, look: 'fancy', larger: false, hide: true, users: [], user: null, number: null, way: null, order: [], hidden: [], pocket: [],
+  start: null, language: 'en', languageChosen: false, look: 'fancy', larger: false, hide: true, users: [], user: null, number: null, way: null, pocket: [],
   token: null, me: null, idleAt: 0,
 };
 const KEY = 'binas.app.1';

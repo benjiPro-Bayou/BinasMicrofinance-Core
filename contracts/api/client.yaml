@@ -306,6 +306,182 @@ paths:
       responses:
         "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Complaint" } } } }
         default: { $ref: "#/components/responses/Problem" }
+  /pay/places:
+    get:
+      operationId: listPayPlaces
+      summary: Banks and billers that can be paid now
+      x-action: door.pay.view
+      parameters: [{ name: language, in: query, schema: { type: string, maxLength: 10 } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/PayPlaces" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /pay/find:
+    post:
+      operationId: findReceiver
+      summary: Who is behind an alias or an account number
+      x-action: door.pay.view
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReceiverQuestion" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receiver" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /pay/ask:
+    post:
+      operationId: askPayment
+      summary: What a payment costs and who gets it. No money moves
+      x-action: door.pay.view
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PayAsked" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/PayQuestion" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /pay:
+    post:
+      operationId: makePayment
+      summary: Pay what was asked and shown before
+      x-action: door.pay.make
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PayYes" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /payments:
+    get:
+      operationId: listPayments
+      summary: Payments of the client out of the app in one month
+      x-action: door.pay.view
+      parameters: [{ name: month, in: query, required: true, schema: { type: string, pattern: "^[0-9]{4}-[0-9]{2}$" } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Payments" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /payments/{id}:
+    get:
+      operationId: getPayment
+      summary: One payment as its receipt
+      x-action: door.pay.view
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /payments/{id}/file:
+    get:
+      operationId: makeReceiptFile
+      summary: The receipt as a file
+      x-action: door.pay.view
+      parameters: [{ $ref: "#/components/parameters/Id" }, { name: language, in: query, schema: { type: string, maxLength: 10 } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/StatementFile" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /payments/{id}/category:
+    put:
+      operationId: setPaymentCategory
+      summary: Say for what a payment was. Both budgets change at once
+      x-action: door.budget.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CategoryInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /cards:
+    get:
+      operationId: getCards
+      summary: The own accounts as the client arranged them
+      x-action: door.card.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Cards" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveCards
+      summary: Names and colors and order and the card that pays by itself. Only the client sees them
+      x-action: door.card.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CardsInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /budgets:
+    get:
+      operationId: getBudgets
+      summary: What was spent in a month for each category
+      x-action: door.budget.view
+      parameters: [{ name: month, in: query, schema: { type: string, pattern: "^[0-9]{4}-[0-9]{2}$" } }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Budgets" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: saveBudget
+      summary: Set a limit from this month on or take it away
+      x-action: door.budget.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BudgetInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases:
+    get:
+      operationId: listAliases
+      summary: Aliases of the client
+      x-action: door.alias.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Aliases" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: saveAlias
+      summary: Add an alias or say where its money goes
+      x-action: door.alias.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AliasInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/state:
+    post:
+      operationId: setAliasState
+      summary: Pause an alias or open it again or remove it
+      x-action: door.alias.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AliasState" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/code:
+    post:
+      operationId: sendAliasCode
+      summary: Send the code that proves a phone number
+      x-action: door.alias.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/AliasCode" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /aliases/{id}/proof:
+    post:
+      operationId: proveAlias
+      summary: Give the code
+      x-action: door.alias.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AliasProof" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /receivers:
+    get:
+      operationId: listReceivers
+      summary: People the client pays again
+      x-action: door.pay.view
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receivers" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: saveReceiver
+      summary: Keep somebody under an own name
+      x-action: door.receiver.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SavedReceiverInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /receivers/{id}/remove:
+    post:
+      operationId: removeReceiver
+      summary: Forget somebody
+      x-action: door.receiver.save
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
   /inbox:
     get:
       operationId: listMessages
@@ -536,7 +712,8 @@ components:
         idle_seconds: { type: integer }
         lower_most: { type: string, description: The most that may leave from a new phone in a day }
         lower_until: { type: string, format: date }
-        currency: { type: string }
+        lower_currency: { type: string }
+        currency: { type: string, description: Of the country of the client }
         settings: { $ref: "#/components/schemas/Settings" }
     Settings:
       type: object
@@ -855,6 +1032,310 @@ components:
       properties:
         "yes": { type: boolean }
         pin: { $ref: "#/components/schemas/PIN" }
+    PayPlaces:
+      type: object
+      required: [banks, billers]
+      properties:
+        banks: { type: array, items: { $ref: "#/components/schemas/PayBank" } }
+        billers: { type: array, items: { $ref: "#/components/schemas/PayBiller" } }
+    PayBank:
+      type: object
+      required: [id, name, kind]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string }
+    PayBiller:
+      type: object
+      required: [id, name, number_name, currency, finds, forms]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        number_name: { type: string, description: How the biller calls the number of a customer }
+        currency: { type: string }
+        finds: { type: boolean, description: The biller says what is open. Otherwise the payer writes the amount }
+        least: { type: string }
+        most: { type: string }
+        forms: { type: array, items: { $ref: "#/components/schemas/PayForm" } }
+    PayForm:
+      type: object
+      required: [id, title, fields]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        fields: { type: array, items: { $ref: "#/components/schemas/PayField" } }
+    PayField:
+      type: object
+      required: [key, kind, label, needed, choices]
+      properties:
+        key: { type: string }
+        kind: { type: string }
+        label: { type: string }
+        help: { type: string }
+        needed: { type: boolean }
+        least: { type: integer }
+        most: { type: integer }
+        choices: { type: array, items: { $ref: "#/components/schemas/PayChoice" } }
+    PayChoice:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string }
+    ReceiverQuestion:
+      type: object
+      required: [value, currency]
+      properties:
+        value: { type: string, minLength: 3, maxLength: 200, description: An alias or an extra number or an account number here }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+    Receiver:
+      type: object
+      required: [id, shown, name, here]
+      properties:
+        id: { type: string, format: uuid, description: Used to pay within a day }
+        shown: { type: string }
+        name: { type: string, description: As much of the name as the rules show }
+        here: { type: boolean }
+        bank: { type: string }
+        payer: { type: string, description: Of an extra number }
+    PayKind: { type: string, enum: [own, person, bank, bill, loan], x-enum-varnames: [PayOwn, PayPerson, PayToBank, PayToBiller, PayToLoan] }
+    PayAsked:
+      type: object
+      required: [kind, account_id]
+      properties:
+        again: { type: string, format: uuid, description: "An earlier question, asked once more with another account or amount" }
+        kind: { $ref: "#/components/schemas/PayKind" }
+        account_id: { type: string, format: uuid, description: Which pays }
+        amount: { type: string, maxLength: 30 }
+        note: { type: string, maxLength: 140 }
+        to_account_id: { type: string, format: uuid, description: Own account that gets it }
+        found_id: { type: string, format: uuid, description: Of an answer to find }
+        bank_id: { type: string, format: uuid }
+        number: { type: string, maxLength: 60, description: Of the account there or of the customer at the biller }
+        name: { type: string, maxLength: 200, description: Who gets it when the other bank does not say }
+        biller_id: { type: string, format: uuid }
+        form_id: { type: string, format: uuid }
+        values: { type: object, additionalProperties: { type: string, maxLength: 500 } }
+        loan_id: { type: string, format: uuid }
+    PayQuestion:
+      type: object
+      required: [id, kind, account_id, name, to, currency, enough, ends_at, late, same_day]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/PayKind" }
+        account_id: { type: string, format: uuid }
+        name: { type: string, description: Who gets it }
+        to: { type: string, description: The bank and the end of the number or the alias }
+        reference: { type: string, description: Of the bill }
+        period: { type: string }
+        due_on: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean }
+        late_charge: { type: string }
+        left: { type: string, description: Open of the bill }
+        others: { type: integer, description: More open bills of this customer }
+        paid_before: { type: string, format: date-time, description: The same was paid a short time ago }
+        currency: { type: string }
+        amount: { type: string }
+        arrives: { type: string, description: When the receiver pays a part of the fee }
+        fee: { type: string, description: With its tax }
+        total: { type: string }
+        enough: { type: boolean, description: The account has this much }
+        same_day: { type: boolean }
+        ends_at: { type: string, format: date-time }
+        problem: { type: string, enum: [not_found, no_answer, nothing, name_missing], description: Why this cannot be paid now }
+        why: { type: string }
+        category: { $ref: "#/components/schemas/PayCategory" }
+    PayYes:
+      type: object
+      required: [id, total, pin, proof]
+      properties:
+        id: { type: string, format: uuid, description: Of the question }
+        total: { type: string, maxLength: 30, description: To which the client said yes }
+        pin: { $ref: "#/components/schemas/PIN" }
+        proof: { $ref: "#/components/schemas/Proof", description: "Signed for pay, about the question and the total" }
+        category: { $ref: "#/components/schemas/PayCategory" }
+    PayState: { type: string, enum: [checking, paid, returned], x-enum-varnames: [PayChecking, PayDone, PayReturned], description: "checking: nobody said yet that it arrived" }
+    Receipt:
+      type: object
+      required: [id, kind, state, number, at, date, account_id, account_number, name, to, currency, amount, fee, total, returned, wants_code]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/PayKind" }
+        state: { $ref: "#/components/schemas/PayState" }
+        number: { type: string, description: Reference of the payment here }
+        at: { type: string, format: date-time }
+        date: { $ref: "#/components/schemas/Day" }
+        account_id: { type: string, format: uuid }
+        account_number: { type: string }
+        name: { type: string }
+        to: { type: string }
+        place_id: { type: string, format: uuid, description: The biller or the bank }
+        currency: { type: string }
+        amount: { type: string }
+        fee: { type: string }
+        total: { type: string }
+        returned: { type: string, description: What came back of the total }
+        note: { type: string }
+        bill: { type: string, description: Number of the bill }
+        period: { type: string }
+        their_reference: { type: string, description: Of the biller or the other bank }
+        wants_code: { type: boolean, description: This biller gives a code for prepaid power }
+        code: { type: string }
+        why: { type: string, description: Why it came back }
+        category: { $ref: "#/components/schemas/PayCategory" }
+    Payments:
+      type: object
+      required: [items, today]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Receipt" } }
+        today: { $ref: "#/components/schemas/Day" }
+    PayCategory: { type: string, enum: [food, transport, bills, shopping, family, health, school, fun, other], x-enum-varnames: [CategoryFood, CategoryTransport, CategoryBills, CategoryShopping, CategoryFamily, CategoryHealth, CategorySchool, CategoryFun, CategoryOther] }
+    CategoryInput:
+      type: object
+      required: [category]
+      properties:
+        category: { $ref: "#/components/schemas/PayCategory" }
+    CardColor: { type: string, enum: [blue, dark, light, gold, green, red], x-enum-varnames: [CardBlue, CardDark, CardLight, CardGold, CardGreen, CardRed] }
+    Cards:
+      type: object
+      required: [items, lost]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Card" } }
+        default_id: { type: string, format: uuid, description: "The account that pays by itself after the PIN. Without one the app asks each time" }
+        lost: { type: boolean, description: The card that paid by itself cannot do so any more and nobody chose another one yet }
+    Card:
+      type: object
+      required: [account, hidden, pays, may_pay]
+      properties:
+        account: { $ref: "#/components/schemas/Account" }
+        name: { type: string }
+        color: { $ref: "#/components/schemas/CardColor" }
+        hidden: { type: boolean, description: Not on Home. It still gets and pays money }
+        pays: { type: boolean, description: The client wants to pay with it }
+        may_pay: { type: boolean, description: This account can be the one that pays by itself }
+    CardsInput:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/CardInput" }, description: In the order of the client }
+        default_id: { type: string, format: uuid, description: "Left out, the app asks each time" }
+    CardInput:
+      type: object
+      required: [account_id, hidden, pays]
+      properties:
+        account_id: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
+        color: { $ref: "#/components/schemas/CardColor" }
+        hidden: { type: boolean }
+        pays: { type: boolean }
+    Budgets:
+      type: object
+      required: [month, currency, items]
+      properties:
+        month: { type: string }
+        currency: { type: string, description: Payments in another currency do not count }
+        items: { type: array, items: { $ref: "#/components/schemas/Budget" }, description: One for each category }
+    Budget:
+      type: object
+      required: [category, spent, repeats]
+      properties:
+        category: { $ref: "#/components/schemas/PayCategory" }
+        spent: { type: string, description: Payments and their fees less what came back }
+        limit: { type: string }
+        level: { type: integer, description: The percent at which the client is told }
+        repeats: { type: boolean, description: The limit is there next month as well }
+    BudgetInput:
+      type: object
+      required: [category]
+      properties:
+        category: { $ref: "#/components/schemas/PayCategory" }
+        limit: { type: string, maxLength: 30, description: "Left out, there is no limit any more" }
+        level: { type: integer, enum: [50, 80, 90] }
+        repeats: { type: boolean }
+    AliasKind: { type: string, enum: [phone, name, email, national_id, merchant, qr], x-enum-varnames: [AliasPhone, AliasName, AliasEmail, AliasNationalId, AliasMerchant, AliasQr] }
+    Aliases:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Alias" } }
+    Alias:
+      type: object
+      required: [id, kind, shown, state, version, wide, accounts]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/AliasKind" }
+        shown: { type: string }
+        state: { type: string }
+        version: { type: integer }
+        wide: { type: boolean, description: Other banks find it as well }
+        accounts: { type: array, items: { $ref: "#/components/schemas/AliasAccount" } }
+        reason: { type: string }
+        paused_until: { $ref: "#/components/schemas/Day" }
+    AliasAccount:
+      type: object
+      required: [account, currency]
+      properties:
+        account: { $ref: "#/components/schemas/AliasGoal" }
+        currency: { type: string }
+    AliasGoal:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+    AliasInput:
+      type: object
+      required: [id, version, kind, accounts, wide, pin]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer, minimum: 0 }
+        kind: { $ref: "#/components/schemas/AliasKind" }
+        value: { type: string, maxLength: 200 }
+        accounts: { type: array, maxItems: 20, items: { type: string, format: uuid } }
+        wide: { type: boolean }
+        pin: { $ref: "#/components/schemas/PIN" }
+    AliasState:
+      type: object
+      required: [version, state]
+      properties:
+        version: { type: integer }
+        state: { type: string, maxLength: 20 }
+        pin: { $ref: "#/components/schemas/PIN" }
+    AliasCode:
+      type: object
+      required: [until]
+      properties:
+        until: { type: string, format: date-time }
+        test_code: { type: string, description: Only in a test copy }
+    AliasProof:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, maxLength: 20 }
+    Receivers:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SavedReceiver" } }
+    SavedReceiver:
+      type: object
+      required: [id, name, shown]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, description: As the client calls them }
+        shown: { type: string }
+        alias: { type: string }
+        bank_id: { type: string, format: uuid }
+        number: { type: string }
+    SavedReceiverInput:
+      type: object
+      required: [name, shown]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        shown: { type: string, maxLength: 200 }
+        alias: { type: string, maxLength: 200 }
+        bank_id: { type: string, format: uuid }
+        number: { type: string, maxLength: 60 }
     Complaints:
       type: object
       required: [items]

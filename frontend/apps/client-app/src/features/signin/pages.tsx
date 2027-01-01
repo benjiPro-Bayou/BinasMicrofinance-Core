@@ -153,7 +153,7 @@ export function Update() {
 }
 
 /** Six digits from an SMS. */
-function CodeField({ value, onChange, error }: { value: string; onChange: (text: string) => void; error?: string }) {
+export function CodeField({ value, onChange, error }: { value: string; onChange: (text: string) => void; error?: string }) {
   return (
     <View style={{ gap: 7 }}>
       <Txt size={13.5} w="semi">{t('Code from SMS')}</Txt>

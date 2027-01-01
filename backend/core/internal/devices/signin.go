@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/organisation"
@@ -266,6 +267,9 @@ func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.Phon
 		return out, noClosed
 	}
 	out = inside.PhoneUser{Client: r.client, Registration: r.Id, Name: all[r.client].Name, Number: r.number, IdleSeconds: int(idleFor / time.Second)}
+	if out.Currency, err = organisation.OfficeCurrency(ctx, i.Pool, all[r.client].Office); err != nil {
+		return out, err
+	}
 	rule, err := Rule(ctx, i.Pool)
 	if err != nil {
 		return out, err
@@ -275,7 +279,7 @@ func (m *Module) Who(ctx context.Context, i *program.Institution, in inside.Phon
 		return out, err
 	}
 	if yes, until := lower(*r, rule, today); yes {
-		out.LowerMost, out.Currency = rule.DayMost, *rule.Currency
+		out.LowerMost, out.LowerCurrency = rule.DayMost, *rule.Currency
 		if until != nil {
 			out.LowerUntil = until.String()
 		}
@@ -458,6 +462,25 @@ func (m *Module) Changes(ctx context.Context, i *program.Institution, token stri
 			return err
 		}
 		return work(ctx, tx, k, c)
+	})
+}
+
+// Pays runs a payment of whoever is signed in. The key of the phone signed what
+// is paid, and then comes the PIN. The work gets the number of the phone.
+func (m *Module) Pays(ctx context.Context, i *program.Institution, token, pin string, proof inside.PhoneProof, about []string, name action.Name, work func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record, phone string) (amount decimal.Decimal, currency string, err error)) error {
+	me, err := session(ctx, i.Pool, token)
+	if err != nil {
+		return err
+	}
+	if _, err := m.signed(ctx, i, me.number, inside.SignsPay, proof, about...); err != nil {
+		return err
+	}
+	return m.Changes(ctx, i, token, &pin, name, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) error {
+		amount, currency, err := work(ctx, tx, k, c, me.number)
+		if err != nil {
+			return err
+		}
+		return Made(ctx, tx, c, me.Id, "Payment", &amount, &currency)
 	})
 }
 

@@ -550,6 +550,282 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pay/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Banks and billers that can be paid now */
+        get: operations["listPayPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Who is behind an alias or an account number */
+        post: operations["findReceiver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a payment costs and who gets it. No money moves */
+        post: operations["askPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay what was asked and shown before */
+        post: operations["makePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments of the client out of the app in one month */
+        get: operations["listPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payment as its receipt */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipt as a file */
+        get: operations["makeReceiptFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Say for what a payment was. Both budgets change at once */
+        put: operations["setPaymentCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own accounts as the client arranged them */
+        get: operations["getCards"];
+        /** Names and colors and order and the card that pays by itself. Only the client sees them */
+        put: operations["saveCards"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was spent in a month for each category */
+        get: operations["getBudgets"];
+        /** Set a limit from this month on or take it away */
+        put: operations["saveBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aliases of the client */
+        get: operations["listAliases"];
+        put?: never;
+        /** Add an alias or say where its money goes */
+        post: operations["saveAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause an alias or open it again or remove it */
+        post: operations["setAliasState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the code that proves a phone number */
+        post: operations["sendAliasCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/aliases/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the code */
+        post: operations["proveAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People the client pays again */
+        get: operations["listReceivers"];
+        put?: never;
+        /** Keep somebody under an own name */
+        post: operations["saveReceiver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receivers/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Forget somebody */
+        post: operations["removeReceiver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inbox": {
         parameters: {
             query?: never;
@@ -823,6 +1099,8 @@ export interface components {
             lower_most?: string;
             /** Format: date */
             lower_until?: string;
+            lower_currency?: string;
+            /** @description Of the country of the client */
             currency?: string;
             settings: components["schemas"]["Settings"];
         };
@@ -1151,6 +1429,359 @@ export interface components {
         GuaranteeReply: {
             yes: boolean;
             pin: components["schemas"]["PIN"];
+        };
+        PayPlaces: {
+            banks: components["schemas"]["PayBank"][];
+            billers: components["schemas"]["PayBiller"][];
+        };
+        PayBank: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: string;
+        };
+        PayBiller: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description How the biller calls the number of a customer */
+            number_name: string;
+            currency: string;
+            /** @description The biller says what is open. Otherwise the payer writes the amount */
+            finds: boolean;
+            least?: string;
+            most?: string;
+            forms: components["schemas"]["PayForm"][];
+        };
+        PayForm: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            fields: components["schemas"]["PayField"][];
+        };
+        PayField: {
+            key: string;
+            kind: string;
+            label: string;
+            help?: string;
+            needed: boolean;
+            least?: number;
+            most?: number;
+            choices: components["schemas"]["PayChoice"][];
+        };
+        PayChoice: {
+            value: string;
+            label: string;
+        };
+        ReceiverQuestion: {
+            /** @description An alias or an extra number or an account number here */
+            value: string;
+            currency: string;
+        };
+        Receiver: {
+            /**
+             * Format: uuid
+             * @description Used to pay within a day
+             */
+            id: string;
+            shown: string;
+            /** @description As much of the name as the rules show */
+            name: string;
+            here: boolean;
+            bank?: string;
+            /** @description Of an extra number */
+            payer?: string;
+        };
+        /** @enum {string} */
+        PayKind: "own" | "person" | "bank" | "bill" | "loan";
+        PayAsked: {
+            /**
+             * Format: uuid
+             * @description An earlier question, asked once more with another account or amount
+             */
+            again?: string;
+            kind: components["schemas"]["PayKind"];
+            /**
+             * Format: uuid
+             * @description Which pays
+             */
+            account_id: string;
+            amount?: string;
+            note?: string;
+            /**
+             * Format: uuid
+             * @description Own account that gets it
+             */
+            to_account_id?: string;
+            /**
+             * Format: uuid
+             * @description Of an answer to find
+             */
+            found_id?: string;
+            /** Format: uuid */
+            bank_id?: string;
+            /** @description Of the account there or of the customer at the biller */
+            number?: string;
+            /** @description Who gets it when the other bank does not say */
+            name?: string;
+            /** Format: uuid */
+            biller_id?: string;
+            /** Format: uuid */
+            form_id?: string;
+            values?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            loan_id?: string;
+        };
+        PayQuestion: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PayKind"];
+            /** Format: uuid */
+            account_id: string;
+            /** @description Who gets it */
+            name: string;
+            /** @description The bank and the end of the number or the alias */
+            to: string;
+            /** @description Of the bill */
+            reference?: string;
+            period?: string;
+            due_on?: components["schemas"]["Day"];
+            late: boolean;
+            late_charge?: string;
+            /** @description Open of the bill */
+            left?: string;
+            /** @description More open bills of this customer */
+            others?: number;
+            /**
+             * Format: date-time
+             * @description The same was paid a short time ago
+             */
+            paid_before?: string;
+            currency: string;
+            amount?: string;
+            /** @description When the receiver pays a part of the fee */
+            arrives?: string;
+            /** @description With its tax */
+            fee?: string;
+            total?: string;
+            /** @description The account has this much */
+            enough: boolean;
+            same_day: boolean;
+            /** Format: date-time */
+            ends_at: string;
+            /**
+             * @description Why this cannot be paid now
+             * @enum {string}
+             */
+            problem?: "not_found" | "no_answer" | "nothing" | "name_missing";
+            why?: string;
+            category?: components["schemas"]["PayCategory"];
+        };
+        PayYes: {
+            /**
+             * Format: uuid
+             * @description Of the question
+             */
+            id: string;
+            /** @description To which the client said yes */
+            total: string;
+            pin: components["schemas"]["PIN"];
+            /** @description Signed for pay, about the question and the total */
+            proof: components["schemas"]["Proof"];
+            category?: components["schemas"]["PayCategory"];
+        };
+        /**
+         * @description checking: nobody said yet that it arrived
+         * @enum {string}
+         */
+        PayState: "checking" | "paid" | "returned";
+        Receipt: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PayKind"];
+            state: components["schemas"]["PayState"];
+            /** @description Reference of the payment here */
+            number: string;
+            /** Format: date-time */
+            at: string;
+            date: components["schemas"]["Day"];
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            name: string;
+            to: string;
+            /**
+             * Format: uuid
+             * @description The biller or the bank
+             */
+            place_id?: string;
+            currency: string;
+            amount: string;
+            fee: string;
+            total: string;
+            /** @description What came back of the total */
+            returned: string;
+            note?: string;
+            /** @description Number of the bill */
+            bill?: string;
+            period?: string;
+            /** @description Of the biller or the other bank */
+            their_reference?: string;
+            /** @description This biller gives a code for prepaid power */
+            wants_code: boolean;
+            code?: string;
+            /** @description Why it came back */
+            why?: string;
+            category?: components["schemas"]["PayCategory"];
+        };
+        Payments: {
+            items: components["schemas"]["Receipt"][];
+            today: components["schemas"]["Day"];
+        };
+        /** @enum {string} */
+        PayCategory: "food" | "transport" | "bills" | "shopping" | "family" | "health" | "school" | "fun" | "other";
+        CategoryInput: {
+            category: components["schemas"]["PayCategory"];
+        };
+        /** @enum {string} */
+        CardColor: "blue" | "dark" | "light" | "gold" | "green" | "red";
+        Cards: {
+            items: components["schemas"]["Card"][];
+            /**
+             * Format: uuid
+             * @description The account that pays by itself after the PIN. Without one the app asks each time
+             */
+            default_id?: string;
+            /** @description The card that paid by itself cannot do so any more and nobody chose another one yet */
+            lost: boolean;
+        };
+        Card: {
+            account: components["schemas"]["Account"];
+            name?: string;
+            color?: components["schemas"]["CardColor"];
+            /** @description Not on Home. It still gets and pays money */
+            hidden: boolean;
+            /** @description The client wants to pay with it */
+            pays: boolean;
+            /** @description This account can be the one that pays by itself */
+            may_pay: boolean;
+        };
+        CardsInput: {
+            /** @description In the order of the client */
+            items: components["schemas"]["CardInput"][];
+            /**
+             * Format: uuid
+             * @description Left out, the app asks each time
+             */
+            default_id?: string;
+        };
+        CardInput: {
+            /** Format: uuid */
+            account_id: string;
+            name?: string;
+            color?: components["schemas"]["CardColor"];
+            hidden: boolean;
+            pays: boolean;
+        };
+        Budgets: {
+            month: string;
+            /** @description Payments in another currency do not count */
+            currency: string;
+            /** @description One for each category */
+            items: components["schemas"]["Budget"][];
+        };
+        Budget: {
+            category: components["schemas"]["PayCategory"];
+            /** @description Payments and their fees less what came back */
+            spent: string;
+            limit?: string;
+            /** @description The percent at which the client is told */
+            level?: number;
+            /** @description The limit is there next month as well */
+            repeats: boolean;
+        };
+        BudgetInput: {
+            category: components["schemas"]["PayCategory"];
+            /** @description Left out, there is no limit any more */
+            limit?: string;
+            /** @enum {integer} */
+            level?: 50 | 80 | 90;
+            repeats?: boolean;
+        };
+        /** @enum {string} */
+        AliasKind: "phone" | "name" | "email" | "national_id" | "merchant" | "qr";
+        Aliases: {
+            items: components["schemas"]["Alias"][];
+        };
+        Alias: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AliasKind"];
+            shown: string;
+            state: string;
+            version: number;
+            /** @description Other banks find it as well */
+            wide: boolean;
+            accounts: components["schemas"]["AliasAccount"][];
+            reason?: string;
+            paused_until?: components["schemas"]["Day"];
+        };
+        AliasAccount: {
+            account: components["schemas"]["AliasGoal"];
+            currency: string;
+        };
+        AliasGoal: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+        };
+        AliasInput: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            kind: components["schemas"]["AliasKind"];
+            value?: string;
+            accounts: string[];
+            wide: boolean;
+            pin: components["schemas"]["PIN"];
+        };
+        AliasState: {
+            version: number;
+            state: string;
+            pin?: components["schemas"]["PIN"];
+        };
+        AliasCode: {
+            /** Format: date-time */
+            until: string;
+            /** @description Only in a test copy */
+            test_code?: string;
+        };
+        AliasProof: {
+            code: string;
+        };
+        Receivers: {
+            items: components["schemas"]["SavedReceiver"][];
+        };
+        SavedReceiver: {
+            /** Format: uuid */
+            id: string;
+            /** @description As the client calls them */
+            name: string;
+            shown: string;
+            alias?: string;
+            /** Format: uuid */
+            bank_id?: string;
+            number?: string;
+        };
+        SavedReceiverInput: {
+            name: string;
+            shown: string;
+            alias?: string;
+            /** Format: uuid */
+            bank_id?: string;
+            number?: string;
         };
         Complaints: {
             items: components["schemas"]["Complaint"][];
@@ -2076,6 +2707,488 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Complaint"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayPlaces: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayPlaces"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    findReceiver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiverQuestion"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receiver"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    askPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayAsked"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayQuestion"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayYes"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPayments: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payments"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    makeReceiptFile: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementFile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setPaymentCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cards"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardsInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getBudgets: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budgets"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAliases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Aliases"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setAliasState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasState"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendAliasCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AliasCode"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    proveAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AliasProof"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listReceivers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receivers"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveReceiver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedReceiverInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    removeReceiver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
                 };
             };
             default: components["responses"]["Problem"];

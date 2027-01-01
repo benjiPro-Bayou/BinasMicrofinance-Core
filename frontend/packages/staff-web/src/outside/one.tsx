@@ -39,8 +39,8 @@ export function PaymentReceipt({ of: p }: { of: Payment }) {
   ] : [['To', `${p.name}, ${p.bank.name}`], p.alias ? ['Alias', p.alias] : ['Account there', num(p.number)]];
   const rows: [string, ReactNode][] = [
     ['Reference', <strong key="r" className="num">{p.reference}</strong>], ...(p.partner_reference ? [['Reference of the partner', num(p.partner_reference)] as [string, ReactNode]] : []),
-    ...to, ['From', p.account.name], ['Account here', num(p.account.number)],
-    [b ? 'For the biller' : 'Arrives', sum(p.cost.arrives)], ['Fee', sum(p.cost.fee)], ['Tax', sum(p.cost.tax)], ['Taken from the account', sum(p.cost.total)], ['Time', fullTime(p.at)], ['Branch', p.office.name], ...(isNothing(p.returned) ? [] : [['Came back later', sum(p.returned)] as [string, ReactNode]]), ...(p.note ? [['What for', p.note] as [string, ReactNode]] : []),
+    ...to, ...(p.account ? [['From', p.account.name], ['Account here', num(p.account.number)]] as [string, ReactNode][] : [['Paid in cash by', p.visitor?.name], ['Receipt', num(p.visitor?.receipt ?? '')]] as [string, ReactNode][]),
+    [b ? 'For the biller' : 'Arrives', sum(p.cost.arrives)], ['Fee', sum(p.cost.fee)], ['Tax', sum(p.cost.tax)], [p.account ? 'Taken from the account' : 'Cash taken', sum(p.cost.total)], ['Time', fullTime(p.at)], ['Branch', p.office.name], ...(isNothing(p.returned) ? [] : [['Came back later', sum(p.returned)] as [string, ReactNode]]), ...(p.note ? [['What for', p.note] as [string, ReactNode]] : []),
   ];
   return (
     <Card title={look.name} right={<Chip tone={tone}>{state}</Chip>}>
@@ -49,7 +49,8 @@ export function PaymentReceipt({ of: p }: { of: Payment }) {
       {p.state === 'paid' && b?.wants_code && !b.code && <Note tone="wait">The biller took the money but sent no code. Ask the biller for it with the reference.</Note>}
       {p.arrival && <Note>This sends money back that came from there.</Note>}
       {p.state === 'unknown' && <Note tone="wait">The partner gave no clear answer, so the money is on hold. {p.ask_at ? 'We ask the partner again by ourselves.' : 'Somebody has to call the partner.'} Do not send the payment again.</Note>}
-      {p.state === 'failed' && <Note tone="bad">{p.why ?? 'It did not arrive'}. The money is back in the account.</Note>}
+      {p.state === 'failed' && <Note tone="bad">{p.why ?? 'It did not arrive'}. {p.account ? 'The money is back in the account.' : isNothing(p.visitor?.to_fetch ?? '0') ? 'The cash was given back.' : 'The payer can fetch the cash with the fee in any branch, with this receipt and the ID.'}</Note>}
+      {p.visitor && (p.state === 'approved' || p.state === 'sending' || p.state === 'unknown') && <Note tone="wait">This is being checked. It is not paid yet. The payer gets the final answer by SMS.</Note>}
       <Table label="Payment" rows={rows} rowKey={(x) => x[0]} columns={[{ name: 'What', cell: (x) => x[0] }, { name: 'Value', cell: (x) => x[1] }]} />
     </Card>
   );

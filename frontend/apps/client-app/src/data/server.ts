@@ -22,6 +22,21 @@ export type Complaint = S['Complaint'];
 export type Inbox = S['Inbox'];
 export type Ways = S['Ways'];
 export type MyData = S['MyData'];
+export type Card = S['Card'];
+export type Cards = S['Cards'];
+export type PayPlaces = S['PayPlaces'];
+export type PayBiller = S['PayBiller'];
+export type PayAsked = S['PayAsked'];
+export type PayQuestion = S['PayQuestion'];
+export type PayCategory = S['PayCategory'];
+export type Receipt = S['Receipt'];
+export type Payments = S['Payments'];
+export type Receiver = S['Receiver'];
+export type SavedReceiver = S['SavedReceiver'];
+export type Alias = S['Alias'];
+export type AliasCode = S['AliasCode'];
+export type Budget = S['Budget'];
+export type Budgets = S['Budgets'];
 export type Permission = S['Permission'];
 export type Branch = S['Branch'];
 export type Question = S['Question'];
@@ -29,7 +44,7 @@ export type PhoneOfClient = S['PhoneOfClient'];
 export type Paper = S['Paper'];
 export type ProofKind = S['ProofKind'];
 export type SecretKind = S['SecretKind'];
-export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput']; request: S['RequestInput']; complaint: S['ComplaintInput']; file: S['StatementFileInput']; cost: S['LoanCostInput']; guarantee: S['GuaranteeReply'] };
+export type Input = { join: S['JoinInput']; newPhone: S['NewPhoneInput']; forgot: S['ForgotInput']; signIn: S['SignInInput']; settings: S['Settings']; secret: S['SecretInput']; stop: S['StopInput']; request: S['RequestInput']; complaint: S['ComplaintInput']; file: S['StatementFileInput']; cost: S['LoanCostInput']; guarantee: S['GuaranteeReply']; cards: S['CardsInput']; find: S['ReceiverQuestion']; yes: S['PayYes']; budget: S['BudgetInput']; alias: S['AliasInput']; aliasState: S['AliasState']; receiver: S['SavedReceiverInput'] };
 
 /** A no of the server with its code. `no_connection` is ours: nothing came back. */
 export class No extends Error {

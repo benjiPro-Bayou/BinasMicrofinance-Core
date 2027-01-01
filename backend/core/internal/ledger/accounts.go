@@ -162,6 +162,7 @@ const (
 	CashSurplus       Activity = "cash_surplus"
 	RemittancesToPay  Activity = "remittances_to_pay"
 	RemittanceFees    Activity = "remittance_fees"
+	BillsToGiveBack   Activity = "bills_to_give_back"
 	MoneyBack         Activity = "money_back"
 	CashRounding      Activity = "cash_rounding"
 	Suspense          Activity = "suspense"
@@ -170,7 +171,7 @@ const (
 
 // notByHand are the activities whose account belongs to the system alone. A
 // check of every night compares them with what the system knows.
-var notByHand = []Activity{BetweenOffices, Suspense, RemittancesToPay}
+var notByHand = []Activity{BetweenOffices, Suspense, RemittancesToPay, BillsToGiveBack}
 
 type activity struct {
 	name  Activity
@@ -191,6 +192,7 @@ var activities = []activity{
 	{CashSurplus, "Cash that was too much at a count", []coreapi.LedgerKind{coreapi.Income, coreapi.Liability}},
 	{RemittancesToPay, "Money sent by name that nobody fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
 	{RemittanceFees, "Fees for money sent by name", []coreapi.LedgerKind{coreapi.Income}},
+	{BillsToGiveBack, "Cash for bills that came back and was not fetched yet", []coreapi.LedgerKind{coreapi.Liability}},
 	{MoneyBack, "Money given back after a complaint", []coreapi.LedgerKind{coreapi.Expense, coreapi.Income}},
 	{CashRounding, "Cents that no coin pays, at the end of a loan", []coreapi.LedgerKind{coreapi.Income, coreapi.Expense}},
 	{Suspense, "Money that is not matched yet", []coreapi.LedgerKind{coreapi.Liability, coreapi.Asset}},

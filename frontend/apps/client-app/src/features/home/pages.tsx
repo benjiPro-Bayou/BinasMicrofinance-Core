@@ -7,7 +7,7 @@ import { useMine } from '../../data/mine';
 import * as session from '../../data/session';
 import { useSeen, useStore } from '../../data/store';
 import { useGo } from '../../navigation/go';
-import { Carousel, moneyOf, useAccounts, useOrder } from '../accounts/cards';
+import { Carousel, moneyOf, useAccounts, useCards, useOrder } from '../accounts/cards';
 import { LineRows, useLatest } from '../accounts/lines';
 import { loaded } from '../loaded';
 import { amountText, dayText } from '../say';
@@ -23,14 +23,14 @@ function greeting() {
 export function Home() {
   const go = useGo();
   const me = useStore((s) => s.me);
-  const hidden = useStore((s) => s.hidden);
   const accounts = useAccounts();
   const inbox = useMine<Inbox>('/inbox');
   const all = useOrder(accounts.data?.items);
+  const cards = useCards().cards.data;
   const { seen, flip } = useSeen();
   const latest = useLatest(all, 5);
   if (!me) return null;
-  const shown = all.filter((a) => !hidden.includes(a.id));
+  const shown = all.filter((a) => !a.card?.hidden);
   const currency = me.currency ?? all[0]?.currency ?? '';
   const loan = all.filter((a) => a.kind === 'loan' && a.next_on).sort((a, b) => (a.next_on! < b.next_on! ? -1 : 1))[0];
   return (
@@ -47,14 +47,17 @@ export function Home() {
             <Eye on={seen('total')} of={t('the total')} tone="onDark" size={29} box={48} onPress={() => flip('total')} />
           </View>
         ) : null}
-        {shown.length ? <Carousel list={shown} all={all} /> : null}
+        {shown.length ? <Carousel list={shown} all={all} pays={cards?.default_id} /> : null}
       </View>
     }>
-      {me.lower_until && me.lower_most ? <Note>{lowerText(`${me.currency ?? ''} ${amountText(me.lower_most)}`.trim(), me.lower_until)}</Note> : null}
+      {me.lower_until && me.lower_most ? <Note>{lowerText(`${me.lower_currency ?? ''} ${amountText(me.lower_most)}`.trim(), me.lower_until)}</Note> : null}
       {loaded(accounts, () => (all.length ? null : <P>{t('You have no account that can be used in the app. Please ask your branch.')}</P>))}
+      {cards?.lost ? <Note kind="warn" action={t('My cards')} onAction={() => go.to('Cards')}>{t('The card that paid by itself cannot be used any more. Choose another one.')}</Note> : null}
       <IconGrid cells={[
-        { icon: 'file-text', label: t('Statement'), onPress: () => go.to('Statement') }, { icon: 'hand-coins', label: t('Ask for a loan'), onPress: () => go.main('Apply') },
-        { icon: 'clipboard-check', label: t('My requests'), onPress: () => go.to('Requests') }, { icon: 'circle-question-mark', label: t('Help'), onPress: () => go.to('Help') },
+        { icon: 'send', label: t('Send money'), onPress: () => go.to('Send') }, { icon: 'landmark', label: t('Another bank'), onPress: () => go.to('Bank') },
+        { icon: 'receipt', label: t('Bills and airtime'), onPress: () => go.to('Bills') }, { icon: 'scan-line', label: t('Scan to pay'), onPress: () => go.to('Scan') },
+        { icon: 'qr-code', label: t('Receive money'), onPress: () => go.to('MyQr') }, { icon: 'pie-chart', label: t('Budget'), onPress: () => go.to('Budget') },
+        { icon: 'hand-coins', label: t('Ask for a loan'), onPress: () => go.main('Apply') }, { icon: 'circle-question-mark', label: t('Help'), onPress: () => go.to('Help') },
       ]} />
       {loan ? (
         <Card style={{ gap: 12 }}>
@@ -85,7 +88,10 @@ export function More() {
       <H>{t('My money')}</H>
       <Group>
         <Row icon="file-text" title={t('Mini statement')} sub={t('One account, from a day to a day')} onPress={() => go.to('Statement')} />
-        <Row icon="wallet-cards" title={t('Cards on Home')} sub={t('Their order, and which ones show')} onPress={() => go.to('HomeCards')} />
+        <Row icon="wallet-cards" title={t('My cards')} sub={t('Names, colors, and the card that pays')} onPress={() => go.to('Cards')} />
+        <Row icon="rotate-ccw-clock" title={t('My payments')} sub={t('Receipts and codes of before')} onPress={() => go.to('Payments')} />
+        <Row icon="pie-chart" title={t('Budget')} sub={t('What you want to spend in a month')} onPress={() => go.to('Budget')} />
+        <Row icon="at-sign" title={t('My short names')} sub={t('So that others find you without your account number')} onPress={() => go.to('Aliases')} />
         <Row icon="folder" title={t('Pocket')} sub={t('The total of the accounts that you pick')} onPress={() => go.to('Pocket')} />
       </Group>
       <H>{t('Help')}</H>

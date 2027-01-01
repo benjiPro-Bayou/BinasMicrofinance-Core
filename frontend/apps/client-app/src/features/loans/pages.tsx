@@ -29,6 +29,7 @@ export function Loan() {
   return (
     <Screen title={a.product} onBack={go.back} hero={<Figure label={t('You owe')} eye={<Eye on={on} of={t('what you owe')} tone="onDark" onPress={() => flip(id)} />} value={moneyOf(a, a.balance, on)} facts={[[a.next_on ? t('Next {when}', { when: dayText(a.next_on) }) : t('Next'), a.next_amount ? amountText(a.next_amount) : t('None')], [t('Paid'), p ? t('{n} of {all}', { n: p.paid_payments, all: p.payments }) : '…']]} />}>
       {a.late ? <Note kind="warn">{t('{amount} is late. Please pay it as soon as you can, or talk to your branch.', { amount: moneyOf(a, a.late) })}</Note> : null}
+      {a.state === 'active' ? <Button label={t('Pay this loan')} onPress={() => go.to('Repay', { id })} /> : null}
       <IconGrid cols={3} cells={[{ icon: 'calendar', label: t('Plan'), onPress: () => go.to('Plan', { id }) }, { icon: 'file-text', label: t('Statement'), onPress: () => go.to('Statement', { id }) }, { icon: 'circle-question-mark', label: t('Report a problem'), onPress: () => go.to('ComplaintNew', { said: `${a.product} ${a.number}: ` }) }]} />
       {loaded(page, (d) => (
         <>
