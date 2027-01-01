@@ -2,7 +2,7 @@
 # Gives one program of one institution its keys, its database logins and its
 # access. Run it again to repair or after a change of a policy: keys that exist
 # stay as they are.
-#   institution.sh <copy> <institution> [core|message|report|partner]
+#   institution.sh <copy> <institution> [core|message|report|partner|client]
 # The report program has no database and no keys of its own: it reads the one of
 # the core, so run it for the core first.
 # Needs in the database: the groups binas_app, binas_report, <database>_app and
@@ -13,7 +13,7 @@ set -euo pipefail
 institution=${2:?which institution}
 [[ $institution =~ ^[a-z][a-z0-9]*$ ]] || { echo "the code of an institution has small letters and digits only" >&2; exit 1; }
 program=${3:-core}
-case $program in core | message | report | partner) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
+case $program in core | message | report | partner | client) ;; *) echo "$program is not known" >&2; exit 1 ;; esac
 name=$program-$institution
 database=${program}_$institution
 who_list="app owner"

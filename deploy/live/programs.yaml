@@ -1,5 +1,5 @@
 # A machine with the programs: the entry, the core, the worker, the message,
-# the report and the partner program, and the screens. A site has two of them; the entry of
+# the report, the partner and the client program, and the screens. A site has two of them; the entry of
 # each one knows the programs of both. Everything between two machines is
 # encrypted, and each program has a certificate.
 #   first setup and each release:  machine.sh <folder> run --rm owner migrate
@@ -108,6 +108,17 @@ services:
       - ${BINAS_SETTINGS}/programs:/run/certificate:ro
       - ${BINAS_ACCESS:-/run/binas}/partner-app:/run/access:ro
 
+  client:
+    <<: *core
+    image: binas-client:${CLIENT_RELEASE:?which release}
+    environment:
+      <<: *core-environment
+      BINAS_LISTEN: ":8483"
+    volumes:
+      - ${BINAS_SETTINGS}/client-app:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/client-app:/run/access:ro
+
   office-portal: &portal
     image: binas-office-portal:${OFFICE_PORTAL_RELEASE:?which release}
     network_mode: host
@@ -147,6 +158,7 @@ services:
       BINAS_ENTRY: ":443"
       BINAS_ENTRY_TLS: ssl crt /run/entry/both.pem ssl-min-ver TLSv1.2 alpn h2,http/1.1
       BINAS_ENTRY_PARTNERS: ":8440"
+      BINAS_ENTRY_CLIENTS: ":8441"
       BINAS_ENTRY_READY: 127.0.0.1:8080
       BINAS_MEASURED: ":8405"
       BINAS_MEASURED_TLS: ssl crt /run/settings/both.pem ssl-min-ver TLSv1.2
@@ -156,6 +168,9 @@ services:
       BINAS_PARTNER_A:
       BINAS_PARTNER_B:
       BINAS_PARTNER_TLS:
+      BINAS_CLIENT_A:
+      BINAS_CLIENT_B:
+      BINAS_CLIENT_TLS:
       BINAS_PORTAL_A:
       BINAS_PORTAL_B:
       BINAS_PORTAL_TLS:
@@ -203,3 +218,12 @@ services:
       - ${BINAS_SETTINGS}/partner-owner:/run/settings:ro
       - ${BINAS_SETTINGS}/programs:/run/certificate:ro
       - ${BINAS_ACCESS:-/run/binas}/partner-owner:/run/access:ro
+  client-owner:
+    <<: *core
+    profiles: [owner]
+    image: binas-client:${CLIENT_RELEASE:?which release}
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/client-owner:/run/settings:ro
+      - ${BINAS_SETTINGS}/programs:/run/certificate:ro
+      - ${BINAS_ACCESS:-/run/binas}/client-owner:/run/access:ro

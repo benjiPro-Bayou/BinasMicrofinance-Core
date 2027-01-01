@@ -13,7 +13,7 @@ address=$(setting BINAS_PROGRAM_MACHINES | tr ' ' '\n' | sed -n "s/^$machine=//p
 as_operator "$operator"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for program in core-app core-owner message-app message-owner report-app partner-app partner-owner; do
+for program in core-app core-owner message-app message-owner report-app partner-app partner-owner client-app client-owner; do
   folder=$home/../$machine/$program
   mkdir -m 755 "$work/$program"
   code=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[0]["code"])' "$folder/institutions.json")

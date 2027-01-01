@@ -183,7 +183,7 @@ func (c Config) check(program string) error {
 		if i.Code == "" || d.Host == "" || d.Name == "" || d.VaultRole == "" {
 			return fmt.Errorf("institution %q: code and database are needed", i.Code)
 		}
-		if program == "core" && len(i.Hosts) == 0 {
+		if (program == "core" || program == "client") && len(i.Hosts) == 0 {
 			return fmt.Errorf("institution %q: hosts are needed", i.Code)
 		}
 		if codes[i.Code] {

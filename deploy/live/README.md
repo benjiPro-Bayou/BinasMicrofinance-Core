@@ -89,6 +89,8 @@ that file), then:
     machine.sh /etc/binas run --rm message-owner install --institution <code>
     machine.sh /etc/binas run --rm partner-owner migrate
     machine.sh /etc/binas run --rm partner-owner install --institution <code>
+    machine.sh /etc/binas run --rm client-owner migrate
+    machine.sh /etc/binas run --rm client-owner install --institution <code>
     machine.sh /etc/binas up -d
     machine.sh /etc/binas run --rm worker add-administrator …     # two people
 
@@ -111,7 +113,11 @@ directions, and writes refusals to the log of the machine. Staff reach only port
 of its own site and by the other databases. Only the message program (user
 65533) and the partner program (user 65531) reach companies outside. Partners
 answer on the ports of `partner_ports` in the plan. Partners that ask us come
-from `partner_networks` to port 8440 of the entry, where they reach `/partner/` and nothing else. After a change of the plan: run `plan.py`
+from `partner_networks` to port 8440 of the entry, where they reach `/partner/` and nothing else.
+The app of the clients comes from `client_networks` to port 8441, where it reaches
+`/app/` and nothing else; the router in front sends port 443 of the name in
+`client_hosts` there. An empty list keeps the app closed. After a change of the
+plan: run `plan.py`
 again, copy the file, `nft -c -f` to try it, `nft -f` to use it.
 
 All containers use the network of their machine, so this firewall sees the real

@@ -71,6 +71,7 @@ func Actions() []action.Definition {
 		client("devices.own.answer", "A client answers about a new phone"),
 		client("devices.own.end", "A client blocks or takes out a phone"),
 		client("devices.own.secret", "A client chooses a PIN or password"),
+		client("devices.own.language", "A client chooses the language of the messages"),
 	}
 }
 

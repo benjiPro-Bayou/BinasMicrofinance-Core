@@ -5,11 +5,13 @@
 domain = "binas.internal"        # only inside; nobody outside sees it
 institutions = ["sample"]
 hosts = ["core.example.et"]      # what the staff type in the browser
+client_hosts = ["app.example.et"] # what the app of the clients asks
 staff_networks = ["10.20.0.0/16"] # offices and the VPN of the staff
 admin_networks = ["10.1.9.0/28", "10.2.9.0/28"] # the VPN of the administrators
 name_servers = ["10.1.0.2", "10.2.0.2"]
 clock_servers = ["10.1.0.2", "10.2.0.2"]
 partner_networks = []              # where partners stand that send us payments; they reach port 8440 and nothing else
+client_networks = []              # where clients come from, ["0.0.0.0/0"] for everywhere; they reach port 8441 and nothing else
 partner_ports = [443]            # where banks, switches and billers answer; some switches use another port
 
 [release]
@@ -18,6 +20,7 @@ core = "1.0.0"
 message = "1.0.0"
 report = "1.0.0"
 partner = "1.0.0"
+client = "1.0.0"
 office_portal = "1.0.0"
 branch_portal = "1.0.0"
 

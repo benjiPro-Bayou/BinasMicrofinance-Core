@@ -319,7 +319,7 @@ func (m *Module) Forgot(ctx context.Context, i *program.Institution, in inside.P
 	if err != nil {
 		return out, errors.Join(err, note(ctx, i.Pool, r.used(coreapi.UseForgot, coreapi.UseWrong, in.Origin)))
 	}
-	return m.start(ctx, i, k, attempt{kind: in.What, client: r.client, phone: r.PhoneId, number: r.number, registration: &r.Id})
+	return m.start(ctx, i, k, attempt{kind: in.What, client: r.client, phone: r.PhoneId, number: r.number, registration: &r.Id, language: in.Language})
 }
 
 // renew saves a new PIN or password after two proofs. The limits are lower for

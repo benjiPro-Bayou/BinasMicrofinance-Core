@@ -7,10 +7,13 @@ RELEASE ?= development
 generate: ## makes the Go and TypeScript code from contracts/
 	cp contracts/api/core.yaml backend/gen/coreapi/core.gen.yaml
 	cd backend && go tool oapi-codegen -config gen/coreapi/config.yaml ../contracts/api/core.yaml
+	cp contracts/api/client.yaml backend/gen/clientapi/client.gen.yaml
+	cd backend && go tool oapi-codegen -config gen/clientapi/config.yaml ../contracts/api/client.yaml
 	cp contracts/menus/menus.json backend/gen/menus/menus.json
 	cp contracts/menus/menus.json frontend/packages/staff-web/src/menus/menus.gen.json
 	cd contracts/generate && npm ci --include=dev --no-audit --no-fund --silent
 	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/core.yaml -o frontend/packages/api-client/src/core.gen.ts
+	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/client.yaml -o frontend/packages/api-client/src/client.gen.ts
 
 check-generated: generate ## fails when somebody forgot "make generate"
 	git status --short -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json
@@ -32,8 +35,8 @@ test-backend: ## on a real PostgreSQL, Vault and storage that live only for the 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message, binas-report, binas-partner, binas-office-portal and binas-branch-portal, all :$(RELEASE)
-	for program in core message report partner; do \
+images: ## binas-core, binas-message, binas-report, binas-partner, binas-client, binas-office-portal and binas-branch-portal, all :$(RELEASE)
+	for program in core message report partner client; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
 	for portal in office branch; do \
@@ -41,7 +44,7 @@ images: ## binas-core, binas-message, binas-report, binas-partner, binas-office-
 			-t binas-$$portal-portal:$(RELEASE) frontend || exit 1; done
 
 test-portal: ## the finished builds of the staff portals in a real browser, with the real core
-	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal
+	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal -w @binas/client-app
 	tests/servers.sh start $(TEST_PORT)
 	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e; \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
@@ -55,7 +58,7 @@ test-vault: ## the Vault closed, back and lost, on real containers
 	$(MAKE) images RELEASE=one
 	tests/end-to-end/vault_test.sh
 
-test-message: ## the message, report and partner program next to the core, on real containers
+test-message: ## the message, report, partner and client program next to the core, on real containers
 	$(MAKE) images RELEASE=one
 	$(MAKE) images RELEASE=two
 	tests/end-to-end/message_test.sh

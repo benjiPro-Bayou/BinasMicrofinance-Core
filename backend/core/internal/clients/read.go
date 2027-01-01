@@ -617,6 +617,18 @@ func Contact(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.
 	return mobile, email, value(c.details.Language), nil
 }
 
+// Speak sets the language in which a client gets messages. The client chooses
+// it, so no second person is asked.
+func Speak(ctx context.Context, tx pgx.Tx, k *personal.Keys, r change.Record, id uuid.UUID, language string) error {
+	c, err := held(ctx, tx, id, anyVersion)
+	if err != nil || value(c.details.Language) == language {
+		return err
+	}
+	before := c
+	c.details.Language = &language
+	return c.save(ctx, tx, r, k, &before)
+}
+
 // Says is what somebody who is not signed in writes about a client.
 type Says struct{ First, Last, Mobile, Email string }
 

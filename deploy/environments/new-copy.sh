@@ -25,7 +25,7 @@ if [ -e "$home" ]; then
   exit 1
 fi
 umask 077
-mkdir -p "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,database,vault,storage}
+mkdir -p "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,client-app,client-owner,database,vault,storage}
 
 for who in app owner; do
   cat > "$home/core-$who/institutions.json" <<JSON
@@ -43,6 +43,10 @@ JSON
 [{"code": "sample",
   "database": {"host": "database", "name": "partner_sample", "vault_role": "partner-sample-$who", "tls": "disable"}}]
 JSON
+  cat > "$home/client-$who/institutions.json" <<JSON
+[{"code": "sample", "hosts": $hosts,
+  "database": {"host": "database", "name": "client_sample", "vault_role": "client-sample-$who", "tls": "disable"}}]
+JSON
 done
 # The report program reads the database of the core, with a login of its own.
 cat > "$home/report-app/institutions.json" <<JSON
@@ -53,8 +57,8 @@ openssl rand -hex 24 > "$home/database/postgres_password"
 printf 'ROOT_ACCESS_KEY=%s\nROOT_SECRET_KEY=%s\n' "$(openssl rand -hex 10)" "$(openssl rand -hex 20)" > "$home/storage/env"
 # The program in the container is user 65532 and may only read. The folder
 # above it stays closed for everybody else on this machine.
-chmod 755 "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,database}
-chmod 644 "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,database}/*
+chmod 755 "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,client-app,client-owner,database}
+chmod 644 "$home"/{core-app,core-owner,message-app,message-owner,report-app,partner-app,partner-owner,client-app,client-owner,database}/*
 
 cat > "$home/env" <<ENV
 BINAS_PROJECT=binas-$copy
@@ -70,6 +74,8 @@ REPORT_A_RELEASE=$release
 REPORT_B_RELEASE=$release
 PARTNER_A_RELEASE=$release
 PARTNER_B_RELEASE=$release
+CLIENT_A_RELEASE=$release
+CLIENT_B_RELEASE=$release
 BINAS_TEST_SENDER=${BINAS_TEST_SENDER:-off}
 BINAS_NIGHTS_BY_HAND=${BINAS_NIGHTS_BY_HAND:-off}
 BINAS_OPEN_FILES=${BINAS_OPEN_FILES:-100000}
@@ -90,6 +96,7 @@ compose=(docker compose --env-file "$home/env" -f "$here/../docker/compose.yaml"
 "$here/../vault/institution.sh" "$copy" sample message
 "$here/../vault/institution.sh" "$copy" sample report
 "$here/../vault/institution.sh" "$copy" sample partner
+"$here/../vault/institution.sh" "$copy" sample client
 . "$here/../vault/common.sh" "$copy"
 { sed -n 's/^ROOT_ACCESS_KEY=//p; s/^ROOT_SECRET_KEY=//p' "$home/storage/env"; } |
   in_vault sh -ec 'read -r a; read -r s
@@ -106,7 +113,10 @@ export MESSAGE_RELEASE=$release
 export PARTNER_RELEASE=$release
 "${compose[@]}" run --rm -T partner-owner migrate
 "${compose[@]}" run --rm -T partner-owner install --institution sample
-"${compose[@]}" up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b office-portal-a office-portal-b branch-portal-a branch-portal-b entry
+export CLIENT_RELEASE=$release
+"${compose[@]}" run --rm -T client-owner migrate
+"${compose[@]}" run --rm -T client-owner install --institution sample
+"${compose[@]}" up -d --wait core-a core-b core-worker message-a message-b report-a report-b partner-a partner-b client-a client-b office-portal-a office-portal-b branch-portal-a branch-portal-b entry
 # The first two administrators choose their passwords with these codes, which
 # end after one day. This command gives a new one until then. They are samples:
 # their phone numbers belong to nobody.

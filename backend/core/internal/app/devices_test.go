@@ -1,11 +1,14 @@
 package app
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -390,6 +393,49 @@ func TestClientJoinsWithAPhone(t *testing.T) {
 // A new phone needs more than password, code and PIN. The phone in use can let
 // it in or stop it, and less money leaves for some days
 // (A8.8, A23.3, A23.4, A23.5, A23.6).
+// The app shows the institution before anybody signs in, and messages come in
+// the language of the app.
+func TestLanguageOfTheApp(t *testing.T) {
+	t.Parallel()
+	x := withPhones(t)
+	start, _ := asks[inside.PhoneStart](x, "/start", struct{}{})
+	if start.Name == "" || start.Color == "" || start.OldestApp != "1" || start.Test != x.app.messages.ShowsCodes() || start.MainLanguage == "" || len(start.Languages) == 0 {
+		t.Errorf("start: %+v", start)
+	}
+	h := x.uses()
+	kept := func(what, want string) {
+		t.Helper()
+		if n := x.copy.db.Count(t, `SELECT count(*) FROM clients.client WHERE id = '`+x.marta+`' AND details->>'language' = '`+want+`'`); n != 1 {
+			t.Errorf("%s: not in %s", what, want)
+		}
+	}
+	for range 2 { // the second time there is nothing to change
+		if out, no := asks[inside.PhoneDone](x, "/language", inside.PhoneSpeaks{Token: h.token, Language: "om"}); no != "" || !out.Done {
+			t.Errorf("language: %v %s", out, no)
+		}
+	}
+	kept("chosen", "om")
+	_, no := asks[inside.PhoneDone](x, "/language", inside.PhoneSpeaks{Token: h.token, Language: "de"})
+	x.expect("a language that nobody offers", no, "not_offered")
+	_, no = asks[inside.PhoneDone](x, "/language", inside.PhoneSpeaks{Token: "x", Language: "fr"})
+	x.expect("nobody", no, "signed_out")
+	kept("still", "om")
+
+	// Who is not in yet reads the code in the language of the phone.
+	other := x.phone("Tecno")
+	tries := func(language, want string) {
+		t.Helper()
+		if _, no := other.joins(func(in *inside.PhoneJoin) { in.Language = language }); no != "" {
+			t.Fatal(no)
+		}
+		if n := x.copy.db.Count(t, `SELECT count(*) FROM devices.attempt WHERE id = (SELECT max(id::text)::uuid FROM devices.attempt) AND coalesce(language, '') = '`+want+`'`); n != 1 {
+			t.Errorf("a try in %q does not speak %q", language, want)
+		}
+	}
+	tries("am", "am")
+	tries("de", "")
+}
+
 func TestNewPhoneOfAClient(t *testing.T) {
 	t.Parallel()
 	x := withPhones(t)
@@ -668,6 +714,91 @@ func TestManyClientsOnOnePhone(t *testing.T) {
 	if shown := gone["registration"].(object); shown["model"] != "" || shown["last4"] != r["last4"] || len(gone["uses"].([]any)) == 0 {
 		t.Errorf("after the set time: %v", gone)
 	}
+}
+
+// The real program for clients beside the real core: a client joins, staff say
+// yes, and the client signs in, all through the address that the app uses.
+func TestTheProgramForClients(t *testing.T) {
+	t.Parallel()
+	x := withPhones(t)
+	listen := free(t)
+	x.beside("client", listen)
+	ask := func(method, path, token string, body any) object {
+		t.Helper()
+		var content []byte
+		if body != nil {
+			content = jsonOf(t, body)
+		}
+		r, _ := http.NewRequest(method, "http://"+listen+"/app/v1"+path, bytes.NewReader(content))
+		r.Host = x.copy.config.Hosts[0]
+		r.Header.Set("Content-Type", "application/json")
+		if token != "" {
+			r.Header.Set("Authorization", "Bearer "+token)
+		}
+		w, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer w.Body.Close()
+		out := object{}
+		if err := json.NewDecoder(w.Body).Decode(&out); err != nil {
+			t.Fatal(path, err)
+		}
+		return out
+	}
+	start := ask("GET", "/start", "", nil)
+	if start["institution"] != x.in().Code || len(start["languages"].([]any)) != 7 {
+		t.Errorf("start: %v", start)
+	}
+	is := func(what string, got any, want string) {
+		t.Helper()
+		x.expect(what, fmt.Sprint(got), want)
+	}
+	h := x.phone("Galaxy")
+	// signs asks for a challenge through the program as well.
+	signs := func(what string, about ...string) object {
+		c := ask("POST", "/challenge", "", nil)
+		nonce, there := c["nonce"].(string)
+		if !there {
+			t.Fatalf("no challenge: %v", c)
+		}
+		sum := sha256.Sum256(inside.PhoneText(start["institution"].(string), what, nonce, about...))
+		sign, err := ecdsa.SignASN1(rand.Reader, h.key, sum[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return object{"nonce": nonce, "signature": sign}
+	}
+	phone := object{"model": "Galaxy", "system": "android", "system_version": "15", "app_version": "1.0"}
+	account := x.numberOf(x.savings)
+	join := object{"key": h.public(), "phone": phone, "account": account, "first_name": "Marta", "last_name": "Of Marta", "mobile": "09" + name4("Marta"), "username": "marta.1", "password": martasPassword, "language": "am"}
+	join["proof"] = signs(inside.SignsJoin, account, "marta.2")
+	is("another name than signed", ask("POST", "/join", "", join)["code"], "proof_wrong")
+	join["proof"] = signs(inside.SignsJoin, account, "marta.1")
+	try := ask("POST", "/join", "", join)
+	token, _ := try["token"].(string)
+	is("the first step", try["step"], "code")
+	is("the code", ask("POST", "/try/code", token, object{"code": try["test_code"]})["step"], "pin")
+	is("an easy PIN", ask("POST", "/try/pin", token, object{"pin": "123456"})["code"], "pin_easy")
+	is("the PIN", ask("POST", "/try/pin", token, object{"pin": martasPIN})["step"], "proof")
+	pictures := []object{}
+	for _, p := range papers() {
+		pictures = append(pictures, object{"name": p.Name, "content": p.Content})
+	}
+	is("the pictures", ask("POST", "/try/proof", token, object{"proof": "papers", "papers": pictures})["step"], "waiting")
+	r := x.latest(x.marta, "waiting")
+	x.officer.does("/phone-registrations/"+r["id"].(string)+"/decision", object{"version": r["version"], "decision": "allow", "note": "The face fits"}, "")
+	is("staff said yes", ask("GET", "/try", token, nil)["step"], "done")
+
+	number, client := try["number"].(string), try["client"].(string)
+	me := ask("POST", "/sign-in", "", object{"number": number, "client": client, "phone": phone, "proof": signs(inside.SignsIn, number, client), "pin": martasPIN})
+	session, _ := me["token"].(string)
+	is("who is in", me["client"], client)
+	is("the language is saved", ask("PUT", "/me/settings", session, object{"language": "om", "look": "light"})["done"], "true")
+	is("and comes back", ask("GET", "/me", session, nil)["settings"].(object)["language"], "om")
+	is("the account", ask("GET", "/accounts", session, nil)["items"].([]any)[0].(object)["number"], account)
+	is("out", ask("POST", "/sign-out", session, nil)["done"], "true")
+	is("the session is over", ask("GET", "/me", session, nil)["code"], "signed_out")
 }
 
 // phoneSamples lets a browser test use the app as a client: the client joins

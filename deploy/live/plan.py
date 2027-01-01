@@ -20,6 +20,7 @@ DATABASE, PATRONI, DECIDER, DECIDER_PEER, VAULT, VAULT_PEER, STORAGE = 5432, 800
 ENTRY, ENTRY_MEASURED, CORE, CORE_INSIDE, PORTAL = 443, 8405, 8443, 8444, 8445
 MESSAGE, MESSAGE_INSIDE, REPORT, REPORT_INSIDE, WORKER, PORTAL_ONLY_HERE = 8453, 8454, 8463, 8464, 8471, 3000
 PARTNER, PARTNER_INSIDE, ENTRY_PARTNERS = 8473, 8474, 8440
+CLIENT, ENTRY_CLIENTS = 8483, 8441
 MACHINE_MEASURED, LOG_MEASURED, LOGS, MONITOR, ALERTS = 9100, 9598, 6000, 9090, 9093
 MESSAGE_USER, PARTNER_USER = 65533, 65531  # only these may reach the outside
 
@@ -36,7 +37,7 @@ class Part:
 
     def names(self):
         if self.kind == "programs":
-            return [f"{program}{end}" for end in (f"-{self.number}.{self.domain}", f".{self.site}.{self.domain}") for program in ("core", "message", "report", "partner", "portal")]
+            return [f"{program}{end}" for end in (f"-{self.number}.{self.domain}", f".{self.site}.{self.domain}") for program in ("core", "message", "report", "partner", "client", "portal")]
         if self.kind == "vault":
             return [self.name, f"vault.{self.site}.{self.domain}"]
         return [self.name]
@@ -118,7 +119,7 @@ class Plan:
                 tls = "ssl verify required ca-file /run/settings/authority.pem sni str({0}) check-sni {0}"
                 values |= {
                     "CORE_RELEASE": release["core"], "MESSAGE_RELEASE": release["message"], "REPORT_RELEASE": release["report"],
-                    "PARTNER_RELEASE": release["partner"],
+                    "PARTNER_RELEASE": release["partner"], "CLIENT_RELEASE": release["client"],
                     "OFFICE_PORTAL_RELEASE": release["office_portal"], "BRANCH_PORTAL_RELEASE": release["branch_portal"],
                     "BINAS_VAULT_ADDRESS": " ".join(f"https://{v.name}:{VAULT}" for v in self.of("vault", site)),
                     "BINAS_CORE_ADDRESS": f"https://{core}:{CORE_INSIDE}",
@@ -129,6 +130,8 @@ class Plan:
                     "BINAS_CORE_A": f"{programs[0].address}:{CORE}", "BINAS_CORE_B": f"{programs[-1].address}:{CORE}",
                     "BINAS_PARTNER_A": f"{programs[0].address}:{PARTNER}", "BINAS_PARTNER_B": f"{programs[-1].address}:{PARTNER}",
                     "BINAS_PARTNER_TLS": tls.format(f"partner.{site}.{p.domain}"),
+                    "BINAS_CLIENT_A": f"{programs[0].address}:{CLIENT}", "BINAS_CLIENT_B": f"{programs[-1].address}:{CLIENT}",
+                    "BINAS_CLIENT_TLS": tls.format(f"client.{site}.{p.domain}"),
                     "BINAS_PORTAL_A": f"{programs[0].address}:{PORTAL}", "BINAS_PORTAL_B": f"{programs[-1].address}:{PORTAL}",
                     "BINAS_CORE_TLS": tls.format(core), "BINAS_PORTAL_TLS": tls.format(portal)}
         return "".join(f'{name}="{value}"\n' for name, value in values.items())
@@ -145,6 +148,8 @@ class Plan:
                                               "tls": "verify-full", "tls_root_file": "/run/certificate/authority.pem"}}
             if program == "report":
                 one["database"]["copy"] = True
+            if program == "client":
+                one["hosts"] = self.plan["client_hosts"]
             if program == "core":
                 one["hosts"] = self.plan["hosts"]
                 one["audit_storage"] = {"endpoint": f"{copies}:{STORAGE}", "bucket": f"core-{code}-audit",
@@ -195,7 +200,8 @@ telemetry {{
             "storage": [(STORAGE, at("database") + at("programs") + admins + monitors)],
             "programs": [(ENTRY, self.plan["staff_networks"] + admins + monitors), (ENTRY_MEASURED, monitors),
                          *([(ENTRY_PARTNERS, self.plan["partner_networks"])] if self.plan.get("partner_networks") else []),
-                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER, PARTNER_INSIDE))],
+                         *([(ENTRY_CLIENTS, self.plan["client_networks"])] if self.plan.get("client_networks") else []),
+                         *((port, at("programs", near)) for port in (CORE, CORE_INSIDE, PORTAL, MESSAGE_INSIDE, REPORT_INSIDE, PARTNER, PARTNER_INSIDE, CLIENT))],
             "monitor": [(MONITOR, admins + monitors), (ALERTS, admins + monitors), (LOGS, [m["address"] for _, m in self.machines])],
         }[p.kind]
 
@@ -295,8 +301,8 @@ table inet binas {{
             for p in parts:
                 certificates.append((p.kind, p.names()))
                 if p.kind == "programs":
-                    certificates.append(("entry", self.plan["hosts"]))
-                    for program, who in (("core", "app"), ("core", "owner"), ("message", "app"), ("message", "owner"), ("report", "app"), ("partner", "app"), ("partner", "owner")):
+                    certificates.append(("entry", self.plan["hosts"] + self.plan["client_hosts"]))
+                    for program, who in (("core", "app"), ("core", "owner"), ("message", "app"), ("message", "owner"), ("report", "app"), ("partner", "app"), ("partner", "owner"), ("client", "app"), ("client", "owner")):
                         put(folder / f"{program}-{who}" / "institutions.json", self.institutions(program, who, p.site))
                 elif p.kind == "vault":
                     put(folder / "vault" / "server.hcl", self.vault(p))

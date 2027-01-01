@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Proves on real containers that the message, the report and the partner program
-# and the core find each other, that a person can sign in with a code, and that the core works on when
+# Proves on real containers that the message, the report, the partner and the
+# client program and the core find each other, that a person can sign in with a code, and that the core works on when
 # the others are gone. Needs
 # Docker and the images :one and :two (make images).
 set -euo pipefail
@@ -13,7 +13,7 @@ finish() {
   rm -rf "$work"
 }
 trap finish EXIT
-fail() { echo "FAILED: $*" >&2; compose logs --tail 20 message-a message-b report-a report-b partner-a partner-b core-a >&2 || true; exit 1; }
+fail() { echo "FAILED: $*" >&2; compose logs --tail 20 message-a message-b report-a report-b partner-a partner-b client-a client-b core-a >&2 || true; exit 1; }
 sql() { compose exec -T database psql -v ON_ERROR_STOP=1 -At -U postgres "$1" -c "$2"; }
 answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: localhost' "http://$BINAS_PORT/v1/system")" = 200 ]; }
 within() { # seconds, command
@@ -28,6 +28,12 @@ kinds() { [ "$(sql message_sample "SELECT jsonb_array_length(content->'rules') F
 within 20 kinds || fail "no settings"
 for address in inside/sample/message-settings inside/sample/messages inside/sample/reports; do
   [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/$address")" = 404 ] || fail "the entry leads to the inside door"
+done
+
+for path in start challenge; do
+  method=GET; [ $path = start ] || method=POST
+  curl -s --max-time 10 -H 'Host: localhost' -X $method "http://$BINAS_PORT/app/v1/$path" > "$work/answer"
+  grep -qE '"main_language":"en"|"nonce":' "$work/answer" || { cat "$work/answer"; fail "the client program does not reach the core: $path"; }
 done
 
 echo "2. the first administrator signs in through the entry and hears live when the session ends"
@@ -79,6 +85,10 @@ login=$(sql postgres "SELECT rolname FROM pg_roles WHERE rolname LIKE 'v-approle
 [ -n "$login" ] || fail "the partner program has no login of its own"
 [ "$(sql postgres "SELECT has_database_privilege('$login', 'partner_sample', 'CONNECT'), has_database_privilege('$login', 'core_sample', 'CONNECT'), has_database_privilege('$login', 'message_sample', 'CONNECT')")" = "t|f|f" ] || fail "the partner program can open another database"
 
+login=$(sql postgres "SELECT rolname FROM pg_roles WHERE rolname LIKE 'v-approle-client-%' LIMIT 1")
+[ -n "$login" ] || fail "the client program has no login of its own"
+[ "$(sql postgres "SELECT has_database_privilege('$login', 'client_sample', 'CONNECT'), has_database_privilege('$login', 'core_sample', 'CONNECT'), has_database_privilege('$login', 'message_sample', 'CONNECT')")" = "t|f|f" ] || fail "the client program can open another database"
+
 echo "4. a new release of the message program, and one that does not start"
 "$root/deploy/release/release.sh" training two message > "$work/log" 2>&1 || { cat "$work/log"; fail "release"; }
 docker build -q -t binas-message:bad --build-arg READY=503 "$root/tests/end-to-end/bad-release" > /dev/null
@@ -89,8 +99,10 @@ docker build -q -t binas-message:bad --build-arg READY=503 "$root/tests/end-to-e
 
 "$root/deploy/release/release.sh" training two partner > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the partner program"; }
 
-echo "5. the message, the report and the partner program are gone: the core works on"
-compose stop message-a message-b report-a report-b partner-a partner-b > /dev/null 2>&1
+"$root/deploy/release/release.sh" training two client > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the client program"; }
+
+echo "5. the message, the report, the partner and the client program are gone: the core works on"
+compose stop message-a message-b report-a report-b partner-a partner-b client-a client-b > /dev/null 2>&1
 for _ in $(seq 20); do answers || fail "the core stopped with the other programs"; done
 
 echo "6. live refuses the test sender"

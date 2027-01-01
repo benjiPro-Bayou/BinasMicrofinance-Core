@@ -717,6 +717,9 @@ func TestScreens(t *testing.T) {
 	go s.app.runMonitoring(t.Context(), s.in())
 	s.provisionSamples()
 	s.partnerSamples()
+	if app := os.Getenv("SCREENS_CLIENT"); app != "" { // the program behind the app of the clients
+		s.beside("client", app)
+	}
 	go s.app.runPayments(t.Context(), s.in())
 	go s.app.runAliases(t.Context(), s.in())
 	go s.app.Watch(t.Context())
