@@ -55,7 +55,7 @@ func installed(t testing.TB, environment, date string) copyOf {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	begin, err := organisation.ReadStart(file)
+	begin, err := ReadStart(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func installed(t testing.TB, environment, date string) copyOf {
 		if _, err := personal.AddKey(ctx, tx, v.Open(t), v.DataKey); err != nil {
 			return err
 		}
-		return organisation.Install(ctx, tx, first, begin)
+		return Install(ctx, tx, first, begin)
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -101,6 +101,9 @@ func get(t *testing.T, a *App, address string) (int, map[string]any) {
 	var body map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatalf("%s: %s", address, w.Body)
+	}
+	if _, path, _ := strings.Cut(address, "/v1"); fitsAgreement("GET", path, w.Code, w.Header(), w.Body.Bytes()) != nil {
+		t.Errorf("%s does not fit the agreement: %s", address, w.Body)
 	}
 	return w.Code, body
 }
@@ -165,6 +168,9 @@ func TestStoppingServerIsNotReady(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.Close()
+	if code, body := get(t, a, "http://x/v1/health/live"); code != 200 || body["release"] == "" {
+		t.Errorf("the program runs: %d %v", code, body)
+	}
 	if code, _ := get(t, a, "http://x/v1/health/ready"); code != 200 {
 		t.Errorf("before: %d", code)
 	}
@@ -186,7 +192,7 @@ func TestDayEndWaitsForRunningChanges(t *testing.T) {
 	number, _ := uuid.NewV7()
 	free := false
 	_, _, err := runner.Do(ctx, db.App, change.Request{Number: number, Action: "sample.thing.create", Kind: action.Change,
-		Actor: change.Actor{Kind: change.User, ID: uuid.New()}, Approval: change.Approval{NoReason: change.ApprovalsNotBuilt}},
+		Actor: change.Actor{Kind: change.User, ID: uuid.New()}, Approval: change.Approval{NoReason: change.ApprovalStep}},
 		func(_ context.Context, tx pgx.Tx, c change.Record) (change.Answer, error) {
 			if c.BusinessDate.String() != "2026-12-24" {
 				t.Errorf("business date %s", c.BusinessDate)

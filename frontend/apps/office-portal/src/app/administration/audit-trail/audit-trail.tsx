@@ -4,22 +4,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Fields, FindField, Note, PageHead, Pills, SearchBox, SelectField, Table, TextField, Tools, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
-import { useMe } from '../../../shared/me';
-import { fullTime } from '../../../shared/parts';
-import { problemOf, type Problem } from '../../../shared/problems';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { useMe } from '@binas/staff-web/me';
+import { fullTime, NewestFirst } from '@binas/staff-web/parts';
+import { recordName, records } from '@binas/staff-web/records';
+import { problemOf, type Problem } from '@binas/staff-web/problems';
 
 type Kind = Schemas['TrailKind'];
 export const kinds: Record<Kind, [string, Tone]> = { change: ['Changed', 'good'], look: ['Looked', 'info'], refused: ['Refused', 'bad'] };
-
-/** The names of records as people say them. A record without a name here shows its own. */
-const records: Record<string, string> = {
-  'access.user_account': 'User', 'access.role': 'Role', 'access.conflict': 'Rights that do not fit', 'access.review': 'Access review', 'access.emergency': 'Emergency access', 'access.security_setting': 'Security settings',
-  'audit.line': 'Audit trail', 'organisation.office': 'Office', 'organisation.employee': 'Employee', 'organisation.level': 'Level', 'organisation.country': 'Country', 'organisation.country_tax': 'Tax and pension',
-  'organisation.currency': 'Currency', 'organisation.fund': 'Fund', 'organisation.payment_type': 'Payment type', 'organisation.holiday': 'Holiday', 'organisation.institution': 'Institution', 'organisation.setting': 'Setting',
-};
-export const recordName = (record: string) => records[record] ?? record.split('.').at(-1)!.replaceAll('_', ' ');
 
 export function AuditTrail() {
   const { me } = useMe();
@@ -69,19 +62,11 @@ export function AuditTrail() {
         { name: 'Time', cell: (l) => <Link href={`/administration/audit-trail/${l.id}`}>{fullTime(l.at)}</Link> },
         { name: 'User', cell: (l) => l.by },
         { name: 'Action', cell: (l) => l.action_text },
-        { name: 'Record', cell: (l) => <>{recordName(l.record)}{l.name && <><br /><span className="soft">{l.name}</span></>}</> },
+        { name: 'Record', cell: (l) => <>{recordName(l.record, l.action)}{l.name && <><br /><span className="soft">{l.name}</span></>}</> },
         { name: 'Office', cell: (l) => l.office?.name ?? 'Whole institution' },
         { name: 'Kind', cell: (l) => <Chip tone={kinds[l.kind][1]}>{kinds[l.kind][0]}</Chip> },
       ]} />
-      {list.data && (
-        <div className="pager">
-          <span>The newest first</span>
-          <div className="row">
-            <Button disabled={!pages.previous} onClick={pages.previous}>Previous</Button>
-            <Button disabled={!list.data.next} onClick={pages.next(list.data.next)}>Next</Button>
-          </div>
-        </div>
-      )}
+      {list.data && <NewestFirst pages={pages} next={list.data.next} />}
     </>
   );
 }

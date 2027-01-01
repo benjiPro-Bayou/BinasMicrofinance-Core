@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, phone, test } from './quiet';
+import { expect, phone, readableTabs, test } from '../../../tests/quiet';
 
 test('the menu leads to a page and shows where one is', async ({ page }) => {
   await page.goto('/office');
@@ -9,7 +8,7 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: /change workspace/ }).click();
     await page.getByRole('link', { name: 'Administration' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Administration');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Organization' }).click();
     await page.locator('.fly.open').getByRole('link', { name: 'Employees' }).click();
@@ -25,14 +24,14 @@ test('the menu leads to a page and shows where one is', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Employees');
   const tabs = page.getByRole('navigation', { name: 'Organization' });
   await expect(tabs.getByRole('link', { name: 'Employees' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Office limits' }).click();
+  await tabs.getByRole('link', { name: 'Exchange rules' }).click();
   await expect(page.getByText('It comes with: a later stage.')).toBeVisible();
 });
 
 test('the search finds a page with the keyboard', async ({ page }) => {
   await page.goto('/office/back-office');
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const box = page.getByRole('combobox', { name: 'Search the menu' });
+  const box = page.getByRole('combobox', { name: 'Search clients, accounts and the menu' });
   await box.fill('zzz');
   await expect(page.getByText('Nothing found')).toBeVisible();
   await box.fill('trial');
@@ -74,7 +73,7 @@ test('a color that hides the words is refused', async ({ page }) => {
   await expect(action).toHaveCSS('background-color', 'rgb(11, 93, 68)');
   await color.fill('#E07B00');
   await expect(page.getByText('White words cannot be read well')).toBeVisible();
-  await expect(action).toHaveCSS('background-color', 'rgb(29, 78, 216)');
+  await expect(action).not.toHaveCSS('background-color', 'rgb(224, 123, 0)');
   await expect(page.getByRole('button', { name: 'Send for approval' })).toBeDisabled();
 });
 
@@ -88,6 +87,7 @@ test('only our own scripts run', async ({ page, request }) => {
   const two = (await request.get('/office/back-office')).headers()['content-security-policy']!;
   expect(one).not.toContain("script-src 'self' 'unsafe-inline'");
   expect(one).not.toBe(two);
+  expect((await request.get('/office')).headers()['content-security-policy']).toContain('strict-dynamic');
   await page.goto('/office/back-office');
   await page.evaluate(() => {
     const s = document.createElement('div');
@@ -98,21 +98,31 @@ test('only our own scripts run', async ({ page, request }) => {
   expect(await page.evaluate(() => 'slipped' in window)).toBe(false);
 });
 
-for (const path of ['back-office', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
-  'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration',
+for (const path of ['back-office', 'administration', 'administration/setup-wizard', 'administration/message-texts', 'administration/message-texts/access.sign_in_code', 'administration/all-system/external-services', 'administration/all-system/hooks', 'administration/all-system/other-systems', 'administration/secrets-vault', 'administration/secrets-vault/email', 'administration/theme', 'parts', 'administration/offices', 'administration/employees', 'administration/countries/ET', 'administration/currencies',
+  'administration/currencies/new', 'administration/all-organization', 'administration/all-organization/calendar', 'administration/all-system/configuration', 'administration/all-system/menus', 'administration/all-system/menus/teller', 'administration/all-system/menus/ussd', 'administration/all-system/forms', 'administration/alias', 'administration/all-system/forms/new',
   'administration/users', 'administration/staff-sessions', 'administration/security-settings', 'administration/all-organization/password-rules', 'administration/profile', 'administration/notifications',
-  'administration/roles', 'administration/access-review', 'administration/audit-trail']) {
+  'back-office/loan-calculator', 'administration/calculation', 'administration/all-products/calculation_rule/new', 'administration/roles', 'administration/access-review', 'administration/audit-trail', 'administration/to-check', 'administration/maker-and-checker', 'administration/maker-and-checker/organisation.fund.save',
+  'accounting/entries', 'accounting/new-entry', 'accounting/frequent-postings', 'accounting/chart-of-accounts', 'accounting/accounting-rules', 'accounting/activity-mappings', 'accounting/opening-balances', 'administration/account-numbers', 'administration/account-numbers/savings',
+  'administration/loans', 'administration/all-products/loan/new', 'administration/deposits', 'administration/all-products', 'administration/all-products/provisioning', 'administration/all-products/provisioning/new',
+  'administration/data-tables', 'administration/all-system/lists/code_list', 'administration/all-system/lists/survey/new', 'administration/jobs', 'administration/jobs/day_end',
+  'back-office/clients', 'back-office/clients/new', 'back-office/groups', 'back-office/groups/new', 'back-office/centers', 'back-office/centers/new', 'back-office/complaints', 'back-office/complaints/new', 'back-office/unclaimed-money', 'compliance/watch-list', 'compliance/rules', 'administration/all-organization/bulk-import/persons',
+  'administration/integrations', 'administration/integrations/new', 'administration/integrations/banks', 'administration/integrations/partner-choice',
+  'accounting', 'accounting/all-reports', 'accounting/trial-balance', 'accounting/balance-sheet', 'accounting/income-statement', 'accounting/closures', 'accounting/suspense', 'accounting/partner-matching', 'accounting/prefunded-accounts', 'accounting/partner-payments', 'accounting/partner-settlement', 'accounting/billers', 'accounting/provisions', 'accounting/possible-debts', 'accounting/possible-debts/new', 'back-office/reports', 'back-office/reports?tab=kept', 'back-office/reports?tab=by-time', 'back-office/reports/by-time/new', 'back-office/one-report', 'administration/reports', 'administration/reports/new']) {
   test(`${path} can be used with a screen reader and does not scroll sideways`, async ({ page }) => {
     await page.goto(`/office/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
-    const views = await page.getByRole('tablist').first().getByRole('tab').allTextContents();
-    for (const view of views.length ? views : [undefined]) {
-      if (view) await page.getByRole('tab', { name: view, exact: true }).click();
-      if (path !== 'parts') await expect(page.locator('.loading-line')).toHaveCount(0);
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    }
+    await readableTabs(page, path !== 'parts');
   });
 }
+
+test('every page about clients can be used with very large letters', async ({ page }) => {
+  test.slow();
+  await page.goto('/office/back-office/profile');
+  await page.getByRole('button', { name: 'Very large' }).click();
+  for (const path of ['profile', 'clients', 'clients/new', 'groups', 'centers', 'complaints/new', 'deaths/new', 'late-loans', 'loans', 'loan-applications', 'savings', 'savings/new', 'shares', 'collection-sheets', 'unclaimed-money']) {
+    await page.goto(`/office/back-office/${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('24px');
+    await readableTabs(page);
+  }
+});

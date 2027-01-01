@@ -1,0 +1,53 @@
+# Vector on every machine: reads what the containers write, sends all of it to
+# the machine of the monitoring (watch/monitor.yaml, made by plan.py), and counts the lines with an "alert".
+data_dir: /var/lib/vector
+sources:
+  containers:
+    type: file
+    include: [/containers/*/*-json.log]
+    read_from: beginning
+transforms:
+  read:
+    type: remap
+    inputs: [containers]
+    source: |
+      outer = parse_json(.message) ?? {"log": .message}
+      text = strip_whitespace(string(outer.log) ?? "")
+      line = parse_json(text) ?? null
+      . = if is_object(line) { object!(line) } else { {"msg": text} }
+      if !exists(.time) { .time = outer.time }
+      if exists(.auth) && exists(.request) { .program = "vault" }
+      .machine = get_env_var!("BINAS_MACHINE")
+      .site = get_env_var!("BINAS_SITE")
+      .program = string(.program) ?? "other"
+  alerts:
+    type: filter
+    inputs: [read]
+    condition: exists(.alert)
+  timed:
+    type: remap
+    inputs: [alerts]
+    source: |
+      .alert = to_string(.alert) ?? "unknown"
+      .seconds = to_unix_timestamp(parse_timestamp(.time, "%+") ?? now())
+  counted:
+    type: log_to_metric
+    inputs: [timed]
+    metrics:
+      - type: gauge
+        field: seconds
+        name: alert_last_seconds
+        namespace: binas
+        tags: { alert: "{{ alert }}", program: "{{ program }}" }
+sinks:
+  figures:
+    type: prometheus_exporter
+    inputs: [counted]
+    address: 0.0.0.0:9598
+    flush_period_secs: 3600 # a line counts for an hour
+    tls:
+      enabled: true
+      crt_file: /run/settings/server.pem
+      key_file: /run/settings/server.key
+      ca_file: /run/settings/authority.pem
+      verify_certificate: true

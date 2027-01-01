@@ -35,6 +35,8 @@ type Filter struct {
 	Actors      []uuid.UUID
 	Offices     []uuid.UUID // nothing: all, also lines without an office
 	Before      *uuid.UUID  // the last line of the page before
+	Values      bool        // also the values before and after
+	Secret      []string    // records of which nobody may hear here
 }
 
 // Entry is a saved line.
@@ -64,16 +66,25 @@ func scan(r pgx.CollectableRow, more ...any) (e Entry, err error) {
 
 // Find gives the newest lines first.
 func Find(ctx context.Context, q database.Querier, f Filter, limit int) ([]Entry, error) {
-	rows, err := q.Query(ctx, entry+lines+`
+	rows, err := q.Query(ctx, entry+`, CASE WHEN $11 THEN l.old_values END, CASE WHEN $11 THEN l.new_values END`+lines+`
 		WHERE l.id >= platform.first_key_of($1) AND l.id < platform.first_key_of($2)
 			AND ($3::text IS NULL OR l.kind = $3) AND ($4::text IS NULL OR l.action = $4) AND ($5::text IS NULL OR l.record_type = $5)
 			AND ($6::uuid IS NULL OR l.record_id = $6) AND ($7::uuid[] IS NULL OR l.actor_id = ANY($7)) AND ($8::uuid[] IS NULL OR l.office_id = ANY($8))
 			AND ($9::uuid IS NULL OR l.id < $9)
-		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit)
+			AND NOT EXISTS (SELECT FROM unnest($12::text[]) s WHERE l.record_type = s OR starts_with(l.action, s || '.')
+				OR l.record_type = 'approvals.request' AND starts_with(l.new_values->>'action', s || '.'))
+		ORDER BY l.id DESC LIMIT $10`, f.From, f.Until, f.Kind, f.Action, f.Record, f.RecordID, f.Actors, f.Offices, f.Before, limit, f.Values, f.Secret)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Entry, error) { return scan(r) })
+	return pgx.CollectRows(rows, withValues)
+}
+
+func withValues(r pgx.CollectableRow) (Entry, error) {
+	var old, new []byte
+	e, err := scan(r, &old, &new)
+	e.Old, e.New = old, new
+	return e, err
 }
 
 // Read gives one line with its values, or false.
@@ -93,6 +104,28 @@ func Read(ctx context.Context, q database.Querier, id uuid.UUID) (e Entry, known
 		return e, false, nil
 	}
 	return e, err == nil, err
+}
+
+// Tells says whether a line is about one of these records, also when it is a
+// request about one.
+func (e Entry) Tells(secret []string) bool {
+	var asked struct{ Action string }
+	if e.Record == "approvals.request" {
+		_ = json.Unmarshal(e.New, &asked)
+	}
+	return slices.ContainsFunc(secret, func(s string) bool {
+		return e.Record == s || strings.HasPrefix(string(e.Action), s+".") || strings.HasPrefix(asked.Action, s+".")
+	})
+}
+
+// Of gives what a change did, in the transaction of the change itself.
+func Of(ctx context.Context, tx pgx.Tx, changeID uuid.UUID) ([]Entry, error) {
+	rows, err := tx.Query(ctx, entry+`, l.old_values, l.new_values`+lines+`
+		WHERE l.change_id = $1 AND l.id >= platform.first_key_of(clock_timestamp() - interval '1 hour') ORDER BY l.id`, changeID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, withValues)
 }
 
 // Difference is one field before and after.
@@ -123,7 +156,7 @@ func (e Entry) Differences() ([]Difference, error) {
 			fields[f] = true
 		}
 	}
-	list := []Difference{}
+	list, sealed := []Difference{}, []Difference{}
 	for f := range fields {
 		a, hadOld := old[f]
 		b, hasNew := new[f]
@@ -131,7 +164,8 @@ func (e Entry) Differences() ([]Difference, error) {
 			continue
 		}
 		d := Difference{Field: f}
-		if name, sealed := strings.CutSuffix(f, "_sealed"); sealed {
+		name, hidden := strings.CutSuffix(f, "_sealed")
+		if hidden {
 			d.Field = name
 			a, b = "hidden", "hidden, changed"
 			if !hadOld {
@@ -144,10 +178,15 @@ func (e Entry) Differences() ([]Difference, error) {
 		if hasNew {
 			d.New = &b
 		}
-		list = append(list, d)
+		if hidden {
+			sealed = append(sealed, d)
+		} else {
+			list = append(list, d)
+		}
 	}
-	slices.SortFunc(list, func(a, b Difference) int { return strings.Compare(a.Field, b.Field) })
-	// A sealed number stands next to its visible end.
+	// The visible end of a sealed number comes first and is the one that stays.
+	list = append(list, sealed...)
+	slices.SortStableFunc(list, func(a, b Difference) int { return strings.Compare(a.Field, b.Field) })
 	return slices.CompactFunc(list, func(a, b Difference) bool { return a.Field == b.Field }), nil
 }
 

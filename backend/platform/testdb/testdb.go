@@ -46,6 +46,7 @@ func New(t testing.TB, sets ...database.Set) Database {
 		`SELECT pg_advisory_lock(7310099)`,
 		`DO $$ BEGIN
 			IF to_regrole('binas_app') IS NULL THEN CREATE ROLE binas_app NOLOGIN; END IF;
+			IF to_regrole('binas_report') IS NULL THEN CREATE ROLE binas_report NOLOGIN; END IF;
 			IF to_regrole('test_app') IS NULL THEN CREATE ROLE test_app LOGIN PASSWORD 'test_app' IN ROLE binas_app; END IF;
 		END $$`,
 		`SELECT pg_advisory_unlock(7310099)`,
@@ -76,6 +77,11 @@ func New(t testing.TB, sets ...database.Set) Database {
 	_, err = owner.Exec(ctx, string(serverLog))
 	check(t, err)
 
+	// Only the rights that deploy/database/institution.sh gives.
+	for _, sql := range []string{`REVOKE ALL ON DATABASE ` + name + ` FROM PUBLIC`, `GRANT CONNECT, TEMPORARY ON DATABASE ` + name + ` TO binas_app`, `GRANT CONNECT ON DATABASE ` + name + ` TO binas_report`} {
+		_, err = owner.Exec(ctx, sql)
+		check(t, err)
+	}
 	u.User = url.UserPassword("test_app", "test_app")
 	app, err := database.Open(ctx, u.String(), nil, database.Options{
 		MaxConnections: 20, StatementTimeout: 20 * time.Second, LockTimeout: 10 * time.Second,

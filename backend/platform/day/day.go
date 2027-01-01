@@ -22,11 +22,39 @@ func Parse(text string) (Date, error) {
 	return Date{t}, nil
 }
 
-func (d Date) IsZero() bool          { return d.t.IsZero() }
-func (d Date) String() string        { return d.t.Format(time.DateOnly) }
+func (d Date) IsZero() bool   { return d.t.IsZero() }
+func (d Date) String() string { return d.t.Format(time.DateOnly) }
+
+// Words is the day as people read it, for example 7 Jul 2027.
+func (d Date) Words() string { return d.t.Format("2 Jan 2006") }
+
 func (d Date) Add(days int) Date     { return Date{d.t.AddDate(0, 0, days)} }
 func (d Date) Before(o Date) bool    { return d.t.Before(o.t) }
 func (d Date) Weekday() time.Weekday { return d.t.Weekday() }
+func (d Date) Year() int             { return d.t.Year() }
+
+// Parts gives the year, the month and the day of the month.
+func (d Date) Parts() (year, month, date int) { return d.t.Year(), int(d.t.Month()), d.t.Day() }
+
+// DaysTo gives the days until another day, less than none when it was before.
+func (d Date) DaysTo(o Date) int { return int(o.t.Sub(d.t) / (24 * time.Hour)) }
+
+// AddMonths goes some months on. The 31st becomes the last day of a shorter
+// month.
+func (d Date) AddMonths(n int) Date {
+	first := time.Date(d.t.Year(), d.t.Month()+time.Month(n), 1, 0, 0, 0, 0, time.UTC)
+	last := first.AddDate(0, 1, -1).Day()
+	return Date{first.AddDate(0, 0, min(d.t.Day(), last)-1)}
+}
+
+// YearsTo gives the full years until another day, such as an age.
+func (d Date) YearsTo(o Date) int {
+	years := o.t.Year() - d.t.Year()
+	if o.t.Month() < d.t.Month() || o.t.Month() == d.t.Month() && o.t.Day() < d.t.Day() {
+		years--
+	}
+	return years
+}
 
 func (d Date) MarshalText() ([]byte, error) { return []byte(d.String()), nil }
 

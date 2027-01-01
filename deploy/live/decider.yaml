@@ -1,0 +1,45 @@
+# One of the servers that decide which database is in charge. A site has three
+# of them on three machines: one beside each database and one on a machine of
+# its own. A site with one database has one.
+name: ${BINAS_PROJECT:-binas-decider}
+
+services:
+  decider:
+    image: gcr.io/etcd-development/etcd:v3.6.14
+    container_name: ${DECIDER_NAME:?for example decider-1.binas.internal}
+    network_mode: host
+    command:
+      - etcd
+      - --name=${DECIDER_NAME}
+      - --data-dir=/data/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://${DECIDER_NAME}:2379
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://${DECIDER_NAME}:2380
+      - --initial-cluster=${BINAS_DECIDER_LIST:?name=https://name:2380,…}
+      - --initial-cluster-token=binas-${BINAS_SITE:?which site}
+      - --cert-file=/run/settings/server.pem
+      - --key-file=/run/settings/server.key
+      - --trusted-ca-file=/run/settings/authority.pem
+      - --client-cert-auth
+      # The firewall lets only the databases of this site ask. Names in
+      # --client-cert-allowed-hostname would also refuse etcd's own HTTP door,
+      # which Patroni needs.
+      - --peer-cert-file=/run/settings/server.pem
+      - --peer-key-file=/run/settings/server.key
+      - --peer-trusted-ca-file=/run/settings/authority.pem
+      - --peer-client-cert-auth
+      - --peer-cert-allowed-hostname=${BINAS_DECIDER_PEERS:?names of the deciders, with commas}
+      - --listen-metrics-urls=http://127.0.0.1:2381
+      - --auto-compaction-retention=1
+    volumes:
+      - ${BINAS_SETTINGS:?folder of this machine}/decider:/run/settings:ro
+      - decider:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  decider:

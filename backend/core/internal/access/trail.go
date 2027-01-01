@@ -31,6 +31,9 @@ const (
 )
 
 func (m *Module) trailFilter(ctx context.Context, i *program.Institution, me Me, p coreapi.ListAuditLinesParams) (f audit.Filter, err error) {
+	if f.Secret, err = m.Secret(ctx, i.Pool); err != nil {
+		return f, err
+	}
 	from, until := me.rules.today().Add(1-trailDays), me.rules.today()
 	if p.Until != nil {
 		until = *p.Until
@@ -186,7 +189,11 @@ func (m *Module) TrailLine(ctx context.Context, i *program.Institution, id uuid.
 	if err != nil {
 		return out, err
 	}
-	if !known {
+	secret, err := m.Secret(ctx, i.Pool)
+	if err != nil {
+		return out, err
+	}
+	if !known || e.Tells(secret) {
 		return out, record.NotFound
 	}
 	office := uuid.Nil
@@ -209,6 +216,47 @@ func (m *Module) TrailLine(ctx context.Context, i *program.Institution, id uuid.
 		out.Values = append(out.Values, coreapi.AuditValue{Field: v.Field, Old: v.Old, New: v.New})
 	}
 	return out, err
+}
+
+// History gives all changes of one record, the newest first. The caller has
+// checked that the user may see the record.
+func (m *Module) History(ctx context.Context, i *program.Institution, id uuid.UUID, cursor *string, most *int) ([]coreapi.AuditLineFull, *string, error) {
+	_, before, err := listing.ReadCursor(cursor)
+	if err != nil {
+		return nil, nil, err
+	}
+	secret, err := m.Secret(ctx, i.Pool)
+	if err != nil {
+		return nil, nil, err
+	}
+	kind, limit := "change", listing.Limit(most)
+	list, err := audit.Find(ctx, i.Pool, audit.Filter{From: time.Unix(0, 0), Until: time.Now().Add(time.Hour), Kind: &kind, RecordID: &id, Before: before, Values: true, Secret: secret}, limit+1)
+	if err != nil {
+		return nil, nil, err
+	}
+	var next *string
+	if len(list) > limit {
+		list = list[:limit]
+		next = listing.Cursor{ID: list[limit-1].ID}.Text()
+	}
+	words, err := m.inWords(ctx, i, list)
+	if err != nil {
+		return nil, nil, err
+	}
+	out := make([]coreapi.AuditLineFull, len(list))
+	for n, e := range list {
+		out[n] = coreapi.AuditLineFull{Line: words[n], Values: []coreapi.AuditValue{}}
+		values, err := e.Differences()
+		if err != nil {
+			return nil, nil, err
+		}
+		for _, v := range values {
+			if v.Field != "version" {
+				out[n].Values = append(out[n].Values, coreapi.AuditValue{Field: v.Field, Old: v.Old, New: v.New})
+			}
+		}
+	}
+	return out, next, nil
 }
 
 // ExportTrail gives the found lines as a file, and the trail keeps who took it.

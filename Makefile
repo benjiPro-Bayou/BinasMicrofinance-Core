@@ -1,5 +1,5 @@
 # Everything a person or the automatic checks run. Needs Go, Node and Docker.
-.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-message test-portal
+.PHONY: generate check-generated test test-backend test-frontend check images test-release test-vault test-message test-portal database-image test-live-recovery test-live-vault test-live-system
 
 TEST_PORT ?= 55433
 RELEASE ?= development
@@ -7,12 +7,14 @@ RELEASE ?= development
 generate: ## makes the Go and TypeScript code from contracts/
 	cp contracts/api/core.yaml backend/gen/coreapi/core.gen.yaml
 	cd backend && go tool oapi-codegen -config gen/coreapi/config.yaml ../contracts/api/core.yaml
+	cp contracts/menus/menus.json backend/gen/menus/menus.json
+	cp contracts/menus/menus.json frontend/packages/staff-web/src/menus/menus.gen.json
 	cd contracts/generate && npm ci --include=dev --no-audit --no-fund --silent
 	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/core.yaml -o frontend/packages/api-client/src/core.gen.ts
 
 check-generated: generate ## fails when somebody forgot "make generate"
-	git status --short -- backend/gen frontend/packages/api-client/src
-	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src)" || \
+	git status --short -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json
+	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json)" || \
 		{ echo "run: make generate"; exit 1; }
 
 check: ## format, common mistakes and the rules of the architecture
@@ -24,22 +26,24 @@ test: test-backend test-frontend
 
 test-backend: ## on a real PostgreSQL, Vault and storage that live only for the test
 	tests/servers.sh start $(TEST_PORT)
-	cd backend && $$(../tests/servers.sh settings $(TEST_PORT)) go test -race ./...; \
-		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
+	tests/backend.sh $(TEST_PORT) $(PART); \
+		result=$$?; tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
 
-images: ## binas-core, binas-message and binas-office-portal, all :$(RELEASE)
-	for program in core message; do \
+images: ## binas-core, binas-message, binas-report, binas-partner, binas-office-portal and binas-branch-portal, all :$(RELEASE)
+	for program in core message report partner; do \
 		docker build -f deploy/docker/backend.Dockerfile $(BUILD_ARGS) --build-arg PROGRAM=$$program --build-arg RELEASE=$(RELEASE) \
 			-t binas-$$program:$(RELEASE) backend || exit 1; done
-	docker build -f deploy/docker/office-portal.Dockerfile $(BUILD_ARGS) --build-arg RELEASE=$(RELEASE) -t binas-office-portal:$(RELEASE) frontend
+	for portal in office branch; do \
+		docker build -f deploy/docker/portal.Dockerfile $(BUILD_ARGS) --build-arg PORTAL=$$portal --build-arg RELEASE=$(RELEASE) \
+			-t binas-$$portal-portal:$(RELEASE) frontend || exit 1; done
 
-test-portal: ## the finished build of the office portal in a real browser, with the real core
-	cd frontend && npm run build -w @binas/office-portal
+test-portal: ## the finished builds of the staff portals in a real browser, with the real core
+	cd frontend && npm run build -w @binas/office-portal -w @binas/branch-portal
 	tests/servers.sh start $(TEST_PORT)
-	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e -w @binas/office-portal; \
+	cd frontend && $$(../tests/servers.sh settings $(TEST_PORT)) npm run e2e; \
 		result=$$?; ../tests/servers.sh stop $(TEST_PORT); exit $$result
 
 test-release: ## a good and two bad releases on real containers
@@ -51,7 +55,24 @@ test-vault: ## the Vault closed, back and lost, on real containers
 	$(MAKE) images RELEASE=one
 	tests/end-to-end/vault_test.sh
 
-test-message: ## the message program next to the core, on real containers
+test-message: ## the message, report and partner program next to the core, on real containers
 	$(MAKE) images RELEASE=one
 	$(MAKE) images RELEASE=two
 	tests/end-to-end/message_test.sh
+
+database-image: ## binas-database:$(RELEASE), for the live servers
+	docker build -f deploy/docker/database.Dockerfile $(BUILD_ARGS) -t binas-database:$(RELEASE) deploy
+
+# The live servers of both sites as containers. One of these at a time.
+test-live-recovery: ## a database, a machine and a whole site lost, backups, the change of site
+	$(MAKE) database-image RELEASE=test
+	tests/end-to-end/live/recovery_test.sh
+
+test-live-vault: ## three Vaults, five people with a part of the key
+	$(MAKE) database-image RELEASE=test
+	tests/end-to-end/live/vault_test.sh
+
+test-live-system: ## everything together, with the monitoring, and a timed change of site
+	$(MAKE) database-image RELEASE=test
+	$(MAKE) images RELEASE=one
+	tests/end-to-end/live/system_test.sh

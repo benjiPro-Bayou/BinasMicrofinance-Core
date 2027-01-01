@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Button, Chip, Fields, PageHead, SelectField, Table, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form } from '../../../../shared/parts';
-import { newId } from '../../../../shared/new-id';
-import { Can } from '../../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
+import { Can } from '@binas/staff-web/me';
 
 type Fund = Schemas['Fund'];
 
@@ -30,7 +30,7 @@ export function Funds() {
 
 function Edit({ fund, done, cancel }: { fund?: Fund; done: () => void; cancel: () => void }) {
   const [id] = useState(() => fund?.id ?? newId());
-  const { f, set } = useForm({ name: fund?.name ?? '', external_id: fund?.external_id ?? '', status: fund?.status ?? ('active' as const) });
+  const { f, set } = useForm({ name: fund?.name ?? '', external_id: fund?.external_id ?? '', status: fund?.status ?? ('active' as const) }, 'organisation.fund.save');
   const saving = useSaving();
   return (
     <Form right="organisation.fund.save" title={fund ? 'Edit the fund' : 'New fund'} saving={saving} fields={['name', 'external_id']} onCancel={cancel} onSave={async () => {

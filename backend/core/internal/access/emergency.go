@@ -24,9 +24,10 @@ import (
 	"binascore.local/backend/platform/record"
 )
 
-// notInEmergency: with these somebody could make the few hours longer.
-func notInEmergency(name action.Name) bool {
-	return name.Module() == "access" && !slices.Contains([]action.Name{"access.user.unlock", "access.user.sign_out", "access.session.end"}, name) && !strings.HasSuffix(string(name), ".view")
+// notInEmergency: with these somebody could make the few hours longer, or read
+// what must stay secret.
+func (m *Module) notInEmergency(name action.Name) bool {
+	return m.catalogue.IsSecret(name) || name.Module() == "access" && !slices.Contains([]action.Name{"access.user.unlock", "access.user.sign_out", "access.session.end"}, name) && !strings.HasSuffix(string(name), ".view")
 }
 
 // waitsFor: an old request surprises everybody.
@@ -98,7 +99,7 @@ func (m *Module) AskEmergency(ctx context.Context, tx pgx.Tx, keys *personal.Key
 		return err
 	}
 	name := action.Name(in.Action)
-	if !slices.ContainsFunc(m.catalogue.Rows(), func(d action.Definition) bool { return d.Name == name }) || notInEmergency(name) {
+	if !slices.ContainsFunc(m.catalogue.Rows(), func(d action.Definition) bool { return d.Name == name }) || m.notInEmergency(name) {
 		return httpapi.Wrong("action", "action_not_here", "this right is not given for an emergency")
 	}
 	r, err := readRules(ctx, tx)
@@ -109,7 +110,7 @@ func (m *Module) AskEmergency(ctx context.Context, tx pgx.Tx, keys *personal.Key
 	if err != nil {
 		return err
 	}
-	if !known || !a.Works {
+	if !known || !a.Works || a.system() {
 		return httpapi.Wrong("user_id", "user_not_active", "this user cannot sign in")
 	}
 	added, err := tx.Exec(ctx, `INSERT INTO access.emergency (id, user_id, action, hours, why, asked_by, change_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
@@ -120,7 +121,7 @@ func (m *Module) AskEmergency(ctx context.Context, tx pgx.Tx, keys *personal.Key
 	if added.RowsAffected() == 0 {
 		return record.Changed
 	}
-	if err := m.tellThose(ctx, tx, keys, r, "access.emergency.agree", c.Actor.ID, emergencyAsked, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
+	if err := m.tellThose(ctx, tx, keys, r, "access.emergency.agree", c.Actor.ID, nil, emergencyAsked, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
 		return err
 	}
 	return audit.Changed(ctx, tx, c, audit.Line{Record: "access.emergency", ID: id, Office: a.Office,
@@ -177,7 +178,7 @@ func (m *Module) AnswerEmergency(ctx context.Context, tx pgx.Tx, keys *personal.
 		if err != nil {
 			return err
 		}
-		if err := m.tellThose(ctx, tx, keys, r, "audit.line.view", uuid.Nil, emergencyStarted, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
+		if err := m.tellThose(ctx, tx, keys, r, "audit.line.view", uuid.Nil, nil, emergencyStarted, map[string]string{"user": a.Username, "time": r.moment(time.Now())}); err != nil {
 			return err
 		}
 		if err := live.Tell(ctx, tx, a.ID, "session"); err != nil {

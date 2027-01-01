@@ -4,25 +4,67 @@ package app
 import (
 	"context"
 	"errors"
+	"github.com/google/uuid"
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/aliases"
+	"binascore.local/backend/core/internal/approvals"
+	"binascore.local/backend/core/internal/authority"
+	"binascore.local/backend/core/internal/cash"
+	"binascore.local/backend/core/internal/clients"
+	"binascore.local/backend/core/internal/collateral"
+	"binascore.local/backend/core/internal/collections"
+	"binascore.local/backend/core/internal/committee"
+	"binascore.local/backend/core/internal/complaints"
+	"binascore.local/backend/core/internal/counter"
+	"binascore.local/backend/core/internal/deaths"
+	"binascore.local/backend/core/internal/devices"
+	"binascore.local/backend/core/internal/files"
+	"binascore.local/backend/core/internal/forms"
+	"binascore.local/backend/core/internal/groups"
+	"binascore.local/backend/core/internal/imports"
+	"binascore.local/backend/core/internal/jobs"
+	"binascore.local/backend/core/internal/ledger"
+	"binascore.local/backend/core/internal/limits"
+	"binascore.local/backend/core/internal/loans"
+	"binascore.local/backend/core/internal/matching"
+	"binascore.local/backend/core/internal/menus"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/monitoring"
+	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/partners"
+	"binascore.local/backend/core/internal/payments"
+	"binascore.local/backend/core/internal/possible"
+	"binascore.local/backend/core/internal/products"
+	"binascore.local/backend/core/internal/provisions"
+	"binascore.local/backend/core/internal/recovery"
+	"binascore.local/backend/core/internal/remittances"
+	"binascore.local/backend/core/internal/reports"
+	"binascore.local/backend/core/internal/secrets"
+	"binascore.local/backend/core/internal/setup"
+	"binascore.local/backend/core/internal/shares"
+	"binascore.local/backend/core/internal/surveys"
+	"binascore.local/backend/core/internal/watch"
 	"binascore.local/backend/core/migrations"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
 	"binascore.local/backend/platform/config"
+	"binascore.local/backend/platform/database"
 	"binascore.local/backend/platform/httpapi"
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/live"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/reach"
 )
 
 var Program = program.Program{Name: "core", Sets: migrations.Sets(), BusinessDate: organisation.HoldBusinessDate}
@@ -31,8 +73,33 @@ type App struct {
 	cfg          config.Config
 	log          *slog.Logger
 	institutions *program.Institutions
+	message      *inside.Other // the message program
 	messages     *messages.Module
 	access       *access.Module
+	approvals    *approvals.Module
+	jobs         jobs.Engine
+	reports      reports.Module
+	imports      imports.Module
+	files        files.Module
+	filesAt      sync.Map // by the code of the institution
+	clients      clients.Module
+	groups       groups.Module
+	accounts     accounts.Module
+	shares       shares.Module
+	limits       limits.Module
+	loans        loans.Module
+	counter      counter.Module
+	aliases      aliases.Module
+	payments     payments.Module
+	committee    *committee.Module
+	complaints   complaints.Module
+	recovery     recovery.Module
+	collections  collections.Module
+	deaths       deaths.Module
+	devices      devices.Module
+	monitoring   monitoring.Module
+	authority    authority.Module
+	catalogue    *action.Catalogue
 	hubs         map[string]*live.Hub
 	handler      http.Handler
 	inside       http.Handler
@@ -41,7 +108,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), messages.Actions(), access.Actions(), audit.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -51,8 +118,8 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	if err != nil {
 		return nil, err
 	}
-	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}}
-	a.messages, err = messages.New(cfg, inside.NewOther(cfg.Message, inside.CoreMessage()), eventTypes(), access.Messages())
+	a := &App{cfg: cfg, log: log, institutions: all, hubs: map[string]*live.Hub{}, message: inside.NewOther(cfg.Message, inside.CoreMessage())}
+	a.messages, err = messages.New(cfg, a.message, eventTypes(), access.Messages(), approvals.Messages(), watch.Messages(), committee.Messages(), complaints.Messages(), recovery.Messages(), remittances.Messages(), accountMessages(), loanMessages(), limits.Messages(), reports.Messages(), monitoring.Messages(), authority.Messages(), payments.Messages(), devices.Messages())
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +127,58 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	if err != nil {
 		return nil, err
 	}
-	a.access = access.New(a.messages, catalogue)
+	a.catalogue, a.access = catalogue, access.New(a.messages, catalogue)
+	a.approvals = approvals.New(a.access, catalogue)
+	a.committee = committee.New(a.access)
+	a.approvals.Answered = a.limits.Answered
+	a.approvals.Hidden = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
+		if record != complaints.Record {
+			return uuid.Nil, nil
+		}
+		return complaints.Hidden(ctx, q, id)
+	}
+	a.complaints = complaints.Module{Accounts: &a.accounts, Tell: a.tellClient, Staff: a.access.TellUsers, Those: a.access.TellAt}
+	a.complaints.Join(&a.clients)
+	a.recovery = recovery.Module{Loans: &a.loans, Messages: a.messages, Tell: a.tellClient}
+	recovery.Join(&a.clients)
+	a.collections = collections.Module{Counter: &a.counter, Groups: &a.groups}
+	collections.Join(&a.clients)
+	a.deaths = deaths.Module{Clients: &a.clients, Accounts: &a.accounts, Loans: &a.loans}
+	deaths.Join(&a.clients)
+	a.monitoring = monitoring.Module{Staff: a.access.TellUsers, Made: approvals.Made}
+	a.authority = authority.Module{Reports: &a.reports, Staff: a.access.TellUsers, Made: approvals.Made, Clock: access.Clock}
+	a.approvals.Officer = func(ctx context.Context, q database.Querier, record string, id uuid.UUID) (uuid.UUID, error) {
+		if record != loans.Record {
+			return uuid.Nil, nil
+		}
+		return loans.OfficerOf(ctx, q, id)
+	}
+	a.jobs = jobs.Engine{Jobs: regularJobs(&a.accounts, &a.shares, &a.loans), Log: log, AnyDay: cfg.Environment != "live", ByHand: cfg.NightsByHand}
+	a.imports = imports.Module{Kinds: a.importKinds(), Names: access.Names, Waiting: approvals.Waiting, Exported: a.access.Exported,
+		Reach: func(ctx context.Context, i *program.Institution, name action.Name) (reach.Reach, error) {
+			return a.access.ReachWith(ctx, i, name, nil)
+		}}
+	a.files = files.Module{Storage: a.filePlaces}
+	a.reports = reports.Module{Access: a.access, Other: inside.NewOther(cfg.Report, inside.CoreReport()), Files: a.files}
+	a.groups.Join(&a.clients)
+	a.accounts.Join(&a.clients)
+	a.accounts.Needs = loans.Needing
+	a.shares.Accounts = &a.accounts
+	a.shares.Join(&a.clients)
+	a.joinLimits()
+	a.monitoring.Join(&a.clients, &a.accounts) // after the limits, which refuse for good
+	a.loans = loans.Module{Accounts: &a.accounts, Limits: &a.limits}
+	a.counter.Join(&a.accounts, &a.loans)
+	a.aliases.Messages = a.messages
+	a.aliases.Join(&a.clients, &a.accounts)
+	a.payments = payments.Module{Accounts: &a.accounts, Counter: &a.counter, Partner: inside.NewOther(cfg.Partner, inside.CorePartner()), Place: secrets.Places, TellClient: a.tellClient, TellStaff: a.access.TellAt}
+	a.payments.Join()
+	a.devices = devices.Module{Access: a.access, Messages: a.messages, Files: a.files, Tell: a.tellClient, Those: a.access.TellAt}
+	a.devices.Join(&a.clients, &a.accounts)
+	collateral.Join(&a.clients)
+	possible.Join(&a.clients)
+	surveys.Join(&a.clients)
+	loans.Join(&a.clients, &a.groups)
 	return a, nil
 }
 
@@ -69,15 +187,16 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	if err != nil {
 		return nil, err
 	}
-	catalogue, err := Catalogue()
+	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", a.catalogue, a.authorise, log)
 	if err != nil {
 		return nil, err
 	}
-	guard, err := httpapi.NewGuard(coreapi.Spec, "/v1", catalogue, a.authorise, log)
-	if err != nil {
-		return nil, err
-	}
-	a.inside = a.door(inside.CoreMessage())
+	partner := a.partnerDoor(inside.CorePartner())
+	doors := http.NewServeMux()
+	doors.Handle("/inside/", a.door(inside.CoreMessage()))
+	doors.Handle("/inside/{institution}/asking/", partner)
+	doors.Handle("/inside/{institution}/phones/", a.clientDoor(inside.CoreClient()))
+	a.inside = doors
 	notReadable := func(w http.ResponseWriter, r *http.Request, err error) {
 		var header *coreapi.RequiredHeaderError
 		if errors.As(err, &header) {
@@ -89,7 +208,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	}
 	server := coreapi.NewStrictHandlerWithOptions(a, nil, coreapi.StrictHTTPServerOptions{
 		RequestErrorHandlerFunc:  notReadable,
-		ResponseErrorHandlerFunc: guard.Refuse,
+		ResponseErrorHandlerFunc: waitsOr(guard.Refuse),
 	})
 	router := http.NewServeMux()
 	coreapi.HandlerWithOptions(server, coreapi.StdHTTPServerOptions{
@@ -176,7 +295,7 @@ func (a *App) GetReady(ctx context.Context, _ coreapi.GetReadyRequestObject) (co
 		Institution string `json:"institution"`
 		Reason      string `json:"reason"`
 	}
-	var list []down
+	list := []down{}
 	for _, code := range a.institutions.NotReady(ctx) {
 		list = append(list, down{code, "database not ready"})
 	}

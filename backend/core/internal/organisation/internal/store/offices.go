@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -63,6 +64,15 @@ type OfficeFilter struct {
 	Date      day.Date
 }
 
+// byKey: with "or no key" in it, the database may choose a way through the
+// whole table, and one record would take longer the more there are.
+func byKey(id *uuid.UUID, table, where string) string {
+	if id == nil {
+		return where
+	}
+	return strings.Replace(where, "($1::uuid IS NULL OR "+table+".id = $1)", table+".id = $1", 1)
+}
+
 const officeWhere = `
 	WHERE ($1::uuid IS NULL OR o.id = $1)
 	AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(o.name || ' ' || o.external_id)) = 0)
@@ -95,7 +105,7 @@ func Offices(ctx context.Context, q database.Querier, f OfficeFilter, limit int)
 		JOIN organisation.level l ON l.id = o.level_id
 		LEFT JOIN place ON place.office_id = o.id
 		LEFT JOIN organisation.office p ON p.id = place.parent_id
-		LEFT JOIN organisation.employee m ON m.id = o.manager_id`+officeWhere+`
+		LEFT JOIN organisation.employee m ON m.id = o.manager_id`+byKey(f.ID, "o", officeWhere)+`
 		AND ($9::uuid IS NULL OR (lower(o.name), o.id) > ($8, $9))
 		ORDER BY lower(o.name), o.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
@@ -104,6 +114,20 @@ func CountOffices(ctx context.Context, q database.Querier, f OfficeFilter, limit
 	err = q.QueryRow(ctx, `SELECT count(*) FROM (SELECT FROM organisation.office o`+officeWhere+` LIMIT $8) x`,
 		append(f.args(), limit)...).Scan(&n)
 	return n, err
+}
+
+// Choices gives open offices with only their names.
+func Choices(ctx context.Context, q database.Querier, date day.Date, words []string, clients bool, limit int) ([]coreapi.OfficeChoice, error) {
+	return rows(ctx, q, func(r pgx.CollectableRow) (o coreapi.OfficeChoice, err error) {
+		return o, r.Scan(&o.Id, &o.Name, &o.ExternalId, &o.Above)
+	}, `
+		SELECT o.id, o.name, o.external_id, p.name FROM organisation.office o
+		JOIN organisation.level l ON l.id = o.level_id
+		LEFT JOIN organisation.places($1) place ON place.office_id = o.id
+		LEFT JOIN organisation.office p ON p.id = place.parent_id
+		WHERE o.closed_on IS NULL AND (l.holds_clients OR NOT $3)
+		AND NOT EXISTS (SELECT FROM unnest($2::text[]) w WHERE position(w IN lower(o.name || ' ' || o.external_id)) = 0)
+		ORDER BY lower(o.name), o.id LIMIT $4`, date, words, clients, limit)
 }
 
 func named(id *uuid.UUID, name *string) *coreapi.Named {
@@ -209,7 +233,7 @@ func Employees(ctx context.Context, q database.Querier, f EmployeeFilter, limit 
 		return e, err
 	}, `
 		SELECT e.id, e.version, e.first_name, e.last_name, o.id, o.name, e.loan_officer, e.mobile, e.joined_on, e.external_id, e.status
-		FROM organisation.employee e JOIN organisation.office o ON o.id = e.office_id`+employeeWhere+`
+		FROM organisation.employee e JOIN organisation.office o ON o.id = e.office_id`+byKey(f.ID, "e", employeeWhere)+`
 		AND ($9::uuid IS NULL OR (lower(e.first_name || ' ' || e.last_name), e.id) > ($8, $9))
 		ORDER BY lower(e.first_name || ' ' || e.last_name), e.id LIMIT $10`, append(f.args(), f.AfterName, f.AfterID, limit)...)
 }
@@ -243,6 +267,14 @@ func Manages(ctx context.Context, q database.Querier, employee uuid.UUID) (yes b
 
 func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID, date day.Date) ([]uuid.UUID, error) {
 	rows, err := q.Query(ctx, `SELECT office_id FROM organisation.office_and_below($1, $2)`, top, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+func OfficesAbove(ctx context.Context, q database.Querier, id uuid.UUID, date day.Date) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT office_id FROM organisation.office_and_above($1, $2) WHERE office_id <> $1 ORDER BY steps`, id, date)
 	if err != nil {
 		return nil, err
 	}

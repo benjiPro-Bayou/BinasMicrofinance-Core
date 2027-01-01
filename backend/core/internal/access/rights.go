@@ -112,8 +112,69 @@ func givers(c *action.Catalogue) map[action.Name][]action.Name {
 	return list
 }
 
-// reachOf finds for which offices somebody may do this now.
-func (m *Module) reachOf(ctx context.Context, i *program.Institution, me Me, d action.Definition) (reach.Reach, error) {
+// ReachWith finds for which offices somebody has a right now, when only some
+// roles count. Emergency access has no role and always counts.
+func (m *Module) ReachWith(ctx context.Context, i *program.Institution, name action.Name, roles []uuid.UUID) (reach.Reach, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return reach.Reach{}, err
+	}
+	d, _ := m.catalogue.Find(name)
+	return m.reachOf(ctx, i, me, d, roles)
+}
+
+// RolesOf gives the roles that give the one who asks a right today. The empty
+// key stands for emergency access.
+func (m *Module) RolesOf(ctx context.Context, i *program.Institution, name action.Name) ([]uuid.UUID, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list, err := rightsOf(ctx, i.Pool, me.rules.today(), me.ID, m.givers[name])
+	roles := []uuid.UUID{}
+	for _, h := range list {
+		if h.Role == nil {
+			roles = append(roles, uuid.Nil)
+		} else {
+			roles = append(roles, *h.Role)
+		}
+	}
+	return roles, err
+}
+
+// OwnRoles gives the roles that the one who asks has today.
+func (m *Module) OwnRoles(ctx context.Context, i *program.Institution) ([]uuid.UUID, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list, err := rightsOf(ctx, i.Pool, me.rules.today(), me.ID, nil)
+	roles := []uuid.UUID{}
+	for _, h := range list {
+		if h.Role != nil && !slices.Contains(roles, *h.Role) {
+			roles = append(roles, *h.Role)
+		}
+	}
+	return roles, err
+}
+
+// RolesWith gives the active roles that hold a right.
+func (m *Module) RolesWith(ctx context.Context, q database.Querier, name action.Name) ([]coreapi.Named, error) {
+	rows, err := q.Query(ctx, `SELECT DISTINCT r.id, r.name FROM access.role r JOIN access.role_right x ON x.role_id = r.id
+		WHERE r.status = 'active' AND x.action = ANY($1) ORDER BY r.name`, m.givers[name])
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByPos[coreapi.Named])
+	if list == nil {
+		list = []coreapi.Named{}
+	}
+	return list, err
+}
+
+// reachOf finds for which offices somebody may do this now. With roles, only
+// the rights of these count.
+func (m *Module) reachOf(ctx context.Context, i *program.Institution, me Me, d action.Definition, roles []uuid.UUID) (reach.Reach, error) {
 	var out reach.Reach
 	list, err := rightsOf(ctx, i.Pool, me.rules.today(), me.ID, m.givers[d.Name])
 	if err != nil {
@@ -123,14 +184,17 @@ func (m *Module) reachOf(ctx context.Context, i *program.Institution, me Me, d a
 	allowed := false
 	var open *bool
 	for _, h := range list {
+		if len(roles) > 0 && h.Role != nil && !slices.Contains(roles, *h.Role) {
+			continue
+		}
 		if d.Kind != action.View && levelOf(h.Level)&makes == 0 {
 			continue
 		}
-		if h.KnownNetwork && !me.rules.known(me.visitor.Origin) {
+		if h.KnownNetwork && !me.later && !me.rules.known(me.visitor.Origin) {
 			answer = errNetwork
 			continue
 		}
-		if h.WorkingHours {
+		if h.WorkingHours && !me.later {
 			if open == nil {
 				yes, err := workingNow(ctx, i.Pool, me)
 				if err != nil {
@@ -220,6 +284,15 @@ func powerOf(ctx context.Context, q database.Querier, today day.Date, actor chan
 		p.exports = p.exports || h.Exports
 	}
 	return p, nil
+}
+
+// mayGive says whether somebody can give a right to others. Administrators do
+// not see secret records, but the compliance office gets its first people from
+// them. So who shapes the roles everywhere can give these rights, never to
+// oneself.
+func (m *Module) mayGive(p power, name action.Name, l coreapi.RightLevel, largest *decimal.Decimal, scope coreapi.RoleOffices, office uuid.UUID) bool {
+	return p.covers(name, l, largest, scope, office) ||
+		m.catalogue.IsSecret(name) && p.covers("access.matrix.save", coreapi.RightLevelMake, nil, coreapi.RoleOfficesAll, uuid.Nil)
 }
 
 // covers says whether somebody has a right in every office where the other
@@ -322,6 +395,16 @@ func (m *Module) allRights(ctx context.Context, q database.Querier, me Me) (righ
 		rights[string(name)] = l.name()
 	}
 	return rights, exports, nil
+}
+
+// Secret gives the records of which the one who asks must not hear.
+func (m *Module) Secret(ctx context.Context, q database.Querier) ([]string, error) {
+	me, err := Asks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rights, _, err := m.allRights(ctx, q, me)
+	return m.catalogue.Secret(func(view action.Name) bool { return rights[string(view)] != "" }), err
 }
 
 // roleNames gives the names of the roles that count on a day.

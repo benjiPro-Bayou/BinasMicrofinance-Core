@@ -6,11 +6,11 @@ import {
   Button, Card, CheckField, Chip, Fields, FindField, Note, PageHead, Pager, SearchBox, SelectField, Table, Tabs, TextField, Tools, type Choice,
 } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useForm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { Form, Loaded } from '../../../shared/parts';
-import { newId } from '../../../shared/new-id';
-import { Can } from '../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useForm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { Form, Loaded } from '@binas/staff-web/parts';
+import { newId } from '@binas/staff-web/new-id';
+import { Can } from '@binas/staff-web/me';
 
 type Office = Schemas['Office'];
 type Level = Schemas['Level'];
@@ -65,6 +65,7 @@ function List({ levels }: { levels: Level[] }) {
         { name: 'Code', cell: (o) => o.external_id },
         { name: 'Offices below', right: true, cell: size },
         { name: 'Staff', right: true, cell: (o) => o.staff },
+        ...(list.data?.extra_columns ?? []).map((c) => ({ name: c.name, cell: (o: Office) => o.extra?.[c.key] })),
         { name: 'Status', cell: (o) => o.closed_on ? <Chip tone="off">Closed</Chip> : <Chip tone="good">Open</Chip> },
       ]} />
       {list.data && <Pager from={pages.page * 25 + 1} shown={list.data.items.length} count={list.data.count > 1000 ? undefined : list.data.count} thing="offices"
@@ -84,7 +85,7 @@ const empty = { name: '', external_id: '', level_id: '', opened_on: '', country_
 
 function NewOffice({ levels }: { levels: Level[] }) {
   const lowest = levels.at(-1);
-  const { f, set, setForm } = useForm({ ...empty, level_id: lowest?.id ?? '' });
+  const { f, set, setForm } = useForm({ ...empty, level_id: lowest?.id ?? '' }, 'organisation.office.save');
   const [id, setId] = useState(newId);
   const countries = useLoad('countries', (signal) => core.GET('/countries', { signal }));
   const active = countries.data?.items.filter((c) => c.status === 'active') ?? [];
@@ -135,7 +136,7 @@ function Levels({ levels, again }: { levels: Level[]; again: () => void }) {
 
 function LevelForm({ level, levels, done, cancel }: { level?: Level; levels: Level[]; done: () => void; cancel: () => void }) {
   const [id] = useState(() => level?.id ?? newId());
-  const { f, set } = useForm({ name: level?.name ?? '', position: level?.position ?? levels.length + 1, holds_clients: level?.holds_clients ?? false });
+  const { f, set } = useForm({ name: level?.name ?? '', position: level?.position ?? levels.length + 1, holds_clients: level?.holds_clients ?? false }, 'organisation.level.save');
   const saving = useSaving();
   return (
     <Form right="organisation.level.save" title={level ? `Edit ${level.name}` : 'New level'} saving={saving} fields={['name', 'position']} onCancel={cancel} onSave={async () => {

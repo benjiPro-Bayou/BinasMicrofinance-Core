@@ -4,7 +4,9 @@
 package program
 
 import (
+	"cmp"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -27,6 +29,9 @@ import (
 // Program says which one it is.
 type Program struct {
 	Name string // also the start of its names in the Vault
+	// Reads names the program whose database this one reads. It has none of
+	// its own then, and no keys for personal data.
+	Reads string
 	// Sets are all database changes in their order.
 	Sets []database.Set
 	// BusinessDate is the date that a command on the server is recorded with.
@@ -43,6 +48,11 @@ type Institution struct {
 	Pool   *pgxpool.Pool
 	Config config.Institution
 	Vault  *vault.Client
+	// Main is a small pool to the database in charge, when Pool reads a copy
+	// of it. Else it is empty.
+	Main *pgxpool.Pool
+	// Programs is how this program checks the certificates of the others.
+	Programs *tls.Config
 
 	program     Program
 	environment string
@@ -72,17 +82,27 @@ func (p Program) Open(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	if err != nil {
 		return nil, fmt.Errorf("vault: %w", err)
 	}
+	programs, err := cfg.Certificate.Client()
+	if err != nil {
+		return nil, err
+	}
 	all := &Institutions{log: log, Vault: client, byHost: map[string]*Institution{}}
 	for _, i := range cfg.Institutions {
-		pool, err := database.Open(ctx, i.Database.URL(), login(client, i), database.Options{
+		in := &Institution{Code: i.Code, Config: i, Vault: client, Programs: programs, program: p, environment: cfg.Environment}
+		all.List = append(all.List, in)
+		enter := login(client, i)
+		in.Pool, err = database.Open(ctx, i.Database.URL(), enter, database.Options{
 			MaxConnections: cfg.MaxConnections, StatementTimeout: statement, LockTimeout: 5 * time.Second,
 		})
+		if err == nil && i.Database.Copy {
+			in.Main, err = database.Open(ctx, i.Database.InCharge().URL(), enter, database.Options{
+				MaxConnections: 2, StatementTimeout: 5 * time.Second, LockTimeout: 5 * time.Second,
+			})
+		}
 		if err != nil {
 			all.Close()
 			return nil, fmt.Errorf("institution %s: %w", i.Code, err)
 		}
-		in := &Institution{Code: i.Code, Pool: pool, Config: i, Vault: client, program: p, environment: cfg.Environment}
-		all.List = append(all.List, in)
 		for _, h := range i.Hosts {
 			all.byHost[h] = in
 		}
@@ -107,7 +127,11 @@ func login(client *vault.Client, i config.Institution) database.Login {
 
 func (all *Institutions) Close() {
 	for _, i := range all.List {
-		i.Pool.Close()
+		for _, pool := range []*pgxpool.Pool{i.Pool, i.Main} {
+			if pool != nil {
+				pool.Close()
+			}
+		}
 	}
 }
 
@@ -156,6 +180,9 @@ func (all *Institutions) Watch(ctx context.Context) {
 		case <-every.C:
 		}
 		for _, i := range all.List {
+			if i.program.Reads != "" {
+				continue
+			}
 			keys, err := i.Keys(ctx)
 			if err == nil {
 				err = keys.Refresh(ctx)
@@ -233,12 +260,15 @@ func (i *Institution) ask(ctx context.Context) error {
 	if err := database.CheckInstallation(ctx, i.Pool, i.program.installation(i.Code, i.environment)); err != nil {
 		return err
 	}
+	if i.program.Reads != "" {
+		return nil
+	}
 	_, err = i.Keys(ctx)
 	return err
 }
 
 func (p Program) installation(institution, environment string) database.Installation {
-	return database.Installation{Program: p.Name, Institution: institution, Environment: environment}
+	return database.Installation{Program: cmp.Or(p.Reads, p.Name), Institution: institution, Environment: environment}
 }
 
 // Keys opens the keys for personal data the first time and then keeps them in

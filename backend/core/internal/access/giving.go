@@ -189,7 +189,7 @@ func (m *Module) giveRoles(ctx context.Context, tx pgx.Tx, c change.Record, r ru
 			if err != nil {
 				return 0, err
 			}
-			if !mine.covers(name, right.Level, largest, s.Offices, office) {
+			if !m.mayGive(mine, name, right.Level, largest, s.Offices, office) {
 				return 0, httpapi.Wrong(at+"role_id", errGiving.Code, errGiving.Message)
 			}
 		}
@@ -249,24 +249,57 @@ type startingRole struct {
 	name, description string
 	offices           coreapi.RoleOffices
 	exports           bool
-	// see: records whose view it has; make: records it also changes.
-	see, make []string
+	// see: records whose view it has; make and check: records that it also
+	// changes, or says yes to. With both, two people of the role check each
+	// other; nobody checks the own work.
+	see, make, check, both []string
 }
 
 const administratorRole = "Administrator"
 
+// atBranch is what a loan officer does with clients and a manager checks.
+var atBranch = []string{"clients.client", "clients.paper", "clients.note", "clients.staff", "clients.office", "clients.look", "clients.status", "clients.record", "aliases.alias", "aliases.extra", "devices.registration", "devices.access", "groups.", "collateral.", "surveys.",
+	"accounts.account", "accounts.people", "accounts.staff", "accounts.block", "accounts.status", "accounts.charge", "accounts.overdraft", "accounts.term", "accounts.instruction", "shares.account", "shares.trade",
+	"loans.application", "loans.stage", "loans.decision", "loans.answer", "loans.connection", "loans.payout", "loans.payment", "loans.change", "loans.account.paying"}
+
+// payments go in and out at the counter and in the back office. The order of
+// a court is only for the compliance office.
+var payments = []string{"accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment.make"}
+
+// atCounter is what tellers do for clients and a supervisor checks.
+var atCounter = []string{"counter.payment", "counter.deposit", "counter.withdrawal", "counter.loan", "counter.transfer", "counter.opening", "counter.cheque", "remittances.sending", "remittances.payout", "remittances.return", "remittances.receiver", "payments.quote", "payments.payment.view", "payments.payment.make", "aliases.search"}
+
+// ofCash is checked by a manager: what a supervisor does with the vault and the
+// drawers, and what tellers ask while the supervisor is away.
+var ofCash = []string{"cash."}
+
 var startingRoles = []startingRole{
-	{"Auditor", "Sees everything and changes nothing", coreapi.RoleOfficesAll, true, []string{"*"}, nil},
-	{"Chief executive", "Sees the whole institution", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages.delivery", "access.user", "access.matrix"}, nil},
-	{"Compliance officer", "Watches over rules, rights and the audit trail", coreapi.RoleOfficesAll, true, []string{"organisation.", "access.", "audit."}, nil},
-	{"Back office", "Keeps offices, staff and settings", coreapi.RoleOfficesAll, false, []string{"organisation.", "messages."},
-		[]string{"organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type"}},
-	{"Accountant", "Keeps the books", coreapi.RoleOfficesAll, true, []string{"organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday"}, nil},
-	{"District manager", "Looks after the branches of a district", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil},
-	{"Branch manager", "Looks after one branch", coreapi.RoleOfficesBelow, false, []string{"organisation.office", "organisation.employee", "organisation.holiday", "access.user", "access.session"}, nil},
-	{"Supervisor", "Checks the work of the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.employee", "organisation.holiday"}, nil},
-	{"Loan officer", "Looks after clients and their loans", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil},
-	{"Teller", "Works at the counter", coreapi.RoleOfficesOwn, false, []string{"organisation.office", "organisation.holiday"}, nil},
+	{name: "Auditor", description: "Sees everything and changes nothing", offices: coreapi.RoleOfficesAll, exports: true, see: []string{"*"}},
+	{name: "Chief executive", description: "Sees the whole institution", offices: coreapi.RoleOfficesAll,
+		see: []string{"menus.", "aliases.", "devices.phone.view", "devices.registration", "devices.rule", "limits.", "partners.", "payments.", "organisation.", "messages.delivery", "access.user", "access.matrix", "ledger.", "matching.", "provisions.", "possible.", "numbers.", "products.", "clients.client", "clients.rule", "clients.officer", "committee.", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "counter.", "remittances.", "jobs.", "reports.", "imports.", "loans.", "complaints.", "authority.", "recovery.", "collections.", "deaths."}},
+	{name: "Compliance officer", description: "Watches over rules, rights, clients at risk and the audit trail", offices: coreapi.RoleOfficesAll, exports: true,
+		see:   []string{"aliases.", "limits.", "partners.", "payments.", "organisation.", "access.", "approvals.", "audit.", "ledger.", "matching.", "provisions.", "possible.", "numbers.", "products.", "clients.", "committee.", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "cash.", "counter.", "remittances.", "jobs.", "reports.", "imports.", "loans.", "recovery.", "collections.", "deaths."},
+		check: []string{"menus.", "aliases.", "limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "counter.rule", "remittances.rule"}, both: []string{"remittances.release", "limits.national", "watch.", "clients.risk", "clients.rule", "accounts.order", "accounts.handover", "loans.rule", "complaints.", "monitoring.", "authority.", "devices."}},
+	{name: "Back office", description: "Keeps offices, staff and settings", offices: coreapi.RoleOfficesAll,
+		see:  []string{"limits.", "payments.", "ledger.account", "organisation.", "messages.", "numbers.", "products.", "clients.client", "clients.rule", "groups.", "accounts.", "shares.", "collateral.", "surveys.", "jobs.", "reports.report", "loans.", "counter.", "remittances."},
+		make: []string{"menus.", "aliases.", "devices.registration", "devices.access", "devices.phone.view", "devices.phone.block", "devices.alert", "devices.rule", "partners.", "complaints.", "recovery.", "deaths.", "accounts.handover.make", "counter.rule", "remittances.rule", "limits.limit", "limits.special", "limits.exception", "limits.block", "limits.rule", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.fund", "organisation.payment_type", "imports.file", "accounts.deposit", "accounts.withdrawal", "accounts.transfer", "accounts.movement", "accounts.notice", "accounts.payment_order", "loans.payout", "loans.payment", "loans.change"}},
+	{name: "Accountant", description: "Keeps the books", offices: coreapi.RoleOfficesAll, exports: true,
+		see:  []string{"partners.", "organisation.institution", "organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "organisation.employee", "cash.vault", "cash.drawer", "reports.report"},
+		make: []string{"payments.load", "payments.payment.decide", "payments.return", "payments.dispute", "payments.settlement", "payments.difference", "payments.bill", "ledger.", "matching.", "provisions.", "possible.", "imports.", "shares.dividend", "reports.schedule", "reports.large"}},
+	{name: "Finance manager", description: "Looks after the books and checks the entries of the accountants", offices: coreapi.RoleOfficesAll, exports: true,
+		see: []string{"organisation.institution", "organisation.office", "organisation.currency", "organisation.fund", "organisation.payment_type", "organisation.holiday", "organisation.employee", "cash.vault", "cash.drawer"}, check: []string{"partners.", "payments.load", "payments.payment.decide", "payments.return", "payments.dispute", "payments.settlement", "payments.difference", "payments.bill", "ledger.", "matching.", "provisions.", "possible.", "imports.", "shares.dividend", "reports.schedule", "reports.large"}},
+	{name: "District manager", description: "Looks after the branches of a district", offices: coreapi.RoleOfficesBelow,
+		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.product", "reports.report", "counter.rule", "remittances.rule", "collections."}, make: []string{"counter.unchecked"}, check: slices.Concat(atBranch, payments, atCounter, ofCash), both: []string{"clients.officer", "committee.", "complaints.complaint", "limits.limit", "limits.exception", "limits.block.save", "loans.loss", "recovery.", "deaths."}},
+	{name: "Branch manager", description: "Looks after one branch", offices: coreapi.RoleOfficesBelow,
+		see: []string{"limits.", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "access.user", "access.session", "clients.number", "clients.rule", "products.calculator", "reports.report", "counter.rule", "remittances.rule"}, make: []string{"collections.sheet.save", "limits.limit", "limits.exception", "limits.special.save", "loans.loss", "counter.unchecked"}, check: slices.Concat(atBranch, payments, atCounter, ofCash), both: []string{"clients.officer", "committee.", "complaints.complaint", "recovery.loan", "recovery.contact", "recovery.letter", "recovery.decision", "recovery.court", "recovery.security", "deaths."}},
+	{name: "Supervisor", description: "Checks the work of the counter", offices: coreapi.RoleOfficesOwn,
+		see: []string{"limits.client", "limits.block", "limits.special", "organisation.office", "organisation.employee", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups.", "counter.rule", "remittances.rule"}, make: []string{"collections.sheet.receive", "cash.drawer", "cash.vault", "counter.unchecked", "complaints.complaint.take", "complaints.complaint.answer"}, check: slices.Concat(payments, atCounter, []string{"cash.counter"})},
+	{name: "Loan officer", description: "Looks after clients and their loans", offices: coreapi.RoleOfficesOwn,
+		see: []string{"limits.client", "limits.block", "organisation.office", "organisation.currency", "organisation.employee", "organisation.holiday", "clients.number", "products.calculator", "committee."}, make: append(slices.Clone(atBranch), "loans.committee", "limits.special.save", "complaints.complaint.take", "complaints.complaint.answer", "recovery.contact", "recovery.letter", "collections.sheet.save", "deaths.case.record", "deaths.loan.decide")},
+	{name: "Credit committee", description: "Decides about large loans, at least two persons together", offices: coreapi.RoleOfficesAll,
+		see: []string{"organisation.office", "organisation.currency", "organisation.employee", "clients.client", "groups.", "collateral.", "products.calculator", "loans.", "committee.", "recovery."}, check: []string{"loans.committee", "recovery.decision"}},
+	{name: "Teller", description: "Works at the counter", offices: coreapi.RoleOfficesOwn,
+		see: []string{"limits.client", "organisation.office", "organisation.holiday", "organisation.payment_type", "clients.client", "accounts.account", "groups.", "remittances.rule"}, make: slices.Concat(payments, atCounter, []string{"devices.registration.block", "cash.counter", "complaints.complaint.take", "collections.sheet.receive"})},
 }
 
 // AddStartingRoles gives a new institution its roles and says which one is
@@ -290,7 +323,7 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 	for _, s := range startingRoles {
 		has := func(list []string, name action.Name) bool {
 			return slices.ContainsFunc(list, func(w string) bool {
-				return w == "*" || w == name.Record() || strings.HasSuffix(w, ".") && strings.HasPrefix(string(name), w)
+				return w == "*" && !m.catalogue.IsSecret(name) || w == name.Record() || w == string(name) || strings.HasSuffix(w, ".") && strings.HasPrefix(string(name), w)
 			})
 		}
 		rights := map[action.Name]cell{}
@@ -298,7 +331,11 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 			switch {
 			case d.Kind != action.View && has(s.make, d.Name):
 				rights[d.Name] = cell{Level: coreapi.RightLevelMake}
-			case has(s.see, d.Name):
+			case d.Kind != action.View && has(s.check, d.Name):
+				rights[d.Name] = cell{Level: coreapi.RightLevelCheck}
+			case d.Kind != action.View && has(s.both, d.Name):
+				rights[d.Name] = cell{Level: coreapi.RightLevelBoth}
+			case has(slices.Concat(s.see, s.make, s.check, s.both), d.Name):
 				rights[d.Name] = cell{Level: coreapi.RightLevelSee}
 			}
 		}
@@ -308,6 +345,9 @@ func (m *Module) addStartingRoles(ctx context.Context, tx pgx.Tx, c change.Recor
 	}
 	every := map[action.Name]cell{}
 	for _, d := range rows {
+		if m.catalogue.IsSecret(d.Name) {
+			continue
+		}
 		every[d.Name] = cell{Level: coreapi.RightLevelBoth}
 		if d.Kind == action.View {
 			every[d.Name] = cell{Level: coreapi.RightLevelSee}

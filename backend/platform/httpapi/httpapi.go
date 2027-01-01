@@ -13,9 +13,13 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/google/uuid"
@@ -26,8 +30,13 @@ import (
 	"binascore.local/backend/platform/vault"
 )
 
-// maxBody is enough for every form. Files take another way.
-const maxBody = 1 << 20
+// maxBody is enough for every form. An operation that takes a file (x-file)
+// reads it itself, up to maxFile, and may take fileTime for it.
+const (
+	maxBody  = 1 << 20
+	maxFile  = 100 << 20
+	fileTime = 10 * time.Minute
+)
 
 // Problem is an answer that says what is wrong.
 type Problem struct {
@@ -52,6 +61,8 @@ type operation struct {
 	// numbered: the sender must give a request number. Everything with a place
 	// in the role matrix does; for the rest the agreement decides.
 	numbered bool
+	file     bool
+	values   []*openapi3.Parameter
 }
 
 // Authorise finds out who asks and whether they may do the action. What it
@@ -74,6 +85,11 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 		Paths map[string]map[string]struct {
 			Security *[]map[string][]string `yaml:"security"`
 			Action   action.Name            `yaml:"x-action"`
+			// Reads: asks with a content too long for an address, and changes
+			// nothing.
+			Reads bool `yaml:"x-reads"`
+			// File: the content is a file and not a form.
+			File bool `yaml:"x-file"`
 		} `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(spec, &document); err != nil {
@@ -103,18 +119,32 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			if !known {
 				return nil, fmt.Errorf("%s: action %q is not in the catalogue", name, o.Action)
 			}
-			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads {
+			if o.Reads && (d.Kind != action.View && d.Kind != action.Own || method != "post") {
+				return nil, fmt.Errorf("%s: only a POST with an action that looks can be marked x-reads", name)
+			}
+			if reads := d.Kind == action.View || d.Kind == action.Own && method == "get"; (method == "get") != reads && !o.Reads {
 				return nil, fmt.Errorf("%s: a %s action does not fit this method", name, d.Kind)
 			}
+			// A change is kept with its content until somebody approves it, and a
+			// file is too large for that.
+			if o.File && !o.Reads {
+				return nil, fmt.Errorf("%s: a change does not take a file; upload it first", name)
+			}
 			var body *openapi3.Schema
-			if b := agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).RequestBody; b != nil {
+			if b := agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).RequestBody; b != nil && !o.File {
 				if body = b.Value.Content["application/json"].Schema.Value; body == nil {
 					return nil, fmt.Errorf("%s: the form of the content is missing", name)
 				}
 			}
 			numbered := d.Kind == action.Change || d.Kind == action.Money ||
 				agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters.GetByInAndName("header", "Request-Number") != nil
-			g.operations[name] = operation{action: d, body: body, numbered: numbered}
+			this := operation{action: d, body: body, numbered: numbered, file: o.File}
+			for _, p := range agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters {
+				if p.Value.In == "path" || p.Value.In == "query" {
+					this.values = append(this.values, p.Value)
+				}
+			}
+			g.operations[name] = this
 		}
 	}
 	return g, nil
@@ -155,12 +185,108 @@ func (o operation) fits(content []byte) error {
 	err := o.body.VisitJSON(value, openapi3.VisitAsRequest(), openapi3.WithStringFormatValidator("uuid", isUUID))
 	var wrong *openapi3.SchemaError
 	if errors.As(err, &wrong) {
-		if wrong.Value == "" { // for example no office or no date chosen
-			return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_missing", "this field is empty")
-		}
-		return Wrong(strings.Join(wrong.JSONPointer(), "."), "field_wrong", wrong.Reason)
+		return inWords(wrong)
 	}
 	return err
+}
+
+func inWords(wrong *openapi3.SchemaError) Problem {
+	field := strings.Join(wrong.JSONPointer(), ".")
+	if wrong.Value == "" { // for example no office or no date chosen
+		return Wrong(field, "field_missing", "this field is empty")
+	}
+	text := wrong.Reason
+	switch {
+	case wrong.SchemaField == "pattern":
+		text = "this does not have the right form"
+	case wrong.SchemaField == "maxLength" && wrong.Schema.MaxLength != nil:
+		text = fmt.Sprintf("this has more than %d letters", *wrong.Schema.MaxLength)
+	}
+	return Wrong(field, "field_wrong", text)
+}
+
+// Form is one form of the agreement, for what does not come in a request, such
+// as the rows of a file.
+type Form struct{ schema *openapi3.Schema }
+
+func NewForm(spec []byte, name string) (Form, error) {
+	agreement, err := openapi3.NewLoader().LoadFromData(spec)
+	if err != nil {
+		return Form{}, fmt.Errorf("agreement: %w", err)
+	}
+	s := agreement.Components.Schemas[name]
+	if s == nil {
+		return Form{}, fmt.Errorf("agreement: there is no form %s", name)
+	}
+	return Form{s.Value}, nil
+}
+
+// Check gives everything that does not fit, and not only the first of it.
+func (f Form) Check(content any) (out []Problem, _ error) {
+	text, err := json.Marshal(content)
+	if err != nil {
+		return nil, err
+	}
+	var value any
+	if err := json.Unmarshal(text, &value); err != nil {
+		return nil, err
+	}
+	var add func(error) error
+	add = func(err error) error {
+		var many openapi3.MultiError
+		var wrong *openapi3.SchemaError
+		switch {
+		case err == nil:
+		case errors.As(err, &many):
+			for _, e := range many {
+				if err := add(e); err != nil {
+					return err
+				}
+			}
+		case errors.As(err, &wrong):
+			out = append(out, inWords(wrong))
+		default:
+			return err
+		}
+		return nil
+	}
+	return out, add(f.schema.VisitJSON(value, openapi3.VisitAsRequest(), openapi3.MultiErrors(), openapi3.WithStringFormatValidator("uuid", isUUID)))
+}
+
+// addressFits compares the values in the address with the agreement: known
+// choices, forms, smallest and largest numbers.
+func (o operation) addressFits(r *http.Request) error {
+	query := r.URL.Query()
+	for _, p := range o.values {
+		texts := query[p.Name]
+		if p.In == "path" {
+			texts = []string{r.PathValue(p.Name)}
+		}
+		for _, text := range texts {
+			var value any = text
+			if s := p.Schema.Value; s.Type.Is("integer") {
+				n, err := strconv.ParseInt(text, 10, 64)
+				if err != nil {
+					return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: p.Name + " needs a number"}
+				}
+				value = n
+			} else if !s.Type.Is("string") {
+				continue
+			}
+			if err := p.Schema.Value.VisitJSON(value, openapi3.WithStringFormatValidator("uuid", isUUID)); err != nil {
+				if p.In == "path" {
+					return Problem{Status: http.StatusNotFound, Code: "not_found", Message: "this address does not exist"}
+				}
+				reason := "is not allowed here"
+				var wrong *openapi3.SchemaError
+				if errors.As(err, &wrong) {
+					reason = wrong.Reason
+				}
+				return Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: p.Name + ": " + reason}
+			}
+		}
+	}
+	return nil
 }
 
 type asked struct {
@@ -169,6 +295,8 @@ type asked struct {
 	action    action.Definition
 	number    uuid.UUID
 	content   []byte
+	note      string
+	corrects  uuid.UUID
 }
 
 type key struct{}
@@ -180,7 +308,7 @@ func Request(ctx context.Context) (change.Request, error) {
 	if !ok || a.number == uuid.Nil {
 		return change.Request{}, errors.New("httpapi: this operation does not change anything")
 	}
-	return change.Request{Number: a.number, Action: a.action.Name, Kind: a.action.Kind, Actor: a.actor, Content: a.content}, nil
+	return change.Request{Number: a.number, Action: a.action.Name, Kind: a.action.Kind, Actor: a.actor, Content: a.content, Note: a.note, Corrects: a.corrects}, nil
 }
 
 // Wrap goes around each operation, inside the router, so the pattern of the
@@ -216,6 +344,10 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 			}
 			r, a.actor = r.WithContext(ctx), actor
 		}
+		if err := o.addressFits(r); err != nil {
+			g.Refuse(w, r, err)
+			return
+		}
 		if r.Method != http.MethodGet {
 			var err error
 			if a.number, err = uuid.Parse(r.Header.Get("Request-Number")); err != nil && o.numbered {
@@ -226,6 +358,28 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 					g.Refuse(w, r, err)
 					return
 				}
+			}
+			// A header holds only simple letters, so the note comes encoded.
+			note, err := url.QueryUnescape(r.Header.Get("Request-Note"))
+			if a.note = strings.TrimSpace(note); err != nil || utf8.RuneCountInString(a.note) > 300 || strings.ContainsFunc(a.note, unicode.IsControl) {
+				g.Refuse(w, r, Wrong("note", "field_wrong", "this note cannot be read or is too long"))
+				return
+			}
+			if text := r.Header.Get("Request-Corrects"); text != "" {
+				if a.corrects, err = uuid.Parse(text); err != nil {
+					g.Refuse(w, r, Problem{Status: http.StatusBadRequest, Code: "not_readable", Message: "Request-Corrects needs the number of a request"})
+					return
+				}
+			}
+			if o.file {
+				c := http.NewResponseController(w)
+				if err := errors.Join(c.SetReadDeadline(time.Now().Add(fileTime)), c.SetWriteDeadline(time.Now().Add(fileTime))); err != nil && !errors.Is(err, http.ErrNotSupported) {
+					g.Refuse(w, r, err)
+					return
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, maxFile)
+				next.ServeHTTP(w, r)
+				return
 			}
 			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 			if err != nil {

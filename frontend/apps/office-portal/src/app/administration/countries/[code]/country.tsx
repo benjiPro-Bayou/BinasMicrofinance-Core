@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Button, CheckField, Fields, Note, PageHead, SelectField, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form, fullDay, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form, fullDay, Loaded } from '@binas/staff-web/parts';
 
 type Country = Schemas['Country'];
 type Rules = Schemas['CountryRules'];
@@ -48,7 +48,7 @@ function Edit({ country: c, countries, again }: { country?: Country; countries: 
   const router = useRouter();
   const [code, setCode] = useState(c?.code ?? '');
   const [like, setLike] = useState('');
-  const { f, set, setForm } = useForm({ name: c?.name ?? '', base_currency: c?.base_currency ?? '', status: c?.status ?? ('draft' as const), rules: c?.rules ?? start });
+  const { f, set, setForm } = useForm({ name: c?.name ?? '', base_currency: c?.base_currency ?? '', status: c?.status ?? ('draft' as const), rules: c?.rules ?? start }, 'organisation.country.save');
   const [world] = useState(() => c ? [] : worldCountries().filter((w) => !countries.some((x) => x.code === w.value)));
   const [zones] = useState(() => ['UTC', ...Intl.supportedValuesOf('timeZone')]);
   const currencies = useLoad('currencies', (signal) => core.GET('/currencies', { signal })).data?.items ?? [];

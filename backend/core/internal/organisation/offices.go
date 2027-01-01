@@ -2,8 +2,10 @@ package organisation
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -115,6 +117,22 @@ func Offices(ctx context.Context, q database.Querier, p coreapi.ListOfficesParam
 	}
 	answer.Count, err = store.CountOffices(ctx, q, f, listing.MostCounted)
 	return answer, err
+}
+
+const mostChoices = 20
+
+// Choices gives open offices of the whole institution. Their names are no
+// secret, and somebody may send a client to an office that they cannot see.
+func Choices(ctx context.Context, q database.Querier, p coreapi.ChooseOfficeParams) (out coreapi.OfficeChoices, err error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return out, err
+	}
+	out.Items, err = store.Choices(ctx, q, date, listing.Words(p.Search), p.WithClients != nil && *p.WithClients, mostChoices+1)
+	if out.More = len(out.Items) > mostChoices; out.More {
+		out.Items = out.Items[:mostChoices]
+	}
+	return out, err
 }
 
 func Office(ctx context.Context, q database.Querier, id uuid.UUID) (coreapi.Office, error) {
@@ -327,8 +345,8 @@ func MoveOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, i
 		})
 }
 
-// CloseOffice closes an office without offices or active staff. The pieces
-// with clients and money add their own conditions.
+// CloseOffice closes an office without offices or active staff. Clients and
+// money are looked for before it.
 func CloseOffice(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in coreapi.OfficeClosing) (int, error) {
 	if err := store.LockStructure(ctx, tx); err != nil {
 		return 0, err
@@ -362,6 +380,14 @@ func Currencies(ctx context.Context, q database.Querier) ([]coreapi.Currency, er
 func currency(ctx context.Context, q database.Querier, code string) (*coreapi.Currency, error) {
 	list, err := store.Currencies(ctx, q)
 	return one(list, err, func(c coreapi.Currency) bool { return c.Code == code })
+}
+
+// ActiveCurrency gives a currency that is in use, or says so at the field.
+func ActiveCurrency(ctx context.Context, q database.Querier, field, code string) (money.Currency, error) {
+	if err := activeCurrency(ctx, q, field, code); err != nil {
+		return money.Currency{}, err
+	}
+	return store.Currency(ctx, q, code)
 }
 
 func activeCurrency(ctx context.Context, q database.Querier, field, code string) error {
@@ -444,8 +470,54 @@ func OfficesBelow(ctx context.Context, q database.Querier, top uuid.UUID) ([]uui
 	return store.OfficesBelow(ctx, q, top, date)
 }
 
+// OfficesAbove gives the offices above one, the nearest first.
+func OfficesAbove(ctx context.Context, q database.Querier, id uuid.UUID) ([]uuid.UUID, error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	return store.OfficesAbove(ctx, q, id, date)
+}
+
+// Branches gives those of some offices that have clients of their own.
+func Branches(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT o.id FROM organisation.office o JOIN organisation.level l ON l.id = o.level_id WHERE o.id = ANY($1) AND l.holds_clients AND o.closed_on IS NULL ORDER BY o.id`, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// WithAbove gives these offices and all those above them.
+func WithAbove(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]uuid.UUID, error) {
+	date, err := store.BusinessDate(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := q.Query(ctx, `WITH RECURSIVE place AS MATERIALIZED (SELECT * FROM organisation.places($2)), up AS (
+		SELECT unnest($1::uuid[]) AS id UNION SELECT p.parent_id FROM up JOIN place p ON p.office_id = up.id WHERE p.parent_id IS NOT NULL) SELECT id FROM up`, ids, date)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 func OfficeNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
 	return store.OfficeNames(ctx, q, ids)
+}
+
+// OfficesOn gives the open offices of a level.
+func OfficesOn(ctx context.Context, q database.Querier, level uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM organisation.office WHERE level_id = $1 AND closed_on IS NULL`, level)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// CountryCodes gives the country of each office.
+func CountryCodes(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `SELECT id, country_code FROM organisation.office WHERE id = ANY($1)`, ids)
 }
 
 // OpenOffice refuses an office that does not exist or is closed.
@@ -463,7 +535,128 @@ func EmployeeName(ctx context.Context, q database.Querier, id uuid.UUID) (string
 	return e.FirstName + " " + e.LastName, nil
 }
 
+// LoanOfficers gives the loan officers who work in an office, by name.
+func LoanOfficers(ctx context.Context, q database.Querier, office uuid.UUID) ([]coreapi.Named, error) {
+	return employeesNamed(ctx, q, `office_id = $1 AND loan_officer AND status = 'active'`, office)
+}
+
+// EmployeesNamed gives members of staff by name, also those who left.
+func EmployeesNamed(ctx context.Context, q database.Querier, ids []uuid.UUID) ([]coreapi.Named, error) {
+	return employeesNamed(ctx, q, `id = ANY($1)`, ids)
+}
+
+func employeesNamed(ctx context.Context, q database.Querier, where string, arg any) ([]coreapi.Named, error) {
+	rows, err := q.Query(ctx, `SELECT id, first_name || ' ' || last_name FROM organisation.employee WHERE `+where+` ORDER BY 2, 1`, arg)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[coreapi.Named])
+}
+
+// EmployeePlace gives the name and the office of a member of staff, also of
+// one who left.
+func EmployeePlace(ctx context.Context, q database.Querier, id uuid.UUID) (name string, office uuid.UUID, err error) {
+	err = q.QueryRow(ctx, `SELECT first_name || ' ' || last_name, office_id FROM organisation.employee WHERE id = $1`, id).Scan(&name, &office)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", office, nil
+	}
+	return name, office, err
+}
+
+// OfficerFor refuses a member of staff who left or who works neither in this
+// office nor in one above it.
+func OfficerFor(ctx context.Context, q database.Querier, field string, id, office uuid.UUID) error {
+	e, err := employee(ctx, q, id)
+	if err != nil {
+		return err
+	}
+	if e == nil || e.Status != coreapi.EmployeeStatusActive {
+		return httpapi.Wrong(field, "not_found", "this person does not work here")
+	}
+	if e.Office.Id == office {
+		return nil
+	}
+	above, err := OfficesAbove(ctx, q, office)
+	if err == nil && !slices.Contains(above, e.Office.Id) {
+		err = httpapi.Wrong(field, "other_office", "this person works in another office")
+	}
+	return err
+}
+
 // TopOffice is the head office.
 func TopOffice(ctx context.Context, q database.Querier) (uuid.UUID, error) {
 	return store.TopOffice(ctx, q)
+}
+
+// RecordNames gives the names of the records of this module among these keys.
+func RecordNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[uuid.UUID]string, error) {
+	return database.Names(ctx, q, `
+		SELECT id, name FROM organisation.office WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.level WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.fund WHERE id = ANY($1)
+		UNION ALL SELECT id, name FROM organisation.payment_type WHERE id = ANY($1)
+		UNION ALL SELECT id, first_name || ' ' || last_name FROM organisation.employee WHERE id = ANY($1)`, ids)
+}
+
+// OpenOffices gives the keys of all open offices, the first one first.
+func OpenOffices(ctx context.Context, q database.Querier) ([]uuid.UUID, error) {
+	rows, err := q.Query(ctx, `SELECT id FROM organisation.office WHERE closed_on IS NULL ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
+// OfficeWithCode finds an office by its code, or gives nothing.
+func OfficeWithCode(ctx context.Context, q database.Querier, code string) (uuid.UUID, error) {
+	list, err := OfficesWithCodes(ctx, q, []string{code})
+	return list[code], err
+}
+
+// OfficesWithCodes finds offices by their codes, in small or capital letters.
+func OfficesWithCodes(ctx context.Context, q database.Querier, codes []string) (map[string]uuid.UUID, error) {
+	return withCodes(ctx, q, codes, strings.ToUpper, `SELECT external_id, id FROM organisation.office WHERE external_id = ANY($1)`)
+}
+
+// EmployeesWithCodes finds members of staff by their codes, also those who
+// left.
+func EmployeesWithCodes(ctx context.Context, q database.Querier, codes []string) (map[string]uuid.UUID, error) {
+	return withCodes(ctx, q, codes, func(code string) string { return code }, `SELECT external_id, id FROM organisation.employee WHERE external_id = ANY($1)`)
+}
+
+func withCodes(ctx context.Context, q database.Querier, codes []string, form func(string) string, sql string) (map[string]uuid.UUID, error) {
+	written, wanted := map[string][]string{}, []string{}
+	for _, c := range codes {
+		as := form(strings.TrimSpace(c))
+		if written[as] == nil {
+			wanted = append(wanted, as)
+		}
+		if !slices.Contains(written[as], c) {
+			written[as] = append(written[as], c)
+		}
+	}
+	rows, err := q.Query(ctx, sql, wanted)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]uuid.UUID{}
+	var code string
+	var id uuid.UUID
+	_, err = pgx.ForEachRow(rows, []any{&code, &id}, func() error {
+		for _, c := range written[code] {
+			out[c] = id
+		}
+		return nil
+	})
+	return out, err
+}
+
+// CountRecords says how many of these offices and members of staff are there.
+func CountRecords(ctx context.Context, q database.Querier, ids []uuid.UUID) (n int, err error) {
+	return n, q.QueryRow(ctx, `SELECT (SELECT count(*) FROM organisation.office WHERE id = ANY($1)) + (SELECT count(*) FROM organisation.employee WHERE id = ANY($1))`, ids).Scan(&n)
+}
+
+// OfficeCurrency gives the currency of the country where an office is.
+func OfficeCurrency(ctx context.Context, q database.Querier, office uuid.UUID) (code string, err error) {
+	return code, q.QueryRow(ctx, `SELECT c.base_currency FROM organisation.office o JOIN organisation.country c ON c.code = o.country_code WHERE o.id = $1`, office).Scan(&code)
 }

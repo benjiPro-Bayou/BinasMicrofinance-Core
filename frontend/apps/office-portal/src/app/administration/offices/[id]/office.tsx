@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { Button, Card, CheckField, Chip, Confirm, Details, Fields, FindField, Note, PageHead, Table, Tabs, TextField, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { findStaff, useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form, fullDay, Loaded } from '../../../../shared/parts';
-import { Can } from '../../../../shared/me';
+import { core } from '@binas/staff-web/core';
+import { findStaff, useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Went, Form, fullDay, Loaded } from '@binas/staff-web/parts';
+import { Can, useRights } from '@binas/staff-web/me';
+import { ExtraFields } from '@binas/staff-web/settings/extra';
 
 type Office = Schemas['Office'];
 type Service = Schemas['Service'];
@@ -21,6 +22,7 @@ export function Office({ id }: { id: string }) {
           <Tabs label="Office" items={[
             { name: 'General', content: <General office={o} again={office.again} /> },
             { name: 'Edit', content: o.closed_on ? <Note>A closed office stays as it is.</Note> : <Edit key={o.version} office={o} again={office.again} /> },
+            { name: 'Extra fields', content: <ExtraFields of="offices" id={o.id} /> },
             { name: 'Places', content: (
               <Table label="Places" rows={o.places} rowKey={(p) => p.from} empty="The top office belongs to nobody." columns={[
                 { name: 'Belongs to', cell: (p) => p.office.name },
@@ -38,7 +40,7 @@ const map = (d?: Schemas['OfficeDetails']) => d?.latitude && d.longitude ? `${d.
 
 function General({ office: o, again }: { office: Office; again: () => void }) {
   const [asking, setAsking] = useState(false);
-  const saving = useSaving();
+  const saving = useSaving('organisation.office.close');
   const d = o.details;
   const some = (v?: string) => v || 'Not given';
   return (
@@ -51,14 +53,15 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
           ['Street', some(d?.street)], ['City', some(d?.city)], ['Phone', some(d?.phone)], ['Place on the map', some(map(d))],
         ]} />
       </Card>
+      <NumberCodes office={o} />
       {!!d?.services?.length && <Table label="Services and hours" rows={d.services} rowKey={(s) => s.name} columns={[
         { name: 'Service', cell: (s) => s.name },
         { name: 'Open', cell: (s) => s.open ? 'Yes' : 'No' },
         { name: 'Hours', cell: (s) => s.open ? `${s.opens} to ${s.closes}` : '' },
       ]} />}
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       {!o.closed_on && o.belongs_to && <Can make="organisation.office.close"><div className="row"><Button look="danger" onClick={() => setAsking(true)}>Close this office</Button></div></Can>}
-      <Confirm open={asking} title={`Close ${o.name}?`} action="Close the office" danger busy={saving.busy} onClose={() => setAsking(false)} onConfirm={async () => {
+      <Confirm open={asking} title={`Close ${o.name}?`} action="Send for approval" danger busy={saving.busy} onClose={() => setAsking(false)} onConfirm={async () => {
         const body = { version: o.version };
         const done = await saving.save({ close: o.id, ...body }, (header) => core.PUT('/offices/{id}/closing', { params: { path: { id: o.id }, header }, body }));
         setAsking(false);
@@ -70,12 +73,39 @@ function General({ office: o, again }: { office: Office; again: () => void }) {
   );
 }
 
+/** The codes that stand for this office inside account numbers. */
+function NumberCodes({ office: o }: { office: Office }) {
+  const { sees, makes } = useRights();
+  return sees('numbers.office_code.view') ? <Codes office={o} may={!o.closed_on && makes('numbers.office_code.add')} /> : null;
+}
+
+function Codes({ office: { id }, may }: { office: Office; may: boolean }) {
+  const [code, setCode] = useState('');
+  const saving = useSaving('numbers.office_code.add');
+  const list = useLoad(`codes ${id}`, (signal) => core.GET('/offices/{id}/number-codes', { params: { path: { id } }, signal }));
+  return (
+    <Card title="Code in account numbers">
+      <Loaded from={list}>{({ codes }) => <p className="num">{codes.map((c) => String(c).padStart(4, '0')).join(', ') || 'It gets one with its first account.'}</p>}</Loaded>
+      {may && (
+        <>
+          <Fields><TextField label="One more code" type="number" min={1} value={code} onChange={(e) => setCode(e.target.value)} hint="Empty takes the next free one. Needed only when an old system has its own codes" problem={saving.at('code')} /></Fields>
+          {!saving.at('code') && <Went saving={saving} />}
+          <div className="row"><Button disabled={saving.busy} onClick={async () => {
+            const body = code ? { code: Number(code) } : {};
+            if (await saving.save({ codes: id, ...body }, (header) => core.POST('/offices/{id}/number-codes', { params: { path: { id }, header }, body }))) { setCode(''); list.again(); }
+          }}>Ask for one more code</Button></div>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function Edit({ office: o, again }: { office: Office; again: () => void }) {
   const d = o.details ?? {};
   const { f, set } = useForm({
     name: o.name, external_id: o.external_id, opened_on: o.opened_on, street: d.street ?? '', city: d.city ?? '', phone: d.phone ?? '', latitude: d.latitude ?? '', longitude: d.longitude ?? '',
     manager: o.manager as Choice | undefined, services: d.services ?? ([] as Service[]),
-  });
+  }, 'organisation.office.save');
   const shown = useLoad('settings', (signal) => core.GET('/settings', { signal })).data?.items.find((s) => s.name === 'show_address_fields')?.on ?? true;
   const saving = useSaving();
   const { at } = saving;

@@ -1,14 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button, Card, Confirm, Details, Fields, Note, PageHead, SelectField, Table, Tabs, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useLoad, useSaving } from '../../../../shared/data';
-import { Can, useMe, useRights } from '../../../../shared/me';
-import { fullDay, fullTime, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { doneNow, useLoad, useSaving } from '@binas/staff-web/data';
+import { Can, useMe, useRights } from '@binas/staff-web/me';
+import { fullDay, fullTime, Loaded, Went } from '@binas/staff-web/parts';
 import { Warnings } from '../../../../shared/rights';
+import { home as systems } from '../../all-system/other-systems/other-systems';
 import { CodeWent } from '../code-went';
 import { UserForm } from '../user-form';
 import { StateChip } from '../users';
@@ -24,6 +26,10 @@ const results: Record<Schemas['SignInTry']['result'], string> = {
 
 export function User({ id }: { id: string }) {
   const user = useLoad(id, (signal) => core.GET('/users/{id}', { params: { path: { id } }, signal }));
+  const router = useRouter();
+  const system = user.problem?.code === 'another_system';
+  useEffect(() => { if (system) router.replace(`${systems}/${id}`); }, [system, id, router]);
+  if (system) return <Loaded from={{}}>{() => null}</Loaded>;
   return <Loaded from={user}>{(u) => <Known key={u.id} user={u} again={user.again} />}</Loaded>;
 }
 
@@ -83,12 +89,13 @@ function Help({ user: u, finish }: { user: UserFull; finish: (text: string, sent
   const { save } = saving;
   const run = async () => {
     const what = ask;
+    saving.begin({ reset: 'access.user.reset_password', unlink: 'access.user.unlink_app', phone: 'access.user.change_phone', out: 'access.user.sign_out' }[what ?? 'out']);
     let sent: Schemas['CodeSent'] | undefined;
     const ok = await save({ what, checked, reason, phone, version: u.version }, async (header) => {
       switch (what) {
         case 'reset': {
           const got = await core.POST('/users/{id}/reset', { params: { path, header }, body: { checked: checked || 'call' } });
-          sent = got.data;
+          sent = doneNow(got);
           return got;
         }
         case 'unlink': return core.POST('/users/{id}/unlink-app', { params: { path, header }, body: { reason } });
@@ -105,15 +112,15 @@ function Help({ user: u, finish }: { user: UserFull; finish: (text: string, sent
   const first = u.state === 'new';
   return (
     <>
-      {saving.problem && saving.problem.field !== 'phone' && <Note tone="bad">{saving.problem.text}</Note>}
+      {saving.problem?.field !== 'phone' && <Went saving={saving} />}
       {u.state === 'locked' && (
         <Can make="access.user.unlock"><Card title="Unlock">
           <p>Too many wrong tries. It opens by itself at {u.locked_until && fullTime(u.locked_until)}. Unlock it earlier only after you talked with this person.</p>
-          <div className="row"><Button disabled={saving.busy} onClick={() => void save({ unlock: u.id }, (header) => core.POST('/users/{id}/unlock', { params: { path, header } })).then((ok) => { if (ok) finish('Unlocked.'); })}>Unlock</Button></div>
+          <div className="row"><Button disabled={saving.busy} onClick={() => { saving.begin('access.user.unlock'); void save({ unlock: u.id }, (header) => core.POST('/users/{id}/unlock', { params: { path, header } })).then((ok) => { if (ok) finish('Unlocked.'); }); }}>Unlock</Button></div>
         </Card></Can>
       )}
       <Can make="access.user.reset_password"><Card title={first ? 'Send a code again' : 'Reset the password'}>
-        <p>{first ? 'This user has not chosen a password yet. A new code ends the one before.' : 'For a user who forgot it. A code with 8 digits goes to the registered phone, and the user chooses the new password. You never see it. The old password stops at once.'}</p>
+        <p>{first ? 'This user has not chosen a password yet. A new code ends the one before.' : 'For a user who forgot it. A code with 8 digits goes to the registered phone, and the user chooses the new password. You never see it. The old password stops when a second person approves.'}</p>
         <Fields>
           <SelectField label="How you checked the person" required value={checked} onChange={(e) => setChecked(e.target.value as Reset)}
             options={[{ value: '', name: 'Choose' }, { value: 'face_to_face', name: 'Face to face' }, { value: 'call', name: 'Call to the registered phone' }]} />
@@ -139,7 +146,7 @@ function Help({ user: u, finish }: { user: UserFull; finish: (text: string, sent
         <div className="row"><Button look="danger" disabled={saving.busy} onClick={() => setAsk('out')}>Sign out everywhere</Button></div>
       </Card></Can>
       <Confirm open={ask !== undefined} title={{ reset: 'Send a code?', unlink: 'Unlink the app?', phone: 'Change the phone?', out: 'Sign out everywhere?' }[ask ?? 'out']} action="Yes, do it" busy={saving.busy} onConfirm={() => void run()} onClose={() => setAsk(undefined)}>
-        <p>{u.first_name} {u.last_name}, {u.username}. It is written down with your name.</p>
+        <p>{u.first_name} {u.last_name}, {u.username}. {ask === 'out' ? 'It happens at once, and a second person checks it afterwards.' : 'It happens when a second person approves.'}</p>
       </Confirm>
     </>
   );

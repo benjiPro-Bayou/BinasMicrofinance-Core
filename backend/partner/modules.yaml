@@ -1,0 +1,10 @@
+# Which module of the partner program may call which. The automatic check
+# (tools/checkcode) refuses anything else.
+# How a message looks. It sends nothing and knows no database.
+forms: []
+# One message to a partner and its answer. What is sent and when, others decide.
+line: [forms]
+# What was sent and what came back.
+traffic: [forms, line]
+# The door through which partners ask us.
+outside: [traffic]

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"crypto/hmac"
 	"crypto/sha1"
 	"encoding/base32"
@@ -8,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -22,6 +22,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/access"
+	"binascore.local/backend/core/internal/jobs"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
@@ -36,8 +37,14 @@ type tester struct {
 	cookies map[string]string
 	appKey  string
 	codes   []string // recovery codes
-	header  [2]string
+	header  map[string]string
+	origin  string // network address, 10.0.0.7 when empty
+	// second says yes to what this one asks. Without it, a change waits.
+	second *tester
 }
+
+// alone is the same person, whose changes wait for somebody.
+func (s tester) alone() tester { s.second = nil; return s }
 
 func signedIn(t testing.TB, date string) tester {
 	t.Helper()
@@ -51,12 +58,15 @@ func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester 
 	c := installed(t, "test", date)
 	cfg := settings(t, "test", c)
 	adapt(&cfg)
-	a, err := New(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	a, err := New(ctx, cfg, slog.New(slog.NewTextHandler(t.Output(), &slog.HandlerOptions{Level: slog.LevelError})))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(a.Close)
-	s := administrator(t, a, c, "abel.desta")
+	s, hana := administrator(t, a, c, "abel.desta", "0911234567"), administrator(t, a, c, "hana.tesfaye", "0911765432")
+	s.second = &hana
+	hana.second = new(tester)
+	*hana.second = s.alone()
 	// Tests ask faster than people.
 	rules := s.read("/security-settings")
 	s.put("/security-settings", object{"version": 0, "rules": with(rules["rules"].(object), object{"requests_a_minute": 6000, "wrong_a_minute": 1000})}, "")
@@ -66,11 +76,11 @@ func signedInWith(t testing.TB, date string, adapt func(*config.Config)) tester 
 const goodPassword = "Correct-horse-7-battery"
 
 // administrator goes the whole way of one of the first two administrators.
-func administrator(t testing.TB, a *App, c copyOf, name string) tester {
+func administrator(t testing.TB, a *App, c copyOf, name, phone string) tester {
 	t.Helper()
 	first, last, _ := strings.Cut(name, ".")
 	given, err := a.AddFirstAdministrator(ctx, c.config.Code, access.First{Username: name, FirstName: first, LastName: last,
-		Email: name + "@binas.test", Phone: "0911234567", App: true})
+		Email: name + "@binas.test", Phone: phone, App: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +132,39 @@ func appCode(t testing.TB, key string, step int64) string {
 
 type object = map[string]any
 
+// send also gets the yes of the second person, if one is needed.
 func (s tester) send(method, path string, body any, number uuid.UUID) (int, object) {
+	s.t.Helper()
+	code, a := s.sendOnly(method, path, body, number)
+	if code != http.StatusAccepted || s.second == nil {
+		return code, a
+	}
+	id := a["request_id"].(string)
+	code, a = s.second.answer(id, "approve", "")
+	a["sent"] = a["code_sent"]
+	if code != http.StatusOK {
+		return code, a
+	}
+	var text string
+	if err := s.copy.db.App.QueryRow(ctx, `SELECT q.answer_body FROM platform.request q JOIN platform.change c ON c.id = q.change_id WHERE c.approval_id = $1`, id).Scan(&text); err != nil {
+		s.t.Fatal(err)
+	}
+	if err := json.Unmarshal([]byte(text), &a); err != nil {
+		s.t.Fatal(err)
+	}
+	return code, a
+}
+
+func (s tester) answer(request, answer, reason string) (int, object) {
+	s.t.Helper()
+	body := object{"answer": answer}
+	if reason != "" {
+		body["reason"] = reason
+	}
+	return s.sendOnly("POST", "/requests/"+request+"/answer", body, uuid.Must(uuid.NewV7()))
+}
+
+func (s tester) sendOnly(method, path string, body any, number uuid.UUID) (int, object) {
 	s.t.Helper()
 	content := ""
 	if body != nil {
@@ -136,10 +178,10 @@ func (s tester) send(method, path string, body any, number uuid.UUID) (int, obje
 	if number != uuid.Nil {
 		r.Header.Set("Request-Number", number.String())
 	}
-	r.Header.Set("X-Forwarded-For", "10.0.0.7")
+	r.Header.Set("X-Forwarded-For", cmp.Or(s.origin, "10.0.0.7"))
 	r.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/150.0 Safari/537.36")
-	if s.header[0] != "" {
-		r.Header.Set(s.header[0], s.header[1])
+	for name, value := range s.header {
+		r.Header.Set(name, value)
 	}
 	for name, value := range s.cookies {
 		r.AddCookie(&http.Cookie{Name: name, Value: value})
@@ -153,6 +195,9 @@ func (s tester) send(method, path string, body any, number uuid.UUID) (int, obje
 		if s.cookies[c.Name] = c.Value; c.MaxAge < 0 {
 			delete(s.cookies, c.Name)
 		}
+	}
+	if err := fitsAgreement(method, path, w.Code, w.Header(), w.Body.Bytes()); err != nil {
+		s.t.Errorf("%s %s: %d does not fit the agreement: %v", method, path, w.Code, err)
 	}
 	var answer object
 	if err := json.Unmarshal(w.Body.Bytes(), &answer); err != nil {
@@ -218,8 +263,8 @@ func (s tester) office(name, code, level, parent string) string {
 	return id
 }
 
-func with(o object, change object) object {
-	n := object{}
+func with[V any](o, change map[string]V) map[string]V {
+	n := map[string]V{}
 	for k, v := range o {
 		n[k] = v
 	}
@@ -229,9 +274,12 @@ func with(o object, change object) object {
 	return n
 }
 
+// moveBusinessDate jumps, which the database refuses outside of tests.
 func (s tester) moveBusinessDate(date string) {
 	s.t.Helper()
+	s.copy.db.Exec(s.t, `ALTER TABLE organisation.business_date DISABLE TRIGGER next_day_only`)
 	s.copy.db.Exec(s.t, `UPDATE organisation.business_date SET date = $1`, date)
+	s.copy.db.Exec(s.t, `ALTER TABLE organisation.business_date ENABLE TRIGGER next_day_only`)
 }
 
 func names(list []any) string {
@@ -534,7 +582,8 @@ func TestOtherLists(t *testing.T) {
 	s.put("/funds/"+id, with(fund, object{"version": 1, "status": "inactive"}), "")
 	s.put("/funds/"+id, with(fund, object{"version": 1}), "changed_meanwhile")
 	s.put("/payment-types/"+newID(), object{"version": 0, "code": "csh", "name": "Cash 2", "description": "", "is_cash": true, "position": 9, "status": "active"}, "code_used")
-	if got := names(s.items("/payment-types")); got != "Cash, Bank transfer, Mobile money, Cheque" {
+	s.put("/payment-types/"+newID(), object{"version": 0, "code": "CARD", "name": "Card", "description": "", "is_cash": false, "position": 9, "status": "active"}, "")
+	if got := names(s.items("/payment-types")); got != "Cash, Bank transfer, Mobile money, Cheque, Card" {
 		t.Errorf("payment types: %s", got)
 	}
 	s.put("/settings/transactions_on_holidays", object{"version": 0, "on": true}, "")
@@ -643,18 +692,50 @@ func TestScreens(t *testing.T) {
 	if listen == "" {
 		return // only the browser tests ask for it
 	}
-	s := withMessages(t, "2026-12-24", true)
+	s := withMessages(t, "2026-12-20", true, func(c *config.Config) { withReports(t, c); keepFiles(t, &c.Institutions[0]) })
 	testSenders(s)
 	fill(t, s, 800, 200)
-	// One for each kind of screen. The tests sign in through the portal.
-	for _, name := range []string{"computer.screen", "phone.screen"} {
-		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
+	if err := s.app.makeFilePlaces(ctx, s.in()); err != nil {
+		t.Fatal(err)
+	}
+	s.useNames(sanctionsList, watched())
+	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
+	s.lateLoans(map[string]string{"Birke": "Chaltu", "Lomi": "Genet"})
+	// One night, so that the screens of the jobs show something.
+	if err := (books{tester: s}).engine("2026-12-23T21:31:00Z", jobs.Step{}).Work(ctx, s.in().Pool); err != nil {
+		t.Fatal(err)
+	}
+	// Two for each kind of screen, because one of them approves what the other one asks. The tests sign in through the portal.
+	for _, name := range []string{"computer.screen", "phone.screen", "computer.second", "phone.second"} {
+		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator"), s.as("Compliance officer")}})
 		s.begin(name, code)
 	}
-	s.copy.db.Exec(t, `UPDATE organisation.office SET name = 'Bole', external_id = 'BLE' WHERE external_id = 'B-1'`)
+	// Amounts that the limits of a client allow. The second rule waits only for the client of one test.
+	s.copy.db.Exec(t, `UPDATE monitoring.rule SET amount = 40000 WHERE rule IN ('in_and_out', 'large_cash')`)
+	s.copy.db.Exec(t, `UPDATE monitoring.rule SET amount = 40000, active = true WHERE rule = 'hold_fast'`)
+	looksEvery = time.Second
+	go s.app.runMonitoring(t.Context(), s.in())
+	s.provisionSamples()
+	s.partnerSamples()
+	go s.app.runPayments(t.Context(), s.in())
+	go s.app.runAliases(t.Context(), s.in())
 	go s.app.Watch(t.Context())
+	go s.app.runImports(t.Context(), s.in())
+	go s.app.runSecrets(t.Context(), s.in())
+	go s.app.runClients(t.Context(), s.in())
+	go s.app.runMessages(t.Context(), s.in())
+	go s.app.runReports(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
+	phones := s.phoneSamples()
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/test/partner-brings" {
+			s.bringsSample(w, r)
+			return
+		}
+		if r.URL.Path == "/v1/test/phone" {
+			phones(w, r)
+			return
+		}
 		r.Host = host
 		if r.Header.Get("Origin") != "" {
 			r.Header.Set("Origin", "https://"+host)
@@ -664,5 +745,18 @@ func TestScreens(t *testing.T) {
 	go func() { <-t.Context().Done(); server.Close() }()
 	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		t.Fatal(err)
+	}
+}
+
+// Pages with sums start with the currency of the institution, also for those
+// who have no right for the settings of the institution.
+func TestEverybodyWithReportsKnowsTheCurrency(t *testing.T) {
+	s, branch := withStaff(t, "2026-12-24")
+	for _, role := range []string{"Branch manager", "Accountant", "Loan officer", "Credit committee"} {
+		name := "sees." + strings.ToLower(strings.ReplaceAll(role, " ", "."))
+		_, code := s.newUser(name, object{"office_id": branch, "roles": []any{s.as(role, object{"office_id": branch})}})
+		if got := s.begin(name, code).read("/currencies")["base"]; got != "ETB" {
+			t.Errorf("%s: the currency of the institution is %v", role, got)
+		}
 	}
 }

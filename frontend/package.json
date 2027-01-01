@@ -8,10 +8,15 @@
   "scripts": {
     "client-app": "npm run start --workspace @binas/client-app",
     "client-app:apk": "npm run apk --workspace @binas/client-app",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "playwright test"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8"
+    "@axe-core/playwright": "^4.14.1",
+    "@binas/api-client": "*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3"
   }
 }

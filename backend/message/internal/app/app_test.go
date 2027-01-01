@@ -446,6 +446,43 @@ func TestTheCoreIsAway(t *testing.T) {
 	}
 }
 
+// All work starts at the same moment. Whatever comes first, a message that
+// waits is not given up because the settings are not read yet.
+func TestSendingBeforeTheSettings(t *testing.T) {
+	t.Parallel()
+	s := newScene(t, nil)
+	d := s.app.delivery[s.in.Code]
+	s.message("a.alert", "en", "", map[string]string{"name": "one"})
+	if err := d.Take(ctx); err != nil {
+		t.Fatal(err)
+	}
+	again, err := New(ctx, s.app.cfg, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(again.Close)
+	s.set(func() { s.coreDown = true })
+	if err := again.delivery[s.in.Code].SendLine(ctx, 1, 8); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.first.texts(); len(got) != 1 {
+		t.Errorf("sent: %q, ways: %s", got, s.ways())
+	}
+
+	// Nothing was ever read: the work waits and says no error.
+	if _, err := s.db.Owner.Exec(ctx, `DELETE FROM delivery.settings`); err != nil {
+		t.Fatal(err)
+	}
+	empty, err := New(ctx, s.app.cfg, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(empty.Close)
+	if ready := empty.delivery[s.in.Code].SendLine(ctx, 1, 8); ready != nil {
+		t.Error(ready)
+	}
+}
+
 func TestTwoServersSendOnce(t *testing.T) {
 	t.Parallel()
 	s := newScene(t, nil)

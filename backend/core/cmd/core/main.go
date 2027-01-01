@@ -3,7 +3,8 @@
 //	core migrate   change the database to this release (as its owner)
 //	core install   fill a new, empty database (as its owner)
 //	core new-key   use a new key for personal data from now on (as its owner)
-//	core make-storage   make the locked storage for the audit copy
+//	core make-storage   make the storage for the audit copy, photos and papers
+//	core copy-files     look again if all photos and papers lie in both storages
 //	core add-administrator   add one of the first two administrators
 //	core serve     answer requests
 //	core work      do the work in the background
@@ -24,15 +25,15 @@ import (
 	"binascore.local/backend/core/internal/access"
 	"binascore.local/backend/core/internal/app"
 	"binascore.local/backend/core/internal/messages"
-	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/platform/config"
 	"binascore.local/backend/platform/day"
+	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/program"
 )
 
 func main() {
 	app.Program.Main(map[string]program.Command{
-		"install": install, "make-storage": makeStorage, "add-administrator": addAdministrator, "serve": serve, "work": work,
+		"install": install, "make-storage": makeStorage, "copy-files": copyFiles, "add-administrator": addAdministrator, "serve": serve, "work": work,
 	})
 }
 
@@ -56,13 +57,13 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 		}
 		defer input.Close()
 	}
-	start, err := organisation.ReadStart(input)
+	start, err := app.ReadStart(input)
 	if err != nil {
 		return err
 	}
 	start.Name = *name
 	return app.Program.Install(ctx, cfg, log, *code, func(ctx context.Context, tx pgx.Tx) error {
-		if err := organisation.Install(ctx, tx, first, start); err != nil || !cfg.TestSender {
+		if err := app.Install(ctx, tx, first, start); err != nil || !cfg.TestSender {
 			return err
 		}
 		return messages.InstallTestSenders(ctx, tx, first)
@@ -70,7 +71,23 @@ func install(ctx context.Context, cfg config.Config, log *slog.Logger, args []st
 }
 
 func makeStorage(ctx context.Context, cfg config.Config, log *slog.Logger, args []string) error {
-	flags := flag.NewFlagSet("make-storage", flag.ContinueOnError)
+	return forOne(ctx, cfg, log, "make-storage", args, (*app.App).MakeStorage)
+}
+
+// copyFiles is for the day when one of the two storages was lost and an empty
+// one stands in its place.
+func copyFiles(ctx context.Context, cfg config.Config, log *slog.Logger, args []string) error {
+	return forOne(ctx, cfg, log, "copy-files", args, func(a *app.App, ctx context.Context, code string) error {
+		n, err := a.CopyFiles(ctx, code)
+		if err == nil {
+			fmt.Printf("%d photos and papers are looked at again in the background\n", n)
+		}
+		return err
+	})
+}
+
+func forOne(ctx context.Context, cfg config.Config, log *slog.Logger, name string, args []string, do func(*app.App, context.Context, string) error) error {
+	flags := flag.NewFlagSet(name, flag.ContinueOnError)
 	code := flags.String("institution", "", "code of the institution")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -80,7 +97,7 @@ func makeStorage(ctx context.Context, cfg config.Config, log *slog.Logger, args 
 		return err
 	}
 	defer a.Close()
-	return a.MakeStorage(ctx, *code)
+	return do(a, ctx, *code)
 }
 
 // addAdministrator prints the code with which the first two administrators
@@ -145,6 +162,6 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, _ []string)
 	}
 	defer a.Close()
 	go a.Watch(ctx)
-	return program.Serve(ctx, cfg, log, a.Stop, program.Server{Listen: cfg.Listen, Handler: a.Handler()},
+	return program.Serve(ctx, cfg, log, a.Stop, program.Server{Listen: cfg.Listen, Handler: a.Handler(), Longest: inside.ReportLimit + 30*time.Second},
 		program.Server{Listen: cfg.InsideListen, Handler: a.Inside()})
 }

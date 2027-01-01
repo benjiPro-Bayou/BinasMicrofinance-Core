@@ -1,8 +1,6 @@
 package app
 
 import (
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -233,7 +231,7 @@ func TestNobodyGivesMoreThanTheyHave(t *testing.T) {
 	s.put("/roles/"+newID(), with(roleForm, object{"name": "copy"}), "name_taken")
 
 	// Whoever may give a new password to somebody stronger would get their rights.
-	boss, _ := s.newUser("hana.tesfaye", object{"office_id": east, "roles": []any{s.as("Administrator")}})
+	boss, _ := s.newUser("almaz.boss", object{"office_id": east, "roles": []any{s.as("Administrator")}})
 	sara.put("/users/"+boss+"/phone", object{"version": 2, "phone": "0922334455"}, "stronger_user")
 	sara.post403("/users/"+boss+"/reset", object{"checked": "call"}, "stronger_user")
 	if _, a := sara.post("/users/"+other+"/reset", object{"checked": "call"}); a["sent"] != true {
@@ -328,13 +326,17 @@ func TestAccessReview(t *testing.T) {
 		}
 	}
 	keep()
+	other := signedIn(t, "2026-12-24") // a person can start one too
+	if code, a := other.post("/access-review", nil); code != 200 || other.read("/access-review")["open"] != true {
+		t.Errorf("started by hand: %d %v", code, a)
+	}
 	if v := s.read("/access-review"); v["open"] != false || v["every_months"] != number(3) {
 		t.Errorf("before the first: %v", v)
 	}
 	s.copy.db.Exec(t, `ALTER TABLE access.matrix_version DISABLE TRIGGER USER; UPDATE access.matrix_version SET made_at = made_at - interval '4 months'`)
 	keep()
 	keep()
-	if v := s.read("/access-review"); v["open"] != true || v["users"] != number(4) || v["answered"] != number(0) {
+	if v := s.read("/access-review"); v["open"] != true || v["users"] != number(5) || v["answered"] != number(0) {
 		t.Errorf("the review: %v", v)
 	}
 	if !strings.Contains(sara.notices(), "Confirm the roles of your people") {
@@ -371,7 +373,7 @@ func TestAccessReview(t *testing.T) {
 		t.Errorf("roles without an answer: %v", r)
 	}
 	sara.refused("/access-review", "not_allowed")
-	if v := s.read("/access-review"); v["open"] != false || v["answered"] != number(4) {
+	if v := s.read("/access-review"); v["open"] != false || v["answered"] != number(5) {
 		t.Errorf("after the review: %v", v)
 	}
 	s.read("/users")
@@ -387,7 +389,7 @@ func TestEmergencyAccess(t *testing.T) {
 		_, code := s.newUser(name, object{"roles": []any{s.as("Administrator")}})
 		return s.begin(name, code)
 	}
-	hana, meron := admin("hana.tesfaye"), admin("meron.kassa")
+	hana, meron := *s.second, admin("meron.kassa")
 	e := newID()
 	ask := object{"user_id": id, "action": "organisation.fund.save", "hours": 2, "why": "The fund list is wrong at day end"}
 	s.put("/emergency-access/"+e, with(ask, object{"action": "access.user.give_roles"}), "action_not_here")
@@ -428,6 +430,12 @@ func TestEmergencyAccess(t *testing.T) {
 	if code, a := s.post("/emergency-access/"+e+"/end", nil); code != 409 || a["code"] != "emergency_over" {
 		t.Errorf("end it twice: %d %v", code, a)
 	}
+	e = newID()
+	s.put("/emergency-access/"+e, ask, "")
+	if code, a := s.post("/emergency-access/"+e+"/end", nil); code != 200 {
+		t.Errorf("take it back: %d %v", code, a)
+	}
+	answer(hana, "answered_already", 409)
 }
 
 func TestAuditTrail(t *testing.T) {
@@ -455,7 +463,7 @@ func TestAuditTrail(t *testing.T) {
 	if len(user) != 1 {
 		t.Fatalf("lines of the district: %v", user)
 	}
-	if got := string(jsonOf(t, s.read("/audit-trail/"+user[0].(object)["id"].(string)))); strings.Contains(got, "sealed") || !strings.Contains(got, `"new":"hidden"`) {
+	if got := string(jsonOf(t, s.read("/audit-trail/"+user[0].(object)["id"].(string)))); strings.Contains(got, "sealed") || strings.Contains(got, "1234567") || !strings.Contains(got, `•4567"`) {
 		t.Errorf("a sealed value: %s", got)
 	}
 	if n := len(s.items("/audit-trail?search=desta+abel&action=organisation.fund.save")); n != 2 {
@@ -474,15 +482,8 @@ func TestAuditTrail(t *testing.T) {
 		}
 	}
 	// The file: no formulas, and the trail says who took it.
-	r := httptest.NewRequest("GET", "http://"+s.copy.config.Hosts[0]+"/v1/audit-trail/export?record=organisation.fund", nil)
-	r.Header.Set("X-Forwarded-For", "10.0.0.7")
-	for name, value := range s.cookies {
-		r.AddCookie(&http.Cookie{Name: name, Value: value})
-	}
-	w := httptest.NewRecorder()
-	s.app.Handler().ServeHTTP(w, r)
-	if text := w.Body.String(); w.Code != 200 || strings.Count(text, "\n") != 3 || !strings.Contains(text, `'=cmd`) || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/csv") {
-		t.Errorf("the file: %d %s", w.Code, text)
+	if code, text := s.file("GET", "/audit-trail/export?record=organisation.fund", ""); code != 200 || strings.Count(text, "\n") != 3 || !strings.Contains(text, `'=cmd`) {
+		t.Errorf("the file: %d %s", code, text)
 	}
 	if n := len(s.items("/audit-trail?kind=look&action=audit.line.export")); n != 1 {
 		t.Errorf("%d notes about the file", n)

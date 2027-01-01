@@ -1,0 +1,41 @@
+# Each site has its own monitoring, and the two watch each other. The files
+# with the machines come from plan.py.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [/etc/prometheus/rules.yml]
+alerting:
+  alertmanagers:
+    - scheme: https
+      tls_config: &tls
+        ca_file: /run/settings/authority.pem
+        cert_file: /run/settings/server.pem
+        key_file: /run/settings/server.key
+      file_sd_configs: [{ files: [/run/settings/targets/alerts.json] }]
+scrape_configs:
+  - job_name: machines
+    scheme: https
+    tls_config: *tls
+    file_sd_configs: [{ files: [/run/settings/targets/machines.json] }]
+  - job_name: logs
+    scheme: https
+    tls_config: *tls
+    file_sd_configs: [{ files: [/run/settings/targets/logs.json] }]
+  - job_name: databases
+    scheme: https
+    tls_config: *tls
+    file_sd_configs: [{ files: [/run/settings/targets/databases.json] }]
+  - job_name: vaults
+    scheme: https
+    tls_config: *tls
+    metrics_path: /v1/sys/metrics
+    params: { format: [prometheus] }
+    file_sd_configs: [{ files: [/run/settings/targets/vaults.json] }]
+  - job_name: entries
+    scheme: https
+    tls_config: *tls
+    file_sd_configs: [{ files: [/run/settings/targets/entries.json] }]
+  - job_name: other_monitoring
+    scheme: https
+    tls_config: *tls
+    file_sd_configs: [{ files: [/run/settings/targets/other_monitoring.json] }]

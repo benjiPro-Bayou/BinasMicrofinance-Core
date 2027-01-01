@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -28,6 +29,10 @@ type Options struct {
 	LockTimeout      time.Duration
 }
 
+// silence is how long a server may not answer at all, not even the network
+// part of it, before its connections end. A long query is no silence.
+const silence = 15 * time.Second
+
 // Open makes a pool. It does not wait for the database, so one institution
 // whose database is down does not keep the others from starting.
 //
@@ -48,7 +53,10 @@ func Open(ctx context.Context, url string, login Login, o Options) (*pgxpool.Poo
 			return err
 		}
 	}
+	cfg.AfterConnect = plainKeys
 	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
+	dialer := &net.Dialer{Control: giveUp, KeepAliveConfig: net.KeepAliveConfig{Enable: true, Idle: 5 * time.Second, Interval: 3 * time.Second, Count: 3}}
+	cfg.ConnConfig.DialFunc = dialer.DialContext
 	p := cfg.ConnConfig.RuntimeParams
 	p["timezone"] = "UTC"
 	p["statement_timeout"] = fmt.Sprint(o.StatementTimeout.Milliseconds())
@@ -96,8 +104,22 @@ func Code(err error) string {
 	return ""
 }
 
+// Constraint names the rule of the database that refused a change, or "".
+func Constraint(err error) string {
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		return pg.ConstraintName
+	}
+	return ""
+}
+
 // LoginRefused is true when the database does not know the user or password.
 func LoginRefused(err error) bool { return Code(err) == "28P01" || Code(err) == "28000" }
 
-// CodeLockTimeout is the answer when something else held a lock too long.
-const CodeLockTimeout = "55P03"
+const (
+	// CodeLockTimeout is the answer when something else held a lock too long.
+	CodeLockTimeout = "55P03"
+	// CodeDeadlock: two transactions waited for each other, and this one gave
+	// way.
+	CodeDeadlock = "40P01"
+)

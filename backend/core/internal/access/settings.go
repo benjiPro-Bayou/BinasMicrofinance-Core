@@ -26,7 +26,7 @@ import (
 var firstRules = coreapi.SecurityRules{
 	Password: coreapi.PasswordRules{Shortest: 12, Number: true, Symbol: true, NotLast: 5, EndsAfterDays: 90, OwnCodeMinutes: 10, GivenCodeHours: 24},
 	Tries:    5, LockedMinutes: 30, AppNeededFor: coreapi.SecurityRulesAppNeededForNobody,
-	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, NetworksFor: coreapi.SecurityRulesNetworksForEverybody, RequestsAMinute: 120, WrongAMinute: 10,
+	IdleMinutes: 15, LongestHours: 10, Sessions: 2, Networks: []coreapi.Network{}, NetworksFor: coreapi.SecurityRulesNetworksForEverybody, RequestsAMinute: 120, WrongAMinute: 10, ExportToldRows: 5000,
 	WorkFrom: "07:00", WorkUntil: "19:00", ReviewMonths: 3, ReviewDays: 30,
 }
 
@@ -139,7 +139,7 @@ func (m *Module) Settings(ctx context.Context, i *program.Institution, v Visitor
 		SELECT count(*), count(p.app), count(*) FILTER (WHERE p.locked_until > clock_timestamp()),
 			(SELECT count(*) FROM access.session s WHERE s.ended_at IS NULL AND s.step <> 'code' AND s.ends_at > clock_timestamp()
 				AND s.last_at > clock_timestamp() - make_interval(mins => $1))
-		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE u.status = 'active'`, r.IdleMinutes).
+		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE u.status = 'active' AND u.kind = 'person'`, r.IdleMinutes).
 		Scan(&s.Numbers.Users, &s.Numbers.WithApp, &s.Numbers.Locked, &s.Numbers.SignedIn)
 }
 

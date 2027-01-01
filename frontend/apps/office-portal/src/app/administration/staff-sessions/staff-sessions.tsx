@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, Confirm, FindField, Note, PageHead, Pager, SearchBox, Table, Tabs, Tools, type Choice } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages, useSaving } from '../../../shared/data';
-import { useRights } from '../../../shared/me';
-import { fullTime } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages, useSaving } from '@binas/staff-web/data';
+import { useRights } from '@binas/staff-web/me';
+import { Went, fullTime } from '@binas/staff-web/parts';
 import { EmergencyAccess } from './emergency';
 
 export function StaffSessions() {
@@ -41,7 +41,7 @@ function Sessions() {
         <SearchBox label="Name or username" value={text} onChange={setText} />
         <FindField hideLabel label="Office" placeholder="All offices" value={below} onChange={setBelow} find={findOffices} />
       </Tools>
-      {saving.problem && <Note tone="bad">{saving.problem.text}</Note>}
+      <Went saving={saving} />
       <Table label="Sessions" rows={list.data?.items} rowKey={(s) => s.id} problem={list.problem?.text} empty="Nobody fits this search." columns={[
         { name: 'User', cell: (s) => <Link href={`/administration/users/${s.user.id}`}>{s.user.name}</Link> },
         { name: 'Office', cell: (s) => s.office.name },

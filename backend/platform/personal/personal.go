@@ -192,22 +192,32 @@ func (k *Keys) Refresh(ctx context.Context) error {
 //
 // The result starts with the version of the key.
 func (k *Keys) Seal(place, record string, t Text) ([]byte, error) {
+	return k.SealFile(place, record, []byte(t.value))
+}
+
+// SealFile closes the content of a photo or a paper in the same way.
+func (k *Keys) SealFile(place, record string, content []byte) ([]byte, error) {
 	k.mu.RLock()
 	aead, version := k.sealed[k.newest], k.newest
 	k.mu.RUnlock()
-	out := make([]byte, 4+aead.NonceSize(), 4+aead.NonceSize()+len(t.value)+aead.Overhead())
+	out := make([]byte, 4+aead.NonceSize(), 4+aead.NonceSize()+len(content)+aead.Overhead())
 	binary.BigEndian.PutUint32(out, uint32(version))
 	if _, err := rand.Read(out[4:]); err != nil {
 		return nil, err
 	}
-	return aead.Seal(out, out[4:], []byte(t.value), []byte(place+"\x00"+record)), nil
+	return aead.Seal(out, out[4:], content, []byte(place+"\x00"+record)), nil
 }
 
 var ErrSeal = errors.New("personal: this value was changed or belongs to another record")
 
 func (k *Keys) Open(ctx context.Context, place, record string, sealed []byte) (Text, error) {
+	plain, err := k.OpenFile(ctx, place, record, sealed)
+	return Text{string(plain)}, err
+}
+
+func (k *Keys) OpenFile(ctx context.Context, place, record string, sealed []byte) ([]byte, error) {
 	if len(sealed) < 4+12+16 {
-		return Text{}, ErrSeal
+		return nil, ErrSeal
 	}
 	version := int(binary.BigEndian.Uint32(sealed))
 	k.mu.RLock()
@@ -215,20 +225,20 @@ func (k *Keys) Open(ctx context.Context, place, record string, sealed []byte) (T
 	k.mu.RUnlock()
 	if aead == nil {
 		if err := k.Refresh(ctx); err != nil {
-			return Text{}, err
+			return nil, err
 		}
 		k.mu.RLock()
 		aead = k.sealed[version]
 		k.mu.RUnlock()
 		if aead == nil {
-			return Text{}, ErrSeal
+			return nil, ErrSeal
 		}
 	}
 	plain, err := aead.Open(nil, sealed[4:16], sealed[16:], []byte(place+"\x00"+record))
 	if err != nil {
-		return Text{}, ErrSeal
+		return nil, ErrSeal
 	}
-	return Text{string(plain)}, nil
+	return plain, nil
 }
 
 // SearchValue lets staff find a value without opening all of them. The same

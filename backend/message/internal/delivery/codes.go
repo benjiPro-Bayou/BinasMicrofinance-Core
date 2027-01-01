@@ -24,7 +24,11 @@ func (s *Service) SendCode(ctx context.Context, c inside.Code) (inside.Sent, err
 			return inside.Sent{Problem: noText}, nil
 		}
 	}
-	who := person{Phone: c.Phone}
+	way, to := inside.SMS, c.Phone
+	if c.Email != "" { // no other way proves this address
+		way, to, r.Second = inside.Email, c.Email, ""
+	}
+	who := person{Phone: c.Phone, Email: c.Email}
 	sealed, err := s.seal(ctx, c.ID, who)
 	if err != nil {
 		return inside.Sent{}, err
@@ -41,7 +45,7 @@ func (s *Service) SendCode(ctx context.Context, c inside.Code) (inside.Sent, err
 		if added, err = addMessage(ctx, tx, c.ID, c.Kind, inside.CodeClass, c.Language, sealed, secondAt); err != nil || !added {
 			return err
 		}
-		sending, err = addSending(ctx, tx, c.ID, c.Kind, inside.CodeClass, inside.SMS, c.Phone, false, now.Add(time.Minute))
+		sending, err = addSending(ctx, tx, c.ID, c.Kind, inside.CodeClass, way, to, false, now.Add(time.Minute))
 		return err
 	}); err != nil {
 		return inside.Sent{}, err
@@ -49,7 +53,7 @@ func (s *Service) SendCode(ctx context.Context, c inside.Code) (inside.Sent, err
 	if !added {
 		return inside.Sent{}, inside.Refusal{Status: 409, Code: "sent_before", Message: "this code was sent before"}
 	}
-	answer, err := s.handCode(ctx, sending, inside.SMS, r, c.Language, c.Phone, c.Code)
+	answer, err := s.handCode(ctx, sending, way, r, c.Language, to, c.Code)
 	if err == nil {
 		return answer, nil
 	}

@@ -1,6 +1,87 @@
 # Which module of the core may call which. A call goes down, never in a circle:
 # products call payments and accounts, and those call the ledger. The ledger
-# calls nobody. The automatic check (tools/checkcode) refuses anything else.
+# only asks which offices, currencies and dates there are. The automatic check (tools/checkcode) refuses anything else.
 organisation: []
-messages: [organisation]
+# Passwords and keys. Which ones there are, the others say.
+secrets: []
+# The steps of the setup wizard. What each one has and misses comes from outside.
+setup: []
+messages: [organisation, secrets]
 access: [organisation, messages]
+ledger: [organisation]
+numbers: [organisation]
+# Photos and papers. Which record they belong to, the others say.
+files: []
+# Calculation knows only numbers and dates.
+calculation: []
+products: [organisation, ledger, numbers, calculation]
+# Lists of names. Who is compared with them comes from outside.
+watch: [organisation, messages]
+clients: [organisation, numbers, products, files, watch]
+# Who belongs to a group. The group itself is a client.
+groups: [organisation, products, clients]
+# What clients can give as security, and what they answered in surveys. The
+# types and the questions are settings of products.
+collateral: [organisation, products, clients, files]
+surveys: [organisation, products, clients]
+# When the credit committee meets. Its votes belong to the approvals.
+committee: [organisation, messages, access]
+# Savings and deposits of clients. The ledger keeps their balances.
+accounts: [organisation, ledger, numbers, calculation, products, clients]
+# How much clients can take out, and blocks. Every payment is asked here.
+limits: [organisation, messages, access, products, clients, accounts, files]
+# Member shares are paid from an account, and dividends come into one.
+shares: [organisation, ledger, numbers, calculation, products, clients, accounts]
+# Vaults and drawers. Payments of clients take and give their cash here.
+cash: [organisation, access, ledger]
+# Short names with which clients are paid, extra numbers of an account, and
+# names that only the client sees.
+aliases: [organisation, messages, access, numbers, clients, accounts, partners]
+# Clients at the counter: a payment changes the drawer, the account and the
+# ledger together.
+counter: [organisation, access, ledger, products, clients, accounts, cash, loans, aliases]
+# Money sent by name: cash comes in at one branch and goes out at another.
+remittances: [organisation, messages, access, ledger, numbers, clients, accounts, cash, watch]
+# Statements of banks beside the ledger. How a file is read, imports know.
+matching: [organisation, ledger]
+# Banks, switches, mobile money and billers with which payments are exchanged,
+# and what is set for each.
+partners: [organisation, ledger]
+# Payments to other banks and wallets through partners. The counter asks for them.
+payments: [organisation, messages, access, ledger, accounts, counter, partners, forms, aliases]
+# What a payer fills in for a service of a partner.
+forms: [organisation, partners]
+# Menus of all portals and channels, and who sees what in them.
+menus: [organisation, access, clients, accounts, partners, payments, forms]
+# Guarantees and credit lines, which may become debts. Loans count them in.
+possible: [organisation, clients]
+# What is put aside for loans that may not be paid back.
+provisions: [organisation, ledger, calculation, products, loans]
+# What clients complain about, and who answers it until when.
+complaints: [organisation, messages, access, ledger, clients, accounts, files]
+# A report is seen by roles, and names offices and ledger accounts. Kept ones
+# lie where photos and papers are.
+reports: [organisation, messages, access, ledger, files]
+# What a row of a file means comes from outside, as with a job.
+imports: [organisation]
+# The steps of a job come from outside, so that jobs know no money.
+jobs: [organisation]
+approvals: [organisation, messages, access, files]
+# Applications for loans, and who counts as one borrower. A loan account begins
+# with an application that is ready; its money goes through savings accounts.
+loans: [organisation, ledger, numbers, products, calculation, clients, groups, collateral, watch, files, accounts, limits, possible]
+# Loans that are paid late: what is done next, and what the client promised. No
+# letter goes out while a complaint about a loan is open.
+recovery: [organisation, messages, access, clients, collateral, loans, complaints, files]
+# What loan officers collect outside the office. The teller books it.
+collections: [organisation, access, clients, groups, accounts, cash, loans, counter]
+# What is still to do after a client died.
+deaths: [organisation, clients, accounts, loans, files]
+# What rules find in payments, and the cases of the compliance office.
+monitoring: [organisation, messages, access, ledger, clients, accounts, files, cash, counter, remittances]
+# Ratios and reports that the authority wants. The figures come from the ledger
+# and from ready reports.
+authority: [organisation, messages, access, ledger, loans, reports]
+# The phones of clients: which one a client uses, how it is proved, and what
+# was done with it.
+devices: [organisation, messages, access, clients, accounts, files]

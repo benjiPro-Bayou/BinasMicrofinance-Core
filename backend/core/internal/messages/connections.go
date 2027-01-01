@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
@@ -49,12 +50,37 @@ func secretOf(institution string, name coreapi.ConnectionName) string {
 	return "message-" + institution + "/" + string(name)
 }
 
-// Connections gives all connections, also those that are not set up.
-func (m *Module) Connections(ctx context.Context, q database.Querier) ([]coreapi.Connection, error) {
-	installed, err := database.ReadInstallation(ctx, q)
+func hookSecret(id uuid.UUID) string { return "hook-" + id.String() }
+
+// Secrets are the passwords and keys for the connections and hooks.
+func (m *Module) Secrets(ctx context.Context, q database.Querier, institution string) ([]secrets.Secret, error) {
+	list, err := m.Connections(ctx, q)
 	if err != nil {
 		return nil, err
 	}
+	kinds := map[coreapi.ConnectionName]secrets.Secret{
+		coreapi.ConnectionNameSms:       {Text: "Key of the SMS company", Fields: []string{"key"}, UsedBy: []string{"message"}},
+		coreapi.ConnectionNameSmsSecond: {Text: "Key of the second SMS company", Fields: []string{"key"}, UsedBy: []string{"message"}},
+		coreapi.ConnectionNameEmail:     {Text: "Access to the mail server", Fields: []string{"username", "password"}, UsedBy: []string{"message"}},
+		coreapi.ConnectionNameFiles:     {Text: "Access to the file storage", Fields: []string{"access_key", "secret_key"}, UsedBy: []string{"core"}},
+	}
+	var all []secrets.Secret
+	for _, c := range list {
+		s := kinds[c.Name]
+		s.Name, s.Base = string(c.Name), secretOf(institution, c.Name)
+		s.Needed = c.Sender != coreapi.ConnectionSenderNone && c.Sender != coreapi.ConnectionSenderTest
+		all = append(all, s)
+	}
+	hooks, err := hooks(ctx, q)
+	for _, h := range hooks {
+		all = append(all, secrets.Secret{Name: hookSecret(h.Id), Text: "Signature for " + h.Name, Base: "message-" + institution + "/" + hookSecret(h.Id),
+			Fields: []string{"key"}, UsedBy: []string{"message"}, Needed: h.Active})
+	}
+	return all, err
+}
+
+// Connections gives all connections, also those that are not set up.
+func (m *Module) Connections(ctx context.Context, q database.Querier) ([]coreapi.Connection, error) {
 	rows, err := q.Query(ctx, `
 		SELECT name, version, sender, address, port, encryption, from_name, from_address, bucket, reports FROM messages.connection`)
 	if err != nil {
@@ -72,7 +98,6 @@ func (m *Module) Connections(ctx context.Context, q database.Querier) ([]coreapi
 		if i := slices.IndexFunc(saved, func(s coreapi.Connection) bool { return s.Name == name }); i >= 0 {
 			c = saved[i]
 		}
-		c.Secret = "secret/" + secretOf(installed.Institution, name)
 		c.TestSender = m.cfg.TestSender && name != coreapi.ConnectionNameFiles
 		list = append(list, c)
 	}
@@ -242,7 +267,11 @@ func (m *Module) testFiles(ctx context.Context, i Institution, c coreapi.Connect
 	if c.Sender != coreapi.ConnectionSenderS3 {
 		return inside.Sent{Problem: "not_set_up"}
 	}
-	access, err := i.Vault.Secret(ctx, secretOf(i.Code, c.Name))
+	place, err := secrets.Places(ctx, i.Pool)
+	if err != nil {
+		return inside.Sent{Problem: "no_access"}
+	}
+	access, err := i.Vault.Secret(ctx, place(string(c.Name), secretOf(i.Code, c.Name)))
 	if err != nil {
 		return inside.Sent{Problem: "no_access"}
 	}
@@ -291,7 +320,6 @@ func (m *Module) Hooks(ctx context.Context, i Institution) (coreapi.HookList, er
 	}
 	for n := range list {
 		h := &list[n]
-		h.Secret = "secret/message-" + i.Code + "/hook-" + h.Id.String()
 		for _, s := range states {
 			if s.ID == h.Id {
 				h.LastGood, h.FailingSince, h.Problem = s.LastGood, s.Failing, filled(s.Problem)

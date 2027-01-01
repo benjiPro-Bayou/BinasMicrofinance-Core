@@ -3,6 +3,7 @@ package messages
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"regexp"
 	"slices"
@@ -14,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"binascore.local/backend/core/internal/organisation"
+	"binascore.local/backend/core/internal/secrets"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/audit"
 	"binascore.local/backend/platform/change"
@@ -36,6 +38,10 @@ func (k Kind) check(first []string, second string, after int) error {
 		}
 	}
 	switch {
+	case k.Optional && len(first) == 0:
+		if second != "" {
+			return httpapi.Wrong("second", "second_off", "a message that is switched off has no second way")
+		}
 	case len(first) == 0:
 		return httpapi.Wrong("first", "field_missing", "this field is empty")
 	case second != "" && (after < 10 || after > 86400):
@@ -105,7 +111,7 @@ func (m *Module) rule(ctx context.Context, q database.Querier, k Kind) (rule, er
 
 func (r rule) shown(k Kind) coreapi.MessageKind {
 	s := coreapi.MessageKind{Kind: k.Kind, Name: k.Name, Group: k.Group, Class: coreapi.MessageKindClass(k.Class), Version: r.version,
-		TextVersion: r.textVersion, SecondAfter: r.after, First: []coreapi.MessageChannel{}, Ready: []string{}}
+		TextVersion: r.textVersion, SecondAfter: r.after, CanBeOff: k.Optional, First: []coreapi.MessageChannel{}, Ready: []string{}}
 	for _, c := range r.first {
 		s.First = append(s.First, coreapi.MessageChannel(c))
 	}
@@ -182,7 +188,7 @@ func (m *Module) SaveKind(ctx context.Context, tx pgx.Tx, c change.Record, kind 
 	if !known {
 		return 0, record.NotFound
 	}
-	var first []string
+	first := []string{}
 	for _, w := range in.First {
 		first = append(first, string(w))
 	}
@@ -324,10 +330,19 @@ func (m *Module) Settings(ctx context.Context, q database.Querier) (inside.Messa
 	if err != nil {
 		return s, err
 	}
+	installed, err := database.ReadInstallation(ctx, q)
+	if err != nil {
+		return s, err
+	}
+	place, err := secrets.Places(ctx, q)
+	if err != nil {
+		return s, err
+	}
 	for _, c := range connections {
 		if c.Name != coreapi.ConnectionNameFiles && c.Sender != coreapi.ConnectionSenderNone {
 			s.Connections = append(s.Connections, inside.Connection{Name: string(c.Name), Sender: string(c.Sender), Address: c.Address, Port: c.Port,
-				Encryption: string(c.Encryption), FromName: c.FromName, FromAddress: c.FromAddress, Reports: c.Reports})
+				Encryption: string(c.Encryption), FromName: c.FromName, FromAddress: c.FromAddress, Reports: c.Reports,
+				Secret: place(string(c.Name), secretOf(installed.Institution, c.Name))})
 		}
 	}
 	hooks, err := hooks(ctx, q)
@@ -336,7 +351,8 @@ func (m *Module) Settings(ctx context.Context, q database.Querier) (inside.Messa
 	}
 	for _, h := range hooks {
 		if h.Active {
-			s.Hooks = append(s.Hooks, inside.Hook{ID: h.Id, Name: h.Name, Address: h.Address, Events: h.Events})
+			s.Hooks = append(s.Hooks, inside.Hook{ID: h.Id, Name: h.Name, Address: h.Address, Events: h.Events,
+				Secret: place(hookSecret(h.Id), "message-"+installed.Institution+"/"+hookSecret(h.Id))})
 		}
 	}
 	return s, nil
@@ -433,4 +449,15 @@ func (m *Module) Today(ctx context.Context, i Institution) (coreapi.DeliveryCoun
 	defer cancel()
 	c, err := inside.Ask[inside.DayCount](ctx, m.message, i, "GET", "/deliveries/today", nil)
 	return coreapi.DeliveryCount{Sent: c.Sent, Delivered: c.Delivered, Second: c.Second, Failed: c.Failed}, away(err)
+}
+
+// Texts gives the text of a message in all languages that have one, for a
+// module that lets somebody change it for one time.
+func (m *Module) Texts(ctx context.Context, q database.Querier, kind string) ([]coreapi.MessageText, error) {
+	k, known := m.find(kind)
+	if !known {
+		return nil, fmt.Errorf("messages: there is no %q", kind)
+	}
+	r, err := m.rule(ctx, q, k)
+	return r.texts, err
 }

@@ -1,0 +1,336 @@
+[
+{"menu":"teller","name":"Teller","for":"staff","portal":"branch","color":"#0C5A94","work":"cash.counter.open","sections":[
+  {"name":"My drawer","icon":"House","pages":[
+    {"screen":"/teller","name":"My drawer"}
+  ]},
+  {"name":"Counter","icon":"ArrowDownToLine","pages":[
+    {"screen":"/teller/deposit","name":"Deposit","sees":["counter.deposit.make"]},
+    {"screen":"/teller/withdrawal","name":"Withdrawal","sees":["counter.withdrawal.make"]},
+    {"screen":"/teller/loan-payment","name":"Loan payment","sees":["counter.loan.make"]},
+    {"screen":"/teller/collection-sheets","name":"Collection sheets","sees":["collections.sheet.receive"]},
+    {"screen":"/teller/transfer","name":"Transfer","sees":["counter.transfer.make"]},
+    {"screen":"/teller/other-bank","name":"To another bank","sees":["payments.payment.view"]},
+    {"screen":"/teller/bills","name":"Bills","sees":["payments.payment.view"]},
+    {"screen":"/teller/exchange","name":"Exchange","waits":"Currency exchange"},
+    {"screen":"/teller/cash-salary","name":"Cash salary","waits":"Salaries"},
+    {"screen":"/teller/remittance","name":"Remittance","sees":["remittances.remittance.view"]},
+    {"screen":"/teller/new-savings","name":"New savings","sees":["counter.opening.make"]}
+  ]},
+  {"name":"Cash","icon":"Coins","pages":[
+    {"screen":"/teller/cash-count","name":"Cash count","sees":["cash.counter.view"]},
+    {"screen":"/teller/to-accept","name":"To accept","sees":["cash.counter.view"]},
+    {"screen":"/teller/vault-requests","name":"Vault requests","sees":["cash.counter.view"]},
+    {"screen":"/teller/teller-to-teller","name":"Teller to teller","sees":["cash.counter.view"]}
+  ]},
+  {"name":"Transactions","icon":"History","pages":[
+    {"screen":"/teller/transactions","name":"Transactions","sees":["counter.payment.view"]},
+    {"screen":"/teller/reversals","name":"Reversals","sees":["counter.payment.undo"]},
+    {"screen":"/teller/returned-cheques","name":"Returned cheques","sees":["counter.cheque.view"]}
+  ]},
+  {"name":"My requests","icon":"Inbox","pages":[
+    {"screen":"/teller/to-check","name":"My requests"}
+  ]},
+  {"name":"End of day","icon":"Moon","pages":[
+    {"screen":"/teller/end-of-day","name":"End of day","sees":["cash.counter.view"]}
+  ]}
+]},
+{"menu":"supervisor","name":"Supervisor","for":"staff","portal":"branch","color":"#0C5A94","work":"cash.vault.give","sections":[
+  {"name":"To check","icon":"Inbox","pages":[
+    {"screen":"/supervisor/to-check","name":"To check"}
+  ]},
+  {"name":"Tellers","icon":"Monitor","pages":[
+    {"screen":"/supervisor/tellers","name":"Tellers","sees":["cash.drawer.view"]},
+    {"screen":"/supervisor/payments","name":"Payments","sees":["counter.payment.view"]},
+    {"screen":"/supervisor/small-withdrawals","name":"Small withdrawals","sees":["counter.unchecked.view"]}
+  ]},
+  {"name":"Cashiers","icon":"CalendarRange","pages":[
+    {"screen":"/supervisor/cashiers","name":"Cashiers","sees":["cash.drawer.view"]}
+  ]},
+  {"name":"Vault","icon":"Vault","pages":[
+    {"screen":"/supervisor/vault","name":"Vault","sees":["cash.vault.view"]},
+    {"screen":"/supervisor/cash-book","name":"Cash book","sees":["cash.vault.view"]}
+  ]},
+  {"name":"Reports","icon":"FileChartColumn","pages":[
+    {"screen":"/supervisor/reports","name":"Reports","sees":["reports.report.view"]}
+  ]}
+]},
+{"menu":"branch-manager","name":"Branch manager","for":"staff","portal":"branch","color":"#1E3A8A","work":"committee.meeting.save","sections":[
+  {"name":"Home","icon":"House","pages":[
+    {"screen":"/branch-manager","name":"Home"}
+  ]},
+  {"name":"Approvals","icon":"Inbox","pages":[
+    {"screen":"/branch-manager/to-check","name":"All"},
+    {"screen":"/branch-manager/clients","name":"Clients","sees":["clients.client.view"]},
+    {"screen":"/branch-manager/loans","name":"Loans","sees":["loans.application.view"]},
+    {"screen":"/branch-manager/payouts","name":"Payouts","sees":["loans.account.view"]},
+    {"screen":"/branch-manager/new-terms","name":"New terms","sees":["loans.account.view"]},
+    {"screen":"/branch-manager/committee","name":"Committee","sees":["committee.meeting.view"]},
+    {"screen":"/branch-manager/exchange","name":"Exchange","waits":"Currency exchange"},
+    {"screen":"/branch-manager/companies","name":"Companies","waits":"Companies"}
+  ]},
+  {"name":"Portfolio","icon":"TriangleAlert","pages":[
+    {"screen":"/branch-manager/portfolio-at-risk","name":"Portfolio at risk","sees":["loans.account.view"]},
+    {"screen":"/branch-manager/loan-officers","name":"Loan officers","sees":["clients.officer.view"]},
+    {"screen":"/branch-manager/move-clients","name":"Move clients","sees":["clients.officer.view"]}
+  ]},
+  {"name":"Branch","icon":"Vault","pages":[
+    {"screen":"/branch-manager/branch-cash","name":"Branch cash","sees":["cash.vault.view"]},
+    {"screen":"/branch-manager/small-withdrawals","name":"Small withdrawals","sees":["counter.unchecked.view"]},
+    {"screen":"/branch-manager/limits-and-blocks","name":"Limits and blocks","sees":["limits.limit.view"]}
+  ]},
+  {"name":"Reports","icon":"FileChartColumn","pages":[
+    {"screen":"/branch-manager/reports","name":"Reports","sees":["reports.report.view"]}
+  ]}
+]},
+{"menu":"back-office","name":"Back office","for":"staff","portal":"office","color":"#1D4ED8","sections":[
+  {"name":"Home","icon":"House","pages":[
+    {"screen":"/back-office","name":"Home","sees":["reports.report.view","clients.client.view"]}
+  ]},
+  {"name":"Clients","icon":"Users","pages":[
+    {"screen":"/back-office/clients","name":"Clients","sees":["clients.client.view"]},
+    {"screen":"/back-office/groups","name":"Groups","sees":["groups.group.view"]},
+    {"screen":"/back-office/centers","name":"Centers","sees":["groups.group.view"]},
+    {"screen":"/back-office/complaints","name":"Complaints","sees":["complaints.complaint.view"]},
+    {"screen":"/back-office/deaths","name":"Deaths","sees":["deaths.case.view"]},
+    {"screen":"/back-office/bulk-notifications","name":"Bulk notifications","waits":"a later stage"}
+  ]},
+  {"name":"Loans","icon":"HandCoins","pages":[
+    {"screen":"/back-office/loans","name":"Loans","sees":["loans.account.view"]},
+    {"screen":"/back-office/collection-sheets","name":"Collection sheets","sees":["collections.sheet.view"]},
+    {"screen":"/back-office/late-loans","name":"Late loans","sees":["recovery.loan.view"]},
+    {"screen":"/back-office/loan-applications","name":"Loan applications","sees":["loans.application.view"]},
+    {"screen":"/back-office/loan-calculator","name":"Loan calculator","sees":["products.calculator.use"]}
+  ]},
+  {"name":"Savings","icon":"PiggyBank","pages":[
+    {"screen":"/back-office/savings","name":"Savings","sees":["accounts.account.view"]},
+    {"screen":"/back-office/fixed-deposits","name":"Fixed deposits","sees":["accounts.account.view"]},
+    {"screen":"/back-office/recurring-deposits","name":"Recurring deposits","sees":["accounts.account.view"]},
+    {"screen":"/back-office/shares","name":"Shares","sees":["shares.account.view"]},
+    {"screen":"/back-office/unclaimed-money","name":"Unclaimed money","sees":["accounts.handover.view"]}
+  ]},
+  {"name":"Payments","icon":"ArrowLeftRight","pages":[
+    {"screen":"/back-office/transfers","name":"Transfers","sees":["accounts.transfer.make"]},
+    {"screen":"/back-office/standing-instructions","name":"Standing instructions","sees":["accounts.account.view"]},
+    {"screen":"/back-office/remittances","name":"Remittances","sees":["remittances.remittance.view","remittances.rule.view"]},
+    {"screen":"/back-office/currency-exchange","name":"Currency exchange","waits":"a later stage"}
+  ]},
+  {"name":"Companies","icon":"Building","pages":[
+    {"screen":"/back-office/companies","name":"Companies","waits":"a later stage"},
+    {"screen":"/back-office/salary-and-bulk-files","name":"Salary and bulk files","waits":"a later stage"}
+  ]},
+  {"name":"To check","icon":"Inbox","pages":[
+    {"screen":"/back-office/to-check","name":"To check"}
+  ]},
+  {"name":"Reports","icon":"FileChartColumn","pages":[
+    {"screen":"/back-office/reports","name":"Reports","sees":["reports.report.view"]},
+    {"screen":"/back-office/one-report","name":"One report","sees":["reports.report.view"]}
+  ]}
+]},
+{"menu":"accounting","name":"Accounting","for":"staff","portal":"office","color":"#3538A5","sections":[
+  {"name":"Home","icon":"House","pages":[
+    {"screen":"/accounting","name":"Home","sees":["reports.report.view"]}
+  ]},
+  {"name":"Journal","icon":"BookOpen","pages":[
+    {"screen":"/accounting/entries","name":"Entries","sees":["ledger.entry.view"]},
+    {"screen":"/accounting/new-entry","name":"New entry","sees":["ledger.entry.view"]},
+    {"screen":"/accounting/frequent-postings","name":"Frequent postings","sees":["ledger.rule.view"]}
+  ]},
+  {"name":"Ledger","icon":"ListTree","pages":[
+    {"screen":"/accounting/chart-of-accounts","name":"Chart of accounts","sees":["ledger.account.view"]},
+    {"screen":"/accounting/accounting-rules","name":"Accounting rules","sees":["ledger.rule.view"]},
+    {"screen":"/accounting/activity-mappings","name":"Activity mappings","sees":["ledger.mapping.view"]},
+    {"screen":"/accounting/opening-balances","name":"Opening balances","sees":["ledger.entry.view"]},
+    {"screen":"/accounting/borrowing-and-assets","name":"Borrowing and assets","waits":"a later stage"}
+  ]},
+  {"name":"Settlement","icon":"GitCompare","pages":[
+    {"screen":"/accounting/prefunded-accounts","name":"Prefunded accounts","sees":["payments.money.view"]},
+    {"screen":"/accounting/partner-payments","name":"Partner payments","sees":["payments.payment.view"]},
+    {"screen":"/accounting/partner-settlement","name":"Partner settlement","sees":["payments.settlement.view"]},
+    {"screen":"/accounting/partner-matching","name":"Partner matching","sees":["matching.line.view"]},
+    {"screen":"/accounting/billers","name":"Billers","sees":["payments.settlement.view"]},
+    {"screen":"/accounting/companies","name":"Companies","waits":"a later stage"},
+    {"screen":"/accounting/suspense","name":"Suspense","sees":["ledger.suspense.view","ledger.statement.view"]}
+  ]},
+  {"name":"Currency","icon":"Banknote","pages":[
+    {"screen":"/accounting/exchange-rates","name":"Exchange rates","waits":"a later stage"},
+    {"screen":"/accounting/currency-positions","name":"Currency positions","waits":"a later stage"},
+    {"screen":"/accounting/revaluation","name":"Revaluation","waits":"a later stage"}
+  ]},
+  {"name":"Period end","icon":"CalendarCheck","pages":[
+    {"screen":"/accounting/accruals","name":"Accruals","waits":"a later stage"},
+    {"screen":"/accounting/provisions","name":"Provisions","sees":["provisions.month.view"]},
+    {"screen":"/accounting/possible-debts","name":"Possible debts","sees":["possible.debt.view"]},
+    {"screen":"/accounting/closures","name":"Closures","sees":["ledger.closing.view","ledger.year.view"]}
+  ]},
+  {"name":"Reports","icon":"FileChartColumn","pages":[
+    {"screen":"/accounting/all-reports","name":"All reports","sees":["reports.report.view"]},
+    {"screen":"/accounting/trial-balance","name":"Trial balance","sees":["ledger.statement.view","reports.report.view"]},
+    {"screen":"/accounting/balance-sheet","name":"Balance sheet","sees":["ledger.statement.view","reports.report.view"]},
+    {"screen":"/accounting/income-statement","name":"Income statement","sees":["ledger.statement.view","reports.report.view"]}
+  ]},
+  {"name":"To check","icon":"Inbox","pages":[
+    {"screen":"/accounting/to-check","name":"To check"}
+  ]}
+]},
+{"menu":"administration","name":"Administration","for":"staff","portal":"office","color":"#27507F","sections":[
+  {"name":"Home","icon":"House","pages":[
+    {"screen":"/administration","name":"Home","sees":["access.user.view","organisation.office.view","jobs.job.view","secrets.secret.view","setup.step.view"]}
+  ]},
+  {"name":"Products","icon":"Package","pages":[
+    {"screen":"/administration/loans","name":"Loans","sees":["products.product.view"]},
+    {"screen":"/administration/savings","name":"Savings","sees":["products.product.view"]},
+    {"screen":"/administration/deposits","name":"Deposits","sees":["products.product.view"]},
+    {"screen":"/administration/shares","name":"Shares","sees":["products.product.view"]},
+    {"screen":"/administration/charges","name":"Charges","sees":["products.price.view"]},
+    {"screen":"/administration/loan-types","name":"Loan types","waits":"a later stage"},
+    {"screen":"/administration/account-types","name":"Account types","waits":"a later stage"},
+    {"screen":"/administration/calculation","name":"Calculation","sees":["products.price.view"]},
+    {"screen":"/administration/all-products","name":"All","sees":["products.product.view","products.price.view","products.risk.view"]}
+  ]},
+  {"name":"Organization","icon":"Building2","pages":[
+    {"screen":"/administration/offices","name":"Offices","sees":["organisation.office.view"]},
+    {"screen":"/administration/office-limits","name":"Office limits","sees":["limits.limit.view"]},
+    {"screen":"/administration/client-blocks","name":"Client blocks","sees":["limits.block.view"]},
+    {"screen":"/administration/employees","name":"Employees","sees":["organisation.employee.view"]},
+    {"screen":"/administration/countries","name":"Countries","sees":["organisation.country.view"]},
+    {"screen":"/administration/currencies","name":"Currencies","sees":["organisation.currency.view"]},
+    {"screen":"/administration/exchange-rules","name":"Exchange rules","waits":"a later stage"},
+    {"screen":"/administration/all-organization","name":"All","sees":["organisation.fund.view","organisation.payment_type.view","organisation.holiday.view","access.setting.view","imports.file.view"]}
+  ]},
+  {"name":"Partners","icon":"Plug","pages":[
+    {"screen":"/administration/integrations","name":"Integrations","sees":["partners.partner.view","partners.bank.view"]},
+    {"screen":"/administration/menu-builder","name":"Menu builder","waits":"a later stage"},
+    {"screen":"/administration/message-texts","name":"Message texts","sees":["messages.rule.view"]},
+    {"screen":"/administration/account-numbers","name":"Account numbers","sees":["numbers.format.view"]},
+    {"screen":"/administration/alias","name":"Alias","sees":["aliases.alias.view","aliases.rule.view"]},
+    {"screen":"/administration/corporate-services","name":"Corporate services","waits":"a later stage"}
+  ]},
+  {"name":"Users","icon":"UserCog","pages":[
+    {"screen":"/administration/users","name":"Users","sees":["access.user.view"]},
+    {"screen":"/administration/roles","name":"Roles","sees":["access.matrix.view"]},
+    {"screen":"/administration/maker-and-checker","name":"Maker and checker","sees":["approvals.rule.view","approvals.times.view","approvals.stand_in.view","approvals.report.view","counter.rule.view"]},
+    {"screen":"/administration/access-review","name":"Access review","sees":["access.review.view"]}
+  ]},
+  {"name":"Security","icon":"Shield","pages":[
+    {"screen":"/administration/security-settings","name":"Security settings","sees":["access.setting.view"]},
+    {"screen":"/administration/secrets-vault","name":"Secrets vault","sees":["secrets.secret.view"]},
+    {"screen":"/administration/staff-sessions","name":"Staff sessions","sees":["access.session.view","access.emergency.view"]},
+    {"screen":"/administration/client-phones","name":"Client phones","sees":["devices.phone.view"]},
+    {"screen":"/administration/audit-trail","name":"Audit trail","sees":["audit.line.view"]}
+  ]},
+  {"name":"System","icon":"Settings","pages":[
+    {"screen":"/administration/reports","name":"Reports","sees":["reports.definition.view","reports.run.view"]},
+    {"screen":"/administration/jobs","name":"Jobs","sees":["jobs.job.view"]},
+    {"screen":"/administration/data-tables","name":"Data tables","sees":["products.form.view"]},
+    {"screen":"/administration/setup-wizard","name":"Setup wizard","sees":["setup.step.view"]},
+    {"screen":"/administration/theme","name":"Theme","sees":["organisation.theme.save"]},
+    {"screen":"/administration/all-system","name":"All","sees":["organisation.setting.view","messages.connection.view","messages.hook.view","products.form.view","access.system.view","menus.menu.view","menus.form.view"]}
+  ]},
+  {"name":"To check","icon":"Inbox","pages":[
+    {"screen":"/administration/to-check","name":"To check"}
+  ]}
+]},
+{"menu":"compliance","name":"Compliance","for":"staff","portal":"office","color":"#2B5C9E","sections":[
+  {"name":"Cases","icon":"Inbox","pages":[
+    {"screen":"/compliance/cases","name":"Cases","sees":["monitoring.alert.view","monitoring.case.view","monitoring.payment.view","monitoring.large.view"]}
+  ]},
+  {"name":"Watch list","icon":"ShieldAlert","pages":[
+    {"screen":"/compliance/watch-list","name":"Watch list","sees":["watch.list.view","watch.hit.view"]}
+  ]},
+  {"name":"Limits","icon":"Gauge","pages":[
+    {"screen":"/compliance/limits-and-ratios","name":"Limits and ratios","sees":["authority.ratio.view"]}
+  ]},
+  {"name":"Reports","icon":"FileChartColumn","pages":[
+    {"screen":"/compliance/reports","name":"Reports","sees":["authority.report.view"]}
+  ]},
+  {"name":"Rules","icon":"Settings","pages":[
+    {"screen":"/compliance/rules","name":"Rules","sees":["clients.rule.view","monitoring.rule.view"]}
+  ]},
+  {"name":"To check","icon":"Inbox","pages":[
+    {"screen":"/compliance/to-check","name":"To check"}
+  ]}
+]},
+{"menu":"client-app","name":"Client mobile app","for":"clients","sections":[
+  {"name":"Transfers","icon":"ArrowLeftRight","pages":[
+    {"screen":"send-here","name":"To a client here","icon":"Users","waits":"a later stage"},
+    {"screen":"send-own","name":"Between own accounts","icon":"ArrowLeftRight","waits":"a later stage"},
+    {"screen":"send-bank","name":"To another bank","icon":"Landmark","waits":"a later stage"},
+    {"screen":"send-alias","name":"To an alias","icon":"AtSign","waits":"a later stage"},
+    {"screen":"scan","name":"Scan a QR code","icon":"ScanLine","waits":"a later stage"},
+    {"screen":"my-qr","name":"My QR code","icon":"QrCode","waits":"a later stage"}
+  ]},
+  {"name":"Bills","icon":"Receipt","pages":[
+    {"screen":"bills","name":"Pay a bill","icon":"Receipt","waits":"a later stage"},
+    {"screen":"airtime","name":"Airtime","icon":"Smartphone","waits":"a later stage"}
+  ]},
+  {"name":"Accounts","icon":"Wallet","pages":[
+    {"screen":"accounts","name":"Accounts","icon":"Wallet","waits":"a later stage"},
+    {"screen":"cards","name":"Account cards","icon":"CreditCard","waits":"a later stage"},
+    {"screen":"statement","name":"Statement","icon":"FileText","waits":"a later stage"},
+    {"screen":"activity","name":"Activity","icon":"History","waits":"a later stage"},
+    {"screen":"budgets","name":"Budgets","icon":"ChartPie","waits":"a later stage"},
+    {"screen":"savings-new","name":"New savings","icon":"PiggyBank","waits":"a later stage"},
+    {"screen":"deposit-new","name":"New deposit","icon":"PiggyBank","waits":"a later stage"},
+    {"screen":"shares","name":"Shares","icon":"ChartLine","waits":"a later stage"}
+  ]},
+  {"name":"Loans","icon":"HandCoins","pages":[
+    {"screen":"loan","name":"My loan","icon":"HandCoins","waits":"a later stage"},
+    {"screen":"loan-apply","name":"Ask for a loan","icon":"FilePlus","waits":"a later stage"},
+    {"screen":"loan-calculator","name":"Loan calculator","icon":"Calculator","waits":"a later stage"},
+    {"screen":"applications","name":"Applications","icon":"ClipboardList","waits":"a later stage"}
+  ]},
+  {"name":"More","icon":"LayoutGrid","pages":[
+    {"screen":"mini-apps","name":"Mini apps","icon":"LayoutGrid","waits":"a later stage"},
+    {"screen":"exchange","name":"Currency exchange","icon":"Banknote","waits":"a later stage"},
+    {"screen":"branches","name":"Branches","icon":"MapPin","waits":"a later stage"},
+    {"screen":"complaints","name":"Help and complaints","icon":"MessageCircle","waits":"a later stage"},
+    {"screen":"alias","name":"My alias","icon":"AtSign","waits":"a later stage"},
+    {"screen":"phones","name":"My phones","icon":"Smartphone","waits":"a later stage"}
+  ]}
+]},
+{"menu":"online-banking","name":"Online banking","for":"clients","sections":[
+  {"name":"Accounts","icon":"Wallet","pages":[
+    {"screen":"accounts","name":"Accounts","icon":"Wallet","waits":"a later stage"},
+    {"screen":"statement","name":"Statement","icon":"FileText","waits":"a later stage"}
+  ]},
+  {"name":"Pay","icon":"ArrowLeftRight","pages":[
+    {"screen":"send-here","name":"To a client here","icon":"Users","waits":"a later stage"},
+    {"screen":"send-own","name":"Between own accounts","icon":"ArrowLeftRight","waits":"a later stage"},
+    {"screen":"send-bank","name":"To another bank","icon":"Landmark","waits":"a later stage"},
+    {"screen":"bills","name":"Pay a bill","icon":"Receipt","waits":"a later stage"}
+  ]},
+  {"name":"Loans","icon":"HandCoins","pages":[
+    {"screen":"loan","name":"My loan","icon":"HandCoins","waits":"a later stage"},
+    {"screen":"loan-apply","name":"Ask for a loan","icon":"FilePlus","waits":"a later stage"}
+  ]},
+  {"name":"Help","icon":"MessageCircle","pages":[
+    {"screen":"complaints","name":"Help and complaints","icon":"MessageCircle","waits":"a later stage"}
+  ]}
+]},
+{"menu":"field-app","name":"Field officer app","for":"staff","sections":[
+  {"name":"My day","icon":"CalendarCheck","pages":[
+    {"screen":"day","name":"My day","icon":"CalendarCheck","waits":"a later stage"},
+    {"screen":"collect","name":"Collection sheets","icon":"ClipboardList","waits":"a later stage"},
+    {"screen":"visits","name":"Visits","icon":"MapPin","waits":"a later stage"}
+  ]},
+  {"name":"Clients","icon":"Users","pages":[
+    {"screen":"clients","name":"Clients","icon":"Users","waits":"a later stage"},
+    {"screen":"client-new","name":"New client","icon":"UserPlus","waits":"a later stage"},
+    {"screen":"survey","name":"Survey","icon":"ClipboardList","waits":"a later stage"}
+  ]},
+  {"name":"Loans","icon":"HandCoins","pages":[
+    {"screen":"loan-apply","name":"Loan application","icon":"FilePlus","waits":"a later stage"},
+    {"screen":"late-loans","name":"Late loans","icon":"TriangleAlert","waits":"a later stage"}
+  ]}
+]},
+{"menu":"ussd","name":"USSD","for":"clients","sections":[
+  {"name":"Binas","icon":"Hash","pages":[
+    {"screen":"balance","name":"Balance","icon":"Wallet","waits":"a later stage"},
+    {"screen":"statement","name":"Last payments","icon":"History","waits":"a later stage"},
+    {"screen":"send-here","name":"Send money","icon":"ArrowLeftRight","waits":"a later stage"},
+    {"screen":"airtime","name":"Airtime","icon":"Smartphone","waits":"a later stage"},
+    {"screen":"bills","name":"Pay a bill","icon":"Receipt","waits":"a later stage"},
+    {"screen":"pin","name":"Change PIN","icon":"KeyRound","waits":"a later stage"}
+  ]}
+]}
+]

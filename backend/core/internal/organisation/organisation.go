@@ -8,10 +8,7 @@ package organisation
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"iter"
 
 	"github.com/google/uuid"
@@ -45,6 +42,7 @@ func Actions() []action.Definition {
 	list := []action.Definition{
 		{Name: "organisation.office.move", Kind: action.Change, Text: "Move an office to another office from a date"},
 		{Name: "organisation.office.close", Kind: action.Change, Text: "Close an office"},
+		{Name: "organisation.theme.save", Kind: action.Change, Text: "Change the color and the logo"},
 		{Name: "organisation.country_tax.save", Kind: action.Change, Text: "Set tax and pension of a country", Needs: []action.Name{"organisation.country.view"}},
 	}
 	// What a form offers to choose from.
@@ -89,13 +87,33 @@ func HoldBusinessDate(ctx context.Context, tx pgx.Tx) (day.Date, error) {
 	return store.BusinessDate(ctx, tx)
 }
 
+// NextBusinessDate moves the business date by one day. Only the day end calls
+// it, as its last step. It waits until every change that began on the old date
+// is saved, and the changes after it wait for the new date.
+func NextBusinessDate(ctx context.Context, tx pgx.Tx, c change.Record) error {
+	if err := store.HoldBusinessDateAlone(ctx, tx); err != nil {
+		return err
+	}
+	now, err := store.BusinessDate(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if now != c.BusinessDate {
+		return fmt.Errorf("the business date is %s and not %s", now, c.BusinessDate)
+	}
+	next := now.Add(1)
+	if err := store.MoveBusinessDate(ctx, tx, c.ID, next); err != nil {
+		return err
+	}
+	return audit.Changed(ctx, tx, c, audit.Line{Record: "organisation.business_date", Old: map[string]any{"date": now}, New: map[string]any{"date": next}})
+}
+
 // Currency gives a currency with the decimals and rounding set in the portal.
 func Currency(ctx context.Context, q database.Querier, code string) (money.Currency, error) {
 	return store.Currency(ctx, q, code)
 }
 
-// Start is what a new, empty database needs before the first start. A file
-// for Ethiopia is in deploy/start; another country is another file.
+// Start is what the offices of a new database begin with.
 type Start struct {
 	Name     string `json:"name"`
 	Currency struct {
@@ -115,19 +133,6 @@ type Start struct {
 		ExternalID string `json:"external_id"`
 	} `json:"head_office"`
 	PaymentTypes []coreapi.PaymentTypeInput `json:"payment_types"`
-}
-
-// ReadStart reads a start file and refuses a field it does not know.
-func ReadStart(r io.Reader) (s Start, err error) {
-	d := json.NewDecoder(r)
-	d.DisallowUnknownFields()
-	if err := d.Decode(&s); err != nil {
-		return s, fmt.Errorf("start file: %w", err)
-	}
-	if len(s.Levels) == 0 {
-		return s, errors.New("start file: it needs at least one office level")
-	}
-	return s, nil
 }
 
 // Install fills an empty database. It runs as the owner of the database, once.

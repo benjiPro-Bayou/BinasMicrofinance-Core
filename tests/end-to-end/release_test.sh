@@ -24,16 +24,21 @@ docker build -q -t binas-core:bad-never --build-arg READY=503 "$root/tests/end-t
 BINAS_PORT=$BINAS_PORT "$root/deploy/environments/new-copy.sh" test one > "$work/log" 2>&1 || { cat "$work/log"; fail "new copy"; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/v1/health/ready")" = 404 ] || fail "health is open to everybody"
 
+# For every request, Docker's port forwarder opens one more connection, and the
+# port of that one stays blocked for a minute. The short pause keeps the test
+# below the 28,000 ports of the machine; without it, the forwarder itself
+# refuses requests, whatever the release does.
 traffic() { # [address]: four senders until the file "stop" exists
   local address=${1:-$address}
   rm -f "$work/stop" "$work"/answers.*
   for n in 1 2 3 4; do
     while [ ! -e "$work/stop" ]; do
-      curl -s -o /dev/null --max-time 10 -H 'Host: localhost' -w '%{http_code}\n' "$address" || true
+      curl -s -o /dev/null --max-time 10 -H 'Host: localhost' -w '%{http_code} %{errormsg}\n' "$address" || true
+      sleep 0.02
     done > "$work/answers.$n" &
   done
 }
-settle() { touch "$work/stop"; wait; sort "$work"/answers.* | uniq -c | tr -s ' \n' ' '; }
+settle() { touch "$work/stop"; wait; sed 's/ $//' "$work"/answers.* | sort | uniq -c | tr -s ' \n' ' '; }
 
 echo "1. a good release while requests keep coming"
 traffic
@@ -67,14 +72,19 @@ done
 "$root/deploy/release/release.sh" test one > /dev/null 2>&1 && fail "a release started with one server down"
 compose start core-a > /dev/null 2>&1
 
-echo "5. a release of the office portal while people open pages"
-page=$(curl -s -H 'Host: localhost' "http://$BINAS_PORT/office/administration/offices")
-[[ $page == *"Offices"* ]] || fail "the portal shows no page"
+echo "5. a release of each portal while people open pages"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "http://$BINAS_PORT/other")" = 404 ] || fail "an unknown address answers"
-traffic "http://$BINAS_PORT/office/back-office"
-"$root/deploy/release/release.sh" test two office-portal > "$work/log" 2>&1 || { cat "$work/log"; fail "portal release"; }
-answers=$(settle)
-echo "   answers:$answers"
-[[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "pages were lost"
-[ "$(docker ps --filter name=binas-test-office --format '{{.Image}}' | sort -u)" = binas-office-portal:two ] || fail "the portal did not change"
+portal() { # name, a page and a word on it
+  local page answers
+  page=$(curl -s -H 'Host: localhost' "http://$BINAS_PORT/$1/$2")
+  [[ $page == *"$3"* ]] || fail "the $1 portal shows no page"
+  traffic "http://$BINAS_PORT/$1/$2"
+  "$root/deploy/release/release.sh" test two "$1-portal" > "$work/log" 2>&1 || { cat "$work/log"; fail "release of the $1 portal"; }
+  answers=$(settle)
+  echo "   $1, answers:$answers"
+  [[ $answers =~ ^\ [0-9]+\ 200\ $ ]] || fail "pages were lost"
+  [ "$(docker ps --filter "name=binas-test-$1" --format '{{.Image}}' | sort -u)" = "binas-$1-portal:two" ] || fail "the $1 portal did not change"
+}
+portal office administration/offices Offices
+portal branch teller/deposit Deposit
 echo "all five passed"

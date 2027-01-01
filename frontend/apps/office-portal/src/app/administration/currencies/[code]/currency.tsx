@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CheckField, Fields, Note, PageHead, SelectField, TextField } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../../core';
-import { useForm, useLoad, useSaving } from '../../../../shared/data';
-import { Form, Loaded } from '../../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { useForm, useLoad, useSaving } from '@binas/staff-web/data';
+import { Form, Loaded } from '@binas/staff-web/parts';
 import { uses } from '../currencies';
 
 type Currency = Schemas['Currency'];
@@ -31,7 +31,7 @@ function Edit({ currency: c, known, again }: { currency?: Currency; known: Curre
   const { f, set, setForm } = useForm({
     name: c?.name ?? '', symbol: c?.symbol ?? '', decimals: c?.decimals ?? 2, rounding: c?.rounding ?? ('half_up' as const), cash_step: c?.cash_step ?? '',
     uses: c?.uses ?? ([] as Use[]), notes: c?.notes.join(' ') ?? '', status: c?.status ?? ('draft' as const),
-  });
+  }, 'organisation.currency.save');
   // The names and decimals come from the browser as a proposal. A currency it does not know can be typed.
   const [world] = useState(() => {
     const names = new Intl.DisplayNames('en', { type: 'currency' });

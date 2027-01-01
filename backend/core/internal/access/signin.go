@@ -154,7 +154,7 @@ func (m *Module) Start(ctx context.Context, i *program.Institution, v Visitor, i
 		return step, Opened{}, err
 	}
 	name := cleanName(in.Username)
-	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2 AND u.kind = 'person'`, name)
 	if err != nil {
 		return step, Opened{}, err
 	}
@@ -435,7 +435,7 @@ func (m *Module) Forgotten(ctx context.Context, i *program.Institution, v Visito
 		return answer, err
 	}
 	name = cleanName(name)
-	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2 AND u.kind = 'person'`, name)
 	if err != nil {
 		return answer, err
 	}
@@ -484,7 +484,7 @@ func (m *Module) Choose(ctx context.Context, i *program.Institution, v Visitor, 
 	if err := checkPassword(g.r.Password, in.Password, name, institution.Name); err != nil {
 		return err
 	}
-	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2`, name)
+	a, known, err := one(ctx, i.Pool, g.r.today(), `u.username = $2 AND u.kind = 'person'`, name)
 	if err != nil {
 		return err
 	}

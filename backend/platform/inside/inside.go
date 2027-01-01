@@ -21,8 +21,8 @@ import (
 	"binascore.local/backend/platform/program"
 )
 
-// maxContent is enough for a page of messages.
-const maxContent = 8 << 20
+// maxContent is enough for a page of messages and for the file of a report.
+const maxContent = 48 << 20
 
 // Refusal is a no of the other program, with its reason.
 type Refusal struct {
@@ -54,6 +54,11 @@ type held struct {
 // CoreMessage is the key between the core and the message program.
 func CoreMessage() *Keys {
 	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-message" }}
+}
+
+// CoreReport is the key between the core and the report program.
+func CoreReport() *Keys {
+	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-report" }}
 }
 
 func (k *Keys) of(ctx context.Context, i *program.Institution, atMost time.Duration) (map[string]string, error) {
@@ -156,9 +161,9 @@ func Handle[In, Out any](d *Door, address string, do func(ctx context.Context, i
 type Other struct {
 	address string
 	keys    *Keys
-	http    *http.Client
 
 	mu     sync.Mutex
+	http   *http.Client // made at the first question
 	failed int
 	rest   time.Time
 }
@@ -169,10 +174,22 @@ const (
 )
 
 func NewOther(address string, keys *Keys) *Other {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.Proxy = nil // the programs stand in our own network
-	return &Other{address: strings.TrimSuffix(address, "/"), keys: keys, http: &http.Client{Transport: transport,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return &Other{address: strings.TrimSuffix(address, "/"), keys: keys}
+}
+
+// client trusts the authority from the settings of this program, which are
+// the same for every institution.
+func (o *Other) client(i *program.Institution) *http.Client {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.http == nil {
+		transport := http.DefaultTransport.(*http.Transport).Clone()
+		transport.Proxy = nil // the programs stand in our own network
+		transport.TLSClientConfig = i.Programs.Clone()
+		o.http = &http.Client{Transport: transport,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	}
+	return o.http
 }
 
 // Ask sends one request. The context says how long to wait.
@@ -190,7 +207,7 @@ func Ask[Out any](ctx context.Context, o *Other, i *program.Institution, method,
 		if keys, err = o.keys.of(ctx, i, atMost); err != nil {
 			return out, err
 		}
-		err = o.send(ctx, method, "/inside/"+i.Code+path, keys["key"], in, &out)
+		err = o.send(ctx, o.client(i), method, "/inside/"+i.Code+path, keys["key"], in, &out)
 		var no Refusal
 		if !errors.As(err, &no) || no.Status != http.StatusUnauthorized {
 			break // after a changed key, the newest one is read and tried once
@@ -208,7 +225,7 @@ func Ask[Out any](ctx context.Context, o *Other, i *program.Institution, method,
 	return out, err
 }
 
-func (o *Other) send(ctx context.Context, method, path, key string, in, out any) error {
+func (o *Other) send(ctx context.Context, client *http.Client, method, path, key string, in, out any) error {
 	var content io.Reader
 	if in != nil {
 		b, err := json.Marshal(in)
@@ -222,7 +239,7 @@ func (o *Other) send(ctx context.Context, method, path, key string, in, out any)
 		return err
 	}
 	r.Header.Set("Authorization", "Bearer "+key)
-	w, err := o.http.Do(r)
+	w, err := client.Do(r)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrAway, err)
 	}

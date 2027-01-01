@@ -32,6 +32,22 @@ const (
 	Guest Kind = "guest"
 )
 
+// Check says when a second person looks at a change.
+type Check string
+
+const (
+	// Before is the rule: nothing changes until somebody else approves. A new
+	// action starts with it because it is the empty value.
+	Before Check = ""
+	// Afterwards is for a stop: it works at once and is checked then.
+	Afterwards Check = "afterwards"
+	// Apart is for what has its own second person, or changes nothing.
+	Apart Check = "apart"
+	// Small is for cash at the counter: up to an amount that the back office
+	// set nobody looks at it, above it somebody does it before.
+	Small Check = "small"
+)
+
 type Definition struct {
 	Name Name
 	Kind Kind
@@ -41,6 +57,18 @@ type Definition struct {
 	// list of offices for the form of a user. Who has the action has them. The
 	// view of the same record always comes with it.
 	Needs []Name
+	// Check is empty for nearly everything. A test holds the few others.
+	Check Check
+	// People is the least number of persons who must check it, when it is more
+	// than one: a committee. No rule can go below it.
+	People int
+	// Votes says that each of them votes: one no does not end it, but as many
+	// as would have been needed for the yes.
+	Votes bool
+	// Secret stands on the view of a record. Who does not have this view does
+	// not even hear that such a record exists: not in the audit trail, and not
+	// in the counts of requests. No starting role gets it by "everything".
+	Secret bool
 }
 
 // Record is the first two parts, for example "ledger.journal_entry".
@@ -102,6 +130,21 @@ func (c *Catalogue) Rows() []Definition {
 	}
 	return slices.DeleteFunc(c.All(), func(d Definition) bool { return d.Kind == Own || d.Kind == Guest || inRow[d.Name] })
 }
+
+// Secret gives the records whose existence is hidden, without those that
+// somebody sees.
+func (c *Catalogue) Secret(sees func(view Name) bool) []string {
+	list := []string{}
+	for _, d := range c.All() {
+		if d.Secret && !sees(d.Name) {
+			list = append(list, d.Name.Record())
+		}
+	}
+	return list
+}
+
+// IsSecret says whether an action belongs to such a record.
+func (c *Catalogue) IsSecret(name Name) bool { return c.byName[Name(name.Record()+".view")].Secret }
 
 func (c *Catalogue) Find(name Name) (Definition, bool) {
 	d, ok := c.byName[name]

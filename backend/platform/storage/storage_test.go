@@ -99,3 +99,27 @@ func TestAFileThatStopsHalfwayIsNotSaved(t *testing.T) {
 		t.Errorf("saved %v, %v", names, err)
 	}
 }
+
+func TestAPlainFile(t *testing.T) {
+	b := bucket(t)
+	if err := b.Make(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Save(ctx, "a/b", []byte("photo")); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Save(ctx, "a/b", []byte("other")); err == nil {
+		t.Error("a file replaced another one")
+	}
+	if got, err := b.Load(ctx, "a/b"); err != nil || string(got) != "photo" {
+		t.Errorf("%q, %v", got, err)
+	}
+	for range 2 {
+		if err := b.Remove(ctx, "a/b"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := b.Load(ctx, "a/b"); !errors.Is(err, ErrMissing) {
+		t.Errorf("after it was removed: %v", err)
+	}
+}

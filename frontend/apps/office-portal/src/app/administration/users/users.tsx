@@ -4,20 +4,20 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Chip, FindField, PageHead, Pager, Pills, SearchBox, Table, Tabs, Tools, type Choice, type Tone } from '@binas/ui-web';
 import type { Schemas } from '@binas/api-client';
-import { core } from '../../../core';
-import { findOffices, useCalm, useLoad, usePages } from '../../../shared/data';
-import { newId } from '../../../shared/new-id';
-import { fullTime } from '../../../shared/parts';
+import { core } from '@binas/staff-web/core';
+import { findOffices, useCalm, useLoad, usePages } from '@binas/staff-web/data';
+import { newId } from '@binas/staff-web/new-id';
+import { fullTime } from '@binas/staff-web/parts';
 import { CodeWent } from './code-went';
 import { UserForm } from './user-form';
-import { Can } from '../../../shared/me';
+import { Can } from '@binas/staff-web/me';
 
 type State = Schemas['UserState'];
 const states: Record<State, [string, Tone]> = { active: ['Active', 'good'], new: ['No password yet', 'wait'], locked: ['Locked', 'bad'], disabled: ['Disabled', 'off'] };
 export const StateChip = ({ state }: { state: State }) => <Chip tone={states[state][1]}>{states[state][0]}</Chip>;
 
-export function Users() {
-  const [open, setOpen] = useState(0);
+export function Users({ add }: { add?: boolean }) {
+  const [open, setOpen] = useState(add ? 1 : 0);
   const [id, setId] = useState(newId);
   const [sent, setSent] = useState<Schemas['CodeSent']>();
   return (

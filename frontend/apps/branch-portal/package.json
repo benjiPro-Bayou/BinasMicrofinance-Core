@@ -1,0 +1,26 @@
+{
+  "name": "@binas/branch-portal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3103",
+    "build": "next build",
+    "start": "cp -r .next/static .next/standalone/apps/branch-portal/.next/ && PORT=3103 HOSTNAME=127.0.0.1 node .next/standalone/apps/branch-portal/server.js",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@binas/api-client": "*",
+    "@binas/format": "*",
+    "@binas/staff-web": "*",
+    "@binas/ui-web": "*",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

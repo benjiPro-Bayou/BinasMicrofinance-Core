@@ -1,0 +1,121 @@
+import { newRequestNumber } from '@binas/api-client';
+import { addAccount, get, plainSavings } from '../../../tests/accounts';
+import { addCompany, addPerson, newFamily, open } from '../../../tests/clients';
+import { approve, change, put, send, sendBack } from '../../../tests/people';
+import { expect, readable, readableTabs, test } from '../../../tests/quiet';
+
+const home = '/office/administration/alias';
+
+test('an alias is given, proved, told to the national list, paused and deleted', async ({ page }) => {
+  const client = await addPerson(page, 'Hirut');
+  const account = await addAccount(page, client.id, await plainSavings(page), '500');
+  const name = `${newFamily().toLowerCase()}a`;
+  await open(page, `/office/back-office/clients/${client.id}`, 'Aliases');
+  await expect(page.getByText('This client has no alias yet.')).toBeVisible();
+  await page.getByLabel('Type').selectOption('Chosen name');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByLabel(/^Chosen name/)).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel(/^Chosen name/).fill('ab');
+  await page.getByLabel(/^Pays into/).selectOption(account.id);
+  await page.getByLabel(/^The client agrees/).check();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByText('This name is too short or too long.')).toBeVisible();
+  await readable(page);
+  await page.getByLabel(/^Chosen name/).fill(name);
+  const first = await send(page);
+  await sendBack(first, 'Ask the client once more');
+  await open(page, `/office/administration/to-check/${first}`);
+  await page.getByRole('button', { name: 'Correct it' }).click();
+  await expect(page.getByLabel(/^Chosen name/)).toHaveValue(name);
+  await expect(page.getByLabel(/^Pays into/)).toHaveValue(account.id);
+  await change(page);
+  await open(page, `/office/back-office/clients/${client.id}`, 'Aliases');
+  await page.getByRole('link', { name }).click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+  await expect(async () => { await page.reload(); await expect(page.getByText('On the list').first()).toBeVisible({ timeout: 1000 }); }).toPass();
+  await readableTabs(page);
+  await page.getByRole('tab', { name: 'Pause or delete' }).click();
+  await page.getByLabel('Why').fill('The client asked');
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Paused', { exact: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Pause or delete' }).click();
+  await page.getByLabel('What to do').selectOption('Delete');
+  await page.getByLabel('Why').fill('No need any more');
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('Deleted', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Pay into' })).toHaveCount(0);
+});
+
+test('a phone number works as an alias after its code, and the list finds it only as a whole', async ({ page }) => {
+  const client = await addPerson(page, 'Sosina');
+  const account = await addAccount(page, client.id, await plainSavings(page), '500');
+  const id = newRequestNumber();
+  await put(page, `/aliases/${id}`, { version: 0, client_id: client.id, kind: 'phone', value: client.mobile, accounts: [account.id], wide: false });
+  await open(page, `/office/back-office/clients/aliases/${id}`);
+  await expect(page.getByText('Waits for the code')).toBeVisible();
+  await page.getByRole('button', { name: 'Send the code' }).click();
+  const shown = page.getByText('Test copy: the code is').locator('strong');
+  const code = await shown.innerText();
+  await page.getByLabel(/^Code/).fill(code === '000000' ? '111111' : '000000');
+  await page.getByRole('button', { name: 'Check the code' }).click();
+  await expect(page.getByText('This code is wrong or too old.')).toBeVisible();
+  await readable(page);
+  await page.getByLabel(/^Code/).fill(code);
+  await page.getByRole('button', { name: 'Check the code' }).click();
+  await expect(page.getByText('Active', { exact: true }).first()).toBeVisible();
+
+  await open(page, home, 'All aliases');
+  const rows = page.getByRole('table', { name: 'Aliases' });
+  await page.getByLabel('Alias or client').fill(client.mobile.slice(0, 7));
+  await expect(page.getByText('No alias fits this search.')).toBeVisible();
+  await page.getByLabel('Alias or client').fill(client.mobile);
+  await expect(rows).toContainText(client.name);
+  await readable(page);
+});
+
+test('the rules for aliases are changed, and the national list shows its figures', async ({ page }) => {
+  await open(page, home);
+  const changes = page.getByLabel(/^Changes of the account in one day/);
+  await expect(changes).toBeVisible();
+  await changes.fill('');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(changes).toHaveAttribute('aria-invalid', 'true');
+  await changes.fill('3');
+  await page.getByLabel('Forbidden words').fill('binas, bank, admin, police');
+  await approve(await send(page));
+  await expect(async () => expect((await get<{ forbidden: string[] }>(page, '/alias-rule')).forbidden).toContain('police')).toPass();
+  await readableTabs(page);
+  await page.getByRole('tab', { name: 'National list' }).click();
+  await expect(page.getByText('Switch LIST').first()).toBeVisible();
+});
+
+test('a school gets numbers for its students, and knows who paid', async ({ page }) => {
+  const { id } = await addCompany(page, 'School');
+  const account = await addAccount(page, id, await plainSavings(page), '500');
+  await open(page, `/office/back-office/savings/${account.id}`, 'Extra numbers');
+  await page.getByLabel(/^Payers/).fill('S-1, Hanna Ayele\nS-1, Marta Ayele');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByText(/^Line 2: /)).toBeVisible();
+  await page.getByLabel(/^Payers/).fill('S-1, Hanna Ayele\nS-2, Marta Ayele');
+  await expect(page.getByText('2 numbers will be given.')).toBeVisible();
+  await readable(page);
+  await change(page);
+  const again = () => open(page, `/office/back-office/savings/${account.id}`, 'Extra numbers');
+  await again();
+  const rows = page.getByRole('table', { name: 'Extra numbers' });
+  await expect(rows).toContainText('Marta Ayele');
+  const { items } = await get<{ items: { number: string; payer: string }[] }>(page, `/accounts/${account.id}/extra-numbers`);
+  const number = items.find((x) => x.payer === 'S-2')!.number;
+  expect(await (await page.request.get(`/v1/test/partner-brings?${new URLSearchParams({ reference: `X-${id}`, number, amount: '750' }).toString()}`)).text()).toBe('');
+  await again();
+  await expect(rows).toContainText('750.00');
+  await page.getByRole('button', { name: `Change ${number}` }).click();
+  await page.getByLabel('Money can come with this number').uncheck();
+  await readable(page);
+  await change(page);
+  await again();
+  await expect(rows).toContainText('Off');
+});

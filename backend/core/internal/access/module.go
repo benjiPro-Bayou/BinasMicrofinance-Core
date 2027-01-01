@@ -33,19 +33,23 @@ func Actions() []action.Definition {
 		{Name: "access.user.reset_password", Kind: action.Change, Text: "Send a user a code for a new password"},
 		{Name: "access.user.unlock", Kind: action.Change, Text: "Unlock a user"},
 		{Name: "access.user.unlink_app", Kind: action.Change, Text: "Unlink the authenticator app of a user"},
-		{Name: "access.user.sign_out", Kind: action.Change, Text: "Sign a user out everywhere"},
+		{Name: "access.user.sign_out", Kind: action.Change, Check: action.Afterwards, Text: "Sign a user out everywhere"},
 		{Name: "access.session.view", Kind: action.View, Text: "See who is signed in"},
-		{Name: "access.session.end", Kind: action.Change, Text: "End a session"},
+		{Name: "access.session.end", Kind: action.Change, Check: action.Afterwards, Text: "End a session"},
 		{Name: "access.matrix.view", Kind: action.View, Text: "See roles and rights"},
 		{Name: "access.matrix.save", Kind: action.Change, Text: "Change the rights of roles"},
 		{Name: "access.role.save", Kind: action.Change, Text: "Add or change a role", Needs: []action.Name{"access.matrix.view"}},
 		{Name: "access.conflict.save", Kind: action.Change, Text: "Say which rights do not fit together", Needs: []action.Name{"access.matrix.view"}},
 		{Name: "access.review.view", Kind: action.View, Text: "See the access review"},
 		{Name: "access.review.start", Kind: action.Change, Text: "Start an access review"},
-		{Name: "access.review.answer", Kind: action.Change, Text: "Confirm or end the roles of users in the access review", Needs: []action.Name{"access.user.view", "organisation.office.view"}},
+		{Name: "access.review.answer", Kind: action.Change, Check: action.Apart, Text: "Confirm or end the roles of users in the access review", Needs: []action.Name{"access.user.view", "organisation.office.view"}},
 		{Name: "access.emergency.view", Kind: action.View, Text: "See emergency access"},
-		{Name: "access.emergency.ask", Kind: action.Change, Text: "Ask for emergency access, or end it", Needs: []action.Name{"access.user.view", "access.matrix.view"}},
-		{Name: "access.emergency.agree", Kind: action.Change, Text: "Agree to emergency access"},
+		{Name: "access.emergency.ask", Kind: action.Change, Check: action.Apart, Text: "Ask for emergency access, or end it", Needs: []action.Name{"access.user.view", "access.matrix.view"}},
+		{Name: "access.emergency.agree", Kind: action.Change, Check: action.Apart, Text: "Agree to emergency access"},
+		{Name: "access.system.view", Kind: action.View, Text: "See other systems and their keys"},
+		{Name: "access.system.save", Kind: action.Change, Text: "Add or change another system", Needs: []action.Name{"organisation.office.view", "access.user.view"}},
+		{Name: "access.system.add_key", Kind: action.Change, Text: "Give another system a key"},
+		{Name: "access.system.stop_key", Kind: action.Change, Check: action.Afterwards, Text: "Stop a key of another system"},
 		{Name: "access.setting.view", Kind: action.View, Text: "See the rules for signing in"},
 		{Name: "access.setting.save", Kind: action.Change, Text: "Change the rules for signing in"},
 	}
@@ -70,7 +74,7 @@ func Actions() []action.Definition {
 // Messages are the messages of this module with their first texts.
 func Messages() []messages.Kind {
 	moment := messages.Field{Name: "time", Text: "Day and time", Sample: "24 Dec 2026, 09:41"}
-	who := messages.Field{Name: "user", Text: "User name", Sample: "abel.desta"}
+	who, rows := messages.Field{Name: "user", Text: "User name", Sample: "abel.desta"}, messages.Field{Name: "rows", Text: "Number of rows", Sample: "6200"}
 	code := func(kind, name, group, title, body string, digits string) messages.Kind {
 		return messages.Kind{Kind: kind, Name: name, Group: group, Class: inside.CodeClass,
 			Fields: []messages.Field{{Name: "code", Text: "The code", Sample: digits}},
@@ -93,6 +97,14 @@ func Messages() []messages.Kind {
 			"[code] is your code to choose a new password on the sign in page. It ends soon. Never tell it to anybody.", "48291356"),
 		code(FirstCode, "Code from an administrator", "Sign in", "Choose your password",
 			"[code] is your code to choose your password on the sign in page. Never tell it to anybody.", "48291356"),
+		code(JoinCode, "Code to open the app", "Client app", "Code for the app",
+			"[code] is your code to open the app. It ends after 5 minutes. Never tell it to anybody, also not to our staff.", "482913"),
+		code(NewPhoneCode, "Code for a new phone", "Client app", "Code for a new phone",
+			"[code] lets a new phone into your account. It ends after 5 minutes. Not you? Tell it to nobody and call us at once.", "482913"),
+		code(ForgotCode, "Code for a new PIN or password in the app", "Client app", "Code for a new PIN or password",
+			"[code] is your code to choose a new PIN or password in the app. It ends after 5 minutes. Not you? Call us at once.", "482913"),
+		code(AliasCode, "Code for an alias", "Client app", "Code for your alias",
+			"[code] is your code. With it people can pay you with this phone number or email. It ends after 5 minutes. You did not ask for it? Tell it to nobody.", "482913"),
 		security(newDevice, "New phone or browser used", "New sign in",
 			"Your account was used on a new phone or browser on [time]. Not you? Tell your administrator at once."),
 		security(passwordChanged, "Password, code or PIN changed", "Your sign in was changed",
@@ -104,8 +116,16 @@ func Messages() []messages.Kind {
 		alert(emergencyAsked, "Emergency access asked", "Emergency access asked", "Somebody asks for emergency access for [user] on [time]. Two people must agree. Look at it in the office portal.", who),
 		alert(emergencyStarted, "Emergency access started", "Emergency access started", "Emergency access for [user] started on [time]. Everything done with it is in the audit trail.", who),
 		alert(reviewStarted, "Access review started", "Confirm the roles of your people", "An access review started. Roles that nobody confirms end after [time]. Answer in the office portal, under Access review."),
+		alert(keyEnds, "Key of another system ends", "A key ends soon", "A key of [system] ends after [time]. Without a new one that system stops working. Look at it in the office portal, under System and Other systems.",
+			messages.Field{Name: "system", Text: "Name of the system", Sample: "Payroll (system)"}),
+		alert(secretDue, "Password or key needs a change", "Change a password or key", "[secret]: the day for a new one is [time]. Change it in the office portal, under Security and Secrets vault.",
+			messages.Field{Name: "secret", Text: "Name of the password or key", Sample: "Key of the SMS company"}),
 		alert(vaultAway, "Secrets vault away", "The secrets vault does not answer", "The secrets vault does not answer since [time]. Payments stop soon."),
 		alert(auditChanged, "Audit trail changed", "The audit trail was changed", "The check of the audit trail on [time] found records that somebody changed or removed."),
+		alert(largeExport, "Large file taken out", "A large file left the system", "[user] took a file with [rows] rows out on [time]. Which one is in the office portal, under Reports, Made and exported, or in the audit trail.", who, rows),
+		alert(jobFailed, "Job stopped", "A job stopped", "A job stopped on [time] and needs a person. While the day end waits, the business date stays. Look at it in the office portal, under System and Jobs."),
+		alert(reportFailed, "Report by time failed", "A report was not sent", "[report], due on [time], could not be made after three tries. Who waits for it and why is in the office portal, under Reports, Sent by time.",
+			messages.Field{Name: "report", Text: "Name of the report", Sample: "Trial balance"}),
 	}
 }
 
@@ -118,7 +138,12 @@ const (
 	emergencyAsked     = "access.emergency_asked"
 	emergencyStarted   = "access.emergency_started"
 	reviewStarted      = "access.review_started"
+	keyEnds            = "access.key_ends"
+	secretDue          = "access.secret_due"
 	vaultAway          = "access.vault_away"
+	jobFailed          = "access.job_failed"
+	largeExport        = "access.large_export"
+	reportFailed       = "access.report_failed"
 	auditChanged       = "access.audit_changed"
 )
 
@@ -177,6 +202,7 @@ type Visitor struct {
 	Device string // browser and system, in words
 	Token  string // of the session
 	Known  string // the secret of this browser, kept for a year
+	Key    string // of another system, instead of a session
 }
 
 func problem(status int, code, message string) httpapi.Problem {
@@ -194,6 +220,8 @@ var (
 	errManyCodes  = problem(http.StatusTooManyRequests, "too_many_codes", "too many codes in one hour")
 	errNotSent    = problem(http.StatusServiceUnavailable, "code_not_sent", "no SMS company took the code; use a recovery code or try later")
 	errNotAllowed = problem(http.StatusForbidden, "not_allowed", "this needs another right")
+	errSystem     = problem(http.StatusConflict, "another_system", "this is another system and not a person")
+	errKey        = problem(http.StatusUnauthorized, "key_wrong", "this key is wrong, stopped or over")
 	errSelf       = problem(http.StatusConflict, "own_access", "somebody else must do this for you")
 )
 
@@ -236,11 +264,11 @@ func (m *Module) alert(ctx context.Context, tx pgx.Tx, keys *personal.Keys, abou
 
 // tellThose tells everybody who can use an action today, at most as many as
 // read it with profit.
-func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules, name action.Name, but uuid.UUID, kind string, values map[string]string) error {
-	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND p.password IS NOT NULL AND u.id <> $2 AND u.id IN (
+func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, r rules, name action.Name, but uuid.UUID, at []uuid.UUID, kind string, values map[string]string) error {
+	list, err := accounts(ctx, tx, r.today(), `u.status = 'active' AND p.password IS NOT NULL AND u.id <> $2 AND ($5::uuid[] IS NULL OR u.office_id = ANY($5)) AND u.id IN (
 		SELECT user_id FROM access.held WHERE action = $3 AND (level IN ('make', 'both') OR $4) AND role_id IS NOT NULL
 			AND $1::date BETWEEN starts_on AND coalesce(ends_on, 'infinity'))
-		ORDER BY u.id LIMIT 2000`, but, name, m.kind(name) == action.View)
+		ORDER BY u.id LIMIT 2000`, but, name, m.kind(name) == action.View, at)
 	if err != nil {
 		return err
 	}
@@ -250,6 +278,15 @@ func (m *Module) tellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, 
 		}
 	}
 	return nil
+}
+
+// TellThose sends a message to everybody who may do an action.
+func (m *Module) TellThose(ctx context.Context, tx pgx.Tx, keys *personal.Keys, name action.Name, kind string, values map[string]string) error {
+	r, err := readRules(ctx, tx)
+	if err != nil {
+		return err
+	}
+	return m.tellThose(ctx, tx, keys, r, name, uuid.Nil, nil, kind, values)
 }
 
 func (m *Module) kind(name action.Name) action.Kind {
@@ -280,9 +317,12 @@ type account struct {
 	Wrong              int
 	LockedUntil        *time.Time
 	RecoveryMade, Left int
+	Other              *otherSystem // nothing for a person
 }
 
 func (a account) name() string { return a.FirstName + " " + a.LastName }
+
+func (a account) system() bool { return a.Other != nil }
 
 func (a account) locked() bool { return a.LockedUntil != nil && a.LockedUntil.After(time.Now()) }
 
@@ -304,15 +344,16 @@ func accounts(ctx context.Context, q database.Querier, today day.Date, where str
 			u.status = 'active' AND $1::date BETWEEN u.starts_on AND coalesce(u.ends_on, 'infinity'), coalesce(p.password, ''), p.password_set_at,
 			p.app, p.app_waiting, p.app_linked_at, p.app_step, p.wrong, p.locked_until,
 			(SELECT count(*) FROM access.recovery_code r WHERE r.user_id = u.id),
-			(SELECT count(*) FROM access.recovery_code r WHERE r.user_id = u.id AND r.used_at IS NULL)
-		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id WHERE `+where, append([]any{today}, args...)...)
+			(SELECT count(*) FROM access.recovery_code r WHERE r.user_id = u.id AND r.used_at IS NULL),
+			CASE WHEN s.user_id IS NOT NULL THEN jsonb_build_object('responsible', s.responsible_id, 'networks', s.networks, 'requests', s.requests_a_minute) END
+		FROM access.user_account u JOIN access.proof p ON p.user_id = u.id LEFT JOIN access.system s ON s.user_id = u.id WHERE `+where, append([]any{today}, args...)...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (a account, err error) {
 		err = r.Scan(&a.ID, &a.Username, &a.FirstName, &a.LastName, &a.Email, &a.Office, &a.Language, &a.Phone, &a.PhoneChanged, &a.Administrator,
 			&a.Strong, &a.NeedsApp, &a.Works, &a.Password, &a.PasswordSet, &a.App, &a.AppWaiting, &a.AppLinked, &a.AppStep, &a.Wrong,
-			&a.LockedUntil, &a.RecoveryMade, &a.Left)
+			&a.LockedUntil, &a.RecoveryMade, &a.Left, &a.Other)
 		return a, err
 	})
 }

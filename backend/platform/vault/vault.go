@@ -7,23 +7,26 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"binascore.local/backend/platform/certificate"
 )
 
 type Config struct {
+	// Address may name several servers of one Vault with a space between them.
+	// When one does not answer, the next is asked.
 	Address string
 	// CAFile holds the certificate of our own authority. Empty uses the
 	// authorities of the machine.
@@ -63,23 +66,17 @@ type Client struct {
 	renewAt time.Time
 	contact time.Time
 	session int // counts the sessions
+	server  int // the one that answered last
 }
 
 // Open signs the program in. A program does not start without its Vault.
 func Open(ctx context.Context, cfg Config, log *slog.Logger) (*Client, error) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil // the Vault is always inside our own network
-	transport.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
-	if cfg.CAFile != "" {
-		pem, err := os.ReadFile(cfg.CAFile)
-		if err != nil {
-			return nil, err
-		}
-		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM(pem) {
-			return nil, errors.New("vault: the file of the authority holds no certificate")
-		}
-		transport.TLSClientConfig.RootCAs = pool
+	transport.DialContext = (&net.Dialer{Timeout: 2 * time.Second, KeepAlive: 15 * time.Second}).DialContext
+	var err error
+	if transport.TLSClientConfig, err = (certificate.Files{Authority: cfg.CAFile}).Client(); err != nil {
+		return nil, err
 	}
 	c := &Client{cfg: cfg, log: log, now: time.Now,
 		http: &http.Client{Transport: transport, Timeout: 5 * time.Second}}
@@ -117,7 +114,32 @@ func (c *Client) keep(token string, seconds int) {
 	c.renewAt = c.now().Add(time.Duration(seconds) * time.Second / 2)
 }
 
+// send asks the server that answered last, and the others when it is away. A
+// request that is repeated this way makes at most one login or key too many,
+// which nobody uses.
 func (c *Client) send(ctx context.Context, token, method, path string, body, answer any) error {
+	servers := strings.Fields(c.cfg.Address)
+	if len(servers) == 0 {
+		return ErrUnreachable
+	}
+	var err error
+	for range servers {
+		c.mu.Lock()
+		server := c.server
+		c.mu.Unlock()
+		if err = c.sendTo(ctx, servers[server], token, method, path, body, answer); !errors.Is(err, ErrUnreachable) || ctx.Err() != nil {
+			return err
+		}
+		c.mu.Lock()
+		if c.server == server { // else another request has moved on already
+			c.server = (server + 1) % len(servers)
+		}
+		c.mu.Unlock()
+	}
+	return err
+}
+
+func (c *Client) sendTo(ctx context.Context, server, token, method, path string, body, answer any) error {
 	var content io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
@@ -126,7 +148,7 @@ func (c *Client) send(ctx context.Context, token, method, path string, body, ans
 		}
 		content = bytes.NewReader(b)
 	}
-	r, err := http.NewRequestWithContext(ctx, method, c.cfg.Address+"/v1/"+path, content)
+	r, err := http.NewRequestWithContext(ctx, method, strings.TrimSuffix(server, "/")+"/v1/"+path, content)
 	if err != nil {
 		return err
 	}

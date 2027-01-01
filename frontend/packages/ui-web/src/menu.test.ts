@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrast, readable } from './color';
-import { findPlace, searchMenu, type Workspace } from './menu';
+import { findPlace, ownWork, searchMenu, startOf, type Workspace } from './menu';
 
 const icon = null as never;
 const menus: Workspace[] = [
@@ -21,6 +21,15 @@ test('a page below another page belongs to it', () => {
   assert.equal(findPlace(menus, '/accountingx'), undefined);
 });
 
+test('a kind of work begins with a page that is built', () => {
+  assert.equal(startOf(menus[1]!), '/accounting/chart');
+  const [cases, lists] = [{ name: 'Cases', path: '/compliance/cases', waits: 'later' }, { name: 'Watch list', path: '/compliance/watch-list' }];
+  const work = (...pages: (typeof cases)[]): Workspace => ({ id: 'compliance', name: 'Compliance', color: '#2B5C9E', sections: pages.map((p) => ({ name: p.name, icon, pages: [p] })) });
+  assert.equal(startOf(work(cases, lists as typeof cases)), '/compliance/watch-list');
+  assert.equal(startOf(work(cases)), '/compliance/cases');
+  assert.equal(startOf(work()), undefined);
+});
+
 test('the search needs every word and puts names that start with it first', () => {
   assert.deepEqual(searchMenu(menus, 'off').map((r) => r.name), ['Offices', 'Office limits']);
   assert.deepEqual(searchMenu(menus, ' accounts CHART ').map((r) => r.path), ['/accounting/chart']);
@@ -34,4 +43,13 @@ test('a main color must carry white words', () => {
   assert.ok(readable('#1D4ED8'));
   assert.ok(!readable('#E07B00'));
   assert.ok(!readable('blue'));
+});
+
+test('somebody starts at the work that they do, before what they only look at', () => {
+  const [teller, manager] = ['Teller', 'Manager'].map((name) => ({ id: name, name, color: '', work: name, sections: [] }));
+  const start = (makes: string[], sees: string[]) => ownWork([teller!, manager!], (a) => makes.includes(a), (a) => sees.includes(a))?.id;
+  assert.equal(start(['Teller'], ['Teller', 'Manager']), 'Teller');
+  assert.equal(start(['Manager'], ['Teller', 'Manager']), 'Manager');
+  assert.equal(start([], ['Manager']), 'Manager');
+  assert.equal(start([], []), 'Teller');
 });

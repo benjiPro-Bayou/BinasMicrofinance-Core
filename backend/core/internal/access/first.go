@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -126,9 +127,12 @@ func (m *Module) AddFirst(ctx context.Context, i *program.Institution, f First) 
 // runs every few seconds on every worker; the table lets one of them tell.
 func (m *Module) Watch(ctx context.Context, i *program.Institution) error {
 	if contact := i.Vault.Contact(); time.Since(contact) > 45*time.Second {
-		if err := m.once(ctx, i, vaultAway, "vault "+contact.UTC().Format("2006-01-02 15"), contact); err != nil {
+		if err := m.onceAt(ctx, i, vaultAway, "vault "+contact.UTC().Format("2006-01-02 15"), contact); err != nil {
 			return err
 		}
+	}
+	if err := m.tellEndingKeys(ctx, i); err != nil {
+		return err
 	}
 	var checked *time.Time
 	if err := i.Pool.QueryRow(ctx, `
@@ -136,10 +140,57 @@ func (m *Module) Watch(ctx context.Context, i *program.Institution) error {
 		Scan(&checked); err != nil || checked == nil {
 		return err
 	}
-	return m.once(ctx, i, auditChanged, "audit "+checked.UTC().Format(time.RFC3339), *checked)
+	return m.onceAt(ctx, i, auditChanged, "audit "+checked.UTC().Format(time.RFC3339), *checked)
 }
 
-func (m *Module) once(ctx context.Context, i *program.Institution, kind, about string, at time.Time) error {
+// JobFailed tells that a job stopped, once for each time that it did.
+func (m *Module) JobFailed(ctx context.Context, i *program.Institution, about string, at time.Time) error {
+	return m.onceAt(ctx, i, jobFailed, "job "+about, at)
+}
+
+// ReportFailed tells once that a report by time could not be made.
+func (m *Module) ReportFailed(ctx context.Context, i *program.Institution, about, name string, at time.Time) error {
+	r, err := m.rules(ctx, i)
+	if err != nil {
+		return err
+	}
+	return m.once(ctx, i, reportFailed, about, map[string]string{"report": name, "time": r.moment(at)})
+}
+
+// SecretDue reminds once that a password or key needs a change.
+func (m *Module) SecretDue(ctx context.Context, i *program.Institution, about, name string, on time.Time) error {
+	return m.once(ctx, i, secretDue, about, map[string]string{"secret": name, "time": on.Format("2 Jan 2006")})
+}
+
+// Exported tells who watches over exports about a large file.
+func (m *Module) Exported(ctx context.Context, i *program.Institution, actor change.Actor, rows int) error {
+	r, err := readRules(ctx, i.Pool)
+	if err != nil || rows <= r.ExportToldRows {
+		return err
+	}
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return err
+	}
+	return pgx.BeginFunc(ctx, i.Pool, func(tx pgx.Tx) error {
+		names, err := Names(ctx, tx, []uuid.UUID{actor.ID})
+		if err != nil {
+			return err
+		}
+		return m.tellThose(ctx, tx, keys, r, "reports.run.view", actor.ID, nil, largeExport,
+			map[string]string{"user": names[actor.ID], "rows": strconv.Itoa(rows), "time": r.moment(time.Now())})
+	})
+}
+
+func (m *Module) onceAt(ctx context.Context, i *program.Institution, kind, about string, at time.Time) error {
+	r, err := m.rules(ctx, i)
+	if err != nil {
+		return err
+	}
+	return m.once(ctx, i, kind, about, map[string]string{"time": r.moment(at)})
+}
+
+func (m *Module) once(ctx context.Context, i *program.Institution, kind, about string, values map[string]string) error {
 	keys, err := i.Keys(ctx)
 	if err != nil {
 		return err
@@ -149,10 +200,6 @@ func (m *Module) once(ctx context.Context, i *program.Institution, kind, about s
 		if err != nil || added.RowsAffected() == 0 {
 			return err
 		}
-		r, err := readRules(ctx, tx)
-		if err != nil {
-			return err
-		}
-		return m.alert(ctx, tx, keys, uuid.Nil, kind, map[string]string{"time": r.moment(at)})
+		return m.alert(ctx, tx, keys, uuid.Nil, kind, values)
 	})
 }
