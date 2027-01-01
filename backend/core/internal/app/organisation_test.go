@@ -725,9 +725,14 @@ func TestScreens(t *testing.T) {
 	go s.app.runMessages(t.Context(), s.in())
 	go s.app.runReports(t.Context(), s.in())
 	host := s.copy.config.Hosts[0]
+	phones := s.phoneSamples()
 	server := &http.Server{Addr: listen, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/v1/test/partner-brings" {
 			s.bringsSample(w, r)
+			return
+		}
+		if r.URL.Path == "/v1/test/phone" {
+			phones(w, r)
 			return
 		}
 		r.Host = host

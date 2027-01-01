@@ -75,3 +75,6 @@ monitoring: [organisation, messages, access, ledger, clients, accounts, files, c
 # Ratios and reports that the authority wants. The figures come from the ledger
 # and from ready reports.
 authority: [organisation, messages, access, ledger, loans, reports]
+# The phones of clients: which one a client uses, how it is proved, and what
+# was done with it.
+devices: [organisation, messages, access, clients, accounts, files]

@@ -21,6 +21,7 @@ import { AccountsOfClient } from '../../../../shared/accounts/list';
 import { Actions, useActions } from '../../../../shared/clients/actions';
 import { History } from '../../../../shared/clients/history';
 import { Notes } from '../../../../shared/clients/notes';
+import { PhonesOfClient } from '../../../../shared/phones/of-client';
 import { useOwnActions } from './actions';
 import { Collateral } from './collateral';
 import { Overview, People } from './overview';
@@ -41,7 +42,7 @@ export function ClientPage({ id }: { id: string }) {
 }
 
 /** Which tab a request that was sent back belongs to. */
-const tabOf: Record<string, string> = { 'clients.paper.save': 'Papers', 'clients.note.add': 'Notes', 'clients.client.save': 'Extra information', 'collateral.item.save': 'Securities', 'surveys.survey.take': 'Surveys', 'surveys.survey.cross_out': 'Surveys' };
+const tabOf: Record<string, string> = { 'clients.paper.save': 'Papers', 'clients.note.add': 'Notes', 'clients.client.save': 'Extra information', 'collateral.item.save': 'Securities', 'surveys.survey.take': 'Surveys', 'devices.access.reset': 'Phones', 'surveys.survey.cross_out': 'Surveys' };
 
 function OneClient(known: Known) {
   const { c, form, again } = known;
@@ -60,6 +61,7 @@ function OneClient(known: Known) {
     ...(tablesFor(form, person ? 'person' : 'company').length ? [{ name: 'Extra information', content: <ExtraFields of="clients" id={client.id} /> }] : []),
     ...(sees('collateral.item.view') ? [{ name: 'Securities', content: <Collateral id={client.id} open={open} /> }] : []),
     ...(sees('surveys.survey.view') ? [{ name: 'Surveys', content: <Surveys id={client.id} open={open} today={form.today} /> }] : []),
+    ...(person && sees('devices.registration.view') ? [{ name: 'Phones', content: <PhonesOfClient id={client.id} /> }] : []),
     { name: 'Notes', content: <Notes id={client.id} /> },
     { name: 'History', content: <History id={client.id} periods={c.staff_history} /> },
     ...(actions.length ? [{ name: 'Actions', content: <Actions items={actions} /> }] : []),

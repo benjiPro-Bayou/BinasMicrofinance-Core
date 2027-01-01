@@ -101,6 +101,7 @@ func Doors(institution string) []Secret {
 	return []Secret{
 		{Name: "core-message", Text: "Key between core and messages", Base: doorPlace(institution, "core-message"), UsedBy: []string{"core", "message"}, Needed: true},
 		{Name: "core-report", Text: "Key between core and reports", Base: doorPlace(institution, "core-report"), UsedBy: []string{"core", "report"}, Needed: true},
+		{Name: "core-client", Text: "Key between core and the client app", Base: doorPlace(institution, "core-client"), UsedBy: []string{"core", "client"}, Needed: true},
 		{Name: "core-partner", Text: "Key between core and partners", Base: doorPlace(institution, "core-partner"), UsedBy: []string{"core", "partner"}, Needed: true},
 	}
 }

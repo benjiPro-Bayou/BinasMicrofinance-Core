@@ -1,6 +1,7 @@
 package clients
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"slices"
@@ -614,6 +615,35 @@ func Contact(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.
 		}
 	}
 	return mobile, email, value(c.details.Language), nil
+}
+
+// Says is what somebody who is not signed in writes about a client.
+type Says struct{ First, Last, Mobile, Email string }
+
+// Same says whether a person is the one who writes this: the names and the
+// phone as the branch has them, and the email when it has one.
+func Same(ctx context.Context, q database.Querier, k *personal.Keys, id uuid.UUID, s Says) (bool, error) {
+	c, err := one(ctx, q, id)
+	if err != nil || c == nil || c.details.Person == nil || c.mobile == nil || c.details.DiedOn != nil {
+		return false, err
+	}
+	country, err := (places{}).country(ctx, q, c.office)
+	if err != nil {
+		return false, err
+	}
+	number, fits := organisation.PhoneIn(country.Rules, strings.TrimSpace(s.Mobile))
+	if !fits || !bytes.Equal(k.SearchValue(mobilePlace, number), c.mobileSearch) {
+		return false, nil
+	}
+	p := c.details.Person
+	if names.Normal(s.First) != names.Normal(p.FirstName) || names.Normal(s.Last) != names.Normal(p.LastName) {
+		return false, nil
+	}
+	if s.Email == "" || c.email == nil {
+		return true, nil
+	}
+	email, err := k.Open(ctx, emailPlace, id.String(), c.email)
+	return strings.EqualFold(strings.TrimSpace(s.Email), email.Reveal()), err
 }
 
 // HasFile says whether a file belongs to a client whom the user may see, and

@@ -140,7 +140,7 @@ export const office: Workspace[] = [
       { name: 'Security settings', path: '/administration/security-settings', sees: ['access.setting.view'] },
       { name: 'Secrets vault', path: '/administration/secrets-vault', sees: ['secrets.secret.view'] },
       { name: 'Staff sessions', path: '/administration/staff-sessions', sees: ['access.session.view', 'access.emergency.view'] },
-      { name: 'Client phones', path: '/administration/client-phones', waits: later },
+      { name: 'Client phones', path: '/administration/client-phones', sees: ['devices.phone.view'] },
       { name: 'Audit trail', path: '/administration/audit-trail', sees: ['audit.line.view'] },
     ] },
     { name: 'System', icon: Settings, pages: [

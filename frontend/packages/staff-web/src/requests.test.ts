@@ -20,6 +20,10 @@ test('a request is corrected where it was made', () => {
   assert.equal(placeOf('complaints.complaint.answer', 'x'), '/back-office/complaints/x');
   assert.equal(placeOf('accounts.handover_rule.save', 'x', false, undefined, '/v1/unclaimed-money/rule'), '/back-office/unclaimed-money');
   assert.equal(placeOf('complaints.rule.save', 'x'), '/back-office/complaints');
+  assert.equal(placeOf('devices.access.reset', 'x', false, undefined, '/v1/clients/x/app-access/reset'), '/back-office/clients/x');
+  assert.equal(placeOf('devices.registration.decide', 'x', false, undefined, '/v1/phone-registrations/x/decision'), '/back-office/clients/phones/x');
+  assert.equal(placeOf('devices.phone.block', 'x', false, undefined, '/v1/client-phones/x/block'), '/administration/client-phones/x');
+  assert.equal(placeOf('devices.alert.look', 'x', false, undefined, '/v1/client-phones/alerts/x/look'), '/administration/client-phones');
   assert.equal(placeOf('ledger.account.save', 'x'), '/accounting/chart-of-accounts/x');
   assert.equal(placeOf('imports.money.book', 'x'), '/administration/all-organization/bulk-import/files/x');
   assert.equal(placeOf('matching.source.save', 'x', true, 'bank', '/v1/matching/sources/x'), '/accounting/partner-matching');

@@ -17,6 +17,7 @@ path "secret/metadata/partner-INSTITUTION/*"        { capabilities = ["read", "d
 path "secret/data/inside-INSTITUTION/core-message"  { capabilities = ["read", "update"] }
 path "secret/data/inside-INSTITUTION/core-report"   { capabilities = ["read", "update"] }
 path "secret/data/inside-INSTITUTION/core-partner"  { capabilities = ["read", "update"] }
+path "secret/data/inside-INSTITUTION/core-client"   { capabilities = ["read", "update"] }
 path "secret/metadata/inside-INSTITUTION/*"         { capabilities = ["read"] }
 path "transit/keys/core-INSTITUTION-data"           { capabilities = ["read"] }
 path "transit/keys/message-INSTITUTION-data"        { capabilities = ["read"] }

@@ -5758,6 +5758,369 @@ func (e PayoutStatus) Valid() bool {
 	}
 }
 
+// Defines values for PhoneAlertHappened.
+const (
+	HappenedLocked     PhoneAlertHappened = "locked"
+	HappenedLowerLimit PhoneAlertHappened = "lower_limit"
+	HappenedNothing    PhoneAlertHappened = "nothing"
+	HappenedRefused    PhoneAlertHappened = "refused"
+	HappenedWaits      PhoneAlertHappened = "waits"
+)
+
+// Valid indicates whether the value is a known member of the PhoneAlertHappened enum.
+func (e PhoneAlertHappened) Valid() bool {
+	switch e {
+	case HappenedLocked:
+		return true
+	case HappenedLowerLimit:
+		return true
+	case HappenedNothing:
+		return true
+	case HappenedRefused:
+		return true
+	case HappenedWaits:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneAlertKind.
+const (
+	AlertChangedApp      PhoneAlertKind = "changed_app"
+	AlertChangedSystem   PhoneAlertKind = "changed_system"
+	AlertManyClients     PhoneAlertKind = "many_clients"
+	AlertPinLocked       PhoneAlertKind = "pin_locked"
+	AlertStoppedByClient PhoneAlertKind = "stopped_by_client"
+)
+
+// Valid indicates whether the value is a known member of the PhoneAlertKind enum.
+func (e PhoneAlertKind) Valid() bool {
+	switch e {
+	case AlertChangedApp:
+		return true
+	case AlertChangedSystem:
+		return true
+	case AlertManyClients:
+		return true
+	case AlertPinLocked:
+		return true
+	case AlertStoppedByClient:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneBlockReason.
+const (
+	BlockFraud  PhoneBlockReason = "fraud"
+	BlockLost   PhoneBlockReason = "lost"
+	BlockNotMe  PhoneBlockReason = "not_me"
+	BlockSold   PhoneBlockReason = "sold"
+	BlockStolen PhoneBlockReason = "stolen"
+)
+
+// Valid indicates whether the value is a known member of the PhoneBlockReason enum.
+func (e PhoneBlockReason) Valid() bool {
+	switch e {
+	case BlockFraud:
+		return true
+	case BlockLost:
+		return true
+	case BlockNotMe:
+		return true
+	case BlockSold:
+		return true
+	case BlockStolen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneBlockAllReason.
+const (
+	BlockAllFraud  PhoneBlockAllReason = "fraud"
+	BlockAllLost   PhoneBlockAllReason = "lost"
+	BlockAllNotMe  PhoneBlockAllReason = "not_me"
+	BlockAllSold   PhoneBlockAllReason = "sold"
+	BlockAllStolen PhoneBlockAllReason = "stolen"
+)
+
+// Valid indicates whether the value is a known member of the PhoneBlockAllReason enum.
+func (e PhoneBlockAllReason) Valid() bool {
+	switch e {
+	case BlockAllFraud:
+		return true
+	case BlockAllLost:
+		return true
+	case BlockAllNotMe:
+		return true
+	case BlockAllSold:
+		return true
+	case BlockAllStolen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneChecked.
+const (
+	CheckedByIdAtBranch PhoneChecked = "id_at_branch"
+	CheckedByQuestions  PhoneChecked = "questions"
+)
+
+// Valid indicates whether the value is a known member of the PhoneChecked enum.
+func (e PhoneChecked) Valid() bool {
+	switch e {
+	case CheckedByIdAtBranch:
+		return true
+	case CheckedByQuestions:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneDecisionDecision.
+const (
+	PhoneAllow  PhoneDecisionDecision = "allow"
+	PhoneRefuse PhoneDecisionDecision = "refuse"
+	PhoneVisit  PhoneDecisionDecision = "visit"
+)
+
+// Valid indicates whether the value is a known member of the PhoneDecisionDecision enum.
+func (e PhoneDecisionDecision) Valid() bool {
+	switch e {
+	case PhoneAllow:
+		return true
+	case PhoneRefuse:
+		return true
+	case PhoneVisit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneEnd.
+const (
+	EndByClient       PhoneEnd = "by_client"
+	EndDecided        PhoneEnd = "decided"
+	EndFraud          PhoneEnd = "fraud"
+	EndJoined         PhoneEnd = "joined"
+	EndLost           PhoneEnd = "lost"
+	EndNotFinished    PhoneEnd = "not_finished"
+	EndNotMe          PhoneEnd = "not_me"
+	EndOldPhoneSaidNo PhoneEnd = "old_phone_said_no"
+	EndReplaced       PhoneEnd = "replaced"
+	EndReset          PhoneEnd = "reset"
+	EndSold           PhoneEnd = "sold"
+	EndStolen         PhoneEnd = "stolen"
+)
+
+// Valid indicates whether the value is a known member of the PhoneEnd enum.
+func (e PhoneEnd) Valid() bool {
+	switch e {
+	case EndByClient:
+		return true
+	case EndDecided:
+		return true
+	case EndFraud:
+		return true
+	case EndJoined:
+		return true
+	case EndLost:
+		return true
+	case EndNotFinished:
+		return true
+	case EndNotMe:
+		return true
+	case EndOldPhoneSaidNo:
+		return true
+	case EndReplaced:
+		return true
+	case EndReset:
+		return true
+	case EndSold:
+		return true
+	case EndStolen:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneProofKind.
+const (
+	ProofBranch   PhoneProofKind = "branch"
+	ProofOldPhone PhoneProofKind = "old_phone"
+	ProofPapers   PhoneProofKind = "papers"
+)
+
+// Valid indicates whether the value is a known member of the PhoneProofKind enum.
+func (e PhoneProofKind) Valid() bool {
+	switch e {
+	case ProofBranch:
+		return true
+	case ProofOldPhone:
+		return true
+	case ProofPapers:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneRegistrationKind.
+const (
+	PhoneIsNew PhoneRegistrationKind = "new_phone"
+	PhoneJoins PhoneRegistrationKind = "join"
+)
+
+// Valid indicates whether the value is a known member of the PhoneRegistrationKind enum.
+func (e PhoneRegistrationKind) Valid() bool {
+	switch e {
+	case PhoneIsNew:
+		return true
+	case PhoneJoins:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneRuleChangedApp.
+const (
+	AppAlert  PhoneRuleChangedApp = "alert"
+	AppRefuse PhoneRuleChangedApp = "refuse"
+)
+
+// Valid indicates whether the value is a known member of the PhoneRuleChangedApp enum.
+func (e PhoneRuleChangedApp) Valid() bool {
+	switch e {
+	case AppAlert:
+		return true
+	case AppRefuse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneRuleChangedSystem.
+const (
+	SystemAlert  PhoneRuleChangedSystem = "alert"
+	SystemLower  PhoneRuleChangedSystem = "lower"
+	SystemRefuse PhoneRuleChangedSystem = "refuse"
+)
+
+// Valid indicates whether the value is a known member of the PhoneRuleChangedSystem enum.
+func (e PhoneRuleChangedSystem) Valid() bool {
+	switch e {
+	case SystemAlert:
+		return true
+	case SystemLower:
+		return true
+	case SystemRefuse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneState.
+const (
+	PhoneActive  PhoneState = "active"
+	PhoneBlocked PhoneState = "blocked"
+	PhoneRefused PhoneState = "refused"
+	PhoneRemoved PhoneState = "removed"
+	PhoneStarted PhoneState = "started"
+	PhoneWaiting PhoneState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the PhoneState enum.
+func (e PhoneState) Valid() bool {
+	switch e {
+	case PhoneActive:
+		return true
+	case PhoneBlocked:
+		return true
+	case PhoneRefused:
+		return true
+	case PhoneRemoved:
+		return true
+	case PhoneStarted:
+		return true
+	case PhoneWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneUseResult.
+const (
+	UseDone    PhoneUseResult = "done"
+	UseLocked  PhoneUseResult = "locked"
+	UseRefused PhoneUseResult = "refused"
+	UseWrong   PhoneUseResult = "wrong"
+)
+
+// Valid indicates whether the value is a known member of the PhoneUseResult enum.
+func (e PhoneUseResult) Valid() bool {
+	switch e {
+	case UseDone:
+		return true
+	case UseLocked:
+		return true
+	case UseRefused:
+		return true
+	case UseWrong:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhoneUseWhat.
+const (
+	UseAnswer   PhoneUseWhat = "answer"
+	UseChange   PhoneUseWhat = "change"
+	UseForgot   PhoneUseWhat = "forgot"
+	UseJoin     PhoneUseWhat = "join"
+	UseNewPhone PhoneUseWhat = "new_phone"
+	UsePayment  PhoneUseWhat = "payment"
+	UseSignIn   PhoneUseWhat = "sign_in"
+	UseSignOut  PhoneUseWhat = "sign_out"
+)
+
+// Valid indicates whether the value is a known member of the PhoneUseWhat enum.
+func (e PhoneUseWhat) Valid() bool {
+	switch e {
+	case UseAnswer:
+		return true
+	case UseChange:
+		return true
+	case UseForgot:
+		return true
+	case UseJoin:
+		return true
+	case UseNewPhone:
+		return true
+	case UsePayment:
+		return true
+	case UseSignIn:
+		return true
+	case UseSignOut:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PossibleDebtKind.
 const (
 	PossibleCreditLine     PossibleDebtKind = "credit_line"
@@ -9947,6 +10310,12 @@ type Client struct {
 	Status ClientStatus `json:"status"`
 }
 
+// ClientAccessReset defines model for ClientAccessReset.
+type ClientAccessReset struct {
+	// Note Why
+	Note string `json:"note"`
+}
+
 // ClientAddress defines model for ClientAddress.
 type ClientAddress struct {
 	// Areas In the order of the address levels of the country, for example Region, Zone, Woreda, Kebele
@@ -10535,6 +10904,20 @@ type ClientPerson struct {
 
 	// PublicOffice The high public office of this person or of a close relative
 	PublicOffice *string `json:"public_office,omitempty"`
+}
+
+// ClientPhones defines model for ClientPhones.
+type ClientPhones struct {
+	// Access How the client signs in. Missing when the client does not use the app
+	Access *struct {
+		PasswordLocked bool      `json:"password_locked"`
+		PinLocked      bool      `json:"pin_locked"`
+		PinMustChange  bool      `json:"pin_must_change"`
+		SetAt          time.Time `json:"set_at"`
+		Username       string    `json:"username"`
+	} `json:"access,omitempty"`
+	Items []PhoneRegistration `json:"items"`
+	Waits *Waits              `json:"waits,omitempty"`
 }
 
 // ClientRegistration defines model for ClientRegistration.
@@ -17984,6 +18367,248 @@ type PaymentTypeList struct {
 // PayoutStatus defines model for PayoutStatus.
 type PayoutStatus string
 
+// PhoneAlert defines model for PhoneAlert.
+type PhoneAlert struct {
+	At             time.Time           `json:"at"`
+	Client         *Named              `json:"client,omitempty"`
+	Clients        int                 `json:"clients"`
+	Happened       PhoneAlertHappened  `json:"happened"`
+	Id             openapi_types.UUID  `json:"id"`
+	Kind           PhoneAlertKind      `json:"kind"`
+	Last4          string              `json:"last4"`
+	Looked         bool                `json:"looked"`
+	LookedBy       *Named              `json:"looked_by,omitempty"`
+	Model          string              `json:"model"`
+	Note           *string             `json:"note,omitempty"`
+	PhoneId        openapi_types.UUID  `json:"phone_id"`
+	RegistrationId *openapi_types.UUID `json:"registration_id,omitempty"`
+	Waits          *Waits              `json:"waits,omitempty"`
+}
+
+// PhoneAlertHappened defines model for PhoneAlert.Happened.
+type PhoneAlertHappened string
+
+// PhoneAlertKind defines model for PhoneAlert.Kind.
+type PhoneAlertKind string
+
+// PhoneAlertList defines model for PhoneAlertList.
+type PhoneAlertList struct {
+	Items []PhoneAlert `json:"items"`
+	Next  *string      `json:"next,omitempty"`
+}
+
+// PhoneAlertLook defines model for PhoneAlertLook.
+type PhoneAlertLook struct {
+	// Note What was found
+	Note string `json:"note"`
+}
+
+// PhoneBlock defines model for PhoneBlock.
+type PhoneBlock struct {
+	// CheckedBy How staff knew that it was the client
+	CheckedBy PhoneChecked     `json:"checked_by"`
+	Note      *string          `json:"note,omitempty"`
+	Reason    PhoneBlockReason `json:"reason"`
+	Version   int              `json:"version"`
+}
+
+// PhoneBlockReason defines model for PhoneBlock.Reason.
+type PhoneBlockReason string
+
+// PhoneBlockAll defines model for PhoneBlockAll.
+type PhoneBlockAll struct {
+	Note   string              `json:"note"`
+	Reason PhoneBlockAllReason `json:"reason"`
+}
+
+// PhoneBlockAllReason defines model for PhoneBlockAll.Reason.
+type PhoneBlockAllReason string
+
+// PhoneChecked How staff knew that it was the client
+type PhoneChecked string
+
+// PhoneDecision defines model for PhoneDecision.
+type PhoneDecision struct {
+	Decision PhoneDecisionDecision `json:"decision"`
+
+	// Files Pictures of the ID and of the client. Needed when the client sent none
+	Files   *[]openapi_types.UUID `json:"files,omitempty"`
+	Note    string                `json:"note"`
+	Version int                   `json:"version"`
+}
+
+// PhoneDecisionDecision defines model for PhoneDecision.Decision.
+type PhoneDecisionDecision string
+
+// PhoneEnd Why a phone is not in use any more
+type PhoneEnd string
+
+// PhoneFull defines model for PhoneFull.
+type PhoneFull struct {
+	AppVersion    string `json:"app_version"`
+	ChangedApp    bool   `json:"changed_app"`
+	ChangedSystem bool   `json:"changed_system"`
+
+	// Erased What was known of this phone was deleted after the set time
+	Erased  bool                `json:"erased"`
+	FirstAt time.Time           `json:"first_at"`
+	Id      openapi_types.UUID  `json:"id"`
+	Items   []PhoneRegistration `json:"items"`
+	Last4   string              `json:"last4"`
+	LastAt  time.Time           `json:"last_at"`
+	Model   string              `json:"model"`
+
+	// Most So many clients the rule allows on one phone
+	Most          int    `json:"most"`
+	System        string `json:"system"`
+	SystemVersion string `json:"system_version"`
+	Waits         *Waits `json:"waits,omitempty"`
+}
+
+// PhoneNumbers defines model for PhoneNumbers.
+type PhoneNumbers struct {
+	Active      int `json:"active"`
+	Alerts      int `json:"alerts"`
+	Blocked     int `json:"blocked"`
+	NewThisWeek int `json:"new_this_week"`
+	Waiting     int `json:"waiting"`
+}
+
+// PhoneOpen defines model for PhoneOpen.
+type PhoneOpen struct {
+	// Files Pictures of the ID and of the client
+	Files   []openapi_types.UUID `json:"files"`
+	Note    *string              `json:"note,omitempty"`
+	Version int                  `json:"version"`
+}
+
+// PhoneProofKind How a client proved a phone
+type PhoneProofKind string
+
+// PhoneRegistration defines model for PhoneRegistration.
+type PhoneRegistration struct {
+	ActiveAt      *time.Time `json:"active_at,omitempty"`
+	ChangedApp    bool       `json:"changed_app"`
+	ChangedSystem bool       `json:"changed_system"`
+	Client        Named      `json:"client"`
+
+	// Crowded More clients use this phone than the rule allows
+	Crowded bool                  `json:"crowded"`
+	EndedAt *time.Time            `json:"ended_at,omitempty"`
+	Id      openapi_types.UUID    `json:"id"`
+	Kind    PhoneRegistrationKind `json:"kind"`
+
+	// Last4 The last signs of the number of the phone
+	Last4   string             `json:"last4"`
+	LastAt  time.Time          `json:"last_at"`
+	Model   string             `json:"model"`
+	Office  Named              `json:"office"`
+	PhoneId openapi_types.UUID `json:"phone_id"`
+
+	// Proof How a client proved a phone
+	Proof *PhoneProofKind `json:"proof,omitempty"`
+
+	// Reason Why a phone is not in use any more
+	Reason    *PhoneEnd `json:"reason,omitempty"`
+	StartedAt time.Time `json:"started_at"`
+
+	// State A phone of a client waits for a proof or is in use or was blocked or replaced or refused
+	State   PhoneState `json:"state"`
+	Version int        `json:"version"`
+
+	// Visit The client was asked to come to a branch
+	Visit bool   `json:"visit"`
+	Waits *Waits `json:"waits,omitempty"`
+}
+
+// PhoneRegistrationKind defines model for PhoneRegistration.Kind.
+type PhoneRegistrationKind string
+
+// PhoneRegistrationFull defines model for PhoneRegistrationFull.
+type PhoneRegistrationFull struct {
+	AppVersion string `json:"app_version"`
+
+	// CheckedBy How staff knew that it was the client
+	CheckedBy *PhoneChecked `json:"checked_by,omitempty"`
+
+	// Clients How many clients use this phone now
+	Clients   int       `json:"clients"`
+	DecidedBy *Named    `json:"decided_by,omitempty"`
+	Files     []File    `json:"files"`
+	FirstAt   time.Time `json:"first_at"`
+
+	// LowerUntil A day without a time, always in the Gregorian calendar
+	LowerUntil *Day    `json:"lower_until,omitempty"`
+	Note       *string `json:"note,omitempty"`
+
+	// PerhapsSame Another registration of this client is probably the same phone with the app installed again
+	PerhapsSame   bool              `json:"perhaps_same"`
+	Registration  PhoneRegistration `json:"registration"`
+	System        string            `json:"system"`
+	SystemVersion string            `json:"system_version"`
+	Uses          []PhoneUse        `json:"uses"`
+}
+
+// PhoneRegistrationList defines model for PhoneRegistrationList.
+type PhoneRegistrationList struct {
+	Items []PhoneRegistration `json:"items"`
+	Next  *string             `json:"next,omitempty"`
+}
+
+// PhoneRule defines model for PhoneRule.
+type PhoneRule struct {
+	// BranchOnly A new phone is proved only at a branch
+	BranchOnly    bool                   `json:"branch_only"`
+	ChangedApp    PhoneRuleChangedApp    `json:"changed_app"`
+	ChangedSystem PhoneRuleChangedSystem `json:"changed_system"`
+
+	// Clients So many clients can use one phone
+	Clients int `json:"clients"`
+
+	// Currency The currency of the institution. It is told and cannot be set here
+	Currency *string `json:"currency,omitempty"`
+
+	// DayMost Most that leaves in one day from a new phone
+	DayMost string `json:"day_most"`
+
+	// KeepMonths After so many months a phone that is not used is deleted
+	KeepMonths int    `json:"keep_months"`
+	LowerDays  int    `json:"lower_days"`
+	OldestApp  string `json:"oldest_app"`
+	Version    int    `json:"version"`
+}
+
+// PhoneRuleChangedApp defines model for PhoneRule.ChangedApp.
+type PhoneRuleChangedApp string
+
+// PhoneRuleChangedSystem defines model for PhoneRule.ChangedSystem.
+type PhoneRuleChangedSystem string
+
+// PhoneState A phone of a client waits for a proof or is in use or was blocked or replaced or refused
+type PhoneState string
+
+// PhoneUse defines model for PhoneUse.
+type PhoneUse struct {
+	Amount   *string            `json:"amount,omitempty"`
+	At       time.Time          `json:"at"`
+	Currency *string            `json:"currency,omitempty"`
+	Id       openapi_types.UUID `json:"id"`
+	Result   PhoneUseResult     `json:"result"`
+	Text     *string            `json:"text,omitempty"`
+	What     PhoneUseWhat       `json:"what"`
+}
+
+// PhoneUseResult defines model for PhoneUse.Result.
+type PhoneUseResult string
+
+// PhoneUseWhat defines model for PhoneUse.What.
+type PhoneUseWhat string
+
+// PhoneWholeNumber defines model for PhoneWholeNumber.
+type PhoneWholeNumber struct {
+	Number string `json:"number"`
+}
+
 // PossibleDebt defines model for PossibleDebt.
 type PossibleDebt struct {
 	Amount string `json:"amount"`
@@ -21936,6 +22561,68 @@ type GetClientFormParams struct {
 	Office FormOffice `form:"office" json:"office"`
 }
 
+// ListClientPhoneRegistrationsParams defines parameters for ListClientPhoneRegistrations.
+type ListClientPhoneRegistrationsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// State In which state
+	State *PhoneState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Office Of an office and those below it
+	Office *openapi_types.UUID `form:"office,omitempty" json:"office,omitempty"`
+
+	// Search The name of the client or the last signs of the number of the phone
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// ListPhoneAlertsParams defines parameters for ListPhoneAlerts.
+type ListPhoneAlertsParams struct {
+	// Cursor The value "next" of the list before
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Looked Those that somebody looked at already
+	Looked *bool `form:"looked,omitempty" json:"looked,omitempty"`
+}
+
+// LookAtPhoneAlertParams defines parameters for LookAtPhoneAlert.
+type LookAtPhoneAlertParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// SavePhoneRuleParams defines parameters for SavePhoneRule.
+type SavePhoneRuleParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// BlockClientPhoneParams defines parameters for BlockClientPhone.
+type BlockClientPhoneParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveClientRiskRulesParams defines parameters for SaveClientRiskRules.
 type SaveClientRiskRulesParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -21997,6 +22684,18 @@ type GetClientSummaryParams struct {
 
 // SaveClientParams defines parameters for SaveClient.
 type SaveClientParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// ResetClientAccessParams defines parameters for ResetClientAccess.
+type ResetClientAccessParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
 	RequestNumber RequestNumber `json:"Request-Number"`
 
@@ -25016,6 +25715,42 @@ type SavePaymentTypeParams struct {
 	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
 }
 
+// BlockPhoneRegistrationParams defines parameters for BlockPhoneRegistration.
+type BlockPhoneRegistrationParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// DecidePhoneRegistrationParams defines parameters for DecidePhoneRegistration.
+type DecidePhoneRegistrationParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// OpenPhoneRegistrationParams defines parameters for OpenPhoneRegistration.
+type OpenPhoneRegistrationParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // ListPossibleDebtsParams defines parameters for ListPossibleDebts.
 type ListPossibleDebtsParams struct {
 	// Cursor The value "next" of the list before
@@ -26097,6 +26832,15 @@ type ChangeClientBlockJSONRequestBody = ClientBlockChange
 // StartUrgentBlockJSONRequestBody defines body for StartUrgentBlock for application/json ContentType.
 type StartUrgentBlockJSONRequestBody = ClientBlockInput
 
+// LookAtPhoneAlertJSONRequestBody defines body for LookAtPhoneAlert for application/json ContentType.
+type LookAtPhoneAlertJSONRequestBody = PhoneAlertLook
+
+// SavePhoneRuleJSONRequestBody defines body for SavePhoneRule for application/json ContentType.
+type SavePhoneRuleJSONRequestBody = PhoneRule
+
+// BlockClientPhoneJSONRequestBody defines body for BlockClientPhone for application/json ContentType.
+type BlockClientPhoneJSONRequestBody = PhoneBlockAll
+
 // SaveClientRiskRulesJSONRequestBody defines body for SaveClientRiskRules for application/json ContentType.
 type SaveClientRiskRulesJSONRequestBody = RiskRules
 
@@ -26108,6 +26852,9 @@ type CheckClientJSONRequestBody = ClientRegistration
 
 // SaveClientJSONRequestBody defines body for SaveClient for application/json ContentType.
 type SaveClientJSONRequestBody = ClientInput
+
+// ResetClientAccessJSONRequestBody defines body for ResetClientAccess for application/json ContentType.
+type ResetClientAccessJSONRequestBody = ClientAccessReset
 
 // SaveClientCollateralJSONRequestBody defines body for SaveClientCollateral for application/json ContentType.
 type SaveClientCollateralJSONRequestBody = CollateralInput
@@ -26655,6 +27402,15 @@ type ChoosePasswordJSONRequestBody = NewPassword
 // SavePaymentTypeJSONRequestBody defines body for SavePaymentType for application/json ContentType.
 type SavePaymentTypeJSONRequestBody = PaymentTypeInput
 
+// BlockPhoneRegistrationJSONRequestBody defines body for BlockPhoneRegistration for application/json ContentType.
+type BlockPhoneRegistrationJSONRequestBody = PhoneBlock
+
+// DecidePhoneRegistrationJSONRequestBody defines body for DecidePhoneRegistration for application/json ContentType.
+type DecidePhoneRegistrationJSONRequestBody = PhoneDecision
+
+// OpenPhoneRegistrationJSONRequestBody defines body for OpenPhoneRegistration for application/json ContentType.
+type OpenPhoneRegistrationJSONRequestBody = PhoneOpen
+
 // SavePossibleDebtJSONRequestBody defines body for SavePossibleDebt for application/json ContentType.
 type SavePossibleDebtJSONRequestBody = PossibleDebtInput
 
@@ -27059,6 +27815,33 @@ type ServerInterface interface {
 	// GetClientForm What a new client needs in an office
 	// (GET /client-form)
 	GetClientForm(w http.ResponseWriter, r *http.Request, params GetClientFormParams)
+	// ListClientPhoneRegistrations Phones of all clients. The newest come first
+	// (GET /client-phones)
+	ListClientPhoneRegistrations(w http.ResponseWriter, r *http.Request, params ListClientPhoneRegistrationsParams)
+	// ListPhoneAlerts What happened with phones and needs a look. The newest come first
+	// (GET /client-phones/alerts)
+	ListPhoneAlerts(w http.ResponseWriter, r *http.Request, params ListPhoneAlertsParams)
+	// LookAtPhoneAlert Say that an alert was looked at
+	// (POST /client-phones/alerts/{id}/look)
+	LookAtPhoneAlert(w http.ResponseWriter, r *http.Request, id Id, params LookAtPhoneAlertParams)
+	// CountClientPhones How many phones are in use and wait and were blocked
+	// (GET /client-phones/numbers)
+	CountClientPhones(w http.ResponseWriter, r *http.Request)
+	// GetPhoneRule The rules for phones of clients
+	// (GET /client-phones/rule)
+	GetPhoneRule(w http.ResponseWriter, r *http.Request)
+	// SavePhoneRule Change the rules for phones of clients
+	// (PUT /client-phones/rule)
+	SavePhoneRule(w http.ResponseWriter, r *http.Request, params SavePhoneRuleParams)
+	// GetClientPhone One phone with all its clients
+	// (GET /client-phones/{id})
+	GetClientPhone(w http.ResponseWriter, r *http.Request, id Id)
+	// BlockClientPhone Block a phone for all its clients
+	// (POST /client-phones/{id}/block)
+	BlockClientPhone(w http.ResponseWriter, r *http.Request, id Id, params BlockClientPhoneParams)
+	// GetClientPhoneNumber The whole number of a phone. The audit trail keeps who looked
+	// (GET /client-phones/{id}/number)
+	GetClientPhoneNumber(w http.ResponseWriter, r *http.Request, id Id)
 	// GetClientRiskRules How the risk level of a client is found
 	// (GET /client-risk-rules)
 	GetClientRiskRules(w http.ResponseWriter, r *http.Request)
@@ -27086,6 +27869,9 @@ type ServerInterface interface {
 	// SaveClient Change a person or company
 	// (PUT /clients/{id})
 	SaveClient(w http.ResponseWriter, r *http.Request, id Id, params SaveClientParams)
+	// ResetClientAccess Take the user name and the password and the PIN of a client away. The client joins again with ID
+	// (POST /clients/{id}/app-access/reset)
+	ResetClientAccess(w http.ResponseWriter, r *http.Request, id Id, params ResetClientAccessParams)
 	// ListClientCollateral What a client can give as security, and what it is worth
 	// (GET /clients/{id}/collateral)
 	ListClientCollateral(w http.ResponseWriter, r *http.Request, id Id)
@@ -27134,6 +27920,9 @@ type ServerInterface interface {
 	// SaveClientPaper Add or replace a paper, a photo or a signature
 	// (PUT /clients/{id}/papers/{paper})
 	SaveClientPaper(w http.ResponseWriter, r *http.Request, id Id, paper WhichPaper, params SaveClientPaperParams)
+	// ListClientPhones Phones with which a client uses the app. The one in use comes first
+	// (GET /clients/{id}/phones)
+	ListClientPhones(w http.ResponseWriter, r *http.Request, id Id)
 	// RegisterClient Register a new client with papers
 	// (POST /clients/{id}/registration)
 	RegisterClient(w http.ResponseWriter, r *http.Request, id Id, params RegisterClientParams)
@@ -28235,6 +29024,21 @@ type ServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(w http.ResponseWriter, r *http.Request, id Id, params SavePaymentTypeParams)
+	// GetPhoneRegistration The phone of one client and what was done with it
+	// (GET /phone-registrations/{id})
+	GetPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id)
+	// BlockPhoneRegistration Block the phone of a client at once. A second person looks at it afterwards
+	// (POST /phone-registrations/{id}/block)
+	BlockPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params BlockPhoneRegistrationParams)
+	// DecidePhoneRegistration Decide about a phone that waits
+	// (POST /phone-registrations/{id}/decision)
+	DecidePhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params DecidePhoneRegistrationParams)
+	// GetPhoneRegistrationFile A picture of an ID or a face. The audit trail keeps who looked
+	// (GET /phone-registrations/{id}/files/{file})
+	GetPhoneRegistrationFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile)
+	// OpenPhoneRegistration Open a blocked phone again after the client showed an ID
+	// (POST /phone-registrations/{id}/open)
+	OpenPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params OpenPhoneRegistrationParams)
 	// ListPossibleDebts Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first
 	// (GET /possible-debts)
 	ListPossibleDebts(w http.ResponseWriter, r *http.Request, params ListPossibleDebtsParams)
@@ -33865,6 +34669,497 @@ func (siw *ServerInterfaceWrapper) GetClientForm(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListClientPhoneRegistrations operation middleware
+func (siw *ServerInterfaceWrapper) ListClientPhoneRegistrations(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClientPhoneRegistrationsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientPhoneRegistrations(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPhoneAlerts operation middleware
+func (siw *ServerInterfaceWrapper) ListPhoneAlerts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPhoneAlertsParams
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "looked" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "looked", r.URL.Query(), &params.Looked, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "looked"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "looked", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPhoneAlerts(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LookAtPhoneAlert operation middleware
+func (siw *ServerInterfaceWrapper) LookAtPhoneAlert(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LookAtPhoneAlertParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LookAtPhoneAlert(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountClientPhones operation middleware
+func (siw *ServerInterfaceWrapper) CountClientPhones(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountClientPhones(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPhoneRule operation middleware
+func (siw *ServerInterfaceWrapper) GetPhoneRule(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhoneRule(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SavePhoneRule operation middleware
+func (siw *ServerInterfaceWrapper) SavePhoneRule(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SavePhoneRuleParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SavePhoneRule(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientPhone operation middleware
+func (siw *ServerInterfaceWrapper) GetClientPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientPhone(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BlockClientPhone operation middleware
+func (siw *ServerInterfaceWrapper) BlockClientPhone(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BlockClientPhoneParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BlockClientPhone(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClientPhoneNumber operation middleware
+func (siw *ServerInterfaceWrapper) GetClientPhoneNumber(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClientPhoneNumber(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetClientRiskRules operation middleware
 func (siw *ServerInterfaceWrapper) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
 
@@ -34365,6 +35660,98 @@ func (siw *ServerInterfaceWrapper) SaveClient(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveClient(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResetClientAccess operation middleware
+func (siw *ServerInterfaceWrapper) ResetClientAccess(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ResetClientAccessParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResetClientAccess(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -35476,6 +36863,32 @@ func (siw *ServerInterfaceWrapper) SaveClientPaper(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SaveClientPaper(w, r, id, paper, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClientPhones operation middleware
+func (siw *ServerInterfaceWrapper) ListClientPhones(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClientPhones(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -58777,6 +60190,343 @@ func (siw *ServerInterfaceWrapper) SavePaymentType(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// GetPhoneRegistration operation middleware
+func (siw *ServerInterfaceWrapper) GetPhoneRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhoneRegistration(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BlockPhoneRegistration operation middleware
+func (siw *ServerInterfaceWrapper) BlockPhoneRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BlockPhoneRegistrationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BlockPhoneRegistration(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DecidePhoneRegistration operation middleware
+func (siw *ServerInterfaceWrapper) DecidePhoneRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DecidePhoneRegistrationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecidePhoneRegistration(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPhoneRegistrationFile operation middleware
+func (siw *ServerInterfaceWrapper) GetPhoneRegistrationFile(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "file" -------------
+	var file WhichFile
+
+	err = runtime.BindStyledParameterWithOptions("simple", "file", r.PathValue("file"), &file, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "file", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhoneRegistrationFile(w, r, id, file)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// OpenPhoneRegistration operation middleware
+func (siw *ServerInterfaceWrapper) OpenPhoneRegistration(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params OpenPhoneRegistrationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.OpenPhoneRegistration(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPossibleDebts operation middleware
 func (siw *ServerInterfaceWrapper) ListPossibleDebts(w http.ResponseWriter, r *http.Request) {
 
@@ -67086,6 +68836,22 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/sale", wrapper.PreviewSecuritySale)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/securities/{item}/sale", wrapper.SellSecurity)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/late-loans/{id}/decisions", wrapper.DecideLateLoan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clients/{id}/phones", wrapper.ListClientPhones)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/clients/{id}/app-access/reset", wrapper.ResetClientAccess)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones", wrapper.ListClientPhoneRegistrations)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/numbers", wrapper.CountClientPhones)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/rule", wrapper.GetPhoneRule)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/client-phones/rule", wrapper.SavePhoneRule)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/alerts", wrapper.ListPhoneAlerts)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-phones/alerts/{id}/look", wrapper.LookAtPhoneAlert)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/{id}", wrapper.GetClientPhone)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/client-phones/{id}/number", wrapper.GetClientPhoneNumber)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/client-phones/{id}/block", wrapper.BlockClientPhone)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/phone-registrations/{id}", wrapper.GetPhoneRegistration)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/phone-registrations/{id}/files/{file}", wrapper.GetPhoneRegistrationFile)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/block", wrapper.BlockPhoneRegistration)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/open", wrapper.OpenPhoneRegistration)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/phone-registrations/{id}/decision", wrapper.DecidePhoneRegistration)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints", wrapper.ListComplaints)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints/numbers", wrapper.CountComplaints)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/complaints/people", wrapper.ListComplaintPeople)
@@ -70902,6 +72668,402 @@ func (response GetClientFormdefaultApplicationProblemPlusJSONResponse) VisitGetC
 	return err
 }
 
+type ListClientPhoneRegistrationsRequestObject struct {
+	Params ListClientPhoneRegistrationsParams
+}
+
+type ListClientPhoneRegistrationsResponseObject interface {
+	VisitListClientPhoneRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListClientPhoneRegistrations200JSONResponse PhoneRegistrationList
+
+func (response ListClientPhoneRegistrations200JSONResponse) VisitListClientPhoneRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientPhoneRegistrationsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientPhoneRegistrationsdefaultApplicationProblemPlusJSONResponse) VisitListClientPhoneRegistrationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPhoneAlertsRequestObject struct {
+	Params ListPhoneAlertsParams
+}
+
+type ListPhoneAlertsResponseObject interface {
+	VisitListPhoneAlertsResponse(w http.ResponseWriter) error
+}
+
+type ListPhoneAlerts200JSONResponse PhoneAlertList
+
+func (response ListPhoneAlerts200JSONResponse) VisitListPhoneAlertsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPhoneAlertsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListPhoneAlertsdefaultApplicationProblemPlusJSONResponse) VisitListPhoneAlertsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtPhoneAlertRequestObject struct {
+	Id     Id `json:"id"`
+	Params LookAtPhoneAlertParams
+	Body   *LookAtPhoneAlertJSONRequestBody
+}
+
+type LookAtPhoneAlertResponseObject interface {
+	VisitLookAtPhoneAlertResponse(w http.ResponseWriter) error
+}
+
+type LookAtPhoneAlert200JSONResponse Done
+
+func (response LookAtPhoneAlert200JSONResponse) VisitLookAtPhoneAlertResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtPhoneAlert202JSONResponse struct{ WaitsJSONResponse }
+
+func (response LookAtPhoneAlert202JSONResponse) VisitLookAtPhoneAlertResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookAtPhoneAlertdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response LookAtPhoneAlertdefaultApplicationProblemPlusJSONResponse) VisitLookAtPhoneAlertResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountClientPhonesRequestObject struct {
+}
+
+type CountClientPhonesResponseObject interface {
+	VisitCountClientPhonesResponse(w http.ResponseWriter) error
+}
+
+type CountClientPhones200JSONResponse PhoneNumbers
+
+func (response CountClientPhones200JSONResponse) VisitCountClientPhonesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountClientPhonesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CountClientPhonesdefaultApplicationProblemPlusJSONResponse) VisitCountClientPhonesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPhoneRuleRequestObject struct {
+}
+
+type GetPhoneRuleResponseObject interface {
+	VisitGetPhoneRuleResponse(w http.ResponseWriter) error
+}
+
+type GetPhoneRule200JSONResponse PhoneRule
+
+func (response GetPhoneRule200JSONResponse) VisitGetPhoneRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPhoneRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPhoneRuledefaultApplicationProblemPlusJSONResponse) VisitGetPhoneRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneRuleRequestObject struct {
+	Params SavePhoneRuleParams
+	Body   *SavePhoneRuleJSONRequestBody
+}
+
+type SavePhoneRuleResponseObject interface {
+	VisitSavePhoneRuleResponse(w http.ResponseWriter) error
+}
+
+type SavePhoneRule200JSONResponse struct{ SavedJSONResponse }
+
+func (response SavePhoneRule200JSONResponse) VisitSavePhoneRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneRule202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SavePhoneRule202JSONResponse) VisitSavePhoneRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SavePhoneRuledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SavePhoneRuledefaultApplicationProblemPlusJSONResponse) VisitSavePhoneRuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientPhoneRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientPhoneResponseObject interface {
+	VisitGetClientPhoneResponse(w http.ResponseWriter) error
+}
+
+type GetClientPhone200JSONResponse PhoneFull
+
+func (response GetClientPhone200JSONResponse) VisitGetClientPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientPhonedefaultApplicationProblemPlusJSONResponse) VisitGetClientPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockClientPhoneRequestObject struct {
+	Id     Id `json:"id"`
+	Params BlockClientPhoneParams
+	Body   *BlockClientPhoneJSONRequestBody
+}
+
+type BlockClientPhoneResponseObject interface {
+	VisitBlockClientPhoneResponse(w http.ResponseWriter) error
+}
+
+type BlockClientPhone200JSONResponse Done
+
+func (response BlockClientPhone200JSONResponse) VisitBlockClientPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockClientPhone202JSONResponse struct{ WaitsJSONResponse }
+
+func (response BlockClientPhone202JSONResponse) VisitBlockClientPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockClientPhonedefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BlockClientPhonedefaultApplicationProblemPlusJSONResponse) VisitBlockClientPhoneResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientPhoneNumberRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetClientPhoneNumberResponseObject interface {
+	VisitGetClientPhoneNumberResponse(w http.ResponseWriter) error
+}
+
+type GetClientPhoneNumber200JSONResponse PhoneWholeNumber
+
+func (response GetClientPhoneNumber200JSONResponse) VisitGetClientPhoneNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClientPhoneNumberdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetClientPhoneNumberdefaultApplicationProblemPlusJSONResponse) VisitGetClientPhoneNumberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetClientRiskRulesRequestObject struct {
 }
 
@@ -71286,6 +73448,61 @@ type SaveClientdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveClientdefaultApplicationProblemPlusJSONResponse) VisitSaveClientResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResetClientAccessRequestObject struct {
+	Id     Id `json:"id"`
+	Params ResetClientAccessParams
+	Body   *ResetClientAccessJSONRequestBody
+}
+
+type ResetClientAccessResponseObject interface {
+	VisitResetClientAccessResponse(w http.ResponseWriter) error
+}
+
+type ResetClientAccess200JSONResponse Done
+
+func (response ResetClientAccess200JSONResponse) VisitResetClientAccessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResetClientAccess202JSONResponse struct{ WaitsJSONResponse }
+
+func (response ResetClientAccess202JSONResponse) VisitResetClientAccessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ResetClientAccessdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ResetClientAccessdefaultApplicationProblemPlusJSONResponse) VisitResetClientAccessResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -72053,6 +74270,45 @@ type SaveClientPaperdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SaveClientPaperdefaultApplicationProblemPlusJSONResponse) VisitSaveClientPaperResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientPhonesRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type ListClientPhonesResponseObject interface {
+	VisitListClientPhonesResponse(w http.ResponseWriter) error
+}
+
+type ListClientPhones200JSONResponse ClientPhones
+
+func (response ListClientPhones200JSONResponse) VisitListClientPhonesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClientPhonesdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListClientPhonesdefaultApplicationProblemPlusJSONResponse) VisitListClientPhonesResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -88825,6 +91081,242 @@ func (response SavePaymentTypedefaultApplicationProblemPlusJSONResponse) VisitSa
 	return err
 }
 
+type GetPhoneRegistrationRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetPhoneRegistrationResponseObject interface {
+	VisitGetPhoneRegistrationResponse(w http.ResponseWriter) error
+}
+
+type GetPhoneRegistration200JSONResponse PhoneRegistrationFull
+
+func (response GetPhoneRegistration200JSONResponse) VisitGetPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPhoneRegistrationdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPhoneRegistrationdefaultApplicationProblemPlusJSONResponse) VisitGetPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockPhoneRegistrationRequestObject struct {
+	Id     Id `json:"id"`
+	Params BlockPhoneRegistrationParams
+	Body   *BlockPhoneRegistrationJSONRequestBody
+}
+
+type BlockPhoneRegistrationResponseObject interface {
+	VisitBlockPhoneRegistrationResponse(w http.ResponseWriter) error
+}
+
+type BlockPhoneRegistration200JSONResponse struct{ SavedJSONResponse }
+
+func (response BlockPhoneRegistration200JSONResponse) VisitBlockPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BlockPhoneRegistrationdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response BlockPhoneRegistrationdefaultApplicationProblemPlusJSONResponse) VisitBlockPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePhoneRegistrationRequestObject struct {
+	Id     Id `json:"id"`
+	Params DecidePhoneRegistrationParams
+	Body   *DecidePhoneRegistrationJSONRequestBody
+}
+
+type DecidePhoneRegistrationResponseObject interface {
+	VisitDecidePhoneRegistrationResponse(w http.ResponseWriter) error
+}
+
+type DecidePhoneRegistration200JSONResponse struct{ SavedJSONResponse }
+
+func (response DecidePhoneRegistration200JSONResponse) VisitDecidePhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePhoneRegistration202JSONResponse struct{ WaitsJSONResponse }
+
+func (response DecidePhoneRegistration202JSONResponse) VisitDecidePhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecidePhoneRegistrationdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response DecidePhoneRegistrationdefaultApplicationProblemPlusJSONResponse) VisitDecidePhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPhoneRegistrationFileRequestObject struct {
+	Id   Id        `json:"id"`
+	File WhichFile `json:"file"`
+}
+
+type GetPhoneRegistrationFileResponseObject interface {
+	VisitGetPhoneRegistrationFileResponse(w http.ResponseWriter) error
+}
+
+type GetPhoneRegistrationFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	ContentLength int64
+}
+
+func (response GetPhoneRegistrationFile200ApplicationoctetStreamResponse) VisitGetPhoneRegistrationFileResponse(w http.ResponseWriter) error {
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetPhoneRegistrationFiledefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetPhoneRegistrationFiledefaultApplicationProblemPlusJSONResponse) VisitGetPhoneRegistrationFileResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPhoneRegistrationRequestObject struct {
+	Id     Id `json:"id"`
+	Params OpenPhoneRegistrationParams
+	Body   *OpenPhoneRegistrationJSONRequestBody
+}
+
+type OpenPhoneRegistrationResponseObject interface {
+	VisitOpenPhoneRegistrationResponse(w http.ResponseWriter) error
+}
+
+type OpenPhoneRegistration200JSONResponse struct{ SavedJSONResponse }
+
+func (response OpenPhoneRegistration200JSONResponse) VisitOpenPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPhoneRegistration202JSONResponse struct{ WaitsJSONResponse }
+
+func (response OpenPhoneRegistration202JSONResponse) VisitOpenPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type OpenPhoneRegistrationdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response OpenPhoneRegistrationdefaultApplicationProblemPlusJSONResponse) VisitOpenPhoneRegistrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPossibleDebtsRequestObject struct {
 	Params ListPossibleDebtsParams
 }
@@ -94993,6 +97485,33 @@ type StrictServerInterface interface {
 	// GetClientForm What a new client needs in an office
 	// (GET /client-form)
 	GetClientForm(ctx context.Context, request GetClientFormRequestObject) (GetClientFormResponseObject, error)
+	// ListClientPhoneRegistrations Phones of all clients. The newest come first
+	// (GET /client-phones)
+	ListClientPhoneRegistrations(ctx context.Context, request ListClientPhoneRegistrationsRequestObject) (ListClientPhoneRegistrationsResponseObject, error)
+	// ListPhoneAlerts What happened with phones and needs a look. The newest come first
+	// (GET /client-phones/alerts)
+	ListPhoneAlerts(ctx context.Context, request ListPhoneAlertsRequestObject) (ListPhoneAlertsResponseObject, error)
+	// LookAtPhoneAlert Say that an alert was looked at
+	// (POST /client-phones/alerts/{id}/look)
+	LookAtPhoneAlert(ctx context.Context, request LookAtPhoneAlertRequestObject) (LookAtPhoneAlertResponseObject, error)
+	// CountClientPhones How many phones are in use and wait and were blocked
+	// (GET /client-phones/numbers)
+	CountClientPhones(ctx context.Context, request CountClientPhonesRequestObject) (CountClientPhonesResponseObject, error)
+	// GetPhoneRule The rules for phones of clients
+	// (GET /client-phones/rule)
+	GetPhoneRule(ctx context.Context, request GetPhoneRuleRequestObject) (GetPhoneRuleResponseObject, error)
+	// SavePhoneRule Change the rules for phones of clients
+	// (PUT /client-phones/rule)
+	SavePhoneRule(ctx context.Context, request SavePhoneRuleRequestObject) (SavePhoneRuleResponseObject, error)
+	// GetClientPhone One phone with all its clients
+	// (GET /client-phones/{id})
+	GetClientPhone(ctx context.Context, request GetClientPhoneRequestObject) (GetClientPhoneResponseObject, error)
+	// BlockClientPhone Block a phone for all its clients
+	// (POST /client-phones/{id}/block)
+	BlockClientPhone(ctx context.Context, request BlockClientPhoneRequestObject) (BlockClientPhoneResponseObject, error)
+	// GetClientPhoneNumber The whole number of a phone. The audit trail keeps who looked
+	// (GET /client-phones/{id}/number)
+	GetClientPhoneNumber(ctx context.Context, request GetClientPhoneNumberRequestObject) (GetClientPhoneNumberResponseObject, error)
 	// GetClientRiskRules How the risk level of a client is found
 	// (GET /client-risk-rules)
 	GetClientRiskRules(ctx context.Context, request GetClientRiskRulesRequestObject) (GetClientRiskRulesResponseObject, error)
@@ -95020,6 +97539,9 @@ type StrictServerInterface interface {
 	// SaveClient Change a person or company
 	// (PUT /clients/{id})
 	SaveClient(ctx context.Context, request SaveClientRequestObject) (SaveClientResponseObject, error)
+	// ResetClientAccess Take the user name and the password and the PIN of a client away. The client joins again with ID
+	// (POST /clients/{id}/app-access/reset)
+	ResetClientAccess(ctx context.Context, request ResetClientAccessRequestObject) (ResetClientAccessResponseObject, error)
 	// ListClientCollateral What a client can give as security, and what it is worth
 	// (GET /clients/{id}/collateral)
 	ListClientCollateral(ctx context.Context, request ListClientCollateralRequestObject) (ListClientCollateralResponseObject, error)
@@ -95068,6 +97590,9 @@ type StrictServerInterface interface {
 	// SaveClientPaper Add or replace a paper, a photo or a signature
 	// (PUT /clients/{id}/papers/{paper})
 	SaveClientPaper(ctx context.Context, request SaveClientPaperRequestObject) (SaveClientPaperResponseObject, error)
+	// ListClientPhones Phones with which a client uses the app. The one in use comes first
+	// (GET /clients/{id}/phones)
+	ListClientPhones(ctx context.Context, request ListClientPhonesRequestObject) (ListClientPhonesResponseObject, error)
 	// RegisterClient Register a new client with papers
 	// (POST /clients/{id}/registration)
 	RegisterClient(ctx context.Context, request RegisterClientRequestObject) (RegisterClientResponseObject, error)
@@ -96169,6 +98694,21 @@ type StrictServerInterface interface {
 	// SavePaymentType Add or change a payment type
 	// (PUT /payment-types/{id})
 	SavePaymentType(ctx context.Context, request SavePaymentTypeRequestObject) (SavePaymentTypeResponseObject, error)
+	// GetPhoneRegistration The phone of one client and what was done with it
+	// (GET /phone-registrations/{id})
+	GetPhoneRegistration(ctx context.Context, request GetPhoneRegistrationRequestObject) (GetPhoneRegistrationResponseObject, error)
+	// BlockPhoneRegistration Block the phone of a client at once. A second person looks at it afterwards
+	// (POST /phone-registrations/{id}/block)
+	BlockPhoneRegistration(ctx context.Context, request BlockPhoneRegistrationRequestObject) (BlockPhoneRegistrationResponseObject, error)
+	// DecidePhoneRegistration Decide about a phone that waits
+	// (POST /phone-registrations/{id}/decision)
+	DecidePhoneRegistration(ctx context.Context, request DecidePhoneRegistrationRequestObject) (DecidePhoneRegistrationResponseObject, error)
+	// GetPhoneRegistrationFile A picture of an ID or a face. The audit trail keeps who looked
+	// (GET /phone-registrations/{id}/files/{file})
+	GetPhoneRegistrationFile(ctx context.Context, request GetPhoneRegistrationFileRequestObject) (GetPhoneRegistrationFileResponseObject, error)
+	// OpenPhoneRegistration Open a blocked phone again after the client showed an ID
+	// (POST /phone-registrations/{id}/open)
+	OpenPhoneRegistration(ctx context.Context, request OpenPhoneRegistrationRequestObject) (OpenPhoneRegistrationResponseObject, error)
 	// ListPossibleDebts Guarantees, letters of credit and credit lines that may become debts. The ones that end first come first
 	// (GET /possible-debts)
 	ListPossibleDebts(ctx context.Context, request ListPossibleDebtsRequestObject) (ListPossibleDebtsResponseObject, error)
@@ -98855,6 +101395,259 @@ func (sh *strictHandler) GetClientForm(w http.ResponseWriter, r *http.Request, p
 	}
 }
 
+// ListClientPhoneRegistrations operation middleware
+func (sh *strictHandler) ListClientPhoneRegistrations(w http.ResponseWriter, r *http.Request, params ListClientPhoneRegistrationsParams) {
+	var request ListClientPhoneRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientPhoneRegistrations(ctx, request.(ListClientPhoneRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientPhoneRegistrations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientPhoneRegistrationsResponseObject); ok {
+		if err := validResponse.VisitListClientPhoneRegistrationsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPhoneAlerts operation middleware
+func (sh *strictHandler) ListPhoneAlerts(w http.ResponseWriter, r *http.Request, params ListPhoneAlertsParams) {
+	var request ListPhoneAlertsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPhoneAlerts(ctx, request.(ListPhoneAlertsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPhoneAlerts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPhoneAlertsResponseObject); ok {
+		if err := validResponse.VisitListPhoneAlertsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LookAtPhoneAlert operation middleware
+func (sh *strictHandler) LookAtPhoneAlert(w http.ResponseWriter, r *http.Request, id Id, params LookAtPhoneAlertParams) {
+	var request LookAtPhoneAlertRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body LookAtPhoneAlertJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.LookAtPhoneAlert(ctx, request.(LookAtPhoneAlertRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LookAtPhoneAlert")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LookAtPhoneAlertResponseObject); ok {
+		if err := validResponse.VisitLookAtPhoneAlertResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountClientPhones operation middleware
+func (sh *strictHandler) CountClientPhones(w http.ResponseWriter, r *http.Request) {
+	var request CountClientPhonesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountClientPhones(ctx, request.(CountClientPhonesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountClientPhones")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountClientPhonesResponseObject); ok {
+		if err := validResponse.VisitCountClientPhonesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPhoneRule operation middleware
+func (sh *strictHandler) GetPhoneRule(w http.ResponseWriter, r *http.Request) {
+	var request GetPhoneRuleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPhoneRule(ctx, request.(GetPhoneRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPhoneRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPhoneRuleResponseObject); ok {
+		if err := validResponse.VisitGetPhoneRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SavePhoneRule operation middleware
+func (sh *strictHandler) SavePhoneRule(w http.ResponseWriter, r *http.Request, params SavePhoneRuleParams) {
+	var request SavePhoneRuleRequestObject
+
+	request.Params = params
+
+	var body SavePhoneRuleJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SavePhoneRule(ctx, request.(SavePhoneRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SavePhoneRule")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SavePhoneRuleResponseObject); ok {
+		if err := validResponse.VisitSavePhoneRuleResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientPhone operation middleware
+func (sh *strictHandler) GetClientPhone(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientPhoneRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientPhone(ctx, request.(GetClientPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientPhoneResponseObject); ok {
+		if err := validResponse.VisitGetClientPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BlockClientPhone operation middleware
+func (sh *strictHandler) BlockClientPhone(w http.ResponseWriter, r *http.Request, id Id, params BlockClientPhoneParams) {
+	var request BlockClientPhoneRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BlockClientPhoneJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BlockClientPhone(ctx, request.(BlockClientPhoneRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BlockClientPhone")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BlockClientPhoneResponseObject); ok {
+		if err := validResponse.VisitBlockClientPhoneResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClientPhoneNumber operation middleware
+func (sh *strictHandler) GetClientPhoneNumber(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetClientPhoneNumberRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClientPhoneNumber(ctx, request.(GetClientPhoneNumberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClientPhoneNumber")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClientPhoneNumberResponseObject); ok {
+		if err := validResponse.VisitGetClientPhoneNumberResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetClientRiskRules operation middleware
 func (sh *strictHandler) GetClientRiskRules(w http.ResponseWriter, r *http.Request) {
 	var request GetClientRiskRulesRequestObject
@@ -99105,6 +101898,40 @@ func (sh *strictHandler) SaveClient(w http.ResponseWriter, r *http.Request, id I
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveClientResponseObject); ok {
 		if err := validResponse.VisitSaveClientResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ResetClientAccess operation middleware
+func (sh *strictHandler) ResetClientAccess(w http.ResponseWriter, r *http.Request, id Id, params ResetClientAccessParams) {
+	var request ResetClientAccessRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body ResetClientAccessJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ResetClientAccess(ctx, request.(ResetClientAccessRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ResetClientAccess")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ResetClientAccessResponseObject); ok {
+		if err := validResponse.VisitResetClientAccessResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -99594,6 +102421,32 @@ func (sh *strictHandler) SaveClientPaper(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SaveClientPaperResponseObject); ok {
 		if err := validResponse.VisitSaveClientPaperResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClientPhones operation middleware
+func (sh *strictHandler) ListClientPhones(w http.ResponseWriter, r *http.Request, id Id) {
+	var request ListClientPhonesRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClientPhones(ctx, request.(ListClientPhonesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClientPhones")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClientPhonesResponseObject); ok {
+		if err := validResponse.VisitListClientPhonesResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -110443,6 +113296,161 @@ func (sh *strictHandler) SavePaymentType(w http.ResponseWriter, r *http.Request,
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(SavePaymentTypeResponseObject); ok {
 		if err := validResponse.VisitSavePaymentTypeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPhoneRegistration operation middleware
+func (sh *strictHandler) GetPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetPhoneRegistrationRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPhoneRegistration(ctx, request.(GetPhoneRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPhoneRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPhoneRegistrationResponseObject); ok {
+		if err := validResponse.VisitGetPhoneRegistrationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BlockPhoneRegistration operation middleware
+func (sh *strictHandler) BlockPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params BlockPhoneRegistrationParams) {
+	var request BlockPhoneRegistrationRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body BlockPhoneRegistrationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BlockPhoneRegistration(ctx, request.(BlockPhoneRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BlockPhoneRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BlockPhoneRegistrationResponseObject); ok {
+		if err := validResponse.VisitBlockPhoneRegistrationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecidePhoneRegistration operation middleware
+func (sh *strictHandler) DecidePhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params DecidePhoneRegistrationParams) {
+	var request DecidePhoneRegistrationRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body DecidePhoneRegistrationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecidePhoneRegistration(ctx, request.(DecidePhoneRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecidePhoneRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecidePhoneRegistrationResponseObject); ok {
+		if err := validResponse.VisitDecidePhoneRegistrationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPhoneRegistrationFile operation middleware
+func (sh *strictHandler) GetPhoneRegistrationFile(w http.ResponseWriter, r *http.Request, id Id, file WhichFile) {
+	var request GetPhoneRegistrationFileRequestObject
+
+	request.Id = id
+	request.File = file
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPhoneRegistrationFile(ctx, request.(GetPhoneRegistrationFileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPhoneRegistrationFile")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPhoneRegistrationFileResponseObject); ok {
+		if err := validResponse.VisitGetPhoneRegistrationFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// OpenPhoneRegistration operation middleware
+func (sh *strictHandler) OpenPhoneRegistration(w http.ResponseWriter, r *http.Request, id Id, params OpenPhoneRegistrationParams) {
+	var request OpenPhoneRegistrationRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body OpenPhoneRegistrationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.OpenPhoneRegistration(ctx, request.(OpenPhoneRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "OpenPhoneRegistration")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(OpenPhoneRegistrationResponseObject); ok {
+		if err := validResponse.VisitOpenPhoneRegistrationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

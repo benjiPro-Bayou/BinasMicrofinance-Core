@@ -31,13 +31,18 @@ const (
 	ConfirmCode = "access.confirm_code"
 	ResetCode   = "access.reset_code" // the person asked for it
 	FirstCode   = "access.first_code" // an administrator did, for somebody new or after a reset
+
+	// Clients in the app.
+	JoinCode     = "access.join_code"
+	NewPhoneCode = "access.new_phone_code"
+	ForgotCode   = "access.forgot_code"
 )
 
 // form gives the length and the life of a code. One that opens the choice of
 // a password needs no password beside it, so it is longer.
 func form(ctx context.Context, q database.Querier, kind string) (digits int, lives time.Duration, err error) {
 	switch kind {
-	case SignInCode, ConfirmCode:
+	case SignInCode, ConfirmCode, JoinCode, NewPhoneCode, ForgotCode:
 		return 6, 5 * time.Minute, nil
 	case ResetCode, FirstCode:
 		r, err := readRules(ctx, q)
