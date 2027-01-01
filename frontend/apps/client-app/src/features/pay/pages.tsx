@@ -13,6 +13,7 @@ import { useAccounts, useCards } from '../accounts/cards';
 import { saveFile, saves, shareFile } from '../file';
 import { failed, Go, loaded } from '../loaded';
 import { amountText, codeOf, dayText, isZero, momentText, monthText, plainAmount, useWork, why } from '../say';
+import { paid } from '../miniapps/say';
 import { PinPage } from '../signin/pages';
 import { lookOf } from '../words';
 import { Amount, CategoryRow, PayFrom, setCategory, useBudgets, usePayer } from './parts';
@@ -251,6 +252,7 @@ export function Confirm() {
     try {
       const r = await session.pay(q.id, total, secret, what);
       buzz('success');
+      if (p.order) { paid({ order: p.order, id: r.id }); go.back(); return; } // a mini app waits behind this page
       go.swap('Receipt', { id: r.id, keep: p.keep && { ...p.keep, shown: p.keep.shown || q.name } });
     } catch (e) {
       // Nobody knows whether the yes arrived. The same yes never pays twice, so it is safe to say it again.
@@ -261,7 +263,7 @@ export function Confirm() {
   };
   if (pin) return <PinPage title={t('Enter your PIN')} sub={t('You pay {amount} to {name}.', { amount: money(total), name: q.kind === 'bill' ? q.to : q.name })} onBack={() => setPin(false)} onFull={yes} onFinger={finger ? async () => { const kept = await session.fingerPin(t('Pay {amount}', { amount: money(total) })); if (kept) { const no = await yes(kept); if (no) showBanner(no, '', 'alert-triangle'); } } : undefined} />;
   const rows: [string, string][] = [
-    ...(q.kind === 'bill' ? [[t('Company'), q.to], [t('Name on the bill'), q.name]] as [string, string][] : [[t('To'), q.name], [q.kind === 'person' ? t('Found with') : t('Number'), q.to]] as [string, string][]), ...(q.reference ? [[t('Bill'), q.reference] as [string, string]] : []), ...(q.period ? [[t('For'), q.period] as [string, string]] : []), ...(q.due_on ? [[t('Due on'), dayText(q.due_on)] as [string, string]] : []),
+    ...(q.kind === 'bill' ? [[t('Company'), q.to], ...(q.name === q.to ? [] : [[t('Name on the bill'), q.name]])] as [string, string][] : [[t('To'), q.name], [q.kind === 'person' ? t('Found with') : t('Number'), q.to]] as [string, string][]), ...(q.reference ? [[p.order ? t('Order') : t('Bill'), q.reference] as [string, string]] : []), ...(q.period ? [[t('For'), q.period] as [string, string]] : []), ...(q.due_on ? [[t('Due on'), dayText(q.due_on)] as [string, string]] : []),
     ...(q.late_charge && !isZero(q.late_charge) ? [[t('For being late, in the amount'), money(q.late_charge)] as [string, string]] : []), [t('Amount'), money(q.amount)], ...(q.arrives ? [[t('Arrives'), money(q.arrives)] as [string, string]] : []), [t('Fee'), money(q.fee)],
   ];
   return (
@@ -271,7 +273,7 @@ export function Confirm() {
       {q.late ? <Note kind="warn">{t('This bill is late.')}</Note> : null}
       {q.others ? <Note>{t('{n} more bills are open for this number.', { n: q.others })}</Note> : null}
       {q.same_day ? null : <Note>{t('It can take until the next working day before it arrives.')}</Note>}
-      {q.kind === 'bill' && q.left ? (other === undefined ? <TextLink onPress={() => setOther(amountText(q.amount ?? ''))}>{t('Pay another amount')}</TextLink> : <FormCard><Field label={t('Amount, {currency}', { currency: q.currency })} value={other} onChange={(x) => setOther(typedMoney(x))} keys="decimal-pad" /><Go label={t('Ask for the total')} busy={w.busy} off={!other} onPress={() => again({ amount: plainAmount(other) })} /></FormCard>) : null}
+      {q.kind === 'bill' && q.left && !p.order ? (other === undefined ? <TextLink onPress={() => setOther(amountText(q.amount ?? ''))}>{t('Pay another amount')}</TextLink> : <FormCard><Field label={t('Amount, {currency}', { currency: q.currency })} value={other} onChange={(x) => setOther(typedMoney(x))} keys="decimal-pad" /><Go label={t('Ask for the total')} busy={w.busy} off={!other} onPress={() => again({ amount: plainAmount(other) })} /></FormCard>) : null}
       <H>{t('Pay from')}</H>
       <PayFrom payer={payer} need={total} onPick={(id) => again({ account_id: id })} />
       {what ? <CategoryRow id={what} budgets={budgets.data} more={budgets.data?.currency === q.currency ? total : undefined} onPick={setWhat} /> : null}
@@ -304,7 +306,7 @@ export function ReceiptPage() {
     if (await give(f) !== false) showBanner(t('Your receipt is ready'), t('Its number is {number}.', { number: f.number }), 'file-down');
   });
   const rows: [string, string][] = [
-    ...(r.kind === 'bill' ? [[t('Company'), r.to], [t('Name on the bill'), r.name]] as [string, string][] : [[t('To'), r.name], [t('Number'), r.to]] as [string, string][]), [t('From'), r.account_number], ...(r.bill ? [[t('Bill'), r.bill] as [string, string]] : []), ...(r.period ? [[t('For'), r.period] as [string, string]] : []), [t('Amount'), money(r.amount)], [t('Fee'), money(r.fee)],
+    ...(r.kind === 'bill' ? [[t('Company'), r.to], ...(r.name === r.to ? [] : [[t('Name on the bill'), r.name]])] as [string, string][] : [[t('To'), r.name], [t('Number'), r.to]] as [string, string][]), [t('From'), r.account_number], ...(r.bill ? [[t('Bill'), r.bill] as [string, string]] : []), ...(r.period ? [[t('For'), r.period] as [string, string]] : []), [t('Amount'), money(r.amount)], [t('Fee'), money(r.fee)],
     ...(isZero(r.returned) ? [] : [[t('Came back'), money(r.returned)] as [string, string]]), ...(r.note ? [[t('Note'), r.note] as [string, string]] : []), [t('Reference'), r.number], ...(r.their_reference ? [[t('Their reference'), r.their_reference] as [string, string]] : []), [t('Time'), momentText(r.at)],
   ];
   return (

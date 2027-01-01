@@ -893,5 +893,21 @@
  "Number of this receipt": "Lakkoofsa nagahee kanaa",
  "Total": "Waliigala",
  "Company": "Dhaabbata",
- "Name on the bill": "Maqaa biilii irra jiru"
+ "Name on the bill": "Maqaa biilii irra jiru",
+ "Mini apps": "Appiiwwan xixiqqaa",
+ "Your name": "Maqaa keessan",
+ "Your phone number": "Lakkoofsa bilbilaa keessan",
+ "Other companies make these apps. You pay on our own page with your PIN. They never see your PIN or what you have.": "Appiiwwan kana dhaabbilee biroo tu hojjeta. Fuula keenya irratti PIN keessaniin kaffaltu. PIN keessan yookiin waan qabdan gonkumaa hin argan.",
+ "What they know": "Waan isaan beekan",
+ "Nothing about you": "Waa’ee keessan homaa",
+ "There are no mini apps at the moment.": "Yeroo ammaa appiiwwan xixiqqaan hin jiran.",
+ "{company} makes this app": "Appii kana {company} tu hojjeta",
+ "The company asks for this": "Dhaabbatichi kana gaafata",
+ "You can open it without this, and change it later. It never gets your PIN, what you have, or which phone you use.": "Kana malee banuu dandeessu, booda immoo jijjiiruu dandeessu. PIN keessan, waan qabdan yookiin bilbila fayyadamtan gonkumaa hin argatu.",
+ "Open {name}": "{name} banaa",
+ "Not paid": "Hin kaffalamne",
+ "This mini app is switched off now.": "Appiin xiqqaan kun amma cufameera.",
+ "Order": "Ajaja",
+ "This order cannot be paid any more. Start again in the mini app.": "Ajajni kun kana booda kaffalamuu hin danda’u. Appii xiqqaa keessatti irra deebi’aa jalqabaa.",
+ "This order is for somebody else.": "Ajajni kun kan nama biraati."
 }

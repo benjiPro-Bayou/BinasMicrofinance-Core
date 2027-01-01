@@ -242,6 +242,9 @@ func check(ctx context.Context, q database.Querier, in *coreapi.MenuFormInput) (
 			amounts++
 		}
 	}
+	if bills.Arrives == coreapi.BillsOrder {
+		return "", wrong("partner_id", "form_orders", "this partner sends its orders itself, so nobody fills in a form")
+	}
 	if numbers != 1 {
 		return "", wrong("fields", "form_number", "one field has the number under which the partner knows the payer")
 	}

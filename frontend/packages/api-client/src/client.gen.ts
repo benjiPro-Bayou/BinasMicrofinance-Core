@@ -618,6 +618,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mini-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Apps of other companies that can be opened here */
+        get: operations["listMiniApps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mini-apps/{id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where a mini app begins, with a ticket that the company changes into a code for this client */
+        post: operations["openMiniApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mini-apps/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a mini app may know, such as nothing any more */
+        post: operations["shareWithMiniApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments": {
         parameters: {
             query?: never;
@@ -1533,6 +1584,11 @@ export interface components {
             };
             /** Format: uuid */
             loan_id?: string;
+            /**
+             * Format: uuid
+             * @description The mini app whose order is paid; the number is that of the order
+             */
+            app_id?: string;
         };
         PayQuestion: {
             /** Format: uuid */
@@ -1639,6 +1695,35 @@ export interface components {
         Payments: {
             items: components["schemas"]["Receipt"][];
             today: components["schemas"]["Day"];
+        };
+        /** @enum {string} */
+        MiniAppAsk: "name" | "phone";
+        MiniApp: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            text?: string;
+            icon: string;
+            /** @description Who gets the money */
+            company: string;
+            asks: components["schemas"]["MiniAppAsk"][];
+            /** @description The client said already what the company may know */
+            decided: boolean;
+            shares: components["schemas"]["MiniAppAsk"][];
+        };
+        MiniApps: {
+            items: components["schemas"]["MiniApp"][];
+        };
+        MiniAppOpen: {
+            language: string;
+            /** @description What the client agreed to now */
+            shares?: components["schemas"]["MiniAppAsk"][];
+        };
+        MiniAppShares: {
+            shares: components["schemas"]["MiniAppAsk"][];
+        };
+        MiniAppOpened: {
+            address: string;
         };
         /** @enum {string} */
         PayCategory: "food" | "transport" | "bills" | "shopping" | "family" | "health" | "school" | "fun" | "other";
@@ -2805,6 +2890,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMiniApps: {
+        parameters: {
+            query: {
+                language: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniApps"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openMiniApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MiniAppOpen"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniAppOpened"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    shareWithMiniApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MiniAppShares"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
                 };
             };
             default: components["responses"]["Problem"];

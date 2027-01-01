@@ -19,6 +19,7 @@ import (
 	"binascore.local/backend/core/internal/clients"
 	"binascore.local/backend/core/internal/loans"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/miniapps"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/payments"
 	"binascore.local/backend/gen/clientapi"
@@ -313,8 +314,18 @@ func (m *Module) Ask(ctx context.Context, i *program.Institution, k *personal.Ke
 			a.Name = *a.In.Name
 		}
 	case clientapi.PayToBiller:
+		if a.In.AppId != nil {
+			app, err := miniapps.Open(ctx, q, *a.In.AppId)
+			if err != nil {
+				return out, err
+			}
+			a.In.BillerId, out.Category = &app.Partner.Id, ptr(clientapi.PayCategory(app.Category))
+		}
 		if a.In.BillerId == nil {
 			return out, httpapi.Wrong("biller_id", "field_missing", "choose who sent the bill")
+		}
+		if err := order(ctx, q, client, a.In); err != nil {
+			return out, err
 		}
 		if total, err = m.bill(ctx, i, k, channel, &a, &out, shown); err != nil {
 			return out, err
@@ -374,9 +385,12 @@ func (m *Module) bill(ctx context.Context, i *program.Institution, k *personal.K
 		return nil, err
 	}
 	a.Check, a.Place, a.Reference, a.Period = b.CheckId, a.In.BillerId, b.Reference, b.Period
-	a.Name, a.To = biller, value(a.In.Number)
+	a.Name, a.To = biller, biller
 	if b.Name != nil {
-		a.Name, a.To = *b.Name, biller
+		a.Name = *b.Name
+	}
+	if a.Reference == nil {
+		a.Reference = a.In.Number
 	}
 	out.DueOn, out.Late, out.LateCharge, out.Left, out.PaidBefore = b.DueOn, b.Late, b.LateCharge, b.Left, b.PaidBefore
 	if b.Others > 0 {
@@ -392,6 +406,37 @@ func (m *Module) bill(ctx context.Context, i *program.Institution, k *personal.K
 	a.In.Amount = out.Amount
 	d, err := money.ParseDecimal(b.Cost.Total)
 	return &d, err
+}
+
+// order looks at a bill that is an order of a mini app. Such a company is paid
+// only through its app, so that turning the app off stops every payment.
+func order(ctx context.Context, q database.Querier, client uuid.UUID, in clientapi.PayAsked) error {
+	takes, err := payments.TakesOrders(ctx, q, *in.BillerId)
+	if err != nil {
+		return err
+	}
+	if in.AppId == nil {
+		if takes {
+			return httpapi.Wrong("biller_id", "field_wrong", "this company is paid only in its mini app")
+		}
+		return nil
+	}
+	if !takes {
+		return miniapps.ErrClosed
+	}
+	// Turned off since it was asked?
+	if _, err := miniapps.Open(ctx, q, *in.AppId); err != nil {
+		return err
+	}
+	only, err := payments.OrderFor(ctx, q, *in.BillerId, value(in.Number))
+	if err != nil || only == nil {
+		return err
+	}
+	me, err := miniapps.PersonOf(ctx, q, *in.AppId, client)
+	if err == nil && me != *only {
+		err = httpapi.Wrong("number", "order_other", "this order is for somebody else")
+	}
+	return err
 }
 
 func loan(ctx context.Context, q database.Querier, client, account uuid.UUID, a *asked, out *clientapi.PayQuestion) (amount decimal.Decimal, err error) {

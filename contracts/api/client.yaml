@@ -342,6 +342,36 @@ paths:
       responses:
         "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
         default: { $ref: "#/components/responses/Problem" }
+  /mini-apps:
+    get:
+      operationId: listMiniApps
+      summary: Apps of other companies that can be opened here
+      x-action: door.pay.view
+      parameters:
+        - { name: language, in: query, required: true, schema: { type: string, maxLength: 10 } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/MiniApps" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /mini-apps/{id}/open:
+    post:
+      operationId: openMiniApp
+      summary: Where a mini app begins, with a ticket that the company changes into a code for this client
+      x-action: door.pay.view
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MiniAppOpen" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/MiniAppOpened" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /mini-apps/{id}/shares:
+    post:
+      operationId: shareWithMiniApp
+      summary: What a mini app may know, such as nothing any more
+      x-action: door.pay.view
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MiniAppShares" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
   /payments:
     get:
       operationId: listPayments
@@ -1117,6 +1147,7 @@ components:
         form_id: { type: string, format: uuid }
         values: { type: object, additionalProperties: { type: string, maxLength: 500 } }
         loan_id: { type: string, format: uuid }
+        app_id: { type: string, format: uuid, description: The mini app whose order is paid; the number is that of the order }
     PayQuestion:
       type: object
       required: [id, kind, account_id, name, to, currency, enough, ends_at, late, same_day]
@@ -1189,6 +1220,40 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/Receipt" } }
         today: { $ref: "#/components/schemas/Day" }
+    MiniAppAsk: { type: string, enum: [name, phone], x-enum-varnames: [AsksName, AsksPhone] }
+    MiniApp:
+      type: object
+      required: [id, name, icon, company, asks, decided, shares]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        text: { type: string }
+        icon: { type: string }
+        company: { type: string, description: Who gets the money }
+        asks: { type: array, items: { $ref: "#/components/schemas/MiniAppAsk" } }
+        decided: { type: boolean, description: The client said already what the company may know }
+        shares: { type: array, items: { $ref: "#/components/schemas/MiniAppAsk" } }
+    MiniApps:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/MiniApp" } }
+    MiniAppOpen:
+      type: object
+      required: [language]
+      properties:
+        language: { type: string, maxLength: 10 }
+        shares: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/MiniAppAsk" }, description: What the client agreed to now }
+    MiniAppShares:
+      type: object
+      required: [shares]
+      properties:
+        shares: { type: array, maxItems: 2, items: { $ref: "#/components/schemas/MiniAppAsk" } }
+    MiniAppOpened:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string }
     PayCategory: { type: string, enum: [food, transport, bills, shopping, family, health, school, fun, other], x-enum-varnames: [CategoryFood, CategoryTransport, CategoryBills, CategoryShopping, CategoryFamily, CategoryHealth, CategorySchool, CategoryFun, CategoryOther] }
     CategoryInput:
       type: object

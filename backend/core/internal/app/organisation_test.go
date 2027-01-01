@@ -735,6 +735,10 @@ func TestScreens(t *testing.T) {
 			s.bringsSample(w, r)
 			return
 		}
+		if strings.HasPrefix(r.URL.Path, "/v1/test/rides") {
+			s.rides(w, r)
+			return
+		}
 		if r.URL.Path == "/v1/test/phone" {
 			phones(w, r)
 			return

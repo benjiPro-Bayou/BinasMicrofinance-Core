@@ -1,0 +1,31 @@
+import { approve, send } from '../../../tests/people';
+import { expect, readable, test } from '../../../tests/quiet';
+
+test('a mini app is written down, approved, and turned off at once', async ({ page }) => {
+  const name = `Cars ${Math.random().toString(36).slice(2, 7)}`;
+  await page.goto('/office/administration/mini-apps');
+  await page.getByRole('button', { name: 'Add a mini app' }).click();
+  await page.getByLabel(/^Name, English/).fill(name);
+  await page.getByLabel(/^What it is for, English/).fill('Call a car in your city');
+  await page.getByLabel(/^Company that gets the money/).selectOption({ label: 'Biller POWER' });
+  await page.getByLabel(/^Address of its page/).fill('http://cars.example');
+  await page.getByLabel('Picture').selectOption({ label: 'Car' });
+  await page.getByLabel('It may ask for: the name of the client').check();
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByText('This address is not complete.')).toBeVisible();
+  await page.getByLabel(/^Address of its page/).fill('https://cars.example/start');
+  await page.getByRole('button', { name: 'Send for approval' }).click();
+  await expect(page.getByText(/do not say yet that it sends orders/)).toBeVisible();
+  await page.getByLabel(/^Company that gets the money/).selectOption({ label: 'Biller RIDES' });
+  await readable(page);
+  await approve(await send(page));
+  await page.goto('/office/administration/mini-apps');
+  const row = page.getByRole('row').filter({ hasText: name });
+  await expect(row.getByText('In the client app')).toBeVisible();
+  await readable(page);
+  await row.getByRole('button', { name: `Turn off ${name}` }).click();
+  await page.getByLabel(/^Reason/).fill('No cars today');
+  await page.getByRole('button', { name: 'Turn it off now' }).click();
+  await expect(row.getByText('No cars today')).toBeVisible();
+  await expect(row.getByText('Off', { exact: true })).toBeVisible();
+});

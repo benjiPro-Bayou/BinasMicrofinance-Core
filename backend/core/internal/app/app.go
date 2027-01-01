@@ -37,6 +37,7 @@ import (
 	"binascore.local/backend/core/internal/matching"
 	"binascore.local/backend/core/internal/menus"
 	"binascore.local/backend/core/internal/messages"
+	"binascore.local/backend/core/internal/miniapps"
 	"binascore.local/backend/core/internal/monitoring"
 	"binascore.local/backend/core/internal/numbers"
 	"binascore.local/backend/core/internal/organisation"
@@ -112,7 +113,7 @@ type App struct {
 
 // Catalogue holds every action of the core program.
 func Catalogue() (*action.Catalogue, error) {
-	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions())
+	return action.NewCatalogue(organisation.Actions(), ledger.Actions(), provisions.Actions(), numbers.Actions(), products.Actions(), files.Actions(), clients.Actions(), groups.Actions(), collateral.Actions(), accounts.Actions(), shares.Actions(), limits.Actions(), surveys.Actions(), cash.Actions(), counter.Actions(), remittances.Actions(), watch.Actions(), reports.Actions(), imports.Actions(), secrets.Actions(), setup.Actions(), jobs.Actions(), messages.Actions(), access.Actions(), approvals.Actions(), audit.Actions(), loans.Actions(), matching.Actions(), committee.Actions(), complaints.Actions(), recovery.Actions(), collections.Actions(), deaths.Actions(), monitoring.Actions(), authority.Actions(), possible.Actions(), partners.Actions(), payments.Actions(), devices.Actions(), forms.Actions(), menus.Actions(), aliases.Actions(), requests.Actions(), paying.Actions(), miniapps.Actions())
 }
 
 func auditKey(institution string) string { return Program.Name + "-" + institution + "-audit" }
@@ -183,6 +184,7 @@ func open(ctx context.Context, cfg config.Config, log *slog.Logger, statement ti
 	a.requests.Join(&a.clients)
 	a.paying = paying.Module{Accounts: &a.accounts, Loans: &a.loans, Payments: &a.payments}
 	a.paying.Join(&a.clients)
+	miniapps.Join(&a.clients)
 	collateral.Join(&a.clients)
 	possible.Join(&a.clients)
 	surveys.Join(&a.clients)

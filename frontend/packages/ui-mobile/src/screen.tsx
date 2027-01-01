@@ -144,3 +144,20 @@ export function DarkPage({ children, onBack }: { children: ReactNode; onBack?: (
     </View>
   );
 }
+
+/** A page that one thing fills, such as the page of another company. It does not scroll by itself. */
+export function FullScreen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
+  const inset = useSafeAreaInsets();
+  const light = isLight();
+  return (
+    <View style={{ flex: 1, backgroundColor: color.ground }}>
+      <View style={{ paddingTop: inset.top, backgroundColor: light ? color.white : color.night, borderBottomWidth: light ? 1 : 0, borderBottomColor: color.line }}>
+        <View style={{ height: LIGHT_BAR, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 6, paddingRight: 16 }}>
+          <Tap onPress={onBack} label={t('Back')} to={0.88} style={side}>{light ? <Icon name="arrow-left" size={29} one={color.ink} /> : <Icon name="arrow-left" size={29} tone="onDark" />}</Tap>
+          <Txt accessibilityRole="header" numberOfLines={1} w="semi" size={18.5} line={1.25} c={light ? undefined : color.white} style={{ flex: 1 }}>{title}</Txt>
+        </View>
+      </View>
+      <View style={{ flex: 1, paddingBottom: inset.bottom }}>{children}</View>
+    </View>
+  );
+}

@@ -893,5 +893,21 @@
  "Number of this receipt": "የዚህ ደረሰኝ ቁጥር",
  "Total": "ጠቅላላ",
  "Company": "ድርጅት",
- "Name on the bill": "በክፍያ ሰነዱ ላይ ያለው ስም"
+ "Name on the bill": "በክፍያ ሰነዱ ላይ ያለው ስም",
+ "Mini apps": "ትንንሽ መተግበሪያዎች",
+ "Your name": "ስምዎ",
+ "Your phone number": "የስልክ ቁጥርዎ",
+ "Other companies make these apps. You pay on our own page with your PIN. They never see your PIN or what you have.": "እነዚህን መተግበሪያዎች የሚሠሩት ሌሎች ድርጅቶች ናቸው። የሚከፍሉት በእኛ ገጽ ላይ በPINዎ ነው። PINዎንም ሆነ ያለዎትን ገንዘብ ፈጽሞ አያዩም።",
+ "What they know": "የሚያውቁት",
+ "Nothing about you": "ስለእርስዎ ምንም",
+ "There are no mini apps at the moment.": "በአሁኑ ጊዜ ትንንሽ መተግበሪያዎች የሉም።",
+ "{company} makes this app": "ይህን መተግበሪያ የሚሠራው {company} ነው",
+ "The company asks for this": "ድርጅቱ ይህን ይጠይቃል",
+ "You can open it without this, and change it later. It never gets your PIN, what you have, or which phone you use.": "ያለዚህም መክፈት ይችላሉ፣ በኋላም መቀየር ይችላሉ። PINዎን፣ ያለዎትን ገንዘብ ወይም የሚጠቀሙበትን ስልክ ፈጽሞ አያገኝም።",
+ "Open {name}": "{name} ክፈት",
+ "Not paid": "አልተከፈለም",
+ "This mini app is switched off now.": "ይህ ትንሽ መተግበሪያ አሁን ተዘግቷል።",
+ "Order": "ትዕዛዝ",
+ "This order cannot be paid any more. Start again in the mini app.": "ይህ ትዕዛዝ ከእንግዲህ ሊከፈል አይችልም። በትንሹ መተግበሪያ ውስጥ እንደገና ይጀምሩ።",
+ "This order is for somebody else.": "ይህ ትዕዛዝ የሌላ ሰው ነው።"
 }

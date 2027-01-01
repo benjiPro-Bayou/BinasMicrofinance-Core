@@ -33,6 +33,9 @@ func (d *Door) AskPayment(ctx context.Context, r clientapi.AskPaymentRequestObje
 	if err != nil {
 		return nil, err
 	}
+	if out.Category != nil { // the mini app says what it is for
+		return clientapi.AskPayment200JSONResponse(out), nil
+	}
 	me, err := d.who(ctx)
 	if err != nil {
 		return nil, err

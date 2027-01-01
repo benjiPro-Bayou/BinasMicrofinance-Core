@@ -200,6 +200,7 @@
   ]},
   {"name":"Partners","icon":"Plug","pages":[
     {"screen":"/administration/integrations","name":"Integrations","sees":["partners.partner.view","partners.bank.view"]},
+    {"screen":"/administration/mini-apps","name":"Mini apps","sees":["miniapps.app.view"]},
     {"screen":"/administration/menu-builder","name":"Menu builder","waits":"a later stage"},
     {"screen":"/administration/message-texts","name":"Message texts","sees":["messages.rule.view"]},
     {"screen":"/administration/account-numbers","name":"Account numbers","sees":["numbers.format.view"]},

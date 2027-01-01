@@ -63,6 +63,15 @@ func withTheirs(t *testing.T, access inside.PartnerAccess) *theirs {
 	inside.Handle(door, "GET /asking/{partner}/payment", func(_ context.Context, _ *program.Institution, r *http.Request, _ struct{}) (inside.PartnerArrived, error) {
 		return inside.PartnerArrived{Reference: r.URL.Query().Get("reference"), Status: "paid"}, nil
 	})
+	inside.Handle(door, "POST /asking/{partner}/people", func(_ context.Context, _ *program.Institution, _ *http.Request, in inside.PartnerAsksPerson) (inside.PartnerHearsPerson, error) {
+		return inside.PartnerHearsPerson{Person: p.id, Name: "Bekele Worku", Phone: in.Ticket}, nil
+	})
+	inside.Handle(door, "POST /asking/{partner}/orders", func(_ context.Context, _ *program.Institution, _ *http.Request, in inside.PartnerOrder) (inside.PartnerOrderState, error) {
+		return inside.PartnerOrderState{Number: in.Number, State: "open", Returned: in.Amount}, nil
+	})
+	inside.Handle(door, "GET /asking/{partner}/order", func(_ context.Context, _ *program.Institution, r *http.Request, _ struct{}) (inside.PartnerOrderState, error) {
+		return inside.PartnerOrderState{Number: r.URL.Query().Get("number"), State: "paid", Reference: r.URL.Query().Get("test"), Returned: "0.00"}, nil
+	})
 	h := http.Handler(door)
 	p.asks.Store(&h)
 	return p
@@ -146,6 +155,32 @@ func TestTheDoorForPartners(t *testing.T) {
 	h, err := inside.Ask[inside.PartnerHealth](t.Context(), p.scene.core, p.in, "GET", "/partners/"+p.id.String()+"/health?since="+url.QueryEscape(time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)), nil)
 	if err != nil || h.Payments != 0 {
 		t.Errorf("what they ask does not count as our payments: %+v %v", h, err)
+	}
+}
+
+// The server of a mini app asks who opened it and sends its orders. What it
+// hears of a client is not in the record (A24.7).
+func TestTheDoorForMiniApps(t *testing.T) {
+	t.Parallel()
+	const order = `{"number":"R-1","amount":"250.00","currency":"ETB","text":"Ride"}`
+	p := withTheirs(t, everything)
+	code, out := p.send("POST", "/ETSW/live/orders", order, nil)
+	p.expect("without the right", strconv.Itoa(code)+" "+out["code"], "403 service_off")
+	p = withTheirs(t, inside.PartnerAccess{On: true, May: []string{"order"}, PerMinute: 100})
+	code, out = p.send("POST", "/ETSW/live/orders", order, nil)
+	p.expect("an order", strconv.Itoa(code)+" "+out["number"]+" "+out["state"]+" "+out["returned"], "200 R-1 open 250.00")
+	code, out = p.send("GET", "/ETSW/live/orders/R-1", "", nil)
+	p.expect("what became of it", strconv.Itoa(code)+" "+out["number"]+" "+out["state"]+" "+out["reference"], "200 R-1 paid false")
+	code, out = p.send("POST", "/ETSW/live/people", `{"ticket":"0911223344"}`, nil)
+	p.expect("who it is", strconv.Itoa(code)+" "+out["person"]+" "+out["name"]+" "+out["phone"], "200 "+p.id.String()+" Bekele Worku 0911223344")
+	m := p.messages(p.id, "")
+	if len(m.Items) != 3 {
+		t.Fatalf("messages: %+v", m.Items)
+	}
+	for _, x := range m.Items {
+		if strings.Contains(x.Sent+x.Answered, "Bekele") || strings.Contains(x.Sent+x.Answered, "0911223344") {
+			t.Errorf("message: %+v", x)
+		}
 	}
 }
 

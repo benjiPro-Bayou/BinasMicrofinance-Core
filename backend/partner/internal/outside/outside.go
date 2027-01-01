@@ -92,6 +92,29 @@ func New(all *program.Institutions, core *inside.Other, t map[string]*traffic.Se
 		out, err := inside.Ask[inside.PartnerArrived](c.ctx, d.core, c.in, "GET", c.place+"/payment?reference="+url.QueryEscape(c.reference), nil)
 		return out, c.done(err, map[string]string{"reference": out.Reference})
 	}))
+	// Who a client is goes to the company and not into our record.
+	d.mux.HandleFunc("POST "+base+"/people", with(d, "order", "bill", func(c call, in inside.PartnerAsksPerson) (inside.PartnerHearsPerson, error) {
+		in.Test = c.test
+		c.asked = map[string]string{"question": "who opened the mini app"}
+		out, err := inside.Ask[inside.PartnerHearsPerson](c.ctx, d.core, c.in, "POST", c.place+"/people", in)
+		return out, c.done(err, map[string]string{"person": out.Person.String()})
+	}))
+	order := func(c call, out inside.PartnerOrderState, err error) (inside.PartnerOrderState, error) {
+		return out, c.done(err, map[string]string{"state": out.State, "reference": out.Reference, "returned": out.Returned})
+	}
+	d.mux.HandleFunc("POST "+base+"/orders", with(d, "order", "bill", func(c call, in inside.PartnerOrder) (inside.PartnerOrderState, error) {
+		in.Test = c.test
+		c.reference, c.amount = in.Number, in.Amount
+		c.asked = map[string]string{"bill_number": in.Number, "amount": in.Amount, "currency": in.Currency, "note": in.Text}
+		out, err := inside.Ask[inside.PartnerOrderState](c.ctx, d.core, c.in, "POST", c.place+"/orders", in)
+		return order(c, out, err)
+	}))
+	d.mux.HandleFunc("GET "+base+"/orders/{number}", with(d, "order", "bill", func(c call, _ struct{}) (inside.PartnerOrderState, error) {
+		c.reference = c.r.PathValue("number")
+		c.asked = map[string]string{"bill_number": c.reference}
+		out, err := inside.Ask[inside.PartnerOrderState](c.ctx, d.core, c.in, "GET", c.place+"/order?number="+url.QueryEscape(c.reference)+"&test="+strconv.FormatBool(c.test), nil)
+		return order(c, out, err)
+	}))
 	d.mux.HandleFunc("GET "+base+"/balance", with(d, "balance", "balance", func(c call, _ struct{}) (inside.PartnerBalance, error) {
 		out, err := inside.Ask[inside.PartnerBalance](c.ctx, d.core, c.in, "GET", c.place+"/balance", nil)
 		return out, c.done(err, map[string]string{"balance": out.Balance, "free": out.Free})

@@ -1,4 +1,4 @@
-import type { Account, Line, PayBiller, PayCategory, PayQuestion, Product, ProofKind, Request } from '../data/server';
+import type { Account, Line, MiniApp, PayBiller, PayCategory, PayQuestion, Product, ProofKind, Request } from '../data/server';
 import type { Keep } from '../features/pay/pages';
 
 /** Every page of the app and what it needs to open. */
@@ -12,7 +12,8 @@ export type Routes = {
   ProductPage: { of: Product; instead?: Request }; Requests: undefined; RequestPage: { id: string }; Guarantees: undefined; Guarantee: { id: string };
   Inbox: undefined; Ways: undefined; Help: undefined; Complaints: undefined; ComplaintPage: { id: string }; ComplaintNew: { said?: string; call?: boolean } | undefined; Branches: undefined;
   Send: { to?: string; amount?: string; tab?: 'person' | 'own' } | undefined; Bank: { bank?: string; number?: string } | undefined; Bills: undefined; Bill: { biller: PayBiller }; Repay: { id: string };
-  Confirm: { q: PayQuestion; keep?: Keep; category?: PayCategory }; Receipt: { id: string; keep?: Keep }; Payments: undefined; Receivers: undefined; Scan: undefined; MyQr: undefined; Aliases: undefined; AliasNew: undefined; AliasPage: { id: string };
+  MiniApps: undefined; MiniAppAsks: { app: MiniApp; change?: boolean }; MiniApp: { app: MiniApp; shares?: MiniApp['shares'] };
+  Confirm: { q: PayQuestion; keep?: Keep; category?: PayCategory; order?: string }; Receipt: { id: string; keep?: Keep }; Payments: undefined; Receivers: undefined; Scan: undefined; MyQr: undefined; Aliases: undefined; AliasNew: undefined; AliasPage: { id: string };
   Budget: undefined; BudgetPage: { id: PayCategory };
   MyData: undefined; DataWrong: undefined;
 };

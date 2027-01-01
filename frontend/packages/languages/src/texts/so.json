@@ -893,5 +893,21 @@
  "Number of this receipt": "Lambarka rasiidhkan",
  "Total": "Wadarta",
  "Company": "Shirkad",
- "Name on the bill": "Magaca ku qoran biilka"
+ "Name on the bill": "Magaca ku qoran biilka",
+ "Mini apps": "Abka yaryar",
+ "Your name": "Magacaaga",
+ "Your phone number": "Lambarka telefoonkaaga",
+ "Other companies make these apps. You pay on our own page with your PIN. They never see your PIN or what you have.": "Shirkado kale ayaa sameeya abkan. Waxaad ku bixisaa boggayaga PIN-kaaga. Weligood ma arkaan PIN-kaaga ama waxa aad haysato.",
+ "What they know": "Waxa ay ogyihiin",
+ "Nothing about you": "Waxba oo adiga kugu saabsan",
+ "There are no mini apps at the moment.": "Hadda ma jiraan abka yaryar.",
+ "{company} makes this app": "{company} ayaa sameeya abkan",
+ "The company asks for this": "Shirkaddu waxay weydiisanaysaa tan",
+ "You can open it without this, and change it later. It never gets your PIN, what you have, or which phone you use.": "Waad furi kartaa tan la’aanteed, kadibna waad beddeli kartaa. Weligeed ma hesho PIN-kaaga, waxa aad haysato, ama telefoonka aad isticmaasho.",
+ "Open {name}": "Fur {name}",
+ "Not paid": "Lama bixin",
+ "This mini app is switched off now.": "Abkan yar hadda waa la damiyay.",
+ "Order": "Dalab",
+ "This order cannot be paid any more. Start again in the mini app.": "Dalabkan lama bixin karo mar dambe. Mar kale ka bilow abka yar.",
+ "This order is for somebody else.": "Dalabkan qof kale ayaa leh."
 }

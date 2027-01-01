@@ -499,6 +499,10 @@ func checkBills(s *coreapi.PartnerSettings, currency money.Currency) error {
 	// What lies ready is paid bill by bill, so there is no settlement to keep it at.
 	case on && s.Fees.CommissionKept && positive(s.Fees.CommissionPercent) && s.Money.Out != coreapi.SettleNet && s.Money.Out != coreapi.SettleEach:
 		return wrong("settings.fees.commission_kept", "the commission is kept at the settlement, and with this kind of money there is none")
+	case b.Arrives == coreapi.BillsOrder && (b.Amount != coreapi.BillExact || b.Late != coreapi.LateAccept):
+		return wrong("settings.bills.amount", "an order of a mini app is paid whole, and has no date on which it is late")
+	case on && b.Arrives == coreapi.BillsOrder && !slices.Contains(s.Access.May, coreapi.MayOrder):
+		return wrong("settings.access.may", "the company sends its orders to us, so it has to be allowed here")
 	// Without the bill nobody knows its exact amount.
 	case b.Arrives == coreapi.BillsNone && b.Amount != coreapi.BillAny:
 		return wrong("settings.bills.amount", "without bills the client chooses the amount")

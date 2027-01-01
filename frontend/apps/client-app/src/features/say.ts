@@ -65,6 +65,9 @@ export function why(e: unknown): string {
     case 'too_many_decimals': case 'amount_wrong': return t('This amount is not right. Look at it again.');
     case 'bill_amount': return t('This bill cannot be paid with this amount.');
     case 'bill_paid': return t('This bill is paid already.');
+    case 'order_unknown': case 'order_over': return t('This order cannot be paid any more. Start again in the mini app.');
+    case 'order_other': return t('This order is for somebody else.');
+    case 'mini_app_closed': return t('This mini app is switched off now.');
     case 'bill_late': return t('This bill is too late to be paid here. Please ask the company.');
     case 'bill_number_form': return t('This number does not look right. Write it as it stands on your bill.');
     case 'form_changed': return t('This page changed. Go back and open it again.');

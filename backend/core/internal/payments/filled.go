@@ -38,6 +38,12 @@ func (p payer) key() string {
 // customerOf reads the number of a customer, out of the form when the biller
 // has one. It also gives the amount that stands in the form.
 func customerOf(ctx context.Context, q database.Querier, w partners.Way, number string, form *uuid.UUID, filled *coreapi.FormValues) (p payer, amount string, err error) {
+	if b := w.Settings.Bills; b != nil && b.Arrives == coreapi.BillsOrder {
+		if p.number = number; form != nil || filled != nil || !orderNumber.MatchString(number) {
+			err = errOrder
+		}
+		return p, "", err
+	}
 	list, err := forms.Of(ctx, q, w.Partner.Id)
 	if err != nil {
 		return p, "", err

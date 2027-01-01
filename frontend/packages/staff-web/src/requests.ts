@@ -36,7 +36,7 @@ const pages: Record<string, [path: string, own?: boolean]> = {
   'imports.file': ['all-organization/bulk-import/files', true], 'imports.money': ['all-organization/bulk-import/files', true],
   'secrets.secret': ['secrets-vault'], 'secrets.key': ['secrets-vault'],
   'setup.step': ['setup-wizard'],
-  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.service': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'],
+  'partners.partner': ['integrations', true], 'partners.settings': ['integrations', true], 'partners.service': ['integrations', true], 'partners.bank': ['integrations/banks'], 'partners.choice': ['integrations/partner-choice'], 'miniapps.app': ['mini-apps'],
   'numbers.format': ['account-numbers'], 'numbers.office_code': ['offices', true],
 };
 

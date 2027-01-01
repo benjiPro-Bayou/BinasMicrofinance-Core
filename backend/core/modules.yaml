@@ -89,4 +89,6 @@ devices: [organisation, messages, access, clients, accounts, files]
 requests: [organisation, messages, products, clients, loans]
 # Payments that clients make themselves, in the app and on the web. The money
 # moves where it always does; here is what the client saw and said yes to.
-paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments]
+# Apps of other companies inside the client app.
+miniapps: [organisation, clients, partners, forms]
+paying: [organisation, messages, numbers, clients, accounts, loans, aliases, partners, payments, miniapps]

@@ -893,5 +893,21 @@
  "Number of this receipt": "ቁጽሪ ናይዚ ቅብሊት",
  "Total": "ጠቕላላ",
  "Company": "ትካል",
- "Name on the bill": "ኣብቲ ናይ ክፍሊት ሰነድ ዘሎ ስም"
+ "Name on the bill": "ኣብቲ ናይ ክፍሊት ሰነድ ዘሎ ስም",
+ "Mini apps": "ንኣሽቱ መተግበሪታት",
+ "Your name": "ስምኩም",
+ "Your phone number": "ቁጽሪ ተሌፎንኩም",
+ "Other companies make these apps. You pay on our own page with your PIN. They never see your PIN or what you have.": "ነዞም መተግበሪታት ዝሰርሕዎም ካልኦት ትካላት እዮም። ኣብ ናትና ገጽ ብPINኩም ትኸፍሉ። PINኩም ይኹን ዘለኩም ገንዘብ ፈጺሞም ኣይርእዩን።",
+ "What they know": "ዝፈልጥዎ",
+ "Nothing about you": "ብዛዕባኹም ዋላ ሓንቲ",
+ "There are no mini apps at the moment.": "ኣብዚ እዋን ንኣሽቱ መተግበሪታት የለዉን።",
+ "{company} makes this app": "ነዚ መተግበሪ ዝሰርሖ {company} እዩ",
+ "The company asks for this": "እቲ ትካል ነዚ ይሓትት",
+ "You can open it without this, and change it later. It never gets your PIN, what you have, or which phone you use.": "ብዘይ እዚ ክትከፍትዎ ትኽእሉ፣ ጸኒሕኩም እውን ክትቅይርዎ ትኽእሉ። PINኩም፣ ዘለኩም ገንዘብ ወይ እትጥቀሙሉ ተሌፎን ፈጺሙ ኣይረክብን።",
+ "Open {name}": "{name} ክፈቱ",
+ "Not paid": "ኣይተኸፍለን",
+ "This mini app is switched off now.": "እዚ ንእሽቶ መተግበሪ ሕጂ ተዓጽዩ ኣሎ።",
+ "Order": "ትእዛዝ",
+ "This order cannot be paid any more. Start again in the mini app.": "እዚ ትእዛዝ ድሕሪ ሕጂ ክኽፈል ኣይክእልን። ኣብቲ ንእሽቶ መተግበሪ ደጊምኩም ጀምሩ።",
+ "This order is for somebody else.": "እዚ ትእዛዝ ናይ ካልእ ሰብ እዩ።"
 }
