@@ -121,7 +121,7 @@ test('a form for a biller is built and tried', async ({ page }) => {
   await field.getByLabel(/^Choice 1, English/).fill('Autumn');
   await field.getByLabel(/^What the partner gets for choice 1/).fill('A');
   await page.getByRole('button', { name: 'Check the form' }).click();
-  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await expect(page.getByLabel(/^Exam number/)).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel(/^Exam number/).fill('12345678');
   await page.getByLabel(/^Term/).selectOption('Autumn');
   await page.getByRole('button', { name: 'Check the form' }).click();
