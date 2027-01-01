@@ -4,3 +4,5 @@
 forms: []
 # One message to a partner and its answer. What is sent and when, others decide.
 line: [forms]
+# What was sent and what came back.
+traffic: [forms, line]

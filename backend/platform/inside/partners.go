@@ -1,5 +1,11 @@
 package inside
 
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
 // What is set for a partner, as the partner program needs it. The names in the
 // JSON are those of the agreement (contracts/api/core.yaml), so the core hands
 // its settings over as they are.
@@ -68,4 +74,66 @@ type PartnerResult struct {
 	// Problem is a short word of ours when there was no readable answer.
 	Problem string `json:"problem,omitempty"`
 	TookMs  int    `json:"took_ms"`
+}
+
+// PartnerCall asks the partner program to send one message. The number makes it
+// safe to ask twice: the second time the answer is what came of the first.
+type PartnerCall struct {
+	ID         uuid.UUID         `json:"id"`
+	PartnerID  uuid.UUID         `json:"partner_id"`
+	Line       PartnerLine       `json:"line"`
+	Service    PartnerService    `json:"service"`
+	MovesMoney bool              `json:"moves_money"`
+	Tries      int               `json:"tries"` // for a question that moves no money
+	Reference  string            `json:"reference"`
+	Amount     string            `json:"amount"`
+	Values     map[string]string `json:"values"`
+}
+
+// PartnerPreview asks how a message would look. It sends nothing.
+type PartnerPreview struct {
+	Type    string            `json:"type"`
+	Service PartnerService    `json:"service"`
+	Values  map[string]string `json:"values"`
+}
+
+type PartnerPreviewed struct {
+	Head string `json:"head"`
+	Body string `json:"body"`
+}
+
+// PartnerMessage is one line of the record. An empty result is on its way.
+type PartnerMessage struct {
+	ID        uuid.UUID `json:"id"`
+	At        time.Time `json:"at"`
+	Service   string    `json:"service"`
+	Test      bool      `json:"test"`
+	Reference string    `json:"reference"`
+	Amount    string    `json:"amount"`
+	TookMs    *int      `json:"took_ms"`
+	Result    *string   `json:"result"`
+	Code      string    `json:"code"`
+	Problem   string    `json:"problem"`
+	Sent      string    `json:"sent"`
+	Answered  string    `json:"answered"`
+}
+
+type PartnerMessages struct {
+	Items []PartnerMessage `json:"items"`
+	More  bool             `json:"more"`
+}
+
+// PartnerHealth counts the payments since a moment, without tests.
+type PartnerHealth struct {
+	Payments int         `json:"payments"`
+	Paid     int         `json:"paid"`
+	Failed   int         `json:"failed"`
+	Unknown  int         `json:"unknown"` // with those on their way
+	UsualMs  *int        `json:"usual_ms"`
+	Hours    map[int]int `json:"hours"` // since the moment: 0 is the first hour
+}
+
+// CorePartner is the key between the core and the partner program.
+func CorePartner() *Keys {
+	return &Keys{Name: func(institution string) string { return "inside-" + institution + "/core-partner" }}
 }
