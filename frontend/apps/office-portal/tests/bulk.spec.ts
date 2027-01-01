@@ -54,7 +54,7 @@ test('a message to many is counted, agreed to by a second person and followed', 
   await expect(row(page, name).getByText('Done')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: `Look at ${name}` }).click();
   const results = page.getByRole('table', { name: `What became of ${name}` });
-  await expect(results.getByRole('row').filter({ hasText: 'In the app' }).getByRole('cell').nth(2)).toHaveText('3');
+  await expect(results.getByRole('row').filter({ hasText: 'In the app' }).getByRole('cell').nth(2)).toHaveText('3', { timeout: 30_000 });
   await readable(page);
 });
 

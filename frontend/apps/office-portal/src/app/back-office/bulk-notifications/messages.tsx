@@ -35,7 +35,8 @@ export function Messages() {
   const [chosen, setChosen] = useState<string | undefined>(() => sent && keyAfter(sent.address, 'bulk-messages'));
   const [shown, setShown] = useState<string>();
   const { again } = list;
-  const moving = list.data?.items.some((m) => m.state === 'sending' || m.state === 'waiting');
+  // What became of a message is counted some seconds after the last one left.
+  const moving = list.data?.items.some((m) => m.state === 'sending' || m.state === 'waiting' || (m.state === 'done' && (!m.results.length || m.results.some((r) => r.waiting > 0))));
   useEffect(() => {
     if (!moving) return;
     const look = setInterval(again, 5000);
