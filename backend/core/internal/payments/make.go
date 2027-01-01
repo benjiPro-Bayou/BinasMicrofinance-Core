@@ -289,6 +289,9 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 
 // reserve keeps the money with the partner for one payment, and counts it.
 func (m *Module) reserve(ctx context.Context, tx pgx.Tx, keys *personal.Keys, o option, amount decimal.Decimal, on day.Date) error {
+	if o.back {
+		return m.changeIn(ctx, tx, keys, o.way, decimal.Zero, o.cost.clears())
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO payments.day (partner_id, business_date, currency, amount) VALUES ($1, $2, $3, $4)
 		ON CONFLICT (partner_id, business_date, currency) DO UPDATE SET amount = payments.day.amount + excluded.amount`, o.way.Partner.Id, on, o.cost.currency.Code(), amount); err != nil {
 		return err
@@ -298,6 +301,9 @@ func (m *Module) reserve(ctx context.Context, tx pgx.Tx, keys *personal.Keys, o 
 
 // letGo gives back what reserve took.
 func (m *Module) letGo(ctx context.Context, tx pgx.Tx, keys *personal.Keys, o option, amount decimal.Decimal, on day.Date) error {
+	if o.back {
+		return m.changeIn(ctx, tx, keys, o.way, decimal.Zero, o.cost.clears().Neg())
+	}
 	if _, err := tx.Exec(ctx, `UPDATE payments.day SET amount = amount - $4 WHERE partner_id = $1 AND business_date = $2 AND currency = $3`, o.way.Partner.Id, on, o.cost.currency.Code(), amount); err != nil {
 		return err
 	}

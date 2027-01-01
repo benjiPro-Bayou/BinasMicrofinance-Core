@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Card, Chip, Fields, Note, SelectField, Table, TextField } from '@binas/ui-web';
-import { money } from '../amounts';
+import { isNothing, money } from '../amounts';
 import { core } from '../core';
 import { corrected } from '../correcting';
 import { useForm, useFresh, useLoad, useSaving } from '../data';
@@ -35,11 +35,12 @@ export function PaymentReceipt({ of: p }: { of: Payment }) {
   const rows: [string, ReactNode][] = [
     ['Reference', <strong key="r" className="num">{p.reference}</strong>], ...(p.partner_reference ? [['Reference of the partner', num(p.partner_reference)] as [string, ReactNode]] : []),
     ['To', `${p.name}, ${p.bank.name}`], ['Account there', num(p.number)], ['From', p.account.name], ['Account here', num(p.account.number)],
-    ['Arrives', sum(p.cost.arrives)], ['Fee', sum(p.cost.fee)], ['Tax', sum(p.cost.tax)], ['Taken from the account', sum(p.cost.total)], ['Time', fullTime(p.at)], ['Branch', p.office.name], ...(p.note ? [['What for', p.note] as [string, ReactNode]] : []),
+    ['Arrives', sum(p.cost.arrives)], ['Fee', sum(p.cost.fee)], ['Tax', sum(p.cost.tax)], ['Taken from the account', sum(p.cost.total)], ['Time', fullTime(p.at)], ['Branch', p.office.name], ...(isNothing(p.returned) ? [] : [['Came back later', sum(p.returned)] as [string, ReactNode]]), ...(p.note ? [['What for', p.note] as [string, ReactNode]] : []),
   ];
   return (
     <Card title={look.name} right={<Chip tone={tone}>{state}</Chip>}>
       <p className="figure"><strong className="num">{money(p.cost)}</strong></p>
+      {p.arrival && <Note>This sends money back that came from there.</Note>}
       {p.state === 'unknown' && <Note tone="wait">The partner gave no clear answer, so the money is on hold. {p.ask_at ? 'We ask the partner again by ourselves.' : 'Somebody has to call the partner.'} Do not send the payment again.</Note>}
       {p.state === 'failed' && <Note tone="bad">{p.why ?? 'It did not arrive'}. The money is back in the account.</Note>}
       <Table label="Payment" rows={rows} rowKey={(x) => x[0]} columns={[{ name: 'What', cell: (x) => x[0] }, { name: 'Value', cell: (x) => x[1] }]} />

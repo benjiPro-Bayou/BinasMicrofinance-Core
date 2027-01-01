@@ -10046,6 +10046,132 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PartnerPayment" }
         default: { $ref: "#/components/responses/Problem" }
+  /partner-payments/{id}/returns:
+    post:
+      operationId: bringPartnerPaymentBack
+      summary: Write down money that a partner gave back for a payment that was paid
+      x-action: payments.return.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerGivenBackInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-arrivals/{id}:
+    get:
+      operationId: getPartnerArrival
+      summary: Money that came from another bank, with what went back of it
+      x-action: payments.payment.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: Money that came from another bank, with what went back of it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerArrival" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-arrivals/{id}/returns:
+    post:
+      operationId: sendPartnerArrivalBack
+      summary: Send money that came from another bank back to its sender
+      x-action: payments.return.make
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerSendBackInput" }
+      responses:
+        "200":
+          description: Send money that came from another bank back to its sender
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPaymentMade" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-disputes:
+    get:
+      operationId: listPartnerDisputes
+      summary: Questions between us and partners about payments, those with the first last day on top
+      x-action: payments.dispute.view
+      parameters:
+        - { name: partner, in: query, schema: { type: string, format: uuid } }
+        - { name: about, in: query, schema: { type: string, format: uuid }, description: A payment or money that came }
+        - { name: closed, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/Limit" }
+      responses:
+        "200":
+          description: Questions between us and partners about payments, those with the first last day on top
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerDisputeList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-disputes/{id}:
+    get:
+      operationId: getPartnerDispute
+      summary: A dispute about a payment
+      x-action: payments.dispute.view
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200":
+          description: A dispute about a payment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerDispute" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: savePartnerDispute
+      summary: Open a dispute about a payment, or change its last day and who looks after it
+      x-action: payments.dispute.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerDisputeInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
+  /partner-disputes/{id}/close:
+    post:
+      operationId: closePartnerDispute
+      summary: Write down how a dispute ended
+      description: It moves no money. What goes back is written down with the payment.
+      x-action: payments.dispute.save
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/RequestNumber" }
+        - { $ref: "#/components/parameters/RequestNote" }
+        - { $ref: "#/components/parameters/RequestCorrects" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerDisputeEnd" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "202": { $ref: "#/components/responses/Waits" }
+        default: { $ref: "#/components/responses/Problem" }
   /partner-payments/{id}/answer:
     post:
       operationId: decidePartnerPayment
@@ -19646,9 +19772,9 @@ components:
       description: "not_sent: the partner surely did not get it"
     PartnerTestKind:
       type: string
-      enum: [name_check, accepted, refused, no_answer, received]
-      x-enum-varnames: [TestNameCheck, TestAccepted, TestRefused, TestNoAnswer, TestReceived]
-      description: "received: a payment that the partner sends to our test address"
+      enum: [name_check, accepted, refused, no_answer, received, returned]
+      x-enum-varnames: [TestNameCheck, TestAccepted, TestRefused, TestNoAnswer, TestReceived, TestReturned]
+      description: "received: a payment that the partner sends to our test address; returned: we send such a payment back"
     PartnerTest:
       type: object
       required: [kind, ok]
@@ -19833,12 +19959,12 @@ components:
       required: [at, what]
       properties:
         at: { type: string, format: date-time }
-        what: { type: string, enum: [booked, sent, no_answer, not_sent, asked, other_partner, paid, failed, decided], x-enum-varnames: [StepBooked, StepSent, StepNoAnswer, StepNotSent, StepAsked, StepOtherPartner, StepPaid, StepFailed, StepDecided] }
+        what: { type: string, enum: [booked, sent, no_answer, not_sent, asked, other_partner, paid, failed, decided, returned], x-enum-varnames: [StepBooked, StepSent, StepNoAnswer, StepNotSent, StepAsked, StepOtherPartner, StepPaid, StepFailed, StepDecided, StepReturned] }
         partner: { type: string }
         about: { type: string }
     PartnerPayment:
       type: object
-      required: [id, version, reference, state, at, day, partner, service, channel, office, account, bank, number, cost, settings, steps]
+      required: [id, version, reference, state, at, day, partner, service, channel, office, account, bank, number, cost, settings, steps, returned, given_back]
       properties:
         id: { type: string, format: uuid }
         version: { $ref: "#/components/schemas/Version" }
@@ -19863,6 +19989,9 @@ components:
         steps:
           type: array
           items: { $ref: "#/components/schemas/PartnerPaymentStep" }
+        returned: { type: string, description: What the partner gave back after it was paid }
+        given_back: { type: array, items: { $ref: "#/components/schemas/PartnerGivenBack" } }
+        arrival: { type: string, format: uuid, description: The money that came in and goes back with this payment }
         waits: { $ref: "#/components/schemas/Waits" }
     PartnerPaymentList:
       type: object
@@ -19872,7 +20001,7 @@ components:
         next: { type: string }
     PartnerArrival:
       type: object
-      required: [id, reference, at, day, partner, partner_reference, office, account, currency, amount, from_name, settled]
+      required: [id, reference, at, day, partner, partner_reference, office, account, currency, amount, from_name, settled, returned, sent_back]
       properties:
         id: { type: string, format: uuid }
         reference: { type: string }
@@ -19889,12 +20018,102 @@ components:
         from_number: { type: string, description: Only its last digits }
         note: { type: string }
         settled: { type: boolean, description: The partner has paid it to us }
+        returned: { type: string, description: What went back or is on its way back }
+        sent_back: { type: array, items: { $ref: "#/components/schemas/PartnerPayment" }, description: The payments with which it went back }
+        waits: { $ref: "#/components/schemas/Waits" }
     PartnerArrivalList:
       type: object
       required: [items]
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/PartnerArrival" } }
         next: { type: string }
+    PartnerGivenBack:
+      type: object
+      required: [id, at, day, reference, amount, reason, settled]
+      properties:
+        id: { type: string, format: uuid }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        reference: { type: string, description: Of the partner }
+        amount: { type: string }
+        reason: { type: string }
+        by: { type: string, description: Who wrote it down. Nobody when the partner said it itself }
+        settled: { type: boolean }
+    PartnerGivenBackInput:
+      type: object
+      required: [amount, reference, reason]
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        reference: { type: string, minLength: 1, maxLength: 60, description: How the partner calls it. It counts once }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    PartnerSendBackInput:
+      type: object
+      required: [amount, reason]
+      properties:
+        amount: { $ref: "#/components/schemas/Amount" }
+        reason: { type: string, minLength: 1, maxLength: 140, description: The partner reads it too }
+        signed_by: { type: array, maxItems: 20, items: { type: string, format: uuid }, description: Who of the account agreed }
+    PartnerDisputeReason:
+      type: string
+      enum: [wrong_account, twice, not_received, not_allowed, other]
+      x-enum-varnames: [DisputeWrongAccount, DisputeTwice, DisputeNotReceived, DisputeNotAllowed, DisputeOther]
+    PartnerDisputeOutcome:
+      type: string
+      enum: [given_back, partly, refused, withdrawn]
+      x-enum-varnames: [DisputeGivenBack, DisputePartly, DisputeRefused, DisputeWithdrawn]
+    PartnerDispute:
+      type: object
+      required: [id, version, reference, partner, office, raised_by, reason, currency, amount, about, opened_on, last_date, late, owner]
+      properties:
+        id: { type: string, format: uuid }
+        version: { $ref: "#/components/schemas/Version" }
+        payment: { type: string, format: uuid }
+        arrival: { type: string, format: uuid }
+        reference: { type: string, description: Of the payment }
+        partner: { $ref: "#/components/schemas/Named" }
+        office: { $ref: "#/components/schemas/Named" }
+        raised_by: { type: string, enum: [us, partner], x-enum-varnames: [RaisedByUs, RaisedByPartner] }
+        reason: { $ref: "#/components/schemas/PartnerDisputeReason" }
+        currency: { type: string }
+        amount: { type: string }
+        about: { type: string }
+        partner_reference: { type: string }
+        opened_on: { $ref: "#/components/schemas/Day" }
+        last_date: { $ref: "#/components/schemas/Day" }
+        late: { type: boolean, description: It is open after its last day }
+        owner: { $ref: "#/components/schemas/Named" }
+        outcome: { $ref: "#/components/schemas/PartnerDisputeOutcome" }
+        outcome_note: { type: string }
+        closed_on: { $ref: "#/components/schemas/Day" }
+        waits: { $ref: "#/components/schemas/Waits" }
+    PartnerDisputeList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PartnerDispute" } }
+        next: { type: string }
+    PartnerDisputeInput:
+      type: object
+      description: Only the last day, the owner and the reference of the partner change later
+      required: [version, last_date, owner_id]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        payment: { type: string, format: uuid }
+        arrival: { type: string, format: uuid }
+        raised_by: { type: string, enum: [us, partner] }
+        reason: { $ref: "#/components/schemas/PartnerDisputeReason" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        about: { type: string, minLength: 1, maxLength: 300 }
+        partner_reference: { type: string, maxLength: 60 }
+        last_date: { $ref: "#/components/schemas/Day" }
+        owner_id: { type: string, format: uuid }
+    PartnerDisputeEnd:
+      type: object
+      required: [version, outcome, note]
+      properties:
+        version: { $ref: "#/components/schemas/Version" }
+        outcome: { $ref: "#/components/schemas/PartnerDisputeOutcome" }
+        note: { type: string, minLength: 1, maxLength: 300 }
     PartnerPaymentDecision:
       type: object
       required: [version, result, reason]

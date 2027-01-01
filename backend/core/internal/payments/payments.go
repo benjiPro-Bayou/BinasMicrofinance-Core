@@ -30,6 +30,8 @@ import (
 const (
 	Record     = accounts.OutsidePayment
 	LoadRecord = "payments.load"
+	// DisputeRecord is a dispute with a partner.
+	DisputeRecord = "payments.dispute"
 )
 
 // The places of sealed values.
@@ -45,6 +47,9 @@ func Actions() []action.Definition {
 		{Name: "payments.quote.view", Kind: action.View, Text: "Ask for the name and the fee of a payment to another bank", Needs: []action.Name{"payments.payment.view", "partners.bank.view", "counter.payment.view"}},
 		{Name: "payments.payment.make", Kind: action.Money, Text: "Send money of a client to another bank or wallet", Needs: []action.Name{"payments.quote.view", "cash.counter.view"}},
 		{Name: "payments.payment.decide", Kind: action.Money, Text: "Say what became of a payment without an answer", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.return.make", Kind: action.Money, Text: "Give money back between clients and partners", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.dispute.view", Kind: action.View, Text: "See disputes with partners", Needs: []action.Name{"payments.payment.view"}},
+		{Name: "payments.dispute.save", Kind: action.Change, Text: "Open and close disputes with partners", Needs: []action.Name{"payments.dispute.view"}},
 		{Name: "payments.money.view", Kind: action.View, Text: "See the money that lies with partners", Needs: partner},
 		{Name: "payments.load.make", Kind: action.Money, Text: "Load money to a partner", Needs: append([]action.Name{"payments.money.view"}, partner...)},
 	}
@@ -71,6 +76,7 @@ func Messages() []messages.Kind {
 		client(tellBack, "A payment to another bank came back", "Payment came back", "[amount] to [bank] could not be sent. The money is back in your account. Reference [reference].", amount, bank, reference),
 		client(tellWaits, "A payment to another bank waits for an answer", "Payment on its way", "[amount] to [bank] is on its way and not confirmed yet. Please do not send it again. Reference [reference].", amount, bank, reference),
 		client(tellCame, "Money came from another bank", "Money received", "[amount] came from [sender]. It is in your account now. Reference [reference].", amount, field("sender", "Sender", "Sample Person"), reference),
+		client(tellReturned, "A payment to another bank was given back", "Money given back", "[amount] of your payment to [bank] came back. It is in your account now. Reference [reference].", amount, bank, reference),
 		staff(alertCode, "A partner sent an unknown code", "[partner] sent a code that we do not know", "[partner] answered with the code [code]. Please add it to the settings of the partner. Until then such payments stay on hold.", partner, field("code", "Code", "94")),
 		staff(alertStopped, "A service of a partner stopped by itself", "[service] of [partner] stopped", "[partner] failed [count] times in a row, so [service] stopped by itself. Somebody has to open it again on the page of the partner.", partner, field("service", "Service", "send"), field("count", "Failures", "5")),
 		staff(alertDecide, "Nobody can ask a partner about a payment", "A payment to [partner] needs a decision", "[partner] gave no answer about the payment [reference], and we cannot ask by ourselves. Please call the partner and say what became of it.", partner, reference),
@@ -79,6 +85,7 @@ func Messages() []messages.Kind {
 }
 
 const (
+	tellReturned = "payments.client_returned"
 	tellCame     = "payments.client_received"
 	tellPaid     = "payments.client_arrived"
 	tellBack     = "payments.client_back"

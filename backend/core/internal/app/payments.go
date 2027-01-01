@@ -313,6 +313,13 @@ func (a *App) partnerDoor(keys *inside.Keys) *inside.Door {
 		}
 		return a.payments.Arrive(ctx, i, k, r.PathValue("partner"), in)
 	})
+	inside.Handle(d, "POST /asking/{partner}/returns", func(ctx context.Context, i *program.Institution, r *http.Request, in inside.PartnerReturn) (inside.PartnerArrived, error) {
+		k, err := i.Keys(ctx)
+		if err != nil {
+			return inside.PartnerArrived{}, err
+		}
+		return a.payments.Returned(ctx, i, k, r.PathValue("partner"), in)
+	})
 	inside.Handle(d, "GET /asking/{partner}/payment", func(ctx context.Context, i *program.Institution, r *http.Request, _ struct{}) (inside.PartnerArrived, error) {
 		return a.payments.StatusFor(ctx, i, r.PathValue("partner"), r.URL.Query().Get("reference"))
 	})
@@ -328,4 +335,92 @@ func (a *App) ListPartnerArrivals(ctx context.Context, r coreapi.ListPartnerArri
 		return nil, err
 	}
 	return coreapi.ListPartnerArrivals200JSONResponse(out), nil
+}
+
+func (a *App) GetPartnerArrival(ctx context.Context, r coreapi.GetPartnerArrivalRequestObject) (coreapi.GetPartnerArrivalResponseObject, error) {
+	q := current(ctx).Pool
+	out, err := payments.Arrival(ctx, q, r.Id)
+	if err == nil {
+		out.Waits, err = waitsFor(ctx, q, r.Id, payments.Record)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.GetPartnerArrival200JSONResponse(out), nil
+}
+
+func (a *App) SendPartnerArrivalBack(ctx context.Context, r coreapi.SendPartnerArrivalBackRequestObject) (coreapi.SendPartnerArrivalBackResponseObject, error) {
+	out, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.PartnerPaymentMade, error) {
+		return a.payments.SendBack(ctx, tx, k, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SendPartnerArrivalBack200JSONResponse(out), nil
+}
+
+func (a *App) BringPartnerPaymentBack(ctx context.Context, r coreapi.BringPartnerPaymentBackRequestObject) (coreapi.BringPartnerPaymentBackResponseObject, error) {
+	done, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.Saved, error) {
+		version, err := a.payments.GiveBack(ctx, tx, k, c, r.Id, *r.Body)
+		return coreapi.Saved{Version: version}, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.BringPartnerPaymentBack200JSONResponse{SavedJSONResponse: coreapi.SavedJSONResponse(done)}, nil
+}
+
+func (a *App) ListPartnerDisputes(ctx context.Context, r coreapi.ListPartnerDisputesRequestObject) (coreapi.ListPartnerDisputesResponseObject, error) {
+	q := current(ctx).Pool
+	out, err := payments.Disputes(ctx, q, r.Params)
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]uuid.UUID, len(out.Items))
+	for n, x := range out.Items {
+		ids[n] = x.Id
+	}
+	waits, err := approvals.Waiting(ctx, q, payments.DisputeRecord, ids)
+	if err != nil {
+		return nil, err
+	}
+	for n := range out.Items {
+		if w, there := waits[out.Items[n].Id]; there {
+			out.Items[n].Waits = &w
+		}
+	}
+	return coreapi.ListPartnerDisputes200JSONResponse(out), nil
+}
+
+func (a *App) GetPartnerDispute(ctx context.Context, r coreapi.GetPartnerDisputeRequestObject) (coreapi.GetPartnerDisputeResponseObject, error) {
+	q := current(ctx).Pool
+	d, err := payments.Dispute(ctx, q, r.Id)
+	if err != nil {
+		return nil, err
+	}
+	waits, err := approvals.Waiting(ctx, q, payments.DisputeRecord, []uuid.UUID{d.Id})
+	if w, there := waits[d.Id]; there {
+		d.Waits = &w
+	}
+	return coreapi.GetPartnerDispute200JSONResponse(d), err
+}
+
+func (a *App) SavePartnerDispute(ctx context.Context, r coreapi.SavePartnerDisputeRequestObject) (coreapi.SavePartnerDisputeResponseObject, error) {
+	done, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return payments.SaveDispute(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.SavePartnerDispute200JSONResponse{SavedJSONResponse: done}, nil
+}
+
+func (a *App) ClosePartnerDispute(ctx context.Context, r coreapi.ClosePartnerDisputeRequestObject) (coreapi.ClosePartnerDisputeResponseObject, error) {
+	done, err := save(ctx, a, func(ctx context.Context, tx pgx.Tx, c change.Record) (int, error) {
+		return payments.EndDispute(ctx, tx, c, r.Id, *r.Body)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ClosePartnerDispute200JSONResponse{SavedJSONResponse: done}, nil
 }

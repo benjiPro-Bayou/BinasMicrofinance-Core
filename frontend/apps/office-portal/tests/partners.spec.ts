@@ -1,5 +1,6 @@
+import { newRequestNumber } from '@binas/api-client';
 import { addAccount, addSavings, get } from '../../../tests/accounts';
-import { addPerson, pick } from '../../../tests/clients';
+import { addPerson, branch, pick } from '../../../tests/clients';
 import { approve, change, put, send, sendBack } from '../../../tests/people';
 import { expect, readable, test } from '../../../tests/quiet';
 
@@ -206,4 +207,51 @@ test('money that came from another bank is in the list', async ({ page }) => {
   await expect(row).toContainText('ETB 250.50');
   await expect(row).toContainText('The partner owes it');
   await readable(page);
+
+  // A part of it goes back to its sender. Never more than came.
+  await row.getByRole('link').click();
+  await page.getByRole('button', { name: 'Send it back' }).click();
+  await page.getByLabel(/^Amount in ETB/).fill('250.51');
+  await page.getByLabel(/^Why/).fill('Wrong account');
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  await expect(page.getByText('Only ETB 250.50 of this payment is left to give back.')).toBeVisible();
+  await page.getByLabel(/^Amount in ETB/).fill('100');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByText('ETB 150.50')).toBeVisible();
+  expect((await get<{ account: { balance: string } }>(page, `/accounts/${account.id}`)).account.balance).toBe('250.50');
+
+  // The partner asks about the rest. The dispute has a last day.
+  const keeper = `Keeper${Date.now() % 1_000_000}`;
+  await put(page, `/employees/${newRequestNumber()}`, { version: 0, first_name: keeper, last_name: 'Haile', office_id: await branch(page), loan_officer: false, joined_on: '2020-01-01', status: 'active' });
+  await page.getByRole('button', { name: 'Open a dispute' }).click();
+  await page.getByLabel(/^Raised by/).selectOption('partner');
+  await page.getByLabel(/^What it is about/).selectOption('not_allowed');
+  await page.getByLabel(/^Last day/).fill('2030-01-10');
+  await pick(page, /^Looks after it/, keeper, keeper);
+  await page.getByLabel(/^What happened/).fill('The sender says that somebody else sent it');
+  await readable(page);
+  const first = await send(page);
+  await sendBack(first, 'Write the reference of the partner too');
+  await page.goto(`/office/administration/to-check/${first}`);
+  await page.getByRole('button', { name: 'Correct it' }).click();
+  await expect(page.getByLabel(/^What happened/)).toHaveValue('The sender says that somebody else sent it');
+  await pick(page, /^Looks after it/, keeper, keeper);
+  const theirs = `CASE-${word()}`;
+  await page.getByLabel(/^Reference of the partner/).fill(theirs);
+  await change(page);
+  await page.goto('/office/accounting/partner-payments');
+  await page.getByRole('button', { name: 'Disputes' }).click();
+  await expect(page.getByRole('table', { name: 'Disputes' })).toContainText(keeper);
+  await readable(page);
+  await page.getByRole('row').filter({ hasText: keeper }).getByRole('link').click();
+  await expect(page.getByText(theirs)).toBeVisible();
+  await page.getByLabel(/^What became of it/).selectOption('refused');
+  await page.getByLabel(/^What was agreed/).fill('The sender was wrong');
+  await readable(page);
+  await change(page, page.locator('form').filter({ hasText: 'How it ended' }));
+  await page.reload();
+  await expect(page.getByText('It was refused').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send for approval' })).toHaveCount(0);
 });

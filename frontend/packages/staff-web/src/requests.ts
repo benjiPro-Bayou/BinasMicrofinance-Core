@@ -110,6 +110,14 @@ function placeOfLimits(action: string, record: string, address = '', client?: un
   return `/administration/${action === 'limits.rule.save' ? 'client-blocks' : 'office-limits'}`;
 }
 
+/** Money that goes back, and disputes. A new dispute is opened on the page of its payment, which the kind names. */
+function placeOfPartners(action: string, record: string, fresh?: boolean, kind?: unknown, address = '') {
+  const home = '/accounting/partner-payments';
+  if (action === 'payments.dispute.save') return fresh ? `${home}/${kind}` : `${home}/disputes/${record}`;
+  const came = address.match(/\/partner-arrivals\/([^/?]+)/)?.[1];
+  return came ? `${home}/came/${came}` : `${home}/${address.match(/\/partner-payments\/([^/?]+)/)?.[1] ?? record}`;
+}
+
 /** Money sent by name: what a teller does with cash is in the branch portal. */
 function placeOfRemittances(action: string, record: string, address = '') {
   if (action === 'remittances.sending.make') return '/teller/remittance/send';
@@ -154,6 +162,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);
+  if (/^payments\.(return|dispute)\./.test(action)) return placeOfPartners(action, record ?? '', fresh, kind, address);
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');
   const [path, own] = accounting[name] ?? pages[name] ?? ['maker-and-checker'];

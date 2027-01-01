@@ -49,19 +49,40 @@ type row struct {
 	Entry            uuid.UUID
 	Moved            *uuid.UUID
 	Date             day.Date
+	Arrival          *uuid.UUID      // what goes back with it
+	OtherBank        *string         // where that came from
+	Returned         decimal.Decimal // what the partner gave back of it
+}
+
+// bank is where the money goes.
+func (p row) bank(ctx context.Context, q database.Querier) (coreapi.Bank, error) {
+	if p.Arrival != nil {
+		return coreapi.Bank{Name: p.bankName("")}, nil
+	}
+	return partners.Bank(ctx, q, p.Bank)
+}
+
+func (p row) bankName(known string) string {
+	if p.Arrival == nil {
+		return known
+	}
+	if p.OtherBank != nil {
+		return *p.OtherBank
+	}
+	return "the bank of the sender"
 }
 
 func rows(ctx context.Context, q database.Querier, rest string, args ...any) ([]row, error) {
 	found, err := q.Query(ctx, `
-		SELECT p.id, p.version, p.reference, p.state, p.partner_id, p.settings_number, p.first_partner_id, p.service, p.bank_id, p.channel, p.office_id, p.home_id, p.account_id, p.client_id, p.currency, p.amount::numeric, p.arrives::numeric, p.fee::numeric, p.tax::numeric, p.partner_fee::numeric,
-			p.number, p.number_end, p.name, p.note, p.partner_reference, p.why, p.message_id, p.asked, p.next_at, p.entry_id, p.moved_entry, p.business_date
+		SELECT p.id, p.version, p.reference, p.state, p.partner_id, p.settings_number, p.first_partner_id, p.service, coalesce(p.bank_id, '00000000-0000-0000-0000-000000000000'), p.channel, p.office_id, p.home_id, p.account_id, p.client_id, p.currency, p.amount::numeric, p.arrives::numeric, p.fee::numeric, p.tax::numeric, p.partner_fee::numeric,
+			p.number, p.number_end, p.name, p.note, p.partner_reference, p.why, p.message_id, p.asked, p.next_at, p.entry_id, p.moved_entry, p.business_date, p.arrival_id, p.other_bank, p.returned::numeric
 		FROM payments.payment p `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(found, func(r pgx.CollectableRow) (x row, err error) {
 		return x, r.Scan(&x.ID, &x.Version, &x.Reference, &x.State, &x.Partner, &x.Settings, &x.First, &x.Service, &x.Bank, &x.Channel, &x.Office, &x.Home, &x.Account, &x.Client, &x.Currency, &x.Amount, &x.Arrives, &x.Fee, &x.Tax, &x.PartnerFee,
-			&x.number, &x.NumberEnd, &x.Name, &x.Note, &x.PartnerReference, &x.Why, &x.Message, &x.Asked, &x.Next, &x.Entry, &x.Moved, &x.Date)
+			&x.number, &x.NumberEnd, &x.Name, &x.Note, &x.PartnerReference, &x.Why, &x.Message, &x.Asked, &x.Next, &x.Entry, &x.Moved, &x.Date, &x.Arrival, &x.OtherBank, &x.Returned)
 	})
 }
 
@@ -115,9 +136,9 @@ func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.Partne
 	for n, x := range list {
 		text := func(d decimal.Decimal) string { return d.StringFixed(places[x.Currency]) }
 		out[n] = coreapi.PartnerPayment{Id: x.ID, Version: x.Version, Reference: x.Reference, State: x.State, At: made(x.ID), Day: x.Date, Partner: coreapi.Named{Id: x.Partner, Name: names[x.Partner]}, Service: x.Service, Channel: x.Channel,
-			Office: coreapi.Named{Id: x.Office, Name: at[x.Office]}, Account: from[x.Account], Bank: coreapi.Named{Id: x.Bank, Name: names[x.Bank]}, Number: "••" + x.NumberEnd, Name: &list[n].Name, Note: x.Note,
+			Office: coreapi.Named{Id: x.Office, Name: at[x.Office]}, Account: from[x.Account], Bank: coreapi.Named{Id: x.Bank, Name: x.bankName(names[x.Bank])}, Number: "••" + x.NumberEnd, Name: &list[n].Name, Note: x.Note,
 			Cost:     coreapi.PartnerCost{Currency: x.Currency, Amount: text(x.Amount), Fee: text(x.Fee), Tax: text(x.Tax), Total: text(x.Arrives.Add(x.Fee).Add(x.Tax)), Arrives: text(x.Arrives)},
-			Settings: x.Settings, PartnerReference: x.PartnerReference, Why: x.Why}
+			Settings: x.Settings, PartnerReference: x.PartnerReference, Why: x.Why, Returned: text(x.Returned), GivenBack: []coreapi.PartnerGivenBack{}, Arrival: x.Arrival}
 		if x.State == coreapi.PayUnknown {
 			out[n].AskAt = x.Next
 		}
@@ -186,6 +207,9 @@ func Get(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.Par
 	for n := range out.Steps {
 		name := names[who[n]]
 		out.Steps[n].Partner = &name
+	}
+	if err == nil {
+		out.GivenBack, err = givenBack(ctx, q, id, out.Cost.Currency)
 	}
 	return out, err
 }

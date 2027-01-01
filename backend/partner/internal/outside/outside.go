@@ -38,6 +38,8 @@ const (
 	accessFor = 20 * time.Second
 	secretFor = time.Minute
 	mostShut  = 30
+	// Money that comes back is taken from every partner that may ask at all.
+	always = ""
 )
 
 // Door answers partners.
@@ -75,6 +77,13 @@ func New(all *program.Institutions, core *inside.Other, t map[string]*traffic.Se
 		c.reference, c.amount, c.moves = in.Reference, in.Amount, true
 		c.asked = map[string]string{"reference": in.Reference, "to_number": in.Number, "amount": in.Amount, "currency": in.Currency, "from_name": in.FromName, "from_number": in.FromNumber, "from_bank": in.FromBank, "note": in.Note}
 		out, err := inside.Ask[inside.PartnerArrived](c.ctx, d.core, c.in, "POST", c.place+"/payments", in)
+		return out, c.done(err, map[string]string{"reference": out.Reference})
+	}))
+	d.mux.HandleFunc("POST "+base+"/returns", with(d, always, "reverse", func(c call, in inside.PartnerReturn) (inside.PartnerArrived, error) {
+		in.Test = c.test
+		c.reference, c.amount, c.moves = in.Reference, in.Amount, true
+		c.asked = map[string]string{"reference": in.Reference, "first_reference": in.FirstReference, "amount": in.Amount, "note": in.Reason}
+		out, err := inside.Ask[inside.PartnerArrived](c.ctx, d.core, c.in, "POST", c.place+"/returns", in)
 		return out, c.done(err, map[string]string{"reference": out.Reference})
 	}))
 	d.mux.HandleFunc("GET "+base+"/payments/{reference}", with(d, "status", "status", func(c call, _ struct{}) (inside.PartnerArrived, error) {
@@ -234,7 +243,7 @@ func (d *Door) enter(ctx context.Context, r *http.Request, body []byte, may stri
 	if !fits(secret) {
 		return shut("key or signature")
 	}
-	if !slices.Contains(c.access.May, may) || !c.test && !c.access.On && may != "status" {
+	if len(c.access.May) == 0 || may != always && !slices.Contains(c.access.May, may) || !c.test && !c.access.On && may != "status" {
 		return c, refuse(http.StatusForbidden, "service_off", "this service is switched off")
 	}
 	return c, nil

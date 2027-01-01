@@ -106,6 +106,7 @@ func (a *ask) setClock(ctx context.Context, q database.Querier) error {
 type option struct {
 	way  partners.Way
 	cost cost
+	back bool // money that came in goes back, which no limit of a day stops
 }
 
 // fits says whether a partner can take the payment now, before any money of

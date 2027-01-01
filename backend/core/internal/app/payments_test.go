@@ -145,6 +145,7 @@ type sending struct {
 	partner string
 	bank    string
 	status  object
+	backs   bool // the partner also gives money back
 }
 
 const theirNumber = "10001234567890"
@@ -210,8 +211,13 @@ func (x *sending) tested(path string, settings object) {
 		x.does(path+"/tests", form, "partner_sends_it")
 		return
 	}
-	if done := x.does(path+"/tests", form, ""); done["ok"] != true {
-		x.t.Fatalf("the test received: %v", done)
+	for _, kind := range []string{"received", "returned"} {
+		if form["kind"] = kind; kind == "returned" && !x.backs {
+			continue
+		}
+		if done := x.does(path+"/tests", form, ""); done["ok"] != true {
+			x.t.Fatalf("the test %s: %v", kind, done)
+		}
 	}
 }
 
@@ -540,8 +546,10 @@ func (s tester) partnerSamples() {
 	x := &sending{served: &served{desks: &desks{books: books{tester: s}}}, bank: newID()}
 	x.program = withPartnerProgram(s)
 	status := with(service("status", "none", nil), object{"fields": []object{{"ours": "first_reference", "theirs": "payment.id"}}})
-	x.partner = x.newPartner("SAMPLE", object{}, status)
-	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status), "limits", object{"stop_after": 100})}, "")
+	reverse := service("reverse", "none", nil)
+	x.backs = true
+	x.partner = x.newPartner("SAMPLE", object{}, status, reverse)
+	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status, reverse), "limits", object{"stop_after": 100})}, "")
 	x.put("/banks/"+x.bank, object{"version": 0, "name": "Sample Bank", "short_name": "Sample", "kind": "bank", "code": "SAMPETAA", "country": "ET", "number_least": 10, "number_most": 14, "number_signs": "digits", "check_digit": "none", "alias": false, "active": true}, "")
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")

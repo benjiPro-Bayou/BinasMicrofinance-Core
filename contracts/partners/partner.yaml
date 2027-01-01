@@ -57,6 +57,22 @@ paths:
           description: The money is in the account
           content: { application/json: { schema: { $ref: "#/components/schemas/PartnerArrived" } } }
         default: { $ref: "#/components/responses/Refused" }
+  /returns:
+    post:
+      summary: Money that you give back for a payment of ours
+      description: |
+        Send it when a payment that you told us was paid comes back, all of it or a part. It is never more than the payment.
+        It also works when you may not send other money.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerReturn" }
+      responses:
+        "200":
+          description: The money is back in the account. The reference is that of the payment
+          content: { application/json: { schema: { $ref: "#/components/schemas/PartnerArrived" } } }
+        default: { $ref: "#/components/responses/Refused" }
   /payments/{reference}:
     get:
       summary: What became of a payment
@@ -84,7 +100,7 @@ components:
       description: |
         Nothing was booked, except perhaps after 503 (see above). The code says why: `closed` (401: address, key, time or
         signature), `service_off` (403), `too_many` (429), `not_readable` (400), `not_complete`, `amount_wrong`,
-        `currency_wrong`, `over_limit`, `outside_hours`, `account_unknown`, `account_refused`, `deposit_low`, `open_full`
+        `currency_wrong`, `over_limit`, `outside_hours`, `account_unknown`, `account_refused`, `return_too_much`, `payment_not_paid`, `deposit_low`, `open_full`
         (422), `reference_used` (409), `payment_unknown` (404), `later` (503).
       content: { application/json: { schema: { $ref: "#/components/schemas/Refusal" } } }
   schemas:
@@ -114,6 +130,15 @@ components:
         from_number: { type: string, maxLength: 60 }
         from_bank: { type: string, maxLength: 100 }
         note: { type: string, maxLength: 140 }
+    PartnerReturn:
+      type: object
+      additionalProperties: false
+      required: [reference, first_reference, amount, reason]
+      properties:
+        reference: { type: string, maxLength: 60, description: Yours for this return. It counts once }
+        first_reference: { type: string, description: Ours of the payment that comes back }
+        amount: { type: string, example: "250.00" }
+        reason: { type: string, maxLength: 300 }
     PartnerArrived:
       type: object
       required: [reference, status]

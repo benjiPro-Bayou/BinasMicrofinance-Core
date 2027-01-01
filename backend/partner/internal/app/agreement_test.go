@@ -30,7 +30,7 @@ func TestTheAgreementForPartners(t *testing.T) {
 			}
 		}
 	}
-	for name, value := range map[string]any{"PartnerAsksName": inside.PartnerAsksName{}, "PartnerHearsName": inside.PartnerHearsName{}, "PartnerArrival": inside.PartnerArrival{}, "PartnerArrived": inside.PartnerArrived{}, "PartnerBalance": inside.PartnerBalance{}, "Refusal": inside.Refusal{}} {
+	for name, value := range map[string]any{"PartnerAsksName": inside.PartnerAsksName{}, "PartnerHearsName": inside.PartnerHearsName{}, "PartnerArrival": inside.PartnerArrival{}, "PartnerReturn": inside.PartnerReturn{}, "PartnerArrived": inside.PartnerArrived{}, "PartnerBalance": inside.PartnerBalance{}, "Refusal": inside.Refusal{}} {
 		var ours, theirs []string
 		for f := range reflect.TypeOf(value).Fields() {
 			if n, _, _ := strings.Cut(f.Tag.Get("json"), ","); n != "-" && n != "" && n != "test" { // the address says what is a test

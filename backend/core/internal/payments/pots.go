@@ -128,9 +128,9 @@ func (m *Module) change(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w p
 	return m.changePot(ctx, tx, keys, w, potOf(w), balance, reserved)
 }
 
-// changeIn is the same for money that comes in.
-func (m *Module) changeIn(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, balance decimal.Decimal) error {
-	return m.changePot(ctx, tx, keys, w, potFor(w, w.Settings.Money.In), balance, decimal.Zero)
+// changeIn is the same for money that comes in, and for what goes back of it.
+func (m *Module) changeIn(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, balance, reserved decimal.Decimal) error {
+	return m.changePot(ctx, tx, keys, w, potFor(w, w.Settings.Money.In), balance, reserved)
 }
 
 func (m *Module) changePot(ctx context.Context, tx pgx.Tx, keys *personal.Keys, w partners.Way, p pot, balance, reserved decimal.Decimal) error {

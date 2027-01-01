@@ -619,15 +619,28 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
   await readable(page);
   expect(await balance()).toBe('8294.55');
 
+  // The partner gives a part back, and the accountant writes it down.
+  await page.goto(page.url().replace('/branch/teller/other-bank/', '/office/accounting/partner-payments/'));
+  await page.getByRole('button', { name: 'Write down money that came back' }).click();
+  await expect(page.getByLabel(/^Amount in ETB/)).toHaveValue('700.00');
+  await page.getByLabel(/^Amount in ETB/).fill('200');
+  await page.getByLabel(/^Reference of the partner/).fill(`BACK-${Date.now()}`);
+  await page.getByLabel(/^Why it came back/).fill('Letter of the help desk');
+  await readable(page);
+  await change(page);
+  await page.reload();
+  await expect(page.getByRole('table', { name: 'Given back by the partner' })).toContainText('200.00');
+  expect(await balance()).toBe('8494.55');
+
   await pay('100012345677', '700');
   await expect(page.getByText('Came back', { exact: true })).toBeVisible();
   await expect(page.getByText(/The money is back in the account\.$/).first()).toBeVisible();
-  expect(await balance()).toBe('8294.55');
+  expect(await balance()).toBe('8494.55');
 
   // No answer: the money stays away until somebody knows what happened.
   await pay('100012345679', '700');
   await expect(page.getByText('No answer yet, on hold')).toBeVisible();
-  expect(await balance()).toBe('7589.10');
+  expect(await balance()).toBe('7789.10');
   await page.getByRole('button', { name: 'Write down what the partner said' }).click();
   await page.getByLabel(/^What became of it/).selectOption('failed');
   await page.getByLabel(/^Who said it/).fill('Letter of the help desk');
@@ -635,7 +648,7 @@ test('money goes to another bank, comes back, and waits on hold when the bank is
   await change(page);
   await page.reload();
   await expect(page.getByText('Came back', { exact: true })).toBeVisible();
-  expect(await balance()).toBe('8294.55');
+  expect(await balance()).toBe('8494.55');
 
   await page.goto('/branch/teller/other-bank');
   await expect(page.getByRole('table', { name: 'Payments to other banks' })).toContainText('Sample Bank');

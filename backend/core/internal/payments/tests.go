@@ -77,6 +77,9 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 		return out, problem("partner_not_ready", "this partner has no test address")
 	}
 	s := partners.Tested(w.Settings)
+	if in.Kind == coreapi.TestReturned {
+		s = partners.Service(w.Settings, coreapi.ServiceReverse)
+	}
 	if in.Kind == coreapi.TestNameCheck {
 		s = partners.Service(w.Settings, coreapi.ServiceNameCheck)
 	}
@@ -128,7 +131,7 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 		if ok = r.Result == inside.ResultPaid && r.Found["name"] != ""; r.Result == inside.ResultPaid && !ok {
 			what += ", but without a name"
 		}
-	case coreapi.TestAccepted:
+	case coreapi.TestAccepted, coreapi.TestReturned:
 		ok = r.Result == inside.ResultPaid
 	case coreapi.TestRefused:
 		ok = r.Result == inside.ResultFailed

@@ -57,6 +57,9 @@ func withTheirs(t *testing.T, access inside.PartnerAccess) *theirs {
 		}
 		return inside.PartnerArrived{Reference: "700112345678", Status: "paid"}, nil
 	})
+	inside.Handle(door, "POST /asking/{partner}/returns", func(_ context.Context, _ *program.Institution, _ *http.Request, in inside.PartnerReturn) (inside.PartnerArrived, error) {
+		return inside.PartnerArrived{Reference: in.FirstReference, Status: "paid"}, nil
+	})
 	inside.Handle(door, "GET /asking/{partner}/payment", func(_ context.Context, _ *program.Institution, r *http.Request, _ struct{}) (inside.PartnerArrived, error) {
 		return inside.PartnerArrived{Reference: r.URL.Query().Get("reference"), Status: "paid"}, nil
 	})
@@ -127,9 +130,12 @@ func TestTheDoorForPartners(t *testing.T) {
 	code, out = p.send("GET", "/ETSW/live/payments/T%201%2F2", "", nil)
 	p.expect("a question", strconv.Itoa(code)+" "+out["reference"], "200 T 1/2")
 
+	code, out = p.send("POST", "/ETSW/live/returns", `{"reference":"R-1","first_reference":"700112345678","amount":"10","reason":"closed"}`, nil)
+	p.expect("a return", strconv.Itoa(code)+" "+out["reference"], "200 700112345678")
+
 	// All of it is in the record, and people are hidden in it.
 	m := p.messages(p.id, "")
-	if len(m.Items) != 4 {
+	if len(m.Items) != 5 {
 		t.Fatalf("messages: %+v", m.Items)
 	}
 	for _, x := range m.Items {

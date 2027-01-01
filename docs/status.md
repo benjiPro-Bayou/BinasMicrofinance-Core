@@ -1301,8 +1301,8 @@ is built like this.
 
 | Criterion | Proven by | Limits |
 |---|---|---|
-| A19.3 a partner that only takes money brings none, and hears that the service is off | `TestHowAPartnerPaysIn` | That a partner which only brings money gets none, and returns both ways, come with the returns |
-| A19.11 before real money comes, one signed test payment of the partner must have arrived | `TestPartnerNeedsItsSecret`, `TestHowAPartnerPaysIn`, `partners.spec.ts` | The test of a return comes with the returns |
+| A19.3 a partner that only takes money brings none, and hears that the service is off | `TestHowAPartnerPaysIn` | The other way round and the returns: see the fourth part |
+| A19.11 before real money comes, one signed test payment of the partner must have arrived | `TestPartnerNeedsItsSecret`, `TestHowAPartnerPaysIn`, `partners.spec.ts` | The test of a return: see the fourth part |
 | A19.15 a wrong signature, an unknown address or a repeated reference makes no new payment | `TestTheDoorForPartners`, `TestManyTries`, `TestMoneyComesIn` | |
 
 Limits:
@@ -1313,3 +1313,22 @@ Limits:
 - The number of requests in a minute is counted in each of the two partner servers, so a partner can reach up to twice
   its limit.
 - The entry for partners is checked in its settings only. It was not tried on live machines.
+
+## 3A Partners, the fourth part: money that goes back, and disputes
+
+Money that a partner gives back, money that we send back to its sender, and disputes with a last day. Pages: Accounting,
+Partner payments (the payment, the money that came in, and Disputes). Decision 46 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A19.3 returns work with a partner that only takes money and with one that only brings it, and a partner that only brings money gets no payments | `TestAPartnerGivesMoneyBack`, `TestMoneyGoesBackToItsSender` | |
+| A19.11 sending back needs a test that passed | `TestMoneyGoesBackToItsSender`, `partners.spec.ts` | |
+| A19.14 a return never pays back more than the first payment, and each dispute has a last day | `TestAPartnerGivesMoneyBack`, `TestMoneyGoesBackToItsSender`, `TestDisputes`, `cash.spec.ts`, `partners.spec.ts` | |
+
+Limits:
+
+- A dispute after its last day is marked as late in the list. No message goes to the person who looks after it yet.
+- A dispute has no papers of its own. They can be added to the client.
+- When the account was closed after a payment, the partner cannot give the money back to it. It gets a refusal, and a
+  person has to decide.
+- Roles of an institution that runs already do not get the new rights by themselves. They are given in the role matrix.

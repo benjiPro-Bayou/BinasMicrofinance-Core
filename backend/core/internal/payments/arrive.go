@@ -88,7 +88,7 @@ func asks(ctx context.Context, q database.Querier, code string, test bool, may c
 			return w, err
 		}
 	}
-	if !slices.Contains(w.Settings.Access.May, may) || service != "" && partners.Service(w.Settings, service) == nil {
+	if may != "" && !slices.Contains(w.Settings.Access.May, may) || service != "" && partners.Service(w.Settings, service) == nil {
 		return w, noService
 	}
 	if test {
@@ -304,7 +304,7 @@ func (m *Module) arrive(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 		id, reference, w.Partner.Id, w.Number, in.Reference, to.Office, to.ID, to.Client, currency.Code(), amount, in.FromName, orNone(in.FromBank), sealed, end, orNone(in.Note), b.ID, settled, c.BusinessDate, c.ID); err != nil {
 		return "", err
 	}
-	if err := m.changeIn(ctx, tx, keys, w, moves); err != nil {
+	if err := m.changeIn(ctx, tx, keys, w, moves, decimal.Zero); err != nil {
 		return "", err
 	}
 	text := currency.Code() + " " + amount.StringFixed(int32(currency.Decimals()))
@@ -348,6 +348,51 @@ func (m *Module) BalanceFor(ctx context.Context, i *program.Institution, code st
 	return inside.PartnerBalance{Currency: p.currency, Balance: p.balance.StringFixed(places), Free: p.free().StringFixed(places)}, err
 }
 
+// arrived is money that came in, with its sums as numbers.
+type arrived struct {
+	coreapi.PartnerArrival
+	amount, returned decimal.Decimal
+}
+
+func arrivals(ctx context.Context, q database.Querier, rest string, args ...any) ([]arrived, error) {
+	rows, err := q.Query(ctx, `SELECT id, reference, partner_id, partner_reference, home_id, account_id, currency, amount::numeric, returned::numeric, from_name, from_bank, from_end, note, settled, business_date FROM payments.arrival `+rest, args...)
+	if err != nil {
+		return nil, err
+	}
+	var who, offices, about []uuid.UUID
+	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (x arrived, err error) {
+		var end *string
+		err = r.Scan(&x.Id, &x.Reference, &x.Partner.Id, &x.PartnerReference, &x.Office.Id, &x.Account.Id, &x.Currency, &x.amount, &x.returned, &x.FromName, &x.FromBank, &end, &x.Note, &x.Settled, &x.Day)
+		if x.At, x.SentBack = made(x.Id), []coreapi.PartnerPayment{}; end != nil {
+			x.FromNumber = ptr("••" + *end)
+		}
+		who, offices, about = append(who, x.Partner.Id), append(offices, x.Office.Id), append(about, x.Account.Id)
+		return x, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	names, err := partners.Names(ctx, q, who)
+	if err != nil {
+		return nil, err
+	}
+	at, err := organisation.OfficeNames(ctx, q, offices)
+	if err != nil {
+		return nil, err
+	}
+	to, err := accounts.Parties(ctx, q, about)
+	if err != nil {
+		return nil, err
+	}
+	places, err := places(ctx, q)
+	for n := range list {
+		x := &list[n]
+		x.Partner.Name, x.Office.Name, x.Account = names[x.Partner.Id], at[x.Office.Id], to[x.Account.Id]
+		x.Amount, x.Returned = x.amount.StringFixed(places[x.Currency]), x.returned.StringFixed(places[x.Currency])
+	}
+	return list, err
+}
+
 // Arrivals gives money that came in, the newest first. A branch sees that of
 // its clients.
 func Arrivals(ctx context.Context, q database.Querier, p coreapi.ListPartnerArrivalsParams) (out coreapi.PartnerArrivalList, err error) {
@@ -357,47 +402,41 @@ func Arrivals(ctx context.Context, q database.Querier, p coreapi.ListPartnerArri
 		return out, err
 	}
 	limit := listing.Limit(p.Limit)
-	rows, err := q.Query(ctx, `SELECT id, reference, partner_id, partner_reference, home_id, account_id, currency, amount::numeric, from_name, from_bank, from_end, note, settled, business_date FROM payments.arrival
-		WHERE ($1::uuid[] IS NULL OR home_id = ANY($1)) AND ($2::uuid IS NULL OR id < $2) AND ($3::uuid IS NULL OR partner_id = $3) AND ($4::uuid IS NULL OR account_id = $4) AND ($5::text IS NULL OR reference = $5 OR partner_reference = $5)
+	list, err := arrivals(ctx, q, `WHERE ($1::uuid[] IS NULL OR home_id = ANY($1)) AND ($2::uuid IS NULL OR id < $2) AND ($3::uuid IS NULL OR partner_id = $3) AND ($4::uuid IS NULL OR account_id = $4) AND ($5::text IS NULL OR reference = $5 OR partner_reference = $5)
 		ORDER BY id DESC LIMIT $6`, reach.List(ctx), before, p.Partner, p.Account, p.Reference, limit+1)
 	if err != nil {
 		return out, err
 	}
-	var who, offices, about []uuid.UUID
-	var amounts []decimal.Decimal
-	out.Items, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (x coreapi.PartnerArrival, err error) {
-		var amount decimal.Decimal
-		var end *string
-		err = r.Scan(&x.Id, &x.Reference, &x.Partner.Id, &x.PartnerReference, &x.Office.Id, &x.Account.Id, &x.Currency, &amount, &x.FromName, &x.FromBank, &end, &x.Note, &x.Settled, &x.Day)
-		if x.At = made(x.Id); end != nil {
-			x.FromNumber = ptr("••" + *end)
-		}
-		who, offices, about, amounts = append(who, x.Partner.Id), append(offices, x.Office.Id), append(about, x.Account.Id), append(amounts, amount)
-		return x, err
-	})
+	if len(list) > limit {
+		list = list[:limit]
+		out.Next = listing.Cursor{ID: list[limit-1].Id}.Text()
+	}
+	for _, x := range list {
+		out.Items = append(out.Items, x.PartnerArrival)
+	}
+	return out, nil
+}
+
+// Arrival gives one with what went back of it.
+func Arrival(ctx context.Context, q database.Querier, id uuid.UUID) (out coreapi.PartnerArrival, err error) {
+	list, err := arrivals(ctx, q, `WHERE id = $1`, id)
 	if err != nil {
 		return out, err
 	}
-	if len(out.Items) > limit {
-		out.Items = out.Items[:limit]
-		out.Next = listing.Cursor{ID: out.Items[limit-1].Id}.Text()
+	if len(list) == 0 {
+		return out, record.NotFound
 	}
-	names, err := partners.Names(ctx, q, who)
+	out = list[0].PartnerArrival
+	if err := reach.Check(ctx, out.Office.Id); err != nil {
+		return out, err
+	}
+	back, err := rows(ctx, q, `WHERE p.arrival_id = $1 ORDER BY p.id`, id)
 	if err != nil {
 		return out, err
 	}
-	at, err := organisation.OfficeNames(ctx, q, offices)
-	if err != nil {
-		return out, err
-	}
-	to, err := accounts.Parties(ctx, q, about)
-	if err != nil {
-		return out, err
-	}
-	places, err := places(ctx, q)
-	for n := range out.Items {
-		x := &out.Items[n]
-		x.Partner.Name, x.Office.Name, x.Account, x.Amount = names[x.Partner.Id], at[x.Office.Id], to[x.Account.Id], amounts[n].StringFixed(places[x.Currency])
+	out.SentBack, err = show(ctx, q, back)
+	for n := range out.SentBack {
+		out.SentBack[n].Steps = []coreapi.PartnerPaymentStep{}
 	}
 	return out, err
 }

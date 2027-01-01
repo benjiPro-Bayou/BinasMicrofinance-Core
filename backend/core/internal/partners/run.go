@@ -67,6 +67,9 @@ func needed(s coreapi.PartnerSettings) []coreapi.PartnerTestKind {
 	if Service(s, coreapi.ServiceReceive) != nil {
 		list = append(list, coreapi.TestReceived)
 	}
+	if Service(s, coreapi.ServiceReverse) != nil {
+		list = append(list, coreapi.TestReturned)
+	}
 	return list
 }
 

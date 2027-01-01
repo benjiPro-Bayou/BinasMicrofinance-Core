@@ -189,3 +189,12 @@ type PartnerBalance struct {
 	Balance  string `json:"balance"`
 	Free     string `json:"free"`
 }
+
+// PartnerReturn is money that a partner gives back for a payment of ours.
+type PartnerReturn struct {
+	Test           bool   `json:"test"`
+	Reference      string `json:"reference"`
+	FirstReference string `json:"first_reference"` // ours, of the payment
+	Amount         string `json:"amount"`
+	Reason         string `json:"reason"`
+}
