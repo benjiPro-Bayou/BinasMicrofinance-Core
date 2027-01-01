@@ -9,6 +9,7 @@ import (
 
 	"binascore.local/backend/core/internal/approvals"
 	"binascore.local/backend/core/internal/devices"
+	"binascore.local/backend/core/internal/menus"
 	"binascore.local/backend/gen/coreapi"
 	"binascore.local/backend/platform/action"
 	"binascore.local/backend/platform/change"
@@ -16,6 +17,7 @@ import (
 	"binascore.local/backend/platform/inside"
 	"binascore.local/backend/platform/personal"
 	"binascore.local/backend/platform/program"
+	"binascore.local/backend/platform/record"
 )
 
 // clientDoor is what the program for clients may ask. Everything that a client
@@ -43,6 +45,16 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 	opens(d, "POST /phones/mine/stop", a.devices.Stop)
 	opens(d, "POST /phones/mine/secret", a.devices.Secret)
 	opens(d, "POST /phones/accounts", a.devices.Accounts)
+	opens(d, "POST /phones/menu", func(ctx context.Context, i *program.Institution, in inside.ClientMenu) (coreapi.MyMenu, error) {
+		if in.Menu != string(coreapi.MenuClientApp) && in.Menu != string(coreapi.MenuOnlineBanking) {
+			return coreapi.MyMenu{}, record.NotFound
+		}
+		client, app, err := a.devices.Client(ctx, i, in.Token)
+		if err != nil {
+			return coreapi.MyMenu{}, err
+		}
+		return menus.OfClient(ctx, i, client, in, app)
+	})
 	return d
 }
 

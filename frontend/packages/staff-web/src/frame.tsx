@@ -3,14 +3,14 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Button, Card, Note, Shell, type FindRecords } from '@binas/ui-web';
+import { Button, Card, findPlace, Note, Shell, type FindRecords } from '@binas/ui-web';
 import { type Schemas } from '@binas/api-client';
 import { core, newNotice } from './core';
 import type { Environment } from './environment';
 import { kinds, placeOfAccount, statuses as accountStatuses } from './accounts/words';
 import { placeOfClient } from './clients/find';
 import { kindNames, statuses } from './clients/words';
-import { otherPortals, portalOf, portals, shownMenus, type PortalId } from './menus';
+import { isClosed, otherPortals, portalOf, portals, shownMenus, type MyMenus, type PortalId } from './menus';
 import { correct, useCorrecting } from './correcting';
 import { useLook } from './look';
 import { MeProvider, useSignedIn } from './me';
@@ -67,12 +67,13 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
   const { me, problem, again } = useSignedIn(!outside);
   const look = useLook();
   const waiting = useWaiting(me !== undefined);
+  const mine = useMyMenus(!outside);
   const live = environment === 'live';
-  const menus = useMemo(() => shownMenus(portal, live, me?.rights).map((w) => ({
+  const menus = useMemo(() => shownMenus(portal, live, me?.rights, mine).map((w) => ({
     ...w, color: look.color ?? w.color,
     sections: w.sections.map((s) => ({ ...s, pages: s.pages.map((p) => p.path.endsWith('/to-check') ? { ...p, badge: ownRequests(w.id) ? waiting.mine : waiting.toCheck } : p) })),
-  })), [portal, live, me?.rights, look.color, waiting]);
-  const others = useMemo(() => me && otherPortals(portal, live, me.rights), [portal, live, me]);
+  })), [portal, live, me?.rights, mine, look.color, waiting]);
+  const others = useMemo(() => me && otherPortals(portal, live, me.rights, mine), [portal, live, me, mine]);
   const find = useMemo(() => {
     const sees = (right: string) => me?.rights[right] !== undefined;
     const may = { clients: sees('clients.client.view'), accounts: sees('accounts.account.view'), shares: sees('shares.account.view') };
@@ -88,6 +89,7 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
       </>
     );
   }
+  const closed = isClosed(portal, mine, path) ? 'This page is not in your menu. The back office decides who sees it.' : findPlace(menus, path)?.page.off;
   return (
     <MeProvider value={{ me, again }}>
       <PortalProvider value={{ id: portal, menus }}>
@@ -96,11 +98,28 @@ export function Frame({ portal, environment, children }: { portal: PortalId; env
           businessDate={system?.business_date} copy={copies[environment]}>
           {/* Nothing is read before it is clear who asks. */}
           {me && <Correcting />}
-          {me ? children : problem ? <Note tone="bad">{problem.text}</Note> : <Card><span className="loading-line" /><span className="loading-line" /></Card>}
+          {me && mine ? closed ? <Note tone="wait">{closed}</Note> : children : problem ? <Note tone="bad">{problem.text}</Note> : <Card><span className="loading-line" /><span className="loading-line" /></Card>}
         </Shell>
       </PortalProvider>
     </MeProvider>
   );
+}
+
+/** The menus that were published, as this person sees them. They are read again each minute: a new one begins at its time, and a service that stops is off. */
+function useMyMenus(on: boolean) {
+  const [mine, setMine] = useState<MyMenus>();
+  useEffect(() => {
+    if (!on) return;
+    let stop = false;
+    const show = (now: MyMenus) => setMine((was) => (JSON.stringify(was) === JSON.stringify(now) ? was : now));
+    // Without an answer the menus stay as they are.
+    const read = () => void core.GET('/my-menus').then(({ data }) => { if (!stop && data) show(data.items); else if (!stop) setMine((was) => was ?? []); }, () => { if (!stop) setMine((was) => was ?? []); });
+    read();
+    const every = setInterval(read, 60_000);
+    addEventListener(newNotice, read);
+    return () => { stop = true; clearInterval(every); removeEventListener(newNotice, read); };
+  }, [on]);
+  return mine;
 }
 
 /** How many requests wait for this person, and how many of the own ones are not finished. The core counts to 100 at most. */

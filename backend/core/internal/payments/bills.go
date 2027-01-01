@@ -14,6 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"binascore.local/backend/core/internal/accounts"
+	"binascore.local/backend/core/internal/forms"
 	"binascore.local/backend/core/internal/organisation"
 	"binascore.local/backend/core/internal/partners"
 	"binascore.local/backend/gen/coreapi"
@@ -77,17 +78,21 @@ func Billers(ctx context.Context, q database.Querier, channel coreapi.PayChannel
 		if s == nil || b == nil || !slices.Contains(s.Channels, channel) {
 			continue
 		}
-		out.Items = append(out.Items, coreapi.Biller{Id: p.Id, Name: p.Name, NumberName: b.NumberName, Arrives: coreapi.BillerArrives(b.Arrives), Amount: coreapi.BillerAmount(b.Amount), Currency: w.Settings.Money.Currency, Least: b.Least, Most: b.Most})
+		list, err := forms.Of(ctx, q, p.Id)
+		if err != nil {
+			return out, err
+		}
+		out.Items = append(out.Items, coreapi.Biller{Id: p.Id, Forms: list, Name: p.Name, NumberName: b.NumberName, Arrives: coreapi.BillerArrives(b.Arrives), Amount: coreapi.BillerAmount(b.Amount), Currency: w.Settings.Money.Currency, Least: b.Least, Most: b.Most})
 	}
 	return out, nil
 }
 
 // customer brings the number of a customer in order.
-func customer(w partners.Way, text string) (string, error) {
+func customer(w partners.Way, text, field string) (string, error) {
 	b := w.Settings.Bills
 	number, err := partners.Number(coreapi.Bank{Name: w.Partner.Name, NumberLeast: b.NumberLeast, NumberMost: b.NumberMost, NumberSigns: b.NumberSigns, CheckDigit: b.CheckDigit}, text)
 	if err != nil {
-		return "", httpapi.Wrong("number", "bill_number_form", w.Partner.Name+" has no "+b.NumberName+" like this")
+		return "", httpapi.Wrong(field, "bill_number_form", w.Partner.Name+" has no "+b.NumberName+" like this")
 	}
 	return number, nil
 }
@@ -154,7 +159,7 @@ func (b *bill) paidBefore(ctx context.Context, q database.Querier, partner uuid.
 }
 
 // known reads a bill that the payer saw already.
-func known(ctx context.Context, q database.Querier, keys *personal.Keys, w partners.Way, id *uuid.UUID, number string) (b bill, err error) {
+func known(ctx context.Context, q database.Querier, keys *personal.Keys, w partners.Way, id *uuid.UUID, who payer) (b bill, err error) {
 	missing := httpapi.Wrong("check_id", "bill_missing", "look for the bill first, and let the payer say yes to it")
 	if id == nil {
 		return b, missing
@@ -163,7 +168,7 @@ func known(ctx context.Context, q database.Querier, keys *personal.Keys, w partn
 	var found []byte
 	err = q.QueryRow(ctx, `SELECT partner_id, number_found, key, reference, name, amount::numeric, due_on, period FROM payments.bill_check WHERE id = $1 AND uuid_extract_timestamp(id) > now() - interval '24 hours'`, *id).
 		Scan(&of, &found, &b.key, &b.reference, &b.name, &b.amount, &b.due, &b.period)
-	if errors.Is(err, pgx.ErrNoRows) || err == nil && (of != w.Partner.Id || !bytes.Equal(found, keys.SearchValue(billPlace, number))) {
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && (of != w.Partner.Id || !bytes.Equal(found, keys.SearchValue(billPlace, who.key()))) {
 		return b, missing
 	}
 	b.check = id
@@ -197,8 +202,13 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 	if s == nil || partners.Service(w.Settings, coreapi.ServiceBill) == nil {
 		return out, problem("partner_service_off", w.Partner.Name+" takes no bills here")
 	}
-	number, err := customer(w, in.Number)
+	who, asked, err := customerOf(ctx, q, w, in.Number, in.FormId, in.Values)
 	if err != nil {
+		return out, err
+	}
+	if in.Amount == nil {
+		in.Amount = orNone(asked)
+	} else if err := sameAmount(asked, *in.Amount); err != nil {
 		return out, err
 	}
 	currency, err := organisation.Currency(ctx, q, w.Settings.Money.Currency)
@@ -209,11 +219,11 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 	switch {
 	case s.Arrives == coreapi.BillsNone:
 	case in.CheckId != nil:
-		b, err = known(ctx, q, keys, w, in.CheckId, number)
+		b, err = known(ctx, q, keys, w, in.CheckId, who)
 	case s.Arrives == coreapi.BillsFile:
-		b, err = fromFile(ctx, q, keys, w, number)
+		b, err = fromFile(ctx, q, keys, w, who.number)
 	default:
-		b, out.Problem, out.Why, err = m.live(ctx, i, keys, w, number, currency, today)
+		b, out.Problem, out.Why, err = m.live(ctx, i, keys, w, who, currency, today)
 	}
 	if err != nil {
 		return out, err
@@ -222,7 +232,7 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 		return out, nil
 	}
 	if s.Arrives != coreapi.BillsNone && b.check == nil {
-		if err := b.keep(ctx, q, keys, w, number); err != nil {
+		if err := b.keep(ctx, q, keys, w, who); err != nil {
 			return out, err
 		}
 	}
@@ -260,7 +270,7 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 	if s.AgainHours > 0 {
 		var last *uuid.UUID
 		if err := q.QueryRow(ctx, `SELECT (SELECT id FROM payments.payment WHERE number_found = $1 AND partner_id = $2 AND amount = $3::numeric AND state <> 'failed' AND uuid_extract_timestamp(id) > now() - make_interval(hours => $4) ORDER BY id DESC LIMIT 1)`,
-			keys.SearchValue(billPlace, number), w.Partner.Id, amount.String(), s.AgainHours).Scan(&last); err != nil {
+			keys.SearchValue(billPlace, who.key()), w.Partner.Id, amount.String(), s.AgainHours).Scan(&last); err != nil {
 			return out, err
 		}
 		if last != nil {
@@ -271,7 +281,7 @@ func (m *Module) FindBill(ctx context.Context, i *program.Institution, keys *per
 }
 
 // live asks the biller itself.
-func (m *Module) live(ctx context.Context, i *program.Institution, keys *personal.Keys, w partners.Way, number string, currency money.Currency, today day.Date) (b bill, no *coreapi.BillFoundProblem, why *string, err error) {
+func (m *Module) live(ctx context.Context, i *program.Institution, keys *personal.Keys, w partners.Way, who payer, currency money.Currency, today day.Date) (b bill, no *coreapi.BillFoundProblem, why *string, err error) {
 	silent := ptr(coreapi.BillNoAnswer)
 	s := partners.Service(w.Settings, coreapi.ServiceNameCheck)
 	if s == nil || w.Open(coreapi.ServiceNameCheck, today) != nil {
@@ -285,10 +295,10 @@ func (m *Module) live(ctx context.Context, i *program.Institution, keys *persona
 	if err != nil {
 		return b, nil, nil, err
 	}
-	v := values(reference, currency.Code(), "", number, coreapi.Bank{}, s.Service)
+	v := values(reference, currency.Code(), "", who.number, coreapi.Bank{}, s.Service)
 	delete(v, string(coreapi.OursToNumber))
-	v[string(coreapi.OursBillNumber)] = number
-	r, err := m.talk(ctx, i, w, false, id, *s, false, reference, "", v)
+	v[string(coreapi.OursBillNumber)] = who.number
+	r, err := m.talk(ctx, i, w, false, id, with(*s, who.sent), false, reference, "", v)
 	if errors.Is(err, inside.ErrAway) {
 		return b, silent, nil, nil
 	}
@@ -330,12 +340,12 @@ func (m *Module) live(ctx context.Context, i *program.Institution, keys *persona
 // keep writes down what the payer is shown. A bill without a number of its own
 // is known by the customer and its due date, so that it is paid once all the
 // same. When the biller says neither, only this one answer is paid once.
-func (b *bill) keep(ctx context.Context, q database.Querier, keys *personal.Keys, w partners.Way, number string) error {
+func (b *bill) keep(ctx context.Context, q database.Querier, keys *personal.Keys, w partners.Way, who payer) error {
 	id, err := uuid.NewV7()
 	if err != nil {
 		return err
 	}
-	found := keys.SearchValue(billPlace, number)
+	found := keys.SearchValue(billPlace, who.key())
 	switch {
 	case b.reference != nil:
 		b.key = "bill " + *b.reference
@@ -398,7 +408,10 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if from.Currency != w.Settings.Money.Currency {
 		return out, problem("partner_currency", w.Partner.Name+" takes no payments in "+from.Currency)
 	}
-	number, err := customer(w, in.Number)
+	who, asked, err := customerOf(ctx, tx, w, in.Number, in.FormId, in.Values)
+	if err == nil {
+		err = sameAmount(asked, in.Amount)
+	}
 	if err != nil {
 		return out, err
 	}
@@ -412,7 +425,7 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	}
 	var b bill
 	if s.Arrives != coreapi.BillsNone {
-		if b, err = known(ctx, tx, keys, w, in.CheckId, number); err != nil {
+		if b, err = known(ctx, tx, keys, w, in.CheckId, who); err != nil {
 			return out, err
 		}
 		if err := tx.QueryRow(ctx, `INSERT INTO payments.bill_paid AS b (partner_id, key, owed, taken) VALUES ($1, $2, $3, $4)
@@ -438,7 +451,7 @@ func (m *Module) PayBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 	if b.name != nil {
 		name = *b.name
 	}
-	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: number, name: name, title: w.Partner.Name, total: in.Total, note: in.Note, signed: in.SignedBy, bill: &b})
+	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: who.number, filled: who, name: name, title: w.Partner.Name, total: in.Total, note: in.Note, signed: in.SignedBy, bill: &b})
 }
 
 // billBack makes a bill payable again by what came back.
@@ -484,6 +497,13 @@ func AddToken(ctx context.Context, q database.Querier, keys *personal.Keys, p *c
 		return err
 	}
 	p.Bill.WantsCode = w.Settings.Bills != nil && w.Settings.Bills.Proof == coreapi.ProofToken
+	sent, err := openFilled(ctx, q, keys, p.Id)
+	if err != nil {
+		return err
+	}
+	if sent != nil {
+		p.Bill.FilledIn = &sent
+	}
 	var sealed []byte
 	if err := q.QueryRow(ctx, `SELECT token FROM payments.payment WHERE id = $1`, p.Id).Scan(&sealed); err != nil || sealed == nil {
 		return err
@@ -553,7 +573,7 @@ func AddBill(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Recor
 	if b := w.Settings.Bills; b == nil || b.Arrives != coreapi.BillsFile {
 		return id, httpapi.Wrong("partner", "bills_no_file", "the settings of this partner say that its bills come in another way")
 	}
-	number, err := customer(w, l.Number)
+	number, err := customer(w, l.Number, "number")
 	if err != nil {
 		return id, err
 	}

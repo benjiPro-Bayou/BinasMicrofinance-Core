@@ -7,12 +7,14 @@ RELEASE ?= development
 generate: ## makes the Go and TypeScript code from contracts/
 	cp contracts/api/core.yaml backend/gen/coreapi/core.gen.yaml
 	cd backend && go tool oapi-codegen -config gen/coreapi/config.yaml ../contracts/api/core.yaml
+	cp contracts/menus/menus.json backend/gen/menus/menus.json
+	cp contracts/menus/menus.json frontend/packages/staff-web/src/menus/menus.gen.json
 	cd contracts/generate && npm ci --include=dev --no-audit --no-fund --silent
 	contracts/generate/node_modules/.bin/openapi-typescript contracts/api/core.yaml -o frontend/packages/api-client/src/core.gen.ts
 
 check-generated: generate ## fails when somebody forgot "make generate"
-	git status --short -- backend/gen frontend/packages/api-client/src
-	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src)" || \
+	git status --short -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json
+	@test -z "$$(git status --porcelain -- backend/gen frontend/packages/api-client/src frontend/packages/staff-web/src/menus/menus.gen.json)" || \
 		{ echo "run: make generate"; exit 1; }
 
 check: ## format, common mistakes and the rules of the architecture

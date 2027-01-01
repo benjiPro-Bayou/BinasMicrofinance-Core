@@ -223,6 +223,13 @@ func (m *Module) send(ctx context.Context, i *program.Institution, keys *persona
 	if t.Service == coreapi.ServiceBill {
 		delete(v, string(coreapi.OursToNumber))
 		v[string(coreapi.OursBillNumber)], v[string(coreapi.OursBillReference)] = number.Reveal(), value(t.BillReference)
+		if !t.question {
+			sent, err := openFilled(ctx, i.Pool, keys, t.ID)
+			if err != nil {
+				return err
+			}
+			t.service = with(t.service, sent)
+		}
 	}
 	if t.Arrival != nil {
 		first, err := referenceOf(ctx, i.Pool, *t.Arrival)

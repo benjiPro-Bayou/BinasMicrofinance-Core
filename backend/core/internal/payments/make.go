@@ -242,6 +242,7 @@ type goal struct {
 	note         *string
 	signed       *[]uuid.UUID
 	bill         *bill
+	filled       payer // for a bill
 }
 
 // place books a payment and hands it to the background work.
@@ -280,13 +281,17 @@ func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c ch
 	if g.bill == nil {
 		bank = &a.bank.Id
 	} else {
-		paper, found = *g.bill, keys.SearchValue(billPlace, g.number)
+		paper, found = *g.bill, keys.SearchValue(billPlace, g.filled.key())
+	}
+	filled, err := sealFilled(keys, out.Id, g.filled.sent)
+	if err != nil {
+		return out, err
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found)
-		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31)`,
+		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found, filled_in)
+		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31, $32)`,
 		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, bank, a.channel, desk.Office, from.Office, c.Actor.ID, from.ID, from.Client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
-		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found); err != nil {
+		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found, filled); err != nil {
 		return out, err
 	}
 	if err := note(ctx, tx, out.Id, o.way.Partner.Id, coreapi.StepBooked, ""); err != nil {

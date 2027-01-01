@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Bell, Check, ChevronDown, ChevronsUpDown, Menu, Search, X } from 'lucide-react';
 import { fullDay } from '@binas/format';
-import { findPlace, searchMenu, startOf, type FindRecords, type FoundRecords, type Workspace } from './menu';
+import { findPlace, isOutside, searchMenu, startOf, type FindRecords, type FoundRecords, type Workspace } from './menu';
 import { useDismiss, usePick } from './hooks';
 import { Logo } from './parts';
 
@@ -88,9 +88,9 @@ export function Shell({ portal, brand, workspaces, others = [], person, business
             );
             return (
               <div key={name} className={`side-group${current ? ' current' : ''}`}>
-                <Link href={first.path} className={`side-link${current ? ' on' : ''}${more.length ? ' wide-only' : ''}`} aria-current={current || undefined}>
+                <To href={first.path} className={`side-link${current ? ' on' : ''}${more.length ? ' wide-only' : ''}`} aria-current={current || undefined}>
                   {inside}
-                </Link>
+                </To>
                 {more.length > 0 && (
                   <>
                     <button type="button" className={`side-link small-only${current ? ' on' : ''}`} aria-expanded={opened === name}
@@ -100,9 +100,9 @@ export function Shell({ portal, brand, workspaces, others = [], person, business
                     </button>
                     <div className={`fly${opened === name ? ' open' : ''}`}>
                       {section.pages.map((p) => (
-                        <Link key={p.path} href={p.path} className="menu-link" aria-current={p === place?.page ? 'page' : undefined}>
-                          {p.name === 'All' ? `All ${name.toLowerCase()}` : p.name}
-                        </Link>
+                        <To key={p.path} href={p.path} className="menu-link" aria-current={p === place?.page ? 'page' : undefined}>
+                          {p.name === 'All' ? `All ${name.toLowerCase()}` : p.name}{p.off && <small>{p.off}</small>}
+                        </To>
                       ))}
                     </div>
                   </>
@@ -145,10 +145,10 @@ export function Shell({ portal, brand, workspaces, others = [], person, business
         {pages.length > 1 && (
           <nav className="page-tabs" aria-label={place!.section.name} ref={tabs}>
             {pages.map((p) => (
-              <Link key={p.path} href={p.path} aria-current={p === place!.page ? 'page' : undefined}>
+              <To key={p.path} href={p.path} aria-current={p === place!.page ? 'page' : undefined} title={p.off}>
                 {p.name}
-                {p.badge ? <b>{p.badge}</b> : null}
-              </Link>
+                {p.badge ? <b>{p.badge}</b> : p.off ? <small className="chip off">Off</small> : null}
+              </To>
             ))}
           </nav>
         )}
@@ -157,6 +157,10 @@ export function Shell({ portal, brand, workspaces, others = [], person, business
     </div>
   );
 }
+
+/** A page of ours, or one outside in a new tab that hears nothing of this one. */
+const To = ({ href, ...rest }: { href: string } & Omit<ComponentProps<'a'>, 'href' | 'ref'>) =>
+  isOutside(href) ? <a href={href} target="_blank" rel="noopener noreferrer" {...rest} /> : <Link href={href} {...rest} />;
 
 /** Changes the kind of work, also to one of another portal. That one is an own program, so its page is loaded as a whole. */
 function Switch({ portal, workspaces, current, others }: { portal: string; workspaces: Workspace[]; current: Workspace; others: OtherPortal[] }) {
@@ -222,10 +226,10 @@ function FindBox({ workspaces, open, find }: { workspaces: Workspace[]; open: bo
       {text.trim() && (
         <div className="menu" id="found" role="listbox" aria-label="Found">
           {pages.map((r, i) => (
-            <Link key={r.path} id={`found-${i}`} role="option" aria-selected={i === pick.at} href={r.path} className="menu-link" onClick={close}>
+            <To key={r.path} id={`found-${i}`} role="option" aria-selected={i === pick.at} href={r.path} className="menu-link" onClick={close}>
               {r.name}
               <small>{r.where}</small>
-            </Link>
+            </To>
           ))}
           {!!records?.items.length && (
             <div role="group" aria-label="Clients and groups">

@@ -349,6 +349,15 @@ func RecordNames(ctx context.Context, q database.Querier, ids []uuid.UUID) (map[
 		UNION ALL SELECT id, name FROM access.role WHERE id = ANY($1)`, ids)
 }
 
+// ActiveRoles gives the names of the roles that are in use.
+func ActiveRoles(ctx context.Context, q database.Querier) ([]coreapi.Named, error) {
+	rows, err := q.Query(ctx, `SELECT id, name FROM access.role WHERE status = 'active' ORDER BY name`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[coreapi.Named])
+}
+
 // RoleName gives the name of an active role, or nothing.
 func RoleName(ctx context.Context, q database.Querier, id uuid.UUID) (name string, err error) {
 	err = q.QueryRow(ctx, `SELECT name FROM access.role WHERE id = $1 AND status = 'active'`, id).Scan(&name)

@@ -10,7 +10,7 @@ export const records: Record<string, string> = {
   'reports.definition': 'Report', 'reports.run': 'Report that was made',
   'imports.file': 'File with old data',
   'secrets.secret': 'Password or key', 'secrets.key': 'Encryption key', 'platform.data_key': 'Data key',
-  'setup.step': 'Step of the setup',
+  'setup.step': 'Step of the setup', 'menus.menu': 'Menu', 'menus.form': 'Form for a service',
   'cash.drawer': 'Drawer', 'cash.cashier': 'Cashier', 'cash.turn': 'Open drawer', 'cash.move': 'Cash', 'cash.vault': 'Vault', 'cash.count': 'Cash count',
   'counter.payment': 'Payment at the counter', 'counter.rule': 'Amounts of the counter', 'counter.cheque': 'Cheque', 'remittances.remittance': 'Money sent by name', 'remittances.rule': 'Amounts and fee for money sent by name', 'counter.reading': 'List of small withdrawals',
   'numbers.format': 'Account number', 'numbers.office_code': 'Office code in account numbers',

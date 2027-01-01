@@ -45,7 +45,11 @@ matching: [organisation, ledger]
 # and what is set for each.
 partners: [organisation, ledger]
 # Payments to other banks and wallets through partners. The counter asks for them.
-payments: [organisation, messages, access, ledger, accounts, counter, partners]
+payments: [organisation, messages, access, ledger, accounts, counter, partners, forms]
+# What a payer fills in for a service of a partner.
+forms: [organisation, partners]
+# Menus of all portals and channels, and who sees what in them.
+menus: [organisation, access, clients, accounts, partners, payments, forms]
 # Guarantees and credit lines, which may become debts. Loans count them in.
 possible: [organisation, clients]
 # What is put aside for loans that may not be paid back.

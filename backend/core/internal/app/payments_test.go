@@ -565,6 +565,11 @@ func (s tester) partnerSamples() {
 	x.newPartner("NETB", object{}, status, reverse)
 	b := &billing{arriving: &arriving{sending: x}, owes: map[string]string{"amount": "1000"}}
 	b.newBiller("POWER", object{"amount": "part", "late": "charge", "late_charge": "20", "proof": "token"})
+	school := b.newBiller("SCHOOL", object{"number_name": "Student number", "number_least": 8, "number_most": 8})
+	x.put("/menu-forms/"+newID(), object{"version": 0, "name": "School fee", "partner_id": school, "titles": object{"en": "School fee"}, "confirm": object{"en": "Pay {amount} for student {student}, {year}?"}, "active": true, "fields": []object{
+		formField("student", "digits", "number", "Student number", object{"least": 8, "most": 8}),
+		formField("year", "list", "extra", "School year", object{"theirs": "data.year", "choices": []object{{"value": "1", "labels": object{"en": "First year"}}, {"value": "2", "labels": object{"en": "Second year"}}}}),
+	}}, "")
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")
 	x.program.answer(func(c inside.PartnerCall) inside.PartnerResult {

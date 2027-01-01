@@ -4168,6 +4168,177 @@ func (e MatchingSourceInputStatus) Valid() bool {
 	}
 }
 
+// Defines values for MenuFor.
+const (
+	MenuForClients MenuFor = "clients"
+	MenuForStaff   MenuFor = "staff"
+)
+
+// Valid indicates whether the value is a known member of the MenuFor enum.
+func (e MenuFor) Valid() bool {
+	switch e {
+	case MenuForClients:
+		return true
+	case MenuForStaff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MenuFieldFound.
+const (
+	ShowsAmount MenuFieldFound = "amount"
+	ShowsDueOn  MenuFieldFound = "due_on"
+	ShowsName   MenuFieldFound = "name"
+	ShowsPeriod MenuFieldFound = "period"
+)
+
+// Valid indicates whether the value is a known member of the MenuFieldFound enum.
+func (e MenuFieldFound) Valid() bool {
+	switch e {
+	case ShowsAmount:
+		return true
+	case ShowsDueOn:
+		return true
+	case ShowsName:
+		return true
+	case ShowsPeriod:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MenuFieldKind.
+const (
+	EntryDate   MenuFieldKind = "date"
+	EntryDigits MenuFieldKind = "digits"
+	EntryFixed  MenuFieldKind = "fixed"
+	EntryFound  MenuFieldKind = "found"
+	EntryList   MenuFieldKind = "list"
+	EntryMoney  MenuFieldKind = "money"
+	EntryPhone  MenuFieldKind = "phone"
+	EntryText   MenuFieldKind = "text"
+)
+
+// Valid indicates whether the value is a known member of the MenuFieldKind enum.
+func (e MenuFieldKind) Valid() bool {
+	switch e {
+	case EntryDate:
+		return true
+	case EntryDigits:
+		return true
+	case EntryFixed:
+		return true
+	case EntryFound:
+		return true
+	case EntryList:
+		return true
+	case EntryMoney:
+		return true
+	case EntryPhone:
+		return true
+	case EntryText:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MenuFieldUse.
+const (
+	EntersAmount  MenuFieldUse = "amount"
+	EntersExtra   MenuFieldUse = "extra"
+	EntersNothing MenuFieldUse = "found"
+	EntersNumber  MenuFieldUse = "number"
+)
+
+// Valid indicates whether the value is a known member of the MenuFieldUse enum.
+func (e MenuFieldUse) Valid() bool {
+	switch e {
+	case EntersAmount:
+		return true
+	case EntersExtra:
+		return true
+	case EntersNothing:
+		return true
+	case EntersNumber:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MenuName.
+const (
+	MenuAccounting     MenuName = "accounting"
+	MenuAdministration MenuName = "administration"
+	MenuBackOffice     MenuName = "back-office"
+	MenuBranchManager  MenuName = "branch-manager"
+	MenuClientApp      MenuName = "client-app"
+	MenuCompliance     MenuName = "compliance"
+	MenuFieldApp       MenuName = "field-app"
+	MenuOnlineBanking  MenuName = "online-banking"
+	MenuSupervisor     MenuName = "supervisor"
+	MenuTeller         MenuName = "teller"
+	MenuUssd           MenuName = "ussd"
+)
+
+// Valid indicates whether the value is a known member of the MenuName enum.
+func (e MenuName) Valid() bool {
+	switch e {
+	case MenuAccounting:
+		return true
+	case MenuAdministration:
+		return true
+	case MenuBackOffice:
+		return true
+	case MenuBranchManager:
+		return true
+	case MenuClientApp:
+		return true
+	case MenuCompliance:
+		return true
+	case MenuFieldApp:
+		return true
+	case MenuOnlineBanking:
+		return true
+	case MenuSupervisor:
+		return true
+	case MenuTeller:
+		return true
+	case MenuUssd:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MenuOpens.
+const (
+	OpensForm   MenuOpens = "form"
+	OpensGroup  MenuOpens = "group"
+	OpensLink   MenuOpens = "link"
+	OpensScreen MenuOpens = "screen"
+)
+
+// Valid indicates whether the value is a known member of the MenuOpens enum.
+func (e MenuOpens) Valid() bool {
+	switch e {
+	case OpensForm:
+		return true
+	case OpensGroup:
+		return true
+	case OpensLink:
+		return true
+	case OpensScreen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MessageChannel.
 const (
 	MessageChannelEmail     MessageChannel = "email"
@@ -9522,6 +9693,7 @@ type BillInput struct {
 
 	// CheckId The bill as the payer saw it
 	CheckId   *openapi_types.UUID `json:"check_id,omitempty"`
+	FormId    *openapi_types.UUID `json:"form_id,omitempty"`
 	Note      *string             `json:"note,omitempty"`
 	Number    string              `json:"number"`
 	PartnerId openapi_types.UUID  `json:"partner_id"`
@@ -9530,6 +9702,9 @@ type BillInput struct {
 	Seen     bool                  `json:"seen"`
 	SignedBy *[]openapi_types.UUID `json:"signed_by,omitempty"`
 	Total    Amount                `json:"total"`
+
+	// Values What was filled in, by the keys of the fields
+	Values *FormValues `json:"values,omitempty"`
 }
 
 // BillQuestion defines model for BillQuestion.
@@ -9540,20 +9715,29 @@ type BillQuestion struct {
 	Amount *Amount `json:"amount,omitempty"`
 
 	// CheckId The bill that was found before. Then the biller is not asked again
-	CheckId   *openapi_types.UUID `json:"check_id,omitempty"`
+	CheckId *openapi_types.UUID `json:"check_id,omitempty"`
+
+	// FormId The form that was filled in. Needed when the biller has one
+	FormId    *openapi_types.UUID `json:"form_id,omitempty"`
 	Number    string              `json:"number"`
 	PartnerId openapi_types.UUID  `json:"partner_id"`
+
+	// Values What was filled in, by the keys of the fields
+	Values *FormValues `json:"values,omitempty"`
 }
 
 // Biller defines model for Biller.
 type Biller struct {
-	Amount   BillerAmount       `json:"amount"`
-	Arrives  BillerArrives      `json:"arrives"`
-	Currency string             `json:"currency"`
-	Id       openapi_types.UUID `json:"id"`
-	Least    *string            `json:"least,omitempty"`
-	Most     *string            `json:"most,omitempty"`
-	Name     string             `json:"name"`
+	Amount   BillerAmount  `json:"amount"`
+	Arrives  BillerArrives `json:"arrives"`
+	Currency string        `json:"currency"`
+
+	// Forms One of them is filled in
+	Forms []MenuForm         `json:"forms"`
+	Id    openapi_types.UUID `json:"id"`
+	Least *string            `json:"least,omitempty"`
+	Most  *string            `json:"most,omitempty"`
+	Name  string             `json:"name"`
 
 	// NumberName How the biller calls the number of a customer
 	NumberName string `json:"number_name"`
@@ -12780,6 +12964,16 @@ type FileContent struct {
 
 // FileForm defines model for FileForm.
 type FileForm string
+
+// FormSent defines model for FormSent.
+type FormSent struct {
+	Name   string `json:"name"`
+	Theirs string `json:"theirs"`
+	Value  string `json:"value"`
+}
+
+// FormValues What was filled in, by the keys of the fields
+type FormValues map[string]string
 
 // Fund defines model for Fund.
 type Fund struct {
@@ -16345,6 +16539,321 @@ type MeetingList struct {
 	More bool `json:"more"`
 }
 
+// Menu defines model for Menu.
+type Menu struct {
+	For    MenuFor      `json:"for"`
+	Groups int          `json:"groups"`
+	Menu   MenuName     `json:"menu"`
+	Name   string       `json:"name"`
+	Next   *MenuVersion `json:"next,omitempty"`
+
+	// NotUsed Screens that are not in the menu
+	NotUsed int `json:"not_used"`
+
+	// Number The version that counts now; 0 is the one of the program itself
+	Number int        `json:"number"`
+	Pages  int        `json:"pages"`
+	Since  *time.Time `json:"since,omitempty"`
+	Waits  *Waits     `json:"waits,omitempty"`
+}
+
+// MenuFor defines model for Menu.For.
+type MenuFor string
+
+// MenuField defines model for MenuField.
+type MenuField struct {
+	Choices *[]struct {
+		// Labels A text in each language, by its code such as en or am
+		Labels MenuTexts `json:"labels"`
+
+		// Value What the partner gets
+		Value string `json:"value"`
+	} `json:"choices,omitempty"`
+	Fixed *string         `json:"fixed,omitempty"`
+	Found *MenuFieldFound `json:"found,omitempty"`
+
+	// Help A text in each language, by its code such as en or am
+	Help *MenuTexts `json:"help,omitempty"`
+	Key  string     `json:"key"`
+
+	// Kind found: filled in by the partner; fixed: always the same and not shown
+	Kind MenuFieldKind `json:"kind"`
+
+	// Labels A text in each language, by its code such as en or am
+	Labels MenuTexts `json:"labels"`
+
+	// Least Signs
+	Least  *int `json:"least,omitempty"`
+	Most   *int `json:"most,omitempty"`
+	Needed bool `json:"needed"`
+
+	// Theirs Where it stands at the partner
+	Theirs *string `json:"theirs,omitempty"`
+
+	// Use number: the number under which the partner knows the payer; extra: goes to the field of the partner; found: only shown
+	Use MenuFieldUse `json:"use"`
+}
+
+// MenuFieldFound defines model for MenuField.Found.
+type MenuFieldFound string
+
+// MenuFieldKind found: filled in by the partner; fixed: always the same and not shown
+type MenuFieldKind string
+
+// MenuFieldUse number: the number under which the partner knows the payer; extra: goes to the field of the partner; found: only shown
+type MenuFieldUse string
+
+// MenuForm defines model for MenuForm.
+type MenuForm struct {
+	Active bool `json:"active"`
+
+	// Confirm A text in each language, by its code such as en or am
+	Confirm MenuTexts          `json:"confirm"`
+	Fields  []MenuField        `json:"fields"`
+	Id      openapi_types.UUID `json:"id"`
+	Name    string             `json:"name"`
+	Partner Named              `json:"partner"`
+
+	// Titles A text in each language, by its code such as en or am
+	Titles MenuTexts `json:"titles"`
+
+	// Used Menus that open it now
+	Used []MenuName `json:"used"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+	Waits   *Waits  `json:"waits,omitempty"`
+}
+
+// MenuFormInput defines model for MenuFormInput.
+type MenuFormInput struct {
+	Active bool `json:"active"`
+
+	// Confirm The question before the yes. {amount} and the key of a field stand for what was filled in
+	Confirm MenuTexts   `json:"confirm"`
+	Fields  []MenuField `json:"fields"`
+
+	// Name For staff
+	Name      string             `json:"name"`
+	PartnerId openapi_types.UUID `json:"partner_id"`
+
+	// Titles A text in each language, by its code such as en or am
+	Titles MenuTexts `json:"titles"`
+
+	// Version 0 for a new record, otherwise the version that was read. When somebody
+	// else changed the record since, the change is refused.
+	Version Version `json:"version"`
+}
+
+// MenuFormList defines model for MenuFormList.
+type MenuFormList struct {
+	Items []MenuForm `json:"items"`
+}
+
+// MenuFormTried defines model for MenuFormTried.
+type MenuFormTried struct {
+	Confirm string     `json:"confirm"`
+	Sent    []FormSent `json:"sent"`
+}
+
+// MenuFormTry defines model for MenuFormTry.
+type MenuFormTry struct {
+	Form MenuFormInput `json:"form"`
+
+	// Values What was filled in, by the keys of the fields
+	Values FormValues `json:"values"`
+}
+
+// MenuFull defines model for MenuFull.
+type MenuFull struct {
+	Items []MenuItem `json:"items"`
+
+	// Languages The main one first
+	Languages []MenuLanguage `json:"languages"`
+	Menu      Menu           `json:"menu"`
+
+	// Newest The newest version. Send it with a new one
+	Newest int `json:"newest"`
+
+	// NotTranslated Items that show the main language in others
+	NotTranslated []struct {
+		Key       string   `json:"key"`
+		Languages []string `json:"languages"`
+		Name      string   `json:"name"`
+	} `json:"not_translated"`
+
+	// Number Of the items that are shown here
+	Number int `json:"number"`
+
+	// Roles Roles that an item can be for
+	Roles    []Named       `json:"roles"`
+	Screens  []MenuScreen  `json:"screens"`
+	Versions []MenuVersion `json:"versions"`
+}
+
+// MenuInput defines model for MenuInput.
+type MenuInput struct {
+	Items []MenuItem `json:"items"`
+
+	// Note What changes and why
+	Note string `json:"note"`
+
+	// Number The newest version that was read
+	Number int `json:"number"`
+
+	// StartsAt At once when it is missing
+	StartsAt *time.Time `json:"starts_at,omitempty"`
+}
+
+// MenuItem defines model for MenuItem.
+type MenuItem struct {
+	FormId *openapi_types.UUID `json:"form_id,omitempty"`
+
+	// Help A text in each language, by its code such as en or am
+	Help  *MenuTexts  `json:"help,omitempty"`
+	Icon  string      `json:"icon"`
+	Items *[]MenuItem `json:"items,omitempty"`
+
+	// Key Stays the same when the item moves or gets another name
+	Key  string  `json:"key"`
+	Link *string `json:"link,omitempty"`
+
+	// Names A text in each language, by its code such as en or am
+	Names MenuTexts `json:"names"`
+
+	// Opens group: more items; screen: a screen of ours; form: a form for a service of a partner; link: a safe page outside
+	Opens MenuOpens `json:"opens"`
+
+	// PartnerId The item is not available while this partner is not
+	PartnerId *openapi_types.UUID `json:"partner_id,omitempty"`
+	Screen    *string             `json:"screen,omitempty"`
+	Service   *PartnerServiceName `json:"service,omitempty"`
+	WhenOff   *struct {
+		// Hide Else it stays, with the text
+		Hide bool `json:"hide"`
+
+		// Texts A text in each language, by its code such as en or am
+		Texts *MenuTexts `json:"texts,omitempty"`
+
+		// WhenLow Also when the money that lies with the partner is low, and not only when it is gone
+		WhenLow bool `json:"when_low"`
+	} `json:"when_off,omitempty"`
+
+	// Who Who sees an item. What is empty counts for everybody
+	Who *MenuWho `json:"who,omitempty"`
+}
+
+// MenuLanguage defines model for MenuLanguage.
+type MenuLanguage struct {
+	Language string `json:"language"`
+	Name     string `json:"name"`
+}
+
+// MenuList defines model for MenuList.
+type MenuList struct {
+	Items []Menu `json:"items"`
+}
+
+// MenuName defines model for MenuName.
+type MenuName string
+
+// MenuOpens group: more items; screen: a screen of ours; form: a form for a service of a partner; link: a safe page outside
+type MenuOpens string
+
+// MenuPreview defines model for MenuPreview.
+type MenuPreview struct {
+	Items []MenuShown `json:"items"`
+
+	// Pages Only for USSD. Each page as a phone shows it
+	Pages []struct {
+		Length int    `json:"length"`
+		Most   int    `json:"most"`
+		Name   string `json:"name"`
+		Text   string `json:"text"`
+	} `json:"pages"`
+}
+
+// MenuPreviewInput defines model for MenuPreviewInput.
+type MenuPreviewInput struct {
+	AccountKinds *[]AccountKind      `json:"account_kinds,omitempty"`
+	App          *string             `json:"app,omitempty"`
+	Country      *string             `json:"country,omitempty"`
+	Items        []MenuItem          `json:"items"`
+	Language     *string             `json:"language,omitempty"`
+	Level        *int                `json:"level,omitempty"`
+	OfficeId     *openapi_types.UUID `json:"office_id,omitempty"`
+	OnDay        *Day                `json:"on,omitempty"`
+	RoleId       *openapi_types.UUID `json:"role_id,omitempty"`
+}
+
+// MenuScreen defines model for MenuScreen.
+type MenuScreen struct {
+	// Group Where it stands at the beginning
+	Group  string `json:"group"`
+	Icon   string `json:"icon"`
+	Name   string `json:"name"`
+	Screen string `json:"screen"`
+
+	// Waits Not built yet
+	Waits bool `json:"waits"`
+}
+
+// MenuShown defines model for MenuShown.
+type MenuShown struct {
+	FormId *openapi_types.UUID `json:"form_id,omitempty"`
+	Help   *string             `json:"help,omitempty"`
+	Icon   string              `json:"icon"`
+	Items  *[]MenuShown        `json:"items,omitempty"`
+	Key    string              `json:"key"`
+	Link   *string             `json:"link,omitempty"`
+	Name   string              `json:"name"`
+
+	// WhyOff Why it is not available now
+	WhyOff *string `json:"off,omitempty"`
+
+	// Opens group: more items; screen: a screen of ours; form: a form for a service of a partner; link: a safe page outside
+	Opens  MenuOpens `json:"opens"`
+	Screen *string   `json:"screen,omitempty"`
+}
+
+// MenuTexts A text in each language, by its code such as en or am
+type MenuTexts map[string]string
+
+// MenuVersion defines model for MenuVersion.
+type MenuVersion struct {
+	MadeAt   time.Time `json:"made_at"`
+	Note     string    `json:"note"`
+	Now      bool      `json:"now"`
+	Number   int       `json:"number"`
+	StartsAt time.Time `json:"starts_at"`
+}
+
+// MenuWho Who sees an item. What is empty counts for everybody
+type MenuWho struct {
+	// AccountKinds A client who has one of them
+	AccountKinds *[]AccountKind `json:"account_kinds,omitempty"`
+
+	// Countries Citizenship of a client
+	Countries *[]string `json:"countries,omitempty"`
+
+	// From A day without a time, always in the Gregorian calendar
+	From *Day `json:"from,omitempty"`
+
+	// Level Least level of a client
+	Level *int `json:"level,omitempty"`
+
+	// Offices With all offices below them
+	Offices   *[]openapi_types.UUID `json:"offices,omitempty"`
+	OldestApp *string               `json:"oldest_app,omitempty"`
+
+	// Roles Of staff
+	Roles *[]openapi_types.UUID `json:"roles,omitempty"`
+
+	// Until A day without a time, always in the Gregorian calendar
+	Until *Day `json:"until,omitempty"`
+}
+
 // MessageChannel sms_second is the second SMS company
 type MessageChannel string
 
@@ -16597,6 +17106,21 @@ type MyDrawer struct {
 	// Others Other open drawers of this office
 	Others []CashOther `json:"others"`
 	Turn   *CashTurn   `json:"turn,omitempty"`
+}
+
+// MyMenu defines model for MyMenu.
+type MyMenu struct {
+	Items  []MenuShown `json:"items"`
+	Menu   MenuName    `json:"menu"`
+	Number int         `json:"number"`
+
+	// Refused Screens that a rule of the menu keeps from this person
+	Refused []string `json:"refused"`
+}
+
+// MyMenuList defines model for MyMenuList.
+type MyMenuList struct {
+	Items []MyMenu `json:"items"`
 }
 
 // Named defines model for Named.
@@ -17162,9 +17686,12 @@ type PaidBill struct {
 	Code *string `json:"code,omitempty"`
 
 	// DueOn A day without a time, always in the Gregorian calendar
-	DueOn      *Day    `json:"due_on,omitempty"`
-	LateCharge string  `json:"late_charge"`
-	Period     *string `json:"period,omitempty"`
+	DueOn *Day `json:"due_on,omitempty"`
+
+	// FilledIn What the payer filled in besides. Only when one payment is read
+	FilledIn   *[]FormSent `json:"filled_in,omitempty"`
+	LateCharge string      `json:"late_charge"`
+	Period     *string     `json:"period,omitempty"`
 
 	// Reference The number of the bill at the biller
 	Reference *string `json:"reference,omitempty"`
@@ -21788,6 +22315,9 @@ type MovementKindIs = MovementKind
 // MovementUntil A day without a time, always in the Gregorian calendar
 type MovementUntil = Day
 
+// NameOfMenu defines model for NameOfMenu.
+type NameOfMenu = MenuName
+
 // OfClient defines model for OfClient.
 type OfClient = openapi_types.UUID
 
@@ -24861,6 +25391,36 @@ type ListMeetingsParams struct {
 	Staff *ClientStaff `form:"staff,omitempty" json:"staff,omitempty"`
 }
 
+// SaveMenuFormParams defines parameters for SaveMenuForm.
+type SaveMenuFormParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
+// GetMenuParams defines parameters for GetMenu.
+type GetMenuParams struct {
+	// Number An older version; the one that counts now when it is missing
+	Number *int `form:"number,omitempty" json:"number,omitempty"`
+}
+
+// SaveMenuParams defines parameters for SaveMenu.
+type SaveMenuParams struct {
+	// RequestNumber A UUID of version 7, the same for every try
+	RequestNumber RequestNumber `json:"Request-Number"`
+
+	// RequestNote A note for the second person, URL encoded, at most 300 letters
+	RequestNote *RequestNote `json:"Request-Note,omitempty"`
+
+	// RequestCorrects The request that was sent back and is replaced by this one
+	RequestCorrects *RequestCorrects `json:"Request-Corrects,omitempty"`
+}
+
 // SaveMessageKindParams defines parameters for SaveMessageKind.
 type SaveMessageKindParams struct {
 	// RequestNumber A UUID of version 7, the same for every try
@@ -27234,6 +27794,18 @@ type ChangeOwnPasswordJSONRequestBody = OwnPassword
 // MakeRecoveryCodesJSONRequestBody defines body for MakeRecoveryCodes for application/json ContentType.
 type MakeRecoveryCodesJSONRequestBody = Proof
 
+// TryMenuFormJSONRequestBody defines body for TryMenuForm for application/json ContentType.
+type TryMenuFormJSONRequestBody = MenuFormTry
+
+// SaveMenuFormJSONRequestBody defines body for SaveMenuForm for application/json ContentType.
+type SaveMenuFormJSONRequestBody = MenuFormInput
+
+// PreviewMenuJSONRequestBody defines body for PreviewMenu for application/json ContentType.
+type PreviewMenuJSONRequestBody = MenuPreviewInput
+
+// SaveMenuJSONRequestBody defines body for SaveMenu for application/json ContentType.
+type SaveMenuJSONRequestBody = MenuInput
+
 // SaveMessageKindJSONRequestBody defines body for SaveMessageKind for application/json ContentType.
 type SaveMessageKindJSONRequestBody = MessageKindInput
 
@@ -28685,6 +29257,30 @@ type ServerInterface interface {
 	// ListMeetings Groups that meet on one day
 	// (GET /meetings)
 	ListMeetings(w http.ResponseWriter, r *http.Request, params ListMeetingsParams)
+	// ListMenuForms Forms for services of partners
+	// (GET /menu-forms)
+	ListMenuForms(w http.ResponseWriter, r *http.Request)
+	// TryMenuForm Fill in a form that is not saved yet, and see what the partner would get
+	// (POST /menu-forms/try)
+	TryMenuForm(w http.ResponseWriter, r *http.Request)
+	// GetMenuForm One form
+	// (GET /menu-forms/{id})
+	GetMenuForm(w http.ResponseWriter, r *http.Request, id Id)
+	// SaveMenuForm Add a form or change it
+	// (PUT /menu-forms/{id})
+	SaveMenuForm(w http.ResponseWriter, r *http.Request, id Id, params SaveMenuFormParams)
+	// ListMenus One menu for each portal and channel
+	// (GET /menus)
+	ListMenus(w http.ResponseWriter, r *http.Request)
+	// GetMenu One menu with its items and its versions
+	// (GET /menus/{menu})
+	GetMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu, params GetMenuParams)
+	// PreviewMenu How a menu looks for somebody, before it is published
+	// (POST /menus/{menu}/preview)
+	PreviewMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu)
+	// SaveMenu Publish a new version of a menu from a time on
+	// (POST /menus/{menu}/versions)
+	SaveMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu, params SaveMenuParams)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(w http.ResponseWriter, r *http.Request)
@@ -28796,6 +29392,9 @@ type ServerInterface interface {
 	// ReturnToVault Bring cash back to the vault; whoever approves takes it
 	// (POST /my-drawer/return)
 	ReturnToVault(w http.ResponseWriter, r *http.Request, params ReturnToVaultParams)
+	// ListMyMenus The menus of the staff portals as the person who asks sees them
+	// (GET /my-menus)
+	ListMyMenus(w http.ResponseWriter, r *http.Request)
 	// ListNationalLimits The most cash that a client may take out by the rules of the National Bank, the newest first
 	// (GET /national-limits)
 	ListNationalLimits(w http.ResponseWriter, r *http.Request)
@@ -53233,6 +53832,326 @@ func (siw *ServerInterfaceWrapper) ListMeetings(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListMenuForms operation middleware
+func (siw *ServerInterfaceWrapper) ListMenuForms(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMenuForms(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// TryMenuForm operation middleware
+func (siw *ServerInterfaceWrapper) TryMenuForm(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.TryMenuForm(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMenuForm operation middleware
+func (siw *ServerInterfaceWrapper) GetMenuForm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMenuForm(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMenuForm operation middleware
+func (siw *ServerInterfaceWrapper) SaveMenuForm(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id Id
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMenuFormParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMenuForm(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMenus operation middleware
+func (siw *ServerInterfaceWrapper) ListMenus(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMenus(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMenu operation middleware
+func (siw *ServerInterfaceWrapper) GetMenu(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "menu" -------------
+	var menu NameOfMenu
+
+	err = runtime.BindStyledParameterWithOptions("simple", "menu", r.PathValue("menu"), &menu, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "menu", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMenuParams
+
+	// ------------- Optional query parameter "number" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "number", r.URL.Query(), &params.Number, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "number"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMenu(w, r, menu, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewMenu operation middleware
+func (siw *ServerInterfaceWrapper) PreviewMenu(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "menu" -------------
+	var menu NameOfMenu
+
+	err = runtime.BindStyledParameterWithOptions("simple", "menu", r.PathValue("menu"), &menu, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "menu", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewMenu(w, r, menu)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveMenu operation middleware
+func (siw *ServerInterfaceWrapper) SaveMenu(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "menu" -------------
+	var menu NameOfMenu
+
+	err = runtime.BindStyledParameterWithOptions("simple", "menu", r.PathValue("menu"), &menu, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "menu", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SaveMenuParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Request-Number" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Number")]; found {
+		var RequestNumber RequestNumber
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Number", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Number", valueList[0], &RequestNumber, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Number", Err: err})
+			return
+		}
+
+		params.RequestNumber = RequestNumber
+
+	} else {
+		err := fmt.Errorf("Header parameter Request-Number is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Request-Number", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Request-Note" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Note")]; found {
+		var RequestNote RequestNote
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Note", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Note", valueList[0], &RequestNote, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Note", Err: err})
+			return
+		}
+
+		params.RequestNote = &RequestNote
+
+	}
+
+	// ------------- Optional header parameter "Request-Corrects" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Request-Corrects")]; found {
+		var RequestCorrects RequestCorrects
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Request-Corrects", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Request-Corrects", valueList[0], &RequestCorrects, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uuid"})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Request-Corrects", Err: err})
+			return
+		}
+
+		params.RequestCorrects = &RequestCorrects
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveMenu(w, r, menu, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListMessageKinds operation middleware
 func (siw *ServerInterfaceWrapper) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
 
@@ -55645,6 +56564,20 @@ func (siw *ServerInterfaceWrapper) ReturnToVault(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ReturnToVault(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListMyMenus operation middleware
+func (siw *ServerInterfaceWrapper) ListMyMenus(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMyMenus(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -69136,6 +70069,15 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/settings", wrapper.SavePartnerSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/banks", wrapper.ListBanks)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/banks/{id}", wrapper.SaveBank)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/my-menus", wrapper.ListMyMenus)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus", wrapper.ListMenus)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menus/{menu}", wrapper.GetMenu)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/menus/{menu}/versions", wrapper.SaveMenu)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/menus/{menu}/preview", wrapper.PreviewMenu)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menu-forms", wrapper.ListMenuForms)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/menu-forms/{id}", wrapper.GetMenuForm)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/menu-forms/{id}", wrapper.SaveMenuForm)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/menu-forms/try", wrapper.TryMenuForm)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/partner-choices", wrapper.GetPartnerChoices)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/partner-choices", wrapper.SavePartnerChoices)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/partners/{id}/message", wrapper.PreviewPartnerMessage)
@@ -85917,6 +86859,350 @@ func (response ListMeetingsdefaultApplicationProblemPlusJSONResponse) VisitListM
 	return err
 }
 
+type ListMenuFormsRequestObject struct {
+}
+
+type ListMenuFormsResponseObject interface {
+	VisitListMenuFormsResponse(w http.ResponseWriter) error
+}
+
+type ListMenuForms200JSONResponse MenuFormList
+
+func (response ListMenuForms200JSONResponse) VisitListMenuFormsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMenuFormsdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMenuFormsdefaultApplicationProblemPlusJSONResponse) VisitListMenuFormsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryMenuFormRequestObject struct {
+	Body *TryMenuFormJSONRequestBody
+}
+
+type TryMenuFormResponseObject interface {
+	VisitTryMenuFormResponse(w http.ResponseWriter) error
+}
+
+type TryMenuForm200JSONResponse MenuFormTried
+
+func (response TryMenuForm200JSONResponse) VisitTryMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TryMenuFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response TryMenuFormdefaultApplicationProblemPlusJSONResponse) VisitTryMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMenuFormRequestObject struct {
+	Id Id `json:"id"`
+}
+
+type GetMenuFormResponseObject interface {
+	VisitGetMenuFormResponse(w http.ResponseWriter) error
+}
+
+type GetMenuForm200JSONResponse MenuForm
+
+func (response GetMenuForm200JSONResponse) VisitGetMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMenuFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMenuFormdefaultApplicationProblemPlusJSONResponse) VisitGetMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenuFormRequestObject struct {
+	Id     Id `json:"id"`
+	Params SaveMenuFormParams
+	Body   *SaveMenuFormJSONRequestBody
+}
+
+type SaveMenuFormResponseObject interface {
+	VisitSaveMenuFormResponse(w http.ResponseWriter) error
+}
+
+type SaveMenuForm200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMenuForm200JSONResponse) VisitSaveMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenuForm202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveMenuForm202JSONResponse) VisitSaveMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenuFormdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMenuFormdefaultApplicationProblemPlusJSONResponse) VisitSaveMenuFormResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMenusRequestObject struct {
+}
+
+type ListMenusResponseObject interface {
+	VisitListMenusResponse(w http.ResponseWriter) error
+}
+
+type ListMenus200JSONResponse MenuList
+
+func (response ListMenus200JSONResponse) VisitListMenusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMenusdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMenusdefaultApplicationProblemPlusJSONResponse) VisitListMenusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMenuRequestObject struct {
+	Menu   NameOfMenu `json:"menu"`
+	Params GetMenuParams
+}
+
+type GetMenuResponseObject interface {
+	VisitGetMenuResponse(w http.ResponseWriter) error
+}
+
+type GetMenu200JSONResponse MenuFull
+
+func (response GetMenu200JSONResponse) VisitGetMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMenudefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response GetMenudefaultApplicationProblemPlusJSONResponse) VisitGetMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewMenuRequestObject struct {
+	Menu NameOfMenu `json:"menu"`
+	Body *PreviewMenuJSONRequestBody
+}
+
+type PreviewMenuResponseObject interface {
+	VisitPreviewMenuResponse(w http.ResponseWriter) error
+}
+
+type PreviewMenu200JSONResponse MenuPreview
+
+func (response PreviewMenu200JSONResponse) VisitPreviewMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PreviewMenudefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response PreviewMenudefaultApplicationProblemPlusJSONResponse) VisitPreviewMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenuRequestObject struct {
+	Menu   NameOfMenu `json:"menu"`
+	Params SaveMenuParams
+	Body   *SaveMenuJSONRequestBody
+}
+
+type SaveMenuResponseObject interface {
+	VisitSaveMenuResponse(w http.ResponseWriter) error
+}
+
+type SaveMenu200JSONResponse struct{ SavedJSONResponse }
+
+func (response SaveMenu200JSONResponse) VisitSaveMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.SavedJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenu202JSONResponse struct{ WaitsJSONResponse }
+
+func (response SaveMenu202JSONResponse) VisitSaveMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.WaitsJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SaveMenudefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response SaveMenudefaultApplicationProblemPlusJSONResponse) VisitSaveMenuResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListMessageKindsRequestObject struct {
 }
 
@@ -87627,6 +88913,44 @@ type ReturnToVaultdefaultApplicationProblemPlusJSONResponse struct {
 }
 
 func (response ReturnToVaultdefaultApplicationProblemPlusJSONResponse) VisitReturnToVaultResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMyMenusRequestObject struct {
+}
+
+type ListMyMenusResponseObject interface {
+	VisitListMyMenusResponse(w http.ResponseWriter) error
+}
+
+type ListMyMenus200JSONResponse MyMenuList
+
+func (response ListMyMenus200JSONResponse) VisitListMyMenusResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMyMenusdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response ListMyMenusdefaultApplicationProblemPlusJSONResponse) VisitListMyMenusResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -98355,6 +99679,30 @@ type StrictServerInterface interface {
 	// ListMeetings Groups that meet on one day
 	// (GET /meetings)
 	ListMeetings(ctx context.Context, request ListMeetingsRequestObject) (ListMeetingsResponseObject, error)
+	// ListMenuForms Forms for services of partners
+	// (GET /menu-forms)
+	ListMenuForms(ctx context.Context, request ListMenuFormsRequestObject) (ListMenuFormsResponseObject, error)
+	// TryMenuForm Fill in a form that is not saved yet, and see what the partner would get
+	// (POST /menu-forms/try)
+	TryMenuForm(ctx context.Context, request TryMenuFormRequestObject) (TryMenuFormResponseObject, error)
+	// GetMenuForm One form
+	// (GET /menu-forms/{id})
+	GetMenuForm(ctx context.Context, request GetMenuFormRequestObject) (GetMenuFormResponseObject, error)
+	// SaveMenuForm Add a form or change it
+	// (PUT /menu-forms/{id})
+	SaveMenuForm(ctx context.Context, request SaveMenuFormRequestObject) (SaveMenuFormResponseObject, error)
+	// ListMenus One menu for each portal and channel
+	// (GET /menus)
+	ListMenus(ctx context.Context, request ListMenusRequestObject) (ListMenusResponseObject, error)
+	// GetMenu One menu with its items and its versions
+	// (GET /menus/{menu})
+	GetMenu(ctx context.Context, request GetMenuRequestObject) (GetMenuResponseObject, error)
+	// PreviewMenu How a menu looks for somebody, before it is published
+	// (POST /menus/{menu}/preview)
+	PreviewMenu(ctx context.Context, request PreviewMenuRequestObject) (PreviewMenuResponseObject, error)
+	// SaveMenu Publish a new version of a menu from a time on
+	// (POST /menus/{menu}/versions)
+	SaveMenu(ctx context.Context, request SaveMenuRequestObject) (SaveMenuResponseObject, error)
 	// ListMessageKinds Every kind of message and how it is sent
 	// (GET /message-kinds)
 	ListMessageKinds(ctx context.Context, request ListMessageKindsRequestObject) (ListMessageKindsResponseObject, error)
@@ -98466,6 +99814,9 @@ type StrictServerInterface interface {
 	// ReturnToVault Bring cash back to the vault; whoever approves takes it
 	// (POST /my-drawer/return)
 	ReturnToVault(ctx context.Context, request ReturnToVaultRequestObject) (ReturnToVaultResponseObject, error)
+	// ListMyMenus The menus of the staff portals as the person who asks sees them
+	// (GET /my-menus)
+	ListMyMenus(ctx context.Context, request ListMyMenusRequestObject) (ListMyMenusResponseObject, error)
 	// ListNationalLimits The most cash that a client may take out by the rules of the National Bank, the newest first
 	// (GET /national-limits)
 	ListNationalLimits(ctx context.Context, request ListNationalLimitsRequestObject) (ListNationalLimitsResponseObject, error)
@@ -109950,6 +111301,239 @@ func (sh *strictHandler) ListMeetings(w http.ResponseWriter, r *http.Request, pa
 	}
 }
 
+// ListMenuForms operation middleware
+func (sh *strictHandler) ListMenuForms(w http.ResponseWriter, r *http.Request) {
+	var request ListMenuFormsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMenuForms(ctx, request.(ListMenuFormsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMenuForms")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMenuFormsResponseObject); ok {
+		if err := validResponse.VisitListMenuFormsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// TryMenuForm operation middleware
+func (sh *strictHandler) TryMenuForm(w http.ResponseWriter, r *http.Request) {
+	var request TryMenuFormRequestObject
+
+	var body TryMenuFormJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.TryMenuForm(ctx, request.(TryMenuFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "TryMenuForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(TryMenuFormResponseObject); ok {
+		if err := validResponse.VisitTryMenuFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMenuForm operation middleware
+func (sh *strictHandler) GetMenuForm(w http.ResponseWriter, r *http.Request, id Id) {
+	var request GetMenuFormRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMenuForm(ctx, request.(GetMenuFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMenuForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMenuFormResponseObject); ok {
+		if err := validResponse.VisitGetMenuFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMenuForm operation middleware
+func (sh *strictHandler) SaveMenuForm(w http.ResponseWriter, r *http.Request, id Id, params SaveMenuFormParams) {
+	var request SaveMenuFormRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	var body SaveMenuFormJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMenuForm(ctx, request.(SaveMenuFormRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMenuForm")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMenuFormResponseObject); ok {
+		if err := validResponse.VisitSaveMenuFormResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMenus operation middleware
+func (sh *strictHandler) ListMenus(w http.ResponseWriter, r *http.Request) {
+	var request ListMenusRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMenus(ctx, request.(ListMenusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMenus")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMenusResponseObject); ok {
+		if err := validResponse.VisitListMenusResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMenu operation middleware
+func (sh *strictHandler) GetMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu, params GetMenuParams) {
+	var request GetMenuRequestObject
+
+	request.Menu = menu
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMenu(ctx, request.(GetMenuRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMenu")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMenuResponseObject); ok {
+		if err := validResponse.VisitGetMenuResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PreviewMenu operation middleware
+func (sh *strictHandler) PreviewMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu) {
+	var request PreviewMenuRequestObject
+
+	request.Menu = menu
+
+	var body PreviewMenuJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PreviewMenu(ctx, request.(PreviewMenuRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PreviewMenu")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PreviewMenuResponseObject); ok {
+		if err := validResponse.VisitPreviewMenuResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SaveMenu operation middleware
+func (sh *strictHandler) SaveMenu(w http.ResponseWriter, r *http.Request, menu NameOfMenu, params SaveMenuParams) {
+	var request SaveMenuRequestObject
+
+	request.Menu = menu
+	request.Params = params
+
+	var body SaveMenuJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.SaveMenu(ctx, request.(SaveMenuRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMenu")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SaveMenuResponseObject); ok {
+		if err := validResponse.VisitSaveMenuResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListMessageKinds operation middleware
 func (sh *strictHandler) ListMessageKinds(w http.ResponseWriter, r *http.Request) {
 	var request ListMessageKindsRequestObject
@@ -111042,6 +112626,30 @@ func (sh *strictHandler) ReturnToVault(w http.ResponseWriter, r *http.Request, p
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ReturnToVaultResponseObject); ok {
 		if err := validResponse.VisitReturnToVaultResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListMyMenus operation middleware
+func (sh *strictHandler) ListMyMenus(w http.ResponseWriter, r *http.Request) {
+	var request ListMyMenusRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMyMenus(ctx, request.(ListMyMenusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyMenus")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMyMenusResponseObject); ok {
+		if err := validResponse.VisitListMyMenusResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

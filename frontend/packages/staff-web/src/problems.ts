@@ -2,6 +2,34 @@ import type { Schemas } from '@binas/api-client';
 
 /** What a person reads for each code of the core. A code without a text here shows the general one. */
 const texts: Record<string, string> = {
+  dates_wrong: 'The last day comes before the first.',
+  office_unknown: 'Choose an office from the list.',
+  form_amount: 'The biller does not say what is to pay, so the form needs one field for the amount.',
+  form_amount_other: 'The form has another amount than the payment.',
+  form_braces: 'Between { and } stands the key of a field, or the word amount.',
+  form_changed: 'The form of this biller has changed. Open it again.',
+  form_choice_twice: 'Two choices send the same to the partner.',
+  form_key_used: 'Another field has this key.',
+  form_length: 'The shortest is longer than the longest.',
+  form_number: 'One field is the number under which the biller knows the customer.',
+  form_partner_stays: 'A form stays with its partner. Make a new one.',
+  form_theirs_used: 'Something else goes to this field of the partner already.',
+  form_use: 'This kind of field cannot be used for that.',
+  link_wrong: 'A link starts with https:// and the name of a website.',
+  menu_form_here: 'Bills are not paid in this portal.',
+  menu_form_unknown: 'Choose a form that is in use.',
+  menu_group_here: 'In a portal the first level has groups, and each group has pages.',
+  menu_key_twice: 'Two items have the same key.',
+  menu_link_here: 'A simple phone opens no links.',
+  menu_name_long: 'A name has at most 40 letters.',
+  menu_opens: 'This does not fit what the item opens.',
+  menu_own_page: 'The page "All" of System must stay in this menu, for everybody. Without it nobody could change the menu back.',
+  menu_screen_twice: 'This page is in the menu already.',
+  menu_screen_unknown: 'Choose a page.',
+  menu_too_deep: 'A group cannot be inside this group.',
+  menu_too_many: 'There are too many items beside each other.',
+  menu_who_here: 'This rule does not fit the people who use this menu.',
+  text_main_missing: 'The main language needs a text.',
   account_blocked: 'This account is blocked.',
   account_dormant: 'Nobody used this account for a long time. Wake it up first, with the client and the ID.',
   account_held: 'Something still holds this account. End that first.',
@@ -572,7 +600,7 @@ const named = new Set(['line_refused', 'person_outside', 'person_no_report', 'pe
   'value_wrong', 'country_unknown', 'contract_order', 'partner_code_fixed', 'address_form', 'address_twice', 'service_twice', 'direction_wrong', 'field_twice', 'secret_in_settings', 'answer_twice', 'levels_order', 'use_twice', 'use_kind', 'limits_order', 'hours_order', 'fee_steps_order', 'simulator_live',
   'partner_unknown', 'partner_twice', 'bank_unknown', 'choice_twice', 'partner_code_used',
   'bill_number_form', 'bill_late', 'bill_amount', 'bill_paid', 'bill_none', 'bill_missing', 'bills_no_file', 'partner_hours', 'partner_amount', 'partner_client_day', 'partner_day_full', 'partner_money_low', 'partner_open_full', 'no_partner', 'cost_changed', 'message_wrong', 'partner_not_ready', 'partner_service_off', 'partner_program_away', 'partner_no_secret', 'partner_on', 'partner_off', 'settings_later', 'contract_over', 'partner_not_tested', 'service_not_stopped',
-  'nothing_open', 'settlement_changed', 'settlement_twice', 'report_twice', 'difference_gone', 'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'copy_unreadable', 'file_not_there', 'partner_files_closed', 'no_daily_file', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing']);
+  'nothing_open', 'settlement_changed', 'settlement_twice', 'report_twice', 'difference_gone', 'return_too_much', 'partner_no_return', 'return_twice', 'payment_not_paid', 'dispute_there', 'dispute_ended', 'copy_unreadable', 'file_not_there', 'partner_files_closed', 'no_daily_file', 'load_twice', 'partner_no_load', 'payment_not_open', 'bank_closed', 'fee_too_high', 'name_missing', 'service_missing', 'form_value', 'menu_too_long', 'form_partner']);
 
 export type Problem = { code: string; text: string; field?: string };
 

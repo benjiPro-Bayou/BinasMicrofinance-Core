@@ -35,7 +35,7 @@ export function PaymentReceipt({ of: p }: { of: Payment }) {
   const b = p.bill;
   const to: [string, ReactNode][] = b ? [
     ['Biller', p.bank.name], ['Number there', num(p.number)], ...(p.name === p.bank.name ? [] : [['Name on the bill', p.name] as [string, ReactNode]]), ...(b.reference ? [['Bill', num(b.reference)] as [string, ReactNode]] : []), ...(b.period ? [['For', b.period] as [string, ReactNode]] : []),
-    ...(b.due_on ? [['Due', fullDay(b.due_on)] as [string, ReactNode]] : []), ...(isNothing(b.late_charge) ? [] : [['Charge for a late bill, in the amount', sum(b.late_charge)] as [string, ReactNode]]),
+    ...(b.due_on ? [['Due', fullDay(b.due_on)] as [string, ReactNode]] : []), ...(isNothing(b.late_charge) ? [] : [['Charge for a late bill, in the amount', sum(b.late_charge)] as [string, ReactNode]]), ...(b.filled_in ?? []).map((x): [string, ReactNode] => [x.name, x.value]),
   ] : [['To', `${p.name}, ${p.bank.name}`], ['Account there', num(p.number)]];
   const rows: [string, ReactNode][] = [
     ['Reference', <strong key="r" className="num">{p.reference}</strong>], ...(p.partner_reference ? [['Reference of the partner', num(p.partner_reference)] as [string, ReactNode]] : []),
