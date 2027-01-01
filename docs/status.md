@@ -1492,7 +1492,7 @@ Decision 53 says why the program is built like this, decision 54 why the app is.
 
 Limits:
 
-- The browser plays the phone in the tests. ANDROID_LINE
+- The browser plays the phone in the tests. The Android app was built for a test from the same source, with the part that keeps the key in the phone, and nobody has opened it on a real phone yet.
 - The part for iPhone (`modules/phone-key/ios`) was never compiled, because that needs a Mac.
 - No push messages yet; they come with the inbox of the app in 3F. They need an account at Google and at Apple.
 - The app does not prove to Google or Apple yet that nobody changed it. That needs the same accounts. What the app says about itself
