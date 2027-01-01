@@ -50,11 +50,11 @@ func TestPartners(t *testing.T) {
 	path := "/partners/" + id
 	form := object{"version": 0, "code": "SWITCH", "name": "EthSwitch", "type": "national_switch", "country": "ET", "contact_technical": "help desk, 0110000000", "contact_money": "money desk, 0110000001"}
 	s.put(path, with(form, object{"country": "XX"}), "country_unknown")
-	s.put(path, with(form, object{"contract_from": "2026-12-01", "contract_until": "2026-11-01"}), "dates_order")
+	s.put(path, with(form, object{"contract_from": "2026-12-01", "contract_until": "2026-11-01"}), "contract_order")
 	s.put(path, form, "")
-	s.put("/partners/"+newID(), with(form, object{"name": "Other"}), "code_used")
+	s.put("/partners/"+newID(), with(form, object{"name": "Other"}), "partner_code_used")
 	s.put("/partners/"+newID(), with(form, object{"code": "OTHER", "name": "ethswitch"}), "name_used")
-	s.put(path, with(form, object{"version": 1, "code": "OTHER"}), "code_fixed")
+	s.put(path, with(form, object{"version": 1, "code": "OTHER"}), "partner_code_fixed")
 	s.put(path, with(form, object{"version": 3}), "changed_meanwhile")
 	s.expect("still missing", words(s.read(path)["missing"]), "[contract settings]")
 	s.put(path, with(form, object{"version": 1, "contract_from": "2026-12-01", "contract_until": "2028-11-30"}), "")
@@ -81,32 +81,32 @@ func TestPartners(t *testing.T) {
 		{"address_twice", partOf(good, "connection", object{"live_address": "https://test.switch.example/v1"})},
 		{"field_missing", partOf(good, "connection", object{"sponsor": " "})},
 		{"field_missing", partOf(good, "connection", object{"token_path": ""})},
-		{"field_wrong", partOf(good, "connection", object{"allowed_addresses": []string{"0.0.0.0/0"}})},
+		{"value_wrong", partOf(good, "connection", object{"allowed_addresses": []string{"0.0.0.0/0"}})},
 		{"service_twice", changed(0, object{"service": "send", "direction": "debit", "channels": []string{"app"}})},
 		{"direction_wrong", changed(1, object{"direction": "credit"})},
 		{"direction_wrong", changed(0, object{"direction": "debit"})},
 		{"field_missing", changed(1, object{"channels": []string{}})},
-		{"field_wrong", changed(1, object{"path": "/pay/../admin"})},
-		{"field_wrong", changed(1, object{"path": "/pay/{password}"})},
-		{"field_wrong", changed(1, object{"method": "DELETE"})},
-		{"field_wrong", changed(1, object{"fields": []object{{"theirs": "a"}}})},
+		{"value_wrong", changed(1, object{"path": "/pay/../admin"})},
+		{"value_wrong", changed(1, object{"path": "/pay/{password}"})},
+		{"value_wrong", changed(1, object{"method": "DELETE"})},
+		{"value_wrong", changed(1, object{"fields": []object{{"theirs": "a"}}})},
 		{"field_twice", changed(1, object{"fields": []object{{"theirs": "a", "ours": "amount"}, {"theirs": "a", "ours": "fee"}}})},
 		{"secret_in_settings", changed(1, object{"fields": []object{{"theirs": "head.api_key", "fixed": "abc"}}})},
-		{"code_twice", changed(1, object{"answers": []object{{"theirs": "00", "result": "paid"}, {"theirs": "00", "result": "failed"}}})},
+		{"answer_twice", changed(1, object{"answers": []object{{"theirs": "00", "result": "paid"}, {"theirs": "00", "result": "failed"}}})},
 		{"field_missing", changed(1, object{"service": "bill"})},
 		{"currency_not_active", partOf(good, "money", object{"currency": "USD"})},
 		{"levels_order", partOf(good, "money", object{"warn_at": "100"})},
 		{"field_missing", partOf(good, "money", object{"settle_at": []string{}})},
-		{"account_kind", partOf(good, "money", object{"accounts": []object{{"name": "clearing_out", "account_id": s.account("10200")}}})},
-		{"account_kind", partOf(good, "money", object{"accounts": []object{{"name": "bank", "account_id": newID()}}})},
-		{"account_twice", partOf(good, "money", object{"accounts": append([]object{{"name": "partner_deposit", "account_id": s.account("22310")}}, accounts...)})},
-		{"field_wrong", partOf(good, "limits", object{"least": "0"})},
-		{"field_wrong", partOf(good, "limits", object{"most": "1.234"})},
+		{"use_kind", partOf(good, "money", object{"accounts": []object{{"name": "clearing_out", "account_id": s.account("10200")}}})},
+		{"use_kind", partOf(good, "money", object{"accounts": []object{{"name": "bank", "account_id": newID()}}})},
+		{"use_twice", partOf(good, "money", object{"accounts": append([]object{{"name": "partner_deposit", "account_id": s.account("22310")}}, accounts...)})},
+		{"value_wrong", partOf(good, "limits", object{"least": "0"})},
+		{"value_wrong", partOf(good, "limits", object{"most": "1.234"})},
 		{"limits_order", partOf(good, "limits", object{"client_day": "49999"})},
 		{"limits_order", partOf(good, "limits", object{"partner_day": "99999"})},
 		{"hours_order", partOf(good, "limits", object{"from": "08:00", "until": "07:00"})},
 		{"hours_order", partOf(good, "limits", object{"until": "15:00"})},
-		{"steps_order", partOf(good, "fees", object{"steps": []object{{"until": "1000", "client": "5", "partner": "0"}, {"until": "1000", "client": "5", "partner": "0"}}})},
+		{"fee_steps_order", partOf(good, "fees", object{"steps": []object{{"until": "1000", "client": "5", "partner": "0"}, {"until": "1000", "client": "5", "partner": "0"}}})},
 	} {
 		send(0, x.settings, x.expected)
 	}
@@ -141,7 +141,7 @@ func TestPartners(t *testing.T) {
 	s.put(biller, with(form, object{"code": "WATER", "name": "Water company", "type": "biller"}), "")
 	bills := object{"arrives": "live", "number_name": "Meter number", "number_least": 8, "number_most": 10, "number_signs": "digits", "check_digit": "none", "amount": "exact", "late": "accept", "again_hours": 24, "proof": "reference"}
 	water := with(changed(1, object{"service": "bill"}), object{"bills": bills})
-	for expected, change := range map[string]object{"field_wrong": {"arrives": "none"}, "field_missing": {"late": "charge"}, "limits_order": {"least": "10", "most": "5"}} {
+	for expected, change := range map[string]object{"value_wrong": {"arrives": "none"}, "field_missing": {"late": "charge"}, "limits_order": {"least": "10", "most": "5"}} {
 		s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": with(water, object{"bills": with(bills, change)})}, expected)
 	}
 	s.does(biller+"/settings", object{"number": 0, "note": "First", "settings": water}, "")
@@ -170,11 +170,11 @@ func TestBanksAndChoices(t *testing.T) {
 	}
 	bank := newID()
 	form := object{"version": 0, "name": "Awash Bank", "short_name": "Awash", "kind": "bank", "code": "AWINETAA", "country": "ET", "number_least": 14, "number_most": 14, "number_signs": "digits", "check_digit": "none", "alias": false, "active": true}
-	s.put("/banks/"+bank, with(form, object{"number_most": 13}), "field_wrong")
-	s.put("/banks/"+bank, with(form, object{"number_signs": "letters_and_digits", "check_digit": "luhn"}), "field_wrong")
+	s.put("/banks/"+bank, with(form, object{"number_most": 13}), "value_wrong")
+	s.put("/banks/"+bank, with(form, object{"number_signs": "letters_and_digits", "check_digit": "luhn"}), "value_wrong")
 	s.put("/banks/"+bank, with(form, object{"partner_id": newID()}), "partner_unknown")
 	s.put("/banks/"+bank, form, "")
-	s.put("/banks/"+newID(), with(form, object{"name": "Other"}), "code_used")
+	s.put("/banks/"+newID(), with(form, object{"name": "Other"}), "partner_code_used")
 	s.put("/banks/"+newID(), with(form, object{"code": "OTHER"}), "name_used")
 	s.put("/banks/"+bank, with(form, object{"version": 1, "partner_id": first}), "")
 	b := s.items("/banks")[0].(object)
@@ -188,9 +188,9 @@ func TestBanksAndChoices(t *testing.T) {
 	}
 	choose(0, "partner_twice", with(line, object{"second": first}))
 	choose(0, "partner_unknown", with(line, object{"first": newID()}))
-	choose(0, "field_wrong", with(line, object{"to": "one"}))
+	choose(0, "value_wrong", with(line, object{"to": "one"}))
 	choose(0, "bank_unknown", with(line, object{"to": "one", "bank_id": newID()}))
-	choose(0, "field_wrong", with(line, object{"above": "50000"}))
+	choose(0, "value_wrong", with(line, object{"above": "50000"}))
 	choose(0, "choice_twice", line, with(line, object{"above": "40000", "up_to": "60000"}))
 	choose(0, "", line, object{"service": "send", "to": "banks", "above": "50000", "first": second}, with(line, object{"to": "one", "bank_id": bank}))
 	choose(0, "changed_meanwhile", line)

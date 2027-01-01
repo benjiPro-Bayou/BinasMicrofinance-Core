@@ -142,7 +142,7 @@ func missing(p coreapi.Partner, s *coreapi.PartnerSettings) []coreapi.PartnerFul
 	return list
 }
 
-func wrong(field, message string) error { return httpapi.Wrong(field, "field_wrong", message) }
+func wrong(field, message string) error { return httpapi.Wrong(field, "value_wrong", message) }
 
 // check refuses settings that can never work. What is only not filled in yet
 // is allowed, and missing names it.
@@ -272,7 +272,7 @@ func checkServices(services []coreapi.PartnerService, kind coreapi.PartnerConnec
 		codes := map[string]bool{}
 		for m, a := range s.Answers {
 			if codes[a.Theirs] {
-				return httpapi.Wrong(at(fmt.Sprintf("answers.%d.theirs", m)), "code_twice", "the code "+a.Theirs+" is here twice")
+				return httpapi.Wrong(at(fmt.Sprintf("answers.%d.theirs", m)), "answer_twice", "the code "+a.Theirs+" is here twice")
 			}
 			codes[a.Theirs] = true
 		}
@@ -325,11 +325,11 @@ func checkMoney(ctx context.Context, q database.Querier, m coreapi.PartnerMoney,
 	for n, x := range m.Accounts {
 		field := fmt.Sprintf("settings.money.accounts.%d.account_id", n)
 		if seen[x.Name] {
-			return httpapi.Wrong(field, "account_twice", "this use has two accounts")
+			return httpapi.Wrong(field, "use_twice", "this use has two accounts")
 		}
 		seen[x.Name] = true
 		if byAccount[x.AccountId] {
-			return httpapi.Wrong(field, "account_twice", "each use needs an account of its own, or the sums cannot be told apart")
+			return httpapi.Wrong(field, "use_twice", "each use needs an account of its own, or the sums cannot be told apart")
 		}
 		byAccount[x.AccountId] = true
 		ok, err := ledger.Usable(ctx, q, x.AccountId, accountKinds[x.Name])
@@ -337,7 +337,7 @@ func checkMoney(ctx context.Context, q database.Querier, m coreapi.PartnerMoney,
 			return err
 		}
 		if !ok {
-			return httpapi.Wrong(field, "account_kind", "this account does not fit: it must be open, no header, and of the right kind")
+			return httpapi.Wrong(field, "use_kind", "this account does not fit: it must be open, no header, and of the right kind")
 		}
 	}
 	return nil
@@ -379,7 +379,7 @@ func checkFees(f coreapi.PartnerFees, currency money.Currency) error {
 			return a.err
 		}
 		if !until.GreaterThan(before) {
-			return httpapi.Wrong(at+"until", "steps_order", "each step ends above the one before")
+			return httpapi.Wrong(at+"until", "fee_steps_order", "each step ends above the one before")
 		}
 		before = until
 	}

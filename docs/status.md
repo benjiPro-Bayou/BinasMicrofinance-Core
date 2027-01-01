@@ -1244,3 +1244,24 @@ Limits:
 - **No month in a real branch yet.** That is the owner's decision, after trying it by hand.
 - It takes ten minutes, so it does not run with every change.
 - Written for tests only: the script reads the codes from the answers, which a live copy never gives.
+
+## 3A Partners, the first part
+
+Administration, Partners, Integrations: the register of partners, their settings in versions, the list of banks and
+wallets, and which partner is used for what. Decision 43 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A partner is added with its type, contacts and contract, and a second person approves | `TestPartners`, `partners.spec.ts` in the browser, at computer and phone size | |
+| The direction of each service is set and seen from our client | `TestPartners`: money cannot be set to go the wrong way | It is not enforced on payments, because there are none yet |
+| New settings count from a time on, older ones stay and can be used again | `TestPartners`, `partners.spec.ts` | |
+| Settings that can never work are refused: 33 cases | `TestPartners` | |
+| Passwords are not in the settings | `TestPartners`: a fixed value for a field with such a name is refused | The name decides. A password under a harmless name is not found |
+| Banks and wallets with the form of their account numbers, and the partner for each amount | `TestBanksAndChoices`, `partners.spec.ts` | Nobody pays to them yet |
+
+Limits:
+
+- **No payment goes through a partner, and no message is sent to one.** Every partner stands as "being set up". Sending,
+  tests, start and stop, health and messages come with the partner program, the next part.
+- There is no contract with any partner, so every setting in the tests is invented.
+- Secrets of partners are not in the Vault yet. They come with the partner program.

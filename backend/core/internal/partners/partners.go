@@ -45,11 +45,11 @@ func Actions() []action.Definition {
 }
 
 var byConstraint = map[string]error{
-	"partner_code":     httpapi.Wrong("code", "code_used", "another partner has this code"),
+	"partner_code":     httpapi.Wrong("code", "partner_code_used", "another partner has this code"),
 	"partner_name":     httpapi.Wrong("name", "name_used", "another partner has this name"),
-	"partner_contract": httpapi.Wrong("contract_until", "dates_order", "the contract ends before it begins"),
+	"partner_contract": httpapi.Wrong("contract_until", "contract_order", "the contract ends before it begins"),
 	"partner_pkey":     record.Changed,
-	"bank_code":        httpapi.Wrong("code", "code_used", "another bank or wallet has this code"),
+	"bank_code":        httpapi.Wrong("code", "partner_code_used", "another bank or wallet has this code"),
 	"bank_name":        httpapi.Wrong("name", "name_used", "another bank or wallet has this name"),
 	"bank_pkey":        record.Changed,
 	"choices_pkey":     record.Changed,
@@ -150,7 +150,7 @@ func Save(ctx context.Context, tx pgx.Tx, c change.Record, id uuid.UUID, in core
 	if old, err := read(); err != nil {
 		return 0, err
 	} else if old != nil && old.Code != in.Code {
-		return 0, httpapi.Wrong("code", "code_fixed", "the code of a partner stays as it is")
+		return 0, httpapi.Wrong("code", "partner_code_fixed", "the code of a partner stays as it is")
 	}
 	return record.Save(ctx, tx, c, audit.Line{Record: Record, ID: id}, in.Version, byConstraint, read, func() error {
 		return record.Write(ctx, tx, in.Version, `
