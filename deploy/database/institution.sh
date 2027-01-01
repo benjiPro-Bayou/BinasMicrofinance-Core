@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints what a new database server needs for one institution: the databases of
-# the core, of the message and of the partner program, and the groups that use them.
+# the core, of the message, the partner and the client program, and the groups that use them.
 #   institution.sh <folder "vault" of the copy> <institution>
 # It makes a first password for the Vault in that folder. The Vault changes it
 # at once (deploy/vault/institution.sh), so it is worth nothing after that. In live:
@@ -16,7 +16,7 @@ mkdir -p "$passwords"
 # makes short ones for the groups: the owner changes the tables, the program
 # only uses them, and binas_report reads a few views for the reports.
 echo "CREATE ROLE binas_app NOLOGIN; CREATE ROLE binas_report NOLOGIN;"
-for database in "core_$institution" "message_$institution" "partner_$institution"; do
+for database in "core_$institution" "message_$institution" "partner_$institution" "client_$institution"; do
   openssl rand -hex 24 > "$passwords/$database"
   # Every program has the group binas_app in its own database. Only the group
   # <database>_app may connect there, so no program reaches the database of

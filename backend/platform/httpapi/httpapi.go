@@ -34,6 +34,7 @@ import (
 // reads it itself, up to maxFile, and may take fileTime for it.
 const (
 	maxBody  = 1 << 20
+	maxLarge = 16 << 20 // for an operation marked x-large, such as one with pictures
 	maxFile  = 100 << 20
 	fileTime = 10 * time.Minute
 )
@@ -62,6 +63,7 @@ type operation struct {
 	// in the role matrix does; for the rest the agreement decides.
 	numbered bool
 	file     bool
+	large    bool
 	values   []*openapi3.Parameter
 }
 
@@ -90,6 +92,8 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			Reads bool `yaml:"x-reads"`
 			// File: the content is a file and not a form.
 			File bool `yaml:"x-file"`
+			// Large: the form holds pictures.
+			Large bool `yaml:"x-large"`
 		} `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(spec, &document); err != nil {
@@ -138,7 +142,7 @@ func NewGuard(spec []byte, base string, catalogue *action.Catalogue, authorise A
 			}
 			numbered := d.Kind == action.Change || d.Kind == action.Money ||
 				agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters.GetByInAndName("header", "Request-Number") != nil
-			this := operation{action: d, body: body, numbered: numbered, file: o.File}
+			this := operation{action: d, body: body, numbered: numbered, file: o.File, large: o.Large}
 			for _, p := range agreement.Paths.Value(path).GetOperation(strings.ToUpper(method)).Parameters {
 				if p.Value.In == "path" || p.Value.In == "query" {
 					this.values = append(this.values, p.Value)
@@ -381,7 +385,11 @@ func (g *Guard) Wrap(next http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
-			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+			most := int64(maxBody)
+			if o.large {
+				most = maxLarge
+			}
+			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, most))
 			if err != nil {
 				g.Refuse(w, r, Problem{Status: http.StatusRequestEntityTooLarge, Code: "too_large", Message: "the request is too large"})
 				return

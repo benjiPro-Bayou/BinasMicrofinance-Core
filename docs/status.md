@@ -1476,3 +1476,32 @@ Limits:
 - Cash cannot go to an alias of another bank.
 - The list must answer one question for each alias. A file with all aliases is not built.
 - Roles of an institution that runs already do not get the new rights alone. An administrator gives them in the role matrix.
+
+## 3E Client app: join and sign in
+
+The app (`frontend/apps/client-app`) asks only the client program (`backend/client`). Their agreement is `contracts/api/client.yaml`.
+Decision 53 says why the program is built like this, decision 54 why the app is.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A8.1 join with phone, code and ID, wrong tries are limited | `frontend/apps/client-app/tests/signin.spec.ts` through the screens, with staff who allow the phone; `TestTheProgramForClients`, `TestEverythingIsCarried`, `TestWhoIsRefused`, `TestClientJoinsWithAPhone` | The steps in the app take a few minutes. How long the client waits depends on the staff who look at the pictures |
+| A8.8 a new phone proves who it is, and a lower limit counts for some days | `signin.spec.ts` (the old phone says yes, the limit is shown), `TestNewPhoneOfAClient` | |
+| A8.13 rules of the PIN | `signin.spec.ts` (easy PIN, two that differ, wrong PIN, new PIN with password and code), `TestPINOfAClient` | |
+| A8.14 every text in seven languages, a change works at once | `packages/languages/src/texts.test.ts`, `signin.spec.ts`, `TestLanguageOfTheApp`, `TestStartAndSettings` | **Not finished:** Afar has no texts and is not offered. The other five were written by a computer and no native speaker has read them |
+| The program runs beside the others, with its own database and login, and reaches the core | `tests/end-to-end/message_test.sh`, `tests/end-to-end/live/system_test.sh` | |
+
+Limits:
+
+- The browser plays the phone in the tests. The Android app was built for a test from the same source, with the part that keeps the key in the phone, and nobody has opened it on a real phone yet.
+- The part for iPhone (`modules/phone-key/ios`) was never compiled, because that needs a Mac.
+- No push messages yet; they come with the inbox of the app in 3F. They need an account at Google and at Apple.
+- The app does not prove to Google or Apple yet that nobody changed it. That needs the same accounts. What the app says about itself
+  (version, changed system) can be forged by a person who changes the app. The key in the chip and the proofs cannot.
+- Not in a store. That needs the accounts, a page about data protection and the signing key of the institution.
+- The home page shows only the accounts. The pages of the preview (statements, payments, loans, budgets) come back with real data in
+  3F and 3G.
+- The database of the client program is in the same servers as that of the core, so the same backup and the same copy at the second
+  site hold it.
+- Vault keys of the client program turn by themselves every 90 days. The page Vault in the office portal does not turn them by hand.
+- An installation that runs already needs the new database, the Vault access and one release of the client program, as
+  `deploy/live/README.md` says.

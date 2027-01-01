@@ -1,0 +1,9 @@
+# Settings for the code made from contracts/api/client.yaml. Run: make generate
+package: clientapi
+output: gen/clientapi/client.gen.go
+generate:
+  models: true
+  std-http-server: true
+  strict-server: true
+output-options:
+  skip-prune: true

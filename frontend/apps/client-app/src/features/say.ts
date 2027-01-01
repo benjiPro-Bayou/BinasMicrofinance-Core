@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { currentLanguage, t } from '@binas/languages';
+import { buzz } from '@binas/ui-mobile';
+import { No } from '../data/server';
+
+/** What a no of the server means, in words for a client. */
+export function why(e: unknown): string {
+  const no = e instanceof No ? e : new No('');
+  switch (no.code) {
+    case 'no_connection': return t('There is no connection. Look at your internet and try again.');
+    case 'later': return t('This does not work at the moment. Your money is safe. Try again in a few minutes.');
+    case 'too_many_asked': return t('Too many questions came at once. Wait ten minutes and try again.');
+    case 'details_wrong': return t('The account number, the names and the mobile number do not fit together. Write them as your branch has them.');
+    case 'account_joint': return t('This account has more than one owner, so it cannot be used in the app.');
+    case 'account_company': return t('An account of a company or a group cannot be used in the app.');
+    case 'no_mobile': return t('Your branch has no mobile number of you. Please go there with your ID.');
+    case 'username_taken': return t('Somebody else has this username. Choose another one.');
+    case 'username_form': return t('A username has 4 to 40 small letters, digits, points or lines.');
+    case 'password_short': return t('The password needs at least 8 characters.');
+    case 'password_common': case 'password_name': return t('This password is too easy to guess. Do not use your name or a word that many people use.');
+    case 'sign_in_wrong': return t('The username or password is wrong. After 5 wrong tries it is locked for 30 minutes.');
+    case 'too_many_tries': return t('There were too many wrong tries. Wait an hour or go to a branch.');
+    case 'try_over': case 'step_wrong': case 'proof_wrong': return t('This took too long. Please start again.');
+    case 'code_wrong': return t('This code is wrong or too old. Look at the last SMS.');
+    case 'too_many_codes': return t('You asked for too many codes. Wait an hour.');
+    case 'sms_away': return t('We cannot send an SMS at the moment. Try again in a few minutes.');
+    case 'pin_wrong': return t('This PIN is wrong.');
+    case 'pin_locked': return t('The PIN is locked for 30 minutes after 5 wrong tries.');
+    case 'pin_must_change': return t('The PIN was locked three times. Choose a new one.');
+    case 'pin_easy': return t('This PIN is too easy to guess. Choose another one.');
+    case 'papers_wrong': case 'file_type': case 'file_broken': case 'file_large': return t('The pictures are not clear. Take them again.');
+    case 'phone_unknown': case 'phone_no_access': return t('This phone is not registered for you. Sign in with your username and password.');
+    case 'phone_blocked': return t('This phone is blocked. Please go to a branch with your ID.');
+    case 'phone_replaced': return t('You use another phone now. Sign in with your username and password to come back to this one.');
+    case 'phone_waits': return t('This phone is not open yet. We still check that it is you.');
+    case 'system_changed': return t('The system of this phone was changed, so the app cannot be used on it.');
+    case 'app_changed': return t('This app was changed by somebody. Delete it and install it again from the store.');
+    case 'app_too_old': return t('This version of the app is too old. Please update it.');
+    case 'signed_out': case 'not_signed_in': return t('You were signed out. Enter your PIN again.');
+    case 'client_closed': return t('Your account is not active. Please go to your branch.');
+    case 'question_over': return t('This question is not open any more.');
+    default: return no.reference ? t('This did not work. If it happens again, tell us this number: {number}', { number: no.reference.slice(0, 8) }) : t('This did not work. Please try again.');
+  }
+}
+export const codeOf = (e: unknown) => (e instanceof No ? e.code : '');
+
+/** Runs one thing at a time and keeps what went wrong. */
+export function useWork() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (what: () => Promise<unknown>, otherwise?: (code: string) => boolean | void) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try { await what(); } catch (e) {
+      if (!otherwise?.(codeOf(e))) { setError(why(e)); buzz('error'); }
+    } finally { setBusy(false); }
+  };
+  return { busy, error, setError, run };
+}
+
+const MONTHS = () => [t('January'), t('February'), t('March'), t('April'), t('May'), t('June'), t('July'), t('August'), t('September'), t('October'), t('November'), t('December')];
+const two = (n: number) => String(n).padStart(2, '0');
+/** A day such as 2026-12-23, or a moment, in words. */
+export const dayText = (at: string) => {
+  const d = at.length === 10 ? new Date(`${at}T12:00:00`) : new Date(at);
+  return currentLanguage() === 'en' ? `${d.getDate()} ${MONTHS()[d.getMonth()]} ${d.getFullYear()}` : t('{day} {month} {year}', { day: d.getDate(), month: MONTHS()[d.getMonth()]!, year: d.getFullYear() });
+};
+export const momentText = (at: string) => { const d = new Date(at); return `${dayText(at)}, ${two(d.getHours())}:${two(d.getMinutes())}`; };
+/** An amount comes as text, such as 5000.00, and is never turned into a number. */
+export const amountText = (amount: string) => { const [whole = '', part] = amount.split('.'); const g = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return part ? `${g}.${part}` : g; };

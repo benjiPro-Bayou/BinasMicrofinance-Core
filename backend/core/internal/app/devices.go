@@ -29,6 +29,8 @@ func (a *App) clientDoor(keys *inside.Keys) *inside.Door {
 	inside.Handle(d, "POST /phones/challenge", func(ctx context.Context, i *program.Institution, _ *http.Request, _ struct{}) (inside.PhoneChallenge, error) {
 		return a.devices.Challenge(ctx, i)
 	})
+	opens(d, "POST /phones/start", a.devices.Start)
+	opens(d, "POST /phones/language", a.devices.Speak)
 	opens(d, "POST /phones/join", a.devices.Joins)
 	opens(d, "POST /phones/new", a.devices.NewPhone)
 	opens(d, "POST /phones/forgot", a.devices.Forgot)

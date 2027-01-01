@@ -1,0 +1,447 @@
+openapi: 3.0.3
+info:
+  title: Binas Core, client program
+  version: "1"
+  description: |
+    What the client app asks. The client program passes it on to the core, which decides everything.
+    A call before the sign in carries nothing, or the token of a try. After the sign in it carries the
+    token of the session. Both stand in the header Authorization as "Bearer …".
+    Each x-action names what the call does.
+servers: [{ url: /app/v1 }]
+security: [{ token: [] }]
+paths:
+  /start:
+    get:
+      operationId: getStart
+      summary: What the app needs before anybody signs in
+      security: []
+      responses:
+        "200": { description: The institution and its languages, content: { application/json: { schema: { $ref: "#/components/schemas/Start" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /challenge:
+    post:
+      operationId: newChallenge
+      summary: Something for the phone to sign once
+      x-action: door.challenge.make
+      responses:
+        "200": { description: What to sign, content: { application/json: { schema: { $ref: "#/components/schemas/Challenge" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /join:
+    post:
+      operationId: join
+      summary: A client who has no access yet asks for it
+      x-action: door.try.join
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/JoinInput" } } } }
+      responses:
+        "200": { description: A code was sent, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /new-phone:
+    post:
+      operationId: comeWithNewPhone
+      summary: A client who knows user name and password comes with another phone
+      x-action: door.try.new_phone
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NewPhoneInput" } } } }
+      responses:
+        "200": { description: A code was sent, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /forgot:
+    post:
+      operationId: forgot
+      summary: A new PIN or password on the phone in use
+      x-action: door.try.forgot
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ForgotInput" } } } }
+      responses:
+        "200": { description: A code was sent, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try:
+    get:
+      operationId: getTry
+      summary: Where a try stands. The header carries the token of the try
+      x-action: door.try.view
+      responses:
+        "200": { description: The next step, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try/code:
+    post:
+      operationId: giveCode
+      summary: The code of the SMS
+      x-action: door.try.step
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CodeInput" } } } }
+      responses:
+        "200": { description: The next step, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try/code-again:
+    post:
+      operationId: sendCodeAgain
+      summary: Another code
+      x-action: door.try.step
+      responses:
+        "200": { description: A code was sent, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try/pin:
+    post:
+      operationId: givePIN
+      summary: The PIN, chosen or known
+      x-action: door.try.step
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PINInput" } } } }
+      responses:
+        "200": { description: The next step, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try/password:
+    post:
+      operationId: givePassword
+      summary: The new password
+      x-action: door.try.step
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PasswordInput" } } } }
+      responses:
+        "200": { description: The next step, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /try/proof:
+    post:
+      operationId: giveProof
+      summary: How the client shows who it is
+      x-action: door.try.step
+      x-large: true
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProofInput" } } } }
+      responses:
+        "200": { description: The next step, content: { application/json: { schema: { $ref: "#/components/schemas/Try" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /sign-in:
+    post:
+      operationId: signIn
+      summary: The PIN opens the app on the phone in use
+      x-action: door.session.open
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SignInInput" } } } }
+      responses:
+        "200": { description: Who is signed in, content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /sign-out:
+    post:
+      operationId: signOut
+      summary: The session ends
+      x-action: door.session.close
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /questions:
+    post:
+      operationId: getQuestions
+      summary: The phone in use asks whether another phone wants to come in
+      x-action: door.question.look
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LookInput" } } } }
+      responses:
+        "200": { description: Open questions, content: { application/json: { schema: { $ref: "#/components/schemas/Questions" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /questions/{id}/answer:
+    post:
+      operationId: answerQuestion
+      summary: Lets the new phone in, or stops it
+      x-action: door.question.answer
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AnswerInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me:
+    get:
+      operationId: getMe
+      summary: Who is signed in
+      x-action: door.session.view
+      responses:
+        "200": { description: Who is signed in, content: { application/json: { schema: { $ref: "#/components/schemas/Me" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/settings:
+    put:
+      operationId: saveSettings
+      summary: The language and the look of the app. Messages come in this language too
+      x-action: door.settings.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/secret:
+    put:
+      operationId: changeSecret
+      summary: Another PIN or password
+      x-action: door.secret.save
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SecretInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/phones:
+    get:
+      operationId: listPhones
+      summary: The phones of the client
+      x-action: door.phone.view
+      responses:
+        "200": { description: The phones, content: { application/json: { schema: { $ref: "#/components/schemas/Phones" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /me/phones/{id}/stop:
+    post:
+      operationId: stopPhone
+      summary: Blocks a lost phone, or takes this one out
+      x-action: door.phone.stop
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StopInput" } } } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { $ref: "#/components/schemas/Done" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: The accounts that may be seen in the app
+      x-action: door.account.view
+      responses:
+        "200": { description: The accounts, content: { application/json: { schema: { $ref: "#/components/schemas/Accounts" } } } }
+        default: { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: What is wrong. The app has a text for each code
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Problem:
+      type: object
+      required: [code, message, reference, server_time]
+      properties:
+        code: { type: string }
+        message: { type: string, description: In English and for programmers }
+        field: { type: string }
+        reference: { type: string }
+        server_time: { type: string, format: date-time }
+    Done:
+      type: object
+      required: [done]
+      properties:
+        done: { type: boolean }
+    Language:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }
+    Start:
+      type: object
+      required: [institution, name, color, main_language, languages, oldest_app, test]
+      properties:
+        institution: { type: string, description: The code that stands in everything a phone signs }
+        name: { type: string }
+        color: { type: string }
+        logo: { type: string, description: A picture as a data address }
+        main_language: { type: string }
+        languages: { type: array, items: { $ref: "#/components/schemas/Language" } }
+        oldest_app: { type: string, description: An older app has to be updated first }
+        test: { type: boolean, description: A copy with samples }
+    Challenge:
+      type: object
+      required: [nonce, ends_at]
+      properties:
+        nonce: { type: string }
+        ends_at: { type: string, format: date-time }
+    Key: { type: string, format: byte, minLength: 100, maxLength: 300, description: "The public key of the phone, P-256" }
+    Phone:
+      type: object
+      required: [model, system, system_version, app_version]
+      description: Nothing of contacts, photos, messages or other apps
+      properties:
+        model: { type: string, minLength: 1, maxLength: 200 }
+        system: { type: string, enum: [android, ios] }
+        system_version: { type: string, minLength: 1, maxLength: 100 }
+        app_version: { type: string, minLength: 1, maxLength: 40 }
+        hint: { type: string, maxLength: 200, description: The same after the app was installed again }
+        changed_system: { type: boolean }
+        changed_app: { type: boolean }
+    Proof:
+      type: object
+      required: [nonce, signature]
+      properties:
+        nonce: { type: string, minLength: 1, maxLength: 100 }
+        signature: { type: string, format: byte, maxLength: 200, description: "ECDSA with P-256 and SHA-256, in ASN.1" }
+    Username: { type: string, minLength: 1, maxLength: 60 }
+    Secret: { type: string, minLength: 1, maxLength: 200 }
+    PIN: { type: string, pattern: "^[0-9]{6}$" }
+    JoinInput:
+      type: object
+      required: [key, phone, proof, account, first_name, last_name, mobile, username, password]
+      properties:
+        key: { $ref: "#/components/schemas/Key" }
+        phone: { $ref: "#/components/schemas/Phone" }
+        proof: { $ref: "#/components/schemas/Proof" }
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        account: { type: string, minLength: 1, maxLength: 40 }
+        first_name: { type: string, minLength: 1, maxLength: 100 }
+        last_name: { type: string, minLength: 1, maxLength: 100 }
+        mobile: { type: string, minLength: 1, maxLength: 30 }
+        email: { type: string, maxLength: 200 }
+        username: { $ref: "#/components/schemas/Username" }
+        password: { $ref: "#/components/schemas/Secret" }
+    NewPhoneInput:
+      type: object
+      required: [key, phone, proof, username, password]
+      properties:
+        key: { $ref: "#/components/schemas/Key" }
+        phone: { $ref: "#/components/schemas/Phone" }
+        proof: { $ref: "#/components/schemas/Proof" }
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        username: { $ref: "#/components/schemas/Username" }
+        password: { $ref: "#/components/schemas/Secret" }
+    ForgotInput:
+      type: object
+      required: [number, client, proof, what, other]
+      properties:
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        client: { type: string, format: uuid }
+        proof: { $ref: "#/components/schemas/Proof" }
+        what: { $ref: "#/components/schemas/SecretKind" }
+        other: { $ref: "#/components/schemas/Secret" }
+    LanguageCode: { type: string, pattern: "^[a-z]{2,3}$", description: Of the app. Messages before the sign in come in it }
+    PhoneNumber: { type: string, minLength: 1, maxLength: 30, description: "The name of the phone, such as BC-…" }
+    SecretKind: { type: string, enum: [pin, password] }
+    Try:
+      type: object
+      required: [kind, step, number, client]
+      properties:
+        token: { type: string, description: Given only once }
+        kind: { type: string, enum: [join, new_phone, pin, password] }
+        step: { type: string, enum: [code, pin, password, proof, waiting, done, refused] }
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        client: { type: string, format: uuid }
+        proof: { $ref: "#/components/schemas/ProofKind" }
+        proofs: { type: array, items: { $ref: "#/components/schemas/ProofKind" }, description: What the client can choose }
+        shown: { type: integer, description: The same number stands on the old phone }
+        until: { type: string, format: date-time, description: "For the code, or for the yes of the old phone" }
+        visit: { type: boolean, description: The client is asked to come to a branch }
+        test_code: { type: string, description: Only in a test copy }
+    ProofKind: { type: string, enum: [old_phone, papers, branch] }
+    CodeInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 20 }
+    PINInput:
+      type: object
+      required: [pin]
+      properties:
+        pin: { $ref: "#/components/schemas/PIN" }
+    PasswordInput:
+      type: object
+      required: [password]
+      properties:
+        password: { $ref: "#/components/schemas/Secret" }
+    ProofInput:
+      type: object
+      required: [proof]
+      properties:
+        proof: { $ref: "#/components/schemas/ProofKind" }
+        papers: { type: array, maxItems: 3, items: { $ref: "#/components/schemas/Paper" }, description: "The front and the back of the ID, and the face" }
+    Paper:
+      type: object
+      required: [name, content]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        content: { type: string, format: byte, maxLength: 4200000 }
+    SignInInput:
+      type: object
+      required: [number, client, phone, proof, pin]
+      properties:
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        client: { type: string, format: uuid }
+        phone: { $ref: "#/components/schemas/Phone" }
+        proof: { $ref: "#/components/schemas/Proof" }
+        pin: { $ref: "#/components/schemas/PIN" }
+    Me:
+      type: object
+      required: [client, registration, name, number, idle_seconds, settings]
+      properties:
+        token: { type: string, description: Only at the sign in }
+        client: { type: string, format: uuid }
+        registration: { type: string, format: uuid }
+        name: { type: string }
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        idle_seconds: { type: integer }
+        lower_most: { type: string, description: The most that may leave from a new phone in a day }
+        lower_until: { type: string, format: date }
+        currency: { type: string }
+        settings: { $ref: "#/components/schemas/Settings" }
+    Settings:
+      type: object
+      properties:
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        look: { type: string, enum: [fancy, light] }
+        hide_amounts: { type: boolean, description: Amounts are hidden when the app opens }
+    LookInput:
+      type: object
+      required: [number, proof]
+      properties:
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        proof: { $ref: "#/components/schemas/Proof" }
+    Questions:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Question" } }
+    Question:
+      type: object
+      required: [id, client, shown, model, asked_at, yes_until, may_yes]
+      properties:
+        id: { type: string, format: uuid }
+        client: { type: string, format: uuid }
+        shown: { type: integer }
+        model: { type: string }
+        asked_at: { type: string, format: date-time }
+        yes_until: { type: string, format: date-time }
+        may_yes: { type: boolean, description: The new phone waits for this yes }
+    AnswerInput:
+      type: object
+      required: [number, proof, yes]
+      properties:
+        number: { $ref: "#/components/schemas/PhoneNumber" }
+        proof: { $ref: "#/components/schemas/Proof" }
+        yes: { type: boolean }
+    SecretInput:
+      type: object
+      required: [what, old, new]
+      properties:
+        what: { $ref: "#/components/schemas/SecretKind" }
+        old: { $ref: "#/components/schemas/Secret" }
+        new: { $ref: "#/components/schemas/Secret" }
+    Phones:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/PhoneOfClient" } }
+    PhoneOfClient:
+      type: object
+      required: [registration, this, model, number, state]
+      properties:
+        registration: { type: string, format: uuid }
+        this: { type: boolean }
+        model: { type: string }
+        number: { type: string, description: "Whole for this phone, the last signs for others" }
+        state: { type: string }
+        since: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+    StopInput:
+      type: object
+      required: [reason, pin]
+      properties:
+        reason: { type: string, enum: [lost, stolen, sold, by_client], description: by_client takes this phone out }
+        pin: { $ref: "#/components/schemas/PIN" }
+    Accounts:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Account" } }
+    Account:
+      type: object
+      required: [id, number, product, currency, free]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        product: { type: string }
+        currency: { type: string }
+        free: { type: string }

@@ -6,6 +6,7 @@ services:
   message: *here
   report: *here
   partner: *here
+  client: *here
   office-portal: *here
   branch-portal: *here
   portal-door: *here
@@ -13,3 +14,4 @@ services:
   owner: *here
   message-owner: *here
   partner-owner: *here
+  client-owner: *here

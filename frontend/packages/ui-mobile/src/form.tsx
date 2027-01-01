@@ -5,6 +5,7 @@ import { Icon } from './art/Art';
 import { Card, Group, Row, Tap, tick } from './parts';
 import { Sheet } from './sheet';
 import { Txt } from './text';
+import { t } from '@binas/languages';
 import { color, font, isLight, round } from './theme';
 
 const box = () => ({ minHeight: isLight() ? 48 : 54, borderRadius: round.field, borderWidth: 1, borderColor: color.field, backgroundColor: color.white, paddingHorizontal: 16 });
@@ -24,7 +25,7 @@ export function Field({ label, value, onChange, need, hint, error, secret, lines
           onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} selectionColor={color.deep}
           style={{ flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 12, minHeight: lines ? lines * 24 + 24 : isLight() ? 44 : 50, textAlignVertical: lines ? 'top' : 'center', outlineStyle: 'none' } as object}
         />
-        {secret ? <Tap onPress={() => setOpen(!open)} label={open ? 'Hide' : 'Show'} style={{ padding: 6 }}><Icon name={open ? 'eye-off' : 'eye'} size={26} /></Tap> : null}
+        {secret ? <Tap onPress={() => setOpen(!open)} label={open ? t('Hide') : t('Show')} style={{ padding: 6 }}><Icon name={open ? 'eye-off' : 'eye'} size={26} /></Tap> : null}
       </View>
       {error ? <Txt size={13} w="medium" c={color.red} accessibilityLiveRegion="polite">{error}</Txt> : hint ? <Txt size={13} c={color.sub}>{hint}</Txt> : null}
     </View>
@@ -38,8 +39,8 @@ export function Select<T extends string>({ label, value, options, onChange, need
   return (
     <View style={{ gap: 7 }}>
       <Label need={need}>{label}</Label>
-      <Tap onPress={() => setOpen(true)} label={`${label}: ${now?.label ?? 'choose'}`} to={0.985} style={[box(), { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
-        <Txt size={16} style={{ flex: 1 }} numberOfLines={1}>{now?.label ?? 'Choose'}</Txt><Icon name="chevron-down" size={20} />
+      <Tap onPress={() => setOpen(true)} label={`${label}: ${now?.label ?? t('Choose')}`} to={0.985} style={[box(), { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+        <Txt size={16} style={{ flex: 1 }} numberOfLines={1}>{now?.label ?? t('Choose')}</Txt><Icon name="chevron-down" size={20} />
       </Tap>
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
         <Group>{options.map((o) => <Row key={o.id} title={o.label} sub={o.sub} right={<Radio on={o.id === value} />} onPress={() => { tick(); onChange(o.id); setOpen(false); }} />)}</Group>
@@ -89,7 +90,7 @@ export function Tabs<T extends string>({ items, value, onChange }: { items: [T, 
 export const Panel = ({ id, children }: { id: string; children: ReactNode }) => <Animated.View key={id} entering={FadeIn.duration(220)} style={{ gap: 18 }}>{children}</Animated.View>;
 
 export const StepPills = ({ names, at }: { names: string[]; at: number }) => (
-  <View style={{ flexDirection: 'row', gap: 8 }} accessible accessibilityLabel={`Step ${at + 1} of ${names.length}, ${names[at]}`}>
+  <View style={{ flexDirection: 'row', gap: 8 }} accessible accessibilityLabel={t('Step {at} of {all}, {name}', { at: at + 1, all: names.length, name: names[at]! })}>
     {names.map((n, i) => (
       <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 99, borderWidth: 1, borderColor: i === at ? color.deep : color.pill, backgroundColor: color.white, padding: 5, paddingRight: i === at ? 14 : 5 }}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: i <= at ? color.deep : color.tint, alignItems: 'center', justifyContent: 'center' }}>{i < at ? <Icon name="check" size={15} one="#FFFFFF" /> : <Txt size={13} w="semi" c={i === at ? color.white : color.deep}>{String(i + 1)}</Txt>}</View>
@@ -103,17 +104,17 @@ export const Search = ({ value, onChange, placeholder }: { value: string; onChan
   <View style={[box(), { borderRadius: isLight() ? round.field : 99, borderColor: isLight() ? color.field : '#A9B5CF', flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
     <Icon name="search" size={24} />
     <TextInput value={value} onChangeText={onChange} placeholder={placeholder} accessibilityLabel={placeholder} placeholderTextColor="#7D88A3" autoCorrect={false} style={{ flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, minHeight: isLight() ? 44 : 50, padding: 0, outlineStyle: 'none' } as object} />
-    {value ? <Tap onPress={() => onChange('')} label="Clear" style={{ padding: 8 }}><Icon name="delete" size={22} /></Tap> : null}
+    {value ? <Tap onPress={() => onChange('')} label={t('Clear')} style={{ padding: 8 }}><Icon name="delete" size={22} /></Tap> : null}
   </View>
 );
 
-/** Stands in for the camera and the files of the phone: it only marks a sample as added. */
-export function SampleFile({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+/** A place for a picture. The app says how it is taken. */
+export function PhotoBox({ label, done, onPress }: { label: string; done: boolean; onPress: () => void }) {
   return (
     <View style={{ gap: 7 }}>
       <Label>{label}</Label>
-      <Tap onPress={() => { tick(); onChange(!value); }} label={`${label}, ${value ? 'sample added, tap to take it out' : 'choose a file'}`} to={0.985} style={[box(), { borderStyle: value ? 'solid' : 'dashed', borderColor: value ? color.good : color.field, flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
-        <Icon name={value ? 'check' : 'upload'} size={value ? 20 : 26} one={value ? color.good : undefined} /><Txt size={15} c={value ? color.good : color.sub} w={value ? 'semi' : 'regular'}>{value ? 'Sample picture added' : 'Choose a file'}</Txt>
+      <Tap onPress={() => { tick(); onPress(); }} label={done ? t('{what}: taken, tap to take it again', { what: label }) : t('{what}: take a picture', { what: label })} to={0.985} style={[box(), { borderStyle: done ? 'solid' : 'dashed', borderColor: done ? color.good : color.field, flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+        <Icon name={done ? 'check' : 'upload'} size={done ? 20 : 26} one={done ? color.good : undefined} /><Txt size={15} c={done ? color.good : color.sub} w={done ? 'semi' : 'regular'}>{done ? t('Picture taken') : t('Take a picture')}</Txt>
       </Tap>
     </View>
   );

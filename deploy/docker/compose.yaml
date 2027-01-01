@@ -1,6 +1,6 @@
 # One site: the database, the Vault, two core servers with the entry in front
 # of them, the worker for the background, two message servers, two report
-# servers, two partner servers and the storage for the audit copy.
+# servers, two partner servers, two client servers and the storage for the audit copy.
 # Used for development, test and training. Live has its own servers and
 # encrypted connections, see ../live. Start it with: make up
 name: ${BINAS_PROJECT:-binas}
@@ -56,6 +56,17 @@ x-partner: &partner
   networks:
     inside: { aliases: [partner] }
     outside:
+  mem_limit: 256m
+
+# The app of the clients asks here. It has no books: every question about money
+# goes on to the core. When it stops, only the app stops.
+x-client: &client
+  <<: *core
+  image: binas-client:${CLIENT_RELEASE:-development}
+  volumes:
+    - ${BINAS_SETTINGS}/client-app:/run/settings:ro
+  networks:
+    inside: { aliases: [client] }
   mem_limit: 256m
 
 # It reads a few views of the core database and keeps nothing. When it stops,
@@ -156,6 +167,13 @@ services:
     volumes:
       - ${BINAS_SETTINGS}/partner-owner:/run/settings:ro
 
+  client-owner:
+    <<: *client
+    profiles: [owner]
+    restart: "no"
+    volumes:
+      - ${BINAS_SETTINGS}/client-owner:/run/settings:ro
+
   core-a:
     <<: *core
     networks:
@@ -184,6 +202,13 @@ services:
   partner-b:
     <<: *partner
     image: binas-partner:${PARTNER_B_RELEASE:-${PARTNER_RELEASE:-development}}
+
+  client-a:
+    <<: *client
+    image: binas-client:${CLIENT_A_RELEASE:-${CLIENT_RELEASE:-development}}
+  client-b:
+    <<: *client
+    image: binas-client:${CLIENT_B_RELEASE:-${CLIENT_RELEASE:-development}}
 
   report-a:
     <<: *report

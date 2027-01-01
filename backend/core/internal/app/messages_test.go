@@ -67,18 +67,22 @@ func makeBucket(t *testing.T, name string) {
 	}
 }
 
-// buildMessages builds the message program once for all tests.
-var buildMessages = sync.OnceValues(func() (string, error) {
-	folder, err := os.MkdirTemp("", "binas-message-")
-	if err != nil {
-		return "", err
-	}
-	file := filepath.Join(folder, "message")
-	if out, err := exec.Command("go", "build", "-o", file, "../../../message/cmd/message").CombinedOutput(); err != nil {
-		return "", fmt.Errorf("%w: %s", err, out)
-	}
-	return file, nil
-})
+// built are the other programs, each built once for all tests.
+var built = map[string]func() (string, error){"message": builds("message"), "client": builds("client")}
+
+func builds(name string) func() (string, error) {
+	return sync.OnceValues(func() (string, error) {
+		folder, err := os.MkdirTemp("", "binas-"+name+"-")
+		if err != nil {
+			return "", err
+		}
+		file := filepath.Join(folder, name)
+		if out, err := exec.Command("go", "build", "-o", file, "../../../"+name+"/cmd/"+name).CombinedOutput(); err != nil {
+			return "", fmt.Errorf("%w: %s", err, out)
+		}
+		return file, nil
+	})
+}
 
 // freePort is the last port that free gave.
 var freePort = func() *atomic.Int32 {
@@ -114,10 +118,22 @@ func withMessages(t testing.TB, date string, testSender bool, also ...func(*conf
 			a(c)
 		}
 	})
+	sender := "off"
+	if testSender {
+		sender = "on"
+	}
+	s.beside("message", health, "BINAS_INSIDE_LISTEN="+door, "BINAS_TEST_SENDER="+sender, "BINAS_REACHABLE=127.0.0.0/8")
+	return s
+}
+
+// beside starts another program of the same institution, the way a server does
+// it: its own database, migrate, install, serve.
+func (s tester) beside(program, listen string, settings ...string) {
+	t := s.t
+	t.Helper()
 	core := httptest.NewServer(s.app.Inside())
 	t.Cleanup(core.Close)
-
-	name := "message_" + s.copy.db.Name
+	name := program + "_" + s.copy.db.Name
 	owner := name + "_owner"
 	for _, sql := range []string{"CREATE ROLE " + owner + " NOLOGIN", "CREATE DATABASE " + name + " OWNER " + owner} {
 		s.copy.db.Exec(t, sql)
@@ -127,31 +143,27 @@ func withMessages(t testing.TB, date string, testSender bool, also ...func(*conf
 		s.copy.db.Exec(t, "DROP ROLE "+owner)
 	})
 	code := s.copy.config.Code
-	v := testvault.For(t, "message", code, name)
+	v := testvault.For(t, program, code, name)
 	v.Role(t, name, "1h")
-	testvault.Call(t, "POST", "database/roles/message-"+code+"-owner", map[string]any{"db_name": name, "default_ttl": "1h", "max_ttl": "1h",
+	testvault.Call(t, "POST", "database/roles/"+program+"-"+code+"-owner", map[string]any{"db_name": name, "default_ttl": "1h", "max_ttl": "1h",
 		"creation_statements": []string{`CREATE ROLE "{{name}}" LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' IN ROLE ` + owner}})
 
-	program, err := buildMessages()
+	file, err := built[program]()
 	if err != nil {
 		t.Fatal(err)
-	}
-	sender := "off"
-	if testSender {
-		sender = "on"
 	}
 	run := func(who string, words ...string) *exec.Cmd {
 		access := v.Program(t, who)
 		d := s.copy.config.Database
-		d.Name, d.VaultRole = name, "message-"+code+"-"+who
-		file := filepath.Join(t.TempDir(), "institutions.json")
-		if err := os.WriteFile(file, jsonOf(t, []config.Institution{{Code: code, Database: d}}), 0o600); err != nil {
+		d.Name, d.VaultRole = name, program+"-"+code+"-"+who
+		institutions := filepath.Join(t.TempDir(), "institutions.json")
+		if err := os.WriteFile(institutions, jsonOf(t, []config.Institution{{Code: code, Hosts: append([]string{"127.0.0.1"}, s.copy.config.Hosts...), Database: d}}), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		c := exec.Command(program, words...)
-		c.Env = append(os.Environ(), "BINAS_ENVIRONMENT=test", "BINAS_INSTITUTIONS="+file, "BINAS_LISTEN="+health, "BINAS_INSIDE_LISTEN="+door,
+		c := exec.Command(file, words...)
+		c.Env = append(append(os.Environ(), "BINAS_ENVIRONMENT=test", "BINAS_INSTITUTIONS="+institutions, "BINAS_LISTEN="+listen,
 			"BINAS_VAULT_ADDRESS="+access.Address, "BINAS_VAULT_ROLE_FILE="+access.RoleFile, "BINAS_VAULT_SECRET_FILE="+access.SecretFile,
-			"BINAS_CORE_ADDRESS="+core.URL, "BINAS_TEST_SENDER="+sender, "BINAS_DRAIN=0s", "BINAS_REACHABLE=127.0.0.0/8")
+			"BINAS_CORE_ADDRESS="+core.URL, "BINAS_DRAIN=0s"), settings...)
 		return c
 	}
 	for _, words := range [][]string{{"migrate"}, {"install", "--institution", code}, {"new-key", "--institution", code}} {
@@ -168,18 +180,18 @@ func withMessages(t testing.TB, date string, testSender bool, also ...func(*conf
 	t.Cleanup(func() {
 		_ = server.Process.Signal(os.Interrupt)
 		if err := server.Wait(); err != nil || t.Failed() {
-			t.Logf("message program: %v\n%s", err, log.String())
+			t.Logf("%s program: %v\n%s", program, err, log.String())
 		}
 	})
 	for end := time.Now().Add(20 * time.Second); ; time.Sleep(50 * time.Millisecond) {
-		if w, err := http.Get("http://" + health + "/v1/health/ready"); err == nil {
+		if w, err := http.Get("http://" + listen + "/v1/health/ready"); err == nil {
 			w.Body.Close()
 			if w.StatusCode == 200 {
-				return s
+				return
 			}
 		}
 		if time.Now().After(end) {
-			t.Fatalf("the message program does not get ready:\n%s", log.String())
+			t.Fatalf("the %s program does not get ready:\n%s", program, log.String())
 		}
 	}
 }

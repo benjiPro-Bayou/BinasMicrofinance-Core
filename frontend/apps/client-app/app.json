@@ -3,14 +3,21 @@
     "name": "Binas Core",
     "slug": "binas-client-app",
     "scheme": "binascore",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F7FB",
+    "ios": {
+      "bundleIdentifier": "com.binascore.client",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
     "android": {
-      "package": "com.binascore.client.preview",
-      "versionCode": 3,
+      "package": "com.binascore.client",
+      "versionCode": 10,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
@@ -19,18 +26,53 @@
         "monochromeImage": "./assets/icon-one-color.png"
       },
       "blockedPermissions": [
-        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
-    "web": { "bundler": "metro" },
+    "web": {
+      "bundler": "metro"
+    },
     "plugins": [
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#0A1740", "image": "./assets/splash.png", "imageWidth": 180 }],
-      ["expo-local-authentication", { "faceIDPermission": "Binas Core uses your face to open the app and to confirm payments." }],
-      ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a"], "enableMinifyInReleaseBuilds": true, "enableShrinkResourcesInReleaseBuilds": true } }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A1740",
+          "image": "./assets/splash.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Binas Core uses your face to open the app."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Binas Core uses a picture that you choose to check who you are.",
+          "cameraPermission": "Binas Core takes pictures of your ID and your face to check who you are.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a",
+              "armeabi-v7a"
+            ],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ]
   }
 }

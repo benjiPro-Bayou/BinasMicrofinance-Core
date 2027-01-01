@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Icon, Mark, NightSky, Rosette, Waves, type IconName, type IconTone } from './art/Art';
 import { color, isLight, LOOKS, round, shadow, type LookName } from './theme';
+import { t } from '@binas/languages';
 import { Txt } from './text';
 
 export const tick = () => { Haptics.selectionAsync().catch(() => {}); };
@@ -21,7 +22,7 @@ export function Tap({ onPress, style, children, label, role = 'button', state, t
   const a = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * (1 - to) }], opacity: (disabled ? 0.45 : 1) * (1 - down.value * 0.12) }), [disabled, to]);
   return (
     <AnimatedPressable
-      onPress={onPress} disabled={disabled || !onPress} accessible accessibilityRole={role} accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, ...state }}
+      onPress={onPress} disabled={disabled || !onPress} accessible accessibilityRole={role} accessibilityLabel={label} aria-disabled={!!disabled} aria-checked={state?.checked} aria-selected={state?.selected} aria-expanded={state?.expanded}
       onPressIn={() => { down.value = withTiming(1, { duration: 80 }); }} onPressOut={() => { down.value = withSpring(0, { damping: 14, stiffness: 260 }); }}
       style={[style, a]}
     >{children}</AnimatedPressable>
@@ -54,12 +55,12 @@ export const Chip = ({ tone = 'info', children }: { tone?: Tone; children: strin
   <View style={{ alignSelf: 'center', backgroundColor: chipColors(tone)[0], borderRadius: isLight() ? 99 : 7, paddingHorizontal: 8, paddingVertical: 2 }}><Txt size={12.5} w="semi" c={chipColors(tone)[1]}>{children}</Txt></View>
 );
 export const DefaultTag = () => (
-  <View style={{ borderRadius: 99, borderWidth: 1, borderColor: isLight() ? color.tint : color.gold, backgroundColor: isLight() ? color.tint : color.night, paddingHorizontal: 9, paddingVertical: 1 }}><Txt size={11.5} w="semi" c={isLight() ? '#0A4FAE' : color.gold}>Default</Txt></View>
+  <View style={{ borderRadius: 99, borderWidth: 1, borderColor: isLight() ? color.tint : color.gold, backgroundColor: isLight() ? color.tint : color.night, paddingHorizontal: 9, paddingVertical: 1 }}><Txt size={11.5} w="semi" c={isLight() ? '#0A4FAE' : color.gold}>{t('Default')}</Txt></View>
 );
 
 /** Shows or hides an amount. */
 export const Eye = ({ on, of, onPress, tone, size = 25, box = 44 }: { on: boolean; of: string; onPress: () => void; tone?: IconTone; size?: number; box?: number }) => (
-  <Tap onPress={() => { tick(); onPress(); }} label={`${on ? 'Hide' : 'Show'} ${of}`} to={0.88} style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}><Icon name={on ? 'eye' : 'eye-off'} size={size} tone={tone} /></Tap>
+  <Tap onPress={() => { tick(); onPress(); }} label={on ? t('Hide {what}', { what: of }) : t('Show {what}', { what: of })} to={0.88} style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}><Icon name={on ? 'eye' : 'eye-off'} size={size} tone={tone} /></Tap>
 );
 
 export const H = ({ children, more, onMore, eye }: { children: string; more?: string; onMore?: () => void; eye?: ReactNode }) => (
@@ -155,17 +156,16 @@ export function Note({ children, kind = 'info', action, onAction }: { children: 
   );
 }
 
-export type Step = [title: string, sub: string];
+export type Step = [title: string, sub: string, waits?: boolean];
 export const Steps = ({ rows }: { rows: Step[] }) => (
   <View>
-    {rows.map(([a, b], i) => {
-      const wait = b === 'Waiting';
+    {rows.map(([a, b, wait], i) => {
       const last = i === rows.length - 1;
       return (
         <View key={a} style={{ flexDirection: 'row', gap: 13 }}>
           <View style={{ alignItems: 'center' }}>
             <View style={{ width: 14, height: 14, marginTop: 4, borderRadius: 7, borderWidth: 2, borderColor: wait ? '#8FA3C6' : color.deep, backgroundColor: wait ? color.white : color.deep }} />
-            {last ? null : <View style={{ flex: 1, width: 2, marginTop: 4, backgroundColor: wait || rows[i + 1]![1] === 'Waiting' ? color.line : color.deep }} />}
+            {last ? null : <View style={{ flex: 1, width: 2, marginTop: 4, backgroundColor: wait || rows[i + 1]![2] ? color.line : color.deep }} />}
           </View>
           <View style={{ flex: 1, gap: 2, paddingBottom: last ? 0 : 16 }}><Txt w="semi">{a}</Txt><Txt size={13.5} c={color.sub}>{b}</Txt></View>
         </View>

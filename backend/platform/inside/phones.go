@@ -93,6 +93,7 @@ type PhoneJoin struct {
 	Email     string     `json:"email,omitempty"`
 	Username  string     `json:"username"`
 	Password  string     `json:"password"`
+	Language  string     `json:"language,omitempty"` // of the app, for the SMS
 	Origin    string     `json:"origin,omitempty"`
 }
 
@@ -103,18 +104,20 @@ type PhoneNew struct {
 	Proof    PhoneProof `json:"proof"`
 	Username string     `json:"username"`
 	Password string     `json:"password"`
+	Language string     `json:"language,omitempty"` // of the app, for the SMS
 	Origin   string     `json:"origin,omitempty"`
 }
 
 // PhoneForgot asks for a new PIN or password on the phone in use, with the
 // other one of the two. About: the number of the phone and what.
 type PhoneForgot struct {
-	Number string     `json:"number"`
-	Client uuid.UUID  `json:"client"`
-	Proof  PhoneProof `json:"proof"`
-	What   string     `json:"what"` // pin or password
-	Other  string     `json:"other"`
-	Origin string     `json:"origin,omitempty"`
+	Number   string     `json:"number"`
+	Client   uuid.UUID  `json:"client"`
+	Proof    PhoneProof `json:"proof"`
+	What     string     `json:"what"` // pin or password
+	Other    string     `json:"other"`
+	Language string     `json:"language,omitempty"` // of the app, for the SMS
+	Origin   string     `json:"origin,omitempty"`
 }
 
 // The steps of a try.
@@ -167,6 +170,28 @@ type PhoneSignIn struct {
 	Proof  PhoneProof `json:"proof"`
 	PIN    string     `json:"pin"`
 	Origin string     `json:"origin,omitempty"`
+}
+
+// PhoneStart is what the app needs before anybody signs in.
+type PhoneStart struct {
+	Name         string          `json:"name"`
+	Color        string          `json:"color"`
+	Logo         string          `json:"logo,omitempty"`
+	MainLanguage string          `json:"main_language"`
+	Languages    []PhoneLanguage `json:"languages"`
+	OldestApp    string          `json:"oldest_app"`
+	Test         bool            `json:"test"`
+}
+
+type PhoneLanguage struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// PhoneSpeaks sets the language in which the client gets messages.
+type PhoneSpeaks struct {
+	Token    string `json:"token"`
+	Language string `json:"language"`
 }
 
 // PhoneToken names a session.

@@ -36,7 +36,7 @@ export function appCode(key: string, steps = 0) {
 }
 
 /** The other administrator of this screen size, who approves what the first one asks. */
-export const second = () => `test-results/${test.info().project.name}-second.json`;
+export const second = () => `test-results/${test.info().project.name.replace(/^app$/, 'computer')}-second.json`;
 
 /** Sends a form for approval and gives the id of the request. */
 export async function send(page: Page, form: Page | Locator = page) {

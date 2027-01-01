@@ -24,9 +24,9 @@ within() { # seconds, command
 
 echo "1. nobody has a lasting password, and the worker keeps the audit trail"
 answers || fail "no answer"
-[ "$(sql "SELECT count(*) FROM pg_roles WHERE rolcanlogin AND rolvaliduntil IS NULL AND rolname NOT IN ('postgres', 'core_sample_vault', 'message_sample_vault', 'partner_sample_vault')")" = 0 ] || fail "lasting login"
+[ "$(sql "SELECT count(*) FROM pg_roles WHERE rolcanlogin AND rolvaliduntil IS NULL AND rolname NOT IN ('postgres', 'core_sample_vault', 'message_sample_vault', 'partner_sample_vault', 'client_sample_vault')")" = 0 ] || fail "lasting login"
 [ "$(sql "SELECT count(*) FROM pg_stat_activity WHERE datname = 'core_sample' AND usename LIKE 'v-approle-core-sam%'")" -gt 0 ] || fail "logins are not from the Vault"
-[ ! -e "$BINAS_HOME/dev/vault/core_sample" ] && [ ! -e "$BINAS_HOME/dev/vault/message_sample" ] && [ ! -e "$BINAS_HOME/dev/vault/partner_sample" ] || fail "the first password of the Vault is still there"
+[ ! -e "$BINAS_HOME/dev/vault/core_sample" ] && [ ! -e "$BINAS_HOME/dev/vault/message_sample" ] && [ ! -e "$BINAS_HOME/dev/vault/partner_sample" ] && [ ! -e "$BINAS_HOME/dev/vault/client_sample" ] || fail "the first password of the Vault is still there"
 [ "$(sql "SELECT count(*) FROM platform.audit_check WHERE problems = '[]'")" = 1 ] || fail "the trail was not checked"
 [ "$(sql "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = relnamespace WHERE nspname IN ('platform', 'organisation') AND pg_get_userbyid(relowner) <> 'core_sample_owner'")" = 0 ] || fail "a table belongs to a login that will end"
 

@@ -168,6 +168,7 @@ var username = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{3,39}$`)
 // it chooses counts only after staff saw the ID and the face.
 func (m *Module) Joins(ctx context.Context, i *program.Institution, in inside.PhoneJoin) (out inside.PhoneTry, err error) {
 	return m.begin(ctx, i, in.Key, in.Phone, in.Origin, inside.SignsJoin, in.Proof, []string{in.Account, in.Username}, func(k *personal.Keys, a *attempt) error {
+		a.language = in.Language
 		if err := m.tries(ctx, i.Pool, a.phone, uuid.Nil, coreapi.UseJoin); err != nil {
 			return err
 		}
@@ -259,6 +260,7 @@ func (m *Module) wrongJoin(ctx context.Context, q database.Querier, a *attempt, 
 // NewPhone begins for a client who knows user name and password.
 func (m *Module) NewPhone(ctx context.Context, i *program.Institution, in inside.PhoneNew) (out inside.PhoneTry, err error) {
 	return m.begin(ctx, i, in.Key, in.Phone, in.Origin, inside.SignsNewPhone, in.Proof, []string{in.Username}, func(k *personal.Keys, a *attempt) error {
+		a.language = in.Language
 		if err := m.tries(ctx, i.Pool, a.phone, uuid.Nil, coreapi.UseNewPhone); err != nil {
 			return err
 		}
@@ -297,6 +299,7 @@ type attempt struct {
 	password     string
 	code         string // the kind of the SMS
 	number       string
+	language     string // as the phone is set; empty: as the client is
 }
 
 // begin does what every way in has in common, and sends the code.
@@ -335,14 +338,19 @@ func (m *Module) begin(ctx context.Context, i *program.Institution, key []byte, 
 }
 
 func (m *Module) start(ctx context.Context, i *program.Institution, k *personal.Keys, a attempt) (out inside.PhoneTry, err error) {
+	if speaks, err := ofApp(ctx, i.Pool, a.language); err != nil {
+		return out, err
+	} else if !speaks {
+		a.language = ""
+	}
 	if a.id, err = uuid.NewV7(); err != nil {
 		return out, err
 	}
 	token, hash := secret()
 	a.step = inside.StepCode
 	if _, err = i.Pool.Exec(ctx, `
-		INSERT INTO devices.attempt (id, token, kind, step, client_id, phone_id, registration_id, username, password, ends_at) VALUES ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), clock_timestamp() + $10::interval)`,
-		a.id, hash, a.kind, a.step, a.client, a.phone, a.registration, a.username, a.password, attemptLives); err != nil {
+		INSERT INTO devices.attempt (id, token, kind, step, client_id, phone_id, registration_id, username, password, language, ends_at) VALUES ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''), nullif($9, ''), nullif($10, ''), clock_timestamp() + $11::interval)`,
+		a.id, hash, a.kind, a.step, a.client, a.phone, a.registration, a.username, a.password, a.language, attemptLives); err != nil {
 		return out, err
 	}
 	if out, err = m.sends(ctx, i, k, a); err != nil {
@@ -362,6 +370,9 @@ func (m *Module) sends(ctx context.Context, i *program.Institution, k *personal.
 	if mobile.Reveal() == "" {
 		return out, noMobile
 	}
+	if a.language != "" {
+		language = a.language
+	}
 	sent, err := access.SendCode(ctx, m.Messages, i, access.Person{Kind: change.Client, ID: a.client}, codeOf[a.kind], mobile, language)
 	switch {
 	case errors.Is(err, access.ErrTooManyCodes):
@@ -373,9 +384,9 @@ func (m *Module) sends(ctx context.Context, i *program.Institution, k *personal.
 }
 
 func attempts(ctx context.Context, q database.Querier, token, lock string) (a attempt, err error) {
-	err = q.QueryRow(ctx, `SELECT a.id, a.kind, a.step, a.client_id, a.phone_id, a.registration_id, coalesce(a.username, ''), p.number
+	err = q.QueryRow(ctx, `SELECT a.id, a.kind, a.step, a.client_id, a.phone_id, a.registration_id, coalesce(a.username, ''), p.number, coalesce(a.language, '')
 		FROM devices.attempt a JOIN devices.phone p ON p.id = a.phone_id WHERE a.token = $1 AND a.ends_at > clock_timestamp() `+lock, hashed(token)).
-		Scan(&a.id, &a.kind, &a.step, &a.client, &a.phone, &a.registration, &a.username, &a.number)
+		Scan(&a.id, &a.kind, &a.step, &a.client, &a.phone, &a.registration, &a.username, &a.number, &a.language)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = noTry
 	}

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, Mark, NightSky, Rosette, Waves, type IconName } from './art/Art';
 import { Tap } from './parts';
 import { Txt } from './text';
+import { t } from '@binas/languages';
 import { color, isLight } from './theme';
 
 export type BarAction = { icon: IconName; label: string; onPress: () => void; badge?: number };
@@ -61,7 +62,7 @@ function LightScreen({ title, onBack, actions = [], hero, quick, children, tabs,
       {home ? <View style={{ height: inset.top, backgroundColor: color.night }} /> : (
         <View style={{ paddingTop: inset.top, backgroundColor: onBack ? color.white : color.ground, borderBottomWidth: onBack ? 1 : 0, borderBottomColor: color.line }}>
           <View style={{ height: onBack ? LIGHT_BAR : 64, flexDirection: 'row', alignItems: 'center', gap: onBack ? 2 : 10, paddingLeft: onBack ? 6 : 16, paddingRight: 6 }}>
-            {onBack ? <Tap onPress={onBack} label="Back" to={0.88} style={side}><Icon name="arrow-left" size={29} one={color.ink} /></Tap> : <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: color.deep, alignItems: 'center', justifyContent: 'center' }}><Mark size={24} stroke={color.white} /></View>}
+            {onBack ? <Tap onPress={onBack} label={t('Back')} to={0.88} style={side}><Icon name="arrow-left" size={29} one={color.ink} /></Tap> : <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: color.deep, alignItems: 'center', justifyContent: 'center' }}><Mark size={24} stroke={color.white} /></View>}
             <Txt accessibilityRole="header" numberOfLines={1} w="semi" size={onBack ? 18.5 : 25} line={1.25} style={{ flex: 1 }}>{title}</Txt>
             {actions.map((a) => <BarButton key={a.label} {...a} ink />)}
           </View>
@@ -69,7 +70,7 @@ function LightScreen({ title, onBack, actions = [], hero, quick, children, tabs,
       )}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Animated.ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: inset.bottom + (tabs ? 100 : 24) }}>
-          {home && hero ? <View style={{ backgroundColor: color.night, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingHorizontal: 18, paddingTop: onBack ? 0 : 12, paddingBottom: quick ? 66 : 24 }}>{onBack ? <View style={{ marginLeft: -12 }}><Tap onPress={onBack} label="Back" to={0.88} style={side}><Icon name="arrow-left" size={29} tone="onDark" /></Tap></View> : null}{hero}</View> : null}
+          {home && hero ? <View style={{ backgroundColor: color.night, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, paddingHorizontal: 18, paddingTop: onBack ? 0 : 12, paddingBottom: quick ? 66 : 24 }}>{onBack ? <View style={{ marginLeft: -12 }}><Tap onPress={onBack} label={t('Back')} to={0.88} style={side}><Icon name="arrow-left" size={29} tone="onDark" /></Tap></View> : null}{hero}</View> : null}
           <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }}>
             {home && quick ? <View style={{ marginTop: -66, backgroundColor: color.white, borderRadius: 18, borderWidth: 1, borderColor: color.line, paddingVertical: 12, paddingHorizontal: 6 }}>{quick}</View> : null}
             {!home && hero ? <View style={{ backgroundColor: color.night, borderRadius: 18, padding: 18, overflow: 'hidden' }}>{hero}</View> : null}
@@ -111,7 +112,7 @@ function FancyScreen({ title, onBack, actions = [], hero, quick, children, tabs,
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: inset.top, pointerEvents: 'box-none' }}>
           <Animated.View style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: color.night }, cover]}><NightSky /></Animated.View>
           <View style={{ height: BAR, flexDirection: 'row', alignItems: 'center', paddingHorizontal: onBack ? 8 : 20 }}>
-            {onBack ? <Tap onPress={onBack} label="Back" to={0.88} style={side}><Icon name="arrow-left" size={36} tone="onDark" /></Tap> : <View style={{ marginRight: 12 }}><Mark size={28} /></View>}
+            {onBack ? <Tap onPress={onBack} label={t('Back')} to={0.88} style={side}><Icon name="arrow-left" size={36} tone="onDark" /></Tap> : <View style={{ marginRight: 12 }}><Mark size={28} /></View>}
             <Txt accessibilityRole="header" numberOfLines={1} w={onBack ? 'medium' : 'display'} size={onBack ? 17 : 26} c={color.white} center={!!onBack} style={{ flex: 1 }}>{title}</Txt>
             {actions.map((a) => <BarButton key={a.label} {...a} />)}
             {onBack && !actions.length ? <View style={side} /> : null}
@@ -137,7 +138,7 @@ export function DarkPage({ children, onBack }: { children: ReactNode; onBack?: (
       <NightSky />
       <View style={{ position: 'absolute', top: -250, left: 0, right: 0, alignItems: 'center' }}><Rosette size={400} opacity={0.34} /></View>
       <View style={{ flex: 1, paddingTop: inset.top + 12, paddingBottom: inset.bottom + 14, paddingHorizontal: 20 }}>{children}</View>
-      {onBack ? <View style={{ position: 'absolute', top: inset.top + 6, left: 8 }}><Tap onPress={onBack} label="Back" style={side}><Icon name="arrow-left" size={36} tone="onDark" /></Tap></View> : null}
+      {onBack ? <View style={{ position: 'absolute', top: inset.top + 6, left: 8 }}><Tap onPress={onBack} label={t('Back')} style={side}><Icon name="arrow-left" size={36} tone="onDark" /></Tap></View> : null}
     </View>
   );
 }

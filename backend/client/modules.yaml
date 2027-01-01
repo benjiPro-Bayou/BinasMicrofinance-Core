@@ -1,0 +1,8 @@
+# Which module of the program for clients may call which. The automatic check
+# (tools/checkcode) refuses anything else.
+# How often an address may ask before anybody signed in.
+guard: []
+# What a client chose for the own app.
+settings: []
+# The door through which the app asks. What is asked, the core decides.
+door: [guard, settings]
