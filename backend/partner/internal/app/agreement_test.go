@@ -21,16 +21,19 @@ func TestTheAgreementForPartners(t *testing.T) {
 	if err := doc.Validate(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	p := withTheirs(t, everything)
+	all := everything
+	all.May = append(slices.Clone(all.May), "order")
+	p := withTheirs(t, all)
 	for path, item := range doc.Paths.Map() {
 		for method := range item.Operations() {
-			code, _ := p.send(method, "/ETSW/live"+strings.ReplaceAll(path, "{reference}", "T-1"), "x", nil)
+			code, _ := p.send(method, "/ETSW/live"+strings.NewReplacer("{reference}", "T-1", "{number}", "R-1").Replace(path), "x", nil)
 			if want := map[string]int{"GET": 200, "POST": 400}[method]; code != want && path != "/balance" {
 				t.Errorf("%s %s: status %d, want %d", method, path, code, want)
 			}
 		}
 	}
-	for name, value := range map[string]any{"PartnerAsksName": inside.PartnerAsksName{}, "PartnerHearsName": inside.PartnerHearsName{}, "PartnerArrival": inside.PartnerArrival{}, "PartnerReturn": inside.PartnerReturn{}, "PartnerArrived": inside.PartnerArrived{}, "PartnerBalance": inside.PartnerBalance{}, "Refusal": inside.Refusal{}} {
+	for name, value := range map[string]any{"PartnerAsksName": inside.PartnerAsksName{}, "PartnerHearsName": inside.PartnerHearsName{}, "PartnerArrival": inside.PartnerArrival{}, "PartnerReturn": inside.PartnerReturn{}, "PartnerArrived": inside.PartnerArrived{}, "PartnerBalance": inside.PartnerBalance{}, "Refusal": inside.Refusal{},
+		"PartnerAsksPerson": inside.PartnerAsksPerson{}, "PartnerHearsPerson": inside.PartnerHearsPerson{}, "PartnerOrder": inside.PartnerOrder{}, "PartnerOrderState": inside.PartnerOrderState{}} {
 		var ours, theirs []string
 		for f := range reflect.TypeOf(value).Fields() {
 			if n, _, _ := strings.Cut(f.Tag.Get("json"), ","); n != "-" && n != "" && n != "test" { // the address says what is a test
