@@ -163,6 +163,7 @@ export function placeOf(action: string, record?: string, fresh?: boolean, kind?:
   if (action === 'ledger.entry.reverse') return '/accounting/entries';
   if (action === 'counter.payment.undo' || action === 'counter.cheque.end') return `${cash[action]}/${address?.match(/\/(?:payments|cheques)\/([^/?]+)/)?.[1] ?? record ?? ''}`;
   if (action.startsWith('remittances.')) return placeOfRemittances(action, record ?? '', address);
+  if (action === 'payments.payment.make' && address?.endsWith('/bills/payments')) return '/teller/bills/pay';
   if (/^payments\.(return|dispute|settlement|difference)\./.test(action)) return placeOfPartners(action, record ?? '', fresh, kind, address);
   if (cash[action]) return `${cash[action]}${action === 'cash.drawer.save' && record && !fresh ? `/${record}` : ''}`;
   const name = action.split('.').slice(0, 2).join('.');

@@ -21,7 +21,7 @@ export function Made({ id }: { id: string }) {
           <PageHead title={`Settlement ${s.reference}`} crumb={<Link href={`${home}/${s.partner.id}`}>{s.partner.name}</Link>} />
           <Card title={isNothing(s.net) ? 'Nothing had to move' : `${s.we_pay ? 'We paid' : 'The partner paid'} ${sum(s.moved)}`}>
             <Details items={[
-              ['Payments of our clients', sum(s.paid)], ['Given back by the partner', sum(s.given_back)], ['Money that came', sum(s.came)], ['Sent back to its sender', sum(s.sent_back)], ['Together', sum(s.net)],
+              ['Payments of our clients', sum(s.paid)], ['Given back by the partner', sum(s.given_back)], ['Money that came', sum(s.came)], ['Sent back to its sender', sum(s.sent_back)], ...(isNothing(s.commission) ? [] : [['Our commission, kept', sum(s.commission)] as [string, string]]), ['Together', sum(s.net)],
               ...(isNothing(s.differs) ? [] : [['On the account for differences', sum(s.differs)] as [string, string]]),
               ['Until', fullTime(s.until)], ['Written down', `${fullTime(s.at)}, ${s.by}`], ...(s.note ? [['Note', s.note] as [string, string]] : []), ['Entry', <Link key="e" href={`/accounting/entries/${s.entry}`}>See the entry</Link>],
             ]} />

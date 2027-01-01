@@ -223,10 +223,6 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 	if err != nil {
 		return out, err
 	}
-	// The client said yes to a sum, and only that one is taken.
-	if total, err := money.ParseDecimal(in.Total); err != nil || !total.Equal(o.cost.total()) {
-		return out, httpapi.Wrong("total", "cost_changed", "this costs "+o.cost.currency.Code()+" "+o.cost.text(o.cost.total())+" now; tell the client and ask again")
-	}
 	name := value(in.Name)
 	if partners.Service(o.way.Settings, coreapi.ServiceNameCheck) != nil {
 		if name, err = checked(ctx, tx, keys, in.CheckId, a.bank.Id, number); err != nil {
@@ -234,6 +230,25 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		}
 	} else if name == "" {
 		return out, httpapi.Wrong("name", "field_missing", "who gets the money?")
+	}
+	return m.place(ctx, tx, keys, c, desk, from, a, o, goal{number: number, name: name, title: a.bank.Name, total: in.Total, note: in.Note, signed: in.SignedBy})
+}
+
+// goal is where a payment goes.
+type goal struct {
+	number, name string
+	title        string // the bank or the biller
+	total        string // to which the client said yes
+	note         *string
+	signed       *[]uuid.UUID
+	bill         *bill
+}
+
+// place books a payment and hands it to the background work.
+func (m *Module) place(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c change.Record, desk counter.Place, from accounts.Brief, a ask, o option, g goal) (out coreapi.PartnerPaymentMade, err error) {
+	// The client said yes to a sum, and only that one is taken.
+	if total, err := money.ParseDecimal(g.total); err != nil || !total.Equal(o.cost.total()) {
+		return out, httpapi.Wrong("total", "cost_changed", "this costs "+o.cost.currency.Code()+" "+o.cost.text(o.cost.total())+" now; tell the client and ask again")
 	}
 	if out.Id, err = uuid.NewV7(); err != nil {
 		return out, err
@@ -249,21 +264,29 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 	if err != nil {
 		return out, err
 	}
-	b, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: from.ID, Kind: coreapi.MoveTransfer, Amount: o.cost.arrives.Neg(), Source: accounts.OutsidePayment, SourceID: out.Id, Lines: sides, Signed: in.SignedBy,
-		What: "payment to " + a.bank.Name, Note: value(in.Note), Fee: o.cost.fee, Tax: o.cost.tax, OwnFee: true, Reference: out.Reference, Channel: a.channel, Office: desk.Office})
+	b, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: from.ID, Kind: coreapi.MoveTransfer, Amount: o.cost.arrives.Neg(), Source: accounts.OutsidePayment, SourceID: out.Id, Lines: sides, Signed: g.signed,
+		What: "payment to " + g.title, Note: value(g.note), Fee: o.cost.fee, Tax: o.cost.tax, OwnFee: true, Reference: out.Reference, Channel: a.channel, Office: desk.Office})
 	if err != nil {
 		return out, err
 	}
-	sealed, err := keys.Seal(numberPlace, out.Id.String(), personal.New(number))
+	sealed, err := keys.Seal(numberPlace, out.Id.String(), personal.New(g.number))
 	if err != nil {
 		return out, err
 	}
-	end := number[max(0, len(number)-4):]
+	end := g.number[max(0, len(g.number)-4):]
+	var bank *uuid.UUID
+	var found []byte
+	paper := bill{}
+	if g.bill == nil {
+		bank = &a.bank.Id
+	} else {
+		paper, found = *g.bill, keys.SearchValue(billPlace, g.number)
+	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id)
-		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25))`,
-		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, a.bank.Id, a.channel, desk.Office, from.Office, c.Actor.ID, from.ID, from.Client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
-		sealed, end, name, in.Note, b.ID, c.BusinessDate, c.ID); err != nil {
+		INSERT INTO payments.payment (id, reference, state, partner_id, settings_number, service, bank_id, channel, office_id, home_id, user_id, account_id, client_id, currency, amount, arrives, fee, tax, partner_fee, number, number_end, name, note, next_at, entry_id, business_date, change_id, request_id, bill_key, bill_reference, bill_period, bill_due, late_charge, number_found)
+		VALUES ($1, $2, 'approved', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, now(), $23, $24, $25, (SELECT approval_id FROM platform.change WHERE id = $25), $26, $27, $28, $29, $30, $31)`,
+		out.Id, out.Reference, o.way.Partner.Id, o.way.Number, a.service, bank, a.channel, desk.Office, from.Office, c.Actor.ID, from.ID, from.Client, from.Currency, a.amount, o.cost.arrives, o.cost.fee, o.cost.tax, o.cost.partner,
+		sealed, end, g.name, g.note, b.ID, c.BusinessDate, c.ID, orNone(paper.key), paper.reference, paper.period, paper.due, paper.charge, found); err != nil {
 		return out, err
 	}
 	if err := note(ctx, tx, out.Id, o.way.Partner.Id, coreapi.StepBooked, ""); err != nil {
@@ -277,9 +300,12 @@ func (m *Module) make(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c cha
 		return out, err
 	}
 	told := map[string]any{"name": known[from.ID].Name, "account": from.Number, "amount": from.Currency + " " + o.cost.text(a.amount), "fee": from.Currency + " " + o.cost.text(o.cost.fee.Add(o.cost.tax)), "total": from.Currency + " " + o.cost.text(o.cost.total()),
-		"to": a.bank.Name + ", ••" + end, "receiver": name, "partner": o.way.Partner.Name, "reference": out.Reference, "identity": "The teller compared the ID and the signature"}
-	if in.Note != nil {
-		told["note"] = *in.Note
+		"to": g.title + ", ••" + end, "receiver": g.name, "partner": o.way.Partner.Name, "reference": out.Reference, "identity": "The teller compared the ID and the signature"}
+	if g.note != nil {
+		told["note"] = *g.note
+	}
+	if paper.reference != nil {
+		told["bill"] = *paper.reference
 	}
 	if desk.Office != from.Office {
 		told["client of another branch"] = true

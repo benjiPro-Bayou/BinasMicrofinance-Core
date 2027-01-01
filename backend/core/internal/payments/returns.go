@@ -101,7 +101,7 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 		return id, err
 	}
 	booked, err := m.Accounts.Book(reach.Without(ctx), tx, c, accounts.Other{Account: p.Account, Kind: coreapi.MoveTransfer, Amount: b.amount, Source: "payments.given_back", SourceID: id, Lines: side, Owed: true,
-		What: "a payment to another bank was given back", Note: b.reason, Reference: p.Reference, Channel: coreapi.ChannelPartner, Office: p.Home})
+		What: "a payment to " + p.to() + " was given back", Note: b.reason, Reference: p.Reference, Channel: coreapi.ChannelPartner, Office: p.Home})
 	if err != nil {
 		return id, err
 	}
@@ -121,6 +121,9 @@ func (m *Module) takeBack(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c
 		moves = b.amount
 	}
 	if err := m.changePot(ctx, tx, keys, w, pot, moves, decimal.Zero); err != nil {
+		return id, err
+	}
+	if err := billBack(ctx, tx, p, b.amount); err != nil {
 		return id, err
 	}
 	if err := note(ctx, tx, p.ID, p.Partner, coreapi.StepReturned, b.reason); err != nil {

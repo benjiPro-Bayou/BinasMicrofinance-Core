@@ -10,7 +10,7 @@ export function Payments() {
   return (
     <>
       <PageHead title="To another bank">{makes('payments.payment.make') && <ButtonLink look="main" href="/teller/other-bank/send">Send money</ButtonLink>}</PageHead>
-      <PaymentList page={bankPaymentPage} />
+      <PaymentList page={bankPaymentPage} service="send" />
     </>
   );
 }

@@ -5,7 +5,7 @@ import type { Workspace } from '@binas/ui-web';
 
 /** The approved menus of the branch portal. `waits` says what brings a page; the piece that builds the page takes it away. */
 const loans = 'Loans';
-const [bills, salaries, companies, exchange] = ['Payments to partners', 'Salaries', 'Companies', 'Currency exchange'];
+const [salaries, companies, exchange] = ['Salaries', 'Companies', 'Currency exchange'];
 
 export const branch: Workspace[] = [
   { id: 'teller', name: 'Teller', work: 'cash.counter.open', color: '#0C5A94', sections: [
@@ -19,7 +19,7 @@ export const branch: Workspace[] = [
       { name: 'Collection sheets', path: '/teller/collection-sheets', sees: ['collections.sheet.receive'] },
       { name: 'Transfer', path: '/teller/transfer', sees: ['counter.transfer.make'] },
       { name: 'To another bank', path: '/teller/other-bank', sees: ['payments.payment.view'] },
-      { name: 'Bills', path: '/teller/bills', waits: bills },
+      { name: 'Bills', path: '/teller/bills', sees: ['payments.payment.view'] },
       { name: 'Exchange', path: '/teller/exchange', waits: exchange },
       { name: 'Cash salary', path: '/teller/cash-salary', waits: salaries },
       { name: 'Remittance', path: '/teller/remittance', sees: ['remittances.remittance.view'] },

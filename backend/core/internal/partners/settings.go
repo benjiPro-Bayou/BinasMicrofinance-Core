@@ -386,6 +386,11 @@ func checkFees(f coreapi.PartnerFees, currency money.Currency) error {
 	return nil
 }
 
+func readsAmount(s *coreapi.PartnerSettings) bool {
+	v := Service(*s, coreapi.ServiceNameCheck)
+	return v != nil && (s.Connection.Type == coreapi.ConnectSimulator || slices.ContainsFunc(v.Reads, func(r coreapi.PartnerRead) bool { return r.What == coreapi.ReadAmount }))
+}
+
 func checkBills(s *coreapi.PartnerSettings, currency money.Currency) error {
 	on := slices.ContainsFunc(s.Services, func(v coreapi.PartnerService) bool { return v.IsOn && v.Service == coreapi.ServiceBill })
 	b := s.Bills
@@ -407,6 +412,11 @@ func checkBills(s *coreapi.PartnerSettings, currency money.Currency) error {
 		return httpapi.Wrong("settings.bills.most", "limits_order", "the largest payment is below the smallest")
 	case b.Late == coreapi.LateCharge && (charge == nil || !charge.IsPositive()):
 		return httpapi.Wrong("settings.bills.late_charge", "field_missing", "how much is charged for a late bill?")
+	case on && b.Arrives == coreapi.BillsLive && !readsAmount(s):
+		return wrong("settings.bills.arrives", "a bill is read live with the name check, so that service has to be on and read the amount")
+	// What lies ready is paid bill by bill, so there is no settlement to keep it at.
+	case on && s.Fees.CommissionKept && positive(s.Fees.CommissionPercent) && s.Money.Out != coreapi.SettleNet && s.Money.Out != coreapi.SettleEach:
+		return wrong("settings.fees.commission_kept", "the commission is kept at the settlement, and with this kind of money there is none")
 	// Without the bill nobody knows its exact amount.
 	case b.Arrives == coreapi.BillsNone && b.Amount != coreapi.BillAny:
 		return wrong("settings.bills.amount", "without bills the client chooses the amount")

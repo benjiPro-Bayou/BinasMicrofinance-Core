@@ -1351,3 +1351,26 @@ Limits:
 - Nobody is reminded when the settlement time of a partner has come.
 - The report must have our column names. Reports in the own form of a partner have to be changed first.
 - Payments that ended before this version have no moment of their end. There are none in a live system.
+
+## 3A Partners, the sixth part: bills
+
+Bills of power, water, schools and others, paid from the account of a client at the counter. Pages: Counter, Bills in the
+branch portal, and Accounting, Billers in the office portal. The file of a biller is loaded as "Open bills of a biller".
+Decision 48 says why it is built like this.
+
+| Criterion | Proven by | Limits |
+|---|---|---|
+| A3.4 name, amount, due date and fee are shown before money is taken, and the receipt has the reference of the biller | `TestBillReadLive`, `cash.spec.ts` | From an account. Cash of visitors comes with 3G |
+| A8.10 a bill that was paid cannot be paid again | `TestBillReadLive`, `TestBillsOfAFile` | In the channels that exist now |
+| A19.18 each of the three ways works | `TestBillReadLive`, `TestBillsOfAFile` | With a biller that we play ourselves |
+| A19.19 a wrong number, or a part, extra or late payment that the biller does not allow, is refused before the payer is charged | `TestBillReadLive`, `TestBillRules` | |
+| A19.20 50,000.00 less 200.00 gives 49,800.00 for the biller, less our commission | `TestBillSettlement` | |
+| A19.21 a bill that comes back after the settlement is taken off the next one, and the payer has the money once | `TestBillSettlement` | |
+
+Limits:
+
+- No contract with a biller exists, so no real biller was ever asked.
+- The name of the customer number is in English only. The other languages come with the menus (3B).
+- There is no tax on our commission yet. An accountant has to say whether there is one.
+- There is no last day after the due date. A biller takes late bills, with or without a charge, or refuses them.
+- Files are loaded by hand. Files over SFTP are not built yet.

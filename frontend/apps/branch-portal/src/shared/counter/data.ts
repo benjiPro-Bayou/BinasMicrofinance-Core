@@ -58,6 +58,7 @@ export const remittanceOf: typeof paymentOf = (request, signal) => core.GET('/re
 export const remittancePage = (id: string) => `/teller/remittance/${id}`;
 export const bankPaymentOf: typeof paymentOf = (request, signal) => core.GET('/partner-payments', { params: { query: { request } }, signal });
 export const bankPaymentPage = (id: string) => `/teller/other-bank/${id}`;
+export const billPage = (id: string) => `/teller/bills/${id}`;
 export const receiptPage = (id: string) => `/teller/transactions/${id}`;
 /** Whether cash came into the drawer. A deposit that is taken back goes out. */
 export const cameIn = (p: Payment) => (p.kind === 'deposit' || p.kind === 'loan') !== p.amount.startsWith('-');

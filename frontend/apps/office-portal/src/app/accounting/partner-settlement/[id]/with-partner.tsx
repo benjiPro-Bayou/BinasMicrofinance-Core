@@ -59,6 +59,8 @@ function Open({ id }: { id: string }) {
             { name: 'Payments', right: true, cell: (l) => l.pieces },
             { name: 'Amount', right: true, cell: (l) => money({ currency: u.currency, amount: l.amount }) },
           ]} />
+          {!isNothing(u.commission) && <p>We keep <strong className="num">{money({ currency: u.currency, amount: u.commission })}</strong> of the bills as our commission.</p>}
+          {!isNothing(u.commission_apart) && <p>The biller pays us <strong className="num">{money({ currency: u.currency, amount: u.commission_apart })}</strong> commission apart from this.</p>}
           {!open && <Fields><TextField label="Only up to this time" type="datetime-local" value={until} onChange={(e) => setUntil(e.target.value)} hint="Empty means everything until now" /></Fields>}
         </Card>
         {u.waits && !open ? <Note tone="wait"><SentForApproval of={u.waits} /></Note> : u.lines.length > 0 && makes(right) && (open

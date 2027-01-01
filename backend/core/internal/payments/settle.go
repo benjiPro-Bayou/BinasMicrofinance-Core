@@ -31,6 +31,7 @@ type left struct {
 	out                    bool // on the clearing account for money that goes out
 	pieces                 int
 	sum                    decimal.Decimal
+	bills                  decimal.Decimal // of that, without what the partner takes
 	what                   coreapi.PartnerSettledWhat
 	payments, came, backed []uuid.UUID
 }
@@ -38,18 +39,18 @@ type left struct {
 // open gives what ended up to a moment and is not settled.
 func open(ctx context.Context, q database.Querier, partner uuid.UUID, currency string, until time.Time, hold string) (list []left, err error) {
 	rows, err := q.Query(ctx, `
-		WITH p AS MATERIALIZED (SELECT id, settings_number, service, arrives + partner_fee AS amount FROM payments.payment WHERE partner_id = $1 AND currency = $2 AND NOT settled AND state = 'paid' AND ended_at <= $3`+hold+`),
+		WITH p AS MATERIALIZED (SELECT id, settings_number, service, arrives, arrives + partner_fee AS amount FROM payments.payment WHERE partner_id = $1 AND currency = $2 AND NOT settled AND state = 'paid' AND ended_at <= $3`+hold+`),
 			a AS MATERIALIZED (SELECT id, settings_number, amount FROM payments.arrival WHERE partner_id = $1 AND currency = $2 AND NOT settled AND uuid_extract_timestamp(id) <= $3`+hold+`),
 			g AS MATERIALIZED (SELECT id, payment_id, amount FROM payments.given_back WHERE partner_id = $1 AND NOT settled AND uuid_extract_timestamp(id) <= $3`+hold+`)
-		SELECT CASE service WHEN 'reverse' THEN 'sent_back' ELSE 'paid' END, settings_number, count(*), sum(amount)::numeric, array_agg(id) FROM p GROUP BY 1, 2
-		UNION ALL SELECT 'came', settings_number, count(*), sum(amount)::numeric, array_agg(id) FROM a GROUP BY 2
-		UNION ALL SELECT 'given_back', x.settings_number, count(*), sum(g.amount)::numeric, array_agg(g.id) FROM g JOIN payments.payment x ON x.id = g.payment_id WHERE x.currency = $2 GROUP BY 2`, partner, currency, until)
+		SELECT CASE service WHEN 'reverse' THEN 'sent_back' ELSE 'paid' END, settings_number, count(*), sum(amount)::numeric, array_agg(id), coalesce(sum(arrives) FILTER (WHERE service = 'bill'), 0)::numeric FROM p GROUP BY 1, 2
+		UNION ALL SELECT 'came', settings_number, count(*), sum(amount)::numeric, array_agg(id), 0::numeric FROM a GROUP BY 2
+		UNION ALL SELECT 'given_back', x.settings_number, count(*), sum(g.amount)::numeric, array_agg(g.id), coalesce(sum(g.amount) FILTER (WHERE x.service = 'bill'), 0)::numeric FROM g JOIN payments.payment x ON x.id = g.payment_id WHERE x.currency = $2 GROUP BY 2`, partner, currency, until)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (l left, err error) {
 		var ids []uuid.UUID
-		err = r.Scan(&l.what, &l.settings, &l.pieces, &l.sum, &ids)
+		err = r.Scan(&l.what, &l.settings, &l.pieces, &l.sum, &ids, &l.bills)
 		switch l.what {
 		case coreapi.SettledCame:
 			l.came = ids
@@ -70,6 +71,17 @@ func (l left) owed() decimal.Decimal {
 		return l.sum.Neg()
 	}
 	return l.sum
+}
+
+// commission is what the biller leaves to us for its bills, by the settings with
+// which they were paid. What came back costs the biller nothing.
+func (l left) commission(w partners.Way, currency money.Currency) (d decimal.Decimal, kept bool, err error) {
+	percent, err := money.ParseDecimal(w.Settings.Fees.CommissionPercent)
+	d = l.bills.Mul(percent).Shift(-2).Round(int32(currency.Decimals()))
+	if l.what == coreapi.SettledGivenBack {
+		d = d.Neg()
+	}
+	return d, w.Settings.Fees.CommissionKept, err
 }
 
 func sumOf(list []left) (net decimal.Decimal, pieces int, of map[coreapi.PartnerSettledWhat]coreapi.PartnerSettledLine, sums map[coreapi.PartnerSettledWhat]decimal.Decimal) {
@@ -105,6 +117,23 @@ func Unsettled(ctx context.Context, q database.Querier, id uuid.UUID, until *tim
 		return out, err
 	}
 	net, _, of, sums := sumOf(list)
+	var commission, apart decimal.Decimal
+	for _, l := range list {
+		of, err := partners.Of(ctx, q, id, l.settings)
+		if err != nil {
+			return out, err
+		}
+		d, kept, err := l.commission(of, currency)
+		if err != nil {
+			return out, err
+		}
+		if kept {
+			commission = commission.Add(d)
+		} else {
+			apart = apart.Add(d)
+		}
+	}
+	net = net.Sub(commission)
 	text := func(d decimal.Decimal) string { return d.StringFixed(int32(currency.Decimals())) }
 	for _, what := range settledOrder {
 		if l, there := of[what]; there {
@@ -112,6 +141,7 @@ func Unsettled(ctx context.Context, q database.Querier, id uuid.UUID, until *tim
 			out.Lines = append(out.Lines, l)
 		}
 	}
+	out.Commission, out.CommissionApart = text(commission), text(apart)
 	out.Net, out.WePay = text(net.Abs()), net.IsPositive()
 	out.Differences, err = countDifferences(ctx, q, id)
 	return out, err
@@ -160,7 +190,7 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err != nil {
 		return err
 	}
-	now, pieces, _, sums := sumOf(list)
+	gross, pieces, _, sums := sumOf(list)
 	if pieces == 0 {
 		return problem("nothing_open", "nothing is open with "+w.Partner.Name)
 	}
@@ -169,7 +199,27 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	} else {
 		net, moved = net.Neg(), moved.Neg()
 	}
-	if !now.Equal(net) {
+	ways := map[int]partners.Way{}
+	var commission decimal.Decimal // that we keep now
+	income := map[int]decimal.Decimal{}
+	for _, l := range list {
+		of, there := ways[l.settings]
+		if !there {
+			if of, err = partners.Of(ctx, tx, id, l.settings); err != nil {
+				return err
+			}
+			ways[l.settings] = of
+		}
+		d, kept, err := l.commission(of, currency)
+		if err != nil {
+			return err
+		}
+		if kept {
+			income[l.settings] = income[l.settings].Add(d)
+			commission = commission.Add(d)
+		}
+	}
+	if !gross.Sub(commission).Equal(net) {
 		return problem("settlement_changed", "what is open changed since you looked. Look again and send it once more")
 	}
 	if net.IsZero() && !moved.IsZero() {
@@ -187,7 +237,6 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	// Each clearing account gets empty by what lies there. An older version of
 	// the settings may have had another one.
 	credits := map[uuid.UUID]decimal.Decimal{}
-	ways := map[int]partners.Way{}
 	var order []uuid.UUID
 	put := func(account uuid.UUID, credit decimal.Decimal) error {
 		if credit.IsZero() {
@@ -203,13 +252,7 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 		return nil
 	}
 	for _, l := range list {
-		of, there := ways[l.settings]
-		if !there {
-			if of, err = partners.Of(ctx, tx, id, l.settings); err != nil {
-				return err
-			}
-			ways[l.settings] = of
-		}
+		of := ways[l.settings]
 		name := coreapi.AccountClearingIn
 		if l.out {
 			name = coreapi.AccountClearingOut
@@ -227,6 +270,11 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 			if _, err := tx.Exec(ctx, `UPDATE payments.`+x.table+` SET settled = true, settlement_id = $2 WHERE id = ANY($1)`, x.ids, settlement); err != nil {
 				return err
 			}
+		}
+	}
+	for number, d := range income {
+		if err := put(ways[number].Account(coreapi.AccountCommissionIncome), d); err != nil {
+			return err
 		}
 	}
 	if err := put(w.Account(coreapi.AccountBank), moved); err != nil {
@@ -257,9 +305,9 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO payments.settlement (id, partner_id, currency, until, paid, given_back, came, sent_back, pieces, net, moved, reference, note, entry_id, user_id, business_date, change_id)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`, settlement, id, currency.Code(), in.Until, sums[coreapi.SettledPaid], sums[coreapi.SettledGivenBack], sums[coreapi.SettledCame], sums[coreapi.SettledSentBack],
-		pieces, net, moved, in.Reference, in.Note, b.ID, c.Actor.ID, c.BusinessDate, c.ID)
+	_, err = tx.Exec(ctx, `INSERT INTO payments.settlement (id, partner_id, currency, until, paid, given_back, came, sent_back, pieces, net, moved, reference, note, entry_id, user_id, business_date, change_id, commission)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`, settlement, id, currency.Code(), in.Until, sums[coreapi.SettledPaid], sums[coreapi.SettledGivenBack], sums[coreapi.SettledCame], sums[coreapi.SettledSentBack],
+		pieces, net, moved, in.Reference, in.Note, b.ID, c.Actor.ID, c.BusinessDate, c.ID, commission)
 	if database.Constraint(err) == "settlement_reference" {
 		return httpapi.Problem{Status: http.StatusConflict, Code: "settlement_twice", Field: "reference", Message: "this transfer settled something already"}
 	}
@@ -267,13 +315,16 @@ func (m *Module) Settle(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 		return err
 	}
 	pot := pot{partner: id, kind: coreapi.PotOpen, currency: currency.Code()}
-	if err := m.changePot(ctx, tx, keys, w, pot, net.Neg(), decimal.Zero); err != nil {
+	if err := m.changePot(ctx, tx, keys, w, pot, gross.Neg(), decimal.Zero); err != nil {
 		return err
 	}
 	text := func(d decimal.Decimal) string {
 		return currency.Code() + " " + d.Abs().StringFixed(int32(currency.Decimals()))
 	}
 	told := map[string]any{"name": w.Partner.Name, "amount": text(net), "at the bank": text(moved), "we pay": in.WePay, "reference": in.Reference, "payments": pieces}
+	if !commission.IsZero() {
+		told["commission that we keep"] = currency.Code() + " " + commission.StringFixed(int32(currency.Decimals()))
+	}
 	if in.Note != nil {
 		told["note"] = *in.Note
 	}
@@ -314,17 +365,18 @@ func settlements(ctx context.Context, q database.Querier, rest string, args ...a
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.Query(ctx, `SELECT id, partner_id, currency, until, paid::numeric, given_back::numeric, came::numeric, sent_back::numeric, pieces, net::numeric, moved::numeric, reference, note, entry_id, user_id, business_date FROM payments.settlement `+rest, args...)
+	rows, err := q.Query(ctx, `SELECT id, partner_id, currency, until, paid::numeric, given_back::numeric, came::numeric, sent_back::numeric, pieces, net::numeric, moved::numeric, reference, note, entry_id, user_id, business_date, commission::numeric FROM payments.settlement `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	var who, users []uuid.UUID
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (s coreapi.PartnerSettlementMade, err error) {
 		var user uuid.UUID
-		var paid, back, came, sent, net, moved decimal.Decimal
-		err = r.Scan(&s.Id, &s.Partner.Id, &s.Currency, &s.Until, &paid, &back, &came, &sent, &s.Pieces, &net, &moved, &s.Reference, &s.Note, &s.Entry, &user, &s.Day)
+		var paid, back, came, sent, net, moved, commission decimal.Decimal
+		err = r.Scan(&s.Id, &s.Partner.Id, &s.Currency, &s.Until, &paid, &back, &came, &sent, &s.Pieces, &net, &moved, &s.Reference, &s.Note, &s.Entry, &user, &s.Day, &commission)
 		text := func(d decimal.Decimal) string { return d.Abs().StringFixed(places[s.Currency]) }
 		s.At, s.Paid, s.GivenBack, s.Came, s.SentBack, s.Net, s.Moved = made(s.Id), text(paid), text(back), text(came), text(sent), text(net), text(moved)
+		s.Commission = commission.StringFixed(places[s.Currency])
 		s.WePay, s.Differs = net.IsPositive(), net.Sub(moved).StringFixed(places[s.Currency])
 		who, users = append(who, s.Partner.Id), append(users, user)
 		return s, err

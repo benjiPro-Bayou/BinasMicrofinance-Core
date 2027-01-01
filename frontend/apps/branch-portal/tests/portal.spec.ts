@@ -39,12 +39,12 @@ test('without a sign in, the branch portal asks for it and goes on to the page',
 });
 
 test('the menu of a teller shows what is still to come', async ({ page }) => {
-  await page.goto('/branch/teller');
-  await page.getByRole('link', { name: 'Bills' }).last().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bills');
-  await expect(page.getByText('It comes with: Payments to partners.')).toBeVisible();
+  await page.goto('/branch/teller/bills');
+  await page.getByRole('link', { name: 'Cash salary' }).last().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cash salary');
+  await expect(page.getByText('It comes with: Salaries.')).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Counter' });
-  await expect(tabs.getByRole('link', { name: 'Bills' })).toHaveAttribute('aria-current', 'page');
+  await expect(tabs.getByRole('link', { name: 'Cash salary' })).toHaveAttribute('aria-current', 'page');
   await tabs.getByRole('link', { name: 'Exchange' }).click();
   await expect(page).toHaveURL(/\/branch\/teller\/exchange$/);
   if (phone()) await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -134,7 +134,7 @@ for (const path of ['teller', 'teller/to-check', 'teller/deposit', 'teller/profi
 
 test('the counter can be used with very large letters', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('binas-text-size', '150'));
-  for (const path of ['teller', 'teller/deposit', 'teller/withdrawal', 'teller/remittance', 'teller/other-bank', 'supervisor/vault']) {
+  for (const path of ['teller', 'teller/deposit', 'teller/withdrawal', 'teller/remittance', 'teller/other-bank', 'teller/bills', 'supervisor/vault']) {
     await page.goto(`/branch/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.loading-line')).toHaveCount(0);

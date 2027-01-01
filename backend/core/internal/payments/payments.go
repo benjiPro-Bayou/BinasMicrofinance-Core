@@ -35,6 +35,7 @@ const (
 	// SettlementRecord is a settlement with a partner.
 	SettlementRecord = "payments.settlement"
 	ReportRecord     = "payments.report_line"
+	BillRecord       = "payments.bill"
 	DifferenceRecord = "payments.difference"
 )
 
@@ -46,6 +47,9 @@ const (
 
 // ReportRight is what somebody needs to bring in the report of a partner.
 const ReportRight action.Name = "payments.difference.solve"
+
+// BillRight is what somebody needs to bring in the bills of a biller.
+const BillRight action.Name = "payments.bill.save"
 
 func Actions() []action.Definition {
 	partner := []action.Name{"partners.partner.view"}
@@ -61,6 +65,7 @@ func Actions() []action.Definition {
 		{Name: "payments.settlement.view", Kind: action.View, Text: "See settlements with partners and differences to their reports", Needs: append([]action.Name{"payments.payment.view"}, partner...)},
 		{Name: "payments.settlement.make", Kind: action.Money, Text: "Settle with a partner", Needs: []action.Name{"payments.settlement.view"}},
 		{Name: ReportRight, Kind: action.Change, Text: "Load reports of partners and solve differences", Needs: []action.Name{"payments.settlement.view"}},
+		{Name: BillRight, Kind: action.Change, Text: "Load bills that billers send in files", Needs: []action.Name{"payments.settlement.view"}},
 		{Name: "payments.load.make", Kind: action.Money, Text: "Load money to a partner", Needs: append([]action.Name{"payments.money.view"}, partner...)},
 	}
 }
@@ -87,6 +92,7 @@ func Messages() []messages.Kind {
 		client(tellWaits, "A payment to another bank waits for an answer", "Payment on its way", "[amount] to [bank] is on its way and not confirmed yet. Please do not send it again. Reference [reference].", amount, bank, reference),
 		client(tellCame, "Money came from another bank", "Money received", "[amount] came from [sender]. It is in your account now. Reference [reference].", amount, field("sender", "Sender", "Sample Person"), reference),
 		client(tellReturned, "A payment to another bank was given back", "Money given back", "[amount] of your payment to [bank] came back. It is in your account now. Reference [reference].", amount, bank, reference),
+		client(tellToken, "The code of a paid bill", "Your code from [biller]", "Your code from [biller] is [code]. Reference [reference].", field("biller", "Biller", "Sample Power"), field("code", "Code", "1234 5678 9012 3456"), reference),
 		staff(alertCode, "A partner sent an unknown code", "[partner] sent a code that we do not know", "[partner] answered with the code [code]. Please add it to the settings of the partner. Until then such payments stay on hold.", partner, field("code", "Code", "94")),
 		staff(alertStopped, "A service of a partner stopped by itself", "[service] of [partner] stopped", "[partner] failed [count] times in a row, so [service] stopped by itself. Somebody has to open it again on the page of the partner.", partner, field("service", "Service", "send"), field("count", "Failures", "5")),
 		staff(alertDecide, "Nobody can ask a partner about a payment", "A payment to [partner] needs a decision", "[partner] gave no answer about the payment [reference], and we cannot ask by ourselves. Please call the partner and say what became of it.", partner, reference),
@@ -96,6 +102,7 @@ func Messages() []messages.Kind {
 
 const (
 	tellReturned = "payments.client_returned"
+	tellToken    = "payments.client_bill_code"
 	tellCame     = "payments.client_received"
 	tellPaid     = "payments.client_arrived"
 	tellBack     = "payments.client_back"

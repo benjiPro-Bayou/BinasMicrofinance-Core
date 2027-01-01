@@ -220,6 +220,10 @@ func (m *Module) send(ctx context.Context, i *program.Institution, keys *persona
 		coreapi.OursPartnerReference: value(t.PartnerReference)} {
 		v[string(name)] = text
 	}
+	if t.Service == coreapi.ServiceBill {
+		delete(v, string(coreapi.OursToNumber))
+		v[string(coreapi.OursBillNumber)], v[string(coreapi.OursBillReference)] = number.Reveal(), value(t.BillReference)
+	}
 	if t.Arrival != nil {
 		first, err := referenceOf(ctx, i.Pool, *t.Arrival)
 		if err != nil {
@@ -277,7 +281,10 @@ func (m *Module) answered(ctx context.Context, tx pgx.Tx, keys *personal.Keys, t
 	}
 	switch {
 	case r.Result == inside.ResultPaid:
-		return m.paid(ctx, tx, keys, c, p, t.way, "")
+		if err := m.paid(ctx, tx, keys, c, p, t.way, ""); err != nil {
+			return err
+		}
+		return m.keepToken(ctx, tx, keys, p, t.way, r.Found["token"])
 	case r.Result == inside.ResultFailed:
 		return m.failed(ctx, tx, keys, c, p, t.way, r.Why, false, "")
 	case r.Result == inside.ResultNotSent:
@@ -430,7 +437,7 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 			return err
 		}
 		if _, err := m.Accounts.Book(ctx, tx, c, accounts.Other{Account: p.Account, Kind: coreapi.MoveTransfer, Amount: p.Arrives, Source: "payments.back", SourceID: p.ID, Lines: append(sides, ours...), Owed: true,
-			What: "payment to another bank came back", Note: value(p.Note), Reference: p.Reference, Channel: p.Channel, Office: p.Office}); err != nil {
+			What: "payment to " + p.to() + " came back", Note: value(p.Note), Reference: p.Reference, Channel: p.Channel, Office: p.Office}); err != nil {
 			return err
 		}
 	} else {
@@ -439,11 +446,14 @@ func (m *Module) failed(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c c
 				return err
 			}
 		}
-		if _, err := m.Accounts.GiveBack(ctx, tx, c, p.Entry, "The payment to another bank did not arrive", p.Date); err != nil {
+		if _, err := m.Accounts.GiveBack(ctx, tx, c, p.Entry, "The payment to "+p.to()+" did not arrive", p.Date); err != nil {
 			return err
 		}
 	}
 	if err := m.letGo(ctx, tx, keys, option{w, x, p.Arrival != nil}, p.Amount, p.Date); err != nil {
+		return err
+	}
+	if err := billBack(ctx, tx, p, p.Amount); err != nil {
 		return err
 	}
 	if p.Arrival != nil { // it can be tried again
@@ -484,7 +494,8 @@ func (m *Module) notSent(ctx context.Context, tx pgx.Tx, keys *personal.Keys, c 
 		return err
 	}
 	back := func() error { return m.failed(ctx, tx, keys, c, p, w, "The payment could not be sent", true, "") }
-	if p.First != nil || p.Arrival != nil {
+	// Only the biller itself takes the money for its bill.
+	if p.First != nil || p.Arrival != nil || p.Service == coreapi.ServiceBill {
 		return back()
 	}
 	bank, err := partners.Bank(ctx, tx, p.Bank)

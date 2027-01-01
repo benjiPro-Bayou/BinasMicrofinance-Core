@@ -8908,6 +8908,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who takes money for bills at the counter now */
+        get: operations["listBillers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/biller-states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Billers with their last file and what is open with them */
+        get: operations["listBillerStates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bills/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look for a bill and see what it costs, before the payer says yes */
+        post: operations["findBill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bills/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay a bill from an account of a client */
+        post: operations["payBill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-payments": {
         parameters: {
             query?: never;
@@ -18242,6 +18310,10 @@ export interface components {
             /** Format: date-time */
             until: string;
             lines: components["schemas"]["PartnerSettledLine"][];
+            /** @description What we keep of the bills. Below zero when more came back than was paid */
+            commission: string;
+            /** @description What the biller pays us apart from it */
+            commission_apart: string;
             net: string;
             /** @description We pay it to the partner. Otherwise the partner pays it to us */
             we_pay: boolean;
@@ -18278,6 +18350,8 @@ export interface components {
             given_back: string;
             came: string;
             sent_back: string;
+            /** @description What we kept of the bills */
+            commission: string;
             pieces: number;
             net: string;
             we_pay: boolean;
@@ -18413,6 +18487,118 @@ export interface components {
             id: string;
             reference: string;
         };
+        Biller: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description How the biller calls the number of a customer */
+            number_name: string;
+            /** @enum {string} */
+            arrives: "live" | "file" | "none";
+            /** @enum {string} */
+            amount: "exact" | "part" | "more" | "any";
+            currency: string;
+            least?: string;
+            most?: string;
+        };
+        BillerList: {
+            items: components["schemas"]["Biller"][];
+        };
+        BillerState: {
+            partner: components["schemas"]["Named"];
+            state: components["schemas"]["PartnerState"];
+            /** @enum {string} */
+            arrives: "live" | "file" | "none";
+            currency: string;
+            file_day?: components["schemas"]["Day"];
+            /** @description Bills in the files of that day */
+            file_bills: number;
+            /** @description Bills that were paid and are not settled */
+            paid: number;
+            /** @description What a settlement would move now */
+            net: string;
+            we_pay: boolean;
+            /** @description What we would keep of it */
+            commission: string;
+            differences: number;
+        };
+        BillerStateList: {
+            items: components["schemas"]["BillerState"][];
+        };
+        BillQuestion: {
+            /** Format: uuid */
+            partner_id: string;
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            /** @description Without it the whole bill */
+            amount?: components["schemas"]["Amount"];
+            /**
+             * Format: uuid
+             * @description The bill that was found before. Then the biller is not asked again
+             */
+            check_id?: string;
+        };
+        BillFound: {
+            /**
+             * @description Why there is no bill; nothing: there is nothing to pay
+             * @enum {string}
+             */
+            problem?: "not_found" | "no_answer" | "nothing";
+            why?: string;
+            /** Format: uuid */
+            check_id?: string;
+            /** @description The number of the bill at the biller */
+            reference?: string;
+            name?: string;
+            period?: string;
+            due_on?: components["schemas"]["Day"];
+            late: boolean;
+            /** @description More open bills for this number */
+            others: number;
+            /** @description Of the bill */
+            amount?: string;
+            late_charge?: string;
+            /** @description What was paid of it here */
+            paid?: string;
+            /** @description What is to pay with the charge */
+            left?: string;
+            cost?: components["schemas"]["PartnerCost"];
+            /**
+             * Format: date-time
+             * @description The same amount was paid for this number a short time ago
+             */
+            paid_before?: string;
+        };
+        BillInput: {
+            /** Format: uuid */
+            partner_id: string;
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            /**
+             * Format: uuid
+             * @description The bill as the payer saw it
+             */
+            check_id?: string;
+            amount: components["schemas"]["Amount"];
+            total: components["schemas"]["Amount"];
+            note?: string;
+            /** @description The teller compared the ID of the client */
+            seen: boolean;
+            signed_by?: string[];
+        };
+        PaidBill: {
+            /** @description The number of the bill at the biller */
+            reference?: string;
+            period?: string;
+            due_on?: components["schemas"]["Day"];
+            late_charge: string;
+            /** @description The code for prepaid power. Only when one payment is read */
+            code?: string;
+            /** @description This biller gives a code for each payment */
+            wants_code: boolean;
+        };
         /**
          * @description approved: booked and not sent yet; unknown: no clear answer, and the money stays on hold
          * @enum {string}
@@ -18466,6 +18652,7 @@ export interface components {
              * @description The money that came in and goes back with this payment
              */
             arrival?: string;
+            bill?: components["schemas"]["PaidBill"];
             waits?: components["schemas"]["Waits"];
         };
         PartnerPaymentList: {
@@ -34640,6 +34827,106 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    listBillers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who takes money for bills at the counter now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listBillerStates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Billers with their last file and what is open with them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillerStateList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    findBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillQuestion"];
+            };
+        };
+        responses: {
+            /** @description Look for a bill and see what it costs, before the payer says yes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillFound"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    payBill: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID of version 7, the same for every try */
+                "Request-Number": components["parameters"]["RequestNumber"];
+                /** @description A note for the second person, URL encoded, at most 300 letters */
+                "Request-Note"?: components["parameters"]["RequestNote"];
+                /** @description The request that was sent back and is replaced by this one */
+                "Request-Corrects"?: components["parameters"]["RequestCorrects"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillInput"];
+            };
+        };
+        responses: {
+            /** @description Pay a bill from an account of a client */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerPaymentMade"];
+                };
+            };
+            202: components["responses"]["Waits"];
+            default: components["responses"]["Problem"];
+        };
+    };
     listPartnerPayments: {
         parameters: {
             query?: {
@@ -34650,6 +34937,7 @@ export interface operations {
                 reference?: string;
                 /** @description The approval that made it */
                 request?: string;
+                service?: components["schemas"]["PartnerServiceName"];
                 settlement?: string;
                 /** @description The value "next" of the list before */
                 cursor?: components["parameters"]["Cursor"];

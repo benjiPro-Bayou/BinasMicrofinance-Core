@@ -128,8 +128,13 @@ func (m *Module) Test(ctx context.Context, i *program.Institution, user, id uuid
 	}
 	switch in.Kind {
 	case coreapi.TestNameCheck:
-		if ok = r.Result == inside.ResultPaid && r.Found["name"] != ""; r.Result == inside.ResultPaid && !ok {
-			what += ", but without a name"
+		// A biller says how much there is to pay, and not always for whom.
+		field := "name"
+		if b := w.Settings.Bills; b != nil && b.Arrives == coreapi.BillsLive && partners.Service(w.Settings, coreapi.ServiceBill) != nil {
+			field = "amount"
+		}
+		if ok = r.Result == inside.ResultPaid && r.Found[field] != ""; r.Result == inside.ResultPaid && !ok {
+			what += map[string]string{"name": ", but without a name", "amount": ", but without an amount"}[field]
 		}
 	case coreapi.TestAccepted, coreapi.TestReturned:
 		ok = r.Result == inside.ResultPaid

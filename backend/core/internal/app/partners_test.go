@@ -141,6 +141,9 @@ func TestPartners(t *testing.T) {
 	s.put(biller, with(form, object{"code": "WATER", "name": "Water company", "type": "biller"}), "")
 	bills := object{"arrives": "live", "number_name": "Meter number", "number_least": 8, "number_most": 10, "number_signs": "digits", "check_digit": "none", "amount": "exact", "late": "accept", "again_hours": 24, "proof": "reference"}
 	water := with(changed(1, object{"service": "bill"}), object{"bills": bills})
+	s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": water}, "value_wrong") // nobody says how much
+	water["services"].([]object)[0]["reads"] = []object{{"what": "amount", "theirs": "bill.open"}}
+	s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": partOf(water, "fees", object{"commission_percent": "1", "commission_kept": true})}, "value_wrong")
 	for expected, change := range map[string]object{"value_wrong": {"arrives": "none"}, "field_missing": {"late": "charge"}, "limits_order": {"least": "10", "most": "5"}} {
 		s.does(biller+"/settings", object{"number": 0, "note": "x", "settings": with(water, object{"bills": with(bills, change)})}, expected)
 	}

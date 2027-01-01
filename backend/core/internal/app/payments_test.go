@@ -548,24 +548,33 @@ func (s tester) partnerSamples() {
 	x.program = withPartnerProgram(s)
 	status := with(service("status", "none", nil), object{"fields": []object{{"ours": "first_reference", "theirs": "payment.id"}}})
 	reverse := service("reverse", "none", nil)
-	x.backs = true
+	x.backs, x.status = true, status
 	x.partner = x.newPartner("SAMPLE", object{}, status, reverse)
 	x.does("/partners/"+x.partner+"/settings", object{"number": 1, "note": "More tries", "settings": partOf(x.played(status, reverse), "limits", object{"stop_after": 100})}, "")
 	x.put("/banks/"+x.bank, object{"version": 0, "name": "Sample Bank", "short_name": "Sample", "kind": "bank", "code": "SAMPETAA", "country": "ET", "number_least": 10, "number_most": 14, "number_signs": "digits", "check_digit": "none", "alias": false, "active": true}, "")
 	// Each size of screen settles with its own, so that they do not meet.
 	x.newPartner("NETA", object{}, status, reverse)
 	x.newPartner("NETB", object{}, status, reverse)
+	b := &billing{arriving: &arriving{sending: x}, owes: map[string]string{"amount": "1000"}}
+	b.newBiller("POWER", object{"amount": "part", "late": "charge", "late_charge": "20", "proof": "token"})
 	x.choose(x.partner, "")
 	x.loads(x.partner, "500000", "T-1", "")
 	x.program.answer(func(c inside.PartnerCall) inside.PartnerResult {
-		number := c.Values["to_number"]
+		number := c.Values["to_number"] + c.Values["bill_number"]
 		switch {
 		case strings.HasSuffix(number, "5") && c.Service.Service == "name_check", strings.HasSuffix(number, "7") && c.Service.Service != "name_check":
 			return plays(c, inside.ResultFailed)
 		case strings.HasSuffix(number, "9") && c.Service.Service != "name_check", c.Service.Service == "status":
 			return plays(c, inside.ResultUnknown)
 		}
-		return plays(c, inside.ResultPaid)
+		r := plays(c, inside.ResultPaid)
+		if c.Values["bill_number"] != "" {
+			r.Found = map[string]string{"partner_reference": "BILL-" + number, "name": "Almaz Tesfaye", "amount": "640", "due_on": "2026-12-01", "text": "November 2026"}
+		}
+		if c.Service.Service == "bill" {
+			r.Found["token"] = "1111 2222 3333 4444"
+		}
+		return r
 	})
 }
 

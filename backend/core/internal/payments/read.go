@@ -52,6 +52,11 @@ type row struct {
 	Arrival          *uuid.UUID      // what goes back with it
 	OtherBank        *string         // where that came from
 	Returned         decimal.Decimal // what the partner gave back of it
+	BillKey          *string         // under which the bill is paid once
+	BillReference    *string
+	BillPeriod       *string
+	BillDue          *day.Date
+	LateCharge       decimal.Decimal
 }
 
 // bank is where the money goes.
@@ -59,7 +64,19 @@ func (p row) bank(ctx context.Context, q database.Querier) (coreapi.Bank, error)
 	if p.Arrival != nil {
 		return coreapi.Bank{Name: p.bankName("")}, nil
 	}
+	if p.Service == coreapi.ServiceBill {
+		names, err := partners.Names(ctx, q, []uuid.UUID{p.Partner})
+		return coreapi.Bank{Id: p.Partner, Name: names[p.Partner]}, err
+	}
 	return partners.Bank(ctx, q, p.Bank)
+}
+
+// to is how the account tells of it.
+func (p row) to() string {
+	if p.Service == coreapi.ServiceBill {
+		return "a biller"
+	}
+	return "another bank"
 }
 
 func (p row) bankName(known string) string {
@@ -75,14 +92,14 @@ func (p row) bankName(known string) string {
 func rows(ctx context.Context, q database.Querier, rest string, args ...any) ([]row, error) {
 	found, err := q.Query(ctx, `
 		SELECT p.id, p.version, p.reference, p.state, p.partner_id, p.settings_number, p.first_partner_id, p.service, coalesce(p.bank_id, '00000000-0000-0000-0000-000000000000'), p.channel, p.office_id, p.home_id, p.account_id, p.client_id, p.currency, p.amount::numeric, p.arrives::numeric, p.fee::numeric, p.tax::numeric, p.partner_fee::numeric,
-			p.number, p.number_end, p.name, p.note, p.partner_reference, p.why, p.message_id, p.asked, p.next_at, p.entry_id, p.moved_entry, p.business_date, p.arrival_id, p.other_bank, p.returned::numeric
+			p.number, p.number_end, p.name, p.note, p.partner_reference, p.why, p.message_id, p.asked, p.next_at, p.entry_id, p.moved_entry, p.business_date, p.arrival_id, p.other_bank, p.returned::numeric, p.bill_key, p.bill_reference, p.bill_period, p.bill_due, p.late_charge::numeric
 		FROM payments.payment p `+rest, args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(found, func(r pgx.CollectableRow) (x row, err error) {
 		return x, r.Scan(&x.ID, &x.Version, &x.Reference, &x.State, &x.Partner, &x.Settings, &x.First, &x.Service, &x.Bank, &x.Channel, &x.Office, &x.Home, &x.Account, &x.Client, &x.Currency, &x.Amount, &x.Arrives, &x.Fee, &x.Tax, &x.PartnerFee,
-			&x.number, &x.NumberEnd, &x.Name, &x.Note, &x.PartnerReference, &x.Why, &x.Message, &x.Asked, &x.Next, &x.Entry, &x.Moved, &x.Date, &x.Arrival, &x.OtherBank, &x.Returned)
+			&x.number, &x.NumberEnd, &x.Name, &x.Note, &x.PartnerReference, &x.Why, &x.Message, &x.Asked, &x.Next, &x.Entry, &x.Moved, &x.Date, &x.Arrival, &x.OtherBank, &x.Returned, &x.BillKey, &x.BillReference, &x.BillPeriod, &x.BillDue, &x.LateCharge)
 	})
 }
 
@@ -134,11 +151,17 @@ func show(ctx context.Context, q database.Querier, list []row) ([]coreapi.Partne
 	}
 	out := make([]coreapi.PartnerPayment, len(list))
 	for n, x := range list {
+		if x.Service == coreapi.ServiceBill {
+			x.Bank = x.Partner
+		}
 		text := func(d decimal.Decimal) string { return d.StringFixed(places[x.Currency]) }
 		out[n] = coreapi.PartnerPayment{Id: x.ID, Version: x.Version, Reference: x.Reference, State: x.State, At: made(x.ID), Day: x.Date, Partner: coreapi.Named{Id: x.Partner, Name: names[x.Partner]}, Service: x.Service, Channel: x.Channel,
 			Office: coreapi.Named{Id: x.Office, Name: at[x.Office]}, Account: from[x.Account], Bank: coreapi.Named{Id: x.Bank, Name: x.bankName(names[x.Bank])}, Number: "••" + x.NumberEnd, Name: &list[n].Name, Note: x.Note,
 			Cost:     coreapi.PartnerCost{Currency: x.Currency, Amount: text(x.Amount), Fee: text(x.Fee), Tax: text(x.Tax), Total: text(x.Arrives.Add(x.Fee).Add(x.Tax)), Arrives: text(x.Arrives)},
 			Settings: x.Settings, PartnerReference: x.PartnerReference, Why: x.Why, Returned: text(x.Returned), GivenBack: []coreapi.PartnerGivenBack{}, Arrival: x.Arrival}
+		if x.Service == coreapi.ServiceBill {
+			out[n].Bill = &coreapi.PaidBill{Reference: x.BillReference, Period: x.BillPeriod, DueOn: x.BillDue, LateCharge: text(x.LateCharge)}
+		}
 		if x.State == coreapi.PayUnknown {
 			out[n].AskAt = x.Next
 		}
@@ -156,8 +179,8 @@ func List(ctx context.Context, q database.Querier, p coreapi.ListPartnerPayments
 	}
 	limit := listing.Limit(p.Limit)
 	list, err := rows(ctx, q, `WHERE ($1::uuid[] IS NULL OR p.office_id = ANY($1) OR p.home_id = ANY($1)) AND ($2::uuid IS NULL OR p.id < $2) AND ($3::uuid IS NULL OR p.partner_id = $3) AND ($4::uuid IS NULL OR p.account_id = $4)
-		AND ($5::text IS NULL OR p.state = $5) AND ($6::text IS NULL OR p.reference = $6 OR p.partner_reference = $6) AND ($7::uuid IS NULL OR p.request_id = $7) AND ($9::uuid IS NULL OR p.settlement_id = $9) ORDER BY p.id DESC LIMIT $8`,
-		reach.List(ctx), before, p.Partner, p.Account, p.State, p.Reference, p.Request, limit+1, p.Settlement)
+		AND ($5::text IS NULL OR p.state = $5) AND ($6::text IS NULL OR p.reference = $6 OR p.partner_reference = $6) AND ($7::uuid IS NULL OR p.request_id = $7) AND ($9::uuid IS NULL OR p.settlement_id = $9) AND ($10::text IS NULL OR p.service = $10) ORDER BY p.id DESC LIMIT $8`,
+		reach.List(ctx), before, p.Partner, p.Account, p.State, p.Reference, p.Request, limit+1, p.Settlement, p.Service)
 	if err != nil {
 		return out, err
 	}

@@ -254,6 +254,45 @@ func (a *App) MakePartnerPayment(ctx context.Context, r coreapi.MakePartnerPayme
 	return coreapi.MakePartnerPayment200JSONResponse(out), nil
 }
 
+func (a *App) ListBillers(ctx context.Context, _ coreapi.ListBillersRequestObject) (coreapi.ListBillersResponseObject, error) {
+	out, err := payments.Billers(ctx, current(ctx).Pool, coreapi.ChannelTeller)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListBillers200JSONResponse(out), nil
+}
+
+func (a *App) ListBillerStates(ctx context.Context, _ coreapi.ListBillerStatesRequestObject) (coreapi.ListBillerStatesResponseObject, error) {
+	out, err := payments.States(ctx, current(ctx).Pool)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.ListBillerStates200JSONResponse(out), nil
+}
+
+func (a *App) FindBill(ctx context.Context, r coreapi.FindBillRequestObject) (coreapi.FindBillResponseObject, error) {
+	i := current(ctx)
+	keys, err := i.Keys(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out, err := a.payments.FindBill(reach.Without(ctx), i, keys, coreapi.ChannelTeller, *r.Body)
+	if err != nil {
+		return nil, err
+	}
+	return coreapi.FindBill200JSONResponse(out), nil
+}
+
+func (a *App) PayBill(ctx context.Context, r coreapi.PayBillRequestObject) (coreapi.PayBillResponseObject, error) {
+	out, err := withKeys(ctx, a, func(ctx context.Context, tx pgx.Tx, k *personal.Keys, c change.Record) (coreapi.PartnerPaymentMade, error) {
+		return a.payments.PayBill(ctx, tx, k, c, *r.Body)
+	})
+	if err != nil {
+		return nil, a.stopped(ctx, current(ctx), err)
+	}
+	return coreapi.PayBill200JSONResponse(out), nil
+}
+
 func (a *App) ListPartnerPayments(ctx context.Context, r coreapi.ListPartnerPaymentsRequestObject) (coreapi.ListPartnerPaymentsResponseObject, error) {
 	q := current(ctx).Pool
 	out, err := payments.List(ctx, q, r.Params)
@@ -281,6 +320,12 @@ func (a *App) GetPartnerPayment(ctx context.Context, r coreapi.GetPartnerPayment
 	out, err := payments.Get(ctx, q, r.Id)
 	if err == nil {
 		out.Waits, err = waitsFor(ctx, q, r.Id, payments.Record)
+	}
+	if err == nil && out.Bill != nil {
+		keys, no := current(ctx).Keys(ctx)
+		if err = no; err == nil {
+			err = payments.AddToken(ctx, q, keys, &out)
+		}
 	}
 	if err != nil {
 		return nil, err
@@ -506,5 +551,40 @@ func partnerReport() imports.Kind {
 		Found: func(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
 			n, in, out, err := payments.ReportFound(ctx, q, a.Records)
 			return n, map[string]decimal.Decimal{"Money in": in, "Money out": out}, err
+		}}
+}
+
+// billFile reads the open bills that a biller sends each day.
+func billFile() imports.Kind {
+	in := map[string]string{"partner": "Biller", "number": "Customer number", "reference": "Bill", "name": "Name", "amount": "Amount", "period": "Period"}
+	return imports.Kind{Name: "bill_file", Text: "Open bills of a biller", Right: payments.BillRight, Key: []string{"Biller", "Bill"},
+		Columns: fixed(
+			imports.Column{Name: "Biller", Type: coreapi.ImportText, Must: true, Hint: "The short code, as it is written under Partner integrations"},
+			imports.Column{Name: "Customer number", Type: coreapi.ImportText, Must: true},
+			imports.Column{Name: "Bill", Type: coreapi.ImportText, Must: true, Hint: "The number of the bill. A later file with the same number changes it"},
+			imports.Column{Name: "Name", Type: coreapi.ImportText},
+			imports.Column{Name: "Amount", Type: coreapi.ImportNumber, Must: true, Hint: "What is still to pay"},
+			imports.Column{Name: "Due date", Type: coreapi.ImportDate},
+			imports.Column{Name: "Period", Type: coreapi.ImportText, Hint: "Such as December 2026"}),
+		Add: func(ctx context.Context, tx pgx.Tx, i *program.Institution, c change.Record, rows []imports.Row) (uuid.UUID, error) {
+			r := rows[0]
+			keys, err := i.Keys(ctx)
+			if err != nil {
+				return uuid.Nil, err
+			}
+			l := payments.BillLine{Partner: r.Values["Biller"], Number: r.Values["Customer number"], Reference: r.Values["Bill"], Name: r.Text("Name"), Period: r.Text("Period"), Amount: amountOf(r, "Amount")}
+			if r.Values["Due date"] != "" {
+				due := dayOf(r, "Due date")
+				l.Due = &due
+			}
+			id, err := payments.AddBill(ctx, tx, keys, c, l)
+			return id, inColumn(err, in)
+		},
+		Sums: func(r imports.Row) map[string]decimal.Decimal {
+			return map[string]decimal.Decimal{"Amount": amountOf(r, "Amount")}
+		},
+		Found: func(ctx context.Context, q database.Querier, a imports.Added) (int, map[string]decimal.Decimal, error) {
+			n, sum, err := payments.BillsFound(ctx, q, a.Records)
+			return n, map[string]decimal.Decimal{"Amount": sum}, err
 		}}
 }

@@ -572,6 +572,60 @@ test('a loan officer collects from a group, and the teller counts the cash', asy
   await closeDrawer(page);
 });
 
+test('a bill is shown before the money is taken, and is paid once', async ({ page }) => {
+  test.setTimeout(120_000);
+  const office = await ownBranch(page, 15);
+  const client = await addPerson(page, 'Bill', undefined, { office: office.id });
+  await addPapers(page, client.id);
+  const account = await addAccount(page, client.id, await addSavings(page, `Savings ${Date.now()}`), '9000');
+  await openDrawer(page, office, 20);
+  await page.goto('/branch/teller/bills');
+  await page.getByRole('link', { name: 'Pay a bill' }).click();
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Fill in this field.')).toBeVisible();
+  await page.getByLabel(/^Biller/).selectOption({ label: 'Biller POWER' });
+  const meter = `${Date.now() % 1_000_000_00}1`.padStart(9, '4');
+  await page.getByLabel(/^Meter number/).fill('12');
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('Biller POWER has no Meter number like this.')).toBeVisible();
+  await page.getByLabel(/^Meter number/).fill(meter);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('This bill is late.')).toBeVisible();
+  await expect(page.getByText('ETB 665.75').first()).toBeVisible();
+  await readable(page);
+
+  // Another amount needs a new total, and more than the bill is refused before any money moves.
+  await page.getByLabel(/^Amount in ETB/).fill('661');
+  await expect(page.getByRole('button', { name: 'Send for approval' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ask for the total' }).click();
+  await expect(page.getByText(/^At most the whole bill can be paid, that is ETB 660\.00/)).toBeVisible();
+  await page.getByLabel(/^Amount in ETB/).fill('660');
+  await page.getByRole('button', { name: 'Ask for the total' }).click();
+  await page.getByLabel(/^The client said yes/).check();
+  await page.getByRole('button', { name: 'Send for approval', exact: true }).click();
+  const link = page.getByRole('link', { name: 'Look at it or take it back' });
+  await approve((await link.getAttribute('href'))!.split('/').at(-1)!);
+  await page.getByRole('link', { name: 'Receipt', exact: true }).click();
+  await expect(page.getByText('1111 2222 3333 4444')).toBeVisible();
+  await expect(page.getByText('November 2026')).toBeVisible();
+  await readable(page);
+  expect((await get<{ account: { balance: string } }>(page, `/accounts/${account.id}`)).account.balance).toBe('8334.25');
+
+  await page.goto('/branch/teller/bills/pay');
+  await pick(page, 'Client or account', account.number, client.name);
+  await page.getByLabel(/^Biller/).selectOption({ label: 'Biller POWER' });
+  await page.getByLabel(/^Meter number/).fill(meter);
+  await page.getByRole('button', { name: 'Look for the bill' }).click();
+  await expect(page.getByText('This bill is paid already.')).toBeVisible();
+
+  await page.goto('/office/accounting/billers');
+  const row = page.getByRole('table', { name: 'Billers' }).getByRole('row').filter({ hasText: 'Biller POWER' });
+  await expect(row).toContainText('Asked live');
+  await row.getByRole('link').click();
+  await expect(page.getByText(/^We keep ETB/)).toBeVisible();
+});
+
 // Here and not in a file of its own, because a teller has one drawer and the tests of a file take turns.
 test('money goes to another bank, comes back, and waits on hold when the bank is silent', async ({ page }) => {
   test.setTimeout(120_000);
